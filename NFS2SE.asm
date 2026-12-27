@@ -23,6 +23,16 @@ extern cockpit_draw_wrap
 extern cockpit_mirror_target_wrap
 extern cockpit_adjust_camera_wrap
 extern widescreen_scale_wrap
+extern widescreen_scale_y_wrap
+extern any_aspect_frame_wrap
+extern any_aspect_frame_end_wrap
+extern hud_node_begin_wrap
+extern hud_node_end_wrap
+extern hud_start_lights_begin_wrap
+extern hud_start_lights_end_wrap
+extern pause_menu_begin_wrap
+extern pause_menu_end_wrap
+extern display_mode_set_wrap
 
 extern iSNDdirectsetfunctions_wrap
 extern iSNDdllversion_
@@ -10370,6 +10380,8 @@ sub_408610: ;SUBROUTINE
 	mov byte [byte_512ECE], dl
 	mov byte [byte_512ECF], dl
 	mov byte [byte_512ED0], dl ;Level of detail (max)
+	mov byte [byte_512ED1], 3 ;Display mode (any aspect ratio)
+	mov byte [byte_512DB1], 1 ;Display mode config marker
 	mov eax, 1
 	mov dword [dword_4D69C0], eax
 	mov byte [byte_512ED2], dl ;Horizon
@@ -10579,6 +10591,18 @@ loc_408974:
 	mov byte [byte_512ED0], al
 
 loc_408980:
+	cmp byte [byte_512DB1], 1
+	jz loc_40899A
+	mov byte [byte_512DB1], 1
+	mov byte [byte_512ED1], 3 ;Migrate old car detail value to display mode
+	jmp loc_4089A4
+
+loc_40899A:
+	cmp byte [byte_512ED1], 3
+	jbe loc_4089A4
+	mov byte [byte_512ED1], 3
+
+loc_4089A4:
 	xor eax, eax
 	mov al, byte [byte_512DFE]
 	mov dword [dword_4D5A30], eax
@@ -11026,6 +11050,8 @@ loc_408F9E:
 	mov byte [byte_512ECE], dh
 	mov byte [byte_512ECF], dh
 	mov byte [byte_512ED0], dh
+	mov byte [byte_512ED1], 3 ;Display mode (any aspect ratio)
+	mov byte [byte_512DB1], 1 ;Display mode config marker
 	mov byte [byte_512ED2], dh
 	call sub_4090C0
 	mov al, 3
@@ -50283,8 +50309,13 @@ loc_42912F:
 	jmp loc_42905B
 
 loc_429136:
+	push dword [edx+4]
+	push dword [dword_512208]
+	call hud_start_lights_begin_wrap
+	add esp, 8
 	mov eax, [edx+4]
 	call sub_47B930
+	call hud_start_lights_end_wrap
 	pop edi
 	pop esi
 	pop edx
@@ -52053,9 +52084,17 @@ sub_42A3C0: ;SUBROUTINE
 	jz loc_42A3EC
 
 loc_42A3D8:
+	push dword [dword_512208]
+	push dword [dword_5222DC]
+	push dword [dword_4EC63C]
+	push dword [dword_4EC638]
+	push ebx
+	call hud_node_begin_wrap
+	add esp, 14h
 	mov edx, [ebx+4]
 	mov eax, ebx
 	call dword dword_4EC500[edx*4]
+	call hud_node_end_wrap
 	mov ebx, [ebx]
 	test ebx, ebx
 	jnz loc_42A3D8
@@ -62512,6 +62551,11 @@ loc_4339AE:
 	call widescreen_scale_wrap
 	add esp, 4
 	mov [dword_4D5294], eax
+	mov eax, [flt_4D5298]
+	push eax
+	call widescreen_scale_y_wrap
+	add esp, 4
+	mov [flt_4D5298], eax
 	test edx, edx
 	jnz loc_433A26
 	mov esp, ebp
@@ -121535,7 +121579,10 @@ loc_45FA44:
 ;	Attributes: thunk
 
 sub_45FA70: ;SUBROUTINE
-	jmp sub_42EDB0
+	call pause_menu_begin_wrap
+	call sub_42EDB0
+	call pause_menu_end_wrap
+	ret
 ;sub_45FA70 endp
 
 sub_45FA80: ;SUBROUTINE
@@ -143083,6 +143130,7 @@ sub_46F7A0: ;SUBROUTINE
 	push ebp
 	sub esp, 0Ch
 	mov esi, eax
+	call any_aspect_frame_wrap
 	mov eax, dword [dword_5222D0]
 	call sub_46F930
 	cmp dword [dword_512208], 1
@@ -143199,6 +143247,7 @@ loc_46F87A:
 	jnz loc_46F907
 
 loc_46F891:
+	call any_aspect_frame_end_wrap
 	add esp, 0Ch
 	pop ebp
 	pop esi
@@ -143261,6 +143310,7 @@ loc_46F907:
 	call sub_428EB0
 	call sub_430850
 	pop edi
+	call any_aspect_frame_end_wrap
 	add esp, 0Ch
 	pop ebp
 	pop esi
@@ -191770,6 +191820,11 @@ loc_49764E:
 ;sub_4975E8 endp
 
 sub_497680: ;SUBROUTINE
+	xor eax, eax
+	mov al, byte [byte_512ED1]
+	push eax
+	call display_mode_set_wrap
+	add esp, 4
 	mov eax, [esp+4]
 	dec eax
 	push eax
@@ -229193,14 +229248,11 @@ off_4D37C8: dd aMain
 dword_4D3800: dd 1640002h, 0
 	dd 1804h, 0
 	dd dword_4D24E8
-dword_4D3814: dd 16D016Ch, 16Eh, 1630002h, 0
+dword_4D3814: dd 16E016Ch, 1770176h, 0 ; integer, bilinear, 4:3, any aspect
+	dd 1620002h, 0 ; display mode
 	dd 4
-	dd byte_512ECE
+	dd byte_512ED1
 	dd dword_4D3814
-dword_4D3830: dd 170016Fh, 1710172h, 173h, 1650002h, 0
-	dd 4
-	dd byte_512ECF
-	dd dword_4D3830
 dword_4D3850: dd 1750174h, 0, 1660002h, 0 ; max, original, Level of detail
 	dd 4
 	dd byte_512ED0
@@ -229222,6 +229274,7 @@ dword_4D38C4: dd 1610000h
 off_4D38D8: dd aMain
 	dd aBlk4_0 ; "blk4"
 	dd 0
+	dd dword_4D3814+12
 	dd dword_4D3800
 	dd dword_4D3874
 	dd dword_4D3850+8
@@ -234657,7 +234710,8 @@ byte_512DAD: db ?
 byte_512DAE: db ?
 byte_512DAF: db ?
 byte_512DB0: db ?
-	times 3 db ?
+byte_512DB1: db ? ; Display mode config marker
+	times 2 db ?
 dword_512DB4: dd ?
 byte_512DB8: db ?
 byte_512DB9: db ?
@@ -234750,7 +234804,7 @@ byte_512ECD: db ?
 byte_512ECE: db ?
 byte_512ECF: db ?
 byte_512ED0: db ? ; Level of detail (0 = max, 1 = original)
-byte_512ED1: db ?
+byte_512ED1: db ? ; Display mode (0 = integer, 1 = bilinear, 2 = 4:3, 3 = any aspect)
 byte_512ED2: db ?
 byte_512ED3: db ?
 dword_512ED4: dd ?
