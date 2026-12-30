@@ -120,6 +120,10 @@ There are no command-line or environment-variable configuration overrides.
   any-aspect mode (3D fills the window with preserved proportions, menus stay
   4:3 with the pause menu as a centered overlay, cockpit/HUD keep proportions
   and HUD panel backgrounds stretch to the window edges).
+- In the any-aspect mode, the area beside 4:3 menus and movies shows a blurred
+  copy of the picture instead of black bars.
+- Movies are drawn in full color without the original 16-bit dithering.
+- Optional 2x supersampling (`video.supersampling`) for smooth edges.
 
 ## Function keys in-game
 

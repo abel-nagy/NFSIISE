@@ -146,6 +146,21 @@ DisplayRect displayRectForMode(std::int32_t windowWidth, std::int32_t windowHeig
     return fitDisplayRect(windowWidth, windowHeight, false);
 }
 
+TextureRegion backdropRegion(std::int32_t windowWidth, std::int32_t windowHeight)
+{
+    const DisplayRect content = fitDisplayRect(windowWidth, windowHeight, false);
+    if (content.width <= 0 || content.height <= 0)
+    {
+        return TextureRegion{};
+    }
+
+    /* Both axes shrink by the same factor, so the crop keeps the window aspect. */
+    const float half = 0.5F * std::min(
+                                  static_cast<float>(content.width) / static_cast<float>(windowWidth),
+                                  static_cast<float>(content.height) / static_cast<float>(windowHeight));
+    return TextureRegion{0.5F - half, 0.5F + half, 0.5F - half, 0.5F + half};
+}
+
 std::mutex& deviceMutex()
 {
     static std::mutex mutex;

@@ -85,12 +85,16 @@ private:
     void applyClip();
     void refreshClipIfStale();
     void clearUnusedArea(const DisplayRect& display);
+    void drawBackdrop();
+    void drawBackdropPass(GLuint texture, const TextureRegion& region, float stepX, float stepY, float brightness, float gamma);
     bool windowPixels(int& width, int& height) const;
 
     static constexpr std::int32_t TEXTURE_UNIT = 0;
     static constexpr std::int32_t MIRROR_TEXTURE_UNIT = 1;
     static constexpr std::int32_t MASK_TEXTURE_UNIT = 2;
     static constexpr std::int32_t MIRROR_TARGET_COUNT = 2;
+    static constexpr std::int32_t BACKDROP_WIDTH = 64;
+    static constexpr std::int32_t BACKDROP_HEIGHT = 36;
 
     const platform::GlApi* m_api = nullptr;
     platform::GlApiKind m_kind = platform::GlApiKind::Desktop;
@@ -115,6 +119,15 @@ private:
     GLint m_displayTexCoord = -1;
     GLint m_displayGamma = -1;
 
+    GLuint m_backdropFragmentShader = 0;
+    GLuint m_backdropProgram = 0;
+    GLint m_backdropPosition = -1;
+    GLint m_backdropTexCoord = -1;
+    GLint m_backdropStepX = -1;
+    GLint m_backdropStepY = -1;
+    GLint m_backdropBrightness = -1;
+    GLint m_backdropGamma = -1;
+
     GLuint m_overlayVertexShader = 0;
     GLuint m_overlayFragmentShader = 0;
     GLuint m_overlayProgram = 0;
@@ -131,6 +144,8 @@ private:
     GLuint m_framebuffer = 0;
     GLuint m_colorTexture = 0;
     GLuint m_depthBuffer = 0;
+    GLuint m_backdropFramebuffer = 0;
+    GLuint m_backdropTexture = 0;
     GLuint m_mirrorFramebuffers[MIRROR_TARGET_COUNT] = {};
     GLuint m_mirrorColorTextures[MIRROR_TARGET_COUNT] = {};
     GLuint m_mirrorDepthBuffers[MIRROR_TARGET_COUNT] = {};
@@ -148,7 +163,12 @@ private:
     std::int32_t m_clipTargetHeight = 0;
     bool m_clipFullAspect = false;
     mutable bool m_frameFullAspect = false;
+    /* Whether any part of the current frame filled the whole target; unlike
+     * m_frameFullAspect it stays set below the pause menu. */
+    mutable bool m_frameStarted = false;
+    mutable bool m_frameFillsTarget = false;
 
+    float m_gamma = 1.0F;
     bool m_depthMask = true;
     GLenum m_blendDestination = GL_ONE_MINUS_SRC_ALPHA;
 

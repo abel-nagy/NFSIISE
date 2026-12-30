@@ -1,6 +1,7 @@
 [submodule "src/asm"]
 	path = src/asm
-	url = https://github.com/zaps166/NFSIISE-ASM
+	url = https://github.com/abel-nagy/NFSIISE
+	branch = asm
 [submodule "src/third_party/toml++"]
 	path = src/third_party/toml++
 	url = https://github.com/marzer/tomlplusplus

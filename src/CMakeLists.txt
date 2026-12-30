@@ -94,6 +94,7 @@ set(NFS_WRAPPER_SOURCES
     game/audio.cpp
     game/cockpit.cpp
     game/hud.cpp
+    game/movie.cpp
     game/texture.cpp
     game/timer.cpp
     game/widescreen.cpp
@@ -126,6 +127,7 @@ set(NFS_WRAPPER_HEADERS
     game/audio.hpp
     game/cockpit.hpp
     game/hud.hpp
+    game/movie.hpp
     game/texture.hpp
     game/timer.hpp
     game/widescreen.hpp

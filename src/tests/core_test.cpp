@@ -3,6 +3,7 @@
 #include "app/config.hpp"
 #include "game/audio.hpp"
 #include "game/cockpit.hpp"
+#include "game/movie.hpp"
 #include "game/texture.hpp"
 #include "game/widescreen.hpp"
 #include "glide/glide.hpp"
@@ -1771,6 +1772,46 @@ TEST_F(TouchInputTest, RejectsIndirectTouchDevice)
     EXPECT_TRUE(nfs::win32::consumeTouchDelta().active);
 }
 
+TEST(MovieTest, ConvertsPackedFrameWithoutDithering)
+{
+    /* Bytes: Cr, Cb, right luma, left luma; 7-bit samples centered on 64. */
+    const std::array<std::uint8_t, 8> frame = {64, 64, 127, 0, 127, 64, 64, 64};
+    std::vector<std::uint8_t> rgba;
+    nfs::game::convertMovieFrame(frame.data(), 4, 1, rgba);
+
+    const std::vector<std::uint8_t> expected = {
+        2, 0, 3, 255,
+        255, 254, 255, 255,
+        255, 38, 131, 255,
+        255, 38, 131, 255,
+    };
+    EXPECT_EQ(rgba, expected);
+}
+
+TEST(MovieTest, FillsScreenHeightKeepingProportions)
+{
+    const nfs::game::MovieRect rect = nfs::game::movieRect(304, 224);
+    EXPECT_FLOAT_EQ(rect.top, 0.0F);
+    EXPECT_FLOAT_EQ(rect.bottom, 480.0F);
+    EXPECT_NEAR(rect.right - rect.left, 651.43F, 0.01F);
+    EXPECT_NEAR(rect.left + rect.right, 640.0F, 0.01F);
+}
+
+TEST(GlideTest, BackdropCoversWindowWithCroppedContent)
+{
+    /* 21:9 window: full content width, cropped top and bottom. */
+    const nfs::glide::TextureRegion wide = nfs::glide::backdropRegion(3440, 1440);
+    EXPECT_NEAR(wide.right - wide.left, 1920.0F / 3440.0F, 0.0001F);
+    EXPECT_NEAR(wide.top - wide.bottom, (1920.0F / 3440.0F), 0.0001F);
+    EXPECT_NEAR(wide.left + wide.right, 1.0F, 0.0001F);
+    EXPECT_NEAR(wide.top + wide.bottom, 1.0F, 0.0001F);
+
+    /* Portrait window: full content height, cropped sides. */
+    const nfs::glide::TextureRegion tall = nfs::glide::backdropRegion(1080, 2400);
+    EXPECT_NEAR(tall.top - tall.bottom, 810.0F / 2400.0F, 0.0001F);
+    EXPECT_NEAR(tall.right - tall.left, 810.0F / 2400.0F, 0.0001F);
+}
+
 TEST(ConfigTest, Defaults)
 {
     std::vector<std::string> warnings;
@@ -1781,6 +1822,7 @@ TEST(ConfigTest, Defaults)
     EXPECT_EQ(config.renderer, "auto");
     EXPECT_TRUE(config.startFullscreen);
     EXPECT_TRUE(config.vsync);
+    EXPECT_FALSE(config.supersampling);
     EXPECT_FALSE(config.trackWindowFocus);
     EXPECT_EQ(config.network.port, 1030);
     EXPECT_EQ(config.joystick.axes[0][0], 0);
@@ -1837,6 +1879,7 @@ language = "german"
 renderer = "gles2"
 start_fullscreen = false
 vsync = false
+supersampling = true
 
 [input]
 track_window_focus = true
@@ -1862,6 +1905,7 @@ port = 4000
     EXPECT_EQ(config.renderer, "gles2");
     EXPECT_FALSE(config.startFullscreen);
     EXPECT_FALSE(config.vsync);
+    EXPECT_TRUE(config.supersampling);
     EXPECT_TRUE(config.trackWindowFocus);
     EXPECT_TRUE(config.joystick.applyDeadzone);
     EXPECT_TRUE(config.joystick.disableAxesInMenu);
@@ -1920,6 +1964,7 @@ TEST(ConfigTest, SerializedDefaultsRoundTrip)
     EXPECT_EQ(config.renderer, defaults.renderer);
     EXPECT_EQ(config.startFullscreen, defaults.startFullscreen);
     EXPECT_EQ(config.vsync, defaults.vsync);
+    EXPECT_EQ(config.supersampling, defaults.supersampling);
     EXPECT_EQ(config.trackWindowFocus, defaults.trackWindowFocus);
     EXPECT_TRUE(config.joystick.axes == defaults.joystick.axes);
     EXPECT_TRUE(config.joystick.dpadButtons == defaults.joystick.dpadButtons);

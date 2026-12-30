@@ -104,6 +104,31 @@ void main()
 }
 )";
 
+/* Averages a 4x4 grid of samples; used for both downscaling and blurring. */
+const char* BACKDROP_FRAGMENT_BODY = R"(
+varying vec2 vTexCoord;
+
+uniform sampler2D uTextureSampler;
+uniform float uStepX;
+uniform float uStepY;
+uniform float uBrightness;
+uniform float uGamma;
+
+void main()
+{
+    vec3 sum = vec3(0.0);
+    for (int y = 0; y < 4; ++y)
+    {
+        for (int x = 0; x < 4; ++x)
+        {
+            vec2 offset = vec2((float(x) - 1.5) * uStepX, (float(y) - 1.5) * uStepY);
+            sum += texture2D(uTextureSampler, vTexCoord + offset).rgb;
+        }
+    }
+    gl_FragColor = vec4(pow(sum * uBrightness / 16.0, vec3(1.0 / uGamma)), 1.0);
+}
+)";
+
 const char* OVERLAY_VERTEX_BODY = R"(
 attribute vec2 aPosition;
 attribute vec2 aTexCoord;
@@ -301,6 +326,17 @@ void GlBackend::shutdown()
         m_displayFragmentShader = 0;
     }
 
+    if (m_backdropProgram != 0)
+    {
+        m_api->deleteProgram(m_backdropProgram);
+        m_backdropProgram = 0;
+    }
+    if (m_backdropFragmentShader != 0)
+    {
+        m_api->deleteShader(m_backdropFragmentShader);
+        m_backdropFragmentShader = 0;
+    }
+
     if (m_overlayProgram != 0)
     {
         m_api->deleteProgram(m_overlayProgram);
@@ -447,6 +483,24 @@ bool GlBackend::createPrograms(std::string& error)
     m_api->uniform1i(m_api->getUniformLocation(m_displayProgram, "uTextureSampler"), TEXTURE_UNIT);
     m_api->uniform1f(m_displayGamma, 1.0F);
 
+    if (!compileShader(GL_FRAGMENT_SHADER, fragmentPreambleText + BACKDROP_FRAGMENT_BODY, m_backdropFragmentShader, error))
+    {
+        return false;
+    }
+    if (!linkProgram(m_displayVertexShader, m_backdropFragmentShader, m_backdropProgram, "backdrop program", error))
+    {
+        return false;
+    }
+
+    m_backdropPosition = m_api->getAttribLocation(m_backdropProgram, "aPosition");
+    m_backdropTexCoord = m_api->getAttribLocation(m_backdropProgram, "aTexCoord");
+    m_backdropStepX = m_api->getUniformLocation(m_backdropProgram, "uStepX");
+    m_backdropStepY = m_api->getUniformLocation(m_backdropProgram, "uStepY");
+    m_backdropBrightness = m_api->getUniformLocation(m_backdropProgram, "uBrightness");
+    m_backdropGamma = m_api->getUniformLocation(m_backdropProgram, "uGamma");
+    m_api->useProgram(m_backdropProgram);
+    m_api->uniform1i(m_api->getUniformLocation(m_backdropProgram, "uTextureSampler"), TEXTURE_UNIT);
+
     if (!compileShader(GL_VERTEX_SHADER, vertexPreambleText + OVERLAY_VERTEX_BODY, m_overlayVertexShader, error))
     {
         return false;
@@ -521,6 +575,17 @@ bool GlBackend::syncWindowSize()
         targetHeight = fixedTarget ? 480 : std::min(width, height);
         targetWidth = targetHeight * 4 / 3;
     }
+    if (nfs::app::g_supersampling && !fixedTarget)
+    {
+        GLint maxTextureSize = 0;
+        m_api->getIntegerv(GL_MAX_TEXTURE_SIZE, &maxTextureSize);
+        if (std::max(targetWidth, targetHeight) * 2 <= maxTextureSize)
+        {
+            /* Exactly 2x: the linear filter in swap() then averages 2x2 texels. */
+            targetWidth *= 2;
+            targetHeight *= 2;
+        }
+    }
     if (targetWidth == m_targetWidth && targetHeight == m_targetHeight &&
         displayMode == m_targetDisplayMode && m_framebuffer != 0)
     {
@@ -571,6 +636,16 @@ void GlBackend::destroyTarget()
     {
         m_api->deleteFramebuffers(1, &m_framebuffer);
         m_framebuffer = 0;
+    }
+    if (m_backdropTexture != 0)
+    {
+        m_api->deleteTextures(1, &m_backdropTexture);
+        m_backdropTexture = 0;
+    }
+    if (m_backdropFramebuffer != 0)
+    {
+        m_api->deleteFramebuffers(1, &m_backdropFramebuffer);
+        m_backdropFramebuffer = 0;
     }
     m_targetWidth = 0;
     m_targetHeight = 0;
@@ -627,6 +702,8 @@ DisplayRect GlBackend::contentRect() const
     /* Remember the content layout of the frame being rendered so swap() can
      * publish it to the input thread with the presented frame. */
     m_frameFullAspect = fullAspect;
+    m_frameFillsTarget = fullAspect || (m_frameStarted && m_frameFillsTarget);
+    m_frameStarted = true;
     if (displayMode == nfs::app::DISPLAY_MODE_WIDESCREEN && !fullAspect)
     {
         return fitDisplayRect(m_targetWidth, m_targetHeight, false);
@@ -724,7 +801,18 @@ void GlBackend::recreateTarget(int width, int height)
     if (!createMirrorTargets(width, height))
     {
         destroyTarget();
+        return;
     }
+
+    m_api->genTextures(1, &m_backdropTexture);
+    bindTextureId(m_backdropTexture);
+    m_api->texImage2D(GL_TEXTURE_2D, 0, GL_RGBA, BACKDROP_WIDTH, BACKDROP_HEIGHT, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    setTextureFiltering();
+    m_api->genFramebuffers(1, &m_backdropFramebuffer);
+    m_api->bindFramebuffer(GL_FRAMEBUFFER, m_backdropFramebuffer);
+    m_api->framebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_backdropTexture, 0);
+    bindTextureId(0);
+    m_api->bindFramebuffer(GL_FRAMEBUFFER, m_framebuffer);
 }
 
 void GlBackend::setClip(std::int32_t minX, std::int32_t minY, std::int32_t maxX, std::int32_t maxY)
@@ -917,6 +1005,7 @@ void GlBackend::setGamma(float gamma)
 {
     m_api->useProgram(m_displayProgram);
     m_api->uniform1f(m_displayGamma, gamma);
+    m_gamma = gamma;
     restoreProgram();
 }
 
@@ -1101,6 +1190,53 @@ void GlBackend::clearUnusedArea(const DisplayRect& display)
     }
 }
 
+void GlBackend::drawBackdropPass(GLuint texture, const TextureRegion& region, float stepX, float stepY, float brightness, float gamma)
+{
+    const float textureCoords[4][2] = {
+        {region.left, region.top},
+        {region.left, region.bottom},
+        {region.right, region.top},
+        {region.right, region.bottom},
+    };
+    m_api->vertexAttribPointer(static_cast<GLuint>(m_backdropTexCoord), 2, GL_FLOAT, GL_FALSE, 0, textureCoords);
+    m_api->uniform1f(m_backdropStepX, stepX);
+    m_api->uniform1f(m_backdropStepY, stepY);
+    m_api->uniform1f(m_backdropBrightness, brightness);
+    m_api->uniform1f(m_backdropGamma, gamma);
+    bindTextureId(texture);
+    m_api->drawArrays(GL_TRIANGLE_STRIP, 0, 4);
+}
+
+/* Fills the window with a blurred, darkened copy of the 4:3 content. */
+void GlBackend::drawBackdrop()
+{
+    constexpr float BRIGHTNESS = 0.45F;
+    constexpr float WIDTH = static_cast<float>(BACKDROP_WIDTH);
+    constexpr float HEIGHT = static_cast<float>(BACKDROP_HEIGHT);
+
+    m_api->disableVertexAttribArray(static_cast<GLuint>(m_displayPosition));
+    m_api->disableVertexAttribArray(static_cast<GLuint>(m_displayTexCoord));
+    m_api->useProgram(m_backdropProgram);
+    m_api->enableVertexAttribArray(static_cast<GLuint>(m_backdropPosition));
+    m_api->enableVertexAttribArray(static_cast<GLuint>(m_backdropTexCoord));
+    m_api->vertexAttribPointer(static_cast<GLuint>(m_backdropPosition), 2, GL_FLOAT, GL_FALSE, 0, DISPLAY_VERTICES);
+
+    const TextureRegion region = backdropRegion(m_windowWidth, m_windowHeight);
+    m_api->bindFramebuffer(GL_FRAMEBUFFER, m_backdropFramebuffer);
+    setViewport(0, 0, BACKDROP_WIDTH, BACKDROP_HEIGHT);
+    setScissor(0, 0, BACKDROP_WIDTH, BACKDROP_HEIGHT);
+    drawBackdropPass(m_colorTexture, region, (region.right - region.left) / WIDTH / 4.0F, (region.top - region.bottom) / HEIGHT / 4.0F, 1.0F, 1.0F);
+
+    m_api->bindFramebuffer(GL_FRAMEBUFFER, 0);
+    setViewport(0, 0, m_windowWidth, m_windowHeight);
+    setScissor(0, 0, m_windowWidth, m_windowHeight);
+    drawBackdropPass(m_backdropTexture, TextureRegion{0.0F, 1.0F, 0.0F, 1.0F}, 1.5F / WIDTH, 1.5F / HEIGHT, BRIGHTNESS, m_gamma);
+
+    m_api->disableVertexAttribArray(static_cast<GLuint>(m_backdropPosition));
+    m_api->disableVertexAttribArray(static_cast<GLuint>(m_backdropTexCoord));
+    bindDisplayProgram();
+}
+
 bool GlBackend::swap()
 {
     if (!m_initialized)
@@ -1126,6 +1262,16 @@ bool GlBackend::swap()
 
     setViewport(display.x, height - display.height - display.y, display.width, display.height);
     setScissor(display.x, height - display.height - display.y, display.width, display.height);
+
+    const DisplayRect content = fitDisplayRect(width, height, false);
+    if (m_targetDisplayMode == nfs::app::DISPLAY_MODE_WIDESCREEN && !m_frameFillsTarget && !sizeChanged &&
+        (content.width != width || content.height != height))
+    {
+        drawBackdrop();
+        setViewport(0, 0, width, height);
+        setScissor(content.x, height - content.height - content.y, content.width, content.height);
+    }
+    m_frameStarted = false;
 
     bindTextureId(m_colorTexture);
     m_api->drawArrays(GL_TRIANGLE_STRIP, 0, 4);

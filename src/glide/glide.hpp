@@ -67,6 +67,19 @@ DisplayRect fitDisplayRect(std::int32_t windowWidth, std::int32_t windowHeight, 
  * target. */
 DisplayRect displayRectForMode(std::int32_t windowWidth, std::int32_t windowHeight, std::int32_t displayMode);
 
+/* Texture coordinates inside the full render target; top > bottom (GL). */
+struct TextureRegion
+{
+    float left = 0.0F;
+    float right = 0.0F;
+    float bottom = 0.0F;
+    float top = 0.0F;
+};
+
+/* Part of the centered 4:3 content that, scaled up uniformly, covers the whole
+ * window; used to fill the bars beside menus and movies. */
+TextureRegion backdropRegion(std::int32_t windowWidth, std::int32_t windowHeight);
+
 /* Everything the Glide frontend needs from a rendering backend. Only state
  * changes and batch submission cross this boundary, never single vertices. */
 class IGlideBackend

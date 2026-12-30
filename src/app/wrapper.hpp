@@ -27,6 +27,7 @@ extern std::int32_t g_vsync;
  * ratio). Synced from the game config at render time. */
 extern std::atomic<std::int32_t> g_displayMode;
 extern bool g_startFullscreen;
+extern bool g_supersampling;
 extern bool g_windowResized;
 /* True while a race frame renders full-window aspect in display mode 3.
  * Reset at the end of each race frame; menu/loading frames stay 4:3. */

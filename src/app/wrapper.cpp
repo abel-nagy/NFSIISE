@@ -72,6 +72,7 @@ std::int32_t g_windowHeight = GAME_HEIGHT;
 std::int32_t g_vsync = 1;
 std::atomic<std::int32_t> g_displayMode{DISPLAY_MODE_WIDESCREEN};
 bool g_startFullscreen = true;
+bool g_supersampling = false;
 bool g_windowResized = false;
 std::atomic<bool> g_fullAspectFrame{false};
 std::atomic<bool> g_presentedFullAspect{false};

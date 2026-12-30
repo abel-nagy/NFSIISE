@@ -176,6 +176,7 @@ EXTERNS = {
     "hud_node_end_wrap": (0, CDECL, frozenset(), frozenset(), False, False),
     "hud_start_lights_begin_wrap": (2, CDECL, frozenset(), frozenset(), False, False),
     "hud_start_lights_end_wrap": (0, CDECL, frozenset(), frozenset(), False, False),
+    "movie_frame_draw_wrap": (3, CDECL, frozenset(), frozenset((0,)), False, False),
     "pause_menu_begin_wrap": (0, CDECL, frozenset(), frozenset(), False, False),
     "pause_menu_end_wrap": (0, CDECL, frozenset(), frozenset(), False, False),
     "display_mode_set_wrap": (1, CDECL, frozenset(), frozenset(), False, False),
