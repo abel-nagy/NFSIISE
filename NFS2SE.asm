@@ -30,6 +30,7 @@ extern hud_node_begin_wrap
 extern hud_node_end_wrap
 extern hud_start_lights_begin_wrap
 extern hud_start_lights_end_wrap
+extern movie_frame_draw_wrap
 extern pause_menu_begin_wrap
 extern pause_menu_end_wrap
 extern display_mode_set_wrap
@@ -44560,102 +44561,11 @@ sub_424710: ;SUBROUTINE
 	push 2
 	call sub_497680
 	call sub_49769C
-	xor edx, edx
-	mov ecx, dword [dword_4EB554]
-	mov [esp], edx
-	test ecx, ecx
-	jle loc_424877
-	mov ecx, dword_4E8D4C
-	mov [esp+8], edx
-	mov [esp+4], edx
-	mov [esp+0Ch], ecx
-
-loc_424755:
-	mov ebp, dword [dword_4EB564]
-	xor edi, edi
-	test ebp, ebp
-	jle loc_42483E
-	mov eax, [esp+4]
-	mov [esp+14h], eax
-	mov eax, [esp+0Ch]
-	mov ebp, [esp+0Ch]
-	mov [esp+10h], eax
-	add eax, 20h
-	mov esi, [esp+8]
-	mov [esp+20h], eax
-	mov eax, [esp+0Ch]
-	mov [esp+1Ch], edi
-	add eax, 40h
-	add ebp, 60h
-	mov [esp+18h], eax
-
-loc_424796:
-	push 0
-	mov edx, [esp+18h]
-	mov eax, dword [dword_4EB56C]
-	mov ecx, dword [dword_4EB578]
-	mov ebx, dword [dword_4EB574]
-	push eax
-	mov eax, [esp+24h]
-	neg edx
-	neg eax
-	call sub_492F98
-	mov eax, dword [dword_4EB54C]
-	mov eax, [eax+20h]
-	push 0
-	add eax, 10h
-	push eax
-	mov edx, dword dword_4E8C0C[esi]
-	push edx
-	call sub_49755C
-	mov ecx, dword dword_4E8C0C[esi]
-	push ecx
-	add esi, 4
-	mov ebx, [esp+14h]
-	call sub_4975E8
-	mov edx, [esp+18h]
-	push ebp
-	mov ecx, [esp+24h]
-	mov eax, edi
-	push edx
-	shl eax, 7
-	push ecx
-	add eax, ebx
-	add ebp, 80h
-	push eax
-	inc edi
-	mov ebx, [esp+30h]
-	call sub_497B24
-	mov eax, [esp+18h]
-	mov edx, [esp+1Ch]
-	add ebx, 80h
-	mov ecx, dword [dword_4EB564]
-	mov [esp+20h], ebx
-	add eax, 80h
-	add edx, 40h
-	mov [esp+18h], eax
-	mov [esp+1Ch], edx
-	cmp edi, ecx
-	jl loc_424796
-
-loc_42483E:
-	mov ebx, [esp+0Ch]
-	mov esi, [esp+8]
-	mov edi, [esp+4]
-	mov ebp, [esp]
-	mov edx, dword [dword_4EB554]
-	add ebx, 500h
-	add esi, 28h
-	add edi, 40h
-	inc ebp
-	mov [esp+0Ch], ebx
-	mov [esp+8], esi
-	mov [esp+4], edi
-	mov [esp], ebp
-	cmp ebp, edx
-	jl loc_424755
-
-loc_424877:
+	push dword [dword_4EB56C] ;Height
+	push dword [dword_4EB578] ;Width
+	push dword [dword_4EB574] ;Decoded frame
+	call movie_frame_draw_wrap
+	add esp, 0Ch
 	call sub_4976B8
 	add esp, 24h
 	pop ebp
