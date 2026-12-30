@@ -40,6 +40,7 @@ struct GlApi
     void (APIENTRY* texImage2D)(GLenum target, GLint level, GLint internalFormat, GLsizei width, GLsizei height, GLint border, GLenum format, GLenum type, const void* pixels) = nullptr;
     void (APIENTRY* texSubImage2D)(GLenum target, GLint level, GLint xoffset, GLint yoffset, GLsizei width, GLsizei height, GLenum format, GLenum type, const void* pixels) = nullptr;
     void (APIENTRY* texParameteri)(GLenum target, GLenum pname, GLint parameter) = nullptr;
+    void (APIENTRY* generateMipmap)(GLenum target) = nullptr;
 
     GLuint (APIENTRY* createShader)(GLenum type) = nullptr;
     void (APIENTRY* shaderSource)(GLuint shader, GLsizei count, const GLchar* const* string, const GLint* length) = nullptr;

@@ -95,6 +95,7 @@ set(NFS_WRAPPER_SOURCES
     game/cockpit.cpp
     game/hud.cpp
     game/movie.cpp
+    game/terrain.cpp
     game/texture.cpp
     game/timer.cpp
     game/widescreen.cpp
@@ -128,6 +129,7 @@ set(NFS_WRAPPER_HEADERS
     game/cockpit.hpp
     game/hud.hpp
     game/movie.hpp
+    game/terrain.hpp
     game/texture.hpp
     game/timer.hpp
     game/widescreen.hpp

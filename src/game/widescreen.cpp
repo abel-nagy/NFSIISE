@@ -4,6 +4,7 @@
 #include "app/wrapper.hpp"
 #include "glide/glide.hpp"
 
+#include <algorithm>
 #include <atomic>
 #include <cstdint>
 #include <cstring>
@@ -25,6 +26,19 @@ float widescreenProjectionScale(float windowWidth, float windowHeight)
     }
 
     return GAME_ASPECT / aspect;
+}
+
+float horizonScale(float windowWidth, float windowHeight, float radius, float distance)
+{
+    if (!(radius > 0.0F) || !(distance > 0.0F))
+    {
+        return 1.0F;
+    }
+
+    /* The cylinder is made of flat segments, so its sides are not quite a radius away. */
+    constexpr float USABLE_RADIUS = 0.92F;
+    const float needed = 1.0F / widescreenProjectionScale(windowWidth, windowHeight);
+    return std::max(1.0F, needed * distance / (radius * USABLE_RADIUS));
 }
 
 float widescreenVerticalProjectionScale(float windowWidth, float windowHeight)
@@ -80,6 +94,29 @@ std::int32_t widescreen_scale_y_wrap(std::int32_t scaleBits)
         static_cast<float>(nfs::app::g_windowHeight));
     std::memcpy(&scaleBits, &scale, sizeof(scaleBits));
     return scaleBits;
+}
+
+std::int32_t horizon_stretch_wrap(void* points, std::int32_t radius, std::int32_t distance)
+{
+    if (nfs::app::g_displayMode.load(std::memory_order_relaxed) != nfs::app::DISPLAY_MODE_WIDESCREEN ||
+        !nfs::app::g_fullAspectFrame.load(std::memory_order_relaxed))
+    {
+        return 0;
+    }
+
+    const float scale = nfs::game::horizonScale(
+        static_cast<float>(nfs::app::g_windowWidth),
+        static_cast<float>(nfs::app::g_windowHeight),
+        static_cast<float>(radius),
+        static_cast<float>(distance));
+    auto* coordinates = static_cast<std::int32_t*>(points);
+    constexpr std::int32_t POINT_COUNT = 17;
+    for (std::int32_t index = 0; index < POINT_COUNT; ++index)
+    {
+        std::int32_t& x = coordinates[index * 3];
+        x = static_cast<std::int32_t>(static_cast<float>(x) * scale);
+    }
+    return 0;
 }
 
 std::int32_t any_aspect_frame_wrap()

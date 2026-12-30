@@ -124,6 +124,10 @@ There are no command-line or environment-variable configuration overrides.
   copy of the picture instead of black bars.
 - Movies are drawn in full color without the original 16-bit dithering.
 - Optional 2x supersampling (`video.supersampling`) for smooth edges.
+- Longer view distance in single player. Gaps between nearby parts of the road
+  are filled with generated terrain, so distant parts do not hang in the air.
+- The sky reaches the edges of ultrawide windows.
+- Mipmaps and anisotropic filtering keep distant roads sharp and stable.
 
 ## Function keys in-game
 

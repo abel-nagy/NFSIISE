@@ -5,6 +5,7 @@
 #include "game/cockpit.hpp"
 #include "game/movie.hpp"
 #include "game/texture.hpp"
+#include "game/terrain.hpp"
 #include "game/widescreen.hpp"
 #include "glide/glide.hpp"
 #include "win32/crt.hpp"
@@ -639,6 +640,13 @@ TEST(GlideTest, ShutdownWithoutBackendIsSafe)
 
 TEST(WidescreenTest, ProjectionScaleSupportsAnyAspectRatio)
 {
+    /* Already wide enough, slightly too narrow, and much too narrow. */
+    EXPECT_FLOAT_EQ(nfs::game::horizonScale(640.0F, 480.0F, 1500.0F, 1000.0F), 1.0F);
+    EXPECT_FLOAT_EQ(nfs::game::horizonScale(1920.0F, 1080.0F, 1500.0F, 1000.0F), 1.0F);
+    EXPECT_GE(1.5F * nfs::game::horizonScale(3440.0F, 1440.0F, 1500.0F, 1000.0F), 3440.0F / 1440.0F / (4.0F / 3.0F));
+    EXPECT_GE(1.5F * nfs::game::horizonScale(3840.0F, 1080.0F, 1500.0F, 1000.0F), 3840.0F / 1080.0F / (4.0F / 3.0F));
+    EXPECT_FLOAT_EQ(nfs::game::horizonScale(3440.0F, 1440.0F, 0.0F, 1000.0F), 1.0F);
+
     EXPECT_FLOAT_EQ(nfs::game::widescreenProjectionScale(640.0F, 480.0F), 1.0F);
     EXPECT_FLOAT_EQ(nfs::game::widescreenProjectionScale(800.0F, 600.0F), 1.0F);
     EXPECT_FLOAT_EQ(nfs::game::widescreenProjectionScale(1280.0F, 720.0F), 0.75F);
@@ -1795,6 +1803,185 @@ TEST(MovieTest, FillsScreenHeightKeepingProportions)
     EXPECT_FLOAT_EQ(rect.bottom, 480.0F);
     EXPECT_NEAR(rect.right - rect.left, 651.43F, 0.01F);
     EXPECT_NEAR(rect.left + rect.right, 640.0F, 0.01F);
+}
+
+/* Straight strip of 40 m wide ground made of 8 m long polygons, with a
+ * different texture (100) along both sides. */
+void addStrip(nfs::game::Track& track, float x, float height, std::int16_t texture, float length = 400.0F)
+{
+    for (float y = 0.0F; y < length; y += 8.0F)
+    {
+        for (float left = x; left < x + 40.0F; left += 8.0F)
+        {
+            const float right = left + 8.0F;
+            const std::int16_t used = left == x || right == x + 40.0F ? std::int16_t{100} : texture;
+            track.ground.push_back({{{{left, height, y}, {left, height, y + 8.0F}, {right, height, y + 8.0F}, {right, height, y}}}, used, true});
+        }
+    }
+}
+
+TEST(TerrainTest, FillsGapBetweenNearbyRoads)
+{
+    nfs::game::Track track;
+    addStrip(track, 0.0F, 0.0F, 7);
+    addStrip(track, 120.0F, 20.0F, 9);
+    track.chunks = {{20.0F, 0.0F, 200.0F}, {140.0F, 20.0F, 200.0F}};
+    const nfs::game::Terrain terrain(track);
+
+    EXPECT_TRUE(terrain.covered(20.0F, 200.0F));
+    EXPECT_TRUE(terrain.covered(80.0F, 200.0F));
+    EXPECT_FALSE(terrain.covered(-60.0F, 200.0F));
+    EXPECT_FALSE(terrain.covered(220.0F, 200.0F));
+    EXPECT_TRUE(terrain.connected(0, 1));
+
+    const auto models = terrain.models();
+    ASSERT_FALSE(models.empty());
+    bool middle = false;
+    for (const auto& model : models)
+    {
+        EXPECT_LE(model.vertices.size(), 256U);
+        ASSERT_EQ(model.polygons.size(), model.indices.size());
+        for (const auto& polygon : model.polygons)
+        {
+            EXPECT_TRUE(polygon.texture == 7 || polygon.texture == 9);
+            for (const auto& point : polygon.points)
+            {
+                const float x = model.origin.x + point.x;
+                const float height = model.origin.z + point.z;
+                EXPECT_GE(height, -1.0F);
+                EXPECT_LE(height, 20.0F);
+                if (std::abs(x - 80.0F) < 4.1F && std::abs(model.origin.y + point.y - 200.0F) < 8.1F)
+                {
+                    EXPECT_NEAR(height, 10.0F, 2.5F);
+                    middle = true;
+                }
+            }
+        }
+    }
+    EXPECT_TRUE(middle);
+}
+
+TEST(TerrainTest, KeepsAddedGroundBelowOriginal)
+{
+    /* Two high roads with a narrow low one between them, not aligned to cells. */
+    nfs::game::Track track;
+    addStrip(track, 0.0F, 30.0F, 7);
+    addStrip(track, 120.0F, 30.0F, 7);
+    for (float y = 0.0F; y < 400.0F; y += 8.0F)
+    {
+        track.ground.push_back({{{{81.0F, 0.0F, y}, {81.0F, 0.0F, y + 8.0F}, {85.0F, 0.0F, y + 8.0F}, {85.0F, 0.0F, y}}}, 7, true});
+    }
+    track.chunks = {{20.0F, 30.0F, 200.0F}};
+    for (const auto& model : nfs::game::Terrain(track).models())
+    {
+        for (const auto& polygon : model.polygons)
+        {
+            const float left = model.origin.x + polygon.points[0].x;
+            if (left < 83.0F && left + nfs::game::Terrain::CELL > 83.0F)
+            {
+                float height = 0.0F;
+                for (std::size_t i = 0; i < 4; ++i)
+                {
+                    const float t = (83.0F - left) / nfs::game::Terrain::CELL;
+                    height += 0.5F * (model.origin.z + polygon.points[i].z) * (polygon.points[i].x > polygon.points[0].x ? t : 1.0F - t);
+                }
+                EXPECT_LE(height, 0.0F);
+            }
+        }
+    }
+}
+
+TEST(TerrainTest, LeavesDistantRoadsUnconnected)
+{
+    nfs::game::Track track;
+    addStrip(track, 0.0F, 0.0F, 7, 2000.0F);
+    addStrip(track, 600.0F, 0.0F, 7, 2000.0F);
+    track.chunks = {{20.0F, 0.0F, 1000.0F}, {620.0F, 0.0F, 1000.0F}, {20.0F, 0.0F, 1100.0F}};
+    const nfs::game::Terrain terrain(track);
+
+    EXPECT_FALSE(terrain.covered(320.0F, 1000.0F));
+    EXPECT_FALSE(terrain.connected(0, 1));
+    EXPECT_TRUE(terrain.connected(0, 2));
+    EXPECT_TRUE(terrain.models().empty());
+
+    std::array<std::int16_t, 100> list{};
+    list.fill(-1);
+    list[0] = 0;
+    nfs::game::extendChunkList(list, 0, terrain);
+    EXPECT_EQ(list[1], 2);
+    EXPECT_EQ(list[2], -1);
+}
+
+TEST(TerrainTest, ExtendsChunkListUpToLimit)
+{
+    nfs::game::Track track;
+    addStrip(track, 0.0F, 0.0F, 7, 3200.0F);
+    for (int i = 0; i < 100; ++i)
+    {
+        track.chunks.push_back({20.0F, 0.0F, 16.0F + 32.0F * static_cast<float>(i)});
+    }
+    const nfs::game::Terrain terrain(track);
+    std::array<std::int16_t, 100> list{};
+    list.fill(-1);
+    list[0] = 50;
+    list[1] = 51;
+    nfs::game::extendChunkList(list, 50, terrain);
+    EXPECT_EQ(list[1], 51);
+    EXPECT_EQ(list[2], 49);
+    EXPECT_EQ(list[3], 52);
+    EXPECT_NE(list[nfs::game::VIEW_CHUNK_COUNT - 1], -1);
+    EXPECT_EQ(list[nfs::game::VIEW_CHUNK_COUNT], -1);
+
+    /* An invalid chunk number must not change anything. */
+    const auto copy = list;
+    nfs::game::extendChunkList(list, 100, terrain);
+    EXPECT_EQ(list, copy);
+}
+
+TEST(TerrainTest, RejectsMalformedTrack)
+{
+    std::vector<std::uint8_t> file(64, 0xFF);
+    EXPECT_TRUE(nfs::game::parseTrack(file).chunks.empty());
+    std::memcpy(file.data(), "TRAC", 4);
+    EXPECT_TRUE(nfs::game::parseTrack(file).chunks.empty());
+    EXPECT_TRUE(nfs::game::parseTrack({}).ground.empty());
+}
+
+TEST(TerrainTest, AppendsModelsAfterExistingObjects)
+{
+    /* One 8-byte model without vertices and one placed object. */
+    const std::vector<std::uint8_t> models = {16, 0, 0, 0, 8, 0, 1, 0, 8, 0, 0, 0, 0, 0, 0, 0};
+    const std::vector<std::uint8_t> instances = {24, 0, 0, 0, 7, 0, 1, 0, 16, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    nfs::game::TerrainModel model;
+    model.origin = {10.0F, 2.0F, -3.0F};
+    model.vertices = {{0.0F, 0.0F, 0.0F}, {0.0F, 0.0F, 1.0F}, {1.0F, 0.0F, 1.0F}, {1.0F, 0.0F, -0.5F}};
+    model.polygons = {{{}, 5, true}};
+    model.indices = {{0, 1, 2, 3}};
+    const auto objects = nfs::game::appendTerrain(models, instances, std::span(&model, 1));
+
+    ASSERT_EQ(objects.models.size(), 16U + 8U + 24U + 8U);
+    ASSERT_EQ(objects.instances.size(), 40U);
+    EXPECT_EQ(objects.models[0], 56);
+    EXPECT_EQ(objects.models[6], 2);
+    EXPECT_EQ(objects.models[16], 40);
+    EXPECT_EQ(objects.models[20], 4);
+    EXPECT_EQ(objects.models[22], 1);
+    EXPECT_EQ(objects.models[48], 5);
+    std::int16_t y = 0;
+    std::memcpy(&y, &objects.models[24 + 3 * 6 + 4], 2);
+    EXPECT_EQ(y, -128);
+    EXPECT_EQ(objects.instances[6], 2);
+    EXPECT_EQ(objects.instances[24], 16);
+    EXPECT_EQ(objects.instances[26], 1);
+    EXPECT_EQ(objects.instances[27], 1);
+    std::int32_t origin = 0;
+    std::memcpy(&origin, &objects.instances[36], 4);
+    EXPECT_EQ(origin, -3 * 65536);
+
+    const auto fresh = nfs::game::appendTerrain({}, {}, std::span(&model, 1));
+    EXPECT_EQ(fresh.models[4], 8);
+    EXPECT_EQ(fresh.instances[4], 7);
+    EXPECT_EQ(fresh.instances[11], 0);
 }
 
 TEST(GlideTest, BackdropCoversWindowWithCroppedContent)

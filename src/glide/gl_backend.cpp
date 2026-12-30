@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -276,6 +277,13 @@ bool GlBackend::initialize(std::string& error)
     m_api->texParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     m_api->texImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, whitePixel);
     bindTextureId(0);
+
+    if (SDL_GL_ExtensionSupported("GL_EXT_texture_filter_anisotropic") ||
+        SDL_GL_ExtensionSupported("GL_ARB_texture_filter_anisotropic"))
+    {
+        m_api->getIntegerv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &m_anisotropy);
+        m_anisotropy = std::clamp(m_anisotropy, 1, 16);
+    }
 
     m_textureIds.assign(TEXTURE_MEMORY_SIZE / 4, 0);
     m_gameVertexSource = nullptr;
@@ -1333,6 +1341,22 @@ void GlBackend::setTextureFiltering()
     m_api->texParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 }
 
+void GlBackend::updateMipmaps(std::uint32_t width, std::uint32_t height)
+{
+    /* OpenGL ES 2.0 has no mipmaps for other sizes. */
+    if (m_kind == platform::GlApiKind::Es && (!std::has_single_bit(width) || !std::has_single_bit(height)))
+    {
+        m_api->texParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        return;
+    }
+    m_api->generateMipmap(GL_TEXTURE_2D);
+    m_api->texParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    if (m_anisotropy > 1)
+    {
+        m_api->texParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, m_anisotropy);
+    }
+}
+
 void GlBackend::destroyTextures()
 {
     for (GLuint& id : m_textureIds)
@@ -1421,8 +1445,9 @@ void GlBackend::uploadTexture(std::uint32_t address, std::int32_t format, std::u
         break;
     default:
         /* Paletted textures get their image when a palette is selected. */
-        break;
+        return;
     }
+    updateMipmaps(width, height);
 }
 
 void GlBackend::uploadPalettedTexture(
@@ -1467,6 +1492,7 @@ void GlBackend::uploadPalettedTexture(
         m_api->texImage2D(GL_TEXTURE_2D, 0, GL_RGBA, textureWidth, textureHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, m_paletteBuffer.data());
         m_textureStorage[slot] = TextureStorage{width, height, GR_TEXFMT_P_8};
     }
+    updateMipmaps(width, height);
 }
 
 void GlBackend::bindTexture(std::uint32_t address)

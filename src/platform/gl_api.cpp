@@ -88,6 +88,7 @@ bool GlApi::load(std::string& error)
         }                                                                             \
     } while (false)
 
+    NFS_LOAD_GL_FRAMEBUFFER(generateMipmap, "glGenerateMipmap", "glGenerateMipmapEXT");
     NFS_LOAD_GL_FRAMEBUFFER(genFramebuffers, "glGenFramebuffers", "glGenFramebuffersEXT");
     NFS_LOAD_GL_FRAMEBUFFER(bindFramebuffer, "glBindFramebuffer", "glBindFramebufferEXT");
     NFS_LOAD_GL_FRAMEBUFFER(framebufferTexture2D, "glFramebufferTexture2D", "glFramebufferTexture2DEXT");

@@ -59,6 +59,7 @@ private:
 
     GLuint acquireTexture(std::uint32_t address);
     void setTextureFiltering();
+    void updateMipmaps(std::uint32_t width, std::uint32_t height);
     void destroyTextures();
     void setViewport(GLint x, GLint y, GLsizei width, GLsizei height);
     void setScissor(GLint x, GLint y, GLsizei width, GLsizei height);
@@ -178,6 +179,7 @@ private:
     GLuint m_overlayWhiteTexture = 0;
     const BatchVertex* m_gameVertexSource = nullptr;
     std::vector<std::uint32_t> m_paletteBuffer;
+    GLint m_anisotropy = 1;
     GLint m_viewport[4] = {};
     GLint m_scissor[4] = {};
     std::int32_t m_activeTextureUnit = TEXTURE_UNIT;
