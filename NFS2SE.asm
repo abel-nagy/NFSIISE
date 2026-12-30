@@ -31,6 +31,9 @@ extern hud_node_end_wrap
 extern hud_start_lights_begin_wrap
 extern hud_start_lights_end_wrap
 extern movie_frame_draw_wrap
+extern extend_chunk_list_wrap
+extern terrain_load_wrap
+extern horizon_stretch_wrap
 extern pause_menu_begin_wrap
 extern pause_menu_end_wrap
 extern display_mode_set_wrap
@@ -57670,6 +57673,12 @@ sub_42E660: ;SUBROUTINE
 	sub esp, 44h
 	mov esi, eax
 	mov ebx, edx
+	push dword [dword_4EEBE4] ;Distance for flat projection
+	push dword [dword_4EEBEC] ;Radius of the horizon
+	push esi ;Points of the horizon
+	call horizon_stretch_wrap
+	add esp, 0Ch
+	mov eax, esi
 	xor edx, edx
 
 loc_42E66C:
@@ -59248,11 +59257,11 @@ sub_430870: ;SUBROUTINE
 	push edx
 	mov edx, aCNfs2seGame3ra ; "c:\\nfs2se\\game\\3rash\\platform.c"
 	mov ecx, 0B9h
-	mov dword [eax], 0AF000h
+	mov dword [eax], 400000h
 	xor ebx, ebx
 	mov eax, aDynamicRenderi ; "Dynamic rendering buffer"
 	mov dword [dword_4DB1D8], edx
-	mov edx, 0AF000h
+	mov edx, 400000h
 	mov dword [dword_4DB1DC], ecx
 	call sub_484498
 	pop edx
@@ -88917,11 +88926,11 @@ sub_446B20: ;SUBROUTINE
 	jmp off_446B10[esi*4] ; switch jump
 
 loc_446B8C:
-	mov dword [eax+0A4h], 1F40000h ; jumptable 00446B85 case 0
-	mov dword [eax+0A8h], 1F40000h
+	mov dword [eax+0A4h], 7D00000h ;Polygon and object view distance ; jumptable 00446B85 case 0
+	mov dword [eax+0A8h], 7D00000h ;Chunk view distance
 	mov dword [eax+0ACh], 6E0000h
 	mov dword [eax+0B0h], 960000h
-	mov dword [eax+0B4h], 7D0h
+	mov dword [eax+0B4h], 4E20h ;Polygon limit
 	mov dword [eax+0B8h], 2Ah
 
 loc_446BC8:
@@ -89618,6 +89627,14 @@ loc_4473AD:
 
 loc_4473C4:
 	mov dword [dword_51180C], esi
+	mov eax, [esp]
+	movsx edx, word [esi+eax*2]
+	imul eax, eax, 118h
+	lea eax, [esi+eax+49Ch]
+	push edx ;Chunk
+	push eax ;List of visible chunks
+	call extend_chunk_list_wrap
+	add esp, 8
 	add esp, 0Ch
 	pop ebp
 	pop edi
@@ -90447,6 +90464,8 @@ loc_447FD1:
 	jmp loc_447E79
 
 loc_447FDF:
+	mov eax, dword [dword_4D5BFC+0Ch]
+	mov dword [dword_5117CC], eax ;Not set yet when no chunk was drawn
 	mov eax, 0Bh
 	call sub_480A00
 	mov eax, dword [dword_5117AC]
@@ -91939,6 +91958,7 @@ loc_449214:
 	mov edx, 10h
 	xor eax, eax
 	call sub_446B20
+	mov dword [dword_50DFA0+0B8h], 48h ;VIEW_CHUNK_COUNT, single player only
 	mov ecx, dword_50FBA0
 	mov ebx, dword_50DF74
 	mov edx, 10h
@@ -91963,6 +91983,13 @@ loc_449243:
 	call sub_449640
 	call sub_446440
 	mov esi, eax
+	push dword_5117C8 ;Placed whole-track objects
+	push dword_5117D4 ;Models of whole-track objects
+	push edi ;Track file size
+	push esi ;Track file
+	push dword [dword_5117B0] ;Track number
+	call terrain_load_wrap
+	add esp, 14h
 	lea eax, [esp+4]
 	call sub_488570
 	jmp loc_449292
@@ -92041,29 +92068,7 @@ loc_449380:
 ;sub_449120 endp
 
 sub_4493C0: ;SUBROUTINE
-	push edx
-	add eax, 14h
-	call sub_449490
-	test eax, eax
-	jz loc_4493E5
-	push ecx
-	mov ecx, dword [dword_5117C4]
-	mov eax, dword [dword_5117A8]
-	add eax, ecx
-	mov al, [eax]
-	and eax, 0FFh
-	pop ecx
-	pop edx
-	ret
-
-loc_4493E5:
-	mov edx, dword [dword_5118A0]
-	mov eax, dword [dword_5117C4]
-	add eax, edx
-	mov edx, dword [dword_5117A8]
-	mov al, [edx+eax]
-	and eax, 0FFh
-	pop edx
+	mov eax, 64h ;Ignore reduced view distances from .DIS files
 	ret
 ;sub_4493C0 endp
 
