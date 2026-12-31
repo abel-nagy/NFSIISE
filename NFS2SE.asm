@@ -57693,13 +57693,14 @@ sub_42E660: ;SUBROUTINE
 	sub esp, 44h
 	mov esi, eax
 	mov ebx, edx
+	push dword [dword_51221C] ;Track file
 	push dword_4D5268 ;Place of the view on the screen
 	push dword_4D5294 ;Scale and middle of the projection
 	push dword [dword_4EEBE4] ;Distance for flat projection
 	push dword [dword_4EEBEC] ;Radius of the horizon
 	push esi ;Points of the horizon
 	call horizon_points_wrap
-	add esp, 14h
+	add esp, 18h
 	mov eax, esi
 	xor edx, edx
 
