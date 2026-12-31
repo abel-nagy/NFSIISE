@@ -91851,6 +91851,10 @@ loc_449243:
 	cmp dword [dword_512208], 1
 	jz loc_chunk_distance_kept ;Split screen
 	mov dword [dword_50E048], 0B500000h ;Chunk view distance, 500 m in sub_4465C0: the longest whose square fits
+	mov dword [dword_50DFA0+164h], 0B500000h ;The same for the rear view mirror, which showed 6 chunks up to 100 m
+	mov dword [dword_50DFA0+168h], 0B500000h
+	mov dword [dword_50DFA0+174h], 3FFFFFFFh ;No polygon limit
+	mov dword [dword_50DFA0+178h], 12Ch ;The whole track
 
 loc_chunk_distance_kept:
 	lea eax, [esp+4]
@@ -116996,7 +117000,13 @@ loc_45BF72:
 loc_45BF93:
 	mov esi, dword [dword_512A98]
 	cmp esi, 0Ah
+	jl loc_road_markings_kept
+	cmp dword [dword_50E048], 0B500000h ;Set only when the whole track is drawn
+	jnz loc_45BFC8
+	cmp esi, 12Ch
 	jge loc_45BFC8
+
+loc_road_markings_kept:
 	mov ecx, dword [dword_512A9C]
 	mov dword dword_512A44[esi*8], ecx
 	mov ecx, dword [dword_512A94]
@@ -234362,7 +234372,7 @@ dword_512A3C: dd ?
 dword_512A40: dd ?
 dword_512A44: dd ?
 dword_512A48: dd ?
-	times 12h dd ?
+	times 256h dd ? ;First and last road marking of 300 chunks, 10 originally
 dword_512A94: dd ?
 dword_512A98: dd ?
 dword_512A9C: dd ?
