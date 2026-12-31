@@ -14,6 +14,7 @@
 ## Test tools (`build/devtools`, local only)
 - `mkdbg.sh` builds `b-new/nfs2se` from a copy of the working tree with the test switches of `dbgsrc.py` (`NFS_SKIP`, `NFS_NOALL`, `NFS_NOFILL`, `NFS_NOWIDE`, `NFS_TRACK`) and its `DBG` lines in `game.log`: chunks that reach drawing, polygons, rendering buffer use, view distances. `mkdbg.sh old` builds the `enhanced-graphics` baseline into `b-old`.
 - `race.sh`, `batch.sh` (all tracks and start chunks) and `keys.sh` (menu keys, split screen) run isolated headless races with screenshots in `runs/`.
+- Memory: the headless games use system memory for graphics. At most 3 at once (`batch.sh` does this), never next to a build or another run; `race.sh` and `keys.sh` refuse to start below 5 GB available.
 - A crash: pass `gdbrun.sh` to `race.sh` as the binary for a backtrace; `gdbwatch.sh` with `WATCH_ADDR` reports who writes to an address.
 - A claim about what is drawn needs the `DBG chunks` count, not a polygon count: polygons rise for other reasons too.
 - Menu slots: 0 = TR00, 1 = TR02, 2 = TR04, 3 = TR05, 4 = TR03, 5 = TR06, 6 = TR07. `race.sh` serves TR08 as slot 0 when asked for track 8; add `NFS_TRACK=8` so the code treats it as Monolithic Studios.
