@@ -124,8 +124,9 @@ There are no command-line or environment-variable configuration overrides.
   copy of the picture instead of black bars.
 - Movies are drawn in full color without the original 16-bit dithering.
 - Optional 2x supersampling (`video.supersampling`) for smooth edges.
-- The whole track is drawn in single player, as far as it can be seen
-  (Monolithic Studios keeps its original view distance). Gaps between nearby
+- The whole track is drawn in single player, as far as it can be seen,
+  with its road markings and in the rear view mirror too (Monolithic Studios
+  keeps its original view distance). Gaps between nearby
   parts of the road are filled with generated terrain; the ground between
   distant parts is not generated yet.
 - The sky reaches the edges of ultrawide windows, and so does the track: parts
