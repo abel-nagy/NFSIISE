@@ -1,5 +1,6 @@
 #include "abi/guest.hpp"
 #include "abi/handle.hpp"
+#include "abi/register_part.hpp"
 #include "app/config.hpp"
 #include "game/audio.hpp"
 #include "game/cockpit.hpp"
@@ -675,6 +676,43 @@ TEST(WidescreenTest, ChunkCullingFollowsWindowWidth)
     EXPECT_FALSE(nfs::game::chunkOutsideView(right, depth, wide));
     EXPECT_FALSE(nfs::game::chunkOutsideView(left, depth, wide));
     EXPECT_TRUE(nfs::game::chunkOutsideView({180, 190, 200, 210}, depth, wide));
+}
+
+TEST(RegisterPartTest, WritesOnlyItsOwnBits)
+{
+    union
+    {
+        std::int32_t eax = 0x12345678;
+        nfs::abi::RegisterPart<std::int16_t, 0> ax;
+        nfs::abi::RegisterPart<std::int8_t, 0> al;
+        nfs::abi::RegisterPart<std::int8_t, 8> ah;
+    };
+    static_assert(sizeof(ax) == 4 && sizeof(al) == 4 && sizeof(ah) == 4);
+
+    EXPECT_EQ(ax, 0x5678);
+    EXPECT_EQ(al, 0x78);
+    EXPECT_EQ(ah, 0x56);
+
+    al = static_cast<std::int8_t>(-1);
+    EXPECT_EQ(eax, 0x123456FF);
+    EXPECT_EQ(al, -1);
+    ah = static_cast<std::int8_t>(-128);
+    EXPECT_EQ(eax, 0x123480FF);
+    EXPECT_EQ(ah, -128);
+    ax = static_cast<std::int16_t>(-2);
+    EXPECT_EQ(eax, 0x1234FFFE);
+
+    /* Copying one register to another must leave the other bits of the target alone. */
+    union
+    {
+        std::int32_t ebx = 0x01020304;
+        nfs::abi::RegisterPart<std::int8_t, 0> bl;
+        nfs::abi::RegisterPart<std::int8_t, 8> bh;
+    };
+    bl = al;
+    EXPECT_EQ(ebx, 0x010203FE);
+    bh = bl;
+    EXPECT_EQ(ebx, 0x0102FEFE);
 }
 
 TEST(WidescreenTest, PolygonCullingFollowsWindowWidth)

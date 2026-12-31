@@ -122,6 +122,7 @@ set(NFS_WRAPPER_HEADERS
     platform/window.hpp
     abi/guest.hpp
     abi/handle.hpp
+    abi/register_part.hpp
     abi/win32.hpp
     app/config.hpp
     app/wrapper.hpp

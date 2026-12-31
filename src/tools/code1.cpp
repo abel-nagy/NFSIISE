@@ -14,6 +14,8 @@
 #include <type_traits>
 #include <utility>
 
+#include "abi/register_part.hpp"
+
 #ifdef SWAP_WINDOW_AND_GL_THREAD
 #include <thread>
 #endif
@@ -558,8 +560,10 @@ struct GuestRef
 
 template<typename T> struct GuestValue { using type = T; };
 template<typename T> struct GuestValue<GuestRef<T>> { using type = T; };
+template<typename T, unsigned S> struct GuestValue<nfs::abi::RegisterPart<T, S>> { using type = T; };
 template<typename T> struct IsGuestRef : false_type {};
 template<typename T> struct IsGuestRef<GuestRef<T>> : true_type {};
+template<typename T, unsigned S> struct IsGuestRef<nfs::abi::RegisterPart<T, S>> : true_type {};
 
 template<typename T>
 using GuestValueT = typename GuestValue<decay_t<T>>::type;
@@ -608,6 +612,13 @@ FnInl(void) swap(T &a, GuestRef<T> b)
     const T av = guestValue(a);
     const T bv = (T)b;
     writeGuest(a, bv);
+    b = av;
+}
+template<typename T, unsigned S>
+FnInl(void) swap(nfs::abi::RegisterPart<T, S> &a, GuestRef<T> b)
+{
+    const T av = a;
+    a = (T)b;
     b = av;
 }
 template<typename T>
@@ -821,14 +832,17 @@ struct CPU
     uint32_t stackBase = 0;
 #endif
 
-    union { int32_t eax = 0; int16_t  ax; struct { int8_t al; int8_t ah; }; };
-    union { int32_t ebx = 0; int16_t  bx; struct { int8_t bl; int8_t bh; }; };
-    union { int32_t ecx = 0; int16_t  cx; struct { int8_t cl; int8_t ch; }; };
-    union { int32_t edx = 0; int16_t  dx; struct { int8_t dl; int8_t dh; }; };
-    union { int32_t esp = 0; int16_t  sp; };
-    union { int32_t ebp = 0; int16_t  bp; };
-    union { int32_t esi = 0; int16_t  si; };
-    union { int32_t edi = 0; int16_t  di; };
+    using Low16 = nfs::abi::RegisterPart<int16_t, 0>;
+    using Low8 = nfs::abi::RegisterPart<int8_t, 0>;
+    using High8 = nfs::abi::RegisterPart<int8_t, 8>;
+    union { int32_t eax = 0; Low16 ax; Low8 al; High8 ah; };
+    union { int32_t ebx = 0; Low16 bx; Low8 bl; High8 bh; };
+    union { int32_t ecx = 0; Low16 cx; Low8 cl; High8 ch; };
+    union { int32_t edx = 0; Low16 dx; Low8 dl; High8 dh; };
+    union { int32_t esp = 0; Low16 sp; };
+    union { int32_t ebp = 0; Low16 bp; };
+    union { int32_t esi = 0; Low16 si; };
+    union { int32_t edi = 0; Low16 di; };
 
     int16_t cs = 0, ds = 0, es = 0, fs = 0, gs = 0, ss = 0;
 
