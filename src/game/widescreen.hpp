@@ -20,6 +20,11 @@ float horizonScale(float windowWidth, float windowHeight, float radius, float di
  * projectionScale is the value of widescreenProjectionScale. */
 bool chunkOutsideView(const std::array<std::int32_t, 4>& side, const std::array<std::int32_t, 4>& depth, float projectionScale);
 
+/* The game leaves out a road marking, skid mark, particle or car shadow when
+ * all of its points are further to a side than they are deep, which fits a 4:3
+ * window only. projectionScale is the value of widescreenProjectionScale. */
+bool polygonOutsideView(const std::array<std::int32_t, 4>& side, const std::array<std::int32_t, 4>& depth, float projectionScale);
+
 /* Vertical projection factor that keeps square pixels for portrait windows.
  * It is 1 for 4:3 and wider windows and shrinks as the window gets narrower. */
 float widescreenVerticalProjectionScale(float windowWidth, float windowHeight);

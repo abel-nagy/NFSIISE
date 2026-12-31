@@ -170,6 +170,7 @@ EXTERNS = {
     "getsockname_wrap": (3, STDCALL, frozenset(), frozenset((1,2,)), False, False),
     "horizon_stretch_wrap": (3, CDECL, frozenset(), frozenset((0,)), False, False),
     "chunk_outside_view_wrap": (1, CDECL, frozenset(), frozenset((0,)), False, False),
+    "polygon_outside_view_wrap": (4, CDECL, frozenset(), frozenset((0, 1, 2, 3)), False, False),
     "widescreen_scale_wrap": (1, CDECL, frozenset(), frozenset(), False, False),
     "widescreen_scale_y_wrap": (1, CDECL, frozenset(), frozenset(), False, False),
     "any_aspect_frame_wrap": (0, CDECL, frozenset(), frozenset(), False, False),

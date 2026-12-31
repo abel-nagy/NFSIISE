@@ -677,6 +677,25 @@ TEST(WidescreenTest, ChunkCullingFollowsWindowWidth)
     EXPECT_TRUE(nfs::game::chunkOutsideView({180, 190, 200, 210}, depth, wide));
 }
 
+TEST(WidescreenTest, PolygonCullingFollowsWindowWidth)
+{
+    const std::array<std::int32_t, 4> depth = {100, 100, 100, 100};
+
+    /* In a 4:3 window the game hides a polygon whose points are all further to a side than they are deep. */
+    EXPECT_TRUE(nfs::game::polygonOutsideView({120, 130, 150, 160}, depth, 1.0F));
+    EXPECT_TRUE(nfs::game::polygonOutsideView({-120, -130, -150, -160}, depth, 1.0F));
+    EXPECT_FALSE(nfs::game::polygonOutsideView({100, 130, 150, 160}, depth, 1.0F));
+
+    /* Behind the camera, with points on both sides. */
+    EXPECT_TRUE(nfs::game::polygonOutsideView({-5, -5, 5, 5}, {-2, -2, -2, -2}, 1.0F));
+
+    /* A wider window shows more to the sides. */
+    const float wide = nfs::game::widescreenProjectionScale(2560.0F, 1080.0F);
+    EXPECT_FALSE(nfs::game::polygonOutsideView({120, 130, 150, 160}, depth, wide));
+    EXPECT_FALSE(nfs::game::polygonOutsideView({-120, -130, -150, -160}, depth, wide));
+    EXPECT_TRUE(nfs::game::polygonOutsideView({180, 190, 200, 210}, depth, wide));
+}
+
 TEST(WidescreenTest, VerticalProjectionScaleSupportsPortraitWindows)
 {
     EXPECT_FLOAT_EQ(nfs::game::widescreenVerticalProjectionScale(640.0F, 480.0F), 1.0F);
