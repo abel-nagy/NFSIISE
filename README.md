@@ -140,6 +140,10 @@ There are no command-line or environment-variable configuration overrides.
 
 - Generate the ground between distant parts of the track, so they do not float.
 - Continue the sea of a track to the horizon, so that from high places it also reaches the picture of the horizon without a gap.
+- Tune the fog to the longer view distance: far parts of the track are now a single flat colour, because the fog was made to hide where the track used to end.
+- Draw the clouds in the mirror too: its sky is a plain colour.
+- Draw frames at the refresh rate of the display. The game draws 64 per second, one per physics step, which is uneven on 60, 120 or 144 Hz displays.
+- Place the other flat elements (the gradient of the sky, smoke, sparks) without rounding to whole 640x480 pixels, as was done for the horizon.
 - Find the cause of the single slow frames in races: about 8 in 4 minutes, each almost exactly 29 ms instead of 16 ms, so probably a repeating event and not the amount of track drawn. First measure without MangoHud, which may cause them itself.
 
 ## Function keys in-game

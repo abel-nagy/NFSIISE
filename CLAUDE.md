@@ -12,7 +12,7 @@
 - Split screen, Monolithic Studios (track file 8), physics, lap times and network play must behave as before.
 
 ## Test tools (`build/devtools`, local only)
-- `mkdbg.sh` builds `b-new/nfs2se` from a copy of the working tree with the test switches of `dbgsrc.py` (`NFS_SKIP`, `NFS_NOALL`, `NFS_NOFILL`, `NFS_NOWIDE`, `NFS_TRACK`) and its `DBG` lines in `game.log`: chunks that reach drawing, polygons, rendering buffer use, view distances. `mkdbg.sh old` builds the `enhanced-graphics` baseline into `b-old`.
+- `mkdbg.sh` builds `b-new/nfs2se` from a copy of the working tree with the test switches of `dbgsrc.py` (`NFS_SKIP`, `NFS_NOALL`, `NFS_NOFILL`, `NFS_NOWIDE`, `NFS_TRACK`, `NFS_NOFOG`) and its `DBG` lines in `game.log`: chunks that reach drawing, polygons, rendering buffer use, view distances. `mkdbg.sh old` builds the `enhanced-graphics` baseline into `b-old`.
 - `race.sh`, `batch.sh` (all tracks and start chunks) and `keys.sh` (menu keys, split screen) run isolated headless races with screenshots in `runs/`.
 - Memory: the headless games use system memory for graphics. At most 3 at once (`batch.sh` does this), never next to a build or another run; `race.sh` and `keys.sh` refuse to start below 5 GB available.
 - Speed: `framecpu.sh <slot> <chunk> <build dir>...` compares builds side by side by the CPU time of the game thread per drawn frame. Do not use fps: the engine draws at most 64 frames per second, one per physics step. Compare only builds of the same call, and never while the user plays.
