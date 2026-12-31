@@ -3,6 +3,7 @@
 - **Tests**: `tdd`. Configure once with `cmake -S src -B build/work -G Ninja -DNFS_BUILD_TESTS=ON -DSDL3_DIR=$PWD/build/sdl3-devel/usr/lib64/cmake/SDL3`, then build target `nfs2se_core_test` and run it with HOME set to an empty temp dir. The build the user plays with: `cmake --build build/release --target nfs2se`.
 - **Sandbox off for**: `build/devtools/race.sh`, `batch.sh`, `keys.sh` (headless game runs), and `git commit` (signing needs the key).
 - **Visibility**: `public`.
+- **Models**: opus is the minimum for subagents, for gathering too. Never haiku or sonnet: game code is too intricate, and their work has to be revisited.
 - **Priorities**: 1. the original behaviour stays intact (see Rules); 2. how the game looks and feels to play. Staying close to upstream and learning value do not count.
 
 ## Rules
