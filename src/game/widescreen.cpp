@@ -154,15 +154,14 @@ void projectHorizon(std::span<std::int32_t, HORIZON_POINTS * 3> points, float ra
 HorizonCorners horizonCorners(
     const HorizonEdge& upper, const HorizonEdge& lower, std::size_t index, bool mirrored, double upperPart, double lowerPart)
 {
-    /* The game lets the top of a picture run this far past its second end. */
-    constexpr double PAST_THE_END = 0x107AE / 65536.0;
-
     const auto between = [&](const std::array<double, HORIZON_POINTS> HorizonEdge::* axis, std::size_t point, double part) {
         return (lower.*axis)[point] + ((upper.*axis)[point] - (lower.*axis)[point]) * part;
     };
     const auto corners = [&](const std::array<double, HORIZON_POINTS> HorizonEdge::* axis) {
+        /* The game lets the top run a little past the second end. Here that would tilt the picture,
+         * because the two ends have different depths. */
         const double top = between(axis, index, upperPart);
-        const double topEnd = top + (between(axis, index + 1, upperPart) - top) * PAST_THE_END;
+        const double topEnd = between(axis, index + 1, upperPart);
         const double bottom = between(axis, index, lowerPart);
         const double bottomEnd = between(axis, index + 1, lowerPart);
         return mirrored ? std::array<double, 4>{topEnd, top, bottom, bottomEnd} : std::array<double, 4>{top, topEnd, bottomEnd, bottom};

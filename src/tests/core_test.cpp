@@ -780,11 +780,11 @@ TEST(WidescreenTest, HorizonCornersGetThePlaceAndDepthOfTheirEnd)
 
     /* The picture is placed between the edges: its top half way up, its bottom a quarter way up.
      * Corners: top of the first end, top of the second end, then the bottoms the other way round.
-     * The game lets the top run a little past the second end. The nearest corner keeps its depth. */
-    constexpr float PAST = 10.0F * 0x7AE / 65536.0F;
+     * The top does not run past the second end as in the game: with ends of different depths
+     * that would tilt the picture. The nearest corner keeps its depth. */
     const nfs::game::HorizonCorners plain = nfs::game::horizonCorners(upper, lower, 3, false, 0.5, 0.25);
     EXPECT_FLOAT_EQ(plain.x[0], 30.0F);
-    EXPECT_FLOAT_EQ(plain.x[1], 40.0F + PAST);
+    EXPECT_FLOAT_EQ(plain.x[1], 40.0F);
     EXPECT_FLOAT_EQ(plain.x[2], 40.0F);
     EXPECT_FLOAT_EQ(plain.x[3], 30.0F);
     EXPECT_FLOAT_EQ(plain.y[0], 50.0F);
@@ -798,7 +798,7 @@ TEST(WidescreenTest, HorizonCornersGetThePlaceAndDepthOfTheirEnd)
 
     /* A mirrored picture starts at the second end. */
     const nfs::game::HorizonCorners mirrored = nfs::game::horizonCorners(upper, lower, 9, true, 0.5, 0.25);
-    EXPECT_FLOAT_EQ(mirrored.x[0], 100.0F + PAST);
+    EXPECT_FLOAT_EQ(mirrored.x[0], 100.0F);
     EXPECT_FLOAT_EQ(mirrored.x[1], 90.0F);
     EXPECT_FLOAT_EQ(mirrored.x[2], 90.0F);
     EXPECT_FLOAT_EQ(mirrored.x[3], 100.0F);
