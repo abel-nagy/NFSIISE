@@ -23,6 +23,7 @@ extern cockpit_draw_wrap
 extern cockpit_mirror_target_wrap
 extern cockpit_adjust_camera_wrap
 extern widescreen_scale_wrap
+extern chunk_outside_view_wrap
 extern widescreen_scale_y_wrap
 extern any_aspect_frame_wrap
 extern any_aspect_frame_end_wrap
@@ -31,7 +32,7 @@ extern hud_node_end_wrap
 extern hud_start_lights_begin_wrap
 extern hud_start_lights_end_wrap
 extern movie_frame_draw_wrap
-extern extend_chunk_list_wrap
+extern view_chunk_list_wrap
 extern terrain_load_wrap
 extern horizon_stretch_wrap
 extern pause_menu_begin_wrap
@@ -59255,15 +59256,10 @@ sub_430870: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
-	mov edx, aCNfs2seGame3ra ; "c:\\nfs2se\\game\\3rash\\platform.c"
-	mov ecx, 0B9h
-	mov dword [eax], 400000h
-	xor ebx, ebx
-	mov eax, aDynamicRenderi ; "Dynamic rendering buffer"
-	mov dword [dword_4DB1D8], edx
-	mov edx, 400000h
-	mov dword [dword_4DB1DC], ecx
-	call sub_484498
+	mov dword [eax], 1000000h ;Dynamic rendering buffer. Was 4 MB: the whole track needs more than 4 MB a frame
+	push 1000000h
+	call malloc_wrap ;The game's own allocator (sub_484498) gave no memory here, so the buffer started at address 0 and ran into the game's data after 4 MB
+	add esp, 4
 	pop edx
 	pop ecx
 	pop ebx
@@ -89627,14 +89623,6 @@ loc_4473AD:
 
 loc_4473C4:
 	mov dword [dword_51180C], esi
-	mov eax, [esp]
-	movsx edx, word [esi+eax*2]
-	imul eax, eax, 118h
-	lea eax, [esi+eax+49Ch]
-	push edx ;Chunk
-	push eax ;List of visible chunks
-	call extend_chunk_list_wrap
-	add esp, 8
 	add esp, 0Ch
 	pop ebp
 	pop edi
@@ -90148,40 +90136,12 @@ loc_447A37:
 	mov ecx, eax
 	mov eax, [esp+120h]
 	call sub_480540
-	mov eax, [esp]
-	cmp eax, [esp+8]
-	jle loc_447B01
-	mov eax, [esp+30h]
-	cmp eax, [esp+38h]
-	jle loc_447B01
-	mov eax, [esp+60h]
-	cmp eax, [esp+68h]
-	jle loc_447B01
-	mov eax, [esp+90h]
-	cmp eax, [esp+98h]
-	jg loc_447A03
-
-loc_447B01:
-	mov eax, [esp]
-	mov ecx, [esp+8]
-	neg eax
-	cmp eax, ecx
-	jle loc_447B42
-	mov eax, [esp+30h]
-	mov ebx, [esp+38h]
-	neg eax
-	cmp eax, ebx
-	jle loc_447B42
-	mov eax, [esp+60h]
-	mov edx, [esp+68h]
-	neg eax
-	cmp eax, edx
-	jle loc_447B42
-	mov eax, [esp+90h]
-	mov ecx, [esp+98h]
-	neg eax
-	cmp eax, ecx
-	jg loc_447A03
+	mov eax, esp
+	push eax ;Corners of the chunk
+	call chunk_outside_view_wrap ;The original test fits a 4:3 window only
+	add esp, 4
+	test eax, eax
+	jnz loc_447A03
 
 loc_447B42:
 	mov edx, [esp+108h]
@@ -90680,7 +90640,18 @@ loc_4481E8:
 	add eax, 450h
 	add edx, eax
 	add edx, 4Ch
-	mov eax, ecx
+	mov ebp, ecx
+	mov esi, dword [dword_51180C]
+	add esi, 14C70h ;List of chunks to draw, after the 300 records
+	mov eax, dword [dword_5117AC]
+	push dword [eax+0B8h] ;Chunk count of the view
+	push dword [eax+88h] ;Chunk
+	push edx ;Visible chunks listed in the track file
+	push esi
+	call view_chunk_list_wrap
+	add esp, 10h
+	mov edx, esi
+	mov eax, ebp
 	call sub_447870
 	call sub_4809F0
 	pop ebp
@@ -91519,7 +91490,7 @@ loc_448C32:
 	ret
 
 loc_448C4F:
-	call sub_448EC0
+	mov eax, ebx ;Every chunk has its own record, so none is ever dropped
 	mov edi, eax
 	mov [esp+0Ch], eax
 	cmp eax, 0FFFFFFFFh
@@ -91628,7 +91599,6 @@ loc_448C4F:
 	add edx, ebp
 	mov [ecx+eax+498h], edx
 	mov ecx, [esp+0Ch]
-	mov [eax+edi*2], bx
 	mov edx, dword [dword_5117B8]
 	mov [eax+ebx*2+0C8h], cx
 	cmp ebx, edx
@@ -91646,123 +91616,6 @@ loc_448E8D:
 	call sub_448BB0
 	jmp loc_448C21
 ;sub_448BD0 endp
-
-sub_448EC0: ;SUBROUTINE
-	push ebx
-	push ecx
-	push edx
-	push esi
-	push edi
-	push ebp
-	sub esp, 8
-	mov esi, dword [dword_51180C]
-	xor eax, eax
-	xor edi, edi
-
-loc_448ED3:
-	mov edx, esi
-	movsx edx, word [edx+eax]
-	cmp edx, 0FFFFFFFFh
-	jz loc_448F5D
-	add eax, 2
-	inc edi
-	cmp eax, 0C8h
-	jl loc_448ED3
-	mov edx, esi
-	xor eax, eax
-	xor edi, edi
-
-loc_448EF3:
-	lea ecx, [esi+eax]
-	movsx ebp, word [ecx]
-	mov [esp], ecx
-	lea ecx, [esi+ebp]
-	mov bl, [ecx+320h]
-	test bl, 4
-	jz loc_448F0F
-	test bl, 2
-	jz loc_448F61
-
-loc_448F0F:
-	add eax, 2
-	inc edi
-	cmp eax, 0C8h
-	jl loc_448EF3
-	mov edx, esi
-	xor eax, eax
-	xor edi, edi
-
-loc_448F20:
-	lea ecx, [esi+eax]
-	movsx ebp, word [ecx]
-	mov [esp+4], ecx
-	lea ecx, [esi+ebp]
-	mov bl, [ecx+320h]
-	test bl, 4
-	jz loc_448F3D
-	test bl, 1
-	jz loc_448F9A
-
-loc_448F3D:
-	add eax, 2
-	inc edi
-	cmp eax, 0C8h
-	jl loc_448F20
-	mov eax, 0FFFFFFFFh
-
-loc_448F4D:
-	mov dword [dword_51180C], esi
-	add esp, 8
-	pop ebp
-	pop edi
-	pop esi
-	pop edx
-	pop ecx
-	pop ebx
-	ret
-
-loc_448F5D:
-	mov eax, edi
-	jmp loc_448F4D
-
-loc_448F61:
-	mov al, bl
-	and al, 0FAh
-	mov [ecx+320h], al
-	mov eax, [esp]
-	mov word [edx+ebp*2+0C8h], 0FFFFh
-	mov word [eax], 0FFFFh
-	lea eax, 0[edi*8]
-	add eax, edi
-	shl eax, 2
-	sub eax, edi
-	mov dword [edx+eax*8+450h], 0
-	mov eax, edi
-	jmp loc_448F4D
-
-loc_448F9A:
-	mov al, bl
-	and al, 0FBh
-	mov [ecx+320h], al
-	mov eax, [esp+4]
-	mov word [edx+ebp*2+0C8h], 0FFFFh
-	mov word [eax], 0FFFFh
-	lea eax, 0[edi*8]
-	add eax, edi
-	shl eax, 2
-	sub eax, edi
-	mov dword [edx+eax*8+450h], 0
-	mov eax, edi
-	mov dword [dword_51180C], esi
-	add esp, 8
-	pop ebp
-	pop edi
-	pop esi
-	pop edx
-	pop ecx
-	pop ebx
-	ret
-;sub_448EC0 endp
 
 sub_448FF0: ;SUBROUTINE
 	push esi
@@ -91958,7 +91811,9 @@ loc_449214:
 	mov edx, 10h
 	xor eax, eax
 	call sub_446B20
-	mov dword [dword_50DFA0+0B8h], 48h ;VIEW_CHUNK_COUNT, single player only
+	mov dword [dword_50DFA0+0A4h], 0B500000h ;Single player only: the longest distance whose square fits.
+	mov dword [dword_50DFA0+0B4h], 3FFFFFFFh ;No polygon limit
+	mov dword [dword_50DFA0+0B8h], 12Ch ;The whole track
 	mov ecx, dword_50FBA0
 	mov ebx, dword_50DF74
 	mov edx, 10h
@@ -91990,6 +91845,13 @@ loc_449243:
 	push dword [dword_5117B0] ;Track number
 	call terrain_load_wrap
 	add esp, 14h
+	test eax, eax
+	jz loc_chunk_distance_kept ;Monolithic Studios
+	cmp dword [dword_512208], 1
+	jz loc_chunk_distance_kept ;Split screen
+	mov dword [dword_50E048], 0B500000h ;Chunk view distance, 500 m in sub_4465C0: the longest whose square fits
+
+loc_chunk_distance_kept:
 	lea eax, [esp+4]
 	call sub_488570
 	jmp loc_449292
@@ -92028,7 +91890,7 @@ loc_449292:
 	xor ecx, ecx
 	call sub_475210
 	mov eax, dword [dword_511804]
-	mov edx, 71B0h
+	mov edx, 14EC8h ;300 records and the list of chunks to draw
 	call sub_4752A0
 	dec eax
 	xor ebx, ebx
@@ -92047,10 +91909,9 @@ loc_449353:
 	mov ecx, dword [dword_51180C]
 	lea ebx, [edx+ecx]
 	mov dword [ebx+450h], 0
-	mov word [ecx+eax], 0FFFFh
 	add eax, 2
 	add edx, 118h
-	cmp eax, 0C8h
+	cmp eax, 258h
 	jnz loc_449353
 	xor edx, edx
 	xor eax, eax
@@ -92068,7 +91929,7 @@ loc_449380:
 ;sub_449120 endp
 
 sub_4493C0: ;SUBROUTINE
-	mov eax, 64h ;Ignore reduced view distances from .DIS files
+	mov eax, 12Ch ;Length of the list of chunks to draw; ignores reduced view distances from .DIS files
 	ret
 ;sub_4493C0 endp
 
@@ -92202,10 +92063,9 @@ loc_44955D:
 	mov ecx, dword [dword_51180C]
 	lea ebx, [edx+ecx]
 	mov dword [ebx+450h], 0
-	mov word [ecx+eax], 0FFFFh
 	add eax, 2
 	add edx, 118h
-	cmp eax, 0C8h
+	cmp eax, 258h
 	jnz loc_44955D
 	xor edx, edx
 	xor eax, eax
@@ -142969,7 +142829,9 @@ sub_46F670: ;SUBROUTINE
 	push edx
 	mov eax, dword [dword_5222D4]
 	xor edx, edx
-	call sub_430860
+	push eax
+	call free_wrap ;Allocated with malloc_wrap in sub_430870
+	add esp, 4
 	mov dword [dword_5222D4], edx
 	call sub_47F150
 	call sub_434F10
