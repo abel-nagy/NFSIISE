@@ -137,7 +137,7 @@ There are no command-line or environment-variable configuration overrides.
 
 - Generate the ground between distant parts of the track, so they do not float.
 - The sky (skybox) looks wrong in 21:9 windows compared to 4:3.
-- Find the cause of the single slow frames (about 30 ms) in races.
+- Find the cause of the single slow frames in races: about 8 in 4 minutes, each almost exactly 29 ms instead of 16 ms, so probably a repeating event and not the amount of track drawn. First measure without MangoHud, which may cause them itself.
 
 ## Function keys in-game
 
