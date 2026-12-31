@@ -35,6 +35,7 @@ constexpr std::string_view CONFIG_HEADER = "# NFS II SE configuration\n"
                                             "# language: auto (system language, English fallback), english, german, french, spanish, italian or swedish\n"
                                             "# video.renderer: auto, opengl2 or gles2\n"
                                             "# video.start_fullscreen: start in desktop fullscreen (Alt+Enter toggles)\n"
+                                            "# video.smooth_motion: draw races at the refresh rate of the display instead of 64 frames per second\n"
                                             "# video.supersampling: smooth edges by rendering at twice the window resolution (needs a fast GPU)\n"
                                             "# network.port: TCP port used for network play\n"
                                             "\n";
@@ -310,6 +311,7 @@ toml::table configTable(const Config& config)
 
     toml::table video;
     video.insert_or_assign("renderer", config.renderer);
+    video.insert_or_assign("smooth_motion", config.smoothMotion);
     video.insert_or_assign("start_fullscreen", config.startFullscreen);
     video.insert_or_assign("supersampling", config.supersampling);
     video.insert_or_assign("vsync", config.vsync);
@@ -379,7 +381,7 @@ void applyRoot(const toml::table& root, Config& config, std::vector<std::string>
 
     if (const toml::table* video = section(root, "video", warnings))
     {
-        warnUnknownKeys(*video, "video", {"renderer", "start_fullscreen", "supersampling", "vsync"}, warnings);
+        warnUnknownKeys(*video, "video", {"renderer", "smooth_motion", "start_fullscreen", "supersampling", "vsync"}, warnings);
 
         const std::string defaultRenderer = config.renderer;
         config.renderer = readString(*video, "renderer", config.renderer, "video", warnings);
@@ -390,6 +392,7 @@ void applyRoot(const toml::table& root, Config& config, std::vector<std::string>
         }
 
         config.startFullscreen = readBool(*video, "start_fullscreen", config.startFullscreen, "video", warnings);
+        config.smoothMotion = readBool(*video, "smooth_motion", config.smoothMotion, "video", warnings);
         config.supersampling = readBool(*video, "supersampling", config.supersampling, "video", warnings);
         config.vsync = readBool(*video, "vsync", config.vsync, "video", warnings);
     }
@@ -428,6 +431,7 @@ void applyConfig(const Config& config)
 {
     g_startFullscreen = config.startFullscreen;
     g_vsync = config.vsync ? 1 : 0;
+    g_smoothMotion = config.smoothMotion;
     g_supersampling = config.supersampling;
     g_trackWindowFocus = config.trackWindowFocus;
 

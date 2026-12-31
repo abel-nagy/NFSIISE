@@ -72,8 +72,10 @@ std::int32_t g_windowHeight = GAME_HEIGHT;
 std::int32_t g_vsync = 1;
 std::atomic<std::int32_t> g_displayMode{DISPLAY_MODE_WIDESCREEN};
 bool g_startFullscreen = true;
+bool g_smoothMotion = true;
 bool g_supersampling = false;
 bool g_windowResized = false;
+std::atomic<float> g_refreshRate{0.0F};
 std::atomic<bool> g_fullAspectFrame{false};
 std::atomic<bool> g_presentedFullAspect{false};
 std::atomic<bool> g_pauseMenuOverlay{false};
@@ -219,6 +221,15 @@ void pumpMainThread()
 #endif
 }
 
+void updateRefreshRate()
+{
+    if (g_window)
+    {
+        const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(g_window->handle()));
+        g_refreshRate.store(mode != nullptr ? mode->refresh_rate : 0.0F, std::memory_order_relaxed);
+    }
+}
+
 SDL_Window* createWindow(void* windowProc)
 {
     const std::unique_lock lock(sdlMutex());
@@ -259,6 +270,7 @@ SDL_Window* createWindow(void* windowProc)
     nfs::win32::setWindowProc(windowProc);
     g_window = std::make_unique<platform::Window>(std::move(*window));
     g_videoThread.store(SDL_GetCurrentThreadID(), std::memory_order_release);
+    updateRefreshRate();
 
     /* SDL3 does not enable text input by default; the game relies on WM_CHAR. */
     SDL_StartTextInput(g_window->handle());

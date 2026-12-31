@@ -93,6 +93,7 @@ set(NFS_WRAPPER_SOURCES
     app/wrapper.cpp
     game/audio.cpp
     game/cockpit.cpp
+    game/frame_blend.cpp
     game/hud.cpp
     game/movie.cpp
     game/terrain.cpp
@@ -128,6 +129,7 @@ set(NFS_WRAPPER_HEADERS
     app/wrapper.hpp
     game/audio.hpp
     game/cockpit.hpp
+    game/frame_blend.hpp
     game/hud.hpp
     game/movie.hpp
     game/terrain.hpp

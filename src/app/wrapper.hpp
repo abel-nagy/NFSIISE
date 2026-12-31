@@ -27,8 +27,11 @@ extern std::int32_t g_vsync;
  * ratio). Synced from the game config at render time. */
 extern std::atomic<std::int32_t> g_displayMode;
 extern bool g_startFullscreen;
+extern bool g_smoothMotion;
 extern bool g_supersampling;
 extern bool g_windowResized;
+/* Frames per second of the display the window is on, 0 when unknown. */
+extern std::atomic<float> g_refreshRate;
 /* True while a race frame renders full-window aspect in display mode 3.
  * Reset at the end of each race frame; menu/loading frames stay 4:3. */
 extern std::atomic<bool> g_fullAspectFrame;
@@ -67,6 +70,8 @@ bool setRendererRequest(std::string_view value);
 void initialize();
 void pumpMainThread();
 SDL_Window* createWindow(void* windowProc);
+/* Reads g_refreshRate again. Call on the window thread when the display or its mode changes. */
+void updateRefreshRate();
 bool ensureGlContext(std::string& error);
 bool refreshGlContext(std::string& error);
 /* Idempotent cleanup of wrapper-owned resources. */

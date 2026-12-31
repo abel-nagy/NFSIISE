@@ -124,6 +124,10 @@ There are no command-line or environment-variable configuration overrides.
   copy of the picture instead of black bars.
 - Movies are drawn in full color without the original 16-bit dithering.
 - Optional 2x supersampling (`video.supersampling`) for smooth edges.
+- Races are drawn at the refresh rate of the display (`video.smooth_motion`, on by
+  default). The physics still makes 64 steps per second; frames between two steps
+  show cars and cameras between the places they had after those steps. Network
+  play still draws one frame per step.
 - The whole track is drawn in single player, as far as it can be seen,
   with its road markings and in the rear view mirror too (Monolithic Studios
   keeps its original view distance). Gaps between nearby
@@ -142,8 +146,9 @@ There are no command-line or environment-variable configuration overrides.
 - Continue the sea of a track to the horizon, so that from high places it also reaches the picture of the horizon without a gap.
 - Tune the fog to the longer view distance: far parts of the track are now a single flat colour, because the fog was made to hide where the track used to end.
 - Draw the clouds in the mirror too: its sky is a plain colour.
-- Draw frames at the refresh rate of the display. The game draws 64 per second, one per physics step, which is uneven on 60, 120 or 144 Hz displays.
+- Move smoke, sparks, rain, moving objects of the track and the HUD at the refresh rate of the display too: they still move 64 times per second. Network play still draws 64 frames per second, because drawing between steps is not tested there.
 - Place the other flat elements (the gradient of the sky, smoke, sparks) without rounding to whole 640x480 pixels, as was done for the horizon.
+- Lower the CPU time of the game thread per frame. It is about 10 ms in a 3440x1440 window, so a 120 Hz display, which needs less than 8.3 ms, gets about 100 frames per second.
 - Find the cause of the single slow frames in races: about 8 in 4 minutes, each almost exactly 29 ms instead of 16 ms, so probably a repeating event and not the amount of track drawn. First measure without MangoHud, which may cause them itself.
 
 ## Function keys in-game

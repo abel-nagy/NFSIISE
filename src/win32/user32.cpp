@@ -454,6 +454,10 @@ void processAndroidEvent(const SDL_Event& event)
     case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
         nfs::win32::updateWindowMetrics();
         break;
+    case SDL_EVENT_WINDOW_DISPLAY_CHANGED:
+    case SDL_EVENT_DISPLAY_CURRENT_MODE_CHANGED:
+        nfs::app::updateRefreshRate();
+        break;
     case SDL_EVENT_WINDOW_FOCUS_GAINED:
         nfs::win32::g_focusedWindowId.store(event.window.windowID, std::memory_order_relaxed);
         if (nfs::app::g_trackWindowFocus)
@@ -799,6 +803,10 @@ std::int32_t GetMessageA_wrap(void* messagePointer, void* hWnd, std::int32_t fil
         case SDL_EVENT_WINDOW_RESIZED:
         case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
             nfs::win32::updateWindowMetrics();
+            continue;
+        case SDL_EVENT_WINDOW_DISPLAY_CHANGED:
+        case SDL_EVENT_DISPLAY_CURRENT_MODE_CHANGED:
+            nfs::app::updateRefreshRate();
             continue;
         case SDL_EVENT_WINDOW_FOCUS_GAINED:
             nfs::win32::g_focusedWindowId.store(event.window.windowID, std::memory_order_relaxed);

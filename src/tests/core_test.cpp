@@ -4,6 +4,7 @@
 #include "app/config.hpp"
 #include "game/audio.hpp"
 #include "game/cockpit.hpp"
+#include "game/frame_blend.hpp"
 #include "game/movie.hpp"
 #include "game/texture.hpp"
 #include "game/terrain.hpp"
@@ -36,6 +37,7 @@
 #include <fstream>
 #include <iterator>
 #include <mutex>
+#include <numbers>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -2292,6 +2294,290 @@ TEST(GlideTest, BackdropCoversWindowWithCroppedContent)
     EXPECT_NEAR(tall.right - tall.left, 810.0F / 2400.0F, 0.0001F);
 }
 
+/* A car as the game stores it, for the tests of drawing between physics steps. */
+struct BlendCar
+{
+    std::array<std::uint8_t, nfs::game::CAR_BLENDED_SIZE> bytes{};
+
+    template<typename T>
+    T get(std::size_t offset) const
+    {
+        T value{};
+        std::memcpy(&value, bytes.data() + offset, sizeof(value));
+        return value;
+    }
+
+    template<typename T>
+    void set(std::size_t offset, const T& value)
+    {
+        std::memcpy(bytes.data() + offset, &value, sizeof(value));
+    }
+
+    void place(double x, double yawDegrees)
+    {
+        set(nfs::game::CAR_POSITION, nfs::game::FixedVector{static_cast<std::int32_t>(x * 65536.0), 1234, -65536 * 3000});
+        set(nfs::game::CAR_ORIENTATION, yaw(yawDegrees));
+        set(nfs::game::CAR_SHADOW_AXES, yaw(yawDegrees));
+    }
+
+    double x() const
+    {
+        return get<nfs::game::FixedVector>(nfs::game::CAR_POSITION)[0] / 65536.0;
+    }
+
+    double yawDegrees(std::size_t offset = nfs::game::CAR_ORIENTATION) const
+    {
+        const auto matrix = get<nfs::game::FixedMatrix>(offset);
+        return std::atan2(matrix[2], matrix[0]) * 180.0 / std::numbers::pi;
+    }
+
+    static nfs::game::FixedMatrix yaw(double degrees)
+    {
+        const double angle = degrees * std::numbers::pi / 180.0;
+        const auto sine = static_cast<std::int32_t>(std::lround(std::sin(angle) * 65536.0));
+        const auto cosine = static_cast<std::int32_t>(std::lround(std::cos(angle) * 65536.0));
+        return {cosine, 0, sine, 0, 65536, 0, -sine, 0, cosine};
+    }
+};
+
+TEST(FrameBlendTest, PositionMovesInAStraightLineBetweenSteps)
+{
+    BlendCar car;
+    nfs::game::BlendedBody body;
+    car.place(-1000.5, 0.0);
+    body.recordStep(car.bytes, nfs::game::CAR_LAYOUT, 7);
+    car.place(-999.0, 0.0);
+    body.recordStep(car.bytes, nfs::game::CAR_LAYOUT, 8);
+
+    const auto shown = [&](double fraction) {
+        BlendCar drawn = car;
+        EXPECT_TRUE(body.blend(drawn.bytes, fraction));
+        return drawn.x();
+    };
+    EXPECT_DOUBLE_EQ(shown(0.0), -1000.5);
+    EXPECT_DOUBLE_EQ(shown(0.5), -999.75);
+    EXPECT_DOUBLE_EQ(shown(1.0), -999.0);
+}
+
+TEST(FrameBlendTest, BlendedMatrixKeepsRightAngles)
+{
+    const nfs::game::FixedMatrix from = BlendCar::yaw(0.0);
+    /* Turned about another axis too: x to y by 40 degrees. */
+    const nfs::game::FixedMatrix to = {50203, 42126, 0, -42126, 50203, 0, 0, 0, 65536};
+    for (const double fraction : {0.0, 0.25, 0.5, 0.9, 1.0})
+    {
+        const nfs::game::FixedMatrix matrix = nfs::game::blendMatrix(from, to, fraction);
+        for (std::size_t a = 0; a < 3; ++a)
+        {
+            for (std::size_t b = 0; b < 3; ++b)
+            {
+                double dot = 0.0;
+                for (std::size_t axis = 0; axis < 3; ++axis)
+                {
+                    dot += matrix[a * 3 + axis] / 65536.0 * (matrix[b * 3 + axis] / 65536.0);
+                }
+                EXPECT_NEAR(dot, a == b ? 1.0 : 0.0, 0.0001) << a << b << " at " << fraction;
+            }
+        }
+        const double angle = std::atan2(matrix[1], matrix[0]) * 180.0 / std::numbers::pi;
+        EXPECT_NEAR(angle, 40.0 * fraction, 1.0);
+    }
+    EXPECT_EQ(nfs::game::blendMatrix(from, to, 0.0), from);
+    EXPECT_EQ(nfs::game::blendMatrix(from, to, 1.0), to);
+    /* No direction halfway between opposite axes: the later matrix is used. */
+    const nfs::game::FixedMatrix opposite = {-65536, 0, 0, 0, -65536, 0, 0, 0, -65536};
+    EXPECT_EQ(nfs::game::blendMatrix(from, opposite, 0.5), opposite);
+
+    /* The game's own matrices of other cars are up to 4 degrees off the right angle. Straightening them only between
+     * two steps would make those cars twitch. */
+    nfs::game::FixedMatrix skewed = BlendCar::yaw(10.0);
+    nfs::game::FixedMatrix skewedTurned = BlendCar::yaw(12.0);
+    skewed[4] = skewedTurned[4] = 65372;
+    skewed[3] = 4588;
+    skewedTurned[3] = 4588;
+    const nfs::game::FixedMatrix between = nfs::game::blendMatrix(skewed, skewedTurned, 0.5);
+    EXPECT_NEAR(between[3], 4588, 2);
+    EXPECT_NEAR(between[4], 65372, 2);
+    EXPECT_NEAR(between[0], BlendCar::yaw(11.0)[0], 2);
+}
+
+TEST(FrameBlendTest, CarThatTurnsEveryStepTurnsWithTheTime)
+{
+    BlendCar car;
+    nfs::game::BlendedBody body;
+    for (std::int32_t step = 1; step <= 5; ++step)
+    {
+        car.place(step, step * 2.0);
+        body.recordStep(car.bytes, nfs::game::CAR_LAYOUT, step);
+    }
+    for (const double fraction : {0.0, 0.3, 0.5, 1.0})
+    {
+        BlendCar drawn = car;
+        ASSERT_TRUE(body.blend(drawn.bytes, fraction));
+        EXPECT_NEAR(drawn.yawDegrees(), 8.0 + 2.0 * fraction, 0.01);
+    }
+}
+
+TEST(FrameBlendTest, CarThatTurnsEverySecondStepTurnsEvenly)
+{
+    BlendCar car;
+    nfs::game::BlendedBody body;
+    double last = 0.0;
+    for (std::int32_t step = 1; step <= 12; ++step)
+    {
+        car.place(step, step / 2 * 2.0);
+        body.recordStep(car.bytes, nfs::game::CAR_LAYOUT, step);
+        for (const double fraction : {0.0, 0.25, 0.5, 0.75, 1.0})
+        {
+            BlendCar drawn = car;
+            ASSERT_TRUE(body.blend(drawn.bytes, fraction));
+            const double turned = drawn.yawDegrees();
+            EXPECT_NEAR(drawn.yawDegrees(nfs::game::CAR_SHADOW_AXES), turned, 0.001);
+            if (step > 5)
+            {
+                /* One degree per step; the end of a step is the start of the next. */
+                EXPECT_NEAR(turned - last, fraction == 0.0 ? 0.0 : 0.25, 0.01) << step << " at " << fraction;
+            }
+            last = turned;
+        }
+    }
+}
+
+TEST(FrameBlendTest, JumpsAndGapsAreNotBlended)
+{
+    BlendCar car;
+    nfs::game::BlendedBody body;
+    car.place(100.0, 0.0);
+    body.recordStep(car.bytes, nfs::game::CAR_LAYOUT, 1);
+
+    /* Put back on the track. */
+    car.place(100.0 + nfs::game::LONGEST_STEP + 0.1, 90.0);
+    body.recordStep(car.bytes, nfs::game::CAR_LAYOUT, 2);
+    BlendCar drawn = car;
+    (void)body.blend(drawn.bytes, 0.25);
+    EXPECT_EQ(drawn.bytes, car.bytes);
+
+    /* Another race: the step counter does not continue. */
+    car.place(105.0, 80.0);
+    body.recordStep(car.bytes, nfs::game::CAR_LAYOUT, 1);
+    drawn = car;
+    (void)body.blend(drawn.bytes, 0.25);
+    EXPECT_EQ(drawn.bytes, car.bytes);
+}
+
+TEST(FrameBlendTest, CameraCutsAreNotBlended)
+{
+    struct Camera
+    {
+        std::array<std::uint8_t, nfs::game::CAMERA_SIZE> bytes{};
+        void place(std::int32_t x, std::uint8_t mode)
+        {
+            std::memcpy(bytes.data() + nfs::game::CAMERA_POSITION, &x, sizeof(x));
+            bytes[8] = mode;
+        }
+        std::int32_t x() const
+        {
+            std::int32_t value = 0;
+            std::memcpy(&value, bytes.data() + nfs::game::CAMERA_POSITION, sizeof(value));
+            return value;
+        }
+    };
+
+    Camera camera;
+    nfs::game::BlendedBody body;
+    camera.place(65536, 2);
+    body.recordStep(camera.bytes, nfs::game::WATCHING_CAMERA_LAYOUT, 1);
+    camera.place(65536 * 2, 2);
+    body.recordStep(camera.bytes, nfs::game::WATCHING_CAMERA_LAYOUT, 2);
+
+    /* What drawing wrote into the orientation neither stops the blend nor is undone. */
+    camera.bytes[nfs::game::CAMERA_ORIENTATION] = 55;
+    Camera drawn = camera;
+    ASSERT_TRUE(body.blend(drawn.bytes, 0.5));
+    EXPECT_EQ(drawn.x(), 65536 * 3 / 2);
+    drawn.bytes[nfs::game::CAMERA_ORIENTATION] = 66;
+    body.restore(drawn.bytes);
+    EXPECT_EQ(drawn.x(), 65536 * 2);
+    EXPECT_EQ(drawn.bytes[nfs::game::CAMERA_ORIENTATION], 66);
+
+    /* Another camera mode, close to the last one. */
+    camera.place(65536 * 3, 3);
+    body.recordStep(camera.bytes, nfs::game::WATCHING_CAMERA_LAYOUT, 3);
+    drawn = camera;
+    (void)body.blend(drawn.bytes, 0.5);
+    EXPECT_EQ(drawn.x(), 65536 * 3);
+}
+
+TEST(FrameBlendTest, ValuesChangedOutsideAStepAreLeftAlone)
+{
+    BlendCar car;
+    nfs::game::BlendedBody body;
+    EXPECT_FALSE(body.blend(car.bytes, 0.5));
+    car.place(1.0, 0.0);
+    body.recordStep(car.bytes, nfs::game::CAR_LAYOUT, 1);
+    car.place(2.0, 1.0);
+    body.recordStep(car.bytes, nfs::game::CAR_LAYOUT, 2);
+
+    BlendCar moved = car;
+    moved.place(2.5, 1.0);
+    BlendCar drawn = moved;
+    EXPECT_FALSE(body.blend(drawn.bytes, 0.5));
+    EXPECT_EQ(drawn.bytes, moved.bytes);
+
+    BlendCar turned = car;
+    turned.place(2.0, 1.5);
+    drawn = turned;
+    EXPECT_FALSE(body.blend(drawn.bytes, 0.5));
+    EXPECT_EQ(drawn.bytes, turned.bytes);
+}
+
+TEST(FrameBlendTest, RestoreIsExactEvenWhenDrawingWroteIntoTheFields)
+{
+    BlendCar car;
+    for (std::size_t i = 0; i < car.bytes.size(); ++i)
+    {
+        car.bytes[i] = static_cast<std::uint8_t>(i * 7);
+    }
+    nfs::game::BlendedBody body;
+    car.place(1.0, 10.0);
+    body.recordStep(car.bytes, nfs::game::CAR_LAYOUT, 1);
+    car.place(2.0, 13.0);
+    body.recordStep(car.bytes, nfs::game::CAR_LAYOUT, 2);
+
+    BlendCar drawn = car;
+    ASSERT_TRUE(body.blend(drawn.bytes, 0.37));
+    EXPECT_NE(drawn.bytes, car.bytes);
+    drawn.set(nfs::game::CAR_ORIENTATION, BlendCar::yaw(77.0));
+    body.restore(drawn.bytes);
+    EXPECT_EQ(drawn.bytes, car.bytes);
+    /* So the next frame of the same step blends again. */
+    EXPECT_TRUE(body.blend(drawn.bytes, 0.8));
+}
+
+TEST(FrameBlendTest, StepFractionStaysBetweenTheSteps)
+{
+    EXPECT_DOUBLE_EQ(nfs::game::stepFraction(-1ms), 0.0);
+    EXPECT_DOUBLE_EQ(nfs::game::stepFraction(0ms), 0.0);
+    EXPECT_NEAR(nfs::game::stepFraction(7812500ns), 0.5, 0.000001);
+    EXPECT_DOUBLE_EQ(nfs::game::stepFraction(40ms), 1.0);
+}
+
+TEST(FrameBlendTest, ExtraDrawsFollowTheRefreshRate)
+{
+    using nfs::game::extraDrawDue;
+    /* 120 Hz: 8.33 ms per frame, of which nine tenths have to pass. */
+    EXPECT_FALSE(extraDrawDue(true, 0, 7400us, 120.0F));
+    EXPECT_TRUE(extraDrawDue(true, 0, 7600us, 120.0F));
+    EXPECT_TRUE(extraDrawDue(true, 1, 7600us, 120.0F));
+    /* Unknown rate: 60 Hz. */
+    EXPECT_FALSE(extraDrawDue(true, 0, 14ms, 0.0F));
+    EXPECT_TRUE(extraDrawDue(true, 0, 16ms, 0.0F));
+    /* Switched off, and network play. */
+    EXPECT_FALSE(extraDrawDue(false, 0, 1s, 120.0F));
+    EXPECT_FALSE(extraDrawDue(true, 2, 1s, 120.0F));
+    EXPECT_FALSE(extraDrawDue(true, 4, 1s, 120.0F));
+}
+
 TEST(ConfigTest, Defaults)
 {
     std::vector<std::string> warnings;
@@ -2303,6 +2589,7 @@ TEST(ConfigTest, Defaults)
     EXPECT_TRUE(config.startFullscreen);
     EXPECT_TRUE(config.vsync);
     EXPECT_FALSE(config.supersampling);
+    EXPECT_TRUE(config.smoothMotion);
     EXPECT_FALSE(config.trackWindowFocus);
     EXPECT_EQ(config.network.port, 1030);
     EXPECT_EQ(config.joystick.axes[0][0], 0);
@@ -2360,6 +2647,7 @@ renderer = "gles2"
 start_fullscreen = false
 vsync = false
 supersampling = true
+smooth_motion = false
 
 [input]
 track_window_focus = true
@@ -2386,6 +2674,7 @@ port = 4000
     EXPECT_FALSE(config.startFullscreen);
     EXPECT_FALSE(config.vsync);
     EXPECT_TRUE(config.supersampling);
+    EXPECT_FALSE(config.smoothMotion);
     EXPECT_TRUE(config.trackWindowFocus);
     EXPECT_TRUE(config.joystick.applyDeadzone);
     EXPECT_TRUE(config.joystick.disableAxesInMenu);
@@ -2445,6 +2734,7 @@ TEST(ConfigTest, SerializedDefaultsRoundTrip)
     EXPECT_EQ(config.startFullscreen, defaults.startFullscreen);
     EXPECT_EQ(config.vsync, defaults.vsync);
     EXPECT_EQ(config.supersampling, defaults.supersampling);
+    EXPECT_EQ(config.smoothMotion, defaults.smoothMotion);
     EXPECT_EQ(config.trackWindowFocus, defaults.trackWindowFocus);
     EXPECT_TRUE(config.joystick.axes == defaults.joystick.axes);
     EXPECT_TRUE(config.joystick.dpadButtons == defaults.joystick.dpadButtons);
