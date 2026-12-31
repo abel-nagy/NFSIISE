@@ -42,6 +42,7 @@
 #include <system_error>
 #include <thread>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include <SDL3/SDL.h>
@@ -649,7 +650,8 @@ TEST(WidescreenTest, HorizonIsDrawnInPerspective)
     constexpr double LIMIT = 87.0 * PI / 180.0;
     constexpr std::size_t LAST = nfs::game::HORIZON_POINTS - 1;
 
-    for (const double height : {0.0, 200.0})
+    /* The second height is drawn 88 lower, which puts it at eye level. */
+    for (const auto& [height, drop] : {std::pair{0.0, 0.0}, std::pair{200.0, 0.0}, std::pair{88.0, 88.0}})
     {
         for (int degrees = -180; degrees < 180; degrees += 5)
         {
@@ -665,7 +667,7 @@ TEST(WidescreenTest, HorizonIsDrawnInPerspective)
                 points[i * 3 + 2] = static_cast<std::int32_t>(std::lround(height * std::sin(PITCH) + forward * std::cos(PITCH)));
             }
             nfs::game::HorizonEdge exact;
-            nfs::game::projectHorizon(points, static_cast<float>(RADIUS), static_cast<float>(DISTANCE), exact);
+            nfs::game::projectHorizon(points, static_cast<float>(RADIUS), static_cast<float>(DISTANCE), static_cast<float>(drop), exact);
             const auto& depths = exact.depth;
 
             double left = 0.0;
@@ -685,8 +687,9 @@ TEST(WidescreenTest, HorizonIsDrawnInPerspective)
                      * the picture keeps its height in the middle and its bottom line is straight. */
                     const double cosine = std::cos(angles[i]);
                     const double tolerance = 3.0 / cosine;
-                    EXPECT_NEAR(x, DISTANCE * std::tan(angles[i]) / std::cos(PITCH), tolerance) << degrees << " " << i;
-                    EXPECT_NEAR(y, height / cosine - DISTANCE * std::tan(PITCH), tolerance) << degrees << " " << i;
+                    /* The points are whole numbers, which matters more the further to the side. */
+                    EXPECT_NEAR(x, DISTANCE * std::tan(angles[i]) / std::cos(PITCH), tolerance / cosine) << degrees << " " << i;
+                    EXPECT_NEAR(y, (height - drop) / cosine - DISTANCE * std::tan(PITCH), tolerance) << degrees << " " << i;
                     EXPECT_NEAR(depths[i] / (DISTANCE * std::cos(PITCH) * cosine), 1.0, 0.005) << degrees << " " << i;
                 }
                 else
@@ -736,7 +739,7 @@ TEST(WidescreenTest, HorizonEndBesideTheViewStaysOnItsSegment)
         points[i * 3 + 2] = static_cast<std::int32_t>(std::lround(RADIUS * std::cos(angle)));
     }
     nfs::game::HorizonEdge exact;
-    nfs::game::projectHorizon(points, static_cast<float>(RADIUS), static_cast<float>(DISTANCE), exact);
+    nfs::game::projectHorizon(points, static_cast<float>(RADIUS), static_cast<float>(DISTANCE), 0.0F, exact);
     const auto& depths = exact.depth;
 
     const double startSide = std::sin(70.0 * PI / 180.0);
@@ -749,6 +752,17 @@ TEST(WidescreenTest, HorizonEndBesideTheViewStaysOnItsSegment)
     EXPECT_NEAR(points[3], DISTANCE * slope, 30.0);
     EXPECT_NEAR(points[4], HEIGHT / ahead, 30.0);
     EXPECT_NEAR(depths[1] / depths[0], ahead / startAhead, 0.002);
+}
+
+TEST(WidescreenTest, PaintedHorizonOfSeaTracksIsLoweredToEyeLevel)
+{
+    EXPECT_FLOAT_EQ(nfs::game::horizonDrop(4), 88.0F);
+    EXPECT_GT(nfs::game::horizonDrop(2), 0.0F);
+    EXPECT_GT(nfs::game::horizonDrop(3), 0.0F);
+    /* Mountains have no line to put at eye level. */
+    EXPECT_FLOAT_EQ(nfs::game::horizonDrop(7), 0.0F);
+    EXPECT_FLOAT_EQ(nfs::game::horizonDrop(-1), 0.0F);
+    EXPECT_FLOAT_EQ(nfs::game::horizonDrop(99), 0.0F);
 }
 
 TEST(WidescreenTest, HorizonCornersGetThePlaceAndDepthOfTheirEnd)

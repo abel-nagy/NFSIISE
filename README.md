@@ -131,13 +131,15 @@ There are no command-line or environment-variable configuration overrides.
   distant parts is not generated yet.
 - In windows wider than 4:3 the horizon is drawn in the same perspective as the
   track, so it stays straight, turns with the track and reaches the edges of
-  ultrawide windows. The track reaches them too: parts
+  ultrawide windows. Where the picture shows the far edge of a sea or a
+  plain, that edge is at eye level. The track reaches them too: parts
   of it beside the 4:3 area are no longer left out.
 - Mipmaps and anisotropic filtering keep distant roads sharp and stable.
 
 ## TODO
 
 - Generate the ground between distant parts of the track, so they do not float.
+- Continue the sea of a track to the horizon, so that from high places it also reaches the picture of the horizon without a gap.
 - Find the cause of the single slow frames in races: about 8 in 4 minutes, each almost exactly 29 ms instead of 16 ms, so probably a repeating event and not the amount of track drawn. First measure without MangoHud, which may cause them itself.
 
 ## Function keys in-game

@@ -168,7 +168,7 @@ EXTERNS = {
     "gethostname_wrap": (2, STDCALL, frozenset(), frozenset((0,)), False, False),
     "getLanguage_wrap": (0, CDECL, frozenset(), frozenset(), False, False),
     "getsockname_wrap": (3, STDCALL, frozenset(), frozenset((1,2,)), False, False),
-    "horizon_points_wrap": (5, CDECL, frozenset(), frozenset((0, 3, 4)), False, False),
+    "horizon_points_wrap": (6, CDECL, frozenset(), frozenset((0, 3, 4)), False, False),
     "horizon_node_wrap": (5, CDECL, frozenset(), frozenset((0,)), False, False),
     "horizon_vertex_wrap": (4, CDECL, frozenset(), frozenset((0, 1)), False, False),
     "horizon_vertex_end_wrap": (0, CDECL, frozenset(), frozenset(), False, False),

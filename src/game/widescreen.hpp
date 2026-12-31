@@ -25,6 +25,7 @@ constexpr std::size_t HORIZON_POINTS = 17;
  * points holds x, y and depth in camera space. The new depth only tells the
  * game whether to draw a point: it must reach a quarter of the radius. A point
  * further to a side than any window shows ends its segment beside the view.
+ * drop lowers the picture by that much of its height units.
  * exact receives the new x and y before rounding, and how deep each point is. */
 struct HorizonEdge
 {
@@ -32,7 +33,12 @@ struct HorizonEdge
     std::array<double, HORIZON_POINTS> y{};
     std::array<float, HORIZON_POINTS> depth{};
 };
-void projectHorizon(std::span<std::int32_t, HORIZON_POINTS * 3> points, float radius, float distance, HorizonEdge& exact);
+void projectHorizon(std::span<std::int32_t, HORIZON_POINTS * 3> points, float radius, float distance, float drop, HorizonEdge& exact);
+
+/* How much to lower the horizon of a track file. The far edge of a sea or a plain is always
+ * seen at eye level, but some pictures have it higher, so the water seems to climb in the
+ * distance and its line bends upwards beside the middle. Measured on the pictures. */
+float horizonDrop(std::int32_t trackFile);
 
 /* The four corners of the picture of segment `index` (below 16), which the game places between
  * the upper and lower edge of the horizon: the top upperPart of the way up from the lower edge,

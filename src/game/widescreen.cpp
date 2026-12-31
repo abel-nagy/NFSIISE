@@ -33,7 +33,20 @@ float widescreenProjectionScale(float windowWidth, float windowHeight)
     return GAME_ASPECT / aspect;
 }
 
-void projectHorizon(std::span<std::int32_t, HORIZON_POINTS * 3> points, float radius, float distance, HorizonEdge& exact)
+float horizonDrop(std::int32_t trackFile)
+{
+    /* In the height units of the horizon files, which all three use with a distance of 1000:
+     * 1, 1.9 and 5 degrees. The other pictures show mountains or have no clear line. */
+    switch (trackFile)
+    {
+    case 2: return 17.0F;
+    case 3: return 33.0F;
+    case 4: return 88.0F;
+    default: return 0.0F;
+    }
+}
+
+void projectHorizon(std::span<std::int32_t, HORIZON_POINTS * 3> points, float radius, float distance, float drop, HorizonEdge& exact)
 {
     for (std::size_t i = 0; i < HORIZON_POINTS; ++i)
     {
@@ -63,6 +76,21 @@ void projectHorizon(std::span<std::int32_t, HORIZON_POINTS * 3> points, float ra
     {
         first[axis] = static_cast<double>(points[axis]) - center[axis];
         quarter[axis] = static_cast<double>(points[STEPS / 4 * 3 + axis]) - center[axis];
+    }
+
+    /* Lower along the axis of the cylinder, which stands on the plane of first and quarter. Its y points up. */
+    std::array<double, 3> up = {
+        first[1] * quarter[2] - first[2] * quarter[1],
+        first[2] * quarter[0] - first[0] * quarter[2],
+        first[0] * quarter[1] - first[1] * quarter[0]};
+    const double upLength = std::hypot(up[0], up[1], up[2]);
+    if (upLength > 0.0)
+    {
+        const double step = std::copysign(static_cast<double>(drop) / upLength, up[1]);
+        for (std::size_t axis = 0; axis < 3; ++axis)
+        {
+            center[axis] -= up[axis] * step;
+        }
     }
 
     /* The angle of the direction straight ahead, which has no x and a positive depth. */
@@ -279,7 +307,7 @@ std::int32_t polygon_outside_view_wrap(void* first, void* second, void* third, v
     return nfs::game::polygonOutsideView(side, depth, viewProjectionScale()) ? 1 : 0;
 }
 
-std::int32_t horizon_points_wrap(void* points, std::int32_t radius, std::int32_t distance, void* projection, void* offset)
+std::int32_t horizon_points_wrap(void* points, std::int32_t radius, std::int32_t distance, void* projection, void* offset, std::int32_t trackFile)
 {
     /* Called for the upper and then for the lower edge of each view. */
     nfs::game::HorizonEdge& edge = g_horizonEdges[g_horizonEdge];
@@ -296,6 +324,7 @@ std::int32_t horizon_points_wrap(void* points, std::int32_t radius, std::int32_t
         std::span<std::int32_t, nfs::game::HORIZON_POINTS * 3>(static_cast<std::int32_t*>(points), nfs::game::HORIZON_POINTS * 3),
         static_cast<float>(radius),
         static_cast<float>(distance),
+        nfs::game::horizonDrop(trackFile),
         edge);
 
     /* What the game does next with the points, without its rounding: x and y times a scale over
