@@ -166526,7 +166526,7 @@ loc_480512:
 	mov [edi], bl
 	mov ecx, [esp+2Ch]
 	mov ebx, [esp+30h]
-	mov ax, [ebp-0Ch]
+	mov al, [ebp-0Ch] ;A word would stall: only its low byte was just written
 	add ecx, 30h
 	xor ah, ah
 	add ebx, 6
@@ -166687,7 +166687,7 @@ loc_4806F0:
 	mov [edi], bl
 	mov ecx, [esp+20h]
 	mov ebx, [esp+1Ch]
-	mov ax, [ebp-0Ch]
+	mov al, [ebp-0Ch] ;A word would stall: only its low byte was just written
 	add ecx, 30h
 	xor ah, ah
 	add ebx, 0Ch
