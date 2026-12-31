@@ -1,7 +1,9 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
+#include <span>
 
 namespace nfs::game {
 
@@ -10,10 +12,17 @@ namespace nfs::game {
  * and shrinks as the window gets wider. */
 float widescreenProjectionScale(float windowWidth, float windowHeight);
 
-/* The horizon is a cylinder drawn with a flat projection, so it only reaches
- * radius / distance from the center, where 1 is the edge of a 4:3 window.
- * Returns how much to stretch it to fill the window. */
-float horizonScale(float windowWidth, float windowHeight, float radius, float distance);
+/* Points of one edge of the horizon: 16 steps around the camera, and the first one again. */
+constexpr std::size_t HORIZON_POINTS = 17;
+
+/* The horizon is a cylinder drawn with a flat projection: a point is placed by
+ * x / distance, where 1 is the edge of a 4:3 window. Further out the cylinder
+ * bends back, so its picture is squeezed, curves and ends at radius / distance.
+ * This unrolls the part beside the 4:3 view into a plane, which continues the
+ * picture straight and at the same scale, wide enough for 32:9 windows.
+ * points holds x, y and depth in camera space. The new depth only tells the
+ * game whether to draw a point: it must reach a quarter of the radius. */
+void unrollHorizon(std::span<std::int32_t, HORIZON_POINTS * 3> points, float radius, float distance);
 
 /* The game hides a chunk when all four corners of its outline are further to
  * the same side than they are deep, which fits a 4:3 window only.

@@ -11,6 +11,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <numbers>
+#include <span>
 
 namespace nfs::game {
 
@@ -31,17 +33,60 @@ float widescreenProjectionScale(float windowWidth, float windowHeight)
     return GAME_ASPECT / aspect;
 }
 
-float horizonScale(float windowWidth, float windowHeight, float radius, float distance)
+void unrollHorizon(std::span<std::int32_t, HORIZON_POINTS * 3> points, float radius, float distance)
 {
-    if (!(radius > 0.0F) || !(distance > 0.0F))
+    if (!(distance > 0.0F) || !(radius > distance))
     {
-        return 1.0F;
+        return;
     }
 
-    /* The cylinder is made of flat segments, so its sides are not quite a radius away. */
-    constexpr float USABLE_RADIUS = 0.92F;
-    const float needed = 1.0F / widescreenProjectionScale(windowWidth, windowHeight);
-    return std::max(1.0F, needed * distance / (radius * USABLE_RADIUS));
+    constexpr std::size_t STEPS = HORIZON_POINTS - 1;
+    constexpr double STEP = 2.0 * std::numbers::pi / static_cast<double>(STEPS);
+
+    /* Every point is center + first * cos(angle) + quarter * sin(angle). */
+    std::array<double, 3> center{};
+    for (std::size_t i = 0; i < STEPS * 3; ++i)
+    {
+        center[i % 3] += static_cast<double>(points[i]) / static_cast<double>(STEPS);
+    }
+    std::array<double, 3> first{};
+    std::array<double, 3> quarter{};
+    for (std::size_t axis = 0; axis < 3; ++axis)
+    {
+        first[axis] = static_cast<double>(points[axis]) - center[axis];
+        quarter[axis] = static_cast<double>(points[STEPS / 4 * 3 + axis]) - center[axis];
+    }
+
+    /* The angle of the direction straight ahead, which has no x and a positive depth. */
+    double ahead = std::atan2(-first[0], quarter[0]);
+    if (first[2] * std::cos(ahead) + quarter[2] * std::sin(ahead) < 0.0)
+    {
+        ahead += std::numbers::pi;
+    }
+
+    const double edgeSine = static_cast<double>(distance) / static_cast<double>(radius);
+    const double edge = std::asin(edgeSine);
+    const double edgeCosine = std::cos(edge);
+    for (std::size_t i = 0; i < HORIZON_POINTS; ++i)
+    {
+        const double angle = std::remainder(static_cast<double>(i) * STEP - ahead, 2.0 * std::numbers::pi);
+        const double beside = std::abs(angle) - edge;
+        if (beside > 0.0)
+        {
+            const double side = std::copysign(edgeSine + edgeCosine * beside, angle);
+            const double alongFirst = edgeCosine * std::cos(ahead) - side * std::sin(ahead);
+            const double alongQuarter = edgeCosine * std::sin(ahead) + side * std::cos(ahead);
+            for (std::size_t axis = 0; axis < 2; ++axis)
+            {
+                points[i * 3 + axis] = static_cast<std::int32_t>(
+                    std::lround(center[axis] + first[axis] * alongFirst + quarter[axis] * alongQuarter));
+            }
+        }
+
+        /* Both ends of the segment behind the camera are hidden, as it would cross the whole view.
+         * The margin keeps rounding from showing an end that is exactly one step away. */
+        points[i * 3 + 2] = std::abs(angle) < std::numbers::pi - STEP * 1.01 ? static_cast<std::int32_t>(radius) : 0;
+    }
 }
 
 bool chunkOutsideView(const std::array<std::int32_t, 4>& side, const std::array<std::int32_t, 4>& depth, float projectionScale)
@@ -161,23 +206,13 @@ std::int32_t polygon_outside_view_wrap(void* first, void* second, void* third, v
 
 std::int32_t horizon_stretch_wrap(void* points, std::int32_t radius, std::int32_t distance)
 {
-    if (nfs::app::g_displayMode.load(std::memory_order_relaxed) != nfs::app::DISPLAY_MODE_WIDESCREEN ||
-        !nfs::app::g_fullAspectFrame.load(std::memory_order_relaxed))
+    /* Windows up to 4:3 show the original horizon. */
+    if (viewProjectionScale() < 1.0F)
     {
-        return 0;
-    }
-
-    const float scale = nfs::game::horizonScale(
-        static_cast<float>(nfs::app::g_windowWidth),
-        static_cast<float>(nfs::app::g_windowHeight),
-        static_cast<float>(radius),
-        static_cast<float>(distance));
-    auto* coordinates = static_cast<std::int32_t*>(points);
-    constexpr std::int32_t POINT_COUNT = 17;
-    for (std::int32_t index = 0; index < POINT_COUNT; ++index)
-    {
-        std::int32_t& x = coordinates[index * 3];
-        x = static_cast<std::int32_t>(static_cast<float>(x) * scale);
+        nfs::game::unrollHorizon(
+            std::span<std::int32_t, nfs::game::HORIZON_POINTS * 3>(static_cast<std::int32_t*>(points), nfs::game::HORIZON_POINTS * 3),
+            static_cast<float>(radius),
+            static_cast<float>(distance));
     }
     return 0;
 }

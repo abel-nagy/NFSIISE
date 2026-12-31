@@ -640,15 +640,64 @@ TEST(GlideTest, ShutdownWithoutBackendIsSafe)
     EXPECT_EQ(grGlideShutdown(), 0);
 }
 
+TEST(WidescreenTest, HorizonContinuesStraightBesideTheOriginalView)
+{
+    constexpr double RADIUS = 1500.0;
+    constexpr double DISTANCE = 1000.0;
+    constexpr double PI = 3.14159265358979323846;
+    constexpr double PITCH = 0.1;
+    constexpr double HEIGHT = 200.0;
+    constexpr std::size_t LAST = nfs::game::HORIZON_POINTS - 1;
+
+    for (int degrees = -180; degrees < 180; degrees += 5)
+    {
+        std::array<std::int32_t, nfs::game::HORIZON_POINTS * 3> points{};
+        for (std::size_t i = 0; i <= LAST; ++i)
+        {
+            const double angle = degrees * PI / 180.0 + static_cast<double>(i) * PI / 8.0;
+            const double forward = RADIUS * std::cos(angle);
+            points[i * 3] = static_cast<std::int32_t>(std::lround(RADIUS * std::sin(angle)));
+            points[i * 3 + 1] = static_cast<std::int32_t>(std::lround(HEIGHT * std::cos(PITCH) - forward * std::sin(PITCH)));
+            points[i * 3 + 2] = static_cast<std::int32_t>(std::lround(HEIGHT * std::sin(PITCH) + forward * std::cos(PITCH)));
+        }
+        const auto original = points;
+        nfs::game::unrollHorizon(points, static_cast<float>(RADIUS), static_cast<float>(DISTANCE));
+
+        const double edgeHeight = HEIGHT * std::cos(PITCH) - std::sqrt(RADIUS * RADIUS - DISTANCE * DISTANCE) * std::sin(PITCH);
+        double left = 0.0;
+        double right = 0.0;
+        for (std::size_t i = 0; i <= LAST; ++i)
+        {
+            const bool inOriginalView = original[i * 3 + 2] > 0 && std::abs(original[i * 3]) < DISTANCE - 5.0;
+            if (inOriginalView)
+            {
+                EXPECT_NEAR(points[i * 3], original[i * 3], 3) << degrees << " " << i;
+                EXPECT_NEAR(points[i * 3 + 1], original[i * 3 + 1], 3) << degrees << " " << i;
+            }
+            else
+            {
+                EXPECT_NEAR(points[i * 3 + 1], edgeHeight, 4.0) << degrees << " " << i;
+            }
+
+            /* The game draws a segment when one of its ends is at least this deep. */
+            if (i < LAST && std::max(points[i * 3 + 2], points[i * 3 + 5]) >= RADIUS / 4.0)
+            {
+                const double first = points[i * 3];
+                const double second = points[i * 3 + 3];
+                /* No segment may cross the view from one side to the other. */
+                EXPECT_LE(std::abs(second - first), RADIUS * PI / 8.0 + 3.0) << degrees << " " << i;
+                left = std::min({left, first, second});
+                right = std::max({right, first, second});
+            }
+        }
+        /* 32:9 is covered. */
+        EXPECT_LE(left, -DISTANCE * 8.0 / 3.0) << degrees;
+        EXPECT_GE(right, DISTANCE * 8.0 / 3.0) << degrees;
+    }
+}
+
 TEST(WidescreenTest, ProjectionScaleSupportsAnyAspectRatio)
 {
-    /* Already wide enough, slightly too narrow, and much too narrow. */
-    EXPECT_FLOAT_EQ(nfs::game::horizonScale(640.0F, 480.0F, 1500.0F, 1000.0F), 1.0F);
-    EXPECT_FLOAT_EQ(nfs::game::horizonScale(1920.0F, 1080.0F, 1500.0F, 1000.0F), 1.0F);
-    EXPECT_GE(1.5F * nfs::game::horizonScale(3440.0F, 1440.0F, 1500.0F, 1000.0F), 3440.0F / 1440.0F / (4.0F / 3.0F));
-    EXPECT_GE(1.5F * nfs::game::horizonScale(3840.0F, 1080.0F, 1500.0F, 1000.0F), 3840.0F / 1080.0F / (4.0F / 3.0F));
-    EXPECT_FLOAT_EQ(nfs::game::horizonScale(3440.0F, 1440.0F, 0.0F, 1000.0F), 1.0F);
-
     EXPECT_FLOAT_EQ(nfs::game::widescreenProjectionScale(640.0F, 480.0F), 1.0F);
     EXPECT_FLOAT_EQ(nfs::game::widescreenProjectionScale(800.0F, 600.0F), 1.0F);
     EXPECT_FLOAT_EQ(nfs::game::widescreenProjectionScale(1280.0F, 720.0F), 0.75F);
