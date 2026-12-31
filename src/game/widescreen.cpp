@@ -5,7 +5,9 @@
 #include "glide/glide.hpp"
 
 #include <algorithm>
+#include <array>
 #include <atomic>
+#include <cstddef>
 #include <cstdint>
 #include <cstring>
 
@@ -39,6 +41,19 @@ float horizonScale(float windowWidth, float windowHeight, float radius, float di
     constexpr float USABLE_RADIUS = 0.92F;
     const float needed = 1.0F / widescreenProjectionScale(windowWidth, windowHeight);
     return std::max(1.0F, needed * distance / (radius * USABLE_RADIUS));
+}
+
+bool chunkOutsideView(const std::array<std::int32_t, 4>& side, const std::array<std::int32_t, 4>& depth, float projectionScale)
+{
+    bool right = true;
+    bool left = true;
+    for (std::size_t i = 0; i < side.size(); ++i)
+    {
+        const double scaled = static_cast<double>(side[i]) * static_cast<double>(projectionScale);
+        right = right && scaled > static_cast<double>(depth[i]);
+        left = left && -scaled > static_cast<double>(depth[i]);
+    }
+    return right || left;
 }
 
 float widescreenVerticalProjectionScale(float windowWidth, float windowHeight)
@@ -94,6 +109,24 @@ std::int32_t widescreen_scale_y_wrap(std::int32_t scaleBits)
         static_cast<float>(nfs::app::g_windowHeight));
     std::memcpy(&scaleBits, &scale, sizeof(scaleBits));
     return scaleBits;
+}
+
+std::int32_t chunk_outside_view_wrap(void* corners)
+{
+    const bool wide = nfs::app::g_displayMode.load(std::memory_order_relaxed) == nfs::app::DISPLAY_MODE_WIDESCREEN &&
+        nfs::app::g_fullAspectFrame.load(std::memory_order_relaxed);
+    const float scale = wide ?
+        nfs::game::widescreenProjectionScale(static_cast<float>(nfs::app::g_windowWidth), static_cast<float>(nfs::app::g_windowHeight)) : 1.0F;
+
+    /* Transformed points are 48 bytes each and start with x, y and depth. */
+    std::array<std::int32_t, 4> side{};
+    std::array<std::int32_t, 4> depth{};
+    for (std::size_t i = 0; i < side.size(); ++i)
+    {
+        std::memcpy(&side[i], static_cast<const std::uint8_t*>(corners) + i * 48, sizeof(std::int32_t));
+        std::memcpy(&depth[i], static_cast<const std::uint8_t*>(corners) + i * 48 + 8, sizeof(std::int32_t));
+    }
+    return nfs::game::chunkOutsideView(side, depth, scale) ? 1 : 0;
 }
 
 std::int32_t horizon_stretch_wrap(void* points, std::int32_t radius, std::int32_t distance)

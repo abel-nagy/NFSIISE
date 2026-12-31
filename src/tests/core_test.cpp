@@ -657,6 +657,26 @@ TEST(WidescreenTest, ProjectionScaleSupportsAnyAspectRatio)
     EXPECT_FLOAT_EQ(nfs::game::widescreenProjectionScale(720.0F, 1280.0F), 1.0F);
 }
 
+TEST(WidescreenTest, ChunkCullingFollowsWindowWidth)
+{
+    /* Position to the side and depth of the four corners of a chunk. */
+    const std::array<std::int32_t, 4> right = {120, 130, 150, 160};
+    const std::array<std::int32_t, 4> left = {-120, -130, -150, -160};
+    const std::array<std::int32_t, 4> depth = {100, 100, 100, 100};
+
+    /* In a 4:3 window the game hides a chunk whose corners are all further to one side than they are deep. */
+    EXPECT_TRUE(nfs::game::chunkOutsideView(right, depth, 1.0F));
+    EXPECT_TRUE(nfs::game::chunkOutsideView(left, depth, 1.0F));
+    EXPECT_FALSE(nfs::game::chunkOutsideView({90, 130, 150, 160}, depth, 1.0F));
+    EXPECT_FALSE(nfs::game::chunkOutsideView({-120, 130, 150, 160}, depth, 1.0F));
+
+    /* A wider window shows more to the sides. */
+    const float wide = nfs::game::widescreenProjectionScale(2560.0F, 1080.0F);
+    EXPECT_FALSE(nfs::game::chunkOutsideView(right, depth, wide));
+    EXPECT_FALSE(nfs::game::chunkOutsideView(left, depth, wide));
+    EXPECT_TRUE(nfs::game::chunkOutsideView({180, 190, 200, 210}, depth, wide));
+}
+
 TEST(WidescreenTest, VerticalProjectionScaleSupportsPortraitWindows)
 {
     EXPECT_FLOAT_EQ(nfs::game::widescreenVerticalProjectionScale(640.0F, 480.0F), 1.0F);
@@ -1832,8 +1852,6 @@ TEST(TerrainTest, FillsGapBetweenNearbyRoads)
     EXPECT_TRUE(terrain.covered(80.0F, 200.0F));
     EXPECT_FALSE(terrain.covered(-60.0F, 200.0F));
     EXPECT_FALSE(terrain.covered(220.0F, 200.0F));
-    EXPECT_TRUE(terrain.connected(0, 1));
-
     const auto models = terrain.models();
     ASSERT_FALSE(models.empty());
     bool middle = false;
@@ -1900,42 +1918,37 @@ TEST(TerrainTest, LeavesDistantRoadsUnconnected)
     const nfs::game::Terrain terrain(track);
 
     EXPECT_FALSE(terrain.covered(320.0F, 1000.0F));
-    EXPECT_FALSE(terrain.connected(0, 1));
-    EXPECT_TRUE(terrain.connected(0, 2));
     EXPECT_TRUE(terrain.models().empty());
-
-    std::array<std::int16_t, 100> list{};
-    list.fill(-1);
-    list[0] = 0;
-    nfs::game::extendChunkList(list, 0, terrain);
-    EXPECT_EQ(list[1], 2);
-    EXPECT_EQ(list[2], -1);
 }
 
-TEST(TerrainTest, ExtendsChunkListUpToLimit)
+TEST(TerrainTest, ListsAllChunksNearestFirst)
 {
-    nfs::game::Track track;
-    addStrip(track, 0.0F, 0.0F, 7, 3200.0F);
-    for (int i = 0; i < 100; ++i)
+    std::vector<nfs::game::Point> chunks;
+    for (const float y : {0.0F, 10.0F, 40.0F, 90.0F, 160.0F, 250.0F})
     {
-        track.chunks.push_back({20.0F, 0.0F, 16.0F + 32.0F * static_cast<float>(i)});
+        chunks.push_back({0.0F, 0.0F, y});
     }
-    const nfs::game::Terrain terrain(track);
-    std::array<std::int16_t, 100> list{};
-    list.fill(-1);
-    list[0] = 50;
-    list[1] = 51;
-    nfs::game::extendChunkList(list, 50, terrain);
-    EXPECT_EQ(list[1], 51);
-    EXPECT_EQ(list[2], 49);
-    EXPECT_EQ(list[3], 52);
-    EXPECT_NE(list[nfs::game::VIEW_CHUNK_COUNT - 1], -1);
-    EXPECT_EQ(list[nfs::game::VIEW_CHUNK_COUNT], -1);
+    std::array<std::int16_t, 100> visible{};
+    visible.fill(-1);
+    visible[0] = 2;
+    visible[1] = 3;
+    visible[2] = 1;
+    std::array<std::int16_t, nfs::game::MAX_CHUNKS> list{};
 
-    /* An invalid chunk number must not change anything. */
-    const auto copy = list;
-    nfs::game::extendChunkList(list, 100, terrain);
-    EXPECT_EQ(list, copy);
+    /* The chunks listed in the track file stay first and in their order. */
+    nfs::game::listAllChunks(list, visible, 2, chunks);
+    const std::array<std::int16_t, 7> expected = {2, 3, 1, 0, 4, 5, -1};
+    EXPECT_TRUE(std::equal(expected.begin(), expected.end(), list.begin()));
+    EXPECT_EQ(list.back(), -1);
+
+    /* Without chunk positions, or with an invalid chunk, only the listed ones are drawn. */
+    for (const auto& [chunk, positions] : {std::pair{2, std::span<const nfs::game::Point>{}}, std::pair{6, std::span<const nfs::game::Point>{chunks}}})
+    {
+        list.fill(7);
+        nfs::game::listAllChunks(list, visible, chunk, positions);
+        EXPECT_TRUE(std::equal(visible.begin(), visible.end(), list.begin()));
+        EXPECT_EQ(std::count(list.begin(), list.end(), -1), nfs::game::MAX_CHUNKS - 3);
+    }
 }
 
 TEST(TerrainTest, RejectsMalformedTrack)

@@ -51,11 +51,9 @@ public:
 
     /* Whether there is original or added ground at the position. */
     bool covered(float x, float y) const;
-    /* Whether ground continues all the way between two chunks. */
-    bool connected(std::int32_t from, std::int32_t to) const;
-    std::int32_t chunkCount() const
+    std::span<const Point> chunks() const
     {
-        return static_cast<std::int32_t>(m_chunks.size());
+        return m_chunks;
     }
     /* Added ground only, split into models with at most 256 vertices. */
     std::vector<TerrainModel> models() const;
@@ -90,13 +88,12 @@ private:
     std::vector<std::int16_t> m_textures;
 };
 
-/* Track chunks drawn from one position. The game caches 100 chunks and loads
- * them in groups of 8, so leave room for partly used groups. */
-constexpr std::size_t VIEW_CHUNK_COUNT = 72;
+/* The game has room for this many chunks. */
+constexpr std::size_t MAX_CHUNKS = 300;
 
-/* Track files list only the nearest chunks visible from each chunk, ending
- * with -1. Appends further chunks which are connected by ground. */
-void extendChunkList(std::span<std::int16_t> list, std::int32_t chunk, const Terrain& terrain);
+/* Track files list only the nearest chunks visible from each chunk. Copies
+ * that list, then adds all other chunks, nearest first. Unused entries are -1. */
+void listAllChunks(std::span<std::int16_t> list, std::span<const std::int16_t> visible, std::int32_t chunk, std::span<const Point> chunks);
 
 /* Whole-track objects are stored as a list of models and a list of placed
  * objects. Both start with an 8-byte header: size, type, record count. */
@@ -111,5 +108,6 @@ TrackObjects appendTerrain(std::span<const std::uint8_t> models, std::span<const
 
 }
 
+/* Returns 1 when the whole track is to be drawn, 0 for Monolithic Studios or without a track. */
 extern "C" std::int32_t terrain_load_wrap(std::int32_t track, void* file, std::int32_t size, void* modelsAddress, void* instancesAddress);
-extern "C" std::int32_t extend_chunk_list_wrap(void* list, std::int32_t chunk);
+extern "C" std::int32_t view_chunk_list_wrap(void* list, void* visible, std::int32_t chunk, std::int32_t limit);

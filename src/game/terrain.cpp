@@ -561,24 +561,6 @@ bool Terrain::covered(float x, float y) const
         m_cover[at(static_cast<std::int32_t>(column), static_cast<std::int32_t>(row))] != Cover::None;
 }
 
-bool Terrain::connected(std::int32_t from, std::int32_t to) const
-{
-    const Point& a = m_chunks[static_cast<std::size_t>(from)];
-    const Point& b = m_chunks[static_cast<std::size_t>(to)];
-    const auto steps = static_cast<std::int32_t>(std::hypot(b.x - a.x, b.y - a.y) / CELL) + 1;
-    std::int32_t missing = 0;
-    for (std::int32_t step = 0; step <= steps; ++step)
-    {
-        const float t = static_cast<float>(step) / static_cast<float>(steps);
-        /* Tolerate a few cells, because narrow roads can fall between them. */
-        if (!covered(a.x + t * (b.x - a.x), a.y + t * (b.y - a.y)) && ++missing > 3)
-        {
-            return false;
-        }
-    }
-    return true;
-}
-
 std::vector<TerrainModel> Terrain::models() const
 {
     std::vector<TerrainModel> result;
@@ -647,28 +629,28 @@ std::vector<TerrainModel> Terrain::models() const
     return result;
 }
 
-void extendChunkList(std::span<std::int16_t> list, std::int32_t chunk, const Terrain& terrain)
+void listAllChunks(std::span<std::int16_t> list, std::span<const std::int16_t> visible, std::int32_t chunk, std::span<const Point> chunks)
 {
-    const std::int32_t count = terrain.chunkCount();
-    if (chunk < 0 || chunk >= count)
+    visible = visible.first(std::min(visible.size(), list.size()));
+    auto end = std::copy_if(visible.begin(), visible.end(), list.begin(), [](std::int16_t value) { return value >= 0; });
+    if (chunk >= 0 && static_cast<std::size_t>(chunk) < chunks.size())
     {
-        return;
-    }
-    const std::size_t limit = std::min(list.size(), VIEW_CHUNK_COUNT);
-    auto used = static_cast<std::size_t>(std::find(list.begin(), list.end(), std::int16_t{-1}) - list.begin());
-    const auto extend = [&](std::int32_t index) {
-        const auto value = static_cast<std::int16_t>((index % count + count) % count);
-        const auto end = list.begin() + static_cast<std::ptrdiff_t>(used);
-        if (used < limit && std::find(list.begin(), end, value) == end && terrain.connected(chunk, value))
+        const auto first = end;
+        for (std::size_t i = 0; i < chunks.size() && end != list.end(); ++i)
         {
-            list[used++] = value;
+            if (std::find(list.begin(), first, static_cast<std::int16_t>(i)) == first)
+            {
+                *end++ = static_cast<std::int16_t>(i);
+            }
         }
-    };
-    for (std::int32_t distance = 1; distance <= count / 2 && used < limit; ++distance)
-    {
-        extend(chunk + distance);
-        extend(chunk - distance);
+        const Point& from = chunks[static_cast<std::size_t>(chunk)];
+        const auto distance = [&](std::int16_t index) {
+            const Point& to = chunks[static_cast<std::size_t>(index)];
+            return std::hypot(to.x - from.x, to.y - from.y);
+        };
+        std::stable_sort(first, end, [&](std::int16_t a, std::int16_t b) { return distance(a) < distance(b); });
     }
+    std::fill(end, list.end(), std::int16_t{-1});
 }
 
 TrackObjects appendTerrain(std::span<const std::uint8_t> models, std::span<const std::uint8_t> instances, std::span<const TerrainModel> terrain)
@@ -790,7 +772,7 @@ extern "C" std::int32_t terrain_load_wrap(std::int32_t track, void* file, std::i
     memory = nfs::abi::guestAlloc(objects.models.size() + objects.instances.size() + 4);
     if (memory == nullptr)
     {
-        return 0;
+        return 1;
     }
     auto* data = static_cast<std::uint8_t*>(memory);
     std::copy(objects.models.begin(), objects.models.end(), data);
@@ -799,11 +781,16 @@ extern "C" std::int32_t terrain_load_wrap(std::int32_t track, void* file, std::i
     instances = nfsGuestAddr(data + objects.models.size());
     std::memcpy(modelsAddress, &models, sizeof(models));
     std::memcpy(instancesAddress, &instances, sizeof(instances));
-    return 0;
+    return 1;
 }
 
-extern "C" std::int32_t extend_chunk_list_wrap(void* list, std::int32_t chunk)
+extern "C" std::int32_t view_chunk_list_wrap(void* list, void* visible, std::int32_t chunk, std::int32_t limit)
 {
-    nfs::game::extendChunkList(std::span(static_cast<std::int16_t*>(list), 100), chunk, nfs::game::g_terrain);
+    using namespace nfs::game;
+
+    /* Split screen and the mirror draw fewer chunks, and so does a track without terrain. */
+    const bool all = limit >= 0 && static_cast<std::size_t>(limit) >= MAX_CHUNKS;
+    listAllChunks(std::span(static_cast<std::int16_t*>(list), MAX_CHUNKS), std::span(static_cast<const std::int16_t*>(visible), 100), chunk,
+        all ? g_terrain.chunks() : std::span<const Point>{});
     return 0;
 }
