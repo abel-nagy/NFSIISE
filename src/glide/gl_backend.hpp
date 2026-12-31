@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <string>
 #include <unordered_map>
@@ -37,7 +38,8 @@ public:
 
     void uploadTexture(std::uint32_t address, std::int32_t format, std::uint32_t width, std::uint32_t height, const void* data) override;
     void uploadPalettedTexture(std::uint32_t address, std::uint32_t width, std::uint32_t height, const std::uint8_t* indices, const std::uint32_t* paletteRgba) override;
-    void bindTexture(std::uint32_t address) override;
+    std::uint32_t batchTextureCount() const override;
+    void bindBatchTexture(std::uint32_t slot, std::uint32_t address) override;
 
     std::uint32_t createOverlayTexture(std::uint32_t width, std::uint32_t height, const std::uint8_t* rgba) override;
     void destroyOverlayTexture(std::uint32_t texture) override;
@@ -93,6 +95,7 @@ private:
     static constexpr std::int32_t TEXTURE_UNIT = 0;
     static constexpr std::int32_t MIRROR_TEXTURE_UNIT = 1;
     static constexpr std::int32_t MASK_TEXTURE_UNIT = 2;
+    static constexpr std::int32_t FIRST_BATCH_TEXTURE_UNIT = 3;
     static constexpr std::int32_t MIRROR_TARGET_COUNT = 2;
     static constexpr std::int32_t BACKDROP_WIDTH = 64;
     static constexpr std::int32_t BACKDROP_HEIGHT = 36;
@@ -183,7 +186,8 @@ private:
     GLint m_viewport[4] = {};
     GLint m_scissor[4] = {};
     std::int32_t m_activeTextureUnit = TEXTURE_UNIT;
-    GLuint m_boundTexture[MASK_TEXTURE_UNIT + 1] = {};
+    std::array<GLuint, FIRST_BATCH_TEXTURE_UNIT + BatchTextures::MAX_SLOTS> m_boundTexture{};
+    std::uint32_t m_batchTextureCount = 1;
 };
 
 std::unique_ptr<IGlideBackend> createGlBackend(std::string& error);

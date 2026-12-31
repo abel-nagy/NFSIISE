@@ -31,15 +31,44 @@ const char* fragmentPreamble(platform::GlApiKind kind)
     return kind == platform::GlApiKind::Es ? "precision mediump float;\n" : "#version 110\n";
 }
 
+std::string batchSamplerName(std::uint32_t slot)
+{
+    return "uTexture" + std::to_string(slot);
+}
+
+/* Samples the texture that the vertices of the triangle selected. GLSL 1.10
+ * and ES 1.00 cannot index samplers with a varying. All pixels of a triangle
+ * take the same branch, so the mipmap level is still well defined. */
+std::string gameTextureLookup(std::uint32_t slotCount)
+{
+    std::string samplers = "varying float vTextureSlot;\n";
+    std::string body = "vec4 batchTexture(vec2 coord)\n{\n";
+    for (std::uint32_t slot = 0; slot < slotCount; ++slot)
+    {
+        const std::string name = batchSamplerName(slot);
+        samplers += "uniform sampler2D " + name + ";\n";
+        if (slot + 1 < slotCount)
+        {
+            body += "    if (vTextureSlot < " + std::to_string(slot) + ".5) return texture2D(" + name + ", coord);\n";
+        }
+        else
+        {
+            body += "    return texture2D(" + name + ", coord);\n";
+        }
+    }
+    return samplers + body + "}\n";
+}
+
 const char* GAME_VERTEX_BODY = R"(
 attribute vec3 aPosition;
 attribute vec4 aColor;
 attribute vec3 aTexCoord;
-attribute float aFog;
+attribute vec2 aFog;
 
 varying vec4 vColor;
 varying vec3 vTexCoord;
 varying float vFog;
+varying float vTextureSlot;
 
 uniform mat4 uMatrix;
 
@@ -47,24 +76,25 @@ void main()
 {
     vColor = aColor;
     vTexCoord = aTexCoord;
-    vFog = aFog;
+    vFog = aFog.x;
+    vTextureSlot = floor(aFog.y * 255.0 + 0.5);
     gl_Position = uMatrix * vec4(aPosition, 1.0);
 }
 )";
 
+/* Follows gameTextureLookup(). */
 const char* GAME_FRAGMENT_BODY = R"(
 varying vec4 vColor;
 varying vec3 vTexCoord;
 varying float vFog;
 
-uniform sampler2D uTextureSampler;
 uniform float uTextureEnabled;
 uniform float uFogEnabled;
 uniform vec3 uFogColor;
 
 void main()
 {
-    vec4 texel = uTextureEnabled * texture2D(uTextureSampler, vTexCoord.st / vTexCoord.z);
+    vec4 texel = uTextureEnabled * batchTexture(vTexCoord.st / vTexCoord.z);
     vec4 result = vColor * ((1.0 - uTextureEnabled) + texel);
 
     if (result.a <= 16.0 / 255.0)
@@ -246,9 +276,7 @@ bool GlBackend::initialize(std::string& error)
     }
 
     m_activeTextureUnit = TEXTURE_UNIT;
-    m_boundTexture[0] = 0;
-    m_boundTexture[1] = 0;
-    m_boundTexture[2] = 0;
+    m_boundTexture.fill(0);
     const auto* version = reinterpret_cast<const char*>(m_api->getString(GL_VERSION));
     const auto* renderer = reinterpret_cast<const char*>(m_api->getString(GL_RENDERER));
     std::printf(
@@ -378,9 +406,7 @@ void GlBackend::shutdown()
     m_currentProgram = 0;
     m_gameVertexSource = nullptr;
     m_textureIds.clear();
-    m_boundTexture[0] = 0;
-    m_boundTexture[1] = 0;
-    m_boundTexture[2] = 0;
+    m_boundTexture.fill(0);
     m_initialized = false;
 }
 
@@ -442,11 +468,16 @@ bool GlBackend::createPrograms(std::string& error)
     const std::string vertexPreambleText = vertexPreamble(m_kind);
     const std::string fragmentPreambleText = fragmentPreamble(m_kind);
 
+    GLint textureUnits = 0;
+    m_api->getIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &textureUnits);
+    m_batchTextureCount = static_cast<std::uint32_t>(std::clamp<GLint>(
+        textureUnits - FIRST_BATCH_TEXTURE_UNIT, 1, static_cast<GLint>(BatchTextures::MAX_SLOTS)));
+
     if (!compileShader(GL_VERTEX_SHADER, vertexPreambleText + GAME_VERTEX_BODY, m_gameVertexShader, error))
     {
         return false;
     }
-    if (!compileShader(GL_FRAGMENT_SHADER, fragmentPreambleText + GAME_FRAGMENT_BODY, m_gameFragmentShader, error))
+    if (!compileShader(GL_FRAGMENT_SHADER, fragmentPreambleText + gameTextureLookup(m_batchTextureCount) + GAME_FRAGMENT_BODY, m_gameFragmentShader, error))
     {
         return false;
     }
@@ -482,7 +513,12 @@ bool GlBackend::createPrograms(std::string& error)
     m_displayGamma = m_api->getUniformLocation(m_displayProgram, "uGamma");
 
     m_api->useProgram(m_gameProgram);
-    m_api->uniform1i(m_api->getUniformLocation(m_gameProgram, "uTextureSampler"), TEXTURE_UNIT);
+    for (std::uint32_t slot = 0; slot < m_batchTextureCount; ++slot)
+    {
+        m_api->uniform1i(
+            m_api->getUniformLocation(m_gameProgram, batchSamplerName(slot).c_str()),
+            FIRST_BATCH_TEXTURE_UNIT + static_cast<GLint>(slot));
+    }
     m_api->uniform1f(m_gameTextureEnabled, 0.0F);
     m_api->uniform1f(m_gameFogEnabled, 0.0F);
     m_api->uniform3f(m_gameFogColor, 0.0F, 0.0F, 0.0F);
@@ -1123,7 +1159,7 @@ void GlBackend::setGameVertexPointers(const BatchVertex* vertices)
     }
     if (m_gameFog >= 0)
     {
-        m_api->vertexAttribPointer(static_cast<GLuint>(m_gameFog), 1, GL_UNSIGNED_BYTE, GL_TRUE, stride, base + offsetof(BatchVertex, fog));
+        m_api->vertexAttribPointer(static_cast<GLuint>(m_gameFog), 2, GL_UNSIGNED_BYTE, GL_TRUE, stride, base + offsetof(BatchVertex, fog));
     }
     m_gameVertexSource = vertices;
 }
@@ -1370,9 +1406,7 @@ void GlBackend::destroyTextures()
     m_textureIds.clear();
     m_textureStorage.clear();
     m_paletteBuffer.clear();
-    m_boundTexture[0] = 0;
-    m_boundTexture[1] = 0;
-    m_boundTexture[2] = 0;
+    m_boundTexture.fill(0);
     m_gameVertexSource = nullptr;
 }
 
@@ -1495,21 +1529,22 @@ void GlBackend::uploadPalettedTexture(
     updateMipmaps(width, height);
 }
 
-void GlBackend::bindTexture(std::uint32_t address)
+std::uint32_t GlBackend::batchTextureCount() const
+{
+    return m_batchTextureCount;
+}
+
+void GlBackend::bindBatchTexture(std::uint32_t slot, std::uint32_t address)
 {
     if (!m_initialized)
     {
         return;
     }
 
-    const std::uint32_t slot = address >> 2;
-    if (slot >= m_textureIds.size() || m_textureIds[slot] == 0)
-    {
-        bindTextureId(0);
-        return;
-    }
-
-    bindTextureId(m_textureIds[slot]);
+    const std::uint32_t index = address >> 2;
+    setActiveTextureUnit(FIRST_BATCH_TEXTURE_UNIT + static_cast<std::int32_t>(slot));
+    bindTextureId(index < m_textureIds.size() ? m_textureIds[index] : 0);
+    setActiveTextureUnit(TEXTURE_UNIT);
 }
 
 std::uint32_t GlBackend::createOverlayTexture(std::uint32_t width, std::uint32_t height, const std::uint8_t* rgba)

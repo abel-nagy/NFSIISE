@@ -10,6 +10,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "glide/batch_textures.hpp"
 #include "glide/glide_types.hpp"
 
 namespace nfs::glide {
@@ -29,7 +30,8 @@ struct BatchVertex
     std::uint8_t b;
     std::uint8_t a;
     std::uint8_t fog;
-    std::uint8_t padding[3];
+    std::uint8_t textureSlot;
+    std::uint8_t padding[2];
 };
 static_assert(sizeof(BatchVertex) == 32);
 
@@ -114,7 +116,9 @@ public:
 
     virtual void uploadTexture(std::uint32_t address, std::int32_t format, std::uint32_t width, std::uint32_t height, const void* data) = 0;
     virtual void uploadPalettedTexture(std::uint32_t address, std::uint32_t width, std::uint32_t height, const std::uint8_t* indices, const std::uint32_t* paletteRgba) = 0;
-    virtual void bindTexture(std::uint32_t address) = 0;
+    /* Number of textures that triangles of one batch can use, at most BatchTextures::MAX_SLOTS. */
+    virtual std::uint32_t batchTextureCount() const = 0;
+    virtual void bindBatchTexture(std::uint32_t slot, std::uint32_t address) = 0;
 
     virtual std::uint32_t createOverlayTexture(std::uint32_t width, std::uint32_t height, const std::uint8_t* rgba) = 0;
     virtual void destroyOverlayTexture(std::uint32_t texture) = 0;
@@ -205,6 +209,7 @@ private:
     bool ensureBackend(std::string& error);
     void restoreBackendState();
     void flush();
+    void selectTexture(std::uint32_t address);
     void setClipState(std::int32_t minX, std::int32_t minY, std::int32_t maxX, std::int32_t maxY);
     void resetDeviceState();
 
@@ -233,6 +238,8 @@ private:
 
     std::vector<BatchVertex> m_batch;
     std::uint32_t m_batchVertices = 0;
+    BatchTextures m_batchTextures;
+    std::uint8_t m_textureSlot = 0;
 
     std::atomic<std::uint32_t> m_overlayTextureGeneration{1};
     std::atomic<bool> m_contextSuspended{false};

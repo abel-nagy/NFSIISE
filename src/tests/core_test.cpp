@@ -8,6 +8,7 @@
 #include "game/texture.hpp"
 #include "game/terrain.hpp"
 #include "game/widescreen.hpp"
+#include "glide/batch_textures.hpp"
 #include "glide/glide.hpp"
 #include "win32/crt.hpp"
 #include "win32/dinput.hpp"
@@ -713,6 +714,65 @@ TEST(RegisterPartTest, WritesOnlyItsOwnBits)
     EXPECT_EQ(ebx, 0x010203FE);
     bh = bl;
     EXPECT_EQ(ebx, 0x0102FEFE);
+}
+
+TEST(BatchTexturesTest, KeepsTexturesUntilTheBatchIsDrawn)
+{
+    nfs::glide::BatchTextures textures;
+    textures.reset(2);
+
+    auto selection = textures.select(100);
+    ASSERT_TRUE(selection);
+    EXPECT_TRUE(selection->bind);
+    const std::uint32_t first = selection->slot;
+
+    selection = textures.select(200);
+    ASSERT_TRUE(selection);
+    EXPECT_TRUE(selection->bind);
+    EXPECT_NE(selection->slot, first);
+
+    /* Already bound. */
+    selection = textures.select(100);
+    ASSERT_TRUE(selection);
+    EXPECT_FALSE(selection->bind);
+    EXPECT_EQ(selection->slot, first);
+
+    /* Both slots may be used by triangles that are not drawn yet. */
+    EXPECT_FALSE(textures.select(300));
+    textures.batchDrawn();
+
+    /* Triangles that follow without a new selection still use the current texture. */
+    selection = textures.select(300);
+    ASSERT_TRUE(selection);
+    EXPECT_TRUE(selection->bind);
+    EXPECT_NE(selection->slot, first);
+    selection = textures.select(100);
+    ASSERT_TRUE(selection);
+    EXPECT_FALSE(selection->bind);
+}
+
+TEST(BatchTexturesTest, BindsAgainAfterForgetAndReset)
+{
+    nfs::glide::BatchTextures textures;
+    textures.reset(4);
+    ASSERT_TRUE(textures.select(100));
+    textures.batchDrawn();
+    textures.forget(100);
+    auto selection = textures.select(100);
+    ASSERT_TRUE(selection);
+    EXPECT_TRUE(selection->bind);
+
+    textures.reset(1);
+    selection = textures.select(100);
+    ASSERT_TRUE(selection);
+    EXPECT_TRUE(selection->bind);
+    EXPECT_EQ(selection->slot, 0U);
+    /* With one slot every other texture needs its own batch, also when nothing was drawn in between. */
+    EXPECT_FALSE(textures.select(200));
+    textures.batchDrawn();
+    EXPECT_FALSE(textures.select(200));
+    textures.release();
+    EXPECT_TRUE(textures.select(200));
 }
 
 TEST(WidescreenTest, PolygonCullingFollowsWindowWidth)

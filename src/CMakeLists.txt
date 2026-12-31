@@ -134,6 +134,7 @@ set(NFS_WRAPPER_HEADERS
     game/texture.hpp
     game/timer.hpp
     game/widescreen.hpp
+    glide/batch_textures.hpp
     glide/gl_backend.hpp
     glide/glide.hpp
     glide/glide_types.hpp

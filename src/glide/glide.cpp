@@ -214,6 +214,8 @@ bool Device::ensureBackend(std::string& error)
 
 void Device::restoreBackendState()
 {
+    m_batchTextures.reset(m_backend->batchTextureCount());
+    m_textureSlot = 0;
     m_backend->setBlend(m_blendDestination);
     m_backend->setDepthMask(m_depthMask);
     m_backend->setTextureEnabled(m_textureEnabled);
@@ -384,6 +386,23 @@ void Device::flush()
 
     m_backend->drawTriangles(m_batch.data(), m_batchVertices);
     m_batchVertices = 0;
+    m_batchTextures.batchDrawn();
+}
+
+void Device::selectTexture(std::uint32_t address)
+{
+    auto selection = m_batchTextures.select(address);
+    if (!selection)
+    {
+        flush();
+        m_batchTextures.release();
+        selection = m_batchTextures.select(address);
+    }
+    if (selection->bind)
+    {
+        m_backend->bindBatchTexture(selection->slot, address);
+    }
+    m_textureSlot = static_cast<std::uint8_t>(selection->slot);
 }
 
 void Device::setClipState(std::int32_t minX, std::int32_t minY, std::int32_t maxX, std::int32_t maxY)
@@ -496,6 +515,7 @@ void Device::drawTriangle(const GrVertex& first, const GrVertex& second, const G
         output.b = static_cast<std::uint8_t>(vertex->b);
         output.a = static_cast<std::uint8_t>(vertex->a);
         output.fog = static_cast<std::uint8_t>(255 - m_fogTable[fogIndex(vertex->oow)]);
+        output.textureSlot = m_textureSlot;
     }
     m_batchVertices = count;
 
@@ -532,6 +552,7 @@ void Device::drawLine(const GrVertex& first, const GrVertex& second)
         output.b = static_cast<std::uint8_t>(vertex->b);
         output.a = static_cast<std::uint8_t>(vertex->a);
         output.fog = 255;
+        output.textureSlot = m_textureSlot;
     }
     m_backend->drawLines(batch, 2);
     m_batchVertices = 0;
@@ -693,6 +714,8 @@ void Device::textureDownloadMipMap(std::uint32_t startAddress, const GrTexInfo& 
     if (m_backend && !m_contextSuspended.load(std::memory_order_acquire))
     {
         m_backend->uploadTexture(startAddress, info.format, width, height, destination);
+        m_batchTextures.forget(startAddress);
+        selectTexture(startAddress);
     }
 }
 
@@ -787,19 +810,19 @@ void Device::textureSource(std::uint32_t startAddress, const GrTexInfo& info)
         return;
     }
 
-    flush();
-
     if (!m_backend || m_contextSuspended.load(std::memory_order_acquire))
     {
+        flush();
         return;
     }
 
-    bool uploaded = false;
     if (info.format == GR_TEXFMT_P_8 && m_paletteValid)
     {
         const auto found = m_textureSlots.find(startAddress);
         if (found != m_textureSlots.end() && found->second.paletteGeneration != m_paletteGeneration)
         {
+            /* The waiting triangles may use the old image. */
+            flush();
             const TextureSlot& slot = found->second;
             m_backend->uploadPalettedTexture(
                 startAddress,
@@ -808,14 +831,11 @@ void Device::textureSource(std::uint32_t startAddress, const GrTexInfo& info)
                 m_textureMemory.data() + startAddress,
                 m_paletteRgba.data());
             found->second.paletteGeneration = m_paletteGeneration;
-            uploaded = true;
+            m_batchTextures.forget(startAddress);
         }
     }
 
-    if (!uploaded)
-    {
-        m_backend->bindTexture(startAddress);
-    }
+    selectTexture(startAddress);
 }
 
 std::uint32_t Device::overlayTextureGeneration() const
