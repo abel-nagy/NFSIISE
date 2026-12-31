@@ -42,6 +42,11 @@ extern horizon_vertex_end_wrap
 extern pause_menu_begin_wrap
 extern pause_menu_end_wrap
 extern display_mode_set_wrap
+extern frame_tick_wrap
+extern frame_step_wrap
+extern frame_extra_draw_wrap
+extern frame_blend_begin_wrap
+extern frame_blend_end_wrap
 
 extern iSNDdirectsetfunctions_wrap
 extern iSNDdllversion_
@@ -50089,7 +50094,11 @@ loc_428F9A:
 ;sub_428F60 endp
 
 sub_428FB0: ;SUBROUTINE
+	cmp dword [dword_extraDraw], 0 ;Counts frames for random track sounds: once per physics step
+	jnz loc_428FB0_ret
 	inc dword [dword_4EC64C]
+
+loc_428FB0_ret:
 	ret
 ;sub_428FB0 endp
 
@@ -65324,6 +65333,8 @@ loc_43611C:
 	mov [esp+80h], eax
 
 loc_43615C:
+	cmp dword [dword_extraDraw], 0 ;The tail of a drop reaches back to physics steps, not to extra frames
+	jnz loc_rain_tail_kept
 	mov edx, [esp+0A4h]
 	mov eax, [esp+74h]
 	add eax, dword dword_50128C[edx]
@@ -65336,6 +65347,8 @@ loc_43615C:
 	mov bh, 1
 	mov dword dword_501290[edx], eax
 	mov byte byte_501295[edx], bh
+
+loc_rain_tail_kept:
 	mov edx, 38h
 	lea eax, [esp+0A0h]
 	call sub_46FD30
@@ -65629,6 +65642,8 @@ loc_436555:
 	mov [esp+78h], eax
 
 loc_436595:
+	cmp dword [dword_extraDraw], 0 ;The tail of a drop reaches back to physics steps, not to extra frames
+	jnz loc_storm_tail_kept
 	mov edx, [esp+0A0h]
 	mov eax, [esp+7Ch]
 	add eax, dword dword_50128C[edx]
@@ -65641,8 +65656,10 @@ loc_436595:
 	mov dword dword_501290[edx], eax
 	mov eax, edx
 	mov dh, 1
-	mov esi, dword [dword_50A8A8]
 	mov byte byte_501295[eax], dh
+
+loc_storm_tail_kept:
+	mov esi, dword [dword_50A8A8]
 	mov edx, [esp+70h]
 	imul edx, esi
 	mov edi, dword [dword_50A8D0]
@@ -66489,6 +66506,11 @@ loc_4370FC:
 ;sub_4370F0 endp
 
 sub_437120: ;SUBROUTINE
+	cmp dword [dword_extraDraw], 0 ;Drops that left the view come back once per physics step
+	jz loc_drop_again
+	ret
+
+loc_drop_again:
 	push ecx
 	push esi
 	push edi
@@ -66716,6 +66738,8 @@ sub_4373B0: ;SUBROUTINE
 	sub esp, 34h
 	mov [esp+30h], eax
 	cmp dword [inPauseMenu], 0
+	jnz loc_437658
+	cmp dword [dword_extraDraw], 0 ;Drops hit the lens once per physics step
 	jnz loc_437658
 	mov ecx, dword [dword_50A8F0]
 	xor ebp, ebp
@@ -89546,6 +89570,8 @@ loc_4472AA:
 	jmp loc_44724D
 
 loc_4472B1:
+	cmp dword [dword_extraDraw], 0 ;Random track sounds start at most once per physics step
+	jnz loc_44729A
 	mov eax, dword [dword_5117AC]
 	mov edx, [eax]
 	push edx
@@ -105633,6 +105659,11 @@ sub_4537F0: ;SUBROUTINE
 	test byte [dword_511E54], 1
 	jnz loc_45381B
 	inc dword [dword_511E58]
+	push eax
+	push ecx
+	call frame_tick_wrap ;The time of this physics step, for drawing between steps
+	pop ecx
+	pop eax
 	test byte [dword_511E58], 1
 	jz loc_45381D
 
@@ -141706,6 +141737,8 @@ sub_46EA80: ;SUBROUTINE
 	push ebx
 	push edi
 	push ebp
+	cmp dword [dword_extraDraw], 0 ;The moving part of the body advances once per physics step
+	jnz loc_46EAA9
 	cmp dword [edx+2B8h], 2C0000h
 	jle loc_46EABB
 	mov edi, [edx+660h]
@@ -141748,7 +141781,11 @@ sub_46EAF0: ;SUBROUTINE
 	push ebp
 	mov ebx, eax
 	mov ecx, edx
-	cmp dword [edx+660h], 0
+	lea eax, [ebx+20h]
+	mov edx, [ecx+660h]
+	cmp dword [dword_extraDraw], 0 ;The moving part of the body advances once per physics step
+	jnz loc_body_part_turn
+	cmp dword [ecx+660h], 0
 	jle loc_46EB6D
 	mov edx, 1
 
@@ -141783,6 +141820,8 @@ loc_46EB4F:
 	lea eax, [ebx+20h]
 	mov edx, ebp
 	mov [ecx+660h], ebp
+
+loc_body_part_turn:
 	call sub_49E7E0
 	pop ebp
 	pop edi
@@ -141814,6 +141853,8 @@ sub_46EBA0: ;SUBROUTINE
 	push ecx
 	push edi
 	mov ecx, eax
+	cmp dword [dword_extraDraw], 0 ;The moving part of the body advances once per physics step
+	jnz loc_46EBF5
 	mov ebx, [edx+2B8h]
 	xor eax, eax
 	cmp ebx, 0A0000h
@@ -141865,6 +141906,8 @@ sub_46EC30: ;SUBROUTINE
 	push esi
 	push ebp
 	mov ecx, eax
+	cmp dword [dword_extraDraw], 0 ;The moving part of the body advances once per physics step
+	jnz loc_46EC80
 	mov ebx, [edx+2B8h]
 	xor eax, eax
 	cmp ebx, 0E0000h
@@ -146119,8 +146162,17 @@ loc_471C9D:
 loc_471CBA:
 	cmp dword [dword_540F3C], 0
 	jnz loc_471CCD
+	push ecx
+	push edx
+	push dword [dword_540F48]
+	call frame_blend_begin_wrap ;Moves cars and cameras between their last two steps
+	add esp, 4
 	mov eax, dword [inPauseMenu]
 	call sub_46F7A0
+	call frame_blend_end_wrap ;Puts them back
+	pop edx
+	pop ecx
+	mov dword [dword_extraDraw], 0
 
 loc_471CCD:
 	cmp dword [dword_512208], 4
@@ -146394,8 +146446,17 @@ loc_472019:
 	inc dword [dword_540F4C]
 	jmp loc_471C3E
 
-loc_472029:
-	mov dword [dword_540F3C], 1
+loc_472029: ;No physics step is due: draws once more between two steps when the display is ready for it
+	push ecx
+	push edx
+	push dword [dword_512208]
+	call frame_extra_draw_wrap
+	add esp, 4
+	pop edx
+	pop ecx
+	mov dword [dword_extraDraw], eax
+	xor eax, 1
+	mov dword [dword_540F3C], eax
 	jmp loc_471C91
 
 loc_472038:
@@ -146816,6 +146877,16 @@ loc_472507:
 	test byte [dword_540F48], 1
 	jz loc_472610
 	call sub_474EE0
+
+loc_step_done: ;Records where cars and cameras are now, for drawing between steps
+	push dword [dword_512208]
+	push dword [dword_540F48]
+	push dword [dword_4D5C80] ;Number of the last camera
+	push dword_4D5C74
+	push dword [dword_511E3C]
+	push dword_511B48
+	call frame_step_wrap
+	add esp, 18h
 	pop edi
 	pop esi
 	pop edx
@@ -146899,12 +146970,7 @@ loc_472609:
 loc_472610:
 	call sub_441DD0
 	call sub_474EE0
-	pop edi
-	pop esi
-	pop edx
-	pop ecx
-	pop ebx
-	ret
+	jmp loc_step_done
 ;sub_472480 endp
 
 sub_472620: ;SUBROUTINE
@@ -235427,5 +235493,6 @@ dword_5BA4E4: dd ?
 	times 0FFh dd ?
 byte_nightMode: db ?
 dword_cockpitState: times 16 dd ?
+dword_extraDraw: dd ? ;1 while a frame is drawn between two physics steps: effects that advance with every frame wait
 byte_cameraModeSaved: db ?
 byte_lfbSurface: times 96000h db ? ; scratch target for legacy software 2D draws
