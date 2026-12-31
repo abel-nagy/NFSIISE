@@ -24,6 +24,7 @@ extern cockpit_mirror_target_wrap
 extern cockpit_adjust_camera_wrap
 extern widescreen_scale_wrap
 extern chunk_outside_view_wrap
+extern polygon_outside_view_wrap
 extern widescreen_scale_y_wrap
 extern any_aspect_frame_wrap
 extern any_aspect_frame_end_wrap
@@ -145347,35 +145348,17 @@ sub_471050: ;SUBROUTINE
 	sub edi, 0A0000h
 	test ecx, ecx
 	jz loc_4710AE
-	mov ebp, [eax]
-	test ebp, ebp
-	jle loc_471128
-	mov ecx, ebp
-
-loc_471078:
-	cmp ecx, [eax+8]
-	jle loc_4710AE
-	mov ecx, [esi]
+	push eax ;Kept over the call
+	push edx
+	push ebx
+	push esi
+	push eax
+	call polygon_outside_view_wrap ;The original test fits a 4:3 window only
+	add esp, 10h
+	mov ecx, eax
+	pop eax
 	test ecx, ecx
-	jle loc_471131
-
-loc_471087:
-	cmp ecx, [esi+8]
-	jle loc_4710AE
-	mov ecx, [ebx]
-	test ecx, ecx
-	jle loc_471138
-
-loc_471096:
-	cmp ecx, [ebx+8]
-	jle loc_4710AE
-	mov ecx, [edx]
-	test ecx, ecx
-	jle loc_47113F
-
-loc_4710A5:
-	cmp ecx, [edx+8]
-	jg loc_47115B
+	jnz loc_47115B
 
 loc_4710AE:
 	mov ecx, [eax+0Ah]
@@ -145428,23 +145411,6 @@ loc_47111A:
 	pop esi
 	ret 10h
 
-loc_471128:
-	mov ecx, ebp
-	neg ecx
-	jmp loc_471078
-
-loc_471131:
-	neg ecx
-	jmp loc_471087
-
-loc_471138:
-	neg ecx
-	jmp loc_471096
-
-loc_47113F:
-	neg ecx
-	jmp loc_4710A5
-
 loc_471146:
 	mov eax, [esp+18h]
 	mov [edx], eax
@@ -145472,36 +145438,18 @@ sub_471170: ;SUBROUTINE
 	mov esi, ecx
 	mov ecx, [esp+14h]
 	sub ecx, 0A0000h
-	mov ebp, [eax]
 	mov [esp+14h], ecx
-	test ebp, ebp
-	jle loc_471241
-	mov ecx, ebp
-
-loc_471196:
-	cmp ecx, [eax+8]
-	jle loc_4711CC
-	mov ecx, [edx]
+	push eax ;Kept over the call
+	push esi
+	push ebx
+	push edx
+	push eax
+	call polygon_outside_view_wrap ;The original test fits a 4:3 window only
+	add esp, 10h
+	mov ecx, eax
+	pop eax
 	test ecx, ecx
-	jle loc_47124A
-
-loc_4711A5:
-	cmp ecx, [edx+8]
-	jle loc_4711CC
-	mov ecx, [ebx]
-	test ecx, ecx
-	jle loc_471251
-
-loc_4711B4:
-	cmp ecx, [ebx+8]
-	jle loc_4711CC
-	mov ecx, [esi]
-	test ecx, ecx
-	jle loc_471258
-
-loc_4711C3:
-	cmp ecx, [esi+8]
-	jg loc_47126D
+	jnz loc_47126D
 
 loc_4711CC:
 	mov ecx, [eax+0Ah]
@@ -145553,23 +145501,6 @@ loc_471233:
 	pop esi
 	ret 8
 
-loc_471241:
-	mov ecx, ebp
-	neg ecx
-	jmp loc_471196
-
-loc_47124A:
-	neg ecx
-	jmp loc_4711A5
-
-loc_471251:
-	neg ecx
-	jmp loc_4711B4
-
-loc_471258:
-	neg ecx
-	jmp loc_4711C3
-
 loc_47125F:
 	mov [edi], ecx
 	mov [eax], edi
@@ -145611,34 +145542,18 @@ loc_47129F:
 	mov edx, [eax+18h]
 	test ebp, ebp
 	jz loc_47130D
-	mov ecx, [ebx]
+	push eax ;Kept over the call
+	push edx
+	push edi
+	push esi
+	push ebx
+	call polygon_outside_view_wrap ;The original test fits a 4:3 window only
+	add esp, 10h
+	mov ecx, eax
+	pop eax
 	test ecx, ecx
-	jle loc_4712FD
-
-loc_4712C3:
-	cmp ecx, [ebx+8]
-	jle loc_47130D
-	mov ecx, [esi]
-	test ecx, ecx
-	jle loc_471301
-
-loc_4712CE:
-	cmp ecx, [esi+8]
-	jle loc_47130D
-	mov ecx, [edi]
-	test ecx, ecx
-	jle loc_471305
-
-loc_4712D9:
-	cmp ecx, [edi+8]
-	jle loc_47130D
-	mov ecx, [edx]
-	test ecx, ecx
-	jle loc_471309
-
-loc_4712E4:
-	cmp ecx, [edx+8]
-	jle loc_47130D
+	jnz loc_4712E9
+	jmp loc_47130D
 
 loc_4712E9:
 	mov eax, [esp+4]
@@ -145654,22 +145569,6 @@ loc_4712F1:
 	pop ecx
 	pop ebx
 	ret 10h
-
-loc_4712FD:
-	neg ecx
-	jmp loc_4712C3
-
-loc_471301:
-	neg ecx
-	jmp loc_4712CE
-
-loc_471305:
-	neg ecx
-	jmp loc_4712D9
-
-loc_471309:
-	neg ecx
-	jmp loc_4712E4
 
 loc_47130D:
 	mov ecx, [ebx+0Ah]
