@@ -9,6 +9,7 @@
 - `origin` is upstream: never push there. The fork is the remote `fork`.
 - Submodule `src/asm` lives in the same fork: commit and push it before the main repo. No `git submodule update --force` with uncommitted work in it.
 - `~/.nfs2se` is the user's real configuration: never write to it, and never stop a game you did not start.
+- No rewrite from scratch. The game code stays the generated C++ from `src/asm/NFS2SE.asm`; a part that a task has to understand is rewritten as readable, named C++ in `src/game` and checked against the generated version it replaces.
 - Split screen, Monolithic Studios (track file 8), physics, lap times and network play must behave as before.
 
 ## Test tools (`build/devtools`, local only)
