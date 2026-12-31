@@ -145405,7 +145405,10 @@ loc_4710AE:
 	test eax, eax
 	jl loc_47115B
 	cmp eax, 4D7h
-	jg loc_47115B
+	jle loc_depth_slot_0
+	mov eax, 4D7h ;Polygons deeper than 620 m were left out: they share the last depth slot, the depth test orders them
+
+loc_depth_slot_0:
 	mov edx, dword [dword_540EFC]
 	lea ecx, 0[eax*4]
 	add edx, ecx
@@ -145529,7 +145532,10 @@ loc_4711CC:
 	test eax, eax
 	jl loc_47126D
 	cmp eax, 4D7h
-	jg loc_47126D
+	jle loc_depth_slot_1
+	mov eax, 4D7h ;Polygons deeper than 620 m were left out: they share the last depth slot, the depth test orders them
+
+loc_depth_slot_1:
 	lea edx, 0[eax*4]
 	mov eax, dword [dword_540EFC]
 	add eax, edx
@@ -145693,7 +145699,10 @@ loc_47130D:
 	test edx, edx
 	jl loc_4712E9
 	cmp edx, 4D7h
-	jg loc_4712E9
+	jle loc_depth_slot_2
+	mov edx, 4D7h ;Polygons deeper than 620 m were left out: they share the last depth slot, the depth test orders them
+
+loc_depth_slot_2:
 	lea ecx, 0[edx*4]
 	mov edx, dword [dword_540EFC]
 	add edx, ecx
