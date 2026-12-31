@@ -33,10 +33,14 @@ float widescreenProjectionScale(float windowWidth, float windowHeight)
     return GAME_ASPECT / aspect;
 }
 
-void projectHorizon(
-    std::span<std::int32_t, HORIZON_POINTS * 3> points, float radius, float distance, std::span<float, HORIZON_POINTS> depths)
+void projectHorizon(std::span<std::int32_t, HORIZON_POINTS * 3> points, float radius, float distance, HorizonEdge& exact)
 {
-    std::ranges::fill(depths, 1.0F);
+    for (std::size_t i = 0; i < HORIZON_POINTS; ++i)
+    {
+        exact.x[i] = points[i * 3];
+        exact.y[i] = points[i * 3 + 1];
+        exact.depth[i] = 1.0F;
+    }
     if (!(distance > 0.0F) || !(radius > 0.0F))
     {
         return;
@@ -107,29 +111,51 @@ void projectHorizon(
          * the picture between the upper and lower edge of the horizon in equal steps, which only
          * fits when both edges are equally deep. It also keeps the line at eye level straight. */
         const double depth = side[2] * alongSide + forward[2] * alongForward;
-        for (std::size_t axis = 0; axis < 2; ++axis)
-        {
-            points[i * 3 + axis] = static_cast<std::int32_t>(std::lround(
-                static_cast<double>(distance) * (center[axis] + side[axis] * alongSide + forward[axis] * alongForward) / depth));
-        }
+        const auto place = [&](std::size_t axis) {
+            return static_cast<double>(distance) * (center[axis] + side[axis] * alongSide + forward[axis] * alongForward) / depth;
+        };
+        exact.x[i] = place(0);
+        exact.y[i] = place(1);
+        exact.depth[i] = static_cast<float>(depth);
+        points[i * 3] = static_cast<std::int32_t>(std::lround(exact.x[i]));
+        points[i * 3 + 1] = static_cast<std::int32_t>(std::lround(exact.y[i]));
         points[i * 3 + 2] = shown ? static_cast<std::int32_t>(radius) : 0;
-        depths[i] = static_cast<float>(depth);
     }
 }
 
-std::array<float, 4> horizonCornerScales(std::span<const float, HORIZON_POINTS> depths, std::size_t index, bool mirrored)
+HorizonCorners horizonCorners(
+    const HorizonEdge& upper, const HorizonEdge& lower, std::size_t index, bool mirrored, double upperPart, double lowerPart)
 {
-    if (index + 1 >= HORIZON_POINTS || !(depths[index] > 0.0F) || !(depths[index + 1] > 0.0F))
-    {
-        return {1.0F, 1.0F, 1.0F, 1.0F};
-    }
+    /* The game lets the top of a picture run this far past its second end. */
+    constexpr double PAST_THE_END = 0x107AE / 65536.0;
+
+    const auto between = [&](const std::array<double, HORIZON_POINTS> HorizonEdge::* axis, std::size_t point, double part) {
+        return (lower.*axis)[point] + ((upper.*axis)[point] - (lower.*axis)[point]) * part;
+    };
+    const auto corners = [&](const std::array<double, HORIZON_POINTS> HorizonEdge::* axis) {
+        const double top = between(axis, index, upperPart);
+        const double topEnd = top + (between(axis, index + 1, upperPart) - top) * PAST_THE_END;
+        const double bottom = between(axis, index, lowerPart);
+        const double bottomEnd = between(axis, index + 1, lowerPart);
+        return mirrored ? std::array<double, 4>{topEnd, top, bottom, bottomEnd} : std::array<double, 4>{top, topEnd, bottomEnd, bottom};
+    };
+
+    HorizonCorners result;
+    std::ranges::transform(corners(&HorizonEdge::x), result.x.begin(), [](double value) { return static_cast<float>(value); });
+    std::ranges::transform(corners(&HorizonEdge::y), result.y.begin(), [](double value) { return static_cast<float>(value); });
 
     /* The nearer end keeps its 1/depth, so that nothing gets nearer than the game drew it. */
-    const float nearest = std::min(depths[index], depths[index + 1]);
-    const float firstEnd = nearest / depths[index];
-    const float secondEnd = nearest / depths[index + 1];
-    return mirrored ? std::array<float, 4>{secondEnd, firstEnd, firstEnd, secondEnd} :
-                      std::array<float, 4>{firstEnd, secondEnd, secondEnd, firstEnd};
+    result.scale = {1.0F, 1.0F, 1.0F, 1.0F};
+    const float first = upper.depth[index];
+    const float second = upper.depth[index + 1];
+    if (first > 0.0F && second > 0.0F)
+    {
+        const float firstEnd = std::min(first, second) / first;
+        const float secondEnd = std::min(first, second) / second;
+        result.scale = mirrored ? std::array<float, 4>{secondEnd, firstEnd, firstEnd, secondEnd} :
+                                  std::array<float, 4>{firstEnd, secondEnd, secondEnd, firstEnd};
+    }
+    return result;
 }
 
 bool chunkOutsideView(const std::array<std::int32_t, 4>& side, const std::array<std::int32_t, 4>& depth, float projectionScale)
@@ -176,8 +202,9 @@ float widescreenVerticalProjectionScale(float windowWidth, float windowHeight)
 
 }
 
-/* How deep the points of the horizon are in the view that is being drawn. */
-static std::array<float, nfs::game::HORIZON_POINTS> g_horizonDepths{};
+/* The upper and lower edge of the horizon of the view that is being drawn, in pixels of the 640x480 screen. */
+static std::array<nfs::game::HorizonEdge, 2> g_horizonEdges{};
+static std::size_t g_horizonEdge = 0;
 static bool g_horizonInPerspective = false;
 static bool g_horizonFlatDepth = false;
 
@@ -252,45 +279,64 @@ std::int32_t polygon_outside_view_wrap(void* first, void* second, void* third, v
     return nfs::game::polygonOutsideView(side, depth, viewProjectionScale()) ? 1 : 0;
 }
 
-std::int32_t horizon_points_wrap(void* points, std::int32_t radius, std::int32_t distance)
+std::int32_t horizon_points_wrap(void* points, std::int32_t radius, std::int32_t distance, void* projection, void* offset)
 {
+    /* Called for the upper and then for the lower edge of each view. */
+    nfs::game::HorizonEdge& edge = g_horizonEdges[g_horizonEdge];
+    g_horizonEdge ^= 1;
+
     /* Windows up to 4:3 show the original horizon. */
-    g_horizonInPerspective = viewProjectionScale() < 1.0F;
-    if (g_horizonInPerspective)
+    g_horizonInPerspective = viewProjectionScale() < 1.0F && distance > 0;
+    if (!g_horizonInPerspective)
     {
-        /* Called for the upper and then the lower edge, which get the same depths. */
-        nfs::game::projectHorizon(
-            std::span<std::int32_t, nfs::game::HORIZON_POINTS * 3>(static_cast<std::int32_t*>(points), nfs::game::HORIZON_POINTS * 3),
-            static_cast<float>(radius),
-            static_cast<float>(distance),
-            g_horizonDepths);
+        return 0;
+    }
+
+    nfs::game::projectHorizon(
+        std::span<std::int32_t, nfs::game::HORIZON_POINTS * 3>(static_cast<std::int32_t*>(points), nfs::game::HORIZON_POINTS * 3),
+        static_cast<float>(radius),
+        static_cast<float>(distance),
+        edge);
+
+    /* What the game does next with the points, without its rounding: x and y times a scale over
+     * the distance, plus the middle of the view, plus where the view is on the screen. */
+    std::array<float, 4> scaleAndMiddle{};
+    std::array<std::int32_t, 2> viewPlace{};
+    std::memcpy(scaleAndMiddle.data(), projection, sizeof(scaleAndMiddle));
+    std::memcpy(viewPlace.data(), offset, sizeof(viewPlace));
+    for (std::size_t i = 0; i < nfs::game::HORIZON_POINTS; ++i)
+    {
+        edge.x[i] = edge.x[i] * static_cast<double>(scaleAndMiddle[0]) / distance + static_cast<double>(scaleAndMiddle[2]) + viewPlace[0];
+        edge.y[i] = edge.y[i] * static_cast<double>(scaleAndMiddle[1]) / distance + static_cast<double>(scaleAndMiddle[3]) + viewPlace[1];
     }
     return 0;
 }
 
 /* A picture of the horizon in the drawing list: the game leaves 0 at MARK, and the
- * list entry was made 16 bytes longer to hold the scales of its four corners. */
+ * list entry was made 48 bytes longer to hold its HorizonCorners. */
 constexpr std::size_t HORIZON_NODE_MARK = 0x30;
-constexpr std::size_t HORIZON_NODE_SCALES = 0x38;
+constexpr std::size_t HORIZON_NODE_CORNERS = 0x38;
 constexpr std::uint32_t HORIZON_MARK = 0x5A524F48;
+static_assert(sizeof(nfs::game::HorizonCorners) == 48);
 
-std::int32_t horizon_node_wrap(void* node, std::int32_t index, std::int32_t mirror)
+std::int32_t horizon_node_wrap(void* node, std::int32_t index, std::int32_t mirror, std::int32_t upperPart, std::int32_t lowerPart)
 {
-    if (!g_horizonInPerspective || index < 0)
+    g_horizonEdge = 0;
+    if (!g_horizonInPerspective || index < 0 || static_cast<std::size_t>(index) + 1 >= nfs::game::HORIZON_POINTS)
     {
         return 0;
     }
 
-    /* With the mirror flag the second half of the pictures is drawn mirrored. */
-    const std::array<float, 4> scales =
-        nfs::game::horizonCornerScales(g_horizonDepths, static_cast<std::size_t>(index), mirror != 0 && index > 7);
+    /* With the mirror flag the second half of the pictures is drawn mirrored. The parts are 16.16 fixed point. */
+    const nfs::game::HorizonCorners corners = nfs::game::horizonCorners(
+        g_horizonEdges[0], g_horizonEdges[1], static_cast<std::size_t>(index), mirror != 0 && index > 7, upperPart / 65536.0, lowerPart / 65536.0);
     auto* bytes = static_cast<std::uint8_t*>(node);
-    std::memcpy(bytes + HORIZON_NODE_SCALES, scales.data(), sizeof(scales));
+    std::memcpy(bytes + HORIZON_NODE_CORNERS, &corners, sizeof(corners));
     std::memcpy(bytes + HORIZON_NODE_MARK, &HORIZON_MARK, sizeof(HORIZON_MARK));
     return 0;
 }
 
-std::int32_t horizon_vertex_wrap(void* node, void* vertices)
+std::int32_t horizon_vertex_wrap(void* node, void* vertices, std::int32_t listX, std::int32_t listY)
 {
     auto* bytes = static_cast<std::uint8_t*>(node);
     std::uint32_t mark = 0;
@@ -301,27 +347,32 @@ std::int32_t horizon_vertex_wrap(void* node, void* vertices)
     }
     /* The list's memory is used again in the next frame, by other kinds of entries too. */
     std::memset(bytes + HORIZON_NODE_MARK, 0, sizeof(mark));
+    nfs::game::HorizonCorners corners;
+    std::memcpy(&corners, bytes + HORIZON_NODE_CORNERS, sizeof(corners));
+
+    /* Vertices are 32 bytes: x and y, 1/depth at 12, which also divides the texture coordinates,
+     * and a flag at 20 for the game's clipping. That clipping would not keep the perspective of
+     * the texture, so the picture is left to the renderer to clip. */
+    constexpr std::size_t VERTEX_SIZE = 0x20;
+    constexpr std::size_t VERTEX_Y = 0x4;
+    constexpr std::size_t VERTEX_INVERSE_DEPTH = 0xC;
+    constexpr std::size_t VERTEX_CLIP_FLAG = 0x14;
 
     /* All four corners have the 1/depth of the flat horizon. Depth test and fog keep using it. */
     float flat = 0.0F;
-    std::memcpy(&flat, static_cast<const std::uint8_t*>(vertices) + 0xC, sizeof(flat));
+    std::memcpy(&flat, static_cast<const std::uint8_t*>(vertices) + VERTEX_INVERSE_DEPTH, sizeof(flat));
     nfs::glide::device().flatInverseDepth(flat);
     g_horizonFlatDepth = true;
 
-    /* Vertices are 32 bytes: 1/depth at 12, which also divides the texture coordinates, and a
-     * flag at 20 for the game's clipping. That clipping would not keep the perspective of the
-     * texture, so the picture is left to the renderer to clip. */
-    constexpr std::size_t VERTEX_SIZE = 0x20;
-    constexpr std::size_t VERTEX_INVERSE_DEPTH = 0xC;
-    constexpr std::size_t VERTEX_CLIP_FLAG = 0x14;
     for (std::size_t corner = 0; corner < 4; ++corner)
     {
         std::uint8_t* vertex = static_cast<std::uint8_t*>(vertices) + corner * VERTEX_SIZE;
-        float scale = 1.0F;
-        std::memcpy(&scale, bytes + HORIZON_NODE_SCALES + corner * sizeof(float), sizeof(scale));
-        float inverseDepth = 0.0F;
-        std::memcpy(&inverseDepth, vertex + VERTEX_INVERSE_DEPTH, sizeof(inverseDepth));
-        inverseDepth *= scale;
+        /* The drawing list has its own place on the screen, which the game added to its whole pixels. */
+        const float x = corners.x[corner] + static_cast<float>(listX);
+        const float y = corners.y[corner] + static_cast<float>(listY);
+        const float inverseDepth = flat * corners.scale[corner];
+        std::memcpy(vertex, &x, sizeof(x));
+        std::memcpy(vertex + VERTEX_Y, &y, sizeof(y));
         std::memcpy(vertex + VERTEX_INVERSE_DEPTH, &inverseDepth, sizeof(inverseDepth));
         vertex[VERTEX_CLIP_FLAG] = 0;
     }
@@ -341,6 +392,7 @@ std::int32_t horizon_vertex_end_wrap()
 
 std::int32_t any_aspect_frame_wrap()
 {
+    g_horizonEdge = 0;
     nfs::app::g_pauseMenuOverlay.store(false, std::memory_order_relaxed);
     nfs::app::g_fullAspectFrame.store(
         nfs::app::g_displayMode.load(std::memory_order_relaxed) == nfs::app::DISPLAY_MODE_WIDESCREEN,

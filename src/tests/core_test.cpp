@@ -664,8 +664,9 @@ TEST(WidescreenTest, HorizonIsDrawnInPerspective)
                 points[i * 3 + 1] = static_cast<std::int32_t>(std::lround(height * std::cos(PITCH) - forward * std::sin(PITCH)));
                 points[i * 3 + 2] = static_cast<std::int32_t>(std::lround(height * std::sin(PITCH) + forward * std::cos(PITCH)));
             }
-            std::array<float, nfs::game::HORIZON_POINTS> depths{};
-            nfs::game::projectHorizon(points, static_cast<float>(RADIUS), static_cast<float>(DISTANCE), depths);
+            nfs::game::HorizonEdge exact;
+            nfs::game::projectHorizon(points, static_cast<float>(RADIUS), static_cast<float>(DISTANCE), exact);
+            const auto& depths = exact.depth;
 
             double left = 0.0;
             double right = 0.0;
@@ -674,6 +675,9 @@ TEST(WidescreenTest, HorizonIsDrawnInPerspective)
                 const double x = points[i * 3];
                 const double y = points[i * 3 + 1];
                 const bool shown = points[i * 3 + 2] >= RADIUS / 4.0;
+                /* The points are whole numbers; the exact places are kept for drawing. */
+                EXPECT_NEAR(exact.x[i], x, 0.51) << degrees << " " << i;
+                EXPECT_NEAR(exact.y[i], y, 0.51) << degrees << " " << i;
                 EXPECT_EQ(shown, std::abs(angles[i]) < LIMIT) << degrees << " " << i;
                 if (shown)
                 {
@@ -731,8 +735,9 @@ TEST(WidescreenTest, HorizonEndBesideTheViewStaysOnItsSegment)
         points[i * 3 + 1] = static_cast<std::int32_t>(HEIGHT);
         points[i * 3 + 2] = static_cast<std::int32_t>(std::lround(RADIUS * std::cos(angle)));
     }
-    std::array<float, nfs::game::HORIZON_POINTS> depths{};
-    nfs::game::projectHorizon(points, static_cast<float>(RADIUS), static_cast<float>(DISTANCE), depths);
+    nfs::game::HorizonEdge exact;
+    nfs::game::projectHorizon(points, static_cast<float>(RADIUS), static_cast<float>(DISTANCE), exact);
+    const auto& depths = exact.depth;
 
     const double startSide = std::sin(70.0 * PI / 180.0);
     const double startAhead = std::cos(70.0 * PI / 180.0);
@@ -746,27 +751,49 @@ TEST(WidescreenTest, HorizonEndBesideTheViewStaysOnItsSegment)
     EXPECT_NEAR(depths[1] / depths[0], ahead / startAhead, 0.002);
 }
 
-TEST(WidescreenTest, HorizonCornersGetTheDepthOfTheirEnd)
+TEST(WidescreenTest, HorizonCornersGetThePlaceAndDepthOfTheirEnd)
 {
-    std::array<float, nfs::game::HORIZON_POINTS> depths{};
-    depths[3] = 400.0F;
-    depths[4] = 100.0F;
-    depths[9] = 50.0F;
-    depths[10] = 200.0F;
+    nfs::game::HorizonEdge upper;
+    nfs::game::HorizonEdge lower;
+    for (std::size_t i = 0; i < nfs::game::HORIZON_POINTS; ++i)
+    {
+        upper.x[i] = lower.x[i] = static_cast<double>(i) * 10.0;
+        upper.y[i] = 100.0;
+        upper.depth[i] = lower.depth[i] = 100.0F;
+    }
+    upper.depth[3] = lower.depth[3] = 400.0F;
+    upper.depth[10] = lower.depth[10] = 400.0F;
 
-    /* Corners: first end, second end, second end, first end. The nearest corner keeps its depth. */
-    const std::array<float, 4> plain = nfs::game::horizonCornerScales(depths, 3, false);
-    EXPECT_FLOAT_EQ(plain[0], 0.25F);
-    EXPECT_FLOAT_EQ(plain[1], 1.0F);
-    EXPECT_FLOAT_EQ(plain[2], 1.0F);
-    EXPECT_FLOAT_EQ(plain[3], 0.25F);
+    /* The picture is placed between the edges: its top half way up, its bottom a quarter way up.
+     * Corners: top of the first end, top of the second end, then the bottoms the other way round.
+     * The game lets the top run a little past the second end. The nearest corner keeps its depth. */
+    constexpr float PAST = 10.0F * 0x7AE / 65536.0F;
+    const nfs::game::HorizonCorners plain = nfs::game::horizonCorners(upper, lower, 3, false, 0.5, 0.25);
+    EXPECT_FLOAT_EQ(plain.x[0], 30.0F);
+    EXPECT_FLOAT_EQ(plain.x[1], 40.0F + PAST);
+    EXPECT_FLOAT_EQ(plain.x[2], 40.0F);
+    EXPECT_FLOAT_EQ(plain.x[3], 30.0F);
+    EXPECT_FLOAT_EQ(plain.y[0], 50.0F);
+    EXPECT_FLOAT_EQ(plain.y[1], 50.0F);
+    EXPECT_FLOAT_EQ(plain.y[2], 25.0F);
+    EXPECT_FLOAT_EQ(plain.y[3], 25.0F);
+    EXPECT_FLOAT_EQ(plain.scale[0], 0.25F);
+    EXPECT_FLOAT_EQ(plain.scale[1], 1.0F);
+    EXPECT_FLOAT_EQ(plain.scale[2], 1.0F);
+    EXPECT_FLOAT_EQ(plain.scale[3], 0.25F);
 
     /* A mirrored picture starts at the second end. */
-    const std::array<float, 4> mirrored = nfs::game::horizonCornerScales(depths, 9, true);
-    EXPECT_FLOAT_EQ(mirrored[0], 0.25F);
-    EXPECT_FLOAT_EQ(mirrored[1], 1.0F);
-    EXPECT_FLOAT_EQ(mirrored[2], 1.0F);
-    EXPECT_FLOAT_EQ(mirrored[3], 0.25F);
+    const nfs::game::HorizonCorners mirrored = nfs::game::horizonCorners(upper, lower, 9, true, 0.5, 0.25);
+    EXPECT_FLOAT_EQ(mirrored.x[0], 100.0F + PAST);
+    EXPECT_FLOAT_EQ(mirrored.x[1], 90.0F);
+    EXPECT_FLOAT_EQ(mirrored.x[2], 90.0F);
+    EXPECT_FLOAT_EQ(mirrored.x[3], 100.0F);
+    EXPECT_FLOAT_EQ(mirrored.y[0], 50.0F);
+    EXPECT_FLOAT_EQ(mirrored.y[3], 25.0F);
+    EXPECT_FLOAT_EQ(mirrored.scale[0], 0.25F);
+    EXPECT_FLOAT_EQ(mirrored.scale[1], 1.0F);
+    EXPECT_FLOAT_EQ(mirrored.scale[2], 1.0F);
+    EXPECT_FLOAT_EQ(mirrored.scale[3], 0.25F);
 }
 
 TEST(WidescreenTest, ProjectionScaleSupportsAnyAspectRatio)

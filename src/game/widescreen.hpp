@@ -25,14 +25,30 @@ constexpr std::size_t HORIZON_POINTS = 17;
  * points holds x, y and depth in camera space. The new depth only tells the
  * game whether to draw a point: it must reach a quarter of the radius. A point
  * further to a side than any window shows ends its segment beside the view.
- * depths receives how deep each point is, for texturing in perspective. */
-void projectHorizon(
-    std::span<std::int32_t, HORIZON_POINTS * 3> points, float radius, float distance, std::span<float, HORIZON_POINTS> depths);
+ * exact receives the new x and y before rounding, and how deep each point is. */
+struct HorizonEdge
+{
+    std::array<double, HORIZON_POINTS> x{};
+    std::array<double, HORIZON_POINTS> y{};
+    std::array<float, HORIZON_POINTS> depth{};
+};
+void projectHorizon(std::span<std::int32_t, HORIZON_POINTS * 3> points, float radius, float distance, HorizonEdge& exact);
 
-/* What to multiply the 1/depth of the four corners of a segment's picture by.
- * The game stores the corners as first end, second end, second end, first end,
- * and a mirrored picture the other way round. */
-std::array<float, 4> horizonCornerScales(std::span<const float, HORIZON_POINTS> depths, std::size_t index, bool mirrored);
+/* The four corners of the picture of segment `index` (below 16), which the game places between
+ * the upper and lower edge of the horizon: the top upperPart of the way up from the lower edge,
+ * the bottom lowerPart of the way. The game only keeps whole pixels of the 640x480 screen, which
+ * makes the picture jump while the track moves smoothly; these are the places without rounding.
+ * The order is that of the game: top of the first end, top of the second end, bottom of the
+ * second end, bottom of the first end, and a mirrored picture starts at the second end.
+ * scale is what to multiply the 1/depth of a corner by, for texturing in perspective. */
+struct HorizonCorners
+{
+    std::array<float, 4> x{};
+    std::array<float, 4> y{};
+    std::array<float, 4> scale{};
+};
+HorizonCorners horizonCorners(
+    const HorizonEdge& upper, const HorizonEdge& lower, std::size_t index, bool mirrored, double upperPart, double lowerPart);
 
 /* The game hides a chunk when all four corners of its outline are further to
  * the same side than they are deep, which fits a 4:3 window only.
