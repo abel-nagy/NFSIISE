@@ -55223,10 +55223,12 @@ loc_42C812:
 	jnz loc_42C87F
 
 loc_42C861:
+	push dword [dword_4EC63C]
+	push dword [dword_4EC638] ;Place of the drawing list on the screen
 	push flt_4D4EB4 ;The four vertices
 	push ebp
 	call horizon_vertex_wrap
-	add esp, 8
+	add esp, 10h
 	mov ecx, [esp+4]
 	mov ebx, [esp]
 	mov edx, [esp+0Ch]
@@ -57161,7 +57163,7 @@ loc_42E01A:
 	mov eax, [esp+42Ch]
 	cmp dword [esp+eax+330h], 0
 	jz loc_42E14D
-	mov edx, 48h ;16 more bytes for horizon_node_wrap
+	mov edx, 68h ;48 more bytes for horizon_node_wrap
 	lea eax, [esp+40Ch]
 	call sub_46FD30
 	test eax, eax
@@ -57223,11 +57225,14 @@ loc_42E148:
 	lea edi, [edi+20h]
 	movsd
 	movsd
+	push dword [dword_4EEB4C] ;Bottom of the pictures between the edges of the horizon
+	mov eax, [esp+434h]
+	push dword dword_4EEB98[eax*4] ;Top of this picture
 	push dword [dword_4EEBDC] ;Mirror flag
-	push dword [esp+434h] ;Segment
-	push dword [esp+414h] ;Picture of the segment in the drawing list
+	push eax ;Segment
+	push dword [esp+41Ch] ;Picture of the segment in the drawing list
 	call horizon_node_wrap
-	add esp, 0Ch
+	add esp, 14h
 
 loc_42E14D:
 	mov ecx, [esp+424h]
@@ -57688,11 +57693,13 @@ sub_42E660: ;SUBROUTINE
 	sub esp, 44h
 	mov esi, eax
 	mov ebx, edx
+	push dword_4D5268 ;Place of the view on the screen
+	push dword_4D5294 ;Scale and middle of the projection
 	push dword [dword_4EEBE4] ;Distance for flat projection
 	push dword [dword_4EEBEC] ;Radius of the horizon
 	push esi ;Points of the horizon
 	call horizon_points_wrap
-	add esp, 0Ch
+	add esp, 14h
 	mov eax, esi
 	xor edx, edx
 
