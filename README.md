@@ -129,8 +129,9 @@ There are no command-line or environment-variable configuration overrides.
   keeps its original view distance). Gaps between nearby
   parts of the road are filled with generated terrain; the ground between
   distant parts is not generated yet.
-- The sky reaches the edges of ultrawide windows with a straight, unstretched
-  horizon, and so does the track: parts
+- In windows wider than 4:3 the horizon is drawn in the same perspective as the
+  track, so it stays straight, turns with the track and reaches the edges of
+  ultrawide windows. The track reaches them too: parts
   of it beside the 4:3 area are no longer left out.
 - Mipmaps and anisotropic filtering keep distant roads sharp and stable.
 

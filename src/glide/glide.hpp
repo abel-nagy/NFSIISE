@@ -173,6 +173,9 @@ public:
     void bufferSwap();
     void flushBatch();
     void depthMask(bool mask);
+    /* Depth test and fog of the next triangles use this 1/depth instead of their own, which then
+     * only sets the perspective of the texture. 0 ends it. */
+    void flatInverseDepth(float inverseDepth);
     void drawLine(const GrVertex& first, const GrVertex& second);
     void drawTriangle(const GrVertex& first, const GrVertex& second, const GrVertex& third);
     void fogColorValue(std::uint32_t color);
@@ -246,6 +249,7 @@ private:
     float m_gammaValue = 1.0F;
     std::int32_t m_blendDestination = GR_BLEND_ONE_MINUS_SRC_ALPHA;
     bool m_depthMask = true;
+    float m_flatInverseDepth = 0.0F;
     bool m_textureEnabled = false;
     bool m_fogEnabled = false;
     std::array<float, 3> m_fogColor{0.0F, 0.0F, 0.0F};

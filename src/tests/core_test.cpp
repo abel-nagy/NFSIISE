@@ -640,60 +640,133 @@ TEST(GlideTest, ShutdownWithoutBackendIsSafe)
     EXPECT_EQ(grGlideShutdown(), 0);
 }
 
-TEST(WidescreenTest, HorizonContinuesStraightBesideTheOriginalView)
+TEST(WidescreenTest, HorizonIsDrawnInPerspective)
 {
     constexpr double RADIUS = 1500.0;
     constexpr double DISTANCE = 1000.0;
     constexpr double PI = 3.14159265358979323846;
     constexpr double PITCH = 0.1;
-    constexpr double HEIGHT = 200.0;
+    constexpr double LIMIT = 87.0 * PI / 180.0;
     constexpr std::size_t LAST = nfs::game::HORIZON_POINTS - 1;
 
-    for (int degrees = -180; degrees < 180; degrees += 5)
+    for (const double height : {0.0, 200.0})
     {
-        std::array<std::int32_t, nfs::game::HORIZON_POINTS * 3> points{};
-        for (std::size_t i = 0; i <= LAST; ++i)
+        for (int degrees = -180; degrees < 180; degrees += 5)
         {
-            const double angle = degrees * PI / 180.0 + static_cast<double>(i) * PI / 8.0;
-            const double forward = RADIUS * std::cos(angle);
-            points[i * 3] = static_cast<std::int32_t>(std::lround(RADIUS * std::sin(angle)));
-            points[i * 3 + 1] = static_cast<std::int32_t>(std::lround(HEIGHT * std::cos(PITCH) - forward * std::sin(PITCH)));
-            points[i * 3 + 2] = static_cast<std::int32_t>(std::lround(HEIGHT * std::sin(PITCH) + forward * std::cos(PITCH)));
-        }
-        const auto original = points;
-        nfs::game::unrollHorizon(points, static_cast<float>(RADIUS), static_cast<float>(DISTANCE));
+            std::array<std::int32_t, nfs::game::HORIZON_POINTS * 3> points{};
+            std::array<double, nfs::game::HORIZON_POINTS> angles{};
+            for (std::size_t i = 0; i <= LAST; ++i)
+            {
+                const double angle = degrees * PI / 180.0 + static_cast<double>(i) * PI / 8.0;
+                angles[i] = std::remainder(angle, 2.0 * PI);
+                const double forward = RADIUS * std::cos(angle);
+                points[i * 3] = static_cast<std::int32_t>(std::lround(RADIUS * std::sin(angle)));
+                points[i * 3 + 1] = static_cast<std::int32_t>(std::lround(height * std::cos(PITCH) - forward * std::sin(PITCH)));
+                points[i * 3 + 2] = static_cast<std::int32_t>(std::lround(height * std::sin(PITCH) + forward * std::cos(PITCH)));
+            }
+            std::array<float, nfs::game::HORIZON_POINTS> depths{};
+            nfs::game::projectHorizon(points, static_cast<float>(RADIUS), static_cast<float>(DISTANCE), depths);
 
-        const double edgeHeight = HEIGHT * std::cos(PITCH) - std::sqrt(RADIUS * RADIUS - DISTANCE * DISTANCE) * std::sin(PITCH);
-        double left = 0.0;
-        double right = 0.0;
-        for (std::size_t i = 0; i <= LAST; ++i)
-        {
-            const bool inOriginalView = original[i * 3 + 2] > 0 && std::abs(original[i * 3]) < DISTANCE - 5.0;
-            if (inOriginalView)
+            double left = 0.0;
+            double right = 0.0;
+            for (std::size_t i = 0; i <= LAST; ++i)
             {
-                EXPECT_NEAR(points[i * 3], original[i * 3], 3) << degrees << " " << i;
-                EXPECT_NEAR(points[i * 3 + 1], original[i * 3 + 1], 3) << degrees << " " << i;
-            }
-            else
-            {
-                EXPECT_NEAR(points[i * 3 + 1], edgeHeight, 4.0) << degrees << " " << i;
-            }
+                const double x = points[i * 3];
+                const double y = points[i * 3 + 1];
+                const bool shown = points[i * 3 + 2] >= RADIUS / 4.0;
+                EXPECT_EQ(shown, std::abs(angles[i]) < LIMIT) << degrees << " " << i;
+                if (shown)
+                {
+                    /* A cylinder as far as the flat projection assumed, seen in perspective:
+                     * the picture keeps its height in the middle and its bottom line is straight. */
+                    const double cosine = std::cos(angles[i]);
+                    const double tolerance = 3.0 / cosine;
+                    EXPECT_NEAR(x, DISTANCE * std::tan(angles[i]) / std::cos(PITCH), tolerance) << degrees << " " << i;
+                    EXPECT_NEAR(y, height / cosine - DISTANCE * std::tan(PITCH), tolerance) << degrees << " " << i;
+                    EXPECT_NEAR(depths[i] / (DISTANCE * std::cos(PITCH) * cosine), 1.0, 0.005) << degrees << " " << i;
+                }
+                else
+                {
+                    /* Parked beside the widest window, on its own side. Straight behind has no side. */
+                    if (std::abs(angles[i]) < PI - 0.01)
+                    {
+                        EXPECT_GE(x * angles[i], 0.0) << degrees << " " << i;
+                    }
+                    EXPECT_GE(std::abs(x), DISTANCE * 10.0) << degrees << " " << i;
+                    EXPECT_GT(depths[i], 0.0F) << degrees << " " << i;
+                }
 
-            /* The game draws a segment when one of its ends is at least this deep. */
-            if (i < LAST && std::max(points[i * 3 + 2], points[i * 3 + 5]) >= RADIUS / 4.0)
-            {
-                const double first = points[i * 3];
-                const double second = points[i * 3 + 3];
-                /* No segment may cross the view from one side to the other. */
-                EXPECT_LE(std::abs(second - first), RADIUS * PI / 8.0 + 3.0) << degrees << " " << i;
-                left = std::min({left, first, second});
-                right = std::max({right, first, second});
+                /* The game draws a segment when one of its ends is at least this deep. */
+                if (i < LAST && std::max(points[i * 3 + 2], points[i * 3 + 5]) >= RADIUS / 4.0)
+                {
+                    const double next = points[i * 3 + 3];
+                    /* No segment may cross the view from one side to the other. */
+                    if (x * next < 0.0)
+                    {
+                        EXPECT_LE(std::abs(next - x), DISTANCE) << degrees << " " << i;
+                    }
+                    left = std::min({left, x, next});
+                    right = std::max({right, x, next});
+                }
             }
+            /* 32:9 is covered. */
+            EXPECT_LE(left, -DISTANCE * 8.0 / 3.0) << degrees;
+            EXPECT_GE(right, DISTANCE * 8.0 / 3.0) << degrees;
         }
-        /* 32:9 is covered. */
-        EXPECT_LE(left, -DISTANCE * 8.0 / 3.0) << degrees;
-        EXPECT_GE(right, DISTANCE * 8.0 / 3.0) << degrees;
     }
+}
+
+TEST(WidescreenTest, HorizonEndBesideTheViewStaysOnItsSegment)
+{
+    /* A segment from 70 to 92.5 degrees ends where it reaches 87 degrees, at the height it has there. */
+    constexpr double RADIUS = 1500.0;
+    constexpr double DISTANCE = 1000.0;
+    constexpr double PI = 3.14159265358979323846;
+    constexpr double HEIGHT = 200.0;
+    std::array<std::int32_t, nfs::game::HORIZON_POINTS * 3> points{};
+    for (std::size_t i = 0; i < nfs::game::HORIZON_POINTS; ++i)
+    {
+        const double angle = (70.0 + static_cast<double>(i) * 22.5) * PI / 180.0;
+        points[i * 3] = static_cast<std::int32_t>(std::lround(RADIUS * std::sin(angle)));
+        points[i * 3 + 1] = static_cast<std::int32_t>(HEIGHT);
+        points[i * 3 + 2] = static_cast<std::int32_t>(std::lround(RADIUS * std::cos(angle)));
+    }
+    std::array<float, nfs::game::HORIZON_POINTS> depths{};
+    nfs::game::projectHorizon(points, static_cast<float>(RADIUS), static_cast<float>(DISTANCE), depths);
+
+    const double startSide = std::sin(70.0 * PI / 180.0);
+    const double startAhead = std::cos(70.0 * PI / 180.0);
+    const double endSide = std::sin(92.5 * PI / 180.0);
+    const double endAhead = std::cos(92.5 * PI / 180.0);
+    const double slope = std::tan(87.0 * PI / 180.0);
+    const double part = (slope * startAhead - startSide) / ((endSide - startSide) - slope * (endAhead - startAhead));
+    const double ahead = startAhead + part * (endAhead - startAhead);
+    EXPECT_NEAR(points[3], DISTANCE * slope, 30.0);
+    EXPECT_NEAR(points[4], HEIGHT / ahead, 30.0);
+    EXPECT_NEAR(depths[1] / depths[0], ahead / startAhead, 0.002);
+}
+
+TEST(WidescreenTest, HorizonCornersGetTheDepthOfTheirEnd)
+{
+    std::array<float, nfs::game::HORIZON_POINTS> depths{};
+    depths[3] = 400.0F;
+    depths[4] = 100.0F;
+    depths[9] = 50.0F;
+    depths[10] = 200.0F;
+
+    /* Corners: first end, second end, second end, first end. The nearest corner keeps its depth. */
+    const std::array<float, 4> plain = nfs::game::horizonCornerScales(depths, 3, false);
+    EXPECT_FLOAT_EQ(plain[0], 0.25F);
+    EXPECT_FLOAT_EQ(plain[1], 1.0F);
+    EXPECT_FLOAT_EQ(plain[2], 1.0F);
+    EXPECT_FLOAT_EQ(plain[3], 0.25F);
+
+    /* A mirrored picture starts at the second end. */
+    const std::array<float, 4> mirrored = nfs::game::horizonCornerScales(depths, 9, true);
+    EXPECT_FLOAT_EQ(mirrored[0], 0.25F);
+    EXPECT_FLOAT_EQ(mirrored[1], 1.0F);
+    EXPECT_FLOAT_EQ(mirrored[2], 1.0F);
+    EXPECT_FLOAT_EQ(mirrored[3], 0.25F);
 }
 
 TEST(WidescreenTest, ProjectionScaleSupportsAnyAspectRatio)

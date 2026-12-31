@@ -489,6 +489,12 @@ void Device::depthMask(bool mask)
     }
 }
 
+void Device::flatInverseDepth(float inverseDepth)
+{
+    const std::lock_guard lock(deviceMutex());
+    m_flatInverseDepth = inverseDepth;
+}
+
 void Device::drawTriangle(const GrVertex& first, const GrVertex& second, const GrVertex& third)
 {
     const std::lock_guard lock(deviceMutex());
@@ -506,7 +512,8 @@ void Device::drawTriangle(const GrVertex& first, const GrVertex& second, const G
         output.x = vertex->x - VERTEX_SNAP;
         output.y = vertex->y - VERTEX_SNAP;
         nfs::game::hudLayoutTransformVertex(output.x, output.y);
-        output.z = vertex->oow;
+        const float inverseDepth = m_flatInverseDepth > 0.0F ? m_flatInverseDepth : vertex->oow;
+        output.z = inverseDepth;
         output.s = vertex->tmuvtx[0].sow / 256.0F;
         output.t = vertex->tmuvtx[0].tow / 256.0F;
         output.q = vertex->oow;
@@ -514,7 +521,7 @@ void Device::drawTriangle(const GrVertex& first, const GrVertex& second, const G
         output.g = static_cast<std::uint8_t>(vertex->g);
         output.b = static_cast<std::uint8_t>(vertex->b);
         output.a = static_cast<std::uint8_t>(vertex->a);
-        output.fog = static_cast<std::uint8_t>(255 - m_fogTable[fogIndex(vertex->oow)]);
+        output.fog = static_cast<std::uint8_t>(255 - m_fogTable[fogIndex(inverseDepth)]);
         output.textureSlot = m_textureSlot;
     }
     m_batchVertices = count;
