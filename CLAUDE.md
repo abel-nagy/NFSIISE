@@ -1,0 +1,19 @@
+## Working mode
+- **Git**: `Claude commits`, in parts that make sense, without being asked. Push only when asked.
+- **Tests**: `tdd`. Configure once with `cmake -S src -B build/work -G Ninja -DNFS_BUILD_TESTS=ON -DSDL3_DIR=$PWD/build/sdl3-devel/usr/lib64/cmake/SDL3`, then build target `nfs2se_core_test` and run it with HOME set to an empty temp dir. The build the user plays with: `cmake --build build/release --target nfs2se`.
+- **Sandbox off for**: `build/devtools/race.sh`, `batch.sh`, `keys.sh` (headless game runs), and `git commit` (signing needs the key).
+- **Visibility**: `public`.
+- **Priorities**: not set yet; propose one before the next non-simple task.
+
+## Rules
+- `origin` is upstream: never push there. The fork is the remote `fork`.
+- Submodule `src/asm` lives in the same fork: commit and push it before the main repo. No `git submodule update --force` with uncommitted work in it.
+- `~/.nfs2se` is the user's real configuration: never write to it, and never stop a game you did not start.
+- Split screen, Monolithic Studios (track file 8), physics, lap times and network play must behave as before.
+
+## Test tools (`build/devtools`, local only)
+- `mkdbg.sh` builds `b-new/nfs2se` from a copy of the working tree with the test switches of `dbgsrc.py` (`NFS_SKIP`, `NFS_NOALL`, `NFS_NOFILL`, `NFS_NOWIDE`, `NFS_TRACK`) and its `DBG` lines in `game.log`: chunks that reach drawing, polygons, rendering buffer use, view distances. `mkdbg.sh old` builds the `enhanced-graphics` baseline into `b-old`.
+- `race.sh`, `batch.sh` (all tracks and start chunks) and `keys.sh` (menu keys, split screen) run isolated headless races with screenshots in `runs/`.
+- A crash: pass `gdbrun.sh` to `race.sh` as the binary for a backtrace; `gdbwatch.sh` with `WATCH_ADDR` reports who writes to an address.
+- A claim about what is drawn needs the `DBG chunks` count, not a polygon count: polygons rise for other reasons too.
+- Menu slots: 0 = TR00, 1 = TR02, 2 = TR04, 3 = TR05, 4 = TR03, 5 = TR06, 6 = TR07. `race.sh` serves TR08 as slot 0 when asked for track 8; add `NFS_TRACK=8` so the code treats it as Monolithic Studios.

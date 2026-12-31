@@ -132,6 +132,13 @@ There are no command-line or environment-variable configuration overrides.
   of it beside the 4:3 area are no longer left out.
 - Mipmaps and anisotropic filtering keep distant roads sharp and stable.
 
+## TODO
+
+- Road textures (the painted lines) are cut off near the left and right edges
+  of ultrawide windows.
+- Generate the ground between distant parts of the track, so they do not float.
+- The sky (skybox) looks wrong in 21:9 windows compared to 4:3.
+
 ## Function keys in-game
 
 - `F1` — toggle rain
