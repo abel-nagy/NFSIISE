@@ -1538,13 +1538,18 @@ def translate(asm_path: Path, output_path: Path, template_dir: Path) -> None:
 
     small_subs = {label for label, code in subroutines if len(code) <= 8}
 
+    def function_macro(label: str) -> str:
+        if label in HOT_SUBS:
+            return "FnInl"
+        return "FnSmall" if label in small_subs else "Fn"
+
     code1 = (template_dir / "code1.cpp").read_text(encoding="latin-1")
     code2 = (template_dir / "code2.cpp").read_text(encoding="latin-1")
     out = [code1, "\n"]
 
     out.append("struct Game : public Application\n{\n")
     for label, _ in subroutines:
-        out.append("\t" + ("FnSmall" if label in small_subs else "Fn") + "(void) _" + label + "() GUEST_STATE_NOT_ALIASED;\n")
+        out.append("\t" + function_macro(label) + "(void) _" + label + "() GUEST_STATE_NOT_ALIASED;\n")
     out.append("};\n")
 
     # DirectInput COM thunks.
@@ -1655,7 +1660,7 @@ def translate(asm_path: Path, output_path: Path, template_dir: Path) -> None:
         x87_depths = x87_depths_by_label[sub_label]
         hoisted_precision = sub_label in constant_precision_functions
         func_c = (
-            ("FnSmall" if sub_label in small_subs else "Fn")
+            function_macro(sub_label)
             + "(void) Game::_" + sub_label + "() GUEST_STATE_NOT_ALIASED\n{\n"
         )
         if x87_depths is not None:
@@ -2081,6 +2086,10 @@ def translate(asm_path: Path, output_path: Path, template_dir: Path) -> None:
     with output_path.open("w", encoding="latin-1", newline="") as output_file:
         output_file.write("".join(out))
 
+
+
+# Called for every vertex of the track: inlined into the few callers.
+HOT_SUBS = frozenset({"sub_49EAC8"})
 
 
 def mark_loops(func_c: str) -> str:

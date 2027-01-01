@@ -26,7 +26,6 @@ public:
 
     void setClip(std::int32_t minX, std::int32_t minY, std::int32_t maxX, std::int32_t maxY) override;
     void clear(std::uint32_t color, std::uint8_t alpha, std::uint16_t depth) override;
-    void setBlend(std::int32_t destinationFactor) override;
     void setDepthMask(bool enabled) override;
     void setTextureEnabled(bool enabled) override;
     void setFogEnabled(bool enabled) override;
@@ -178,7 +177,6 @@ private:
 
     float m_gamma = 1.0F;
     bool m_depthMask = true;
-    GLenum m_blendDestination = GL_ONE_MINUS_SRC_ALPHA;
 
     std::vector<GLuint> m_textureIds;
     std::unordered_map<std::uint32_t, PaletteImages> m_paletteImages;

@@ -31,7 +31,8 @@ struct BatchVertex
     std::uint8_t a;
     std::uint8_t fog;
     std::uint8_t textureSlot;
-    std::uint8_t padding[2];
+    std::uint8_t additive; /* 255: added to the picture, 0: covers it by its alpha */
+    std::uint8_t padding;
 };
 static_assert(sizeof(BatchVertex) == 32);
 
@@ -100,7 +101,6 @@ public:
 
     virtual void setClip(std::int32_t minX, std::int32_t minY, std::int32_t maxX, std::int32_t maxY) = 0;
     virtual void clear(std::uint32_t color, std::uint8_t alpha, std::uint16_t depth) = 0;
-    virtual void setBlend(std::int32_t destinationFactor) = 0;
     virtual void setDepthMask(bool enabled) = 0;
     virtual void setTextureEnabled(bool enabled) = 0;
     virtual void setFogEnabled(bool enabled) = 0;
@@ -232,6 +232,7 @@ private:
 
     std::unordered_map<std::uint32_t, TextureSlot> m_textureSlots;
     std::array<std::uint8_t, TEXTURE_MEMORY_SIZE> m_textureMemory{};
+    std::array<GrFog, GR_FOG_TABLE_SIZE + 1> m_fogSource{}; /* What m_fogTable was made from */
     std::array<std::uint8_t, 0x10000> m_fogTable{};
     std::array<std::uint32_t, 256> m_palette{};
     std::array<std::uint32_t, 256> m_paletteRgba{};
@@ -249,7 +250,7 @@ private:
     std::atomic<std::uint32_t> m_overlayTextureGeneration{1};
     std::atomic<bool> m_contextSuspended{false};
     float m_gammaValue = 1.0F;
-    std::int32_t m_blendDestination = GR_BLEND_ONE_MINUS_SRC_ALPHA;
+    std::uint8_t m_additive = 0;
     bool m_depthMask = true;
     float m_flatInverseDepth = 0.0F;
     bool m_textureEnabled = false;

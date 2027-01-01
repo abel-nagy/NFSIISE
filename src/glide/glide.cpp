@@ -216,7 +216,6 @@ void Device::restoreBackendState()
 {
     m_batchTextures.reset(m_backend->batchTextureCount());
     m_textureSlot = 0;
-    m_backend->setBlend(m_blendDestination);
     m_backend->setDepthMask(m_depthMask);
     m_backend->setTextureEnabled(m_textureEnabled);
     m_backend->setFogEnabled(m_fogEnabled);
@@ -335,7 +334,7 @@ void Device::resetDeviceState()
     m_nextPaletteGeneration = 2;
     m_batchVertices = 0;
     m_gammaValue = 1.0F;
-    m_blendDestination = GR_BLEND_ONE_MINUS_SRC_ALPHA;
+    m_additive = 0;
     m_depthMask = true;
     m_textureEnabled = false;
     m_fogEnabled = false;
@@ -423,11 +422,14 @@ void Device::setClipState(std::int32_t minX, std::int32_t minY, std::int32_t max
 void Device::alphaBlendFunction(std::int32_t rgbDestination)
 {
     const std::lock_guard lock(deviceMutex());
-    flush();
-    m_blendDestination = rgbDestination;
-    if (m_backend && !m_contextSuspended.load(std::memory_order_acquire))
+    /* Part of each vertex: the game switches about 900 times per frame. */
+    if (rgbDestination == GR_BLEND_ONE)
     {
-        m_backend->setBlend(rgbDestination);
+        m_additive = 255;
+    }
+    else if (rgbDestination == GR_BLEND_ONE_MINUS_SRC_ALPHA)
+    {
+        m_additive = 0;
     }
 }
 
@@ -526,6 +528,7 @@ void Device::drawTriangle(const GrVertex& first, const GrVertex& second, const G
         output.a = static_cast<std::uint8_t>(vertex->a);
         output.fog = static_cast<std::uint8_t>(255 - m_fogTable[fogIndex(inverseDepth)]);
         output.textureSlot = m_textureSlot;
+        output.additive = m_additive;
     }
     m_batchVertices = count;
 
@@ -563,6 +566,7 @@ void Device::drawLine(const GrVertex& first, const GrVertex& second)
         output.a = static_cast<std::uint8_t>(vertex->a);
         output.fog = 255;
         output.textureSlot = m_textureSlot;
+        output.additive = m_additive;
     }
     m_backend->drawLines(batch, 2);
     m_batchVertices = 0;
@@ -613,6 +617,11 @@ void Device::fogTable(const GrFog* table)
     std::array<GrFog, GR_FOG_TABLE_SIZE + 1> source{};
     std::memcpy(source.data(), table, GR_FOG_TABLE_SIZE * sizeof(GrFog));
     source[GR_FOG_TABLE_SIZE] = 255;
+    if (source == m_fogSource)
+    {
+        return;
+    }
+    m_fogSource = source;
 
     for (std::uint32_t index = 0; index < GR_FOG_TABLE_SIZE; ++index)
     {

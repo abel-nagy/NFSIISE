@@ -45,8 +45,13 @@ In the pictures the left half is upstream and the right half is this fork, at th
 
 ## Speed
 
-- Triangles with up to 8 textures go to the graphics card in one call, instead of one call per polygon.
+- Triangles with up to 16 textures go to the graphics card in one call, instead of one call per polygon.
 - The translated game code writes whole registers, so the game thread no longer stalls on partial ones.
+- Pictures that are drawn with several palettes keep one texture for each, instead of a new upload at every change.
+- The compiler is told that the registers of the translated code are not part of the game's memory, so it no longer
+  stores and reloads them around every memory access.
+- Blending is chosen per vertex, and a call can use up to 16 textures: about 650 calls per frame instead of 2500.
+- Together these about halve the CPU time of a frame: from 10-15 ms to 4-8 ms in a 3440x1440 window on a Ryzen 7 7700X.
 
 ## How it is built
 

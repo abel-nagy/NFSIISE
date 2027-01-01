@@ -143,7 +143,7 @@ There are no command-line or environment-variable configuration overrides.
 - Draw the clouds in the mirror too: its sky is a plain colour.
 - Move smoke, sparks, rain, moving objects of the track and the HUD at the refresh rate of the display too: they still move 64 times per second. Network play still draws 64 frames per second, because drawing between steps is not tested there.
 - Place the other flat elements (the gradient of the sky, smoke, sparks) without rounding to whole 640x480 pixels, as was done for the horizon.
-- Lower the CPU time of the game thread per frame. It is about 10 ms in a 3440x1440 window, so a 120 Hz display, which needs less than 8.3 ms, gets about 100 frames per second.
+- Lower the CPU time of the game thread per frame below 8.3 ms, which a 120 Hz display needs, in the last heavy places too. In a 3440x1440 window it is now 4-7 ms in most places, but about 8.3 ms on track TR03 from chunk 90. Ideas: draw the two triangles of a quad with shared vertices, or skip triangles outside the view.
 - Find the cause of the single slow frames in races: about 8 in 4 minutes, each almost exactly 29 ms instead of 16 ms, so probably a repeating event and not the amount of track drawn. First measure without MangoHud, which may cause them itself.
 
 ## Function keys in-game

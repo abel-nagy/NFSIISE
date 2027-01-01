@@ -63,12 +63,13 @@ const char* GAME_VERTEX_BODY = R"(
 attribute vec3 aPosition;
 attribute vec4 aColor;
 attribute vec3 aTexCoord;
-attribute vec2 aFog;
+attribute vec3 aFog;
 
 varying vec4 vColor;
 varying vec3 vTexCoord;
 varying float vFog;
 varying float vTextureSlot;
+varying float vAdditive;
 
 uniform mat4 uMatrix;
 
@@ -78,6 +79,7 @@ void main()
     vTexCoord = aTexCoord;
     vFog = aFog.x;
     vTextureSlot = floor(aFog.y * 255.0 + 0.5);
+    vAdditive = aFog.z;
     gl_Position = uMatrix * vec4(aPosition, 1.0);
 }
 )";
@@ -87,6 +89,7 @@ const char* GAME_FRAGMENT_BODY = R"(
 varying vec4 vColor;
 varying vec3 vTexCoord;
 varying float vFog;
+varying float vAdditive;
 
 uniform float uTextureEnabled;
 uniform float uFogEnabled;
@@ -104,7 +107,8 @@ void main()
 
     result.rgb = mix(uFogColor, result.rgb, 1.0 - (1.0 - vFog) * uFogEnabled);
 
-    gl_FragColor = result;
+    /* For blending with GL_ONE, GL_ONE_MINUS_SRC_ALPHA. */
+    gl_FragColor = vec4(result.rgb * result.a, result.a * (1.0 - vAdditive));
 }
 )";
 
@@ -992,23 +996,6 @@ void GlBackend::clear(std::uint32_t color, std::uint8_t alpha, std::uint16_t dep
     setScissor(savedScissor[0], savedScissor[1], savedScissor[2], savedScissor[3]);
 }
 
-void GlBackend::setBlend(std::int32_t destinationFactor)
-{
-    switch (destinationFactor)
-    {
-    case GR_BLEND_ONE:
-        m_blendDestination = GL_ONE;
-        break;
-    case GR_BLEND_ONE_MINUS_SRC_ALPHA:
-        m_blendDestination = GL_ONE_MINUS_SRC_ALPHA;
-        break;
-    default:
-        break;
-    }
-
-    m_api->blendFunc(GL_SRC_ALPHA, m_blendDestination);
-}
-
 void GlBackend::setDepthMask(bool enabled)
 {
     m_depthMask = enabled;
@@ -1062,7 +1049,7 @@ void GlBackend::bindGameProgram()
     m_api->bindFramebuffer(GL_FRAMEBUFFER, activeFramebuffer());
     m_api->enable(GL_DEPTH_TEST);
     m_api->enable(GL_BLEND);
-    m_api->blendFunc(GL_SRC_ALPHA, m_blendDestination);
+    m_api->blendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     m_api->depthMask(m_depthMask ? GL_TRUE : GL_FALSE);
 
     if (m_displayPosition >= 0)
@@ -1159,7 +1146,7 @@ void GlBackend::setGameVertexPointers(const BatchVertex* vertices)
     }
     if (m_gameFog >= 0)
     {
-        m_api->vertexAttribPointer(static_cast<GLuint>(m_gameFog), 2, GL_UNSIGNED_BYTE, GL_TRUE, stride, base + offsetof(BatchVertex, fog));
+        m_api->vertexAttribPointer(static_cast<GLuint>(m_gameFog), 3, GL_UNSIGNED_BYTE, GL_TRUE, stride, base + offsetof(BatchVertex, fog));
     }
     m_gameVertexSource = vertices;
 }
