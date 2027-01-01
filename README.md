@@ -137,6 +137,7 @@ There are no command-line or environment-variable configuration overrides.
 
 ## TODO
 
+- Let the graphics card do the 3D work, as the base for better graphics (shadows, lights): a renderer on SDL_GPU that first draws the same picture, then takes the track and the cars as 3D data. Where that data is: [docs/scene-data.md](docs/scene-data.md).
 - Generate the ground between distant parts of the track, so they do not float.
 - Continue the sea of a track to the horizon, so that from high places it also reaches the picture of the horizon without a gap.
 - Tune the fog to the longer view distance: far parts of the track are now a single flat colour, because the fog was made to hide where the track used to end.
