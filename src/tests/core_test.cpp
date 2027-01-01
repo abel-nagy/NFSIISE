@@ -6,6 +6,7 @@
 #include "game/cockpit.hpp"
 #include "game/frame_blend.hpp"
 #include "game/movie.hpp"
+#include "game/traffic.hpp"
 #include "game/texture.hpp"
 #include "game/track_pictures.hpp"
 #include "game/terrain.hpp"
@@ -3294,6 +3295,65 @@ TEST(ConfigTest, ParseErrorThrows)
     {
         EXPECT_NE(std::string_view(error.what()).find("TOML parse error"), std::string_view::npos);
     }
+}
+
+TEST(CoreTraffic, StartsFarAheadAndNearBehind)
+{
+    constexpr std::int32_t FAST = 50 * 65536;
+    EXPECT_EQ(nfs::game::trafficStartDistance(1, FAST, false), 150);
+    EXPECT_EQ(nfs::game::trafficStartDistance(-1, FAST, false), 50);
+    EXPECT_EQ(nfs::game::trafficStartDistance(-1, -FAST, true), 150);
+    EXPECT_EQ(nfs::game::trafficStartDistance(1, -FAST, true), 50);
+    /* Driving the wrong way: what counts is where the player looks. */
+    EXPECT_EQ(nfs::game::trafficStartDistance(-1, -FAST, false), 150);
+    /* Standing: the direction of the race. */
+    EXPECT_EQ(nfs::game::trafficStartDistance(1, 0, false), 150);
+    EXPECT_EQ(nfs::game::trafficStartDistance(-1, 0, true), 150);
+}
+
+TEST(CoreTraffic, DoesNotStartBesideAnotherPlayer)
+{
+    constexpr std::int32_t FAST = 50 * 65536;
+    const auto other = [](std::int32_t direction, std::int32_t player, std::int32_t point) {
+        return nfs::game::trafficStartsFromOtherPlayer(direction, player, point, 1000, FAST, false);
+    };
+    EXPECT_TRUE(other(1, 100, 250));  /* Right where the car would start */
+    EXPECT_TRUE(other(1, 100, 310));  /* 50 points behind that place */
+    EXPECT_FALSE(other(1, 100, 311));
+    EXPECT_FALSE(other(1, 100, 105)); /* Side by side: the car is far ahead of both */
+    EXPECT_FALSE(other(1, 100, 50));
+    EXPECT_TRUE(other(1, 950, 100));  /* Across the start line */
+    EXPECT_TRUE(other(-1, 100, 990));
+    EXPECT_FALSE(other(-1, 200, 89));
+}
+
+TEST(CoreTraffic, StaysLongerInFrontOfThePlayer)
+{
+    struct Car
+    {
+        std::array<std::uint8_t, 0x684> bytes{};
+        Car(std::int32_t point, double x, double z, std::int32_t speed)
+        {
+            const auto put = [this](std::size_t offset, std::int32_t value) { std::memcpy(bytes.data() + offset, &value, 4); };
+            put(0x14, point);
+            put(0x9C, static_cast<std::int32_t>(x * 65536));
+            put(0xA4, static_cast<std::int32_t>(z * 65536));
+            put(0x39C, speed * 65536);
+        }
+    };
+    const auto stays = [](const Car& car, const Car& player) {
+        return nfs::game::trafficStaysNear(car.bytes.data(), player.bytes.data(), 1000, false);
+    };
+    const Car player(990, 100, -3000, 50);
+    EXPECT_TRUE(stays(Car(160, 100, -2280, 0), player)); /* 720 m ahead, across the start line */
+    EXPECT_FALSE(stays(Car(165, 100, -2260, 0), player));
+    EXPECT_TRUE(stays(Car(930, 100, -3240, 0), player));
+    EXPECT_FALSE(stays(Car(925, 100, -3250, 0), player));
+    EXPECT_TRUE(stays(Car(925, 100, -3250, 0), Car(990, 100, -3000, -50))); /* The player turned round */
+
+    /* Whatever is put on the track stays there: 10 is the most that chance adds to the distance. */
+    const std::int32_t farthest = (nfs::game::trafficStartDistance(1, 50 * 65536, false) + 10) * 4;
+    EXPECT_TRUE(stays(Car(150, 100, -3000 + farthest, 0), player));
 }
 
 int main(int argc, char** argv)

@@ -7,6 +7,8 @@ This is a fork of [zaps166/NFSIISE](https://github.com/zaps166/NFSIISE). Left: u
 ## What this fork changes
 
 - **The whole track is drawn**, as far as it can be seen, instead of the short view distance of 1997.
+- **Cars, loose objects, smoke and skid marks are seen from afar**, instead of appearing 200 m or 50 m away.
+- **Traffic comes onto the track 600 m ahead** instead of 200 m, so that it no longer appears in plain sight, with twice the cars to keep the road as busy.
 - **Thinner fog**, so that distant parts of the track keep their textures instead of turning into a single flat colour.
 - **A foggy stretch on the snowy track**, around the temples. The original does not have it; `video.extra_fog` switches it off.
 - **The horizon fits wide windows**: straight, in the perspective of the track, reaching the edges of ultrawide windows.
@@ -18,7 +20,8 @@ This is a fork of [zaps166/NFSIISE](https://github.com/zaps166/NFSIISE). Left: u
 - **Three numbers of the original restored**: the disassembly had taken them for addresses, one of them a speed limit of the simulation physics.
 - **A table of hot keys restored to its size**: the disassembly had it as 86 instead of 86h bytes. No effect was found in play.
 
-Physics, lap times, split screen and network play are those of the original game.
+The aim is an improved, modern edition of the game: it may differ from the original where that makes it better. So far
+only traffic does; physics, lap times and opponents are those of the original. In network play all players need the same version.
 Details, pictures and options: [docs/differences.md](docs/differences.md).
 
 ## Readable game code
@@ -171,6 +174,7 @@ There are no command-line or environment-variable configuration overrides.
 - Generate the ground between distant parts of the track, so they do not float.
 - Continue the sea of a track to the horizon, so that from high places it also reaches the picture of the horizon without a gap.
 - Enlarge the track textures 2x with an AI model (4x-SGI, run locally), on top of the sharper textures. Tried on one track: road, grass and wood gain detail. Leave out very small pictures, where it invents a scaly pattern, and the cars, where it hardly shows. Needs more than the 8 MB of texture memory, and a loader of its own for the files, because the game's cannot read 14 MB. Publish only the script that makes the pictures, not the pictures.
+- Keep more than the last 64 pieces of skid marks, and more than 120 particles of smoke and dust: now that they are seen from afar, it shows when old ones go.
 - Later: weather in general, as an option, instead of single effects: rain, snowfall up to a snowstorm, and fog, each on the tracks it suits. The game already has rain and fog that changes along the track; the foggy stretch on the snowy track is the first piece.
 - Draw the clouds in the mirror too: its sky is a plain colour.
 - Move smoke, sparks, rain, moving objects of the track and the HUD at the refresh rate of the display too: they still move 64 times per second. Network play still draws 64 frames per second, because drawing between steps is not tested there.

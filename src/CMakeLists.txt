@@ -99,6 +99,7 @@ set(NFS_WRAPPER_SOURCES
     game/terrain.cpp
     game/texture.cpp
     game/timer.cpp
+    game/traffic.cpp
     game/widescreen.cpp
     game/track_pictures.cpp
     game/track_records.cpp
@@ -137,6 +138,7 @@ set(NFS_WRAPPER_HEADERS
     game/texture.hpp
     game/timer.hpp
     game/track_pictures.hpp
+    game/traffic.hpp
     game/widescreen.hpp
     glide/batch_textures.hpp
     glide/gl_backend.hpp
