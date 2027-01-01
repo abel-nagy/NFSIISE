@@ -10584,7 +10584,7 @@ loc_408905:
 	jmp loc_40875D
 
 loc_408917:
-	mov eax, dword_54B46C
+	mov eax, 54B46Ch ;5551212, a plain number in the original program, not an address
 	add esp, 118h
 	pop ebp
 	pop edx
@@ -89540,7 +89540,7 @@ loc_446C6E:
 	mov dword [eax+0A4h], 960000h ; jumptable 00446B85 case 3
 	mov dword [eax+0A8h], 640000h
 	mov dword [eax+0ACh], 280000h
-	mov dword [eax+0B0h], dword_500000
+	mov dword [eax+0B0h], 500000h ;80.0, a plain number in the original program, not an address
 	mov dword [eax+0B4h], 0FAh
 	mov dword [eax+0B8h], 6
 	jmp loc_446BC8
@@ -102375,7 +102375,7 @@ loc_45065B:
 loc_45066E:
 	mov eax, ecx
 	call handleHitsAndCrash
-	cmp dword [ecx+88h], dword_5A0000
+	cmp dword [ecx+88h], 5A0000h ;90.0, a plain number in the original program, not an address
 	jge loc_450688
 	mov eax, ecx
 	call updateScrapeAndTyreEffects
@@ -134432,7 +134432,7 @@ loc_468AE6:
 	jmp loc_467F35
 
 loc_468B11:
-	cmp ebx, dword_500000
+	cmp ebx, 500000h ;80.0 m/s, a plain number in the original program, not an address
 	jle loc_467F37
 	mov eax, edx
 	sar edx, 1Fh
@@ -139914,7 +139914,7 @@ loc_46C96D:
 	ret
 
 loc_46C977:
-	mov dword [esp+14h], dword_500000
+	mov dword [esp+14h], 500000h ;80.0, a plain number in the original program, not an address
 	jmp loc_46C87B
 
 loc_46C984:
