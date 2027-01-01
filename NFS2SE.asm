@@ -2,7 +2,7 @@
 
 
 global start
-global sub_41B250
+global getTrackRecordsPath
 
 global timerEventThreadEvent
 global timerTickEvent
@@ -3978,7 +3978,7 @@ loc_403BF7:
 	xor ebx, ebx
 	xor edx, edx
 	movsx eax, al
-	call sub_421BD0
+	call getJoystickFeatures
 	test eax, eax
 	jz loc_403BEF
 	test byte [eax+8], 4
@@ -9959,9 +9959,9 @@ runMenusBeforeRace: ;SUBROUTINE
 	call blackenMenuScreen
 	mov eax, 11h
 	xor edx, edx
-	call sub_421FA0
+	call unacquireInputDevices
 	xor eax, eax
-	call sub_422060
+	call readMouse
 	call blackenMenuScreen
 	call applyBrightness
 	cmp dword [titleScreenPending], 0
@@ -10554,7 +10554,7 @@ loc_4087D4:
 	mov word joystickButtonCounts[esi], di
 	cmp esi, 4
 	jnz loc_4087D4
-	call sub_421F10
+	call findJoysticks
 	mov esi, 2
 	xor edx, edx
 	mov [esp+120h], esi
@@ -10571,7 +10571,7 @@ loc_40880B:
 	lea ebx, [esp+10Ch]
 	lea edx, [esp+108h]
 	sar eax, 18h
-	call sub_421BD0
+	call getJoystickFeatures
 	test eax, eax
 	jz loc_40888C
 	cmp dword [esp+108h], 0
@@ -12523,7 +12523,7 @@ choicePictureNames: dd aSin ;Names of the small pictures beside the main menu it
 	dd aB_0 ; "B"
 	dd aC_1 ; "C"
 	times 3 dd 0
-off_40A098: dd aEngl_1
+creditsLanguageArt: dd aEngl_1 ;Name of the shape with the texts of runCredits by menuLanguage, 6 entries
 	dd aGerm_0 ; "germ"
 	dd aFren_0 ; "fren"
 	dd aSpan_0 ; "span"
@@ -12543,7 +12543,7 @@ runCredits: ;SUBROUTINE
 	mov ecx, 6
 	mov edi, esp
 	xor ebx, ebx
-	mov esi, off_40A098
+	mov esi, creditsLanguageArt
 	mov [esp+18h], ebx
 	rep movsd
 	call fadeOutMusic
@@ -12699,7 +12699,7 @@ loc_40A29A:
 	add eax, 0Ah
 	movsx ebx, si
 	movsx edx, ax
-	mov eax, asc_4C869C ; ":"
+	mov eax, creditsColonText ; ":"
 	call drawAlignedText
 
 loc_40A2E3:
@@ -14483,7 +14483,7 @@ loc_40B989:
 	dec ecx
 	cmp ecx, 2
 	jnz loc_40B9CD
-	mov esi, asc_4C8648 ; " "
+	mov esi, choicePicturePaddingText ; " "
 	lea edi, [esp+160h]
 	push edi
 	sub ecx, ecx
@@ -14760,7 +14760,7 @@ loc_40BD1C:
 	lea ebx, [esp+14h]
 	lea edx, [esp+10h]
 	lea eax, [esp+18h]
-	call sub_422060
+	call readMouse
 	mov eax, [esp+10h]
 	cmp eax, dword [sideAnimationMouseX]
 	jz loc_40BD77
@@ -16489,7 +16489,7 @@ loc_40D401:
 	call skipDrivenTracks
 	call refreshMenuItems
 	lea eax, [esp+110h]
-	call sub_422060
+	call readMouse
 	xor edx, edx
 	mov eax, dword [menuSidePictures]
 	mov word [menuDrawingInterruptible], dx
@@ -16655,7 +16655,7 @@ loc_40D6B7:
 	lea eax, [esp+110h]
 	mov dword [mainMenuTicks], ebx
 	lea ebx, [esp+10Ch]
-	call sub_422060
+	call readMouse
 	mov eax, [esp+104h]
 	cmp eax, [esp+100h]
 	jz loc_40DAAA
@@ -16741,7 +16741,7 @@ loc_40D82F:
 	lea ebx, [esp+108h]
 	lea edx, [esp+100h]
 	lea eax, [esp+110h]
-	call sub_422060
+	call readMouse
 	mov ecx, esi
 	mov ebx, 1
 	mov edx, 7D0h
@@ -19662,7 +19662,7 @@ loc_40FB57:
 	add eax, edx
 	mov ebx, [esp+58h]
 	movsx edx, ax
-	mov eax, asc_4C8780 ; ":"
+	mov eax, menuItemColonText ; ":"
 	call drawAlignedText
 
 loc_40FBDE:
@@ -25550,7 +25550,7 @@ loc_414305:
 	lea edx, [esp+8]
 	call getTrackIndex
 	cwde
-	call sub_41B250
+	call getTrackRecordsPath
 	xor eax, eax
 
 loc_414371:
@@ -25850,7 +25850,7 @@ loc_414726:
 	call getTrackIndex
 	cwde
 	mov ebx, 26Ch
-	call sub_41B250
+	call getTrackRecordsPath
 	lea eax, [esp+8]
 	mov edx, ebp
 	call saveFile
@@ -33553,7 +33553,7 @@ loadTrackRecords: ;SUBROUTINE
 	mov eax, ebp
 	mov edx, esp
 	lea ebx, [esp+100h]
-	call sub_41B250
+	call getTrackRecordsPath
 	xor eax, eax
 	lea edx, [esp+0FCh]
 	call updateNarration
@@ -33739,7 +33739,8 @@ getTrackRecordsArtName: ;SUBROUTINE
 	ret
 ;getTrackRecordsArtName endp
 
-sub_41B250: ;SUBROUTINE
+;Writes the path of a track record file into a buffer: statsPath, the name from trackRecordFileNames and the ending. ax = track index, 0 to 7 for the .stf file, 14h to 1Bh for the .ssf file of the track index - 14h, any other number counts as 0, edx = buffer. Returns the number in eax
+getTrackRecordsPath: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -33795,7 +33796,7 @@ loc_41B2A3:
 	mov esi, dword [statsPath]
 	push esi
 	jmp loc_41B28A
-;sub_41B250 endp
+;getTrackRecordsPath endp
 
 ;Makes a list of the indexes of numbers sorted from low to high, the numbers stay in place, eax = count (at most 50), edx = signed 32-bit numbers, ebx = list to fill, 16 bits each
 createSortIndex: ;SUBROUTINE
@@ -34265,13 +34266,13 @@ loc_41B785:
 	ret
 ;loadMenuTexts endp
 
-off_41B790: dd aEngl_2
+trackRecordsLanguageArt: dd aEngl_2 ;Name of the shape with the texts of runTrackRecords by menuLanguage, 6 entries
 	dd aGerm_1 ; "germ"
 	dd aFren_1 ; "fren"
 	dd aSpan_1 ; "span"
 	dd aItal_1 ; "ital"
 	dd aSwed_1 ; "swed"
-off_41B7A8: dd aEngl_2
+trackInfoLanguageArt: dd aEngl_2 ;Name of the shape with the texts of runTrackInfo: 8 tracks in the order of selectedTrack, 6 entries by menuLanguage for each. Some entries name the shape of another language, mostly engl
 	dd aGerm_1 ; "germ"
 	dd aFren_1 ; "fren"
 	dd aSpan_1 ; "span"
@@ -34319,7 +34320,7 @@ off_41B7A8: dd aEngl_2
 	dd aSpan_1 ; "span"
 	dd aItly_1 ; "itly"
 	dd aSwed_1 ; "swed"
-off_41B868: dd a5_1
+trackLengthKmTexts: dd a5_1 ;Length of each of the 8 tracks in km as text, in the order of selectedTrack. runTrackInfo shows it with text 0A0h (km) when speedUnit is not 0
 	dd a7_5 ; "7.5"
 	dd a7_5 ; "7.5"
 	dd a7_5 ; "7.5"
@@ -34327,7 +34328,7 @@ off_41B868: dd a5_1
 	dd a6_5 ; "6.5"
 	dd a7_6 ; "7.6"
 	dd a7_3 ; "7.3"
-off_41B888: dd a3_2
+trackLengthMileTexts: dd a3_2 ;Length of each of the 8 tracks in miles as text, in the order of selectedTrack. runTrackInfo shows it with text 0A1h (miles) when speedUnit is 0
 	dd a4_7 ; "4.7"
 	dd a4_7 ; "4.7"
 	dd a4_7 ; "4.7"
@@ -34956,7 +34957,7 @@ runTrackInfo: ;SUBROUTINE
 	mov ebp, eax
 	mov ecx, 30h
 	mov edi, esp
-	mov esi, off_41B7A8
+	mov esi, trackInfoLanguageArt
 	xor eax, eax
 	xor edx, edx
 	mov al, byte [selectedTrack]
@@ -34964,14 +34965,14 @@ runTrackInfo: ;SUBROUTINE
 	mov [esp+1B0h], edx
 	mov ecx, 8
 	lea edi, [esp+16Ch]
-	mov esi, off_41B868
+	mov esi, trackLengthKmTexts
 	mov edx, 1
 	mov [esp+1C8h], ax
 	rep movsd
 	mov ah, byte [unlockedTracks]
 	mov ecx, 8
 	lea edi, [esp+14Ch]
-	mov esi, off_41B888
+	mov esi, trackLengthMileTexts
 	mov [esp+1BCh], edx
 	mov [esp+1CCh], edx
 	rep movsd
@@ -35174,7 +35175,7 @@ loc_41C50C:
 
 loc_41C524:
 	pop edi
-	mov esi, asc_4C90D4 ; " "
+	mov esi, trackLengthSpaceText ; " "
 	lea edi, [esp+110h]
 	push edi
 	sub ecx, ecx
@@ -35399,7 +35400,7 @@ loc_41C7D4:
 
 loc_41C7EC:
 	pop edi
-	mov esi, asc_4C90D4 ; " "
+	mov esi, trackLengthSpaceText ; " "
 	lea edi, [esp+110h]
 	push edi
 	sub ecx, ecx
@@ -35448,7 +35449,7 @@ runTrackRecords: ;SUBROUTINE
 	mov [esp+0C4h], eax
 	mov ecx, 6
 	lea edi, [esp+0A0h]
-	mov esi, off_41B790
+	mov esi, trackRecordsLanguageArt
 	xor eax, eax
 	xor edx, edx
 	mov al, byte [lapsSetting]
@@ -36450,7 +36451,7 @@ loc_41E00F:
 	push ebx
 	xor edx, edx
 	mov ebx, 2
-	call sub_489AE0
+	call startThread
 	test eax, eax
 	jz loc_41DFFF
 	mov edi, 1
@@ -40133,7 +40134,7 @@ loc_421534:
 ;receiveChatKey endp
 
 ;ForceFeedback
-off_421560: dd constantForceGuid
+forceEffectGuids: dd constantForceGuid ;Addresses of the DirectInput numbers (GUID) of the 13 kinds of force feedback effects, by +0 of the description that addForceEffect gets. Kinds 8 and 9 are both the spring
 	dd rampForceGuid
 	dd customForceGuid
 	dd squareWaveGuid
@@ -40187,7 +40188,8 @@ loc_4215D0:
 	ret
 ;checkInputDeviceAcquired endp
 
-sub_421600: ;SUBROUTINE
+;Acquires DirectInput devices, so that they can be read. al = joystick (0 to 0Fh), 10h all joysticks, 11h mouse, 12h unusedInputDevice, 13h all of them. Returns 1 or 0 for one device, for 10h and 13h the number of devices acquired
+acquireInputDevices: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -40240,13 +40242,13 @@ loc_42164E:
 
 loc_421655:
 	mov eax, 11h
-	call sub_421600
+	call acquireInputDevices
 	mov edx, eax
 	mov eax, 12h
-	call sub_421600
+	call acquireInputDevices
 	add edx, eax
 	mov eax, 10h
-	call sub_421600
+	call acquireInputDevices
 	add eax, edx
 	jmp loc_42164E
 
@@ -40329,9 +40331,10 @@ loc_421700:
 	pop ecx
 	pop ebx
 	ret
-;sub_421600 endp
+;acquireInputDevices endp
 
-sub_421710: ;SUBROUTINE
+;Sets how a DirectInput device is shared with other programs (SetCooperativeLevel) for the game window. al = joystick (0 to 0Fh), 10h all joysticks, 11h mouse, 12h unusedInputDevice, edx = flags (1 exclusive, 4 foreground, 8 background). Returns 0 without a window or when the call fails for a single device, otherwise 1
+setInputCooperativeLevel: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -40381,7 +40384,7 @@ loc_42176C:
 	mov eax, [esp+1]
 	mov edx, ebx
 	sar eax, 18h
-	call sub_421710
+	call setInputCooperativeLevel
 	inc dword [esp+4]
 	cmp byte [esp+4], 10h
 	jl loc_42176C
@@ -40439,9 +40442,10 @@ loc_4217C7:
 	pop ecx
 	pop ebx
 	ret
-;sub_421710 endp
+;setInputCooperativeLevel endp
 
-sub_4217F0: ;SUBROUTINE
+;DirectInput calls it for every joystick that it finds: stores name and kind in the joystick record, opens the device into joystickDevices, exclusive and also in the background, and raises joystickCount when all that worked. Arguments on the stack: description (DIDEVICEINSTANCE), DirectInput object. Returns 1 to go on with the search, also after a device that could not be opened, 0 to end it when the sharing cannot be set
+addFoundJoystick: ;SUBROUTINE
 	push ebx
 	push esi
 	push ebp
@@ -40535,7 +40539,7 @@ loc_4218C1:
 	mov eax, dword [forceFeedbackJoysticks+1]
 	mov edx, 9
 	sar eax, 18h
-	call sub_421710
+	call setInputCooperativeLevel
 	test eax, eax
 	jnz loc_421953
 	add esp, 4
@@ -40585,9 +40589,10 @@ loc_421953:
 	pop esi
 	pop ebx
 	ret 8
-;sub_4217F0 endp
+;addFoundJoystick endp
 
-sub_421980: ;SUBROUTINE
+;Releases the mouse with its event, unusedInputDevice, all joysticks and the DirectInput object, and sets joystickCount and forceFeedbackJoysticks to 0
+closeDirectInput: ;SUBROUTINE
 	push esi
 	push ebp
 	cmp dword [directInput], 0
@@ -40673,9 +40678,10 @@ loc_421A2E:
 	xor eax, eax
 	mov dword [unusedInputDevice], eax
 	jmp loc_4219D7
-;sub_421980 endp
+;closeDirectInput endp
 
-sub_421A50: ;SUBROUTINE
+;Reads the state of a joystick, al = joystick, addresses for the results, 0 = not wanted: edx = buttons (one bit each, 32), ebx = X, ecx = Y, on the stack Z, turn about Z, first slider, second slider, direction of the first hat switch. Returns 1, or 0 when it cannot be read, a joystick that was lost is acquired again then
+readJoystickState: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -40723,7 +40729,7 @@ loc_421A93:
 
 loc_421AAD:
 	mov eax, ebx
-	call sub_421600
+	call acquireInputDevices
 	xor eax, eax
 	add esp, 54h
 	pop ebp
@@ -40744,7 +40750,7 @@ loc_421ABF:
 	cmp eax, 8007001Eh
 	jnz loc_421A84
 	mov eax, ebx
-	call sub_421600
+	call acquireInputDevices
 	xor eax, eax
 	add esp, 54h
 	pop ebp
@@ -40828,9 +40834,9 @@ loc_421B77:
 	pop edi
 	pop esi
 	ret 14h
-;sub_421A50 endp
+;readJoystickState endp
 
-;Passes all its arguments on to sub_421A50, which reads the state of a joystick, and returns 1 when that worked, otherwise 0. al = joystick, addresses for the results, 0 = not wanted: edx = buttons, ebx = X, ecx = Y, on the stack five more
+;Passes all its arguments on to readJoystickState, which reads the state of a joystick, and returns 1 when that worked, otherwise 0. al = joystick, addresses for the results, 0 = not wanted: edx = buttons, ebx = X, ecx = Y, on the stack five more
 readInputDeviceState: ;SUBROUTINE
 	push esi
 	push edi
@@ -40846,7 +40852,7 @@ readInputDeviceState: ;SUBROUTINE
 	mov edi, [esp+20h]
 	push edi
 	movsx eax, al
-	call sub_421A50
+	call readJoystickState
 	test eax, eax
 	jz loc_421BBD
 	mov eax, 1
@@ -40858,7 +40864,8 @@ loc_421BBD:
 	ret 14h
 ;readInputDeviceState endp
 
-sub_421BD0: ;SUBROUTINE
+;Returns the address of the record of a joystick (joystickButtonCount), 0 when there is none or DirectInput fails. Acquires it, and while the record has no buttons and axes asks DirectInput for them and for force feedback (forceFeedbackJoysticks). al = joystick, 10h = all, with the result of joystick 0, edx = address for the number of buttons, ebx = address for the axis bits, 0 = not wanted
+getJoystickFeatures: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -40890,7 +40897,7 @@ loc_421C27:
 	mov ebx, [esp+180h]
 	mov edx, ebp
 	sar eax, 18h
-	call sub_421BD0
+	call getJoystickFeatures
 	mov eax, [esp+184h]
 	dec eax
 	mov [esp+184h], eax
@@ -40899,7 +40906,7 @@ loc_421C27:
 	mov ebx, [esp+180h]
 	mov edx, ebp
 	xor eax, eax
-	call sub_421BD0
+	call getJoystickFeatures
 	add esp, 18Ch
 	pop ebp
 	pop edi
@@ -40945,7 +40952,7 @@ loc_421CB3:
 
 loc_421CC0:
 	mov eax, edx
-	call sub_421600
+	call acquireInputDevices
 	lea eax, 0[edx*4]
 	sub eax, edx
 	shl eax, 3
@@ -41126,9 +41133,10 @@ loc_421ED6:
 	pop esi
 	pop ecx
 	ret
-;sub_421BD0 endp
+;getJoystickFeatures endp
 
-sub_421F10: ;SUBROUTINE
+;Searches for attached joysticks with addFoundJoystick, asks for their features and acquires them, returns joystickCount. Opens DirectInput when needed and searches only once (joystickSearchDone) while it stays open
+findJoysticks: ;SUBROUTINE
 	cmp dword [directInput], 0
 	jz loc_421F7C
 	cmp dword [joystickSearchDone], 0
@@ -41148,7 +41156,7 @@ loc_421F22:
 	push esi
 	mov eax, dword [directInput]
 	push eax
-	push sub_4217F0
+	push addFoundJoystick
 	push 4
 	mov edx, [eax]
 	push eax
@@ -41156,7 +41164,7 @@ loc_421F22:
 	call dword [edx+10h]
 	mov eax, 10h
 	xor edx, edx
-	call sub_421BD0
+	call getJoystickFeatures
 	pop ebx
 	pop ecx
 	pop edx
@@ -41165,7 +41173,7 @@ loc_421F61:
 	cmp dword [joystickCount], 0
 	jz loc_421F74
 	mov eax, 10h
-	call sub_421600
+	call acquireInputDevices
 
 loc_421F74:
 	mov eax, dword [joystickCount]
@@ -41183,9 +41191,10 @@ loc_421F7C:
 loc_421F8D:
 	mov eax, dword [joystickCount]
 	ret
-;sub_421F10 endp
+;findJoysticks endp
 
-sub_421FA0: ;SUBROUTINE
+;Gives up the access to DirectInput devices (Unacquire), the opposite of acquireInputDevices. al = joystick (0 to 0Fh), 10h all joysticks, 11h mouse, 12h unusedInputDevice, 13h all of them
+unacquireInputDevices: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -41202,7 +41211,7 @@ loc_421FAA:
 loc_421FB1:
 	movsx eax, dl
 	inc edx
-	call sub_421FA0
+	call unacquireInputDevices
 	cmp edx, 10h
 	jl loc_421FB1
 	nop
@@ -41216,11 +41225,11 @@ loc_421FC0:
 
 loc_421FC5:
 	mov eax, 11h
-	call sub_421FA0
+	call unacquireInputDevices
 	mov eax, 12h
-	call sub_421FA0
+	call unacquireInputDevices
 	mov eax, 10h
-	call sub_421FA0
+	call unacquireInputDevices
 	jmp loc_421FAA
 
 loc_421FE5:
@@ -41286,9 +41295,10 @@ loc_422030:
 	pop ecx
 	pop ebx
 	ret
-;sub_421FA0 endp
+;unacquireInputDevices endp
 
-sub_422060: ;SUBROUTINE
+;Takes up to 20h waiting events of the mouse, updates mouseButtonsHeld and the mouse position, which stays in the mouse area, and calls mouseButtonCallback when a button was pressed. Addresses for the results, 0 = not wanted: eax = buttons held or pressed since the last call, edx = X, ebx = Y. When the mouse cannot be read the buttons are 0, and it is acquired again if it was lost
+readMouse: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -41400,7 +41410,7 @@ loc_422147:
 
 loc_422163:
 	mov eax, 11h
-	call sub_421600
+	call acquireInputDevices
 	add esp, 204h
 	pop ebp
 	pop edi
@@ -41502,9 +41512,9 @@ loc_4222A4:
 	pop esi
 	pop ecx
 	ret
-;sub_422060 endp
+;readMouse endp
 
-;Sets the area that the mouse position stays in and moves the present position into it with sub_4222F0, eax = left, edx = top, ebx = right, ecx = bottom
+;Sets the area that the mouse position stays in and moves the present position into it with setMousePosition, eax = left, edx = top, ebx = right, ecx = bottom
 setMouseArea: ;SUBROUTINE
 	mov dword [mouseAreaLeft], eax
 	mov dword [mouseAreaTop], edx
@@ -41512,10 +41522,11 @@ setMouseArea: ;SUBROUTINE
 	mov edx, dword [mousePositionY]
 	mov eax, dword [mousePositionX]
 	mov dword [mouseAreaBottom], ecx
-	jmp sub_4222F0
+	jmp setMousePosition
 ;setMouseArea endp
 
-sub_4222F0: ;SUBROUTINE
+;Throws away the waiting events of the mouse and sets mousePositionX and mousePositionY, limited to the mouse area, eax = x, edx = y
+setMousePosition: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -41582,9 +41593,10 @@ loc_42236E:
 	pop ecx
 	pop ebx
 	ret
-;sub_4222F0 endp
+;setMousePosition endp
 
-sub_422380: ;SUBROUTINE
+;Opens the system mouse through DirectInput unless it is open, for the game window alone while that is in front, with an event and a buffer of 20h entries, and sets handleSetCursorMessage. Then acquires it, clears mouseButtonsHeld and sets the mouse area to 640x480. Returns 1, or 0 when it fails
+openMouse: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -41603,7 +41615,7 @@ loc_42239B:
 	cmp dword [mouseDevice], 0
 	jz loc_4223AE
 	mov eax, 11h
-	call sub_421600
+	call acquireInputDevices
 
 loc_4223AE:
 	mov ecx, 1E0h
@@ -41670,7 +41682,7 @@ loc_42240E:
 loc_42242D:
 	mov edx, 5
 	mov eax, 11h
-	call sub_421710
+	call setInputCooperativeLevel
 	test eax, eax
 	jz loc_4223CE
 	push ebx ; lpName
@@ -41724,7 +41736,7 @@ loc_4224AA:
 	mov dword [previousSetCursorHandler], eax
 	call setMessageHandler
 	jmp loc_42239B
-;sub_422380 endp
+;openMouse endp
 
 ;Handler of the window message 20h (WM_SETCURSOR): calls the handler that was there before, if any, and returns 1, so that the message counts as handled. The six arguments on the stack are passed on
 handleSetCursorMessage: ;SUBROUTINE
@@ -41815,7 +41827,8 @@ loc_4225A7:
 	ret
 ;createDirectInput endp
 
-sub_4225C0: ;SUBROUTINE
+;Changes values of a force feedback effect and sends those that differ to the device. ax = effect, dl = 1 start it unless it runs, 2 the same but only after a change, 3 send it to the device when nothing changed, addresses, 0 = keep: ebx = direction in degrees, ecx = duration in ms (up to 1500, 0FFFFFFh without end), on the stack strength (up to 10000), type specific part, button (1 byte, -1 none, always counts as changed), envelope. Direction, duration and strength are limited in place, the first two also converted to 1/100 degree and microseconds. Returns 1 when something was sent as changed, otherwise 0
+setForceEffectParameters: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -42001,7 +42014,7 @@ loc_422798:
 	test eax, eax
 	jnz loc_4227C7
 	mov eax, edx
-	call sub_4229B0
+	call startForceEffect
 
 loc_4227C7:
 	cmp byte [esp+0Ch], 3
@@ -42091,7 +42104,7 @@ loc_422899:
 	test eax, eax
 	jnz loc_4228CE
 	mov eax, edx
-	call sub_4229B0
+	call startForceEffect
 
 loc_4228B9:
 	mov eax, 1
@@ -42119,9 +42132,10 @@ loc_4228CE:
 	pop edi
 	pop esi
 	ret 10h
-;sub_4225C0 endp
+;setForceEffectParameters endp
 
-sub_4228F0: ;SUBROUTINE
+;Takes a force feedback effect off the device (Unload), ax = effect
+unloadForceEffect: ;SUBROUTINE
 	push ecx
 	push edx
 	cwde
@@ -42132,9 +42146,10 @@ sub_4228F0: ;SUBROUTINE
 	pop edx
 	pop ecx
 	ret
-;sub_4228F0 endp
+;unloadForceEffect endp
 
-sub_422910: ;SUBROUTINE
+;Stops all force feedback effects of a joystick, al = joystick, 10h = all. Marks all 30 effect records as not running, whatever the joystick
+stopAllForceEffects: ;SUBROUTINE
 	push edx
 	push esi
 	cmp al, 10h
@@ -42144,7 +42159,7 @@ sub_422910: ;SUBROUTINE
 loc_422918:
 	movsx eax, dl
 	inc edx
-	call sub_422910
+	call stopAllForceEffects
 	cmp edx, 10h
 	jl loc_422918
 	pop esi
@@ -42187,9 +42202,10 @@ loc_422957:
 	mov edx, [eax]
 	call dword [edx+58h]
 	jmp loc_42293A
-;sub_422910 endp
+;stopAllForceEffects endp
 
-sub_422980: ;SUBROUTINE
+;Stops a force feedback effect and sets its forceEffectRunning to 0, ax = effect
+stopForceEffect: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -42208,9 +42224,10 @@ sub_422980: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_422980 endp
+;stopForceEffect endp
 
-sub_4229B0: ;SUBROUTINE
+;Starts a force feedback effect once and sets its forceEffectRunning to 1, or to 0 when it could not start, ax = effect
+startForceEffect: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -42241,7 +42258,7 @@ loc_4229E5:
 	pop ecx
 	pop ebx
 	ret
-;sub_4229B0 endp
+;startForceEffect endp
 
 off_422A00: dd loc_422BCA
 	dd loc_422CCC ; jump table for switch statement
@@ -42257,7 +42274,8 @@ off_422A00: dd loc_422BCA
 	dd loc_422D07
 	dd loc_422D07
 
-sub_422A34: ;SUBROUTINE
+;Creates a force feedback effect as the next entry of forceFeedbackEffects, fills its record and takes it off the device again until it is used. al = joystick, edx = description (+0 kind, +4 type specific part, +34h duration in ms, +38h strength, +3Ch axes, +3Dh button, +40h repeat time, +44h direction in degrees). Returns its number, or -1 when there are 30 already, the joystick has no force feedback or it fails
+addForceEffect: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -42391,7 +42409,7 @@ loc_422BD4:
 	add eax, forceEffectSize
 	push eax
 	movsx eax, byte [edx]
-	mov ebp, dword off_421560[eax*4]
+	mov ebp, dword forceEffectGuids[eax*4]
 	push ebp
 	mov edi, [esi]
 	push esi
@@ -42498,9 +42516,10 @@ loc_422D33:
 	pop ecx
 	pop ebx
 	ret
-;sub_422A34 endp
+;addForceEffect endp
 
-sub_422D60: ;SUBROUTINE
+;Sets the total strength of the force feedback of a joystick: takes the effects of all joysticks off their devices, sets the gain and sends the effects again. al = joystick, 10h = all, edx = percent, limited to 0 to 100
+setForceFeedbackGain: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -42517,7 +42536,7 @@ loc_422D74:
 	movsx eax, bl
 	mov edx, esi
 	inc ebx
-	call sub_422D60
+	call setForceFeedbackGain
 	cmp ebx, 10h
 	jl loc_422D74
 
@@ -42626,9 +42645,10 @@ loc_422E65:
 loc_422E83:
 	mov [esp+10h], ebp
 	jmp loc_422DD5
-;sub_422D60 endp
+;setForceFeedbackGain endp
 
-sub_422E90: ;SUBROUTINE
+;Turns the force feedback motors of a joystick off, al = joystick, 10h = all
+turnForceMotorsOff: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -42639,7 +42659,7 @@ sub_422E90: ;SUBROUTINE
 loc_422E99:
 	movsx eax, dl
 	inc edx
-	call sub_422E90
+	call turnForceMotorsOff
 	cmp edx, 10h
 	jl loc_422E99
 	nop
@@ -42670,9 +42690,10 @@ loc_422EAC:
 	pop ecx
 	pop ebx
 	ret
-;sub_422E90 endp
+;turnForceMotorsOff endp
 
-sub_422EF0: ;SUBROUTINE
+;Stops all force feedback effects of a joystick and turns its motors on, al = joystick, 10h = all
+turnForceMotorsOn: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -42684,10 +42705,10 @@ sub_422EF0: ;SUBROUTINE
 loc_422EFA:
 	movsx edx, cl
 	mov eax, edx
-	call sub_422910
+	call stopAllForceEffects
 	mov eax, edx
 	inc ecx
-	call sub_422EF0
+	call turnForceMotorsOn
 	cmp ecx, 10h
 	jl loc_422EFA
 
@@ -42710,7 +42731,7 @@ loc_422F19:
 	test eax, esi
 	jz loc_422F14
 	mov eax, edx
-	call sub_422910
+	call stopAllForceEffects
 	push 10h
 	mov edx, dword joystickDevices[ebx]
 	push edx
@@ -42721,9 +42742,10 @@ loc_422F19:
 	pop ecx
 	pop ebx
 	ret
-;sub_422EF0 endp
+;turnForceMotorsOn endp
 
-sub_422F60: ;SUBROUTINE
+;Lets the force feedback effects of a joystick go on after pauseForceEffects, al = joystick, 10h = all
+continueForceEffects: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -42734,7 +42756,7 @@ sub_422F60: ;SUBROUTINE
 loc_422F69:
 	movsx eax, dl
 	inc edx
-	call sub_422F60
+	call continueForceEffects
 	cmp edx, 10h
 	jl loc_422F69
 	nop
@@ -42765,9 +42787,10 @@ loc_422F7C:
 	pop ecx
 	pop ebx
 	ret
-;sub_422F60 endp
+;continueForceEffects endp
 
-sub_422FC0: ;SUBROUTINE
+;Holds the force feedback effects of a joystick, al = joystick, 10h = all
+pauseForceEffects: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -42778,7 +42801,7 @@ sub_422FC0: ;SUBROUTINE
 loc_422FC9:
 	movsx eax, dl
 	inc edx
-	call sub_422FC0
+	call pauseForceEffects
 	cmp edx, 10h
 	jl loc_422FC9
 	nop
@@ -42809,9 +42832,10 @@ loc_422FDC:
 	pop ecx
 	pop ebx
 	ret
-;sub_422FC0 endp
+;pauseForceEffects endp
 
-sub_423020: ;SUBROUTINE
+;Resets the force feedback of every joystick that has it, after a search for joysticks when none is known. Returns forceFeedbackJoysticks
+resetForceFeedbackJoysticks: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -42859,15 +42883,15 @@ loc_42306A:
 	ret
 
 loc_423076:
-	call sub_421F10
+	call findJoysticks
 	jmp loc_42302F
-;sub_423020 endp
+;resetForceFeedbackJoysticks endp
 
 ;	Attributes: thunk
 
-;Only jumps to sub_422380, which opens the mouse and returns 1, or 0 when that fails
+;Only jumps to openMouse, which opens the mouse and returns 1, or 0 when that fails
 openMouseJump: ;SUBROUTINE
-	jmp sub_422380
+	jmp openMouse
 ;openMouseJump endp
 
 ;Copies the visible lines of a text editor to textEditorView, for an editor of one line its characters from the oldest on, and returns the address of textEditorView. eax = editor
@@ -43850,10 +43874,11 @@ loc_423A15:
 	ret
 ;savePhoneNumberFile endp
 
-sub_423B70: ;SUBROUTINE
+;Returns unwrittenModemValue, which nothing writes. Nothing calls it
+getUnwrittenModemValue: ;SUBROUTINE
 	mov eax, dword [unwrittenModemValue]
 	ret
-;sub_423B70 endp
+;getUnwrittenModemValue endp
 
 ;Reads the mouse and, when the pointer moved, draws the menu draw buffer with the pointer and swaps the buffers
 refreshMenuMouse: ;SUBROUTINE
@@ -43863,7 +43888,7 @@ refreshMenuMouse: ;SUBROUTINE
 	mov ebx, menuMouseY
 	mov edx, menuMouseX
 	mov eax, menuMouseButtons
-	call sub_422060
+	call readMouse
 	cmp dword [mousePointerBufferOne], 0
 	jz loc_423BCC
 	mov ecx, dword [menuMouseX]
@@ -44125,7 +44150,7 @@ movePointerToSelectedItem: ;SUBROUTINE
 loc_423E21:
 	mov edx, dword [menuMouseY]
 	mov eax, dword [menuMouseX]
-	call sub_4222F0
+	call setMousePosition
 	pop edx
 	pop ebx
 	ret
@@ -44154,7 +44179,7 @@ loc_423E73:
 	add dword [menuMouseX], 2Eh
 	mov edx, dword [menuMouseY]
 	mov eax, dword [menuMouseX]
-	call sub_4222F0
+	call setMousePosition
 	pop edx
 	pop ebx
 	ret
@@ -44447,7 +44472,7 @@ takeMouseClickSecond: ;SUBROUTINE
 	mov ebx, menuMouseY
 	mov edx, menuMouseX
 	mov eax, menuMouseButtons
-	call sub_422060
+	call readMouse
 	cmp dword [mouseClickCount], 0
 	jnz loc_424264
 	xor eax, eax
@@ -44473,7 +44498,7 @@ takeMouseClick: ;SUBROUTINE
 	mov ebx, menuMouseY
 	mov edx, menuMouseX
 	mov eax, menuMouseButtons
-	call sub_422060
+	call readMouse
 	cmp dword [mouseClickCount], 0
 	jnz loc_4242A4
 	xor eax, eax
@@ -44498,7 +44523,7 @@ setMenuMousePosition: ;SUBROUTINE
 	mov dword [menuMouseX], eax
 	mov dword [lastMenuMouseY], edx
 	mov dword [menuMouseY], edx
-	jmp sub_4222F0
+	jmp setMousePosition
 ;setMenuMousePosition endp
 
 ;Mouse button callback of the menus: counts the clicks
@@ -45323,13 +45348,13 @@ loc_424E06:
 	ret
 ;checkMovieKey endp
 
-off_424E20: dd aEsta
+personalStatsLanguageArt: dd aEsta ;Name of the shape with the texts of runPersonalStats by menuLanguage, 6 entries
 	dd aGsta ; "gsta"
 	dd aFsta ; "fsta"
 	dd aSsta ; "ssta"
 	dd aIsta ; "ista"
 	dd aWsta ; "wsta"
-off_424E38: dd aPrh01
+personalHistoryFileNames: dd aPrh01 ;Name of the personal history file of each of the 8 tracks, without b in front and without extension, by the track index that getPersonalHistoryFileName gets
 	dd aPrh02 ; "prh02"
 	dd aPrh03 ; "prh03"
 	dd aPrh04 ; "prh04"
@@ -45693,7 +45718,7 @@ loc_4252CB:
 	sub esi, esi
 
 loc_4252CD:
-	mov edx, asc_4C9D9C ; " "
+	mov edx, historyGraphWordSeparatorText ; " "
 	lea eax, [esp+54h]
 	call strtok_
 	push eax
@@ -46681,7 +46706,7 @@ getPersonalHistoryFileName: ;SUBROUTINE
 	mov eax, edx
 	mov ecx, 8
 	mov edi, esp
-	mov esi, off_424E38
+	mov esi, personalHistoryFileNames
 	rep movsd
 	cmp bx, 14h
 	jl loc_426001
@@ -46771,7 +46796,7 @@ runPersonalStats: ;SUBROUTINE
 	mov [esp+74h], ecx
 	mov [esp+70h], esi
 	mov edx, 1
-	mov esi, off_424E20
+	mov esi, personalStatsLanguageArt
 	mov [esp+88h], ax
 	xor ecx, ecx
 	xor eax, eax
@@ -50186,7 +50211,7 @@ loc_428ABA:
 
 loc_428ABE:
 	push ecx
-	push off_4D4E68
+	push ignoredDrawStateRoutines
 	push 13h
 	call setDrawState
 	push esi
@@ -59272,13 +59297,13 @@ loc_42F806:
 	add edx, 10h
 	mov dword [pauseQuadX1], ecx
 	mov dword [pauseQuadX2], eax
-	mov ecx, dword off_4D4BF4[edx]
+	mov ecx, dword pauseChatPlayerYsBase[edx]
 	mov dword [pauseQuadX3], eax
 	sub ecx, 0Ah
 	mov eax, 81h
 	mov dword [pauseQuadY1], ecx
 	mov dword [pauseQuadY2], ecx
-	mov ecx, dword off_4D4BF4[edx]
+	mov ecx, dword pauseChatPlayerYsBase[edx]
 	mov dword [pauseQuadX4], eax
 	sub ecx, 9
 	mov eax, esi
@@ -59294,13 +59319,13 @@ loc_42F806:
 	mov ecx, 81h
 	mov dword [pauseQuadX2], eax
 	mov dword [pauseQuadX1], ecx
-	mov ecx, dword off_4D4BF4[edx]
+	mov ecx, dword pauseChatPlayerYsBase[edx]
 	mov dword [pauseQuadX3], eax
 	sub ecx, 9
 	mov eax, 81h
 	mov dword [pauseQuadY1], ecx
 	mov dword [pauseQuadY2], ecx
-	mov ecx, dword off_4D4BF4[edx]
+	mov ecx, dword pauseChatPlayerYsBase[edx]
 	mov dword [pauseQuadX4], eax
 	add ecx, 2
 	mov eax, esi
@@ -59310,7 +59335,7 @@ loc_42F806:
 	mov eax, 203h
 	mov byte [pauseQuadAlpha], bl
 	mov byte [pauseQuadRed], bl
-	mov ecx, dword off_4D4BF4[edx]
+	mov ecx, dword pauseChatPlayerYsBase[edx]
 	mov byte [pauseQuadGreen], bl
 	sub ecx, 0Ah
 	mov byte [pauseQuadBlue], bl
@@ -59321,7 +59346,7 @@ loc_42F806:
 	mov ecx, dword [pauseQuadY1]
 	mov dword [pauseQuadX4], edi
 	mov dword [pauseQuadY2], ecx
-	mov ecx, dword off_4D4BF4[edx]
+	mov ecx, dword pauseChatPlayerYsBase[edx]
 	mov dword [pauseQuadX3], eax
 	sub ecx, 9
 	mov eax, esi
@@ -59332,7 +59357,7 @@ loc_42F806:
 	mov byte [pauseQuadRed], bh
 	mov byte [pauseQuadGreen], bh
 	mov byte [pauseQuadBlue], bh
-	mov ecx, dword off_4D4BF4[edx]
+	mov ecx, dword pauseChatPlayerYsBase[edx]
 	mov dword [pauseQuadX1], edi
 	sub ecx, 9
 	mov dword [pauseQuadX4], edi
@@ -59573,7 +59598,7 @@ shutDownGame: ;SUBROUTINE
 	mov eax, inputThreadRecord
 	call endThread
 	call shutDownForceFeedback
-	call sub_421980
+	call closeDirectInput
 	call shutDownGlide
 	jmp ExitProcess0
 ;shutDownGame endp
@@ -59596,7 +59621,7 @@ startUpGame: ;SUBROUTINE
 	mov dword [screenWidth], edx
 	mov dword [screenHeight], ecx
 	call setUpGraphicsAndInput
-	mov edx, sub_430760
+	mov edx, setUnusedKeyFlag
 	mov eax, 1
 	push answerPowerBroadcast
 	push 218h
@@ -59631,7 +59656,7 @@ startUpGame: ;SUBROUTINE
 	push inputThreadRecord
 	xor edx, edx
 	mov eax, inputThread
-	call sub_489AE0
+	call startThread
 	call loadJoystickCalibration
 	mov edx, ebp
 	mov eax, ebp
@@ -59674,7 +59699,8 @@ loc_430395:
 	ret 18h
 ;answerPowerBroadcast endp
 
-sub_430760: ;SUBROUTINE
+;Sets unusedKeyFlag to 1 when edx is 2Ch, always returns 1. Never called: startUpGame only puts its address into edx before setMessageHandler, which does not read edx
+setUnusedKeyFlag: ;SUBROUTINE
 	cmp edx, 2Ch
 	jz loc_43076B
 	mov eax, 1
@@ -59684,7 +59710,7 @@ loc_43076B:
 	mov byte [unusedKeyFlag], 1
 	mov eax, 1
 	ret
-;sub_430760 endp
+;setUnusedKeyFlag endp
 
 ;Reads the brightness from platcfg.dat, used only when it is between 1.0 and 2.3
 loadBrightness: ;SUBROUTINE
@@ -59889,7 +59915,7 @@ clipUntexturedPolygon: ;SUBROUTINE
 	push ebp
 	sub esp, 104h
 	mov [esp+100h], bl
-	mov ecx, off_4D52C0
+	mov ecx, untexturedClipCornerPointers
 	mov edi, untexturedClipCornerOne
 	xor esi, esi
 	mov [esp], ecx
@@ -59920,7 +59946,7 @@ clipUntexturedPolygon: ;SUBROUTINE
 	test ah, 10h
 	jz loc_43108C
 	mov eax, 2
-	mov edi, off_4D52C0
+	mov edi, untexturedClipCornerPointers
 	mov [esp+78h], edx
 	xor ebp, ebp
 	xor ecx, ecx
@@ -59939,7 +59965,7 @@ loc_430D20:
 	mov [esp+0D0h], eax
 	shl edi, 2
 	mov eax, clipListVertices
-	add edi, off_4D52C0
+	add edi, untexturedClipCornerPointers
 	add eax, [esp+0D0h]
 	mov edi, [edi]
 	mov [eax], edi
@@ -59964,7 +59990,7 @@ loc_430D71:
 	test al, 10h
 	jz loc_431033
 	mov eax, [esp+0ECh]
-	mov edi, off_4D52C0
+	mov edi, untexturedClipCornerPointers
 	shl eax, 2
 	add edi, eax
 	mov eax, [edi]
@@ -61616,7 +61642,7 @@ clipPolygon: ;SUBROUTINE
 	sub esp, 0D8h
 	mov [esp+0D4h], bl
 	xor esi, esi
-	mov ecx, off_4D52B4
+	mov ecx, clipCornerPointers
 	mov [esp+14h], esi
 	mov [esp+0C8h], esi
 	mov esi, [eax]
@@ -61639,7 +61665,7 @@ clipPolygon: ;SUBROUTINE
 	mov dword [clipCornerOneFlags], eax
 	mov dword [clipCornerTwoFlags], eax
 	mov dword [clipCornerThreeFlags], eax
-	mov eax, dword [off_4D52B4]
+	mov eax, dword [clipCornerPointers]
 	fld dword [eax+0Ch]
 	fmul dword [eax+18h]
 	fld dword [eax+0Ch]
@@ -61647,7 +61673,7 @@ clipPolygon: ;SUBROUTINE
 	fxch st1
 	fstp dword [eax+18h]
 	fstp dword [eax+1Ch]
-	mov eax, dword [off_4D52B8]
+	mov eax, dword [clipCornerTwoPointer]
 	fld dword [eax+0Ch]
 	fmul dword [eax+18h]
 	fld dword [eax+0Ch]
@@ -61655,7 +61681,7 @@ clipPolygon: ;SUBROUTINE
 	fxch st1
 	fstp dword [eax+18h]
 	fstp dword [eax+1Ch]
-	mov eax, dword [off_4D52BC]
+	mov eax, dword [clipCornerThreePointer]
 	fld dword [eax+0Ch]
 	fmul dword [eax+18h]
 	fld dword [eax+0Ch]
@@ -61675,7 +61701,7 @@ clipPolygon: ;SUBROUTINE
 	mov edi, 2
 	mov [esp+58h], edx
 	xor ebp, ebp
-	mov edx, off_4D52B4
+	mov edx, clipCornerPointers
 	mov [esp+4], edi
 	mov [esp+0B8h], ebp
 	mov [esp+5Ch], edx
@@ -61692,7 +61718,7 @@ loc_4327EB:
 	shl edi, 2
 	mov [esp+0B0h], eax
 	mov eax, clipListVertices
-	add edi, off_4D52B4
+	add edi, clipCornerPointers
 	add eax, [esp+0B0h]
 	mov edi, [edi]
 	mov [eax], edi
@@ -61717,7 +61743,7 @@ loc_432835:
 	test di, 10h
 	jz loc_4329F8
 	mov eax, [esp+4]
-	mov edi, off_4D52B4
+	mov edi, clipCornerPointers
 	shl eax, 2
 	add edi, eax
 	mov [esp+0B0h], edi
@@ -82733,7 +82759,7 @@ loc_441EB7:
 	ret
 ;updateCarSounds endp
 
-off_441F20: dd aMacf1
+playerCarSoundBanks: dd aMacf1 ;Name of the sound bank of the car of the player at this computer outside split screen, by car model, 15 entries
 	dd aFerf50 ; "ferf50"
 	dd aTr355 ; "tr355"
 	dd aFgt90 ; "Fgt90"
@@ -82748,7 +82774,7 @@ off_441F20: dd aMacf1
 	dd aMuscl ; "muscl"
 	dd aStock ; "stock"
 	dd aFutur ; "futur"
-off_441F5C: dd aOmacf1
+otherCarSoundBanks: dd aOmacf1 ;Name of the sound bank for the sounds of another car outside split screen, by the model of car 1 (of car 0 when localRacer is not 0), 15 entries. Models from 0Fh on use entry 0
 	dd aOferf50 ; "oferf50"
 	dd aOtr355 ; "otr355"
 	dd aOfgt90 ; "oFgt90"
@@ -82763,7 +82789,7 @@ off_441F5C: dd aOmacf1
 	dd aOmuscl ; "omuscl"
 	dd aOstock ; "ostock"
 	dd aOfutur ; "ofutur"
-off_441F98: dd aSmacf1
+splitScreenCarSoundBanks: dd aSmacf1 ;Name of the sound bank of the car of each player in split screen, by car model, 15 entries
 	dd aSferf50 ; "sferf50"
 	dd aStr355 ; "str355"
 	dd aSfgt90 ; "sFgt90"
@@ -82778,7 +82804,7 @@ off_441F98: dd aSmacf1
 	dd aSmuscl ; "smuscl"
 	dd aSstock ; "sstock"
 	dd aSfutur ; "sfutur"
-off_441FD4: dd aWmacf1
+winnerSpeechSoundBanks: dd aWmacf1 ;Name of the sound bank with the speech for a winner, by car model, 15 entries. loadRaceSoundBanks adds g, f, s or i for German, French, Spanish or Italian
 	dd aWferf50 ; "wferf50"
 	dd aWtr355 ; "wtr355"
 	dd aWfgt90 ; "wFgt90"
@@ -87196,19 +87222,19 @@ loadRaceSoundBanks: ;SUBROUTINE
 	sub esp, 154h
 	mov ecx, 0Fh
 	lea edi, [esp+64h]
-	mov esi, off_441F20
+	mov esi, playerCarSoundBanks
 	rep movsd
 	mov ecx, 0Fh
 	lea edi, [esp+118h]
-	mov esi, off_441F5C
+	mov esi, otherCarSoundBanks
 	rep movsd
 	mov ecx, 0Fh
 	lea edi, [esp+0A0h]
-	mov esi, off_441F98
+	mov esi, splitScreenCarSoundBanks
 	rep movsd
 	mov ecx, 0Fh
 	lea edi, [esp+0DCh]
-	mov esi, off_441FD4
+	mov esi, winnerSpeechSoundBanks
 	mov edx, dword [playMode]
 	rep movsd
 	cmp edx, 1
@@ -88051,7 +88077,7 @@ loc_4458E8:
 
 loc_445900:
 	pop edi
-	mov esi, asc_4CBDB4 ; "f"
+	mov esi, frenchSoundBankSuffixText ; "f"
 	mov edi, esp
 	jmp loc_4454A1
 
@@ -88163,7 +88189,7 @@ loc_4459C4:
 
 loc_4459DC:
 	pop edi
-	mov esi, asc_4CBDB4 ; "f"
+	mov esi, frenchSoundBankSuffixText ; "f"
 	mov edi, esp
 	jmp loc_44551F
 
@@ -99056,7 +99082,7 @@ loc_44DAB8:
 	lea ebx, [esp+7Ch]
 	lea edx, [esp+4]
 	lea eax, [esp+70h]
-	call sub_49EAC8
+	call multiplyVectorByMatrix
 
 loc_44DAFB:
 	mov eax, ebp
@@ -113806,7 +113832,7 @@ loc_458C16:
 	test byte [stepCounter], 10h
 	jz loc_458FD3
 	mov ebx, 1
-	mov eax, asc_4CC788 ; " / "
+	mov eax, flashingLapCountText ; " / "
 	lea esi, [esp+100h]
 	mov edx, ecx
 
@@ -115872,7 +115898,7 @@ loc_45A4A5:
 loc_45A4B7:
 	cmp dword [esp+2Ch], 0
 	jz loc_45A51E
-	mov esi, asc_4CC934 ; " :\\"
+	mov esi, driveRootPathText ; " :\\"
 	lea edi, [esp+10h]
 	push edi
 
@@ -116325,7 +116351,7 @@ loc_45AA1F:
 	xor edx, edx
 	mov dword [mirroredFile], ebx
 	mov ebx, 1
-	call sub_489AE0
+	call startThread
 	jmp loc_45A8C1
 
 loc_45AB23:
@@ -117270,7 +117296,7 @@ rotatePointsToView: ;SUBROUTINE
 	mov ebx, esp
 	lea eax, [esp+0Ch]
 	mov edx, esi
-	call sub_49EAC8
+	call multiplyVectorByMatrix
 	mov ebx, [esp+18h]
 	mov edx, esp
 	push ecx
@@ -117303,7 +117329,7 @@ loc_45B8AB:
 	mov edx, [esp]
 	mov ebx, ecx
 	mov eax, esi
-	call sub_49EAC8
+	call multiplyVectorByMatrix
 	mov eax, [edi]
 	add [ecx], eax
 	mov edx, [ecx+4]
@@ -147229,7 +147255,7 @@ raceLoop: ;SUBROUTINE
 	mov dword [inputPacketsUsed], eax
 	call deselectDrawBuffer
 	xor eax, eax
-	call sub_422060
+	call readMouse
 	cmp dword [raceOver], 0
 	jnz loc_471D29
 
@@ -152448,7 +152474,7 @@ loc_4756C8:
 	mov ebx, esp
 	mov edx, [esp+1Ch]
 	mov eax, [esp+20h]
-	call sub_49EAC8
+	call multiplyVectorByMatrix
 	mov ebx, [esp+4]
 	add ebx, 2000h
 	mov eax, [esp+24h]
@@ -156336,7 +156362,7 @@ loadJoystickCalibration: ;SUBROUTINE
 resetJoystickPolling: ;SUBROUTINE
 	push edx
 	push ecx
-	call sub_421F10
+	call findJoysticks
 	mov eax, 2
 
 loc_478078:
@@ -156461,7 +156487,7 @@ stopSpringForce: ;SUBROUTINE
 loc_4781A6:
 	mov eax, dword [vibrationEffect]
 	sar eax, 10h
-	call sub_422980
+	call stopForceEffect
 	xor ebx, ebx
 	mov word [steeringSpringPlaying], bx
 	pop ebx
@@ -156485,7 +156511,7 @@ loc_4781CA:
 loc_4781E0:
 	mov eax, dword [forceEffectNumbers+2]
 	sar eax, 10h
-	call sub_422980
+	call stopForceEffect
 	jmp loc_4781CA
 ;stopVibration endp
 
@@ -156516,7 +156542,7 @@ loc_478201:
 	sar esi, 10h
 	mov edx, 1
 	mov eax, esi
-	call sub_4225C0
+	call setForceEffectParameters
 	pop ecx
 	pop esi
 	ret
@@ -156546,7 +156572,7 @@ createForceEffects: ;SUBROUTINE
 	mov [esp+3Dh], dh
 	mov edx, esp
 	mov [esp+44h], esi
-	call sub_422A34
+	call addForceEffect
 	test ax, ax
 	jge loc_478292
 
@@ -156574,7 +156600,7 @@ loc_478292:
 	mov ebx, 0FFFFFFh
 	xor eax, eax
 	mov [esp+34h], ebx
-	call sub_422A34
+	call addForceEffect
 	test ax, ax
 	jl loc_478287
 	mov bh, 9
@@ -156597,7 +156623,7 @@ loc_478292:
 	xor eax, ebp
 	mov edx, esp
 	mov [esp], bh
-	call sub_422A34
+	call addForceEffect
 	test ax, ax
 	jl loc_478287
 	mov word [vibrationEffect+2], ax
@@ -156621,7 +156647,7 @@ loc_47834A:
 	push ecx
 	mov eax, 10h
 	xor ecx, ecx
-	call sub_422E90
+	call turnForceMotorsOff
 	mov dword [forceFeedbackReady], ecx
 	pop ecx
 	ret
@@ -156953,7 +156979,7 @@ loc_4786CA:
 	sar eax, 10h
 	call __CHP
 	fistp dword [esp+1Ch]
-	call sub_4225C0
+	call setForceEffectParameters
 	mov dword [vibrationPlaying], 1
 	jmp loc_4785A2 ; jumptable 00478596 case 5
 
@@ -156989,7 +157015,7 @@ loc_478748:
 	sar eax, 10h
 	call __CHP
 	fistp dword [esp+1Ch]
-	call sub_4225C0
+	call setForceEffectParameters
 	mov dword [vibrationPlaying], 1
 	jmp loc_4785A2 ; jumptable 00478596 case 5
 
@@ -157026,7 +157052,7 @@ loc_4787C5:
 	sar eax, 10h
 	call __CHP
 	fistp dword [esp+1Ch]
-	call sub_4225C0
+	call setForceEffectParameters
 	mov dword [vibrationPlaying], 1
 	jmp loc_4785A2 ; jumptable 00478596 case 5
 
@@ -157062,7 +157088,7 @@ loc_478845:
 	sar eax, 10h
 	call __CHP
 	fistp dword [esp+1Ch]
-	call sub_4225C0
+	call setForceEffectParameters
 	mov dword [vibrationPlaying], 1
 	jmp loc_4785A2 ; jumptable 00478596 case 5
 
@@ -157099,7 +157125,7 @@ loc_4788C4:
 	sar eax, 10h
 	call __CHP
 	fistp dword [esp+1Ch]
-	call sub_4225C0
+	call setForceEffectParameters
 	mov dword [vibrationPlaying], 1
 	jmp loc_4785A2 ; jumptable 00478596 case 5
 ;updateGroundVibration endp
@@ -157253,7 +157279,7 @@ loc_478A3F:
 	mov edx, 1
 	sar eax, 10h
 	mov [esp+10h], esi
-	call sub_4225C0
+	call setForceEffectParameters
 	mov word [steeringSpringPlaying], 1
 	add esp, 30h
 	pop ebp
@@ -157365,7 +157391,7 @@ loc_478B77:
 	push edi
 	sar eax, 10h
 	mov [esp+18h], edi
-	call sub_4225C0
+	call setForceEffectParameters
 	mov dword [vibrationPlaying], 1
 	add esp, 20h
 	pop ebp
@@ -157997,7 +158023,7 @@ disableForceFeedback: ;SUBROUTINE
 
 loc_47922A:
 	mov eax, 10h
-	jmp sub_422E90
+	jmp turnForceMotorsOff
 ;disableForceFeedback endp
 
 ;Turns the force feedback motors of all controllers on
@@ -158008,7 +158034,7 @@ enableForceFeedback: ;SUBROUTINE
 
 loc_47924A:
 	mov eax, 10h
-	jmp sub_422EF0
+	jmp turnForceMotorsOn
 ;enableForceFeedback endp
 
 ;Releases the effects and turns the motors off at the end of a race
@@ -158020,7 +158046,7 @@ stopForceFeedback: ;SUBROUTINE
 loc_47926A:
 	call resetForceEffects
 	mov eax, 10h
-	call sub_422F60
+	call continueForceEffects
 	jmp disableForceFeedback
 ;stopForceFeedback endp
 
@@ -158032,7 +158058,7 @@ resumeForceFeedback: ;SUBROUTINE
 
 loc_47928A:
 	mov eax, 10h
-	jmp sub_422F60
+	jmp continueForceEffects
 ;resumeForceFeedback endp
 
 ;Holds the effects during a pause
@@ -158043,7 +158069,7 @@ pauseForceFeedback: ;SUBROUTINE
 
 loc_4792AA:
 	mov eax, 10h
-	jmp sub_422FC0
+	jmp pauseForceEffects
 ;pauseForceFeedback endp
 
 ;Sets the strength of all force feedback devices, eax = percent
@@ -158051,7 +158077,7 @@ setForceFeedbackStrength: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	mov eax, 10h
-	call sub_422D60
+	call setForceFeedbackGain
 	pop edx
 	ret
 ;setForceFeedbackStrength endp
@@ -158065,7 +158091,7 @@ releaseVibrationFromButton: ;SUBROUTINE
 	mov byte [esp], 0FFh
 	mov eax, dword [forceEffectNumbers+2]
 	sar eax, 10h
-	call sub_4228F0
+	call unloadForceEffect
 	push 0
 	lea eax, [esp+4]
 	push eax
@@ -158076,7 +158102,7 @@ releaseVibrationFromButton: ;SUBROUTINE
 	mov eax, dword [forceEffectNumbers+2]
 	push 0
 	sar eax, 10h
-	call sub_4225C0
+	call setForceEffectParameters
 	add esp, 4
 	pop edx
 	pop ecx
@@ -158089,7 +158115,7 @@ setStrengthAndVibrate: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	mov eax, 10h
-	call sub_422D60
+	call setForceFeedbackGain
 	cmp word [microsoftController], 0
 	jz loc_479329
 	pop edx
@@ -158098,7 +158124,7 @@ setStrengthAndVibrate: ;SUBROUTINE
 loc_479329:
 	mov eax, dword [forceEffectNumbers+2]
 	sar eax, 10h
-	call sub_4229B0
+	call startForceEffect
 	pop edx
 	ret
 ;setStrengthAndVibrate endp
@@ -158138,7 +158164,7 @@ loc_47937F:
 	mov eax, dword [forceEffectNumbers+2]
 	push 0
 	sar eax, 10h
-	call sub_4225C0
+	call setForceEffectParameters
 	add esp, 20h
 	pop edi
 	pop edx
@@ -158164,7 +158190,7 @@ setUpForceFeedback: ;SUBROUTINE
 
 loc_4793C7:
 	call muteSounds
-	call sub_423020
+	call resetForceFeedbackJoysticks
 	mov dword [forceFeedbackReady], eax
 	test eax, eax
 	jz loc_47942A
@@ -158175,11 +158201,11 @@ loc_4793C7:
 	call restoreMenuVolume
 	mov eax, 10h
 	mov dl, byte [forceFeedbackStrengthSetting]
-	call sub_422D60
+	call setForceFeedbackGain
 	xor ebx, ebx
 	xor edx, edx
 	xor eax, eax
-	call sub_421BD0
+	call getJoystickFeatures
 	test eax, eax
 	jz loc_479422
 	mov edx, aMicrosoft ; "Microsoft"
@@ -163607,7 +163633,7 @@ loc_47D331:
 	ret 10h
 ;addHudSprite endp
 
-off_47D350: dd aEng1
+trackLoadPictureLanguageArt: dd aEng1 ;Name of the shape with the texts in the loading picture of a track, by languageNumber. 12 entries, showLoadingSlide copies only the first 6
 	dd aGer1 ; "ger1"
 	dd aFre1_0 ; "fre1"
 	dd aSpa1 ; "spa1"
@@ -163619,7 +163645,7 @@ off_47D350: dd aEng1
 	dd aSpa2 ; "spa2"
 	dd aIta2 ; "ita2"
 	dd aSwe2 ; "swe2"
-off_47D380: dd aPio
+trackLoadPicturePrefixes: dd aPio ;Start of the name of the loading picture of a track (load.qfs follows), by trackFileNumber 0 to 8. Number 1 is empty
 	dd emptyLoadPrefix
 	dd aOut_0 ; "out"
 	dd aPac_1 ; "pac"
@@ -163628,7 +163654,7 @@ off_47D380: dd aPio
 	dd aMed_1 ; "med"
 	dd aMys ; "mys"
 	dd aMon_0 ; "mon"
-off_47D3A4: dd aMac_0
+carSlideNames: dd aMac_0 ;Part of the name of the loading slides of a car by car model, 15 entries: sld + name + nothing or a number from 2 on + .qfs
 	dd aFer ; "fer"
 	dd a355f ; "355f"
 	dd aFrd ; "frd"
@@ -163643,7 +163669,7 @@ off_47D3A4: dd aMac_0
 	dd aBra ; "bra"
 	dd aBlk ; "blk"
 	dd aFzr_0 ; "fzr"
-off_47D3E0: dd aEngl_3
+loadPictureLanguageArt: dd aEngl_3 ;Name of the shape that showLoadPicture shows from Load.qfs, by languageNumber, 6 entries
 	dd aGerm_2 ; "germ"
 	dd aFren_2 ; "fren"
 	dd aSpan_2 ; "span"
@@ -163667,7 +163693,7 @@ showLoadPicture: ;SUBROUTINE
 	sub esp, 118h
 	mov ecx, 6
 	lea edi, [esp+100h]
-	mov esi, off_47D3E0
+	mov esi, loadPictureLanguageArt
 	mov edx, dword [trackFileNumber]
 	rep movsd
 	push edx
@@ -163813,18 +163839,18 @@ showLoadingSlide: ;SUBROUTINE
 	mov [esp+1B4h], eax
 	mov ecx, 6
 	lea edi, [esp+194h]
-	mov esi, off_47D350
+	mov esi, trackLoadPictureLanguageArt
 	rep movsd
 	mov ecx, 9
 	lea edi, [esp+170h]
-	mov esi, off_47D380
+	mov esi, trackLoadPicturePrefixes
 	mov edx, [esp+1B4h]
 	mov eax, dword [languageNumber]
 	rep movsd
 	xor ebx, ebx
 	mov ecx, 0Fh
 	lea edi, [esp+100h]
-	mov esi, off_47D3A4
+	mov esi, carSlideNames
 	xor ebp, ebp
 	mov [esp+1B0h], eax
 	rep movsd
@@ -166134,14 +166160,14 @@ loc_47EFFB:
 	jmp loc_47EF49
 ;selectNextNetworkService endp
 
-;Puts getBlockNameOrDefault and an empty routine into two routine addresses (off_4DB214, off_4DB210) that nothing reads
+;Puts getBlockNameOrDefault and an empty routine into two routine addresses (unusedBlockNameHook, unusedEmptyHook) that nothing reads
 setUnusedHooks: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, getBlockNameOrDefault
 	mov edx, nullsub_46
-	mov dword [off_4DB214], ecx
-	mov dword [off_4DB210], edx
+	mov dword [unusedBlockNameHook], ecx
+	mov dword [unusedEmptyHook], edx
 	pop edx
 	pop ecx
 	ret
@@ -166659,7 +166685,7 @@ loc_47F558:
 	mov edx, [esp+28h]
 	mov [esp+14h], eax
 	lea eax, [esp+0Ch]
-	call sub_49EAC8
+	call multiplyVectorByMatrix
 	mov eax, [esp+18h]
 	mov ebx, [esp]
 	add ebx, [eax]
@@ -167714,7 +167740,7 @@ loc_48016E:
 	mov [esp+14h], ebx
 	mov eax, esi
 	mov ebx, esp
-	call sub_49EAC8
+	call multiplyVectorByMatrix
 	mov edx, [esp+0Ch]
 	test edx, edx
 	jnz loc_480274
@@ -167904,7 +167930,7 @@ loc_480368:
 	mov edx, [esp+24h]
 	mov [esp+8], eax
 	mov eax, esp
-	call sub_49EAC8
+	call multiplyVectorByMatrix
 	mov eax, [esp+18h]
 	mov ebx, [esp+0Ch]
 	add ebx, [eax]
@@ -168065,7 +168091,7 @@ loc_480578:
 	mov ebx, esp
 	mov edx, [esp+0Ch]
 	mov eax, [esp+1Ch]
-	call sub_49EAC8
+	call multiplyVectorByMatrix
 	mov eax, [esp+24h]
 	mov ebx, [esp]
 	add ebx, [eax]
@@ -168199,9 +168225,9 @@ loc_4806F0:
 
 ;	Attributes: thunk
 
-;Row vector times 3x3 matrix in 16.16, forwards to sub_49EAC8, eax = vector, edx = matrix, ebx = result
+;Row vector times 3x3 matrix in 16.16, forwards to multiplyVectorByMatrix, eax = vector, edx = matrix, ebx = result
 rotateVector: ;SUBROUTINE
-	jmp sub_49EAC8
+	jmp multiplyVectorByMatrix
 ;rotateVector endp
 
 ;Sets the projection (90 degrees) for a view by its rectangle on the screen, eax = view. Does nothing for camera mode 5, which has its own zoom
@@ -168600,7 +168626,7 @@ loc_480EDC:
 	mov ebx, 1
 	push eax
 	mov eax, runGameWindowThread
-	call sub_489AE0
+	call startThread
 	test eax, eax
 	jz loc_480F63
 %endif
@@ -170510,7 +170536,7 @@ loc_482D12:
 	pop esi
 
 loc_482D29:
-	mov ecx, off_4DAD64
+	mov ecx, blendedShapeRowRoutines
 	mov ebx, [esp+404h]
 	mov edx, [esp+400h]
 	mov eax, ebp
@@ -171230,7 +171256,7 @@ drawShapeAlpha: ;SUBROUTINE
 	mov dword [alphaRowShapeType], eax
 
 loc_483369:
-	mov ecx, off_4DAD88
+	mov ecx, alphaShapeRowRoutines
 	mov edx, edi
 	mov eax, esi
 	call blitShape
@@ -171356,7 +171382,7 @@ copyRow32Bit: ;SUBROUTINE
 ;Copies a shape to the draw buffer without transparency, eax = shape, edx = x, ebx = y
 copyShape: ;SUBROUTINE
 	push ecx
-	mov ecx, off_4DADB4
+	mov ecx, copyRowRoutines
 	call blitShape
 	pop ecx
 	ret
@@ -171367,7 +171393,7 @@ copyShapeAtOwnPosition: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
-	mov ecx, off_4DADB4
+	mov ecx, copyRowRoutines
 	mov ebx, [eax+0Ch]
 	mov edx, [eax+0Ch]
 	shl ebx, 4
@@ -171390,7 +171416,7 @@ copyShapeByHotSpot: ;SUBROUTINE
 	mov ecx, [eax+6]
 	sar ecx, 10h
 	sub edx, ecx
-	mov ecx, off_4DADB4
+	mov ecx, copyRowRoutines
 	call blitShape
 	pop ecx
 	ret
@@ -171401,7 +171427,7 @@ copyShapeAtStoredPosition: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
-	mov ecx, off_4DADB4
+	mov ecx, copyRowRoutines
 	mov ebx, [eax+0Ch]
 	mov edx, [eax+0Ch]
 	shl ebx, 4
@@ -171620,7 +171646,7 @@ loc_4838FC:
 	mov ecx, 0FFFFFFFFh
 	mov ebx, 2
 	mov eax, runTimerEventThread
-	call sub_489AE0
+	call startThread
 	cmp dword [timerEventThreadEvent], 0
 	jnz loc_4838F8
 	xor edx, edx
@@ -171887,7 +171913,7 @@ loc_483CB7:
 	mov ebx, 2
 	mov eax, runTimerCallbacks
 	xor edx, edx
-	call sub_489AE0
+	call startThread
 	test eax, eax
 	jz loc_483C89
 	mov ecx, dword [uResolution]
@@ -174016,7 +174042,7 @@ loc_4855A9:
 	mov ebx, 2
 	mov eax, asyncReaderThread
 	xor edx, edx
-	call sub_489AE0
+	call startThread
 	xor ecx, ecx
 	mov eax, dword [asyncReaderState]
 	mov ebx, [eax]
@@ -179998,7 +180024,8 @@ loc_489A92:
 	ret
 ;rememberMainThread endp
 
-sub_489AE0: ;SUBROUTINE
+;Starts a thread and fills its thread record, eax = routine, edx = size of the stack (0 = default), ebx = priority for setThreadPriority, on the stack the address of the record. Returns 1, or 0 when it fails
+startThread: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -180055,7 +180082,7 @@ loc_489B5C:
 	pop edi
 	pop esi
 	ret 4
-;sub_489AE0 endp
+;startThread endp
 
 ;Ends a thread by force and closes its handle. eax = thread record, -1 = the calling thread
 endThread: ;SUBROUTINE
@@ -181530,7 +181557,7 @@ loc_48B925:
 	jmp loc_48B89C
 
 loc_48B92C:
-	mov eax, asc_4CFE60 ; " "
+	mov eax, noPacketAttentionText ; " "
 	jmp loc_48B8AD
 
 loc_48B936:
@@ -188419,7 +188446,7 @@ startStreamThread: ;SUBROUTINE
 	push eax
 	xor edx, edx
 	mov eax, chunkStreamThread
-	call sub_489AE0
+	call startThread
 	mov eax, [esi+0A4h]
 	call waitForEvent
 	mov eax, esi
@@ -200183,7 +200210,7 @@ loc_49E86F:
 	ret
 ;multiplyMatrices endp
 
-;Unpacks data by the kind in its first byte: 10h with sub_4B2824, 30h, 32h and 34h with unpackHuffman, 46h with unpackBytePairs, 4Ah with unpackRunsAndNibbles (bit 0 does not count, the second byte has to be FBh or 32h). eax = packed data, edx = destination, returns 0 for an unknown kind
+;Unpacks data by the kind in its first byte: 10h with unpackBytesAndCopies, 30h, 32h and 34h with unpackHuffman, 46h with unpackBytePairs, 4Ah with unpackRunsAndNibbles (bit 0 does not count, the second byte has to be FBh or 32h). eax = packed data, edx = destination, returns 0 for an unknown kind
 unpackData: ;SUBROUTINE
 	push ecx
 	push esi
@@ -200252,7 +200279,7 @@ loc_49E953:
 loc_49E964:
 	mov ebx, 1
 	mov eax, esi
-	call sub_4B2824
+	call unpackBytesAndCopies
 	mov ebx, eax
 	mov eax, ebx
 	pop edi
@@ -200421,7 +200448,8 @@ loc_49EAA5:
 	ret
 ;lookUpSineCosine endp
 
-sub_49EAC8: ;SUBROUTINE
+;Multiplies a row vector by a 3x3 matrix in 16.16, eax = vector, edx = matrix, ebx = result, which must not be the vector itself
+multiplyVectorByMatrix: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -200475,7 +200503,7 @@ sub_49EAC8: ;SUBROUTINE
 	pop esi
 	pop ecx
 	ret
-;sub_49EAC8 endp
+;multiplyVectorByMatrix endp
 
 ;Adds two 3x3 matrices, eax, edx = matrices, ebx = result
 addMatrices: ;SUBROUTINE
@@ -202712,7 +202740,7 @@ startTickRoutineThread: ;SUBROUTINE
 	push tickRoutineThreadRecord
 	xor edx, edx
 	mov eax, tickRoutineThread
-	call sub_489AE0
+	call startThread
 	test eax, eax
 	jnz loc_4A3EF5
 	mov eax, dword [tickRoutineLock]
@@ -203448,7 +203476,7 @@ reclaimMemoryBlock: ;SUBROUTINE
 	mov esi, eax
 	test eax, eax
 	jnz loc_4A466F
-	mov ebx, dword [off_4DB1EC]
+	mov ebx, dword [firstMemoryPool]
 	mov ebx, [ebx+10h]
 
 loc_4A4641:
@@ -214805,7 +214833,8 @@ loc_4B2818:
 	jmp loc_4B274F ; jumptable 004B2716 default case
 ;unpackRunsAndNibbles endp
 
-sub_4B2824: ;SUBROUTINE
+;Unpacks data of kind 10h: bytes, and copies of 3 to 1028 bytes from up to 131072 bytes back in what was already unpacked. eax = packed data, edx = destination, ebx = 0 to get only the size. Returns the size after unpacking, 0 without data
+unpackBytesAndCopies: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	sub esp, 4
@@ -214965,7 +214994,7 @@ loc_4B297C:
 	mov edx, [ebx]
 	jns loc_4B2895
 	jmp loc_4B28BB
-;sub_4B2824 endp
+;unpackBytesAndCopies endp
 
 ;Writes the unpacked form of one byte for unpackBytePairs: the byte itself when its mark in the table at pairByteKinds is 0, otherwise the two bytes it stands for, each treated the same way. al = byte
 writePairByte: ;SUBROUTINE
@@ -220838,7 +220867,7 @@ putDrawBufferOnScreen: ;SUBROUTINE
 	ret
 ;putDrawBufferOnScreen endp
 
-;Shows a text in a black box with a red frame on the screen, waits for a key press and puts the old picture back. eax = text, edx = x, ebx = y, ecx = width, stack: height, mask of the bits from the routine in off_4DAC48 that count as an answer. Returns 1 for the key y or when bit 0 of them is set, otherwise 0
+;Shows a text in a black box with a red frame on the screen, waits for a key press and puts the old picture back. eax = text, edx = x, ebx = y, ecx = width, stack: height, mask of the bits from the routine in textBoxAnswerBitsCallback that count as an answer. Returns 1 for the key y or when bit 0 of them is set, otherwise 0
 askInTextBox: ;SUBROUTINE
 	push esi
 	push edi
@@ -220880,7 +220909,7 @@ askInTextBox: ;SUBROUTINE
 	mov ecx, eax
 	mov eax, screenDrawBuffer
 	call setDrawBufferClipWindow
-	call dword [off_4DAC40]
+	call dword [textBoxBeforeDrawCallback]
 	mov eax, esi
 	mov edx, [esp+13Ch]
 	call selectDrawBuffer
@@ -220914,13 +220943,13 @@ askInTextBox: ;SUBROUTINE
 	mov eax, [esp+12Ch]
 	lea edx, [ebp+9]
 	call drawTextCentredOnScreen
-	call dword [off_4DAC44]
+	call dword [textBoxAfterDrawCallback]
 	mov eax, screenDrawBuffer
 	call resetDrawBufferClipWindow
 	call deselectDrawBuffer
 
 loc_4BB45C:
-	call dword [off_4DAC48]
+	call dword [textBoxAnswerBitsCallback]
 	test eax, edi
 	jnz loc_4BB45C
 
@@ -220928,7 +220957,7 @@ loc_4BB466:
 	call readKeyCode
 	mov edx, eax
 	mov ecx, eax
-	call dword [off_4DAC48]
+	call dword [textBoxAnswerBitsCallback]
 	mov esi, eax
 	and esi, edi
 	test edx, edx
@@ -220952,12 +220981,12 @@ loc_4BB491:
 	mov ebx, ebp
 	mov eax, screenDrawBuffer
 	call setDrawBufferClipWindow
-	call dword [off_4DAC3C]
+	call dword [textBoxBeforeRemovalCallback]
 	mov edx, [esp+13Ch]
 	mov eax, [esp+134h]
 	mov ebx, ebp
 	call putDrawBufferOnScreen
-	call dword [off_4DAC44]
+	call dword [textBoxAfterDrawCallback]
 	mov eax, esp
 	call restoreFontState
 	lea eax, [esp+0B4h]
@@ -228940,7 +228969,7 @@ loc_4C418A:
 ;convert8BitSamplesToFloat endp
 
 ;	DInput data
-off_4C4B50: dd xAxisGuid
+mouseObjectFormats: dd xAxisGuid ;DirectInput object list (DIOBJECTDATAFORMAT) of the mouse for mouseDataFormat, 7 entries of 10h bytes: +0 address of the GUID or 0, +4 offset in the data, +8 type, +0Ch flags. X, Y, Z and four buttons
 	dd 0
 	dd 0FFFF03h, 0
 	dd yAxisGuid
@@ -228955,9 +228984,9 @@ off_4C4B50: dd xAxisGuid
 	dd 0Eh, 80FFFF0Ch
 	times 2 dd 0
 	dd 0Fh, 80FFFF0Ch, 0
-mouseDataFormat: dd 18h, 10h, 2, 10h, 7 ;DirectInput data format (DIDATAFORMAT) of the mouse for SetDataFormat: size 18h, object size 10h, flags 2 (relative axes), 10h bytes of data, 7 objects, then the address of the object list off_4C4B50
-	dd off_4C4B50
-off_4C4BE0: dd xAxisGuid
+mouseDataFormat: dd 18h, 10h, 2, 10h, 7 ;DirectInput data format (DIDATAFORMAT) of the mouse for SetDataFormat: size 18h, object size 10h, flags 2 (relative axes), 10h bytes of data, 7 objects, then the address of the object list mouseObjectFormats
+	dd mouseObjectFormats
+joystickObjectFormats: dd xAxisGuid ;DirectInput object list (DIOBJECTDATAFORMAT) of a joystick for joystickDataFormat, 2Ch entries of 10h bytes: +0 address of the GUID or 0, +4 offset in the data, +8 type, +0Ch flags. 6 axes, 2 sliders, 4 direction hats and 20h buttons
 	dd 0
 	dd 80FFFF03h, 100h
 	dd yAxisGuid
@@ -229046,8 +229075,8 @@ off_4C4BE0: dd xAxisGuid
 	dd 4Eh, 80FFFF0Ch
 	times 2 dd 0
 	dd 4Fh, 80FFFF0Ch, 0
-joystickDataFormat: dd 18h, 10h, 1, 50h, 2Ch ;DirectInput data format (DIDATAFORMAT) of a joystick for SetDataFormat: size 18h, object size 10h, flags 1 (absolute axes), 50h bytes of data, 2Ch objects, then the address of the object list off_4C4BE0
-	dd off_4C4BE0
+joystickDataFormat: dd 18h, 10h, 1, 50h, 2Ch ;DirectInput data format (DIDATAFORMAT) of a joystick for SetDataFormat: size 18h, object size 10h, flags 1 (absolute axes), 50h bytes of data, 2Ch objects, then the address of the object list joystickObjectFormats
+	dd joystickObjectFormats
 
 
 ;Hands the number of the car whose dashboard is shown (dashboardCar) and the colour of the local racer to the C++ code that loads the cockpit
@@ -229332,7 +229361,7 @@ aC5: db 'C5',0
 aFre3: db 'fre3',0
 aCd: db 'Cd',0
 aFref: db 'fref',0
-asc_4C8648: db '  ',0
+choicePicturePaddingText: db '  ',0
 aLaul: db 'laul',0
 aRaul: db 'raul',0
 aAudi: db 'audi',0
@@ -229342,7 +229371,7 @@ aRaud: db 'raud',0
 aKnwd: db 'knwd',0
 aChy2: db 'chy2',0
 aBac1: db 'Bac1',0
-asc_4C869C: db ':',0
+creditsColonText: db ':',0
 aDark: db 'dark',0
 aWait: db 'wait',0
 a___: db '...',0
@@ -229365,7 +229394,7 @@ aVictory: db 'victory',0
 aBlk6_0: db 'blk6',0
 aE: db 'e',0
 aG_0: db 'g',0
-asc_4C8720: db 'f',0
+frenchMenuArtPrefixText: db 'f',0
 aS_6: db 's',0
 aI_0: db 'i',0
 aW: db 'w',0
@@ -229376,7 +229405,7 @@ aSful: db 'sful',0
 aSthr: db 'sthr',0
 aShlf: db 'shlf',0
 aSqrt: db 'sqrt',0
-asc_4C8780: db ':',0
+menuItemColonText: db ':',0
 a____1: db '...',0
 aD_2: db '%d',0
 flt_4C878C: dd 10.0 ;brightnessDisplaySteps: Steps per 1.0 of screenBrightness in the number that drawMenuItems shows for the brightness: (screenBrightness - 1) * 10 + 1
@@ -229651,7 +229680,7 @@ aS_0: db '%s',0
 aSldr: db 'sldr',0
 aBack_2: db 'back',0
 aTD0: db 't%d0',0
-asc_4C90D4: db ' ',0
+trackLengthSpaceText: db ' ',0
 aVtrkrcrd: db 'vtrkrcrd',0
 aTcpIp: db 'TCP/IP',0
 aCNfs2seFron_14: db 'c:\nfs2se\frontend\pc\tcp.c',0
@@ -229749,7 +229778,7 @@ aD_5: db '%d',0
 aD_6: db '%d',0Ah,0
 aRecords_1: db 'records',0
 aPrhbuf: db 'prhbuf',0
-asc_4C9D9C: db ' ',0
+historyGraphWordSeparatorText: db ' ',0
 aPrhdumi: db 'prhdumi',0
 aPrhfdumi: db 'prhfdumi',0
 aPrhrank: db 'prhrank',0
@@ -229963,7 +229992,7 @@ aSpchspn: db 'spchspn',0
 aSpchitl: db 'spchitl',0
 aStramb02d: db '%stramb%02d',0
 aG: db 'g',0
-asc_4CBDB4: db 'f',0
+frenchSoundBankSuffixText: db 'f',0
 aS_1: db 's',0
 aI: db 'i',0
 aRain: db 'rain',0
@@ -230019,7 +230048,7 @@ aSS_3: db '%s%s',0
 aShudcon_dat: db '%shudcon.dat',0
 aCNfs2seGameC_5: db 'c:\nfs2se\game\common\dashHUD.c',0
 aHudcon: db 'hudcon',0
-asc_4CC788: db ' / ',0
+flashingLapCountText: db ' / ',0
 aDD2: db '%d/%d',0
 a2d2d: db '%2d/%-2d',0
 aD_1: db '%d',0
@@ -230030,7 +230059,7 @@ aOpenwinfileCan: db 'openwinfile - CANNOT MIRROR MAPPED FILES',0Ah,0
 aOpenwinfileC_0: db 'openwinfile - CANNOT MEMORY MIRROR FILES FOR WRITE',0Ah,0
 aOpenwinfileMus: db 'openwinfile - MUST SPECIFY BLOCK SIZE FOR MEMORY MIRRORED FILES',0Ah,0
 aMirror: db 'mirror',0
-asc_4CC934: db ' :\',0
+driveRootPathText: db ' :\',0
 aReadwinfileMir: db 'readwinfile - MIRROR DATA MISSING FOR MIRRORED FILE',0Ah,0
 aReadwinfileNon: db 'readwinfile - NONALIGNED READ ON BLOCK ORIENTED FILE',0Ah,0
 aWritewinfileCa: db 'writewinfile - CANNOT WRITE TO MEMORY MIRRORED FILES',0Ah,0
@@ -230255,8 +230284,8 @@ aCyrixinstead: db 'CyrixInstead',0
 a_fsh: db '.fsh',0
 aResize: db 'RESIZE',0
 aAttn: db 'ATTN',0
-asc_4CFE60: db '    ',0
-asc_4CFEB4: db 0Ah,0
+noPacketAttentionText: db '    ',0
+unusedLineBreakText: db 0Ah,0 ;A line break. Nothing refers to it
 emptyPacketLogText: dd 0 ;Empty text that logPacket prints for an event without a text
 a08xC02x4_4s08x: db '%08x%c[%02x] %4.4s %08x %20s %4d bytes',0Ah,0
 aEagame_08x_04x: db 'EAGAME.%08x.%04x%04x.%02x%02x%02x%02x.%02x%02x%02x%02x',0
@@ -231808,7 +231837,7 @@ carColorCounts: db 6 ;Number of colors, the second byte of the pairs of carColor
 	dd 257h
 menuArtPrefixes: dd aE ;Letter by language in front of the file name of translated menu art
 	dd aG_0 ; "g"
-	dd asc_4C8720 ; "f"
+	dd frenchMenuArtPrefixText ; "f"
 	dd aS_6 ; "s"
 	dd aI_0 ; "i"
 	dd aW ; "w"
@@ -231965,7 +231994,7 @@ packetConnectionDriver: dd 0 ;Routines of connections of the packet layer, which
 	dd sendReliablePacket
 	dd updatePacketConnection
 	dd closePacketConnection
-off_4D4BF4: times 3 dd 0
+pauseChatPlayerYsBase: times 3 dd 0 ;Base 10h bytes in front of pauseChatYs for the loop of drawPauseMenu with two players: index 10h and 20h give the y of the first chat line of each player (entries 0 and 4), from which the small box at the left and the upper edge of the text box are placed. Its own three values, 0, are not read through this name
 pauseChatYsBase: dd 0 ;Base in front of pauseChatYs for the loops of drawPauseMenu: index 4 to 20h for the eight chat lines, 10h and 20h for the lower edge of the two text boxes with two players. Its own value, 0, is not read
 pauseChatYs: dd 133h ;y of the eight chat lines in the pause menu, 0Fh apart. With two players their texts start at the entries 0 and 4
 	dd 142h, 151h, 160h, 16Fh, 17Eh, 18Dh
@@ -231982,7 +232011,7 @@ previousSetCursorHandler: dd 0 ;Handler of the window message 20h (WM_SETCURSOR)
 forceFeedbackJoysticks: dd 0 ;Joysticks with force feedback, one bit for each joystick number
 joystickCount: dd 0 ;Number of joysticks that DirectInput has found
 forceEffectCount: dd 0 ;Number of force feedback effects created so far, at most 1Eh, also the number of the next one
-joystickSearchDone: dd 0 ;1 once sub_421F10 has searched for joysticks: it does not search again while DirectInput stays open, only after createDirectInput had to open it anew
+joystickSearchDone: dd 0 ;1 once findJoysticks has searched for joysticks: it does not search again while DirectInput stays open, only after createDirectInput had to open it anew
 textEditors: dd 0 ;Address of the text editors, 10C8h bytes: +0 line length, +4 number of lines, +8 settings of openTextEditors, +28h eight editors of 214h bytes. 0 when there are none
 textEditorView: dd 0 ;Address of the text made by getTextEditorView, 180h bytes: +0 number of lines, from +4 on ten lines of 26h bytes
 textEditorsOpen: dd 0 ;1: the text editors can be used. 0 before they are opened and while one is being emptied
@@ -232067,7 +232096,7 @@ turningPictureGameType: dd 0 ;gameType when the turn of the picture began, anoth
 turningPictureRaceType: dd 0 ;raceType when the turn of the picture began, another one starts it anew
 titlePhase: dd 0 ;Angle of the turning title, 400h is one full turn and the end
 titleStartTick: dd 0 ;Timer value when the turning title was started, it begins to turn 28h later
-off_4D4E68: dd runPeriodicTasksWithZero
+ignoredDrawStateRoutines: dd runPeriodicTasksWithZero ;Address of runPeriodicTasksWithZero and six zeros. openGraphicsWindow gives the address of this list to setDrawState as state 13h, which ignores it
 	times 6 dd 0
 graphicsWindowOpen: db 0 ;1 while the window with Glide is open
 unusedGraphicsWindowByte: db 0 ;Byte behind graphicsWindowOpen. Nothing refers to it
@@ -232301,10 +232330,10 @@ flt_4D52A4: dd 320.0 ;halfViewWidth: Half the width of the view in pixels
 flt_4D52A8: dd 240.0 ;halfViewHeight: Half the height of the view in pixels
 flt_4D52AC: dd 2.0 ;reciprocalStepTwo: 2, the constant of a Newton step for 1 / d from a guess r: r * (2 - d * r). Done twice on reciprocalGuess for the depth of each projected point
 flt_4D52B0: dd 65536.0 ;reciprocalDepthScale: 65536, times 1 / depth gives +0Ch of a projected vertex. The depth is a 16.16 number made a float, so the result is 1 / depth in metres
-off_4D52B4: dd clipCornerOne
-off_4D52B8: dd clipCornerTwo
-off_4D52BC: dd clipCornerThree
-off_4D52C0: dd untexturedClipCornerOne
+clipCornerPointers: dd clipCornerOne ;Addresses of the three vertices that clipPolygon cuts: clipCornerOne to clipCornerThree. It reads all three from here with an index, clipCornerTwoPointer and clipCornerThreePointer are the entries 1 and 2
+clipCornerTwoPointer: dd clipCornerTwo ;Entry 1 of clipCornerPointers: address of clipCornerTwo
+clipCornerThreePointer: dd clipCornerThree ;Entry 2 of clipCornerPointers: address of clipCornerThree
+untexturedClipCornerPointers: dd untexturedClipCornerOne ;Addresses of the three vertices that clipUntexturedPolygon cuts: untexturedClipCornerOne to untexturedClipCornerThree
 	dd untexturedClipCornerTwo
 	dd untexturedClipCornerThree
 particleScreenScales: dd 0A0000h ;particleScreenScale by worldViewSize, 16.16: 10, 7.5 and 5
@@ -234058,10 +234087,10 @@ projectionFocalLengthY: dd 0 ;Vertical focal length, negative, in pixels, whole 
 projectionHalfAngle: dd 0 ;Half the horizontal field of view, 400h is a full turn
 projectionHalfAngleY: dd 0 ;Half the vertical field of view as given to setFieldOfView, 400h is a full turn. When it is 0 the routine leaves an angle of getAngleOfVector here at the end (x = projectionFocalLengthY, z = half the height), which nothing reads
 projectionHeightFactor: dd 10000h ;16.16, always 1.0: factor from the horizontal to the vertical focal length when setFieldOfView gets no vertical field of view
-off_4DAC3C: dd defaultRoutineReturnZero
-off_4DAC40: dd defaultRoutineReturnZero
-off_4DAC44: dd defaultRoutineReturnZero
-off_4DAC48: dd defaultRoutineReturnZero
+textBoxBeforeRemovalCallback: dd defaultRoutineReturnZero ;Routine that askInTextBox calls before it puts the old picture back over the box. Always defaultRoutineReturnZero
+textBoxBeforeDrawCallback: dd defaultRoutineReturnZero ;Routine that askInTextBox calls before it saves the picture under the box and draws the box. Always defaultRoutineReturnZero
+textBoxAfterDrawCallback: dd defaultRoutineReturnZero ;Routine that askInTextBox calls after it has drawn the box and again after it has put the old picture back. Always defaultRoutineReturnZero
+textBoxAnswerBitsCallback: dd defaultRoutineReturnZero ;Routine that returns bits which count as an answer in askInTextBox, as far as they are in its mask: it waits until they are all 0, then for a key or one of them. Always defaultRoutineReturnZero
 mouseButtonCallback: dd defaultRoutineReturnZero ;Called with the button bits in eax when a mouse button was pressed
 	dd defaultRoutineReturnZero
 	dd defaultRoutineReturnZero
@@ -234072,7 +234101,7 @@ paletteEntryUsable: db 1 ;One byte per palette entry: 1 when findNearestPaletteC
 	times 3 db 1
 	times 3Eh dd 1010101h
 	dd 101h
-off_4DAD64: dd nullsub_63
+blendedShapeRowRoutines: dd nullsub_63 ;Row routines of drawShapeBlended for blitShape: 4, 8, 15, 16, 24 and 32 bits per pixel, then blendedRowRoutine, the kind of conversion (3) and blendedRowShapeType
 	dd blendRowWithOpacity8Bit
 	dd blendRowWithOpacity15Bit
 	dd blendRowWithOpacity16Bit
@@ -234081,7 +234110,7 @@ off_4DAD64: dd nullsub_63
 blendedRowRoutine: dd 0 ;+18h of the table of row routines of drawShapeBlended: routine used instead of those by bits per pixel, 0 for none
 	dd 3
 blendedRowShapeType: dd 7Dh ;+20h of the table of row routines of drawShapeBlended: shape type of the pixels that the row routine reads, 7Dh or 7Bh
-off_4DAD88: dd nullsub_63
+alphaShapeRowRoutines: dd nullsub_63 ;Row routines of drawShapeAlpha for blitShape: 4, 8, 15, 16, 24 and 32 bits per pixel, then alphaRowRoutine, the kind of conversion (3) and alphaRowShapeType
 	dd blendRow8Bit
 	dd blendRow15Bit
 	dd blendRow16Bit
@@ -234092,7 +234121,7 @@ alphaRowRoutine: dd 0 ;+18h of the table of row routines of drawShapeAlpha: rout
 alphaRowShapeType: dd 7Dh ;+20h of the table of row routines of drawShapeAlpha: shape type of the pixels that the row routine reads, 7Dh or 7Bh
 timeoutEnd: dd 0 ;tickCount at which the wait set by startTimeout is over
 lastTicksAsked: dd 0 ;tickCount at the last getTicksSinceLastCall
-off_4DADB4: dd copyRow4Bit
+copyRowRoutines: dd copyRow4Bit ;Row routines of copyShape and its variants for blitShape: 4, 8, 15, 16, 24 and 32 bits per pixel, then no common routine (0), the kind of conversion (2) and no shape type (0)
 	dd copyRow8Bit
 	dd copyRow16Bit
 	dd copyRow16Bit
@@ -234108,7 +234137,7 @@ abortSourceLine: dd 0 ;Line in abortSourceFile
 abortCallerFile: dd 0 ;Name of the calling source file for abortWithMessage, nothing sets it
 abortCallerLine: dd 0 ;Line in abortCallerFile, nothing sets it
 isAborting: dd 0 ;1 once abortWithMessage has begun, keeps it from running twice
-off_4DB1EC: dd memoryPools
+firstMemoryPool: dd memoryPools ;Address of the record of pool 0 in memoryPools, reclaimMemoryBlock takes the next pool (+10h) from it
 	dd 0
 gameMemoryEnd: dd 0 ;End of the game memory that starts at gameMemory
 gameMemory: dd 0 ;Address of the game memory, which initGameMemory allocates: first the block records of 28h bytes, then the pool MB_RAM. 0 before that
@@ -234117,8 +234146,8 @@ nextBlockNumber: dd 0 ;Serial number of the next memory block
 memoryCompactionOn: dd 1 ;1: movable memory blocks are moved together before memory is allocated or the free memory is worked out
 lowestFreeMemoryOn: dd 0 ;1: trackLowestFreeMemory works, 0: it only returns 0
 	dd defaultRoutineReturnZero ;?
-off_4DB210: dd defaultRoutineReturnZero
-off_4DB214: dd defaultRoutineReturnZero
+unusedEmptyHook: dd defaultRoutineReturnZero ;Address of a routine, setUnusedHooks puts nullsub_46 here. Nothing reads it
+unusedBlockNameHook: dd defaultRoutineReturnZero ;Address of a routine, setUnusedHooks puts getBlockNameOrDefault here. Nothing reads it
 	dd defaultRoutineReturnZero
 grabPixelRowRoutines: dd grabPixelRow4Bit ;Row routines of grabShape for blitShape: 4, 8, 15, 16, 24 and 32 bits per pixel
 	dd bcopy_
@@ -234188,7 +234217,7 @@ bKeyState: db 0, 0 ;Entry 30h of keyStates: 1 while the B key is down. initCamer
 	dw 0
 	times 2 db 0
 rightShiftKeyState: db 0 ;Entry 36h of keyStates, the scan code of the right shift key: 1 while it is down
-unusedKeyFlag: db 0 ;Cleared by readKeyControl when its key is down, set by sub_430760, which is never called. Nothing reads it
+unusedKeyFlag: db 0 ;Cleared by readKeyControl when its key is down, set by setUnusedKeyFlag, which is never called. Nothing reads it
 	times 48 db 0
 plainKeyCodes: db 0, 1Bh, 31h, 32h, 33h, 34h, 35h, 36h, 37h, 38h, 39h ;Key code for each scan code without shift, control and caps lock, 5Bh bytes. Below 80h a character, translateScanCode moves values from 80h on to the high byte of its result, those from 90h on without their top bit
 	db 30h, 2Dh, 3Dh, 8, 9, 71h, 77h, 65h, 72h, 74h, 79h, 75h
@@ -235494,30 +235523,30 @@ pulseCodeValues: dd 0 ;+8 of the records of pulseCodes: value of the pulse as fl
 	dd 8, 40C00000h, 1, 7, 0C0C00000h, 1, 7, 40C00000h
 ;<GUID>
 ;ForceFeedback
-constantForceGuid: dd 13541C20h, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput number of a kind of force feedback effect, GUID_ConstantForce, listed in off_421560
-rampForceGuid: dd 13541C21h, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput number of a kind of force feedback effect, GUID_RampForce, listed in off_421560
-customForceGuid: dd 13541C2Bh, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput number of a kind of force feedback effect, GUID_CustomForce, listed in off_421560
-squareWaveGuid: dd 13541C22h, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput number of a kind of force feedback effect, GUID_Square, listed in off_421560
-sineWaveGuid: dd 13541C23h, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput number of a kind of force feedback effect, GUID_Sine, listed in off_421560
-triangleWaveGuid: dd 13541C24h, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput number of a kind of force feedback effect, GUID_Triangle, listed in off_421560
-risingSawtoothGuid: dd 13541C25h, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput number of a kind of force feedback effect, GUID_SawtoothUp, listed in off_421560
-fallingSawtoothGuid: dd 13541C26h, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput number of a kind of force feedback effect, GUID_SawtoothDown, listed in off_421560
-springForceGuid: dd 13541C27h, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput number of a kind of force feedback effect, GUID_Spring, listed in off_421560
-damperForceGuid: dd 13541C28h, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput number of a kind of force feedback effect, GUID_Damper, listed in off_421560
-inertiaForceGuid: dd 13541C29h, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput number of a kind of force feedback effect, GUID_Inertia, listed in off_421560
-frictionForceGuid: dd 13541C2Ah, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput number of a kind of force feedback effect, GUID_Friction, listed in off_421560
+constantForceGuid: dd 13541C20h, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput number of a kind of force feedback effect, GUID_ConstantForce, listed in forceEffectGuids
+rampForceGuid: dd 13541C21h, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput number of a kind of force feedback effect, GUID_RampForce, listed in forceEffectGuids
+customForceGuid: dd 13541C2Bh, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput number of a kind of force feedback effect, GUID_CustomForce, listed in forceEffectGuids
+squareWaveGuid: dd 13541C22h, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput number of a kind of force feedback effect, GUID_Square, listed in forceEffectGuids
+sineWaveGuid: dd 13541C23h, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput number of a kind of force feedback effect, GUID_Sine, listed in forceEffectGuids
+triangleWaveGuid: dd 13541C24h, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput number of a kind of force feedback effect, GUID_Triangle, listed in forceEffectGuids
+risingSawtoothGuid: dd 13541C25h, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput number of a kind of force feedback effect, GUID_SawtoothUp, listed in forceEffectGuids
+fallingSawtoothGuid: dd 13541C26h, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput number of a kind of force feedback effect, GUID_SawtoothDown, listed in forceEffectGuids
+springForceGuid: dd 13541C27h, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput number of a kind of force feedback effect, GUID_Spring, listed in forceEffectGuids
+damperForceGuid: dd 13541C28h, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput number of a kind of force feedback effect, GUID_Damper, listed in forceEffectGuids
+inertiaForceGuid: dd 13541C29h, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput number of a kind of force feedback effect, GUID_Inertia, listed in forceEffectGuids
+frictionForceGuid: dd 13541C2Ah, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput number of a kind of force feedback effect, GUID_Friction, listed in forceEffectGuids
 ;InputDevices
 systemMouseGuid: dd 6F1D2B60h, 11CFD5A0h, 4544C7BFh, 5453h ;DirectInput number of the system mouse, GUID_SysMouse, for creating mouseDevice
 joystickInterfaceGuid: dd 5944E682h, 11CFC92Eh, 4544C7BFh, 5453h ;Number of the DirectInput interface IDirectInputDevice2, which every joystick is asked for
 ;ObjectTypes
-zAxisGuid: dd 0A36D02E2h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_ZAxis, listed in off_4C4B50 and off_4C4BE0
-yAxisGuid: dd 0A36D02E1h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_YAxis, listed in off_4C4B50 and off_4C4BE0
-xAxisGuid: dd 0A36D02E0h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_XAxis, listed in off_4C4B50 and off_4C4BE0
-povGuid: dd 0A36D02F2h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_POV (direction hat), listed four times in off_4C4BE0
-sliderGuid: dd 0A36D02E4h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_Slider, listed twice in off_4C4BE0
-rzAxisGuid: dd 0A36D02E3h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_RzAxis, turning around the z axis, listed in off_4C4BE0
-ryAxisGuid: dd 0A36D02F5h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_RyAxis, turning around the y axis, listed in off_4C4BE0
-rxAxisGuid: dd 0A36D02F4h, 11CFC9F3h, 4544C7BFh, 5453h ; GUID_RxAxis ;DirectInput number of a kind of control, GUID_RxAxis, turning around the x axis, listed in off_4C4BE0
+zAxisGuid: dd 0A36D02E2h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_ZAxis, listed in mouseObjectFormats and joystickObjectFormats
+yAxisGuid: dd 0A36D02E1h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_YAxis, listed in mouseObjectFormats and joystickObjectFormats
+xAxisGuid: dd 0A36D02E0h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_XAxis, listed in mouseObjectFormats and joystickObjectFormats
+povGuid: dd 0A36D02F2h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_POV (direction hat), listed four times in joystickObjectFormats
+sliderGuid: dd 0A36D02E4h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_Slider, listed twice in joystickObjectFormats
+rzAxisGuid: dd 0A36D02E3h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_RzAxis, turning around the z axis, listed in joystickObjectFormats
+ryAxisGuid: dd 0A36D02F5h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_RyAxis, turning around the y axis, listed in joystickObjectFormats
+rxAxisGuid: dd 0A36D02F4h, 11CFC9F3h, 4544C7BFh, 5453h ; GUID_RxAxis ;DirectInput number of a kind of control, GUID_RxAxis, turning around the x axis, listed in joystickObjectFormats
 ;</GUID>
 	times 2 dd 0
 movieTransformRowBytes: dd 0 ;Distance in bytes between the rows of samples that inverseTransformMovieBlock writes
@@ -235713,7 +235742,7 @@ joystickAxisMaskBase: dd ? ;Base in front of joystickAxisMask for the loop of cr
 joystickKindBase: db ? ;Base in front of joystickKind for the loop of createDirectInput, whose offset starts at 5Ch. Its own byte is not used
 joystickNameBase: db ? ;Base in front of joystickName for the loop of createDirectInput, whose offset starts at 5Ch. Its own byte is not used
 	times 0Ah db ?
-forceEffectAxisOffsets: dd ? ;Offsets in the joystick state of the axes of the effect that sub_422A34 creates, every effect record points here: first axis, 0 (X) or 4 (Y)
+forceEffectAxisOffsets: dd ? ;Offsets in the joystick state of the axes of the effect that addForceEffect creates, every effect record points here: first axis, 0 (X) or 4 (Y)
 forceEffectSecondAxisOffset: dd ? ;Second entry of forceEffectAxisOffsets, 4 (Y), only set for an effect on two axes. Also the base in front of joystickDevices for a loop from +4 on
 joystickDevices: dd ? ;Addresses of the DirectInput devices of up to 16 joysticks, 0 for none
 	times 0Fh dd ?
@@ -235726,7 +235755,7 @@ joystickName: db ? ;+9 of the joystick records, 5Ch bytes each: name from Direct
 joystickNameEnd: db ? ;+58h of the joystick records, 5Ch bytes each: last byte of the name, set to 0 after the name was copied
 	times 3 db ?
 	times 158h dd ?
-lastJoystickNameEnd: dd ? ;+58h of the last joystick record: last byte of its name, then three unused bytes. Also the base in front of the effect records for the loop of sub_422910 from 84h on
+lastJoystickNameEnd: dd ? ;+58h of the last joystick record: last byte of its name, then three unused bytes. Also the base in front of the effect records for the loop of stopAllForceEffects from 84h on
 forceEffectSize: dd ? ;Start of 30 records of 84h bytes, one for each entry of forceFeedbackEffects. They begin with the DIEFFECT that DirectInput gets: its size, 34h
 forceEffectFlags: dd ? ;+4 of the effect records, 84h bytes each: flags 22h, axes by offset in the joystick state and direction as an angle
 forceEffectDurations: dd ? ;+8 of the effect records, 84h bytes each: duration in microseconds, -1 without end
@@ -235741,7 +235770,7 @@ forceEffectEnvelopes: dd ? ;+28h of the effect records, 84h bytes each: address 
 forceEffectParameterSizes: dd ? ;+2Ch of the effect records, 84h bytes each: size in bytes of what belongs to the kind of effect, 4 to 30h
 forceEffectParameterLists: dd ? ;+30h of the effect records, 84h bytes each: address of what belongs to the kind of effect, +34h of the same record, 30h bytes
 	times 0Dh dd ?
-forceEffectAttackLevels: dd ? ;+68h of the effect records, 84h bytes each: second number of the envelope (DIENVELOPE) at +64h, level at the start. Every caller of sub_4225C0 leaves the envelope out
+forceEffectAttackLevels: dd ? ;+68h of the effect records, 84h bytes each: second number of the envelope (DIENVELOPE) at +64h, level at the start. Every caller of setForceEffectParameters leaves the envelope out
 forceEffectAttackTimes: dd ? ;+6Ch of the effect records, 84h bytes each: third number of the envelope, time from the start level to the full one
 forceEffectFadeLevels: dd ? ;+70h of the effect records, 84h bytes each: fourth number of the envelope, level at the end
 forceEffectFadeTimes: dd ? ;+74h of the effect records, 84h bytes each: fifth number of the envelope, time from the full level to the last one
@@ -235768,7 +235797,7 @@ mousePositionX: dd ?
 mousePositionY: dd ?
 mouseButtonsHeld: dd ? ;Mouse buttons that are down now: bits 1, 2, 4 and 8
 	times 3 dd ?
-unwrittenModemValue: dd ? ;Result of sub_423B70, which nothing calls any more, nothing writes it. The removed code for games over a modem put it at +38h of the connection
+unwrittenModemValue: dd ? ;Result of getUnwrittenModemValue, which nothing calls any more, nothing writes it. The removed code for games over a modem put it at +38h of the connection
 menuMouseAreaBottomsBase: dd ? ;Base in front of menuMouseAreaBottoms: selectMenuItemUnderMouse reads the dword from +2 on and takes its high word. Its own bytes are not used
 menuMouseAreaBottoms: dw ? ;28h words by mouse area: y of the lower edge of the menu item, the mouse has to be above it
 	dw ?
@@ -236035,7 +236064,7 @@ pauseQuadRed: db ?
 pauseQuadGreen: db ?
 pauseQuadBlue: db ?
 	dd ?
-inputThreadRecord: times 5 dd ? ;Record of the input thread, 14h bytes, filled by sub_489AE0: +0 handle, +10h thread number
+inputThreadRecord: times 5 dd ? ;Record of the input thread, 14h bytes, filled by startThread: +0 handle, +10h thread number
 clippedVertexFlagsBase: times 3 dd ? ;Base in front of the new corners (flt_4EFCFC) for the loop of setClipLimits from 20h on, which sets +14h of all 200 to 0: the outside flags of a vertex. Nothing uses the 12 bytes themselves
 
 flt_4EFCFC: dd ? ;clippedVertexX: New corners made by cutting polygons, 20h bytes each, 200 of them: x on the screen
