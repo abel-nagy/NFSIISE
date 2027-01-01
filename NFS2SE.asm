@@ -47003,7 +47003,7 @@ loc_4267E2:
 	fstp dword [flt_4D4CCC]
 	fst dword [flt_4D4CD0]
 	fstp dword [flt_4D4CF0]
-	call sub_497738
+	call setDrawState
 	lea eax, [esp+4]
 	push eax
 	push flt_4D4C8C
@@ -47148,7 +47148,7 @@ loc_4269A7:
 	mov edx, dword [dword_4D4D2C]
 	push edx
 	push ebp
-	call sub_497738
+	call setDrawState
 	push dword_4D4D0C
 	push flt_4D4C8C
 	push ebp
@@ -47234,7 +47234,7 @@ sub_426A60: ;SUBROUTINE
 	call sub_49755C
 	push ebp
 	push 1
-	call sub_497738
+	call setDrawState
 	push dword_4D4D0C
 	push flt_4D4C8C
 	push 1
@@ -47417,7 +47417,7 @@ loc_426D29:
 	mov dword [flt_4D4C90], eax
 	fst dword [flt_4D4CF0]
 	fstp dword [flt_4D4CD0]
-	call sub_497738
+	call setDrawState
 	push dword_4D4D0C
 	push flt_4D4C8C
 	push 1
@@ -47940,7 +47940,7 @@ sub_427450: ;SUBROUTINE
 	mov edi, eax
 	push 0
 	push 4
-	call sub_497738
+	call setDrawState
 	mov eax, 1Fh
 	call sub_486550
 	test eax, eax
@@ -48105,7 +48105,7 @@ loc_4275A6:
 	mov dword [dword_4D4CDC], eax
 	mov dword [dword_4D4CBC], eax
 	mov dword [dword_4D4C9C], eax
-	call sub_497738
+	call setDrawState
 	push dword_4D4D0C
 	push flt_4D4C8C
 	push 1
@@ -48261,7 +48261,7 @@ loc_4277DC:
 	fstp dword [flt_4D4C8C]
 	fstp dword [flt_4D4CAC]
 	fstp dword [flt_4D4CD0]
-	call sub_497738
+	call setDrawState
 	push dword_4D4D0C
 	push flt_4D4C8C
 	push 1
@@ -48452,7 +48452,7 @@ loc_427A2F:
 	fstp dword [flt_4D4CAC]
 	fst dword [flt_4D4CF0]
 	fstp dword [flt_4D4CD0]
-	call sub_497738
+	call setDrawState
 	push dword_4D4D0C
 	push flt_4D4C8C
 	push 1
@@ -48460,7 +48460,7 @@ loc_427A2F:
 	mov eax, dword dword_4EB684[ebx]
 	push eax
 	push 1
-	call sub_497738
+	call setDrawState
 	push dword_4D4D0C
 	push flt_4D4C8C
 	push 1
@@ -48555,7 +48555,7 @@ loc_427BDE:
 	fstp dword [flt_4D4C90]
 	fst dword [flt_4D4CF0]
 	fstp dword [flt_4D4CD0]
-	call sub_497738
+	call setDrawState
 	push dword_4D4D0C
 	push flt_4D4C8C
 	push 1
@@ -48715,7 +48715,7 @@ loc_427DD3:
 	fstp dword [flt_4D4C90]
 	fst dword [flt_4D4CF0]
 	fstp dword [flt_4D4CD0]
-	call sub_497738
+	call setDrawState
 	push dword_4D4D0C
 	push flt_4D4C8C
 	push 1
@@ -49444,7 +49444,7 @@ loc_42864D:
 	jnz loc_42864D
 	push 0
 	push 2
-	call sub_497738
+	call setDrawState
 	add esp, 4
 	pop ebp
 	pop edi
@@ -49464,7 +49464,7 @@ loc_42867B:
 	mov dword [dword_4D4E44], eax
 	push 0
 	push 2
-	call sub_497738
+	call setDrawState
 	add esp, 4
 	pop ebp
 	pop edi
@@ -49504,7 +49504,7 @@ sub_4286B0: ;SUBROUTINE
 	mov edx, [esp]
 	push edx
 	push 65h
-	call sub_497738
+	call setDrawState
 	add esp, 4
 	pop edx
 	pop ecx
@@ -49670,7 +49670,7 @@ loc_428941:
 	mov edx, [esp]
 	push edx
 	push 65h
-	call sub_497738
+	call setDrawState
 	add esp, 4
 	pop edx
 	pop ecx
@@ -49707,7 +49707,7 @@ loc_4289BC:
 	mov edx, [esp]
 	push edx
 	push 65h
-	call sub_497738
+	call setDrawState
 	add esp, 4
 	pop edx
 	pop ecx
@@ -49816,10 +49816,10 @@ loc_428ABE:
 	push ecx
 	push off_4D4E68
 	push 13h
-	call sub_497738
+	call setDrawState
 	push esi
 	push 12h
-	call sub_497738
+	call setDrawState
 	mov byte [byte_4D4E84], 1
 	mov dword [dword_4DAC04], sub_428B40
 	pop ecx
@@ -50064,7 +50064,7 @@ sub_428F20: ;SUBROUTINE
 	or eax, edx
 	push eax
 	push 4
-	call sub_497738
+	call setDrawState
 	pop edx
 	pop ecx
 	ret
@@ -50170,7 +50170,7 @@ loc_42905B:
 	xor eax, ecx
 	mov dword [dword_4D4E88], eax
 	mov eax, [esp+14h]
-	call sub_42A3C0
+	call drawPolygonList
 	cmp dword [edx], 0
 	jnz loc_42908C
 	cmp dword [inPauseMenu], 0
@@ -51999,14 +51999,14 @@ sub_42A390: ;SUBROUTINE
 	ret
 ;sub_42A390 endp
 
-sub_42A3C0: ;SUBROUTINE
+drawPolygonList: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	mov ebx, eax
 	push 0
 	push 2
-	call sub_497738
+	call setDrawState
 	call sub_42A3F0
 	test ebx, ebx
 	jz loc_42A3EC
@@ -52032,7 +52032,7 @@ loc_42A3EC:
 	pop ecx
 	pop ebx
 	ret
-;sub_42A3C0 endp
+;drawPolygonList endp
 
 sub_42A3F0: ;SUBROUTINE
 	push ebx
@@ -52178,7 +52178,7 @@ loc_42A6B4:
 	push ebx
 	mov esi, [eax+8]
 	push esi
-	call sub_497738
+	call setDrawState
 	pop ebx
 	pop esi
 	pop edx
@@ -52379,7 +52379,7 @@ loc_42A894:
 	push eax
 	push 1
 	mov dword [dword_4D4EB0], eax
-	call sub_497738
+	call setDrawState
 	jmp loc_42A87B
 ;sub_42A7D0 endp
 
@@ -52447,7 +52447,7 @@ loc_42A95B:
 	push eax
 	push 1
 	mov dword [dword_4D4EB0], eax
-	call sub_497738
+	call setDrawState
 	jmp loc_42A941
 ;sub_42A8B0 endp
 
@@ -52539,7 +52539,7 @@ loc_42AA88:
 	push flt_4D5174
 	push flt_4D5154
 	push flt_4D5134
-	call sub_497B24
+	call submitQuad
 	add esp, 4
 	pop ebp
 	pop edi
@@ -52554,7 +52554,7 @@ loc_42AAAC:
 	push ebp
 	push 1
 	mov dword [dword_4D4EB0], ebp
-	call sub_497738
+	call setDrawState
 	jmp loc_42AA88
 ;sub_42A980 endp
 
@@ -52631,7 +52631,7 @@ loc_42ABAA:
 	push flt_4D50F4
 	push flt_4D50D4
 	push flt_4D50B4
-	call sub_497B24
+	call submitQuad
 	add esp, 4
 	pop ebp
 	pop edi
@@ -52646,7 +52646,7 @@ loc_42ABCE:
 	push edx
 	push 1
 	mov dword [dword_4D4EB0], edx
-	call sub_497738
+	call setDrawState
 	jmp loc_42ABAA
 ;sub_42AAC0 endp
 
@@ -52746,7 +52746,7 @@ loc_42AD30:
 	push dword_4D5074
 	push flt_4D5054
 	push flt_4D5034
-	call sub_497B24
+	call submitQuad
 	add esp, 10h
 	pop esi
 	pop edx
@@ -52758,7 +52758,7 @@ loc_42AD52:
 	push eax
 	push 1
 	mov dword [dword_4D4EB0], eax
-	call sub_497738
+	call setDrawState
 	jmp loc_42AD30
 ;sub_42ABF0 endp
 
@@ -52853,7 +52853,7 @@ loc_42AEA7:
 	push dword_4D4FF4
 	push flt_4D4FD4
 	push flt_4D4FB4
-	call sub_497B24
+	call submitQuad
 	add esp, 10h
 	pop esi
 	pop edx
@@ -52865,7 +52865,7 @@ loc_42AEC9:
 	push eax
 	push 1
 	mov dword [dword_4D4EB0], eax
-	call sub_497738
+	call setDrawState
 	jmp loc_42AEA7
 ;sub_42AD80 endp
 
@@ -52976,7 +52976,7 @@ loc_42AF71:
 	push edx
 	push 1
 	mov dword [dword_4D4EB0], edx
-	call sub_497738
+	call setDrawState
 
 loc_42B020:
 	mov ebx, [esp+28h]
@@ -52984,7 +52984,7 @@ loc_42B020:
 	mov edi, [esp+24h]
 	mov edx, ebp
 	mov esi, esp
-	call sub_432670
+	call clipAndDrawTriangle
 	lea edi, [edi+18h]
 	movsd
 	movsd
@@ -53013,7 +53013,7 @@ loc_42B020:
 	push edx
 	push 1
 	mov dword [dword_4D4EB0], edx
-	call sub_497738
+	call setDrawState
 
 loc_42B08E:
 	mov eax, 0Ch
@@ -53036,7 +53036,7 @@ loc_42B0A1:
 	call grTexClampMode
 	mov eax, [esp+24h]
 	mov edx, ebp
-	call sub_432670
+	call clipAndDrawTriangle
 	push 1
 	push 1
 	push 0
@@ -53245,12 +53245,12 @@ loc_42B1D3:
 	push edx
 	push 1
 	mov dword [dword_4D4EB0], edx
-	call sub_497738
+	call setDrawState
 
 loc_42B2BD:
 	mov eax, [esp+0Ch]
 	mov edx, ebp
-	call sub_432670
+	call clipAndDrawTriangle
 	pop esi
 	pop edi
 
@@ -53438,7 +53438,7 @@ loc_42B3FD:
 	push eax
 	push 1
 	mov dword [dword_4D4EB0], eax
-	call sub_497738
+	call setDrawState
 
 loc_42B4E5:
 	mov ecx, [esp+54h]
@@ -53447,7 +53447,7 @@ loc_42B4E5:
 	mov edi, [esp+4Ch]
 	mov ebx, ebp
 	mov esi, esp
-	call sub_432580
+	call clipAndDrawQuad
 	lea edi, [edi+18h]
 	movsd
 	movsd
@@ -53484,7 +53484,7 @@ loc_42B4E5:
 	push eax
 	push 1
 	mov dword [dword_4D4EB0], eax
-	call sub_497738
+	call setDrawState
 
 loc_42B56E:
 	mov eax, 0Ch
@@ -53508,7 +53508,7 @@ loc_42B581:
 	mov ecx, [esp+54h]
 	mov edx, [esp+50h]
 	mov eax, [esp+4Ch]
-	call sub_432580
+	call clipAndDrawQuad
 	push 1
 	push 1
 	push 0
@@ -53824,13 +53824,13 @@ loc_42B781:
 	push edx
 	push 1
 	mov dword [dword_4D4EB0], edx
-	call sub_497738
+	call setDrawState
 
 loc_42B8B8:
 	mov edx, [esp+20h]
 	mov eax, [esp+24h]
 	mov ecx, ebp
-	call sub_432580
+	call clipAndDrawQuad
 	pop esi
 	pop edi
 
@@ -54005,13 +54005,13 @@ loc_42BAA7:
 	push edx
 	push 1
 	mov dword [dword_4D4EB0], edx
-	call sub_497738
+	call setDrawState
 
 loc_42BAC6:
 	mov edx, [esp+20h]
 	mov eax, [esp+24h]
 	mov ecx, ebp
-	call sub_432580
+	call clipAndDrawQuad
 	pop esi
 	pop edi
 
@@ -54135,7 +54135,7 @@ loc_42BC15:
 	push edx
 	push 1
 	mov dword [dword_4D4EB0], edx
-	call sub_497738
+	call setDrawState
 
 loc_42BC34:
 	mov eax, 4
@@ -54154,7 +54154,7 @@ loc_42BC47:
 	mov ecx, [esp]
 	mov eax, [esp+4]
 	mov edx, ebp
-	call sub_432580
+	call clipAndDrawQuad
 	xor eax, eax
 	jmp off_42BB90[eax]
 
@@ -54568,7 +54568,7 @@ loc_42C08B:
 	push eax
 	mov edx, [esp+18h]
 	push edx
-	call sub_497B24
+	call submitQuad
 	add esp, 14h
 	pop ebp
 	pop edi
@@ -54583,7 +54583,7 @@ loc_42C0AE:
 	push esi
 	push 1
 	mov dword [dword_4D4EB0], esi
-	call sub_497738
+	call setDrawState
 	jmp loc_42C08B
 ;sub_42BCD0 endp
 
@@ -54935,7 +54935,7 @@ loc_42C4A2:
 	push esi
 	push 1
 	mov dword [dword_4D4EB0], esi
-	call sub_497738
+	call setDrawState
 	jmp loc_42C484
 ;sub_42C0D0 endp
 
@@ -55266,7 +55266,7 @@ loc_42C861:
 	mov ebx, [esp]
 	mov edx, [esp+0Ch]
 	mov eax, [esp+8]
-	call sub_432580
+	call clipAndDrawQuad
 	call horizon_vertex_end_wrap
 	add esp, 14h
 	pop ebp
@@ -55281,7 +55281,7 @@ loc_42C87F:
 	push esi
 	push 1
 	mov dword [dword_4D4EB0], esi
-	call sub_497738
+	call setDrawState
 	jmp loc_42C861
 ;sub_42C4C0 endp
 
@@ -55626,7 +55626,7 @@ loc_42CC64:
 	mov ebx, [esp]
 	mov edx, [esp+0Ch]
 	mov eax, [esp+8]
-	call sub_432580
+	call clipAndDrawQuad
 	xor eax, eax
 	jmp off_42C8A0[eax]
 
@@ -55649,7 +55649,7 @@ loc_42CC9C:
 	push esi
 	push 1
 	mov dword [dword_4D4EB0], esi
-	call sub_497738
+	call setDrawState
 	mov eax, 4
 	jmp off_42C890[eax]
 
@@ -56074,9 +56074,9 @@ loc_42D12F:
 	mov eax, esp
 	mov ebx, esi
 	lea edi, [esi+14h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -56085,9 +56085,9 @@ loc_42D12F:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -56173,9 +56173,9 @@ loc_42D257:
 	lea eax, [esp+0Ch]
 	mov ebx, esi
 	lea edi, [esi+14h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -56184,9 +56184,9 @@ loc_42D257:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -56272,9 +56272,9 @@ loc_42D384:
 	lea eax, [esp+18h]
 	mov ebx, esi
 	lea edi, [esi+14h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -56283,9 +56283,9 @@ loc_42D384:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -56371,9 +56371,9 @@ loc_42D4B1:
 	lea eax, [esp+24h]
 	mov ebx, esi
 	lea edi, [esi+14h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -56382,9 +56382,9 @@ loc_42D4B1:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -56702,7 +56702,7 @@ loc_42D852:
 	or eax, ecx
 	push eax
 	push 4
-	call sub_497738
+	call setDrawState
 	pop ecx
 	add esp, 18h
 	pop edx
@@ -57728,7 +57728,7 @@ sub_42E660: ;SUBROUTINE
 	mov ebx, edx
 	push dword [dword_51221C] ;Track file
 	push dword_4D5268 ;Place of the view on the screen
-	push dword_4D5294 ;Scale and middle of the projection
+	push projectionScaleX ;Scale and middle of the projection
 	push dword [dword_4EEBE4] ;Distance for flat projection
 	push dword [dword_4EEBEC] ;Radius of the horizon
 	push esi ;Points of the horizon
@@ -59188,10 +59188,10 @@ sub_430200: ;SUBROUTINE
 	call sub_49769C
 	push 2
 	push 0Ah
-	call sub_497738
+	call setDrawState
 	push edi
 	push 2
-	call sub_497738
+	call setDrawState
 	call sub_433B30
 	pop ebp
 	pop edi
@@ -59357,7 +59357,7 @@ sub_430B80: ;SUBROUTINE
 	push esi
 	push edx
 	push edi
-	call sub_4983B0
+	call submitTriangle
 
 loc_430BE3:
 	mov al, [esp+0Ch]
@@ -59374,7 +59374,7 @@ loc_430BE3:
 	push ebp
 	push esi
 	push edi
-	call sub_4983B0
+	call submitTriangle
 
 loc_430C0A:
 	add esp, 10h
@@ -59388,7 +59388,7 @@ loc_430C11:
 	push esi
 	push edx
 	push edi
-	call sub_497B24
+	call submitQuad
 	jmp loc_430C0A
 
 loc_430C1D:
@@ -60926,7 +60926,7 @@ loc_432490:
 	push ebp
 	dec ebx
 	mov [esp+20h], eax
-	call sub_4983B0
+	call submitTriangle
 	mov edx, edi
 	mov edi, [esi]
 	test ebx, ebx
@@ -61005,7 +61005,7 @@ loc_432562:
 	jmp loc_431BD3
 ;sub_430C70 endp
 
-sub_432580: ;SUBROUTINE
+clipAndDrawQuad: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -61041,7 +61041,7 @@ sub_432580: ;SUBROUTINE
 	push esi
 	push edx
 	push edi
-	call sub_4983B0
+	call submitTriangle
 
 loc_4325E3:
 	mov al, [esp+0Ch]
@@ -61058,7 +61058,7 @@ loc_4325E3:
 	push ebp
 	push esi
 	push edi
-	call sub_4983B0
+	call submitTriangle
 
 loc_43260A:
 	add esp, 10h
@@ -61072,7 +61072,7 @@ loc_432611:
 	push esi
 	push edx
 	push edi
-	call sub_497B24
+	call submitQuad
 	jmp loc_43260A
 
 loc_43261D:
@@ -61083,7 +61083,7 @@ loc_43261D:
 	mov bl, al
 	mov eax, esp
 	mov [esp+8], esi
-	call sub_4326E0
+	call clipPolygon
 	jmp loc_4325E3
 
 loc_432639:
@@ -61096,15 +61096,15 @@ loc_432639:
 	mov bl, ah
 	mov eax, esp
 	mov [esp+0Eh], ch
-	call sub_4326E0
+	call clipPolygon
 	add esp, 10h
 	pop ebp
 	pop edi
 	pop esi
 	ret
-;sub_432580 endp
+;clipAndDrawQuad endp
 
-sub_432670: ;SUBROUTINE
+clipAndDrawTriangle: ;SUBROUTINE
 	push ecx
 	sub esp, 10h
 	mov ecx, eax
@@ -61125,7 +61125,7 @@ sub_432670: ;SUBROUTINE
 	push ebx
 	push edx
 	push ecx
-	call sub_4983B0
+	call submitTriangle
 
 loc_4326B0:
 	add esp, 10h
@@ -61140,13 +61140,13 @@ loc_4326B5:
 	mov bl, al
 	mov eax, esp
 	mov [esp], ecx
-	call sub_4326E0
+	call clipPolygon
 	add esp, 10h
 	pop ecx
 	ret
-;sub_432670 endp
+;clipAndDrawTriangle endp
 
-sub_4326E0: ;SUBROUTINE
+clipPolygon: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -62369,7 +62369,7 @@ loc_433814:
 	push ebp
 	dec ebx
 	mov [esp+0D4h], eax
-	call sub_4983B0
+	call submitTriangle
 	mov edx, edi
 	mov edi, [esi]
 	test ebx, ebx
@@ -62446,7 +62446,7 @@ loc_4338EF:
 	jbe loc_4331D8
 	or byte [edi], 2
 	jmp loc_4331D8
-;sub_4326E0 endp
+;clipPolygon endp
 
 sub_433910: ;SUBROUTINE
 	push edx
@@ -62462,7 +62462,7 @@ sub_433910: ;SUBROUTINE
 	fld dword [ebp+14h]
 	mov eax, [ebp+1Ch]
 	fldz
-	mov dword [dword_4D5294], eax
+	mov dword [projectionScaleX], eax
 	fxch st2
 	fstp dword [flt_4D52A4]
 	fxch st2
@@ -62472,8 +62472,8 @@ sub_433910: ;SUBROUTINE
 	fxch st1
 	fadd dword [ebp+10h]
 	fxch st1
-	fstp dword [flt_4D529C]
-	fstp dword [flt_4D52A0]
+	fstp dword [projectionMiddleX]
+	fstp dword [projectionMiddleY]
 	fcompp
 	fnstsw ax
 	sahf
@@ -62500,32 +62500,32 @@ sub_433910: ;SUBROUTINE
 	fxch st1
 
 loc_4339A8:
-	fstp dword [dword_4D5294]
+	fstp dword [projectionScaleX]
 
 loc_4339AE:
-	fstp dword [flt_4D5298]
-	mov ah, byte [flt_4D5298+3]
-	fld dword [dword_4D5294]
+	fstp dword [projectionScaleY]
+	mov ah, byte [projectionScaleY+3]
+	fld dword [projectionScaleX]
 	xor ah, 80h
 	fld dword [flt_4CB6C4]
 	fxch st1
 	fmul st0, st1
-	mov byte [flt_4D5298+3], ah
-	fld dword [flt_4D5298]
+	mov byte [projectionScaleY+3], ah
+	fld dword [projectionScaleY]
 	fmulp st2, st0
 	mov edx, [ebp+24h]
-	fstp dword [dword_4D5294]
-	fstp dword [flt_4D5298]
-	mov eax, [dword_4D5294]
+	fstp dword [projectionScaleX]
+	fstp dword [projectionScaleY]
+	mov eax, [projectionScaleX]
 	push eax
 	call widescreen_scale_wrap
 	add esp, 4
-	mov [dword_4D5294], eax
-	mov eax, [flt_4D5298]
+	mov [projectionScaleX], eax
+	mov eax, [projectionScaleY]
 	push eax
 	call widescreen_scale_y_wrap
 	add esp, 4
-	mov [flt_4D5298], eax
+	mov [projectionScaleY], eax
 	test edx, edx
 	jnz loc_433A26
 	mov esp, ebp
@@ -62560,7 +62560,7 @@ loc_433A01:
 	jmp loc_4339A8
 
 loc_433A26:
-	xor byte [dword_4D5294+3], 80h
+	xor byte [projectionScaleX+3], 80h
 	mov esp, ebp
 	pop ebp
 	pop edx
@@ -63224,7 +63224,7 @@ sub_4341A0: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	mov eax, esi
-	call sub_480540
+	call transformPoints
 	mov eax, [esp]
 	sub eax, [ebp+28h]
 	test eax, eax
@@ -63316,9 +63316,9 @@ loc_434309:
 	lea eax, [esp+60h]
 	mov ebx, esi
 	lea edi, [esi+14h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -63327,9 +63327,9 @@ loc_434309:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -63416,9 +63416,9 @@ loc_434442:
 	lea eax, [esp+48h]
 	mov ebx, esi
 	lea edi, [esi+14h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -63427,9 +63427,9 @@ loc_434442:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -63516,9 +63516,9 @@ loc_43457B:
 	lea eax, [esp+54h]
 	mov ebx, esi
 	lea edi, [esi+14h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -63527,9 +63527,9 @@ loc_43457B:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -63616,9 +63616,9 @@ loc_4346BA:
 	lea eax, [esp+3Ch]
 	mov ebx, esi
 	lea edi, [esi+14h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -63627,9 +63627,9 @@ loc_4346BA:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -63708,7 +63708,7 @@ loc_4347E9:
 	push edx
 	mov edx, eax
 	mov eax, esi
-	call sub_480540
+	call transformPoints
 	mov eax, [esp+4]
 	sub eax, [ebp+2Ch]
 	test eax, eax
@@ -65238,9 +65238,9 @@ loc_435F56:
 	lea ebx, [esp+24h]
 	lea eax, [esp+50h]
 	lea esi, [esp+24h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -65249,9 +65249,9 @@ loc_435F56:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -65544,9 +65544,9 @@ loc_4363A7:
 	lea ebx, [esp+24h]
 	lea eax, [esp+68h]
 	lea esi, [esp+24h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -65555,9 +65555,9 @@ loc_4363A7:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -65941,9 +65941,9 @@ loc_4368F9:
 	lea ebx, [esp+24h]
 	lea eax, [esp+50h]
 	lea esi, [esp+24h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -65952,9 +65952,9 @@ loc_4368F9:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -66287,9 +66287,9 @@ loc_436DB5:
 	lea ebx, [esp+24h]
 	lea eax, [esp+5Ch]
 	lea esi, [esp+24h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -66298,9 +66298,9 @@ loc_436DB5:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -66811,9 +66811,9 @@ loc_43740B:
 	mov ebx, esp
 	lea eax, [esp+50h]
 	mov esi, esp
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -66822,9 +66822,9 @@ loc_43740B:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -88444,7 +88444,8 @@ loc_446462:
 	ret
 ;sub_446440 endp
 
-sub_4464C0: ;SUBROUTINE
+;As transformModel, with a matrix of the object in edx
+transformTurnedModel: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -88471,22 +88472,23 @@ sub_4464C0: ;SUBROUTINE
 	mov ebx, esp
 	mov edx, ecx
 	mov eax, edi
-	call sub_49E840
+	call multiplyMatrices
 	mov ecx, [esp+50h]
 	lea edx, [esp+24h]
 	mov eax, esp
 	push ecx
 	mov ebx, esi
 	mov ecx, [esp+50h]
-	call sub_480330
+	call transformVertices
 	add esp, 3Ch
 	pop ebp
 	pop edi
 	pop esi
 	ret 8
-;sub_4464C0 endp
+;transformTurnedModel endp
 
-sub_446530: ;SUBROUTINE
+;Camera record (+8 place, +44h matrix), count, place on the track, vertices, out
+transformModel: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -88514,13 +88516,13 @@ sub_446530: ;SUBROUTINE
 	push ebx
 	mov eax, esi
 	mov ebx, edi
-	call sub_480330
+	call transformVertices
 	add esp, 18h
 	pop ebp
 	pop edi
 	pop esi
 	ret 4
-;sub_446530 endp
+;transformModel endp
 
 sub_4465C0: ;SUBROUTINE
 	push edx
@@ -88565,11 +88567,11 @@ sub_4466C0: ;SUBROUTINE
 	call sub_49E780
 	lea eax, [esp+24h]
 	mov edx, ecx
-	call sub_49E840
+	call multiplyMatrices
 	mov edx, esp
 	lea eax, [esp+48h]
 	mov ebx, ecx
-	call sub_49E840
+	call multiplyMatrices
 	add esp, 6Ch
 	pop edi
 	pop esi
@@ -88609,11 +88611,11 @@ sub_446720: ;SUBROUTINE
 	lea ebx, [esp+48h]
 	lea eax, [esp+24h]
 	mov edx, ecx
-	call sub_49E840
+	call multiplyMatrices
 	mov edx, esp
 	lea eax, [esp+48h]
 	mov ebx, ecx
-	call sub_49E840
+	call multiplyMatrices
 	add esp, 6Ch
 	pop ebp
 	pop edi
@@ -89799,7 +89801,7 @@ loc_4474DF:
 	push eax
 	mov bx, [edi+4]
 	mov eax, ebp
-	call sub_4464C0
+	call transformTurnedModel
 	cmp dword [esp+0C0h], 0FFFFFFFFh
 	jz loc_44762C
 	mov edx, [esp+90h]
@@ -89866,7 +89868,7 @@ loc_447562:
 
 loc_447623:
 	mov bx, [edi+4]
-	call sub_4464C0
+	call transformTurnedModel
 
 loc_44762C:
 	xor edx, edx
@@ -89924,7 +89926,7 @@ loc_4476C5:
 	xor edx, edx
 	mov eax, ebp
 	mov dx, [edi+4]
-	call sub_446530
+	call transformModel
 	jmp loc_44762C
 
 loc_4476E7:
@@ -90007,7 +90009,7 @@ loc_4477E6:
 	push ecx
 	mov dx, [edi+4]
 	lea ecx, [edi+8]
-	call sub_446530
+	call transformModel
 	jmp loc_44762C
 
 loc_447804:
@@ -90045,7 +90047,7 @@ loc_447845:
 	ret 0Ch
 ;drawTrackObjects endp
 
-sub_447870: ;SUBROUTINE
+listTrackPolygons: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -90207,7 +90209,7 @@ loc_447A37:
 	mov edx, [esp+11Ch]
 	mov ecx, eax
 	mov eax, [esp+120h]
-	call sub_480540
+	call transformPoints
 	mov eax, esp
 	push eax ;Corners of the chunk
 	call chunk_outside_view_wrap ;The original test fits a 4:3 window only
@@ -90310,7 +90312,7 @@ loc_447BE3:
 	mov edx, [esp+134h]
 	add ecx, eax
 	mov eax, edi
-	call sub_446530
+	call transformModel
 	mov eax, [esp+124h]
 	mov eax, [eax+8]
 	mov ebx, [esp+14Ch]
@@ -90325,7 +90327,7 @@ loc_447BE3:
 	call sub_475130
 	mov ecx, eax
 	mov eax, edi
-	call sub_446530
+	call transformModel
 	mov edx, 24h
 	lea eax, [esp+100h]
 	call sub_46FE70
@@ -90418,7 +90420,7 @@ loc_447E92:
 	lea edx, [esp+0E8h]
 	mov ecx, eax
 	mov eax, esi
-	call sub_448420
+	call transformRoadMarkings
 
 loc_447ED4:
 	imul eax, esi, 118h
@@ -90525,7 +90527,7 @@ loc_44802F:
 	movsd
 	movsd
 	jmp loc_4479A3
-;sub_447870 endp
+;listTrackPolygons endp
 
 sub_448050: ;SUBROUTINE
 	push ebx
@@ -90619,7 +90621,7 @@ loc_448106:
 	ret
 ;sub_448050 endp
 
-sub_448120: ;SUBROUTINE
+drawTrack: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -90638,21 +90640,21 @@ sub_448120: ;SUBROUTINE
 	push edx
 	mov ecx, [esp+0Ch]
 	push ecx
-	call sub_471280
+	call sortPolygonsByDepth
 	push 0
 	push 60000h
 	mov ebx, [esp+14h]
 	push ebx
 	mov esi, [esp+14h]
 	push esi
-	call sub_471280
+	call sortPolygonsByDepth
 	push 0
 	push 0A0000h
 	mov edi, [esp+24h]
 	push edi
 	mov ebp, [esp+24h]
 	push ebp
-	call sub_471280
+	call sortPolygonsByDepth
 	push 0
 	mov eax, dword [dword_5117BC]
 	push eax
@@ -90660,7 +90662,7 @@ sub_448120: ;SUBROUTINE
 	push edx
 	mov ecx, [esp+1Ch]
 	push ecx
-	call sub_471280
+	call sortPolygonsByDepth
 	add esp, 20h
 	pop ebp
 	pop edi
@@ -90669,7 +90671,7 @@ sub_448120: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_448120 endp
+;drawTrack endp
 
 sub_4481A0: ;SUBROUTINE
 	push ebx
@@ -90724,7 +90726,7 @@ loc_4481E8:
 	add esp, 10h
 	mov edx, esi
 	mov eax, ebp
-	call sub_447870
+	call listTrackPolygons
 	call sub_4809F0
 	pop ebp
 	pop esi
@@ -90753,7 +90755,7 @@ sub_448240: ;SUBROUTINE
 	jmp sub_448B50
 ;sub_448240 endp
 
-sub_448270: ;SUBROUTINE
+addModelPolygons: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -90908,9 +90910,9 @@ loc_4483FE:
 	add ebx, 24h
 	mov [esp+4], edx
 	jmp loc_448300
-;sub_448270 endp
+;addModelPolygons endp
 
-sub_448420: ;SUBROUTINE
+transformRoadMarkings: ;SUBROUTINE
 	push esi
 	push ebp
 	sub esp, 58h
@@ -91004,7 +91006,7 @@ loc_44850F:
 	push esi
 	mov edx, eax
 	mov eax, [esp+70h]
-	call sub_446530
+	call transformModel
 	mov eax, [esp+30h]
 	mov ecx, [esp+30h]
 	shl eax, 3
@@ -91399,13 +91401,13 @@ loc_448966:
 loc_448AAA:
 	mov edx, dword_50B6B0
 	mov eax, [esp+1Ch]
-	call sub_45BDB0
+	call addRoadMarkings
 	pop edi
 	add esp, 58h
 	pop ebp
 	pop esi
 	ret 8
-;sub_448420 endp
+;transformRoadMarkings endp
 
 sub_448AD0: ;SUBROUTINE
 	push ebx
@@ -95391,7 +95393,7 @@ loc_44B981:
 	mov eax, esp
 	lea edx, [ebp+0Ch]
 	lea esi, [esp+24h]
-	call sub_49E840
+	call multiplyMatrices
 	lea edi, [ebp+0Ch]
 	rep movsd
 	jmp loc_44B8F8
@@ -96629,14 +96631,14 @@ loc_44C7CE:
 	lea ebx, [esp+48h]
 	lea edx, [esp+24h]
 	mov eax, esp
-	call sub_49E840
+	call multiplyMatrices
 	mov edx, cameraCar
 	mov ebx, esp
 	add edx, esi
 	lea eax, [esp+48h]
 	add edx, 28h
 	mov ecx, 9
-	call sub_49E840
+	call multiplyMatrices
 	lea edi, dword cameraMatrix[esi]
 	mov esi, esp
 	rep movsd
@@ -98252,7 +98254,7 @@ loc_44DAB8:
 	lea edx, [esp+4]
 	lea eax, [esp+28h]
 	rep movsd
-	call sub_49E840
+	call multiplyMatrices
 	lea ebx, [esp+7Ch]
 	lea edx, [esp+4]
 	lea eax, [esp+70h]
@@ -98507,8 +98509,8 @@ loc_44DD72:
 	fmul qword [dbl_4CC494]
 	mov dword [dword_4DAC28], ecx
 	fxch st1
-	fstp dword [dword_4D5294]
-	fstp dword [flt_4D5298]
+	fstp dword [projectionScaleX]
+	fstp dword [projectionScaleY]
 
 loc_44DE48:
 	mov eax, ebp
@@ -99905,17 +99907,17 @@ loc_44EF00:
 	fld dword [flt_5118B4]
 	mov eax, dword [dword_5118AC]
 	fxch st3
-	fstp dword [dword_4D5294]
+	fstp dword [projectionScaleX]
 	mov dword [dword_4DAC24], eax
 	mov eax, dword [dword_5118B0]
 	fxch st1
-	fstp dword [flt_4D5298]
+	fstp dword [projectionScaleY]
 	mov dword [dword_4DAC28], eax
 	mov eax, dword [dword_5118C0]
-	fstp dword [flt_4D529C]
+	fstp dword [projectionMiddleX]
 	mov dword [dword_4DAC1C], eax
 	mov eax, dword [dword_5118BC]
-	fstp dword [flt_4D52A0]
+	fstp dword [projectionMiddleY]
 	mov dword [dword_4DAC20], eax
 	pop edx
 	ret
@@ -99939,10 +99941,10 @@ loc_44EF60:
 	ret
 
 loc_44EF81:
-	fld dword [dword_4D5294]
-	fld dword [flt_4D5298]
-	fld dword [flt_4D529C]
-	fld dword [flt_4D52A0]
+	fld dword [projectionScaleX]
+	fld dword [projectionScaleY]
+	fld dword [projectionMiddleX]
+	fld dword [projectionMiddleY]
 	mov bh, 9
 	mov ecx, dword [dword_4DAC24]
 	fxch st3
@@ -104979,7 +104981,7 @@ loc_452FBD:
 	lea eax, [esi+0C4h]
 	mov edx, esp
 	mov ebx, eax
-	call sub_49E840
+	call multiplyMatrices
 	mov ah, [esi+8Fh]
 	dec ah
 	mov [esi+8Fh], ah
@@ -116233,9 +116235,9 @@ loc_45B6C3:
 	mov ebx, esp
 	mov eax, [esp+34h]
 	add ebp, 8
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -116244,9 +116246,9 @@ loc_45B6C3:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -116910,11 +116912,11 @@ loc_45BD89:
 	mov ebx, dword dword_512A44[edx*8]
 	push ebx
 	mov dword [dword_512A98], edx
-	call sub_471280
+	call sortPolygonsByDepth
 	jmp loc_45BD73
 ;sub_45BD70 endp
 
-sub_45BDB0: ;SUBROUTINE
+addRoadMarkings: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -117102,7 +117104,7 @@ loc_45BFC8:
 	pop ecx
 	pop ebx
 	ret
-;sub_45BDB0 endp
+;addRoadMarkings endp
 
 sub_45BFE0: ;SUBROUTINE
 	push edx
@@ -117346,9 +117348,9 @@ loc_45C2B7:
 	lea eax, [esp+0Ch]
 	mov ebx, esi
 	lea edi, [ebp+24h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -117357,9 +117359,9 @@ loc_45C2B7:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -117449,9 +117451,9 @@ loc_45C3EE:
 	lea eax, [esp+30h]
 	mov ebx, esi
 	lea edi, [ebp+54h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -117460,9 +117462,9 @@ loc_45C3EE:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -117552,9 +117554,9 @@ loc_45C524:
 	mov eax, esp
 	mov ebx, esi
 	lea edi, [ebp+84h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -117563,9 +117565,9 @@ loc_45C524:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -117655,9 +117657,9 @@ loc_45C665:
 	lea eax, [esp+18h]
 	mov ebx, esi
 	lea edi, [ebp+0B4h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -117666,9 +117668,9 @@ loc_45C665:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -117758,9 +117760,9 @@ loc_45C7AB:
 	lea eax, [esp+24h]
 	mov ebx, esi
 	lea edi, [ebp+0E4h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -117769,9 +117771,9 @@ loc_45C7AB:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -118076,9 +118078,9 @@ loc_45CBD2:
 	lea eax, [esp+0Ch]
 	mov ebx, esi
 	lea edi, [ebp+24h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -118087,9 +118089,9 @@ loc_45CBD2:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -118179,9 +118181,9 @@ loc_45CD09:
 	lea eax, [esp+30h]
 	mov ebx, esi
 	lea edi, [ebp+54h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -118190,9 +118192,9 @@ loc_45CD09:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -118282,9 +118284,9 @@ loc_45CE3F:
 	mov eax, esp
 	mov ebx, esi
 	lea edi, [ebp+84h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -118293,9 +118295,9 @@ loc_45CE3F:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -118385,9 +118387,9 @@ loc_45CF80:
 	lea eax, [esp+18h]
 	mov ebx, esi
 	lea edi, [ebp+0B4h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -118396,9 +118398,9 @@ loc_45CF80:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -118488,9 +118490,9 @@ loc_45D0C6:
 	lea eax, [esp+24h]
 	mov ebx, esi
 	lea edi, [ebp+0E4h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -118499,9 +118501,9 @@ loc_45D0C6:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -118775,9 +118777,9 @@ loc_45D46C:
 	mov eax, esp
 	mov ebx, esi
 	lea edi, [ebp+24h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -118786,9 +118788,9 @@ loc_45D46C:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -118878,9 +118880,9 @@ loc_45D5A1:
 	lea eax, [esp+0Ch]
 	mov ebx, esi
 	lea edi, [ebp+54h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -118889,9 +118891,9 @@ loc_45D5A1:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -118981,9 +118983,9 @@ loc_45D6D8:
 	lea eax, [esp+18h]
 	mov ebx, esi
 	lea edi, [ebp+84h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -118992,9 +118994,9 @@ loc_45D6D8:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -119084,9 +119086,9 @@ loc_45D81B:
 	lea eax, [esp+24h]
 	mov ebx, esi
 	lea edi, [ebp+0B4h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -119095,9 +119097,9 @@ loc_45D81B:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -119356,9 +119358,9 @@ loc_45DB63:
 	lea eax, [esp+24h]
 	mov ebx, esi
 	lea edi, [ebp+24h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -119367,9 +119369,9 @@ loc_45DB63:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -119459,9 +119461,9 @@ loc_45DC9A:
 	lea eax, [esp+0Ch]
 	mov ebx, esi
 	lea edi, [ebp+54h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -119470,9 +119472,9 @@ loc_45DC9A:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -119562,9 +119564,9 @@ loc_45DDD0:
 	mov eax, esp
 	mov ebx, esi
 	lea edi, [ebp+84h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -119573,9 +119575,9 @@ loc_45DDD0:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -119665,9 +119667,9 @@ loc_45DF11:
 	lea eax, [esp+18h]
 	mov ebx, esi
 	lea edi, [ebp+0B4h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -119676,9 +119678,9 @@ loc_45DF11:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -119915,9 +119917,9 @@ loc_45E223:
 	lea eax, [esp+24h]
 	mov ebx, esi
 	lea edi, [ebp+24h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -119926,9 +119928,9 @@ loc_45E223:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -120018,9 +120020,9 @@ loc_45E359:
 	mov eax, esp
 	mov ebx, esi
 	lea edi, [ebp+54h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -120029,9 +120031,9 @@ loc_45E359:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -120121,9 +120123,9 @@ loc_45E48E:
 	lea eax, [esp+18h]
 	mov ebx, esi
 	lea edi, [ebp+84h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -120132,9 +120134,9 @@ loc_45E48E:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -120224,9 +120226,9 @@ loc_45E5D1:
 	lea eax, [esp+0Ch]
 	mov ebx, esi
 	lea edi, [ebp+0B4h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -120235,9 +120237,9 @@ loc_45E5D1:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -124505,7 +124507,7 @@ loc_461E9A:
 	lea eax, [esi+0C4h]
 	mov edx, esp
 	mov ebx, eax
-	call sub_49E840
+	call multiplyMatrices
 	cmp dword [esp+24h], 0
 	jnz loc_461F23
 	mov dl, [esi+8Fh]
@@ -124579,7 +124581,7 @@ loc_461F6A:
 	lea eax, [esi+0C4h]
 	mov edx, esp
 	mov ebx, eax
-	call sub_49E840
+	call multiplyMatrices
 	mov dl, [esi+8Fh]
 	dec dl
 	mov [esi+8Fh], dl
@@ -124658,7 +124660,7 @@ loc_4620AE:
 	call sub_49E720
 	lea edx, [esp+6Ch]
 	lea eax, [esp+48h]
-	call sub_49E840
+	call multiplyMatrices
 	mov ebx, 1
 
 loc_4620D9:
@@ -124670,7 +124672,7 @@ loc_4620D9:
 	call sub_49E7E0
 	mov edx, esp
 	lea eax, [esp+24h]
-	call sub_49E840
+	call multiplyMatrices
 	mov ebx, 1
 	mov eax, ebx
 	add esp, 9Ch
@@ -126304,7 +126306,7 @@ loc_463500:
 loc_46350A:
 	push eax
 	push 4
-	call sub_497738
+	call setDrawState
 	mov edx, 1
 	mov eax, edx
 	call sub_428830
@@ -126344,7 +126346,7 @@ loc_46358C:
 	call sub_497680
 	push ebp
 	push 4
-	call sub_497738
+	call setDrawState
 	call sub_49769C
 	call sub_4976B8
 	call sub_48561C
@@ -139497,7 +139499,7 @@ loc_46CE14:
 	mov ebx, [ecx+568h]
 	lea edx, [ebp+0C4h]
 	add ebx, 50h
-	call sub_49E840
+	call multiplyMatrices
 
 loc_46CE51:
 	mov eax, [esp+9Ch]
@@ -139740,7 +139742,7 @@ loc_46D1C8:
 	mov eax, [esp+0A4h]
 	add edx, 38h
 	add eax, 44h
-	call sub_480540
+	call transformPoints
 	mov eax, [esp+98h]
 	shl eax, 5
 	mov edx, 1
@@ -141557,7 +141559,7 @@ loc_46E829:
 	call sub_49E720
 	lea edx, [esp+24h]
 	mov eax, esp
-	call sub_49E840
+	call multiplyMatrices
 	cmp dword [ecx+65Ch], 0
 	jz loc_46E89C
 	cmp byte [ecx+2D8h], 0
@@ -143311,7 +143313,7 @@ drawWorldView: ;SUBROUTINE
 	call sub_42A5B0
 	mov eax, currentView
 	mov esi, esp
-	call sub_448120
+	call drawTrack
 	xor eax, eax
 	mov edi, dword_5222BC
 	call sub_46FC20
@@ -145615,7 +145617,7 @@ loc_47126D:
 	ret 8
 ;sub_471170 endp
 
-sub_471280: ;SUBROUTINE
+sortPolygonsByDepth: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -145716,7 +145718,7 @@ loc_471379:
 	mov edx, dword [dword_540F00]
 	mov [ecx+edx], eax
 	jmp loc_4712E9
-;sub_471280 endp
+;sortPolygonsByDepth endp
 
 sub_471390: ;SUBROUTINE
 	push ebx
@@ -146684,7 +146686,7 @@ loc_47223F:
 	call sub_497680
 	push 0
 	push 4
-	call sub_497738
+	call setDrawState
 	call sub_49769C
 	call sub_4976B8
 	call sub_479260
@@ -147484,7 +147486,7 @@ loc_472D20:
 	call sub_497680
 	push 0
 	push 4
-	call sub_497738
+	call setDrawState
 	call sub_49769C
 	mov eax, 1
 	lea edi, [esp+14h]
@@ -149489,7 +149491,7 @@ loc_47436A:
 	push eax
 	mov edx, [esp+3C4h]
 	mov eax, [esp+3CCh]
-	call sub_480540
+	call transformPoints
 	mov dl, [edi]
 	cmp dl, 4
 	jz loc_4743D0
@@ -150975,7 +150977,7 @@ loc_47539C:
 	lea ebx, [esi+50h]
 	lea edx, [ecx+50h]
 	lea eax, [esi+20h]
-	call sub_49E840
+	call multiplyMatrices
 	mov eax, [esi+44h]
 	mov ebx, [esi+80h]
 	add eax, ebx
@@ -151103,7 +151105,7 @@ loc_4754D2:
 	mov ebx, esp
 	mov edx, [esp+60h]
 	mov eax, [esp+68h]
-	call sub_49E840
+	call multiplyMatrices
 	mov eax, [ebp+90h]
 	mov eax, [eax+20h]
 	mov edx, dword [dword_4D9280]
@@ -151135,7 +151137,7 @@ loc_475538:
 	push eax
 	lea edx, [esp+0Ch]
 	mov eax, [ebp+90h]
-	call sub_47FCD0
+	call transformCarPart
 	jmp loc_4754A5
 
 loc_475581:
@@ -151304,9 +151306,9 @@ loc_47573B:
 	mov eax, esp
 	mov ebx, esi
 	lea edi, [esi+14h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -151315,9 +151317,9 @@ loc_47573B:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -160237,7 +160239,7 @@ loc_47BB42:
 	push eax
 	lea eax, [esp+0Ch]
 	push eax
-	call sub_497B24
+	call submitQuad
 	add esp, 0DCh
 	pop ebp
 	pop edi
@@ -160252,7 +160254,7 @@ loc_47BB66:
 	mov edx, [eax+14h]
 	push edx
 	push 1
-	call sub_497738
+	call setDrawState
 	jmp loc_47BB42
 ;sub_47BA00 endp
 
@@ -162423,7 +162425,7 @@ sub_47D4C0: ;SUBROUTINE
 	fstp dword [flt_4DA168]
 	mov dword [dword_4DA124], edx
 	mov dword [dword_4DA144], edx
-	call sub_497738
+	call setDrawState
 	push dword_4DA1A4
 	push dword_4DA124
 	push 1
@@ -165117,7 +165119,7 @@ loc_47F386:
 	push edx
 	mov ecx, [esp+24h]
 	push ecx
-	call sub_471280
+	call sortPolygonsByDepth
 	add esp, 40h
 	pop ebp
 	pop edi
@@ -165334,9 +165336,9 @@ loc_47F5F2:
 	mov eax, esp
 	mov ebx, esi
 	lea edi, [esi+14h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -165345,9 +165347,9 @@ loc_47F5F2:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -165894,7 +165896,7 @@ sub_47FCA0: ;SUBROUTINE
 	ret
 ;sub_47FCA0 endp
 
-sub_47FCD0: ;SUBROUTINE
+transformCarPart: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -165952,7 +165954,7 @@ loc_47FD62:
 	mov eax, ebp
 	mov ebx, [ebx]
 	mov ecx, [ecx+14h]
-	call sub_480330
+	call transformVertices
 	mov edx, [esp+18h]
 	mov edx, [edx+4]
 	lea eax, 0[edx*8]
@@ -166231,7 +166233,7 @@ loc_48008D:
 	pop edi
 	pop esi
 	ret 0Ch
-;sub_47FCD0 endp
+;transformCarPart endp
 
 sub_4800B0: ;SUBROUTINE
 	push esi
@@ -166473,7 +166475,8 @@ sub_4802B0: ;SUBROUTINE
 	ret
 ;sub_4802B0 endp
 
-sub_480330: ;SUBROUTINE
+;Of a model: matrix, offset, count, 16-bit places in 1/256 m, 30h bytes out for each. Out: place seen from the camera (16.16), at +10h x and y on the screen, +1Ch 1/depth, +24h sides of the view it is outside of
+transformVertices: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -166571,9 +166574,9 @@ loc_4803FE:
 	lea eax, [esp+0Ch]
 	mov ebx, esi
 	lea edi, [esi+14h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -166582,9 +166585,9 @@ loc_4803FE:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -166646,9 +166649,9 @@ loc_480512:
 	mov [esp+30h], ebx
 	mov [ebp-22h], ax
 	jmp loc_480351
-;sub_480330 endp
+;transformVertices endp
 
-sub_480540: ;SUBROUTINE
+transformPoints: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -166732,9 +166735,9 @@ loc_4805DE:
 	mov eax, esp
 	mov ebx, esi
 	lea edi, [esi+14h]
-	fld dword [dword_4D5294]
+	fld dword [projectionScaleX]
 	fmul dword [ecx]
-	fld dword [flt_4D5298]
+	fld dword [projectionScaleY]
 	fmul dword [ecx]
 	fld dword [flt_4D52B0]
 	fmul dword [ecx]
@@ -166743,9 +166746,9 @@ loc_4805DE:
 	fxch st1
 	fmulp st3, st0
 	fmulp st3, st0
-	fld dword [flt_4D52A0]
+	fld dword [projectionMiddleY]
 	faddp st2, st0
-	fld dword [flt_4D529C]
+	fld dword [projectionMiddleX]
 	faddp st3, st0
 	fstp dword [ebx+0Ch]
 	fstp dword [ebx+4]
@@ -166807,7 +166810,7 @@ loc_4806F0:
 	mov [esp+1Ch], ebx
 	mov [ebp-22h], ax
 	jmp loc_480561
-;sub_480540 endp
+;transformPoints endp
 
 ;	Attributes: thunk
 
@@ -191375,29 +191378,29 @@ loc_497353:
 	call grAlphaBlendFunction
 	push 0
 	push 1
-	call sub_497738
+	call setDrawState
 	push 1
 	push 2
-	call sub_497738
+	call setDrawState
 	push 1
 	push 3
-	call sub_497738
+	call setDrawState
 	push 1
 	push 7
-	call sub_497738
+	call setDrawState
 	push 2
 	push 8
-	call sub_497738
+	call setDrawState
 	push 0
 	push 9
-	call sub_497738
+	call setDrawState
 	push 0
 	push 4
-	call sub_497738
+	call setDrawState
 	push 1
 	push 6
 	mov esi, [esp+1Ch]
-	call sub_497738
+	call setDrawState
 	test esi, esi
 	jz loc_497460
 	mov eax, 2
@@ -191405,20 +191408,20 @@ loc_497353:
 loc_497422:
 	push eax
 	push 0Ah
-	call sub_497738
+	call setDrawState
 	push 0
 	push 0Dh
-	call sub_497738
+	call setDrawState
 	push 0FFFFFFFFh
 	push 0Eh
-	call sub_497738
+	call setDrawState
 	push 0
 	push 0Fh
-	call sub_497738
+	call setDrawState
 	mov edx, 3F800000h
 	push edx
 	push 65h
-	call sub_497738
+	call setDrawState
 	or byte [dword_4DCFE4], 2
 	pop esi
 	mov eax, ebx
@@ -191709,7 +191712,7 @@ sub_497714: ;SUBROUTINE
 	ret 10h
 ;sub_497714 endp
 
-sub_497738: ;SUBROUTINE
+setDrawState: ;SUBROUTINE
 	push ebx
 	push esi
 	sub esp, 48h
@@ -191988,9 +191991,9 @@ loc_4979EC:
 	pop esi
 	pop ebx
 	ret 8
-;sub_497738 endp
+;setDrawState endp
 
-sub_497B24: ;SUBROUTINE
+submitQuad: ;SUBROUTINE
 	push ebx
 	sub esp, 0F0h
 	mov edx, [esp+0F8h]
@@ -192146,7 +192149,7 @@ sub_497B24: ;SUBROUTINE
 	add esp, 0F0h
 	pop ebx
 	ret 10h
-;sub_497B24 endp
+;submitQuad endp
 
 sub_497D6C: ;SUBROUTINE
 	push ebx
@@ -192332,7 +192335,7 @@ loc_497FD8:
 	ret 0Ch
 ;sub_497D6C endp
 
-sub_4983B0: ;SUBROUTINE
+submitTriangle: ;SUBROUTINE
 	push ebx
 	sub esp, 0B4h
 	mov edx, [esp+0BCh]
@@ -192447,7 +192450,7 @@ sub_4983B0: ;SUBROUTINE
 	add esp, 0B4h
 	pop ebx
 	ret 0Ch
-;sub_4983B0 endp
+;submitTriangle endp
 
 sub_498EE0: ;SUBROUTINE
 	push ebx
@@ -198183,7 +198186,7 @@ sub_49E7E0: ;SUBROUTINE
 	ret
 ;sub_49E7E0 endp
 
-sub_49E840: ;SUBROUTINE
+multiplyMatrices: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -198248,7 +198251,7 @@ loc_49E86F:
 	pop esi
 	pop ecx
 	ret
-;sub_49E840 endp
+;multiplyMatrices endp
 
 sub_49E8F0: ;SUBROUTINE
 	push ecx
@@ -198648,7 +198651,7 @@ loc_49EBE4:
 	mov edx, [esp+0B8h]
 	lea eax, [esp+48h]
 	mov edi, esp
-	call sub_49E840
+	call multiplyMatrices
 	lea ebx, [esp+6Ch]
 	mov edx, dword_4DD460
 	lea eax, [esp+90h]
@@ -198668,7 +198671,7 @@ loc_49EC40:
 	mov ecx, 9
 	mov edi, esp
 	lea esi, [esp+48h]
-	call sub_49E840
+	call multiplyMatrices
 	lea ebx, [esp+90h]
 	mov eax, esp
 	mov edx, dword dword_4DD484[ebp]
@@ -198690,7 +198693,7 @@ loc_49EC40:
 	mov ecx, [esp+0B4h]
 	lea eax, [esp+48h]
 	inc ecx
-	call sub_49E840
+	call multiplyMatrices
 	mov [esp+0B4h], ecx
 	cmp ecx, 4
 	jl loc_49EBE4
@@ -229957,10 +229960,10 @@ flt_4D5264: dd 0.0
 dword_4D5268: times 2 dd 0
 dword_4D5270: dd 0
 	times 8 dd 0 ;?
-dword_4D5294: dd 3F800000h
-flt_4D5298: dd 1.0
-flt_4D529C: dd 0.0
-flt_4D52A0: dd 0.0
+projectionScaleX: dd 3F800000h ;Place on the 640x480 screen: x / depth * scale + middle, the same for y
+projectionScaleY: dd 1.0
+projectionMiddleX: dd 0.0
+projectionMiddleY: dd 0.0
 flt_4D52A4: dd 320.0
 flt_4D52A8: dd 240.0
 flt_4D52AC: dd 2.0
@@ -230152,12 +230155,12 @@ dword_4D5BF0: dd 40h
 	dd 0F423Fh
 dword_4D5BFC: dd 1, 0
 	dd 0Bh
-	dd sub_448270
+	dd addModelPolygons
 	times 2 dd 2
 	dd 0Ah
-	dd sub_448270
+	dd addModelPolygons
 	dd 3, 4, 9
-	dd sub_448270
+	dd addModelPolygons
 dword_4D5C2C: dd 0
 	dd 64h, 0
 dword_4D5C38: dd 1
