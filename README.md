@@ -31,16 +31,18 @@ its generated name.
 
 | | Named | Of | Share |
 |---|---|---|---|
-| Routines | 1710 | 2370 | 72% |
-| Variables | 2427 | 3674 | 66% |
+| Routines | 2341 | 2370 | 99% |
+| Variables | 2873 | 3674 | 78% |
 
 Named so far: the race loop, timing, cameras, drawing of the track, cars, weather, horizon and HUD, race sound, replay,
 pause menu, the menus and their settings, the library routines for memory, files, pictures, text and sound, the car
 physics, computer drivers, traffic, collisions with the roadside and between cars, force feedback, car models and
 colours, the result screens, tournament, knockout and records, network play down to the TCP layer, the rest of the menus, control set-up, mouse, joystick and keyboard input, the
 drawing lists, the set-up of network games, and the library routines for the timer, key queue, window messages and
-sound banks.
-Still to do: the lower layers of the libraries.
+sound banks, and the lower layers of the libraries: network transport, draw buffers, the film player, streams, the
+sound mixer with its echo and sample readers, files, memory and threads.
+Still with a generated name: 29 routines that the wrapper code refers to by that name or that nothing calls, and
+variables whose meaning the code does not prove.
 The record layouts worked out so far: [docs/records.md](docs/records.md).
 
 Cross-platform wrapper for Need For Speed™ II SE with OpenGL 2.0 / OpenGL ES 2.0 rendering and TCP multiplayer.
@@ -174,6 +176,12 @@ There are no command-line or environment-variable configuration overrides.
 - Find the cause of the single slow frames in races: about 8 in 4 minutes, each almost exactly 29 ms instead of 16 ms, so probably a repeating event and not the amount of track drawn. First measure without MangoHud, which may cause them itself.
 - Draw the two triangles of a quad with four shared vertices and an index list, instead of six vertices. Estimated 4-6% less CPU time per frame. Best done as part of the new renderer below.
 - Decide about a routine that the disassembly lacks: `dword_48DF80+8` is the address of a callback (original 48DF88h to 48DFA7h, probably a connect timeout), of which only the first 4 bytes are kept, as data. When a player leaves a TCP game, the host gets there through `disconnectNetPlayer` and `sub_48E1EC`, which looks up `eac.ea.com`; if that name resolves and the connection is pending, `openTcpConnection` calls the address and the game crashes. Read from the code, not reproduced. The name does not exist any more (no DNS record on 2027-01-01), and then the lookup fails and nothing happens, so this cannot occur unless the name is given an address again. The routine cannot be taken from the game disc: its `NFS2SEA.EXE` is an earlier version without this code. It needs the updated program that the disassembly was made from.
+- Errors found in the game code while naming it, read from the code and left as they are:
+  - With a missing or unreadable music file the game waits forever at the start of the music, holding the sound lock: `restartStreamFile` and `restartStreamFileOpen` wait in `replaceStreamRequests` for an event that the stream thread never signals when the file cannot be opened. An error of the original, not with complete game data.
+  - `setSoundEchoShare` gives only the first voice of a sound the echo share that was asked for; every further voice gets the result of the voice before it. Probably an error of the original.
+  - `lockWindowSurface` lacks a call that the disassembly left out (original 490738h, commented out), and `setDrawBufferPixels` behind it returns without taking four registers off the stack. Nothing reaches either of them.
+  - `getShapePalette565` writes 400h bytes for a palette of type 2Dh into the 200h byte buffer of `drawShapeScaled`. An error of the original.
+  - After one kind of answer `sendServerRequest` does not clear its waiting flag, and from then on every request to the game server returns at once. An error of the original, in code for a server that no longer exists.
 - Later, after the points above: a renderer on SDL_GPU that lets the graphics card do the 3D work, as the base for shadows and lights. The plan: [docs/gpu-renderer-plan.md](docs/gpu-renderer-plan.md).
 
 ## Function keys in-game

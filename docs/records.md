@@ -697,10 +697,11 @@ A vertex as it is seen from the camera, 30h bytes.
 | +28h | 8 | Place in the texture, two floats |
 
 The 20h bytes from +10h on are the vertex that the routines for cutting and for the graphics card take. The 200 records from
-`clippedVertexX` on, for the new corners of polygons that are cut, and the vertices of `drawQuads` have only this part.
+`clippedVertexX` on, for the new corners of polygons that are cut, and the vertices of `drawQuads` have only this part. The two ends of a
+line for `submitLine` have it too: the four bytes of the colour are blue, green, red, alpha in memory.
 
 Proof: `transformVertices`, `transformSkidMarkVertices`, `drawLitQuad`, `drawTintedQuad`, `addModelPolygons`,
-`projectRaisedPoints`, `clipPolygon`, `clipUntexturedPolygon`, `submitTriangle`, `drawQuads`, `setClipLimits`, `shadeShinyCarVertices`.
+`projectRaisedPoints`, `clipPolygon`, `clipUntexturedPolygon`, `submitTriangle`, `drawQuads`, `setClipLimits`, `shadeShinyCarVertices`, `submitLine`.
 
 ## Texture record
 
@@ -715,6 +716,21 @@ Proof: `transformVertices`, `transformSkidMarkVertices`, `drawLitQuad`, `drawTin
 
 Proof: `loadTexture`, `getTextureSize`, `drawLitQuad`, `drawPlainImageRectangle`, `drawImageRectangle`, `prepareTrackTextures`,
 `uploadPicture`, `convertPictureForTexture`, `copyTurnedCarTexture`, `copyTurnedTrackTexture`.
+
+## Graphics card texture
+
+28h bytes, made by `createTexture`. +14h of the [texture record](#texture-record) is its address.
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0Ch | 4 | Format for Glide |
+| +14h | 4 | First argument of `createTexture`, width |
+| +18h | 4 | Second argument, height |
+| +1Ch | 4 | Address in the memory of the card |
+| +20h | 4 | Third argument of `grTexSource`, always 3 |
+| +24h | 4 | Texture made before this one, 0 none |
+
+Proof: `createTexture`, `selectCardTexture`, `freeAllTextures`.
 
 ## Drawing list entry
 
@@ -795,7 +811,7 @@ Type 1Ah (0Ch bytes): +8 number of the palette (8 bits). Type 1Bh (10h bytes): +
 (0Ch bytes): +8 a number (8 bits), for type 19h always 1 and not read.
 
 Proof: `installDrawRoutines`, `allocDrawMemory`, `joinDrawLists`, `addHudQuad`, `convertDepth`, `placeRaisedParticleQuad`, `placeParticleQuad`,
-`drawLensSplats`, `sub_49B2E0` and the routines in the table of types.
+`drawLensSplats`, `pixelToRgb` and the routines in the table of types.
 
 ## .rlf file
 
@@ -927,17 +943,20 @@ The buffer that is drawn into. `currentDrawBuffer` holds a copy of 38h bytes of 
 | +18h | 4 | Bottom |
 | +1Ch | 1 | Bits per pixel |
 | +1Dh | 1 | [Shape](#shape) type of the pixels |
-| +20h | 4 | Address of the head of the shape with the pixels |
+| +1Eh | 1 | 1 or 2: number of a screen buffer. 0FFh: made by `initDrawBuffer`. `lockDrawBuffer` treats 0 like 0FFh |
+| +20h | 4 | Address from which the row offsets count. In a buffer of `allocateDrawBufferBlock` the head of the shape with the pixels, in others the pixels themselves |
 | +28h | 4 | Bytes per row |
 | +2Ch | 4 | Address of a table: offset of each row from +20h |
 | +30h | 4 | Address of a table: offset of each column in a row |
 | +34h | 4 | Surface object, 0 none |
 
-The 8 bytes before the table of the rows hold its length and the number of its users.
+In a buffer of `allocateDrawBufferBlock` the head of its [shape](#shape) follows at +38h (10h bytes) and the pixels at +48h.
 
-Proof: `sub_492650`, `freeDrawBuffer`, `switchDrawBuffer`, `lockDrawBuffer`, `setClipRectangle`, `blitShape`,
+The 8 bytes before a table of rows or columns hold its length in entries (-8) and the number of its users (-4), 0 when the table is free.
+
+Proof: `allocateDrawBufferBlock`, `freeDrawBuffer`, `switchDrawBuffer`, `lockDrawBuffer`, `setClipRectangle`, `blitShape`,
 `releaseRowTable`,
-`sub_49ADB0`.
+`lockScreenDrawBuffer`, `setUpScreenDrawBuffer`, `initDrawBuffer`, `acquireRowTable`.
 
 ## Shape file
 
@@ -957,6 +976,7 @@ One picture: a head of 10h bytes and the pixels.
 | Offset | Size | Meaning |
 |---|---|---|
 | +0 | 1 | Type of the pixels, see below |
+| +1 | 3 | Offset from the start of this record to the next one of its chain, signed, 0 none. The chain holds for example the palette or points |
 | +4 | 2 | Width |
 | +6 | 2 | Height |
 | +8 | 2 | x of the hot spot |
@@ -965,7 +985,7 @@ One picture: a head of 10h bytes and the pixels.
 | +0Eh | 2 | y of its own place on the screen, signed, low 12 bits |
 | +10h | | Pixels. A row has whole bytes, for types 40h to 4Fh an even number of them |
 
-Bits per pixel by type, from `byte_4DD7B0`:
+Bits per pixel by type, from `shapeTypeBits`:
 
 | Bits | Types |
 |---|---|
@@ -977,8 +997,15 @@ Bits per pixel by type, from `byte_4DD7B0`:
 | 24 | 22h, 24h, 43h, 7Fh |
 | 32 | 2Ah, 2Ch, 2Eh, 7Dh |
 
+Type 6Dh has 4 bits each for alpha, red, green and blue. Type 2Ch has the alpha in the top byte and 5, 6 and 5 bits for red, green and blue in the
+low word. Types 23h (not in the table) and 42h have 5 bits each with red and blue exchanged. Palettes of the types 22h and 24h have
+3 bytes for each colour, red first, in type 22h with 6 bits for each part.
+
+A record of type 7Ch in the chain has points from +8 on: x and y, 4 bytes each.
+
 Proof: `copyShapeByHotSpot`, `copyShapeAtOwnPosition`, `grabShape`, `blitShape`, `convertShape565To1555`, `drawSmallShape`,
-`sub_4A96A0`.
+`getShapeRowBytes`, `findShapePalette`, `findShapePoints`, `setHudPlacesFromShape`, `convertRow32To4444`, `convertRow4444To32`, `convertRow32ToAlpha565`, `convertRowAlpha565To32`, `swapRedBlueRow555`,
+`getShapePalette32`, `convertPalette18To32`, `convertPalette24To32`.
 
 ## Table of row routines
 
@@ -1027,6 +1054,17 @@ and have 0Bh bytes:
 bits each), +4 extra distance (8 bits, signed). Nothing sets it.
 
 Proof: `selectFont`, `drawText`, `findFontCharacter`, `searchSortedRecords`, `getTextWidthOfLength`, `getKerning`.
+
+## Font blending
+
+`fontBlendColors` is the address of 1040h bytes for the edges of characters.
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 4 each | 16 shades of the colour of the text: blue, green, red, alpha. The colours are already multiplied by the alpha |
+| +40h | 1000h | Only with up to 8 bits per pixel: number of the resulting colour of the palette, at shade * 100h + colour of the background |
+
+Proof: `buildFontBlendColors`, `buildPaletteBlendTable`, `blendNibblesTo8BitPixels`.
 
 ## Menu
 
@@ -1223,11 +1261,29 @@ The record of the game window, `gameWindowRecord`.
 
 | Offset | Size | Meaning |
 |---|---|---|
+| +0 | 4 | DirectDraw object, 0 none |
+| +10h | 4 | `gameWindowMemory`: memory that is freed with the object |
+| +1Ch | 4 | Bits per pixel. The palette is used only up to 8 |
+| +24h | 4 | Palette object of DirectDraw, 0 none |
+| +30h | 400h | 256 colours: red, green, blue and an unused byte each |
+| +430h | 2 | First changed colour, 100h none |
+| +432h | 2 | Last changed colour, -1 none |
+| +43Ch | 4 | Locked surface, 0 none |
+| +440h | 4 | Address of its pixels |
+| +444h | 4 | Surface. In mode 0 (+45Dh) the one in which the window has the place +464h, +468h |
+| +448h | 4 | Another surface, released together with it |
+| +44Ch | 4 | [Draw buffer](#draw-buffer), freed together with the surfaces |
+| +450h | 4 | Another one |
 | +454h | 4 | `gameWindowHandle`: handle of the window, 0 without one |
 | +45Dh | 1 | Mode given to `openGameWindow` |
+| +464h | 4 | x of the window in the surface +444h |
+| +468h | 4 | y of the window in it |
 | +474h | 4 | `gameWindowActive`: set to 1 when the window is opened or gets the focus. Nothing clears it |
 
-Proof: `openGameWindow`, `runGameWindowThread`, `handleWindowDestroyed`, `handleFocusGained`.
+Nothing in this version creates the DirectDraw objects.
+
+Proof: `openGameWindow`, `runGameWindowThread`, `handleWindowDestroyed`, `handleFocusGained`, `releaseWindowSurfaces`, `releaseWindowDirectDraw`, `sendWindowPalette`,
+`lockWindowSurface`, `unlockWindowSurface`, `showPalette`.
 
 ## Memory pool
 
@@ -1239,10 +1295,10 @@ Proof: `openGameWindow`, `runGameWindowThread`, `handleWindowDestroyed`, `handle
 | +4 | 4 | Last block, a marker with the name "HIGH" |
 | +8 | 4 | Alignment of the blocks, minus 1 |
 | +0Ch | 4 | Alignment minus 1 for allocations with the flag 40h |
-| +10h | 4 | Flags of the pool in which `sub_4A4624` searches next, 0 none. When the pool is full and this is 0, `dropMemoryBlock` drops a block, otherwise `sub_4A4508` moves one |
+| +10h | 4 | Flags of the pool in which `reclaimMemoryBlock` searches next. Always 0 in the game: there is no next pool, and `makeRoomInPool` lets `dropMemoryBlock` drop a block when the pool is full. With another value it would copy a block to another place of the same pool |
 | +14h | 4 | Guard bytes behind each block, 0 or 4 |
 
-Proof: `initMemoryPool`, `allocateFromPool`, `findMemoryBlock`, `getLargestFreePiece`, `sub_4A4508`, `sub_4A4624`.
+Proof: `initMemoryPool`, `allocateFromPool`, `findMemoryBlock`, `getLargestFreePiece`, `makeRoomInPool`, `reclaimMemoryBlock`.
 
 ## Memory block
 
@@ -1261,8 +1317,20 @@ Proof: `initMemoryPool`, `allocateFromPool`, `findMemoryBlock`, `getLargestFreeP
 
 The guard is 42454E44h ("BEND"), written right behind the size asked for.
 
-Proof: `allocateFromPool`, `releaseMemoryBlock`, `initMemoryPool`, `initBlockRecords`, `findMemoryBlock`, `sub_4A4110`,
-`sub_4A4508`, `dropMemoryBlock`.
+Proof: `allocateFromPool`, `releaseMemoryBlock`, `initMemoryPool`, `initBlockRecords`, `findMemoryBlock`, `writeBlockGuard`,
+`makeRoomInPool`, `dropMemoryBlock`.
+
+## Guarded memory
+
+Memory of `allocateGuardedMemory`, checked when it is freed. The offsets count from the address that the caller gets.
+
+| Offset | Size | Meaning |
+|---|---|---|
+| -8 | 4 | "GMEM", "GFRE" after it was freed |
+| -4 | 4 | Size asked for |
+| size | 4 | "GEND" |
+
+Proof: `allocateGuardedMemory`, `freeGuardedMemory`.
 
 ## Critical section
 
@@ -1275,6 +1343,19 @@ Proof: `allocateFromPool`, `releaseMemoryBlock`, `initMemoryPool`, `initBlockRec
 
 Proof: `createCriticalSection`, `deleteCriticalSection`, `addFreeCriticalSections`.
 
+## Semaphore
+
+A lock of the C runtime that a thread can enter more than once, 10h bytes. Nothing in the game uses it.
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 4 | Critical section |
+| +4 | 4 | 1 once that is set up |
+| +8 | 4 | Number of the thread that is inside, 0 none |
+| +0Ch | 4 | How often it has entered |
+
+Proof: `accessSemaphore`, `releaseSemaphore`.
+
 ## Linked list
 
 1Ch bytes. The entries have the address of the next entry at +0.
@@ -1282,14 +1363,14 @@ Proof: `createCriticalSection`, `deleteCriticalSection`, `addFreeCriticalSection
 | Offset | Size | Meaning |
 |---|---|---|
 | +0 | 4 | Number of entries |
-| +4 | 4 | Bit 0 is set by every change |
+| +4 | 4 | Bit 0 is set by every change. `visitListEntries` clears it before it walks through the list, stops when it is set again, and puts the old value back with OR |
 | +8 | 4 | First entry |
 | +0Ch | 4 | Last entry |
 | +10h | 4 | Routine that returns the sort key of an entry |
 | +14h | 4 | Argument for that routine |
 | +18h | 4 | Critical section that protects the list |
 
-Proof: `initLinkedList`, `addToListHead`, `takeListHead`, `takeListTail`, `insertSortedInList`, `destroyLinkedList`.
+Proof: `initLinkedList`, `addToListHead`, `takeListHead`, `takeListTail`, `insertSortedInList`, `destroyLinkedList`, `visitListEntries`.
 
 ## Periodic task
 
@@ -1317,6 +1398,19 @@ Proof: `addPeriodicTask`, `runPeriodicTasks`, `removePeriodicTask`.
 | +10h | 4 | Number of the thread |
 
 Proof: `sub_489AE0`, `endThread`, `isCurrentThread`, `setThreadPriority`.
+
+## Thread data
+
+The variables that the C runtime keeps for a thread, 0F4h bytes at `lpTlsValue`. All threads of the game share the same record.
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 4 | Lowest address of the stack, compared with the stack pointer |
+| +0Ch | 4 | Last number of `rand_` |
+| +10h | 4 | Place at which `strtok_` goes on |
+| +0F0h | 4 | Size of the record |
+
+Proof: `doStart`, `getSingleThreadData`, `stackavail_`, `initrandnext_`, `strtok_`.
 
 ## Schedule
 
@@ -1366,6 +1460,126 @@ A request (28h bytes):
 Proof: `startAsyncReader`, `stopAsyncReader`, `getAsyncReadStatus`, `queueAsyncFileOpen`, `queueAsyncRead`, `asyncReaderThread`, `runAsyncCallbacks`,
 `cancelCurrentAsyncRequest`.
 
+## Chunk stream
+
+Reads a file piece by piece in a thread of its own, for music, speech and films. `mainStream` is the first stream, which has the thread.
+Second streams share its thread and its events and get some of its chunks. 0C0h bytes, in the first stream followed by 8 requests.
+
+The buffer is a ring of chunks: +0 name of four letters, +4 length with these 8 bytes. The stream replaces the name by -1 (go on at the start of the
+buffer), -2 (given back) or -3 (end of the stream).
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +4 | 4 | Start of the buffer |
+| +8 | 4 | End of the buffer |
+| +0Ch | 4 | Place of the next read |
+| +10h | 4 | Start of the chunk being read, which is the end of the complete ones |
+| +14h | 4 | Next chunk for the program |
+| +18h | 4 | Oldest chunk that is still in use |
+| +1Ch | 4 | File, 0 none |
+| +20h | 4 | What the thread does: number of a request from the list below, 3 reads on, 7 idle, 8 ends |
+| +24h | 4 | Order that breaks off the reading: 0 none, 8 end the thread, 0Fh take the next request |
+| +2Ch | 4 | 0: a chunk with a length below 8 or above half of the buffer ends the reading. Not 0: it is accepted |
+| +3Ch | 4 | Size of the buffer |
+| +40h | 4 | Bytes for each read, a multiple of the block size of the file |
+| +44h | 4 | Bytes of the present chunk still to read |
+| +48h | 4 | Length of the present chunk |
+| +4Ch | 4 | Bytes read from the start of the present chunk on |
+| +50h | 4 | Added to the offset of a request, always 0 |
+| +54h | 4 | Offset at which the file ends |
+| +58h | 4 | Size of the file |
+| +5Ch | 4 | Offset in the file of the next read |
+| +60h | 4 | Offset at which the reading of the request starts |
+| +68h | 4 | Second stream: it gets the chunks whose name, after the mask, is this one. The first letter is in the highest byte |
+| +6Ch | 4 | Second stream: that mask |
+| +70h | 4 | Next second stream, 0 none |
+| +74h | 4 | First free request |
+| +78h | 4 | First waiting request |
+| +7Ch | 4 | Last waiting request |
+| +80h | 4 | Request being handled |
+| +84h | 4 | Size of the memory of the buffer |
+| +88h | 4 | Address of that memory |
+| +8Ch | 14h | [Thread record](#thread-record) |
+| +0A0h | 4 | Blocks of the file for each read |
+| +0A4h | 4 | Event: the thread runs, has emptied the buffers, or ends |
+| +0A8h | 4 | Event that wakes the thread |
+| +0ACh | 4 | Critical section |
+| +0B0h | 4 | Bytes read before the wanted place, because the place in the file is rounded down |
+| +0B4h | 4 | 1 while the thread waits for room in a buffer |
+| +0B8h | 4 | Bytes in complete chunks that were not taken, without their heads |
+| +0BCh | 4 | Bytes in chunks that were taken and whose room is not free again, without their heads |
+| +0C0h | 9Ch each | First stream: the requests |
+
+A request (9Ch bytes):
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 8Fh | File name, ending with 0 |
+| +90h | 4 | Offset in the file, used by the numbers 2, 0Bh and 10h |
+| +94h | 4 | What to do |
+| +98h | 4 | Next request |
+
+What to do:
+
+| Number | Made by | Meaning |
+|---|---|---|
+| 1 | `startStreamFile` | Open the file, drop the chunks of the first stream that were not taken, read |
+| 2 | `jumpInStreamFile` | Drop them, read the open file from the offset on |
+| 0Bh | | Empty the buffers of all streams, read from the offset on |
+| 0Dh | `restartStreamFile` | Open the file, empty all buffers, signal the event +0A4h, read |
+| 10h | `queueStreamRead` | Read the open file from the offset on, keep the chunks |
+| 11h | `queueStreamFile` | Open the file, read, keep the chunks |
+| 12h | | Open the file, drop the chunks of the first stream, go idle |
+| 13h | `queueStreamFileOpen` | Open the file, go idle |
+| 14h | `restartStreamFileOpen` | Open the file, empty all buffers, signal the event +0A4h, go idle |
+
+A chunk "SCEl" makes the thread idle without an end mark when another request waits.
+
+Proof: `startStreamThread`, `createChunkStream`, `stopStreamThread`, `freeChunkStream`, `addStreamRequest`, `replaceStreamRequests`, `linkSecondStream`, `createSecondStream`, `chunkStreamThread`, `freeReturnedChunks`,
+`getStreamRoomAhead`, `takeStreamChunk`, `giveBackStreamChunk`, `getStreamBytesReady`, `isStreamReaderWaiting`, `initStreamRequests`, `freeStreamRequest`, `takeStreamRequest`, `openFileAndGetSize`.
+
+## Sound stream file
+
+The chunks of a [stream](#chunk-stream) with sound, as `handleStreamChunk` handles them. The data of a chunk starts at +8.
+
+| Name | Data |
+|---|---|
+| "SCHl" | Head: a [PT](#pt-sound) or [PATl](#patl-sound) sound that describes the samples. It is copied to `streamPatch`, which has room for 5Ch bytes |
+| "SCCl" | Number of sound blocks of the file (4 bytes) |
+| "SCDl" | Sound block: number of samples (4 bytes), then the samples |
+| "SCLl" | Offset in the file at which the reading goes on (4 bytes) |
+| "SCEl" | End |
+
+In the list of the blocks that wait to be played, +0 of a block is the address of the next one, 0 when there is none, -1 when the stream ends there.
+
+Proof: `handleStreamChunk`, `addStreamBlock`, `handleStreamHead`, `handleStreamBlockCount`, `handleStreamJump`, `handleStreamEnd`, `getNextStreamBlock`.
+
+## Music map
+
+A `.map` file, tells in which order the pieces of a `.mus` file are played. A node stands for a piece.
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 4 | 78444650h ("PFDx") |
+| +4 | 1 | Version, has to be 0 |
+| +5 | 1 | Number of the first node |
+| +6 | 1 | Number of nodes |
+| +7 | 1 | Number of parts, which are the columns of the part table |
+| +0Bh | 1 | Number of rows of the part table |
+| +0Ch | 1Ch each | Nodes |
+| | 1 each | Part table, right behind the nodes: the next node when a part is asked for, at row * number of parts + part |
+| | 4 each | For each node the offset of its piece in the `.mus` file, big endian |
+
+A node:
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 1 | Row of the part table |
+| +1 | 1 | Number of followers, room for 8. Without followers the music ends when no part is asked for |
+| +4 | 3 each | Followers: lowest level, highest level (both signed), next node. The first one whose range holds the level of `setMusicChoiceLevel` is taken |
+
+Proof: `openMusicMap`, `startMusicMap`, `queueNextMusicPiece`, `setMusicChoiceLevel`, `requestMusicPart`.
+
 ## Open file
 
 `openFiles`, 20h bytes each, `openFileLimit` records. The handle that the game passes around is the complement (NOT) of
@@ -1397,6 +1611,38 @@ Proof: `openFileHandle`, `readFromFileHandle`, `writeToFileHandle`, `seekFile`, 
 
 Proof: `openUdff`, `readUdffBytes`, `closeUdff`.
 
+## Packed data
+
+Files and blocks that `unpackData` unpacks. The numbers are big endian.
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 1 | Kind, see below. Bit 0 does not choose the kind |
+| +1 | 1 | 0FBh or 32h |
+| +2 | 3 | Size after unpacking |
+
+| Kind | Routine | Packing |
+|---|---|---|
+| 10h | `sub_4B2824` | Bytes, and copies of what was already unpacked |
+| 30h, 32h, 34h | `unpackHuffman` | Codes of variable length (Huffman). With 32h a byte is the difference to the one before, with 34h the difference of the differences |
+| 46h | `unpackBytePairs` | A byte can stand for two others |
+| 4Ah | `unpackRunsAndNibbles` | Runs of equal bytes, and bytes that share their upper half |
+
+Except for 4Ah, a set bit 0 means that 3 more bytes stand before the size, which these routines skip.
+
+Proof: `unpackData`, `getUnpackedSize`, `sub_4B2824`, `unpackHuffman`, `unpackBytePairs`, `unpackRunsAndNibbles`.
+
+## Checksum trailer
+
+The last 0Ch bytes of a loaded file can hold a checksum:
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 4 | "CRCF" |
+| +8 | 4 | CRC of 16 bits of the file without these 0Ch bytes, little endian |
+
+Proof: `hasCrcTrailer`, `isBlockCrcRight`, `calculateCrc16`.
+
 ## .viv archive
 
 Used for the spoken texts, the head and the directory are at `narrationDirectory`. Numbers in the file are big endian.
@@ -1422,7 +1668,18 @@ A piece of a film (`.dct`) with one picture.
 | +14h | 2 | Scale of the quantisation: factor for the 63 coefficients of a table |
 | +18h | | Packed data |
 
-Proof: `getNextMovieFrame`, `playMovie`, `decodeMovieFrame`, `sub_4953DC`, `sub_4929D4`.
+The packed data are 16-bit words, read from the highest bit down. 16x16 pixels have six blocks of 8x8: the colour differences Cr and Cb, then the
+brightness upper left, upper right, lower left and lower right. A block has 10 bits for its first coefficient (signed), then codes of
+variable length up to the code 0FE00h. 1FFh instead of a first coefficient ends the picture. An unpacked code has 16 bits: the
+high 6 are the number of zeros before the coefficient, the low 10 the coefficient (signed).
+
+The codes are listed in `movieCodeLengths` and `movieLongCodeLengths`, 10h bytes each: +0 length in bits (2), +4 code (2), +0Ch the bits of the code word from bit 15
+down (4).
+
+The decoded picture has 4 bytes for two pixels, each 0 to 7Fh: +0 Cr, +1 Cb, +2 brightness of the right pixel, +3 brightness of the left one.
+
+Proof: `getNextMovieFrame`, `playMovie`, `decodeMovieFrame`, `takeStreamChunk`, `setMovieQuantisation`, `buildMovieTables`, `decodeMovieBlock`,
+`unpackMovieCodes`, `readMovieBlock`, `packMoviePixelRow`.
 
 ## .hrz file
 
@@ -1587,7 +1844,20 @@ Proof: `startAnimation`, `stopAnimation`, `getAnimationPose`, `isAnimationPlayin
 | +0Bh | 1 | 1: the direction at +0Ch is used |
 | +0Ch | 2 | Direction of the sound |
 
-Proof: `initSoundOptions`, `playSound`, `playBankSound`, `playPatch`, `sub_4A80C4`.
+Proof: `initSoundOptions`, `playSound`, `playBankSound`, `playPatch`, `startPatchPart`.
+
+## Echo
+
+`echoKind`, one record of 10h bytes.
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 4 | `echoKind`: kind, 0 none |
+| +4 | 4 | `reverbLevel`: strength, 0-7Fh |
+| +8 | 4 | Value of the caller of `setEcho` |
+| +0Ch | 4 | Another one |
+
+Proof: `setEcho`, `setReverbLevel`.
 
 ## Sound banks
 
@@ -1626,14 +1896,14 @@ A sound that is described by a record with the name "TMpl":
 | +4 | 1 | Version, has to be 0 |
 | +5 | 1 | Bits per sample, 8 or 10h |
 | +6 | 1 | Channels, 1 or 2 |
-| +7 | 1 | Packing |
+| +7 | 1 | Packing, see below |
 | +0Ah | 2 | Samples per second |
 | +0Ch | 4 | Length |
-| +10h, +14h | 4 each | Two numbers for the mixer, -1 none. That they are the start and end of a loop is not proven |
+| +10h | 4 | First sample of the loop, -1 none |
+| +14h | 4 | Last sample of the loop, which is still played. 0 or below: no loop. A stream uses neither |
 | +18h | 4 | Offset of the sample, changed to its address after loading |
 
-The other kind, "PT", is a list of fields. A field has its number (1 byte), its length (1 byte; 0FFh: the length follows in 4 bytes)
-and its value, big endian. 0FCh has neither length nor value, 0FEh and 0FFh end the list.
+In a [PT sound](#pt-sound) the sample is described by fields:
 
 | Number | Meaning | Without the field |
 |---|---|---|
@@ -1642,16 +1912,118 @@ and its value, big endian. 0FCh has neither length nor value, 0FEh and 0FFh end 
 | 83h | Packing | 0 |
 | 84h | Samples per second | 5622h |
 | 85h | Length | 0 |
-| 86h, 87h | As +10h and +14h above | -1 |
+| 86h, 87h | First and last sample of the loop, as +10h and +14h above | -1 |
 | 88h | Offset of the sample | |
 | 8Ah | Place for the address of the sample | |
 | 91h | Number that chooses the resampling, `resamplerChoiceOffset` is added | 0 |
 | 92h | Mode of left and right, see [sound voice](#sound-voice) | 0 |
 
-In packing 2, 8 bytes of head are followed by half a byte for each sample. In packing 7 they are followed by 15 bytes for each 28 samples
-of a channel.
+Packings that the mixer knows: 0 none, 7 ADPCM, 8 and 9 linear prediction (both the same, only mono with 16 bits). It has no routine for packing 2.
 
-Proof: `startTmplVoice`, `setTmplSampleAddress`, `startPtVoice`, `setPtSampleAddress`, `writeSilentSamples`.
+In a stream, each block of packing 2 has 8 bytes of head, then half a byte for each sample. In packing 7 the 8 bytes of head are the last
+sample and the one before, 16 bits each, for the first channel and then for the second. 15 bytes for each 28 samples of a channel follow:
+
+- Mono, 15 bytes: the high half of the first byte chooses the filter, the low half is the shift. Then half a byte for each sample, the high one first.
+- Stereo, 30 bytes: the filters of both channels, their shifts, then 28 bytes with half a byte for each channel. The high half is the first channel.
+
+`getPatlSoundFormat` and `getPatchSoundFormat` tell the format of a sound in 8 bytes: +0 share of the echo (field 13h, 0 for PATl), +1 bits per sample, +2 packing, +3
+channels (1 byte each), +4 samples per second (4 bytes).
+
+Proof: `startTmplVoice`, `setTmplSampleAddress`, `startPtVoice`, `setPtSampleAddress`, `writeSilentSamples`, `startMixerVoice`, `readPcmLoopMmx`, `readPcmLoopFloat`,
+`readMonoAdpcmLoopMmx`, `readMonoAdpcmStreamMmx`, `readStereoAdpcmStreamMmx`, `decodeMonoAdpcm16Bit`, `decodeStereoAdpcm16Bit`, `decodeMonoAdpcmFloat`, `decodeStereoAdpcmFloat`.
+
+## PT sound
+
+A sound of one or more parts. A part plays when the velocity and the key of the sound are in its range.
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 2 | 5450h ("PT") |
+| +3 | 1 | Bit 0: prepared, the offsets of the samples are addresses. Bit 1: the fields start at +8, otherwise at +4 |
+| +4 or +8 | | Fields |
+
+A field has its number (1 byte), its length (1 byte; 0FFh: the length follows in 4 bytes) and its value, big endian. 0FCh, 0FDh, 0FEh and 0FFh
+have neither length nor value: 0FDh starts the fields of the [sample](#sound-sample), 0FEh ends a part and 0FFh the last part. 0FCh does nothing.
+
+The fields of a part. While `playPtPatch` reads them, they are kept as 26h numbers of 4 bytes, at number * 4:
+
+| Number | Meaning | Without the field |
+|---|---|---|
+| 0 | 2: the samples come from a stream. Goes to +0Dh of the [voice](#sound-voice) | 1 |
+| 1, 2 | Lowest and highest velocity | 0, 7Fh |
+| 3, 4 | Lowest and highest key | 0, 7Fh |
+| 5 | Voices that may be taken, one bit each | -1 |
+| 6 | Priority | 0 |
+| 7 | Key at which the sample has its own pitch | 3Ch |
+| 8 | Goes to +36h of the voice | -1 |
+| 9 | Number of steps of the envelope | 1 |
+| 0Ah | Range of the pitch (+33h of the voice) in keys | 0 |
+| 0Bh | Number of voices to take | 1 |
+| 0Ch, 0Dh | Left and right, and its random variation | 40h, 0 |
+| 0Eh, 0Fh | Volume, and its random variation | 7Fh, 0 |
+| 10h, 11h | Pitch in cents, and its random variation | 0, 0 |
+| 12h | Offset of a table that changes the volume, +4Ch of the voice | 0 |
+| 13h | Share of the echo | 0 |
+| 15h | The same as 12h for left and right, +50h of the voice | 0 |
+| 17h | The same for the pitch, +54h of the voice | 0 |
+| 19h | Offset of the envelope, +48h of the voice | `defaultEnvelope` |
+| 1Bh | Goes to +0Bh of the voice | 0Fh |
+| 1Ch | Level at which the envelope starts | 7Fh |
+| 1Dh, 1Eh | Offset and length of a table of volumes, +58h of the voice | 0, 0 |
+| 1Fh | Not 0: that table starts at a random place | 0 |
+| 20h, 21h | Offset and length of a table of pitches, +5Ch of the voice | 0, 0 |
+| 22h | Depth of that table in cents | 0 |
+| 23h | Not 0: that table starts at a random place | 0 |
+| 24h | Random pitch in cents that all later parts of the sound share | 0 |
+| 25h | Factor on left and right as the caller asks for | 1 |
+
+The fields 0, 1Bh and 24h keep their value for the parts that follow, the others start again without a value.
+
+Proof: `playPtPatch`, `initPatchSoundFields`, `resetPatchPartFields`, `resolvePatchTables`, `startPatchPart`, `preparePatch`, `markPatchUnprepared`, `getPatchSoundFormat`.
+
+## PATl sound
+
+The same in a fixed layout.
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 4 | 6C544150h ("PATl") |
+| +4 | 1 | Version, has to be 1 |
+| +5 | 1 | 1 once the offsets are addresses |
+| +6 | 1 | 2: the samples come from a stream. Goes to +0Dh of the voice |
+| +7 | 1 | Number of records |
+| +8 | 2 | Pitch in cents, signed |
+| +0Ah | 1 | Left and right, 40h middle |
+| +0Bh | 1 | Volume |
+| +0Ch | 4 | Offset of the records |
+
+A record (44h bytes). The first one whose ranges hold the velocity and the key is played:
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0, +1 | 1 each | Lowest and highest velocity |
+| +2, +3 | 1 each | Lowest and highest key |
+| +4 | 4 | Voices that may be taken, one bit each |
+| +8 | 1 | Priority |
+| +9 | 1 | Key at which the sample has its own pitch |
+| +0Ah | 1 | Number of steps of the envelope |
+| +0Bh | 1 | Goes to +36h of the voice |
+| +0Ch | 1 | Pitch, 0-7Fh, when the caller gives none |
+| +0Dh | 1 | Range of that pitch in keys |
+| +0Eh | 1 | Share of the echo, 7Fh full |
+| +0Fh | 1 | Number of voices to take |
+| +10h, +11h | 1 each | Left and right, and its random variation |
+| +12h, +13h | 1 each | Volume, and its random variation |
+| +14h, +16h | 2 each | Pitch in cents, and its random variation |
+| +18h | 4 | Offset of a table that changes the volume, 0 none |
+| +1Ch | 4 | The same for left and right |
+| +20h | 4 | The same for the pitch |
+| +24h | 4 | Offset of the envelope, see +48h of the [voice](#sound-voice) |
+| +28h | 1Ch | The [sample](#sound-sample), a "TMpl" record |
+
+Each offset is counted from its own place and is changed to an address after loading.
+
+Proof: `playPatlPatch`, `preparePatch`, `getPatlSoundFormat`.
 
 ## Sound channel
 
@@ -1670,26 +2042,51 @@ Proof: `playOnSoundChannel`, `stopSoundChannel`.
 
 | Offset | Size | Meaning |
 |---|---|---|
-| +0 | 4 | Handle, the low 5 bits are the number of the voice |
+| +0 | 4 | Handle, the low 5 bits are the number of the voice. -1 in a further voice of the same sound |
+| +4 | 1 each | Numbers of the further voices, only in the first voice of a sound |
 | +8 | 2 | Number of the sound in its bank |
 | +0Ah | 1 | Bank |
-| +0Ch | 1 | 0 free, 1 plays, 2 set by `sub_4A5678` for a voice whose sound still has other voices in use |
+| +0Bh | 1 | Field 1Bh of the PT sound, always 0Fh for PATl. For a stream, `getStreamTimeBuffered` divides the waiting blocks * 1000 by it |
+| +0Ch | 1 | 0 free, 1 plays, 2 the voice with +3Ah has ended while other parts of its sound (+3Bh) are in use |
+| +0Dh | 1 | Field 0 of the PT sound or +6 of the PATl sound |
 | +0Eh | 1 | Priority: the lowest one is replaced first |
 | +0Fh | 1 | Left and right, current value |
-| +10h | 2 | Pitch in cents |
+| +10h | 2 | Pitch in cents, before the changes by +33h and +5Ch |
+| +12h | 2 | Resulting pitch in cents |
 | +14h | 4 | Time at which it started |
 | +18h | 4 | Change of the volume per tick |
 | +1Ch | 4 | Volume to reach, 16.16 |
 | +20h | 4 | Volume, 16.16 |
 | +24h | 4 | Change of the envelope per tick |
 | +28h | 4 | Envelope, 16.16 |
+| +2Ch | 4 | Ticks left in the present step of the envelope |
 | +30h | 1 | Volume from the velocity |
 | +31h | 1 | Resulting volume |
 | +32h | 1 | Left and right as the sound itself asks for |
 | +33h | 1 | Pitch, 0-7Fh |
-| +39h | 1 | Share of the reverb |
+| +34h | 1 | Number of steps of the envelope. The sound stops after the last one |
+| +35h | 1 | Present step of the envelope |
+| +36h | 1 | Field 8 of the PT sound or +0Bh of the PATl record, its use is not known |
+| +37h | 1 | Factor on left and right, only for PT sounds |
+| +38h | 1 | Share of the echo that the sound itself asks for, only for PT sounds. It is multiplied by +39h and `reverbLevel` |
+| +39h | 1 | Share of the echo that the caller asks for |
+| +3Ah | 1 | 1 in the voice of the part of a sound that was started last |
 | +3Bh | 1 | Number shared by the voices of one sound, 0 none |
-| +42h | 2 | Range of the pitch, 0: the pitch has no effect |
+| +3Ch | 1 | Length of the table +58h |
+| +3Dh | 1 | Length of the table +5Ch |
+| +3Eh | 1 | Place in the table +58h |
+| +3Fh | 1 | Place in the table +5Ch |
+| +40h | 2 | Depth of the table +5Ch, in cents for 40h steps |
+| +42h | 2 | Range of the pitch +33h, in cents for 40h steps. 0: the pitch has no effect |
+| +44h | 1 | Number of the first voice of the sound, only in a further voice |
+| +48h | 4 | Address of the envelope, 8 bytes for each step: ticks (below 0 without end) and the level to reach |
+| +4Ch | 4 | Address of a table that turns the resulting volume into another one, 0 none |
+| +50h | 4 | The same for left and right |
+| +54h | 4 | The same for the pitch +33h |
+| +58h | 4 | Address of a table of volumes that runs in a circle, one signed byte for each tick, 7Fh full, 0 none |
+| +5Ch | 4 | Address of a table of pitches that runs in a circle, one signed byte for each tick, 40h is no change, 0 none |
+
+A tick is a run of `updateSoundVoices`.
 
 The sample of each voice is described in a second table, 10h records of 10h bytes from `voiceSampleRates` on:
 
@@ -1706,9 +2103,147 @@ The sample of each voice is described in a second table, 10h records of 10h byte
 | +0Ah | 2 | `voiceAzimuths`: direction of the sound |
 | +0Ch | 4 | `voiceSampleLengths`: length, 0 for a stream |
 
-Proof: `sub_4A80C4`, `sub_4A53BC`, `sub_4A8BF0`, `sub_4A5170`, `sub_49E020`, `sub_49DBA8`, `setSoundPan`,
+Proof: `startPatchPart`, `allocateSoundVoices`, `updateVoiceVolume`, `updateSoundVoices`, `applySoundPitch`, `setReverbLevel`, `setSoundPan`,
 `fadeSoundVolume`, `stopSound`,
-`findSoundVoice`, `sub_4A5678`, `startTmplVoice`, `startPtVoice`, `setVoicePan`, `setVoiceAzimuth`, `setVoiceVolume`.
+`findSoundVoice`, `releaseSoundVoice`, `startTmplVoice`, `startPtVoice`, `setVoicePan`, `setVoiceAzimuth`, `setVoiceVolume`, `playPatlPatch`, `playPtPatch`,
+`updateVoicePitch`, `setSoundEchoShare`, `getStreamTimeBuffered`.
+
+## Mixer voice
+
+`dword_5A179C`, 10h records of 0DE4h bytes: what the mixer needs for each [sound voice](#sound-voice). The mixer has two sets of routines, one that works with
+numbers of 16 bits when `cpuHasMmx` is set and one that works with floats.
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 1 | 1 in use |
+| +1, +2 | 1 each | Present level left and right |
+| +3 | 1 | Share of the echo |
+| +4, +5 | 1 each | Level left and right to reach |
+| +6, +7 | 1 each | Step towards it, 1 or -1 |
+| +8 | 1 | Resulting level in the echo, 0 none |
+| +0Ch | | [Sample reader](#sample-reader), up to 0D54h bytes |
+| +0D60h | 4 | Its address |
+| +0D64h | | [Resampler](#resampler), up to 2Ch bytes |
+| +0D90h | 18h | Mixing levels |
+| +0DA8h | 4 | Routine that reads samples. Its result is below 0 when the sound is over |
+| +0DACh | 4 | Routine that tells the position in the sample, 0 for a loop or a stream. Nothing calls it |
+| +0DB0h | 4 | Routine that sets the step of the resampler |
+| +0DB4h | 4 | Routine that tells how many samples are needed for a number of output samples |
+| +0DB8h | 4 | Routine that resamples |
+| +0DBCh | 4 | Routine that sets the mixing levels |
+| +0DC0h | 4 | Routine that mixes |
+| +0DC4h | 18h | Mixing levels for the echo |
+| +0DDCh | 4 | Routine that sets them |
+| +0DE0h | 4 | Routine that mixes into `echoMixBuffer` |
+
+The mixing levels depend on the format:
+
+| Format | Levels | Routine that mixes | Routine that sets the levels |
+|---|---|---|---|
+| Float, mono and stereo | +0 left, +4 right, floats, 1.0 for the level 7Fh | +8 | +0Ch |
+| MMX, mono | +0 left, +8 right, each level * 100h as four 16-bit numbers | +10h | +14h |
+| MMX, stereo | +0 left, right, left, right, level * 100h as 16-bit numbers | +8 | +0Ch |
+
+The last two columns are the addresses of the fields +0DC0h and +0DBCh (or +0DE0h and +0DDCh) of the mixer voice.
+
+Proof: `startMixerVoice`, `mixVoiceWithLevelRamp`, `mixBlock`, `stopMixerVoice`, `setMixerVoiceStep`, `updateVoiceEchoLevel`, `setMixerVoiceLevels`, `setMixerVoiceEcho`, `initMonoFloatMixer`, `setMonoFloatMixerLevels`, `initStereoFloatMixer`,
+`setStereoFloatMixerLevels`, `initMono8BitMixer`, `setMono8BitMixerLevels`, `initStereo8BitMixer`, `setStereo8BitMixerLevels`, `initMono16BitMixer`, `initStereo16BitMixer`.
+
+## Resampler
+
+Turns the samples of a voice into those of the mix, up to 2Ch bytes in the [mixer voice](#mixer-voice). `resamplerChoiceOffset` and the sound choose between
+two kinds. The one that blends neighbouring samples:
+
+| Meaning | Mono float | Stereo float | Mono 8 bits | Stereo 8 bits | Mono 16 bits | Stereo 16 bits |
+|---|---|---|---|---|---|---|
+| Place in the source, whole samples | +0 | +0 | +0 | +0 | +0 | +0 |
+| Fraction of it, 16 bits | +4 | +4 | +4 | +4 | +4 | +4 |
+| Step: source samples for each output sample, 16.16 | +8 | +8 | +8 | +8 | +8 | +8 |
+| Sample at the place, for a step below 1.0 | +0Ch | +0Ch, +10h | +0Ch | +0Ch, +0Dh | +0Ch | +0Ch, +0Eh |
+| Last sample read | +10h | +14h, +18h | +0Dh | +0Eh, +0Fh | +0Eh | +10h, +12h |
+| 1: the first of the two counts (1 byte) | +14h | +1Ch | +0Eh | +10h | +10h | +14h |
+| 1: the second of the two counts (1 byte) | +15h | +1Dh | +0Fh | +11h | +11h | +15h |
+| Place at which the next call starts, for a step above 1.0 (1 byte) | +16h | +1Eh | +10h | +12h | +12h | +16h |
+| Address of the field with the routine for the step | +18h | +20h | +14h | +14h | +14h | +18h |
+| The same for the routine that counts the input | +1Ch | +24h | +18h | +18h | +18h | +1Ch |
+| The same for the routine that resamples | +20h | +28h | +1Ch | +1Ch | +1Ch | +20h |
+
+The one that repeats or leaves out samples, used only without MMX:
+
+| Meaning | Mono | Stereo |
+|---|---|---|
+| Fraction of the place in the source, 16 bits | +0 | +0 |
+| Step, 16.16 | +4 | +4 |
+| Last sample made | +8 | +8, +0Ch |
+| 1: it is used again. Happens only with a step of 0 | +0Ch | +10h |
+| Addresses of the fields with the three routines, in the order of the table above | +10h, +14h, +18h | +14h, +18h, +1Ch |
+
+Proof: `initMonoPointResampler`, `resampleMonoPoint`, `initStereoPointResampler`, `resampleStereoPoint`, `initMonoFloatResampler`, `resampleFasterMonoFloat`, `resampleSlowerMonoFloat`, `initStereoFloatResampler`, `initMono8BitResampler`, `initStereo8BitResampler`, `initMono16BitResampler`, `resampleSlowerMono16Bit`,
+`initStereo16BitResampler`, `resampleFasterStereo16Bit`, `resampleSlowerStereo16Bit`, `chooseMixerRoutines`.
+
+## Sample reader
+
+The state of the routine that reads the samples of a [mixer voice](#mixer-voice). `mono8BitSampleInitRoutine` is the first entry of a table of routines that prepare it, three for
+each kind of sample: plays once, loop, stream. In all layouts the address of the data in a stream is 1 before the first block and 0 after the last, and the last sample of a loop is
+still played.
+
+Samples without packing. "Shift" is how far a number of samples is shifted to get bytes:
+
+| Meaning | MMX once | MMX loop | MMX stream | Float once | Float loop | Float stream |
+|---|---|---|---|---|---|---|
+| Address of the data | +0 | +0 | +0 | +0 | +0 | +0 |
+| Position | +4 | +4 | +8 | +4 | +4 | +8 |
+| Length | +8 | | +4 | +8 | | +4 |
+| First and last sample of the loop | | +8, +0Ch | | | +8, +0Ch | |
+| Shift of the input | +0Ch | +10h | +0Ch | +0Ch | +10h | +0Ch |
+| Shift of the output | | | | +10h | +14h | +10h |
+| 1: 16 bits, 0: 8 bits | | | | +14h | +18h | +14h |
+| 1: stereo, 0: mono | | | | +18h | +1Ch | +18h |
+
+ADPCM (packing 7). The sizes are in brackets where they are not 4. "Kept" are samples that were decoded but not asked for yet:
+
+| Meaning | MMX mono | MMX stereo | Float mono | Float stereo |
+|---|---|---|---|---|
+| Samples to decode, 1Ch less after each block | +0 | +0 | +0 | +0 |
+| Last sample | +6 (2) | +6, +0Ah (2 each) | +4 | +4, +0Ch |
+| The one before | +4 (2) | +4, +8 (2 each) | +8 | +8, +10h |
+| Block to decode | +8 | +0Ch | +0Ch | +14h |
+| Destination | +0Ch | +10h | +10h | +18h |
+| Address of the data | +10h | +14h | +14h | +1Ch |
+| Length, for a stream that of the block | +14h | +18h | +18h | +20h |
+| Samples decoded | +18h | +1Ch | +1Ch | +24h |
+| Once and stream: number of kept samples | +1Ch (2) | +20h (2, in a stream 4) | +20h | +28h |
+| Once and stream: kept samples | +1Eh | +24h | +24h | +2Ch |
+| Once and stream: size of the record | 54h | 90h | 90h | 104h |
+| Loop: first sample | +1Ch | +20h | +20h | +28h |
+| Loop: last sample | +20h | +24h | +24h | +2Ch |
+| Loop: number of kept samples | +24h (2) | +28h (2) | +28h | +30h (2) |
+| Loop: kept samples | +26h | +2Ch | +2Ch | +34h |
+| Loop: last sample and the one before at the block with the start of the loop | +94h (4) | +108h (8) | +108h (8) | +1ECh (10h) |
+| Loop: address of the field with the read routine | +98h | +110h | +110h | +1FCh |
+| Loop: size of the record | 9Ch | 114h | 114h | 200h |
+
+When a stereo sample plays once, the number of kept samples counts left and right separately.
+
+Linear prediction (packing 8 and 9). The first 0D44h bytes belong to the decoder:
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 4 | Address of the next byte |
+| +4 | 4 | Bits read ahead, the lowest come first |
+| +8 | 4 | Number of them |
+| +0Ch | 4 | 1: only every second pulse is stored |
+| +10h | 4 | When the first code of a block (6 bits) is below this number, its pulses are stored as codes of variable length |
+| +14h | 100h | 64 pulse levels, floats, each one the one before times a fixed ratio |
+| +114h | 30h | 12 reflection factors of the filter, floats |
+| +144h | 30h | Last 12 samples, the newest first |
+| +174h | 510h | Last 324 pulses |
+| +684h | 6C0h | Decoded block of 432 samples |
+| +0D44h | | Once: length, samples left of the block, position. Stream: address of the data, length, position, samples left of the block. 4 bytes each |
+
+Proof: `startMixerVoice`, `readPcmSampleMmx`, `readPcmLoopMmx`, `readPcmStreamMmx`, `readPcmSampleFloat`, `readPcmLoopFloat`, `readPcmStreamFloat`, `readMonoAdpcmSampleMmx`, `initMonoAdpcmSampleMmx`, `readMonoAdpcmLoopMmx`, `readMonoAdpcmBeforeLoopMmx`, `readMonoAdpcmStreamMmx`,
+`readStereoAdpcmSampleMmx`, `initStereoAdpcmSampleMmx`, `readStereoAdpcmLoopMmx`, `readStereoAdpcmBeforeLoopMmx`, `readStereoAdpcmStreamMmx`, `readMonoAdpcmSampleFloat`, `initMonoAdpcmSampleFloat`, `readMonoAdpcmLoopFloat`, `readMonoAdpcmBeforeLoopFloat`, `readMonoAdpcmStreamFloat`, `readStereoAdpcmSampleFloat`, `initStereoAdpcmSampleFloat`, `readStereoAdpcmLoopFloat`,
+`readStereoAdpcmBeforeLoopFloat`, `readStereoAdpcmStreamFloat`, `takeBits`, `applyPredictionFilter`, `startLinearPredictionDecoder`, `decodeLinearPredictionBlock`, `readLinearPredictionSampleMmx`, `readLinearPredictionStreamMmx`.
 
 ## Sound listener
 
@@ -1842,26 +2377,27 @@ Proof: `sendPlayerSettings`, `receivePlayerSettings`, `drawNetworkPlayers`, `sta
 | Offset | Size | Meaning |
 |---|---|---|
 | +4 | 4 | 0 not connected. With TCP 1, in the packet layer the updates left until the connection counts as lost |
-| +0Ch | 4 | Address of the driver, `tcpConnectionDriver` or `packetConnectionDriver`: +0 kind, then the routines +4 open, +8 send, +0Ch update, +10h close |
+| +0Ch | 4 | Address of the driver, `tcpConnectionDriver` or `packetConnectionDriver`: +0 kind, then the routines +4 open, +8 send, +0Ch update (0 none), +10h close |
 | +10h | 4 | Data of the driver: [TCP send buffer](#tcp-listener) or [packet layer record](#packet-layer) |
 | +14h | 4 | Routine asked while the connection is being opened. Another result than 0 ends the wait |
 | +18h | 4 | Routine for a lost connection |
 | +1Ch | 4 | Routine called when +4 has run out, its result is the new +4. 0 none |
 | +20h | 4 | Routine for a received message. It returns 0 when it does not take the message |
-| +24h | 4 | Packet layer: updates until a confirmation is sent alone, first value of +2Ch of its record. `setUpConnection` sets this field and the next two to a quarter of `ticksPerSecond` |
+| +24h | 4 | Packet layer: updates until a confirmation is sent alone, first value of +2Ch of its record. `openConnection` sets this field and the next two to 2, 4 and 6, `setUpConnection` to a quarter of `ticksPerSecond`, a [packet session](#packet-session) to 1/30, 1/15 and 1/15 of it |
 | +28h | 4 | Packet layer: updates until a request to send a packet again is repeated |
 | +2Ch | 4 | Packet layer: updates until a data packet is sent again |
 | +30h | 14h | TCP: address of the other side |
-| +44h | 4 | TCP: socket, -1 none |
+| +44h | 4 | TCP: socket, -1 none. Packet session: 0 not connected, below 0 nothing received yet, 1 data received |
 | +48h | 4 | [Session](#network-session) |
 
 Proof: `setConnectionCallbacks`, `openTcpConnection`, `closeTcpConnection`, `dropTcpConnection`, `receiveTcpPacket`, `addTcpConnectionToSelect`,
 `openPacketConnection`, `updatePacketConnection`, `dropPacketConnection`, `getPacketConfirmation`, `sendControlPacket`, `sendDataPacket`,
-`runTcpListener`, `sub_48A188`, `setUpConnection`.
+`runTcpListener`, `openConnection`, `updateConnection`, `setUpConnection`, `connectPacketSession`, `connectPacketLink`, `readPacketLink`, `writePacketLink`.
 
 ## Network session
 
-`networkSessionRecord`, 0ACh bytes: the network game that this computer has created or joined.
+`networkSessionRecord`, 0ACh bytes: the network game that this computer has created or joined. There are two kinds: with TCP, or as a
+[packet session](#packet-session) of a service that only sends single packets. Nothing in this version starts the second kind.
 
 | Offset | Size | Meaning |
 |---|---|---|
@@ -1869,34 +2405,116 @@ Proof: `setConnectionCallbacks`, `openTcpConnection`, `closeTcpConnection`, `dro
 | +8 | 4 | [Network service](#network-service) |
 | +0Ch | 4 | [Listener](#tcp-listener) |
 | +10h | 4 | Routine asked whether a caller may stay |
-| +14h | 4 | Routine asked whether a player may join the game, 0 none |
+| +14h | 4 | TCP: routine asked whether a player may join the game, 0 none. Packet session: [game record](#packet-session) on the host, 0 on other computers |
+| +18h | 4 | Packet session: [request](#packet-session) that waits for an answer, 0 none |
 | +1Ch | 14h | Address of the game, which is that of its host |
+| +30h | 14h | Address of this computer. The 5Ch bytes from here on are sent when a game is joined |
 | +44h | 33h | Text given when the session was opened |
 | +78h | 13h | Name of the player |
 | +8Ch | 10h | Number of the program (`networkGameGuid`), sent with every request |
 | +9Ch | 4 | 1 while the session is open |
-| +0A0h | 4 | Not 0 once a game is created or joined, 0 again after leaving it |
-| +0A4h | 4 | The same |
+| +0A0h | 4 | TCP: not 0 once a game is created or joined, 0 again after leaving it. Packet session: on the host the updates until it sends the next sign of life |
+| +0A4h | 4 | TCP: the same. Packet session: on a computer that has joined the updates until the host counts as lost, 0 without a game |
+| +0A8h | 4 | Packet session: number of open links |
 
 The session routines:
 
 | Offset | Size | Meaning |
 |---|---|---|
-| +4 | 4 | Routine: report the services to the callback of `sub_48B02C`, 0 none |
+| +0 | 4 | Kind: 0 packet session, 1 TCP |
+| +4 | 4 | Routine: report the services to the callback of `reportNetworkServices`, 0 none. That of TCP only returns 1. When there is none, `openNetworkSession` compares the number of the service |
 | +8 | 4 | Routine: open a session |
 | +0Ch | 4 | Routine: close it |
 | +10h | 4 | Routine: list the games |
 | +14h | 4 | Routine: join a game |
+| +18h | 4 | Routine: get the description of a game. Nothing calls it |
 | +1Ch | 4 | Routine: create a game |
+| +20h | 4 | Routine: replace the description of the own game. Nothing calls it |
 | +24h | 4 | Routine: with edx = 0 close the game to new players, with 1 end it |
 | +28h | 4 | Routine: open the game to new players |
 | +2Ch | 4 | Routine: leave the game |
+| +30h | 4 | Routine: list the players of a game. Nothing calls it |
 | +34h | 4 | Routine: a player has left |
 | +38h | 4 | Routine: connect |
 
-Proof: `sub_48B0B4`, `sub_48B1FC`, `sub_48B238`, `sub_48B244`, `sub_48B25C`, `sub_48B274`, `sub_48B280`, `sub_48B28C`, `sub_48B2C0`, `sub_48B2CC`,
-`sub_48E2C8`, `sub_48E350`, `sub_48E438`, `sub_48E5A0`, `sub_48E75C`, `sub_48E844`, `askForHostAddress`, `joinNetworkGame`, `createNetworkGame`,
-`listNetworkGames`.
+Proof: `openNetworkSession`, `closeNetworkSession`, `findSessionGames`, `joinSessionGame`, `createSessionGame`, `closeSessionGame`, `reopenSessionGame`, `leaveSessionGame`, `removeSessionPlayer`, `connectInSession`,
+`openTcpSession`, `closeTcpSession`, `joinServerGame`, `createServerGame`, `closeServerGame`, `leaveServerGame`, `askForHostAddress`, `joinNetworkGame`, `createNetworkGame`,
+`listNetworkGames`, `returnOneTcpSession`, `getServerGameDescription`, `setServerGameDescription`, `listGamePlayers`, `updatePacketSession`, `openPacketSession`, `getPacketGameDescription`, `createPacketGame`, `setPacketGameDescription`, `listPacketPlayers`,
+`sendPacketSessionRequest`, `handlePacketSessionMessage`.
+
+## Packet session
+
+A [session](#network-session) of a service that sends single packets, with the routines `packetSessionDriver`. Nothing in this version starts one. The host keeps the
+game record, 88h bytes and 64h more for each place. There is one place less than the highest number of players:
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +4 | 4 | Session |
+| +8 | 4 | 1 while the game is closed to new players |
+| +0Ch | 30h | Name made from the number of the program, by which the service finds the game. Empty while the game is closed |
+| +3Ch | 10h | Text that a player must give to join, empty for none |
+| +4Ch | 4 | Routine asked whether a player may join, 0 none |
+| +50h | 4 | One bit for each place in use |
+| +54h | 34h | Description of the game: +0 name (20h bytes), +20h four numbers, +30h highest number of players |
+| +88h | 64h each | Places: +0 player record (5Ch bytes), +5Ch updates until the player counts as lost, +60h number of the place |
+
+A player record, also at +30h of the session: +0 address (14h bytes), +14h text (33h bytes), +48h name (13h bytes).
+
+A request for which a computer waits (50h bytes):
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 4 | Number, 0 for a search and after the answer |
+| +4 | 4 | 0 until the answer comes, then 1. After joining 1, or -1 wrong text, -2 no free place, -3 refused |
+| +8 | 4 | One bit for each player, from the answer |
+| +0Ch | 4 | Text of a search, only stored |
+| +10h | 4 | Session |
+| +14h | 4 | Routine for each game found, 0 once it has returned 0 |
+| +18h | 4 | Routine for each player, 0 once it has returned 0 |
+| +1Ch | 34h | Description of the game, from the answer |
+
+Proof: `createPacketGame`, `closePacketGame`, `reopenPacketGame`, `addPacketPlayer`, `findPacketPlayer`, `sendPacketSessionRequest`, `handlePacketSessionMessage`, `updatePacketSession`, `findPacketGames`, `joinPacketGame`, `getPacketGameDescription`, `listPacketPlayers`.
+
+## Session message
+
+What the sessions send to find, join and leave games. The code of a message is 0EAh and three letters, for example 0EA616464h for "add".
+
+In a [packet session](#packet-session) the code goes beside the data. "srv" has only the name that is searched, "dat" only the data of the
+connection, "ola", "opn" and "no!" have nothing. The others, with big endian numbers:
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 4 | Number of the request |
+| +4 | 14h | Address of the game |
+| +18h | 10h | "add": text for joining, otherwise number of a player or result |
+| +1Ch | | "ply": player record. "rsp": number of the place |
+| +28h | | "dec": description of the game. "add": player record |
+| +6Ch | 4 | "dec": one bit for each player |
+
+| Code | Meaning |
+|---|---|
+| "add", "rsp" | Join a game, and the answer |
+| "req", "srv", "dec" | Ask for the description of a game, search for games by name, and the answer to both |
+| "get", "ply", "bad" | Ask for a player (-1 is the host), his record, no such player |
+| "ola" | Sign of life |
+| "opn", "no!" | Ask to open a connection, refused |
+| "out", "bye" | The player or the game is gone |
+| "dat" | Data of a connection |
+
+With TCP the messages go to a game server and back (`gameServerConnection`, `receivedServerMessage`). What is sent starts with the number of the program (10h bytes), then follows the
+message with its code at +0. Sent are "gam" (list the games), "add" (join), "req" (description), "new", "rtd", "nwa" or "rta" (create), "upd" (new description), "sht"
+(close the game to new players), "alw" (open it again), "die" (end it), "bye" (leave), "rmv" (a player has left), "res" (answer to a player who wants to join) and "get" (ask for a player). A message from the server:
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 4 | Code: "dec", "anp" (a player wants to join), "huh" (ends the game) and others |
+| +4 | 14h | Address of the game. In "anp" it only goes back with the answer |
+| +18h | 4 | Result of joining, big endian, above 0 when it worked |
+| +28h | | Description of the game or player record |
+| +6Ch | 40h | One bit for each player. In "anp" the number of the request is at +84h |
+
+Proof: `sendPacketGameDescription`, `handlePacketSessionMessage`, `joinPacketGame`, `sendServerRequest`, `serveServerConnection`, `findServerGames`, `joinServerGame`, `getServerGameDescription`, `createServerGame`, `setServerGameDescription`, `closeServerGame`, `reopenServerGame`, `leaveServerGame`,
+`listGamePlayers`, `removeGamePlayer`.
 
 ## Network game
 
@@ -1918,7 +2536,7 @@ The computers that want to join, `joinRequests`, a ring of 6 records of 1Dh byte
 | +0 | 9 | Name of the player |
 | +9 | 14h | Address |
 
-Proof: `createNetworkGame`, `addFoundNetworkGame`, `listNetworkGames`, `addJoinRequest`, `takeJoinRequest`, `updateNetworkPlayers`, `sub_48E5A0`.
+Proof: `createNetworkGame`, `addFoundNetworkGame`, `listNetworkGames`, `addJoinRequest`, `takeJoinRequest`, `updateNetworkPlayers`, `createServerGame`.
 
 ## Network service
 
@@ -1932,20 +2550,33 @@ Proof: `createNetworkGame`, `addFoundNetworkGame`, `listNetworkGames`, `addJoinR
 | +18h | 4 | Routine: stop |
 | +1Ch | 4 | Routine: open a listener |
 | +20h | 4 | Routine: close a listener |
+| +28h | 4 | Routine: make a name known, 0 when that failed |
+| +2Ch | 4 | Routine: gets that name when the game is closed or left |
+| +30h | 4 | Routine: start a search for a name. Returns a handle, 0 to try again |
+| +34h | 4 | Routine: end the search |
 | +38h | 4 | Routine: turn the name of a computer into an address |
 | +3Ch | 4 | Routine: compare two addresses |
 | +40h | 4 | Routine: get the own address |
+| +44h | 4 | Routine: gets an address before it is used, 0 none |
+| +48h | 4 | Routine: not 0 when data can be sent |
+| +4Ch | 4 | Routine: not 0 when there is something to read |
+| +50h | 4 | Routine: send a packet with a code, not 0 when it was sent |
+| +54h | 4 | Routine: receive a packet, returns its size. The code is 0 when there was none |
+| +58h | 4 | Routine called when a link is opened or closed, its meaning is not known |
+
+Only a [packet session](#packet-session) uses +28h to +34h and +44h to +58h. In `tcpService` the first four only return 0 and the others are empty.
 
 The menu chooses from a list of its own, `networkServiceList`, up to 10 records of 24h bytes:
 
 | Offset | Size | Meaning |
 |---|---|---|
 | +0 | 0Fh | Name |
-| +0Fh | 1 | 0 for the own TCP, 1 for a service reported by `sub_48B02C` |
+| +0Fh | 1 | 0 for the own TCP, 1 for a service reported by `reportNetworkServices` |
 | +10h | 10h | Number of the service (GUID) |
 
-Proof: `registerTcpService`, `openTcpListener`, `closeTcpListener`, `resolveTcpAddress`, `getTcpListenerAddress`, `sub_48E2C8`, `sub_48E350`,
-`sub_48B2F0`, `sub_48B2FC`, `buildNetworkServiceList`, `addNetworkServiceEntry`.
+Proof: `registerTcpService`, `openTcpListener`, `closeTcpListener`, `resolveTcpAddress`, `getTcpListenerAddress`, `openTcpSession`, `closeTcpSession`,
+`areSessionAddressesEqual`, `resolveSessionAddress`, `buildNetworkServiceList`, `addNetworkServiceEntry`, `sendPacketSessionRequest`, `receivePacketSessionMessages`, `findPacketGames`, `createPacketGame`,
+`closePacketGame`, `connectPacketLink`, `disconnectPacketLink`, `getPacketLinkRoom`, `isPacketLinkReadable`, `readPacketLink`, `writePacketLink`.
 
 ## TCP listener
 
