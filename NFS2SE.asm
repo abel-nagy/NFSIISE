@@ -185745,9 +185745,9 @@ loc_48E5C9:
 	lea eax, [esp+5Ch]
 	mov edx, esi
 	call strncpy_
-	cmp dword [dword_4DBB68], 0
+	cmp dword [serverCreateCodeA], 0
 	jz loc_48E6A6
-	cmp dword [dword_4DBB64], 0
+	cmp dword [serverCreateCodeRt], 0
 	jz loc_48E69C
 	mov eax, 0EA727461h
 
@@ -185796,7 +185796,7 @@ loc_48E69C:
 	jmp loc_48E61A
 
 loc_48E6A6:
-	cmp dword [dword_4DBB64], 0
+	cmp dword [serverCreateCodeRt], 0
 	jz loc_48E6B9
 	mov eax, 0EA727464h
 	jmp loc_48E61A
@@ -186181,7 +186181,7 @@ loc_48EA23:
 	jnz loc_48EAA3
 	mov ecx, 4
 	lea eax, [esp+0ECh]
-	mov edx, dword_564410
+	mov edx, receivedServerPlayer
 	mov eax, [eax]
 	bswap eax
 	neg ecx
@@ -186222,7 +186222,7 @@ loc_48EAE3:
 loc_48EAF2:
 	mov ecx, 4
 	lea eax, [esp+0ECh]
-	mov edx, dword_564410
+	mov edx, receivedServerPlayer
 	mov eax, [eax]
 	bswap eax
 	neg ecx
@@ -187410,7 +187410,7 @@ loc_4928F7:
 
 loc_49290C:
 	add eax, 4
-	mov dword dword_564758[eax], ecx
+	mov dword lastMovieBlueValue[eax], ecx
 	cmp eax, edx
 	jl loc_49290C
 
@@ -187430,7 +187430,7 @@ loc_492919:
 
 loc_49293B:
 	add eax, 4
-	mov dword dword_564758[eax], edx
+	mov dword lastMovieBlueValue[eax], edx
 	cmp eax, 80h
 	jnz loc_49293B
 	xor ebx, ebx
@@ -187459,7 +187459,7 @@ loc_49294D:
 
 loc_492999:
 	add eax, 4
-	mov dword dword_56C758[eax], ecx
+	mov dword lastMovieCode[eax], ecx
 	cmp eax, edx
 	jl loc_492999
 
@@ -187502,7 +187502,7 @@ loc_4929E8:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov dword dword_56CF58[ecx], eax
+	mov dword lastMovieLongCode[ecx], eax
 	cmp ecx, 100h
 	jnz loc_4929E8
 	pop edx
@@ -187836,7 +187836,7 @@ loc_492D77:
 	shl ebp, 17h
 	inc ebx
 	add eax, ebp
-	mov dword dword_56E7C4[edx], eax
+	mov dword lastYuvBlueDifference[edx], eax
 	cmp ecx, 40h
 	jl loc_492D77
 	mov edx, 0FFFFFF67h
@@ -187871,7 +187871,7 @@ loc_492E76:
 
 loc_492E85:
 	add eax, ebx
-	mov dword dword_56E164[ecx], eax
+	mov dword yuvRedPixelsMiddle[ecx], eax
 	inc edx
 	add ecx, 4
 	cmp edx, 99h
@@ -187908,7 +187908,7 @@ loc_492EE8:
 	add ecx, 4
 	add eax, ebx
 	inc edx
-	mov dword dword_56DCF0[ecx], eax
+	mov dword yuvGreenPixelsMiddle[ecx], eax
 	cmp edx, 83h
 	jl loc_492EAF
 	mov edx, 0FFFFFF4Fh
@@ -187940,7 +187940,7 @@ loc_492F3F:
 	add ecx, 4
 	add eax, ebx
 	inc edx
-	mov dword dword_56D820[ecx], eax
+	mov dword yuvBluePixelsMiddle[ecx], eax
 	cmp edx, 0B1h
 	jl loc_492F18
 	add esp, 10h
@@ -188699,7 +188699,7 @@ loc_493904:
 
 loc_493910:
 	mov ecx, 1
-	mov dword [dword_4DD3B0], ecx
+	mov dword [unusedFastReadFlag], ecx
 	mov dword [reducedReadTimePerByte], ecx
 	jmp loc_4938E6
 ;measureReadSpeed endp
@@ -191094,7 +191094,7 @@ loc_49576F:
 	ret
 ;takeStreamRequest endp
 
-;Starts to take sound blocks from a stream without playing them, and runs the periodic tasks until enough wait or the time is over. eax = stream, edx = number of blocks, ebx = time limit in soundTicks, ecx = a number kept in dword_4DCE68, which nothing reads, stack = byte for streamWaitsAtEnd. Returns the number of blocks, or an error below 0
+;Starts to take sound blocks from a stream without playing them, and runs the periodic tasks until enough wait or the time is over. eax = stream, edx = number of blocks, ebx = time limit in soundTicks, ecx = a number kept in unusedPrebufferNumber, which nothing reads, stack = byte for streamWaitsAtEnd. Returns the number of blocks, or an error below 0
 prebufferStream: ;SUBROUTINE
 	push esi
 	push edi
@@ -191147,9 +191147,9 @@ loc_4957CE:
 	mov byte [streamFilesRequested], dl
 	mov byte [streamFilesStarted], dl
 	mov dword [streamBlocksToStart], esi
-	mov dword [dword_4DCE68], ecx
+	mov dword [unusedPrebufferNumber], ecx
 	mov byte [streamPlayerState], 1
-	mov byte [byte_4DCEE7], 0FFh
+	mov byte [streamHeadsUntilHold], 0FFh
 	mov ecx, dword [soundTicks]
 	add ecx, ebx
 	xor ebx, ebx
@@ -191247,7 +191247,7 @@ loc_4958F6:
 	mov byte [lastStreamFile], al
 	mov byte [streamStartsItself], 1
 	xor esi, esi
-	mov dword [dword_4DCE68], esi
+	mov dword [unusedPrebufferNumber], esi
 	mov al, [edx+8]
 	mov byte [streamVolume], al
 	mov al, [edx+7]
@@ -191264,7 +191264,7 @@ loc_4958F6:
 	xor bl, bl
 	mov byte [streamFilesStarted], bl
 	mov dword [streamBlocksToStart], 0Fh
-	mov byte [byte_4DCEE7], 0FFh
+	mov byte [streamHeadsUntilHold], 0FFh
 	xor al, al
 	mov byte [streamFormatKnown], al
 	call resetStreamPlayer
@@ -191484,7 +191484,7 @@ loc_495B77:
 	call enterSoundLock
 	mov dl, 0FFh
 	call freeStreamBlocks
-	mov byte [byte_4DCEE7], dl
+	mov byte [streamHeadsUntilHold], dl
 	xor dh, dh
 	mov byte [streamFormatKnown], dh
 	mov byte [streamFilesRequested], dh
@@ -191821,10 +191821,10 @@ handleStreamHead: ;SUBROUTINE
 	sub esp, 10h
 	mov ebp, eax
 	mov ebx, 8
-	cmp byte [byte_4DCEE7], 0
+	cmp byte [streamHeadsUntilHold], 0
 	jle loc_495EE4
-	mov al, byte [byte_4DCEE7]
-	dec byte [byte_4DCEE7]
+	mov al, byte [streamHeadsUntilHold]
+	dec byte [streamHeadsUntilHold]
 
 loc_495EE4:
 	mov eax, [ebp+4]
@@ -192197,17 +192197,17 @@ loc_49634B:
 	jge loc_49633E ; jumptable 00496337 case 0
 
 loc_496360:
-	cmp cl, byte [byte_4DCEE7]
+	cmp cl, byte [streamHeadsUntilHold]
 	jnz loc_49638E
-	cmp dword [dword_4DCEF4], 0FFFFFFFFh
+	cmp dword [streamHoldBytes], 0FFFFFFFFh
 	jz loc_49633E ; jumptable 00496337 case 0
 	mov eax, dword [playerStream]
 	call getStreamBytesReady
-	cmp eax, dword [dword_4DCEF4]
+	cmp eax, dword [streamHoldBytes]
 	jl loc_496416
 
 loc_496387:
-	mov byte [byte_4DCEE7], 0FFh
+	mov byte [streamHeadsUntilHold], 0FFh
 
 loc_49638E:
 	mov eax, dword [playerStream]
@@ -192301,17 +192301,17 @@ loc_4964A0:
 	xor ecx, ecx ; jumptable 00496337 case 2
 
 loc_4964A2:
-	cmp cl, byte [byte_4DCEE7]
+	cmp cl, byte [streamHeadsUntilHold]
 	jnz loc_4964D0
-	cmp dword [dword_4DCEF4], 0FFFFFFFFh
+	cmp dword [streamHoldBytes], 0FFFFFFFFh
 	jz loc_49633E ; jumptable 00496337 case 0
 	mov eax, dword [playerStream]
 	call getStreamBytesReady
-	cmp eax, dword [dword_4DCEF4]
+	cmp eax, dword [streamHoldBytes]
 	jl loc_496538
 
 loc_4964C9:
-	mov byte [byte_4DCEE7], 0FFh
+	mov byte [streamHeadsUntilHold], 0FFh
 
 loc_4964D0:
 	mov eax, dword [playerStream]
@@ -192529,7 +192529,7 @@ loc_49671A:
 	lea eax, 0[edx*4]
 	sub eax, edx
 	shl eax, 5
-	mov al, byte byte_59BFBB[eax]
+	mov al, byte voiceBlocksPerSecond[eax]
 	mov byte [streamBlocksPerSecond], al
 	mov byte [streamPlayerState], 2
 	xor dl, dl
@@ -200830,7 +200830,7 @@ loc_49FD44:
 	ret
 ;initSoundLibrary endp
 
-;Marks the 16 voices and the 10 sound banks as free, sets soundTicks, the count of the runs of updateSoundVoices, and dword_59C604 to 0 and the master volume to 7Fh
+;Marks the 16 voices and the 10 sound banks as free, sets soundTicks, the count of the runs of updateSoundVoices, and unusedSoundNumber to 0 and the master volume to 7Fh
 clearSoundState: ;SUBROUTINE
 	push edx
 	xor eax, eax
@@ -200846,12 +200846,12 @@ loc_49FDEB:
 loc_49FDFF:
 	add eax, 8
 	xor edx, edx
-	mov dword dword_59C5A8[eax], edx
-	mov dword dword_59C5AC[eax], edx
+	mov dword lastVoiceVolumeTable[eax], edx
+	mov dword lastVoicePitchTable[eax], edx
 	cmp eax, 50h
 	jnz loc_49FDFF
 	mov dword [soundTicks], edx
-	mov dword [dword_59C604], edx
+	mov dword [unusedSoundNumber], edx
 	mov byte [masterVolume], 7Fh
 	pop edx
 	ret
@@ -201305,7 +201305,7 @@ setFieldOfView: ;SUBROUTINE
 	push esi
 	push ebp
 	mov esi, edx
-	mov dword [dword_4DAC34], edx
+	mov dword [projectionHalfAngleY], edx
 	sar ebx, 1
 	mov edx, dword [projectionLeft]
 	mov dword [projectionHalfAngle], eax
@@ -201349,7 +201349,7 @@ setFieldOfView: ;SUBROUTINE
 	mov dword [projectionFocalLength], eax
 	test esi, esi
 	jz loc_4A06CF
-	mov eax, dword [dword_4DAC34]
+	mov eax, dword [projectionHalfAngleY]
 	lea ecx, [eax+100h]
 	shl ch, 7
 	sbb edx, edx
@@ -201364,7 +201364,7 @@ setFieldOfView: ;SUBROUTINE
 	mov edx, dword [projectionHalfHeight]
 	mov ebx, eax
 	imul ebx, edx
-	mov eax, dword [dword_4DAC34]
+	mov eax, dword [projectionHalfAngleY]
 	shl ah, 7
 	sbb edx, edx
 	add ah, ah
@@ -201399,7 +201399,7 @@ loc_4A06CF:
 	mov eax, ebp
 	mov dword [projectionFocalLengthY], ebp
 	call getAngleOfVector
-	mov dword [dword_4DAC34], eax
+	mov dword [projectionHalfAngleY], eax
 	pop ebp
 	pop esi
 	ret
@@ -204986,7 +204986,7 @@ loc_4A562C:
 	mov dword soundVoices[ebx], 0FFFFFFFFh
 	mov dl, byte [chosenVoices]
 	inc eax
-	mov byte byte_59BFF4[ebx], dl
+	mov byte voiceFirstNumbers[ebx], dl
 	cmp eax, ecx
 	jl loc_4A562C
 	mov eax, [esp+0Ch]
@@ -208515,7 +208515,7 @@ loc_4A7D94:
 	mov dword mixerOutputRate[edx], ebx
 	xor ebx, ebx
 	fstp st1
-	mov dword dword_5B4F3C[edx], ebx
+	mov dword echoLineStartCopy4[edx], ebx
 	fstp dword [esp+0Ch]
 	cmp edx, 10h
 	jnz loc_4A7D94
@@ -228943,9 +228943,9 @@ loc_4C418A:
 off_4C4B50: dd dword_4E2838
 	dd 0
 	dd 0FFFF03h, 0
-	dd dword_4E2828
+	dd yAxisGuid
 	dd 4, 0FFFF03h, 0
-	dd dword_4E2818
+	dd zAxisGuid
 	dd 8, 80FFFF03h
 	times 2 dd 0
 	dd 0Ch, 0FFFF0Ch
@@ -228960,27 +228960,27 @@ mouseDataFormat: dd 18h, 10h, 2, 10h, 7 ;DirectInput data format (DIDATAFORMAT) 
 off_4C4BE0: dd dword_4E2838
 	dd 0
 	dd 80FFFF03h, 100h
-	dd dword_4E2828
+	dd yAxisGuid
 	dd 4, 80FFFF03h, 100h
-	dd dword_4E2818
+	dd zAxisGuid
 	dd 8, 80FFFF03h, 100h
 	dd dword_4E2888
 	dd 0Ch, 80FFFF03h, 100h
-	dd dword_4E2878
+	dd ryAxisGuid
 	dd 10h, 80FFFF03h, 100h
-	dd dword_4E2868
+	dd rzAxisGuid
 	dd 14h, 80FFFF03h, 100h
-	dd dword_4E2858
+	dd sliderGuid
 	dd 18h, 80FFFF03h, 100h
-	dd dword_4E2858
+	dd sliderGuid
 	dd 1Ch, 80FFFF03h, 100h
-	dd dword_4E2848
+	dd povGuid
 	dd 20h, 80FFFF10h, 0
-	dd dword_4E2848
+	dd povGuid
 	dd 24h, 80FFFF10h, 0
-	dd dword_4E2848
+	dd povGuid
 	dd 28h, 80FFFF10h, 0
-	dd dword_4E2848
+	dd povGuid
 	dd 2Ch, 80FFFF10h
 	times 2 dd 0
 	dd 30h, 80FFFF0Ch
@@ -229355,7 +229355,7 @@ aMain: db 'main',0
 aBlk4_0: db 'blk4',0
 aBack_4: db 'back',0
 	times 3 db 0
-unk_4C86F4: db 0
+emptyBackdropName: db 0 ;Empty string of 4 bytes, stands at +4 of the menu record of the slide show, where other menus have the name of the backdrop shape. runCarSlideShow draws the shape back by itself
 	db 0
 	db 0
 	db 0
@@ -230514,12 +230514,12 @@ carBrakingBars: dd 0Ch ;Length of the braking bar in the graph of each car, 1 to
 	dd 8, 5, 2, 0Bh, 4, 3, 0Ah, 7, 6, 9, 1
 	times 3 dd 0
 dword_4D2420: dd 0
-quickChoiceItems: dd dword_4D26F0 ;Menu items that left and right change from the main menu: race type, game type, track, car one, car two, opponents
-quickGameTypeItem: dd dword_4D26D4 ;Second entry of quickChoiceItems: the item of the game type
-	dd dword_4D298C
-	dd dword_4D2F50
-	dd dword_4D3088
-	dd dword_4D317C
+quickChoiceItems: dd raceTypeItem ;Menu items that left and right change from the main menu: race type, game type, track, car one, car two, opponents
+quickGameTypeItem: dd gameTypeItem ;Second entry of quickChoiceItems: the item of the game type
+	dd trackItem
+	dd carItemOne
+	dd carItemTwo
+	dd opponentCarItem
 dword_4D243C: dd 0
 nextSideAnimationTick: dd 0 ;tickCount after which the left side of the menus is drawn again, 14h ticks after the last step, mouse movement or input. 0: at once
 sideAnimationStep: dd 0 ;Counts the steps of the animated left side of the menus, 0 to 13Fh, 50h for each picture of logoOvalShapeNames
@@ -230573,185 +230573,185 @@ dword_4D25B8: dd 2D0002h
 	dd networkRaceMenu
 	dd 0A02h, 0
 	dd noChoices
-dword_4D25CC: dd 2E0002h, 0FFFFFFFFh
+modemCancelItem: dd 2E0002h, 0FFFFFFFFh ;Menu item of the modem menu, 14h bytes: CANCEL
 	times 2 dd 0
 	dd noChoices
-dword_4D25E0: dd 280000h
+modemMenuHeading: dd 280000h ;Menu item of the modem menu that cannot be selected, 14h bytes: the heading MODEM
 	times 4 dd 0
 dialItem: dd dword_4D25A4 ;Entry of the modem menu: item dial, disabled unless modemMenuText and phoneNumber are set. The code that dialled was removed
 answerItem: dd dword_4D25B8 ;Entry of the modem menu: item answer, makes this computer the host, disabled unless modemMenuText is set. The code that waited for the call was removed
-	dd dword_4D25CC
-	dd dword_4D25E0
+	dd modemCancelItem
+	dd modemMenuHeading
 	dd 0
-dword_4D2620: dd 310002h, 0
+protocolItem: dd 310002h, 0 ;Menu item of networkMenu, 14h bytes: protocol, its kind 5 steps through the network services, the name at networkServiceName is drawn as its value
 	dd 504h, 0
 	dd noChoices
-dword_4D2634: dd 370036h, 0
+networkPlayersModeTexts: dd 370036h, 0 ;Text ids of the values of networkPlayersMode, words, 0 at the end: 2 / peer-peer, 2-8 / client-server
 dword_4D263C: dd 320002h, 0
 	dd 604h
 	dd networkPlayersMode
-	dd dword_4D2634
-dword_4D2650: dd 330002h
+	dd networkPlayersModeTexts
+createGameItem: dd 330002h ;Menu item of networkMenu, 14h bytes: create game, leads to networkRaceMenu
 	dd networkRaceMenu
 	dd 800h, 0
 	dd noChoices
-dword_4D2664: dd 340002h
+joinGameItem: dd 340002h ;Menu item of networkMenu, 14h bytes: join game, leads to networkRaceMenu
 	dd networkRaceMenu
 	dd 700h, 0
 	dd noChoices
-dword_4D2678: dd 380002h, 0FFFFFFFFh
+networkCancelItem: dd 380002h, 0FFFFFFFFh ;Menu item of networkMenu, 14h bytes: CANCEL
 	times 2 dd 0
 	dd noChoices
-dword_4D268C: dd 2F0000h
+networkMenuHeading: dd 2F0000h ;Menu item of networkMenu that cannot be selected, 14h bytes: the heading NETWORK
 	times 4 dd 0
 networkMenu: dd aMain ;Menu record: protocol, players, create game, join game
 	dd aBlk4_0 ; "blk4"
 	dd 2
-	dd dword_4D2620
+	dd protocolItem
 networkPlayersItem: dd dword_4D263C ;Entry of networkMenu: the item for the number of players
-	dd dword_4D2650
-	dd dword_4D2664
-	dd dword_4D2678
-	dd dword_4D268C
+	dd createGameItem
+	dd joinGameItem
+	dd networkCancelItem
+	dd networkMenuHeading
 	dd 0
-dword_4D26C8: dd 120011h, 15h
-dword_4D26D4: dd 90002h, 0
+gameTypeTexts: dd 120011h, 15h ;Text ids of the values of gameType, words, 0 at the end: one player, split screen, network
+gameTypeItem: dd 90002h, 0 ;Menu item of gameSetupMenu, 14h bytes: game type, changes gameType. Also in quickChoiceItems
 	dd 4
 	dd gameType
-	dd dword_4D26C8
-dword_4D26E8: dd 170016h, 18h
-dword_4D26F0: dd 0A0002h, 0
+	dd gameTypeTexts
+raceTypeTexts: dd 170016h, 18h ;Text ids of the values of raceType, words, 0 at the end: single race, tournament, knockout
+raceTypeItem: dd 0A0002h, 0 ;Menu item of gameSetupMenu, 14h bytes: race type, changes raceType. Also in quickChoiceItems
 	dd 4
 	dd raceType
-	dd dword_4D26E8
-dword_4D2704: dd 1B0019h, 1Ah, 0B0002h, 0
+	dd raceTypeTexts
+drivingStyleTexts: dd 1B0019h, 1Ah, 0B0002h, 0 ;Text ids of the values of drivingStyle, words, 0 at the end: simulation, wild, arcade. At +8 follows the menu item style of gameSetupMenu, 14h bytes, its flags are drivingStyleItemFlags
 drivingStyleItemFlags: db 4 ;Flags of the item of the driving style, bit 0 disabled: a tournament runs
 	times 3 db 0
 	dd drivingStyle
-	dd dword_4D2704
-dword_4D2720: dd 0DB00DAh, 0DB0000h, 0DAh
+	dd drivingStyleTexts
+onOffTexts: dd 0DB00DAh, 0DB0000h, 0DAh ;Two lists of text ids, words, each with 0 at the end: on, off for trafficChoice, and at +6 off, on for settings where 1 means on
 dword_4D272C: dd 0C0002h, 0
 	dd 4
 	dd catchUpOn
-	dd dword_4D2720+6
-dword_4D2740: dd 0D0002h, 0
+	dd onOffTexts+6
+backwardsItem: dd 0D0002h, 0 ;Menu item of gameSetupMenu, 14h bytes: backwards, changes trackBackwardsSetting
 	dd 4
 	dd trackBackwardsSetting
-	dd dword_4D2720+6
-dword_4D2754: dd 0E0002h, 0
+	dd onOffTexts+6
+mirroredItem: dd 0E0002h, 0 ;Menu item of gameSetupMenu, 14h bytes: mirrored, changes trackMirroredSetting
 	dd 4
 	dd trackMirroredSetting
-	dd dword_4D2720+6
-dword_4D2768: dd 0F0002h, 0FFFFFFFFh, 8, 0
+	dd onOffTexts+6
+gameSetupDoneItem: dd 0F0002h, 0FFFFFFFFh, 8, 0 ;Menu item of gameSetupMenu, 14h bytes: DONE
 	dd noChoices
-dword_4D277C: dd 100002h, 0FFFFFFFFh, 10h, 0
+gameSetupCancelItem: dd 100002h, 0FFFFFFFFh, 10h, 0 ;Menu item of gameSetupMenu, 14h bytes: CANCEL
 	dd noChoices
 gameSetupMenu: dd aMain ;Menu record, see mainMenu
 	dd aBlk4_0 ; "blk4"
 	db 2, 0
 gameSetupSelection: dw 0 ;Selected item of gameSetupMenu
-	dd dword_4D26D4
-	dd dword_4D26F0
-	dd dword_4D2704+8
+	dd gameTypeItem
+	dd raceTypeItem
+	dd drivingStyleTexts+8
 catchUpItem: dd dword_4D272C ;Entry of gameSetupMenu: item of the setting catchUpOn
-	dd dword_4D2740
-	dd dword_4D2754
-	dd dword_4D2768
-	dd dword_4D277C
+	dd backwardsItem
+	dd mirroredItem
+	dd gameSetupDoneItem
+	dd gameSetupCancelItem
 	dd 0
-dword_4D27C0: dd 0BF0002h
+statsTrackItem: dd 0BF0002h ;Menu item of personalStatsMenu, 14h bytes: track
 	times 3 dd 0
 	dd noChoices
-dword_4D27D4: dd 0C00002h
+statsLapsItem: dd 0C00002h ;Menu item of personalStatsMenu, 14h bytes: laps
 	times 3 dd 0
 	dd noChoices
-dword_4D27E8: dd 0C10002h
+statsCarItem: dd 0C10002h ;Menu item of personalStatsMenu, 14h bytes: car
 	times 3 dd 0
 	dd noChoices
-dword_4D27FC: dd 0C20002h
+statsGraphTypeItem: dd 0C20002h ;Menu item of personalStatsMenu, 14h bytes: graph type
 	times 3 dd 0
 	dd noChoices
-dword_4D2810: dd 0C30002h, 0FFFFFFFFh
+statsDoneItem: dd 0C30002h, 0FFFFFFFFh ;Menu item of personalStatsMenu, 14h bytes: done
 	times 2 dd 0
 	dd noChoices
 personalStatsMenu: dd 0 ;Menu record of the personal racing history
 	dd aBack_4 ; "back"
 	dd 15h
-	dd dword_4D27C0
-	dd dword_4D27D4
-	dd dword_4D27E8
-	dd dword_4D27FC
-	dd dword_4D2810
+	dd statsTrackItem
+	dd statsLapsItem
+	dd statsCarItem
+	dd statsGraphTypeItem
+	dd statsDoneItem
 	dd 0
-dword_4D2848: dd 9E0002h, 0
+trackInfoNextTrackItem: dd 9E0002h, 0 ;Menu item of trackInfoMenu, 14h bytes: next track
 	dd 1100h, 0
 	dd noChoices
-dword_4D285C: dd 9F0002h, 0FFFFFFFFh
+trackInfoDoneItem: dd 9F0002h, 0FFFFFFFFh ;Menu item of trackInfoMenu, 14h bytes: done
 	times 2 dd 0
 	dd noChoices
 trackInfoMenu: dd 0 ;Menu record of the information about a track
 	dd aBack_4 ; "back"
 	dd 0Bh
-	dd dword_4D2848
-	dd dword_4D285C
+	dd trackInfoNextTrackItem
+	dd trackInfoDoneItem
 	dd 0
-dword_4D2888: dd 0AC0002h
+raceRecordsNextTrackItem: dd 0AC0002h ;Menu item of raceTrackRecordsMenu, 14h bytes: next track
 	times 3 dd 0
 	dd noChoices
-dword_4D289C: dd 0AD0002h
+raceRecordsLapsItem: dd 0AD0002h ;Menu item of raceTrackRecordsMenu, 14h bytes: laps
 	times 3 dd 0
 	dd noChoices
-dword_4D28B0: dd 0B20002h, 0FFFFFFFFh
+raceRecordsDoneItem: dd 0B20002h, 0FFFFFFFFh ;Menu item of raceTrackRecordsMenu, 14h bytes: done
 	times 2 dd 0
 	dd noChoices
 raceTrackRecordsMenu: dd 0 ;Menu record (number 16h) that view records on the race summary and the lap times opens
 	dd aBack_4 ; "back"
 	dd 16h
-	dd dword_4D2888
-	dd dword_4D289C
-	dd dword_4D28B0
+	dd raceRecordsNextTrackItem
+	dd raceRecordsLapsItem
+	dd raceRecordsDoneItem
 	dd 0
-dword_4D28E0: dd 0AC0002h, 0
+recordsNextTrackItem: dd 0AC0002h, 0 ;Menu item of trackRecordsMenu, 14h bytes: next track
 	dd 1100h, 0
 	dd noChoices
-dword_4D28F4: dd 0AD0002h, 0
+recordsLapsItem: dd 0AD0002h, 0 ;Menu item of trackRecordsMenu, 14h bytes: laps
 	dd 1100h, 0
 	dd noChoices
-dword_4D2908: dd 0AF0002h
+clearRecordsItem: dd 0AF0002h ;Menu item of trackRecordsMenu, 14h bytes: clear records
 	times 3 dd 0
 	dd noChoices
-dword_4D291C: dd 0B00002h
+recordsPersonalStatsItem: dd 0B00002h ;Menu item of trackRecordsMenu, 14h bytes: personal statistics, opens personalStatsMenu
 	dd personalStatsMenu
 	times 2 dd 0
 	dd noChoices
-dword_4D2930: dd 0B10002h, 0FFFFFFFFh
+recordsDoneItem: dd 0B10002h, 0FFFFFFFFh ;Menu item of trackRecordsMenu, 14h bytes: done
 	times 2 dd 0
 	dd noChoices
 trackRecordsMenu: dd 0 ;Menu record of the track records
 	dd aBack_4 ; "back"
 	dd 0Ah
-	dd dword_4D28E0
-	dd dword_4D28F4
-	dd dword_4D2908
-	dd dword_4D291C
-	dd dword_4D2930
+	dd recordsNextTrackItem
+	dd recordsLapsItem
+	dd clearRecordsItem
+	dd recordsPersonalStatsItem
+	dd recordsDoneItem
 	dd 0
 trackNameTexts: dd 410040h, 430042h, 450044h, 46h ;Text ids of the seven tracks without Monolithic Studios, words, 0 at the end
 allTrackNameTexts: dd 410040h, 430042h, 450044h, 470046h, 0 ;Text ids of the eight tracks with Monolithic Studios, words, 0 at the end
-dword_4D298C: dd 390002h, 0
+trackItem: dd 390002h, 0 ;Menu item of trackMenu, 14h bytes: track, changes selectedTrack, its choices at +10h are trackChoices. Also in quickChoiceItems
 	dd 4
 	dd selectedTrack
 trackChoices: dd trackNameTexts ;Text ids that the track item of the track menu offers
-dword_4D29A0: dd 490048h, 4Ah
+lapsChoiceTexts: dd 490048h, 4Ah ;Text ids of the values of lapsChoice, words, 0 at the end: 4, 8, 2
 dword_4D29A8: dd 3A0002h, 0
 	dd 1604h
 	dd lapsChoice
-	dd dword_4D29A0
-dword_4D29BC: dd 3B0002h
+	dd lapsChoiceTexts
+trackInfoItem: dd 3B0002h ;Menu item of trackMenu, 14h bytes: track info, opens trackInfoMenu
 	dd trackInfoMenu
 	dd 2, 0
 	dd noChoices
-dword_4D29D0: dd 3C0002h
+trackRecordsItem: dd 3C0002h ;Menu item of trackMenu, 14h bytes: track records, opens trackRecordsMenu
 	dd trackRecordsMenu
 	dd 2, 0
 	dd noChoices
@@ -230761,63 +230761,63 @@ dword_4D29E4: dd 3D0002h
 	dd noChoices
 dword_4D29F8: dd 3E0002h, 0FFFFFFFFh, 8, 0
 	dd noChoices
-dword_4D2A0C: dd 3F0002h, 0FFFFFFFFh, 10h, 0
+trackCancelItem: dd 3F0002h, 0FFFFFFFFh, 10h, 0 ;Menu item of trackMenu, 14h bytes: CANCEL
 	dd noChoices
 trackMenu: dd aMain ;Menu record: track, laps and the way to the track information
 	dd aBlk4_0 ; "blk4"
 	db 2, 0
 trackMenuSelection: dw 0 ;Selected item of trackMenu
-trackChoiceItem: dd dword_4D298C ;Entry of trackMenu: item of the track
+trackChoiceItem: dd trackItem ;Entry of trackMenu: item of the track
 lapsChoiceItem: dd dword_4D29A8 ;Entry of trackMenu: item of the laps
-	dd dword_4D29BC
-	dd dword_4D29D0
+	dd trackInfoItem
+	dd trackRecordsItem
 personalStatsItem: dd dword_4D29E4 ;Entry of trackMenu: item that opens the personal racing history
 trackDoneItem: dd dword_4D29F8 ;Entry of trackMenu: the item DONE
-	dd dword_4D2A0C
+	dd trackCancelItem
 	dd 0
-dword_4D2A4C: dd 0DC0171h, 0DEh, 0D20002h, 0
+carSteeringTexts: dd 0DC0171h, 0DEh, 0D20002h, 0 ;Text ids of the values of the steering settings of a car, words, 0 at the end: low, stock, high. At +8 follows the menu item steering sensitivity of player one, 14h bytes, changes carSteeringOne, in no menu
 	dd 4
 	dd carSteeringOne
-	dd dword_4D2A4C
-dword_4D2A68: dd 16D00DCh, 0DDh, 0D30002h, 0
+	dd carSteeringTexts
+downforceTexts: dd 16D00DCh, 0DDh, 0D30002h, 0 ;Text ids of the values of the front and rear downforce settings, words, 0 at the end: stock, medium, high. At +8 follows the menu item front downforce of carSetupMenuOne, 14h bytes, changes frontDownforceOne
 	dd 4
 	dd frontDownforceOne
-	dd dword_4D2A68
-dword_4D2A84: dd 0D40002h, 0
+	dd downforceTexts
+rearDownforceItemOne: dd 0D40002h, 0 ;Menu item of carSetupMenuOne, 14h bytes: rear downforce, changes rearDownforceOne
 	dd 4
 	dd rearDownforceOne
-	dd dword_4D2A68
-dword_4D2A98: dd 0E200E1h, 0E3h, 0D50002h, 0
+	dd downforceTexts
+brakeBiasTexts: dd 0E200E1h, 0E3h, 0D50002h, 0 ;Text ids of the values of the brake bias settings, words, 0 at the end: front, stock, rear. At +8 follows the menu item brake bias of carSetupMenuOne, 14h bytes, changes brakeBiasOne
 	dd 4
 	dd brakeBiasOne
-	dd dword_4D2A98
-dword_4D2AB4: dd 0DC00E0h, 0DFh, 0D60002h, 0
+	dd brakeBiasTexts
+gearRatiosTexts: dd 0DC00E0h, 0DFh, 0D60002h, 0 ;Text ids of the values of the gear ratio settings, words, 0 at the end: short, stock, tall. At +8 follows the menu item gear ratios of carSetupMenuOne, 14h bytes, changes gearRatiosOne
 	dd 4
 	dd gearRatiosOne
-	dd dword_4D2AB4
-dword_4D2AD0: dd 0D70002h, 0
+	dd gearRatiosTexts
+carSetupResetItem: dd 0D70002h, 0 ;Menu item of carSetupMenuOne and carSetupMenuTwo, 14h bytes: reset, its kind 0Bh calls resetCarSetup
 	dd 0B00h, 0
 	dd noChoices
-dword_4D2AE4: dd 0D80002h, 0FFFFFFFFh, 8, 0
+carSetupDoneItem: dd 0D80002h, 0FFFFFFFFh, 8, 0 ;Menu item of carSetupMenuOne and carSetupMenuTwo, 14h bytes: DONE
 	dd noChoices
-dword_4D2AF8: dd 0D90002h, 0FFFFFFFFh, 10h, 0
+carSetupCancelItem: dd 0D90002h, 0FFFFFFFFh, 10h, 0 ;Menu item of carSetupMenuOne and carSetupMenuTwo, 14h bytes: CANCEL
 	dd noChoices
-dword_4D2B0C: dd 0CF0000h
+carSetupHeadingOne: dd 0CF0000h ;Menu item of carSetupMenuOne that cannot be selected, 14h bytes: the heading PLAYER ONE
 	times 4 dd 0
-dword_4D2B20: dd 0D10000h
+carSetupSettingsHeading: dd 0D10000h ;Menu item of carSetupMenuOne and carSetupMenuTwo that cannot be selected, 14h bytes: the heading SETTINGS with a colon before it
 	times 4 dd 0
 carSetupMenuOne: dd aMain ;Menu record: car settings of player one
 	dd aBlk4_0 ; "blk4"
 	dd 0
-	dd dword_4D2A68+8
-	dd dword_4D2A84
-	dd dword_4D2A98+8
-	dd dword_4D2AB4+8
-	dd dword_4D2AD0
-	dd dword_4D2AE4
-	dd dword_4D2AF8
-	dd dword_4D2B0C
-	dd dword_4D2B20
+	dd downforceTexts+8
+	dd rearDownforceItemOne
+	dd brakeBiasTexts+8
+	dd gearRatiosTexts+8
+	dd carSetupResetItem
+	dd carSetupDoneItem
+	dd carSetupCancelItem
+	dd carSetupHeadingOne
+	dd carSetupSettingsHeading
 	dd 0
 colorSampleItemTwo: dd 4F0002h, 0 ;Menu item color of player two that is in no menu. drawPlayerColorSample hands it to drawCarColorSample, which only looks at the player number at +0Ch
 	dd 1004h, 2
@@ -230825,158 +230825,158 @@ colorSampleItemTwo: dd 4F0002h, 0 ;Menu item color of player two that is in no m
 	dd 0D20002h, 0
 	dd 4
 	dd carSteeringTwo
-	dd dword_4D2A4C
-dword_4D2B90: dd 0D30002h, 0
+	dd carSteeringTexts
+frontDownforceItemTwo: dd 0D30002h, 0 ;Menu item of carSetupMenuTwo, 14h bytes: front downforce, changes frontDownforceTwo
 	dd 4
 	dd frontDownforceTwo
-	dd dword_4D2A68
-dword_4D2BA4: dd 0D40002h, 0
+	dd downforceTexts
+rearDownforceItemTwo: dd 0D40002h, 0 ;Menu item of carSetupMenuTwo, 14h bytes: rear downforce, changes rearDownforceTwo
 	dd 4
 	dd rearDownforceTwo
-	dd dword_4D2A68
-dword_4D2BB8: dd 0D50002h, 0
+	dd downforceTexts
+brakeBiasItemTwo: dd 0D50002h, 0 ;Menu item of carSetupMenuTwo, 14h bytes: brake bias, changes brakeBiasTwo
 	dd 4
 	dd brakeBiasTwo
-	dd dword_4D2A98
-dword_4D2BCC: dd 0D60002h, 0
+	dd brakeBiasTexts
+gearRatiosItemTwo: dd 0D60002h, 0 ;Menu item of carSetupMenuTwo, 14h bytes: gear ratios, changes gearRatiosTwo
 	dd 4
 	dd gearRatiosTwo
-	dd dword_4D2AB4
-dword_4D2BE0: dd 0D00000h
+	dd gearRatiosTexts
+carSetupHeadingTwo: dd 0D00000h ;Menu item of carSetupMenuTwo that cannot be selected, 14h bytes: the heading PLAYER TWO
 	times 4 dd 0
 carSetupMenuTwo: dd aMain ;Menu record: car settings of player two
 	dd aBlk4_0 ; "blk4"
 	dd 0
-	dd dword_4D2B90
-	dd dword_4D2BA4
-	dd dword_4D2BB8
-	dd dword_4D2BCC
-	dd dword_4D2AD0
-	dd dword_4D2AE4
-	dd dword_4D2AF8
-	dd dword_4D2BE0
-	dd dword_4D2B20
+	dd frontDownforceItemTwo
+	dd rearDownforceItemTwo
+	dd brakeBiasItemTwo
+	dd gearRatiosItemTwo
+	dd carSetupResetItem
+	dd carSetupDoneItem
+	dd carSetupCancelItem
+	dd carSetupHeadingTwo
+	dd carSetupSettingsHeading
 	dd 0
-dword_4D2C28: dd 0EB0002h, 0
+slideShowNextCarItem: dd 0EB0002h, 0 ;Menu item of the slide show of a car, 14h bytes: next car
 	dd 1100h, 0
 	dd noChoices
-dword_4D2C3C: dd 0EA0002h, 0
+slideShowNextSlideItem: dd 0EA0002h, 0 ;Menu item of the slide show of a car, 14h bytes: next slide
 	dd 1100h, 0
 	dd noChoices
-dword_4D2C50: dd 0EC0002h, 0FFFFFFFFh
+slideShowDoneItem: dd 0EC0002h, 0FFFFFFFFh ;Menu item of the slide show of a car, 14h bytes: done
 	times 2 dd 0
 	dd noChoices
-dword_4D2C64: dd 0
-	dd unk_4C86F4
+carSlideShowMenu: dd 0 ;Menu record of the slide show of a car, number 0Ch (runCarSlideShow): next slide, next car, done
+	dd emptyBackdropName
 	dd 0Ch
-	dd dword_4D2C3C
-	dd dword_4D2C28
-	dd dword_4D2C50
+	dd slideShowNextSlideItem
+	dd slideShowNextCarItem
+	dd slideShowDoneItem
 	dd 0
 creditsMenu: dd aCredits ;Menu record of the credits
 	dd 0
 	dd 12h
-	dd byte_4D2D60
+	dd showcaseHeadingItemTwo
 	dd 0
-dword_4D2C94: dd 3110002h, 0
+historyNextCarItem: dd 3110002h, 0 ;Menu item of the history pages, 14h bytes: next car
 	dd 1100h, 0
 	dd noChoices
-dword_4D2CA8: dd 3120002h, 0FFFFFFFFh
+historyDoneItem: dd 3120002h, 0FFFFFFFFh ;Menu item of the history pages, 14h bytes: done
 	times 2 dd 0
 	dd noChoices
-dword_4D2CBC: times 2 dd 0
+carHistoryMenu: times 2 dd 0 ;Menu record of the history pages, number 8 (runCarHistory): next car, done
 	dd 8
-	dd dword_4D2C94
-	dd dword_4D2CA8
+	dd historyNextCarItem
+	dd historyDoneItem
 	dd 0
-dword_4D2CD4: dd 0E40002h, 0
+showcaseNextCarItem: dd 0E40002h, 0 ;Menu item of showcaseMenu, 14h bytes: next car
 	dd 1100h, 0
 	dd noChoices
-dword_4D2CE8: dd 0E50002h, 0
+showcaseMoreStatsItem: dd 0E50002h, 0 ;Menu item of showcaseMenu, 14h bytes: more stats
 	dd 1100h, 0
 	dd noChoices
-dword_4D2CFC: dd 0E60002h
-	dd dword_4D2CBC
+showcaseHistoryItem: dd 0E60002h ;Menu item of showcaseMenu, 14h bytes: history, opens the history pages
+	dd carHistoryMenu
 	dd 2, 0
 	dd noChoices
-dword_4D2D10: dd 0E70002h
-	dd dword_4D2C64
+showcaseSlideShowItem: dd 0E70002h ;Menu item of showcaseMenu, 14h bytes: slide show, opens the slide show of a car
+	dd carSlideShowMenu
 	dd 2, 0
 	dd noChoices
-dword_4D2D24: dd 0E80002h, 0
+showcaseVideoItem: dd 0E80002h, 0 ;Menu item of showcaseMenu, 14h bytes: video
 	dd 102h, 0
 	dd noChoices
-dword_4D2D38: dd 0E90002h, 0FFFFFFFFh
+showcaseDoneItem: dd 0E90002h, 0FFFFFFFFh ;Menu item of showcaseMenu, 14h bytes: done
 	times 2 dd 0
 	dd noChoices
-byte_4D2D4C: times 2 db 0
+showcaseHeadingItemOne: times 2 db 0 ;Menu item of showcaseMenu that cannot be selected, 14h bytes: heading 1 of the data page, its text id at +2 is showcaseHeadingOne
 showcaseHeadingOne: dw 181h ;Text id of heading 1 on the data page of the showcase
 	times 4 dd 0
-byte_4D2D60: times 2 db 0
+showcaseHeadingItemTwo: times 2 db 0 ;Menu item of showcaseMenu that cannot be selected, 14h bytes: heading 2 of the data page, its text id at +2 is showcaseHeadingTwo. Also the only item of creditsMenu
 showcaseHeadingTwo: dw 182h ;Text id of heading 2 on the data page of the showcase
 	times 4 dd 0
-byte_4D2D74: times 2 db 0
+showcaseHeadingItemThree: times 2 db 0 ;Menu item of showcaseMenu that cannot be selected, 14h bytes: heading 3 of the data page, its text id at +2 is showcaseHeadingThree
 showcaseHeadingThree: dw 183h ;Text id of heading 3 on the data page of the showcase
 	times 4 dd 0
-byte_4D2D88: times 2 db 0
+showcaseHeadingItemFour: times 2 db 0 ;Menu item of showcaseMenu that cannot be selected, 14h bytes: heading 4 of the data page, its text id at +2 is showcaseHeadingFour
 showcaseHeadingFour: dw 15Ah ;Text id of heading 4 on the data page of the showcase
 	times 4 dd 0
-byte_4D2D9C: times 2 db 0
+showcaseHeadingItemFive: times 2 db 0 ;Menu item of showcaseMenu that cannot be selected, 14h bytes: heading 5 of the data page, its text id at +2 is showcaseHeadingFive
 showcaseHeadingFive: dw 15Ah ;Text id of heading 5 on the data page of the showcase
 	times 4 dd 0
-byte_4D2DB0: times 2 db 0
+showcaseHeadingItemSix: times 2 db 0 ;Menu item of showcaseMenu that cannot be selected, 14h bytes: heading 6 of the data page, its text id at +2 is showcaseHeadingSix
 showcaseHeadingSix: dw 15Ah ;Text id of heading 6 on the data page of the showcase
 	times 4 dd 0
-byte_4D2DC4: times 2 db 0
+showcaseHeadingItemSeven: times 2 db 0 ;Menu item of showcaseMenu that cannot be selected, 14h bytes: heading 7 of the data page, its text id at +2 is showcaseHeadingSeven
 showcaseHeadingSeven: dw 15Ah ;Text id of heading 7 on the data page of the showcase
 	times 4 dd 0
-byte_4D2DD8: times 2 db 0
+showcaseHeadingItemEight: times 2 db 0 ;Menu item of showcaseMenu that cannot be selected, 14h bytes: heading 8 of the data page, its text id at +2 is showcaseHeadingEight
 showcaseHeadingEight: dw 15Ah ;Text id of heading 8 on the data page of the showcase
 	times 4 dd 0
-byte_4D2DEC: times 2 db 0
+showcaseValueItemOne: times 2 db 0 ;Menu item of showcaseMenu that cannot be selected, 14h bytes: value 1 of the data page, its text id at +2 is showcaseValueOne
 showcaseValueOne: dw 15Ah ;Text id of value 1 on the data page of the showcase
 	times 4 dd 0
-byte_4D2E00: times 2 db 0
+showcaseValueItemTwo: times 2 db 0 ;Menu item of showcaseMenu that cannot be selected, 14h bytes: value 2 of the data page, its text id at +2 is showcaseValueTwo
 showcaseValueTwo: dw 15Ah ;Text id of value 2 on the data page of the showcase
 	times 4 dd 0
-byte_4D2E14: times 2 db 0
+showcaseValueItemThree: times 2 db 0 ;Menu item of showcaseMenu that cannot be selected, 14h bytes: value 3 of the data page, its text id at +2 is showcaseValueThree
 showcaseValueThree: dw 15Ah ;Text id of value 3 on the data page of the showcase
 	times 4 dd 0
-byte_4D2E28: times 2 db 0
+showcaseValueItemFour: times 2 db 0 ;Menu item of showcaseMenu that cannot be selected, 14h bytes: value 4 of the data page, its text id at +2 is showcaseValueFour
 showcaseValueFour: dw 15Ah ;Text id of value 4 on the data page of the showcase
 	times 4 dd 0
-byte_4D2E3C: times 2 db 0
+showcaseValueItemFive: times 2 db 0 ;Menu item of showcaseMenu that cannot be selected, 14h bytes: value 5 of the data page, its text id at +2 is showcaseValueFive
 showcaseValueFive: dw 15Ah ;Text id of value 5 on the data page of the showcase
 	times 4 dd 0
-byte_4D2E50: times 2 db 0
+showcaseValueItemSix: times 2 db 0 ;Menu item of showcaseMenu that cannot be selected, 14h bytes: value 6 of the data page, its text id at +2 is showcaseValueSix
 showcaseValueSix: dw 15Ah ;Text id of value 6 on the data page of the showcase
 	times 4 dd 0
-byte_4D2E64: times 2 db 0
+showcaseValueItemSeven: times 2 db 0 ;Menu item of showcaseMenu that cannot be selected, 14h bytes: value 7 of the data page, its text id at +2 is showcaseValueSeven
 showcaseValueSeven: dw 15Ah ;Text id of value 7 on the data page of the showcase
 	times 4 dd 0
 showcaseMenu: times 2 dd 0 ;Menu record of the car showcase
 	dd 7
-	dd dword_4D2CD4
-	dd dword_4D2CE8
-	dd dword_4D2CFC
-	dd dword_4D2D10
-	dd dword_4D2D24
-	dd dword_4D2D38
-	dd byte_4D2D4C
-	dd byte_4D2D60
-	dd byte_4D2D74
-	dd byte_4D2D88
-	dd byte_4D2D9C
-	dd byte_4D2DB0
-	dd byte_4D2DC4
-	dd byte_4D2DD8
-	dd byte_4D2DEC
-	dd byte_4D2E00
-	dd byte_4D2E14
-	dd byte_4D2E28
-	dd byte_4D2E3C
-	dd byte_4D2E50
-	dd byte_4D2E64
+	dd showcaseNextCarItem
+	dd showcaseMoreStatsItem
+	dd showcaseHistoryItem
+	dd showcaseSlideShowItem
+	dd showcaseVideoItem
+	dd showcaseDoneItem
+	dd showcaseHeadingItemOne
+	dd showcaseHeadingItemTwo
+	dd showcaseHeadingItemThree
+	dd showcaseHeadingItemFour
+	dd showcaseHeadingItemFive
+	dd showcaseHeadingItemSix
+	dd showcaseHeadingItemSeven
+	dd showcaseHeadingItemEight
+	dd showcaseValueItemOne
+	dd showcaseValueItemTwo
+	dd showcaseValueItemThree
+	dd showcaseValueItemFour
+	dd showcaseValueItemFive
+	dd showcaseValueItemSix
+	dd showcaseValueItemSeven
 	dd 0
 carNameTexts: dd 610060h, 630062h, 650064h, 670066h, 690068h, 6B006Ah ;Text ids of the 12 standard cars, words, 0 at the end
 	times 2 db 0
@@ -230988,15 +230988,15 @@ carNameTextsWithTombstone: dw 60h ;Text ids of the cars with Bomber BFS and Tomb
 	dd 6Dh
 allCarNameTexts: dd 610060h, 630062h, 650064h, 670066h, 690068h, 6B006Ah ;Text ids of the cars with all three bonus cars, 0 at the end
 	dd 6D006Ch, 6Eh
-dword_4D2F50: dd 4D0002h, 0
+carItemOne: dd 4D0002h, 0 ;Menu item of playerOneMenu, 14h bytes: car, changes selectedCarOne, its choices at +10h are carChoicesOne. Also in quickChoiceItems
 	dd 4
 	dd selectedCarOne
 carChoicesOne: dd carNameTexts ;Text ids that the car item of player one offers
-dword_4D2F64: dd 5E005Fh, 0
-dword_4D2F6C: dd 4E0002h, 0
+transmissionTexts: dd 5E005Fh, 0 ;Text ids of the values of the transmission settings, words, 0 at the end: manual, automatic
+transmissionItemOne: dd 4E0002h, 0 ;Menu item of playerOneMenu, 14h bytes: transmission, changes transmissionOne
 	dd 4
 	dd transmissionOne
-	dd dword_4D2F64
+	dd transmissionTexts
 colorItemRecordOne: dd 4F0002h, 0 ;Menu item color of player one, 14h bytes, its flags are colorItemFlagsOne
 colorItemFlagsOne: db 4 ;Flags of the color item of player one, bit 0 disabled: the car has one color
 	db 10h
@@ -231007,18 +231007,18 @@ slotCarItemRecordOne: dd 530002h, 0 ;Menu item slot car of player one, 14h bytes
 slotCarItemFlagsOne: db 4 ;Flags of the slot car item of player one, bit 0 disabled: only with the cheat in a single race
 	times 3 db 0
 	dd slotCarOne
-	dd dword_4D2720+6
-dword_4D2FA8: dd 0DA00DBh, 0
-dword_4D2FB0: dd 500002h, 0
+	dd onOffTexts+6
+carGraphShownTexts: dd 0DA00DBh, 0 ;Text ids of the values of carGraphShown, words, 0 at the end: off, on
+graphItem: dd 500002h, 0 ;Menu item of playerOneMenu and playerTwoMenu, 14h bytes: graph, changes carGraphShown, its flags are graphItemFlags
 graphItemFlags: db 4 ;Flags of the item for the car graph, bit 0 disabled: bonus car or class
 	times 3 db 0
 	dd carGraphShown
-	dd dword_4D2FA8
+	dd carGraphShownTexts
 dword_4D2FC4: dd 510002h
 	dd carSetupMenuOne
 	dd 2, 0
 	dd noChoices
-dword_4D2FD8: dd 520002h
+showcaseItem: dd 520002h ;Menu item of playerOneMenu and playerTwoMenu, 14h bytes: showcase, opens showcaseMenu, its flags are showcaseItemFlags
 	dd showcaseMenu
 showcaseItemFlags: db 2 ;Flags of the item for the showcase, bit 0 disabled: bonus car or class
 	times 7 db 0
@@ -231036,22 +231036,22 @@ playerOneMenuHeading: dd 4B0000h ;Menu item that cannot be selected: PLAYER ONE 
 playerOneMenu: dd aMain ;Menu record: car and its settings of player one
 	dd aBlk4_0 ; "blk4"
 	dd 2
-	dd dword_4D2F50
-	dd dword_4D2F6C
+	dd carItemOne
+	dd transmissionItemOne
 	dd colorItemRecordOne
-	dd dword_4D2FB0
+	dd graphItem
 carSetupItemOne: dd dword_4D2FC4 ;Entry of playerOneMenu: item that opens the car settings
-	dd dword_4D2FD8
+	dd showcaseItem
 playerOneMenuEntrySix: dd slotCarItemRecordOne ;Entry 6 (from 0) of playerOneMenu: the slot car item, without the cheat DONE
 playerOneMenuEntrySeven: dd doneItemWithSlotCar ;Entry 7 of playerOneMenu: DONE, without the slot car cheat CANCEL
 playerOneMenuEntryEight: dd cancelItemWithSlotCar ;Entry 8 of playerOneMenu: CANCEL, without the slot car cheat the heading
 playerOneMenuEntryNine: dd playerOneMenuHeading ;Entry 9 of playerOneMenu: the heading, without the slot car cheat 0 (the end)
 playerOneMenuEnd: dd 0 ;End of the items of playerOneMenu, always 0
-dword_4D3088: dd 4D0002h, 0
+carItemTwo: dd 4D0002h, 0 ;Menu item of playerTwoMenu, 14h bytes: car, changes selectedCarTwo, its choices at +10h are carChoicesTwo. Also in quickChoiceItems
 	dd 4
 	dd selectedCarTwo
 carChoicesTwo: dd carNameTexts ;Text ids that the car item of player two offers
-dword_4D309C: dd 4F0002h, 0
+colorItemTwo: dd 4F0002h, 0 ;Menu item of playerTwoMenu, 14h bytes: color, its flags are colorItemFlagsTwo
 colorItemFlagsTwo: db 4 ;Flags of the color item of player two, bit 0 disabled: the car has one color
 	db 10h
 	times 2 db 0
@@ -231061,11 +231061,11 @@ slotCarItemRecordTwo: dd 530002h, 0 ;Menu item slot car of player two, 14h bytes
 slotCarItemFlagsTwo: db 4 ;Flags of the slot car item of player two, bit 0 disabled: only with the cheat in a single race
 	times 3 db 0
 	dd slotCarTwo
-	dd dword_4D2720+6
-dword_4D30C4: dd 4E0002h, 0
+	dd onOffTexts+6
+transmissionItemTwo: dd 4E0002h, 0 ;Menu item of playerTwoMenu, 14h bytes: transmission, changes transmissionTwo
 	dd 4
 	dd transmissionTwo
-	dd dword_4D2F64
+	dd transmissionTexts
 dword_4D30D8: dd 510002h
 	dd carSetupMenuTwo
 	dd 2, 0
@@ -231075,307 +231075,307 @@ playerTwoMenuHeading: dd 4C0000h ;Menu item that cannot be selected: PLAYER TWO 
 playerTwoMenu: dd aMain ;Menu record: car and its settings of player two
 	dd aBlk4_0 ; "blk4"
 	dd 2
-	dd dword_4D3088
-	dd dword_4D30C4
-	dd dword_4D309C
-	dd dword_4D2FB0
+	dd carItemTwo
+	dd transmissionItemTwo
+	dd colorItemTwo
+	dd graphItem
 carSetupItemTwo: dd dword_4D30D8 ;Entry of playerTwoMenu: item that opens the car settings
-	dd dword_4D2FD8
+	dd showcaseItem
 playerTwoMenuEntrySix: dd slotCarItemRecordTwo ;Entry 6 (from 0) of playerTwoMenu: the slot car item, without the cheat DONE
 playerTwoMenuEntrySeven: dd doneItemWithSlotCar ;Entry 7 of playerTwoMenu: DONE, without the slot car cheat CANCEL
 playerTwoMenuEntryEight: dd cancelItemWithSlotCar ;Entry 8 of playerTwoMenu: CANCEL, without the slot car cheat the heading
 playerTwoMenuEntryNine: dd playerTwoMenuHeading ;Entry 9 of playerTwoMenu: the heading, without the slot car cheat 0 (the end)
 playerTwoMenuEnd: dd 0 ;End of the items of playerTwoMenu, always 0
-dword_4D3138: dd 610060h, 630062h, 650064h, 670066h, 690068h, 6B006Ah
+opponentCarTexts: dd 610060h, 630062h, 650064h, 670066h, 690068h, 6B006Ah ;Text ids of the 16 values of opponentCar, words, 0 at the end: the 12 standard cars, class A, class B, class C, no opponents. Behind the 0 stand 15 ids of the blank text 15Ah
 	dd 7D007Ch, 78007Eh, 15A0000h
 	times 7 dd 15A015Ah
 	dd 0
-dword_4D317C: dd 710002h, 0
+opponentCarItem: dd 710002h, 0 ;Menu item of opponentsMenu, 14h bytes: car, changes opponentCar. Also in quickChoiceItems
 	dd 4
 	dd opponentCar
-	dd dword_4D3138
-dword_4D3190: dd 740002h, 0
+	dd opponentCarTexts
+trafficItem: dd 740002h, 0 ;Menu item of opponentsMenu, 14h bytes: traffic, changes trafficChoice, its flags are trafficItemFlags. Its kind 17h shows off on the first track and with a full grid
 trafficItemFlags: db 4 ;Flags of the traffic item, bit 0 disabled: the first track or a full grid
 	db 17h
 	times 2 db 0
 	dd trafficChoice
-	dd dword_4D2720
-dword_4D31A4: dd 7A0079h, 7Bh, 720002h, 0
+	dd onOffTexts
+opponentCountTexts: dd 7A0079h, 7Bh, 720002h, 0 ;Text ids of the values of opponentCountChoice, words, 0 at the end: none, one, full grid. At +8 follows the menu item number of opponentsMenu, 14h bytes, changes opponentCountChoice
 	dd 4
 	dd opponentCountChoice
-	dd dword_4D31A4
-dword_4D31C0: dd 1D001Ch, 0
-dword_4D31C8: dd 730002h, 0
+	dd opponentCountTexts
+opponentSkillTexts: dd 1D001Ch, 0 ;Text ids of the values of opponentSkill, words, 0 at the end: beginner, advanced
+opponentSkillItem: dd 730002h, 0 ;Menu item of opponentsMenu, 14h bytes: skill level, changes opponentSkill, its flags are opponentSkillItemFlags
 opponentSkillItemFlags: db 4 ;Flags of the item of the opponents' skill, bit 0 disabled: no opponents
 	times 3 db 0
 	dd opponentSkill
-	dd dword_4D31C0
-dword_4D31DC: dd 750002h, 0FFFFFFFFh, 8, 0
+	dd opponentSkillTexts
+opponentsDoneItem: dd 750002h, 0FFFFFFFFh, 8, 0 ;Menu item of opponentsMenu, 14h bytes: DONE
 	dd noChoices
-dword_4D31F0: dd 760002h, 0FFFFFFFFh, 10h, 0
+opponentsCancelItem: dd 760002h, 0FFFFFFFFh, 10h, 0 ;Menu item of opponentsMenu, 14h bytes: CANCEL
 	dd noChoices
 opponentsMenu: dd aMain ;Menu record: opponents and traffic
 	dd aBlk4_0 ; "blk4"
 	db 2, 0
 opponentsMenuSelection: dw 0 ;Selected item of opponentsMenu
-	dd dword_4D317C
-	dd dword_4D31A4+8
-	dd dword_4D31C8
-	dd dword_4D3190
-	dd dword_4D31DC
-	dd dword_4D31F0
+	dd opponentCarItem
+	dd opponentCountTexts+8
+	dd opponentSkillItem
+	dd trafficItem
+	dd opponentsDoneItem
+	dd opponentsCancelItem
 	dd 0
-dword_4D322C: dd 0EE0002h, 0
+menuMusicItem: dd 0EE0002h, 0 ;Menu item of audioMenu, 14h bytes: menu music, changes menuMusicVolumeSetting, its flags are menuMusicItemFlags
 menuMusicItemFlags: db 4 ;Flags of the item of the menu music volume, bit 0 disabled: only in networkOnlyMode
 	db 12h
 	times 2 db 0
 	dd menuMusicVolumeSetting
 	dd noChoices
-dword_4D3240: dd 0EF0002h, 0
+raceMusicItem: dd 0EF0002h, 0 ;Menu item of audioMenu, 14h bytes: racing music, changes raceMusicVolumeSetting, its flags are raceMusicItemFlags
 raceMusicItemFlags: db 4 ;Flags of the item of the racing music volume, bit 0 disabled: only in networkOnlyMode
 	db 12h
 	times 2 db 0
 	dd raceMusicVolumeSetting
 	dd noChoices
-dword_4D3254: dd 0F00002h, 0
+soundEffectsItem: dd 0F00002h, 0 ;Menu item of audioMenu, 14h bytes: sound effects, changes soundEffectsVolumeSetting
 	dd 1204h
 	dd soundEffectsVolumeSetting
 	dd noChoices
-dword_4D3268: dd 0FD00FCh, 0
-dword_4D3270: dd 0F30002h, 0
+engineSoundsTexts: dd 0FD00FCh, 0 ;Text ids of the values of engineSoundsMode, words, 0 at the end: standard, optimal
+engineSoundsItem: dd 0F30002h, 0 ;Menu item of audioMenu, 14h bytes: engine sounds, changes engineSoundsMode
 	dd 4
 	dd engineSoundsMode
-	dd dword_4D3268
-dword_4D3284: dd 0F10002h, 0
+	dd engineSoundsTexts
+interactiveMusicItem: dd 0F10002h, 0 ;Menu item of audioMenu, 14h bytes: interactive music, changes interactiveMusicOn, its flags are interactiveMusicItemFlags
 interactiveMusicItemFlags: db 4 ;Flags of the item for interactive music, bit 0 disabled: only in networkOnlyMode
 	times 3 db 0
 	dd interactiveMusicOn
-	dd dword_4D2720+6
-dword_4D3298: dd 1010100h, 1030102h, 1050104h, 1070106h, 1090108h, 10B010Ah
+	dd onOffTexts+6
+racingTuneTexts: dd 1010100h, 1030102h, 1050104h, 1070106h, 1090108h, 10B010Ah ;Text ids of the 18 values of racingTune, words, 0 at the end: track default, the names of 16 tunes, random
 	dd 10D010Ch, 10F010Eh, 1110110h, 0
-dword_4D32C0: dd 0F20002h, 0
+racingTuneItem: dd 0F20002h, 0 ;Menu item of audioMenu, 14h bytes: racing tune, changes racingTune, its flags are racingTuneItemFlags
 racingTuneItemFlags: db 4 ;Flags of the item of the racing tune, bit 0 disabled: interactive music is on
 	times 3 db 0
 	dd racingTune
-	dd dword_4D3298
-dword_4D32F0: dd 0FB00FAh, 0
-dword_4D32F8: dd 0F40002h, 0
+	dd racingTuneTexts
+audioModeTexts: dd 0FB00FAh, 0 ;Text ids of the values of audioMode, words, 0 at the end: stereo, mono
+audioModeItem: dd 0F40002h, 0 ;Menu item of audioMenu, 14h bytes: audio mode, changes audioMode
 	dd 4
 	dd audioMode
-	dd dword_4D32F0
-dword_4D330C: dd 0F60002h, 0FFFFFFFFh, 8, 0
+	dd audioModeTexts
+audioDoneItem: dd 0F60002h, 0FFFFFFFFh, 8, 0 ;Menu item of audioMenu, 14h bytes: DONE
 	dd noChoices
-dword_4D3320: dd 0F70002h, 0FFFFFFFFh, 10h, 0
+audioCancelItem: dd 0F70002h, 0FFFFFFFFh, 10h, 0 ;Menu item of audioMenu, 14h bytes: CANCEL
 	dd noChoices
-dword_4D3334: dd 0ED0000h
+audioMenuHeading: dd 0ED0000h ;Menu item of audioMenu that cannot be selected, 14h bytes: the heading AUDIO
 	times 4 dd 0
 audioMenu: dd aMain ;Menu record: music, sound effects and audio mode
 	dd aBlk4_0 ; "blk4"
 	dd 0Eh
-	dd dword_4D322C
-	dd dword_4D3240
-	dd dword_4D3254
-	dd dword_4D3284
-	dd dword_4D32C0
-	dd dword_4D3270
-	dd dword_4D32F8
-	dd dword_4D330C
-	dd dword_4D3320
-	dd dword_4D3334
+	dd menuMusicItem
+	dd raceMusicItem
+	dd soundEffectsItem
+	dd interactiveMusicItem
+	dd racingTuneItem
+	dd engineSoundsItem
+	dd audioModeItem
+	dd audioDoneItem
+	dd audioCancelItem
+	dd audioMenuHeading
 	dd 0
-dword_4D3384: dd 1130002h, 0
+controlSteerLeftItem: dd 1130002h, 0 ;Menu item of controlsMenu, 14h bytes: steer left, assigns the control binding controlSteerLeft
 	dd 0C04h
 	dd controlSteerLeft
 	dd noChoices
-dword_4D3398: dd 1140002h, 0
+controlSteerRightItem: dd 1140002h, 0 ;Menu item of controlsMenu, 14h bytes: steer right, assigns the control binding controlSteerRight
 	dd 0C04h
 	dd controlSteerRight
 	dd noChoices
-dword_4D33AC: dd 1150002h, 0
+controlAccelerateItem: dd 1150002h, 0 ;Menu item of controlsMenu, 14h bytes: accelerate, assigns the control binding controlAccelerate
 	dd 0C04h
 	dd controlAccelerate
 	dd noChoices
-dword_4D33C0: dd 1160002h, 0
+controlBrakeItem: dd 1160002h, 0 ;Menu item of controlsMenu, 14h bytes: brake, assigns the control binding controlBrake
 	dd 0C04h
 	dd controlBrake
 	dd noChoices
-dword_4D33D4: dd 11B0002h, 0
+controlLookBehindItem: dd 11B0002h, 0 ;Menu item of controlsMenu, 14h bytes: look behind, assigns the control binding controlLookBehind
 	dd 0C04h
 	dd controlLookBehind
 	dd noChoices
-dword_4D33E8: dd 11A0002h, 0
+controlCameraViewItem: dd 11A0002h, 0 ;Menu item of controlsMenu, 14h bytes: camera view, assigns the control binding controlCameraView
 	dd 0C04h
 	dd controlCameraView
 	dd noChoices
-dword_4D33FC: dd 1170002h, 0
+controlHandbrakeItem: dd 1170002h, 0 ;Menu item of controlsMenu, 14h bytes: handbrake, assigns the control binding controlHandbrake
 	dd 0C04h
 	dd controlHandbrake
 	dd noChoices
-dword_4D3410: dd 11C0002h, 0
+controlHornItem: dd 11C0002h, 0 ;Menu item of controlsMenu, 14h bytes: horn, assigns the control binding controlHorn
 	dd 0C04h
 	dd controlHorn
 	dd noChoices
-dword_4D3424: dd 1180002h, 0
+controlShiftUpItem: dd 1180002h, 0 ;Menu item of controlsMenu, 14h bytes: shift up, assigns the control binding controlShiftUp
 	dd 0C04h
 	dd controlShiftUp
 	dd noChoices
-dword_4D3438: dd 1190002h, 0
+controlShiftDownItem: dd 1190002h, 0 ;Menu item of controlsMenu, 14h bytes: shift down, assigns the control binding controlShiftDown
 	dd 0C04h
 	dd controlShiftDown
 	dd noChoices
-dword_4D344C: dd 11F0002h, 0
+controlsResetItem: dd 11F0002h, 0 ;Menu item of controlsMenu and splitControlsMenu, 14h bytes: reset, its kind 13h asks and calls resetControls
 	dd 1300h, 0
 	dd noChoices
-dword_4D3460: dd 11D0002h, 0FFFFFFFFh
+controlsDoneItem: dd 11D0002h, 0FFFFFFFFh ;Menu item of controlsMenu and splitControlsMenu, 14h bytes: DONE, its flags are controlsDoneItemFlags
 controlsDoneItemFlags: db 8 ;Flags of the item DONE of controlsMenu and splitControlsMenu, bit 0 disabled: a control was assigned and one is left without a key or button
 	times 7 db 0
 	dd noChoices
-dword_4D3474: dd 11E0002h, 0FFFFFFFFh, 10h, 0
+controlsCancelItem: dd 11E0002h, 0FFFFFFFFh, 10h, 0 ;Menu item of controlsMenu and splitControlsMenu, 14h bytes: CANCEL
 	dd noChoices
-dword_4D3488: dd 1120000h
+controlsMenuHeading: dd 1120000h ;Menu item of controlsMenu that cannot be selected, 14h bytes: the heading SETUP
 	times 4 dd 0
 controlsMenu: dd aMain ;Menu record: keys and buttons of a single player
 	dd aBlk4_0 ; "blk4"
 	dd 0
-	dd dword_4D3384
-	dd dword_4D3398
-	dd dword_4D33AC
-	dd dword_4D33C0
-	dd dword_4D33FC
-	dd dword_4D3424
-	dd dword_4D3438
-	dd dword_4D33E8
-	dd dword_4D33D4
-	dd dword_4D3410
-	dd dword_4D344C
-	dd dword_4D3460
-	dd dword_4D3474
-	dd dword_4D3488
+	dd controlSteerLeftItem
+	dd controlSteerRightItem
+	dd controlAccelerateItem
+	dd controlBrakeItem
+	dd controlHandbrakeItem
+	dd controlShiftUpItem
+	dd controlShiftDownItem
+	dd controlCameraViewItem
+	dd controlLookBehindItem
+	dd controlHornItem
+	dd controlsResetItem
+	dd controlsDoneItem
+	dd controlsCancelItem
+	dd controlsMenuHeading
 	dd 0
-dword_4D34E4: dd 13B0002h, 0
+splitSteerLeftItem: dd 13B0002h, 0 ;Menu item of splitControlsMenu, 14h bytes: steer left, for splitOneSteerLeft of player one and the binding of player two behind it
 	dd 0D04h
 	dd splitOneSteerLeft
 	dd noChoices
-dword_4D34F8: dd 13C0002h, 0
+splitSteerRightItem: dd 13C0002h, 0 ;Menu item of splitControlsMenu, 14h bytes: steer right, for splitOneSteerRight of player one and the binding of player two behind it
 	dd 0D04h
 	dd splitOneSteerRight
 	dd noChoices
-dword_4D350C: dd 13D0002h, 0
+splitAccelerateItem: dd 13D0002h, 0 ;Menu item of splitControlsMenu, 14h bytes: accelerate, for splitOneAccelerate of player one and the binding of player two behind it
 	dd 0D04h
 	dd splitOneAccelerate
 	dd noChoices
-dword_4D3520: dd 13E0002h, 0
+splitBrakeItem: dd 13E0002h, 0 ;Menu item of splitControlsMenu, 14h bytes: brake, for splitOneBrake of player one and the binding of player two behind it
 	dd 0D04h
 	dd splitOneBrake
 	dd noChoices
-dword_4D3534: dd 1430002h, 0
+splitLookBehindItem: dd 1430002h, 0 ;Menu item of splitControlsMenu, 14h bytes: look behind, for splitOneLookBehind of player one and the binding of player two behind it
 	dd 0D04h
 	dd splitOneLookBehind
 	dd noChoices
-dword_4D3548: dd 1420002h, 0
+splitCameraViewItem: dd 1420002h, 0 ;Menu item of splitControlsMenu, 14h bytes: camera view, for splitOneCameraView of player one and the binding of player two behind it
 	dd 0D04h
 	dd splitOneCameraView
 	dd noChoices
-dword_4D355C: dd 13F0002h, 0
+splitHandbrakeItem: dd 13F0002h, 0 ;Menu item of splitControlsMenu, 14h bytes: handbrake, for splitOneHandbrake of player one and the binding of player two behind it
 	dd 0D04h
 	dd splitOneHandbrake
 	dd noChoices
-dword_4D3570: dd 1440002h, 0
+splitHornItem: dd 1440002h, 0 ;Menu item of splitControlsMenu: horn of both players, Enter binds a key or button to splitOneHorn or the binding of player two behind it (kind 0Dh)
 	dd 0D04h
 	dd splitOneHorn
 	dd noChoices
-dword_4D3584: dd 1400002h, 0
+splitShiftUpItem: dd 1400002h, 0 ;Menu item of splitControlsMenu: shift up of both players, Enter binds a key or button to splitOneShiftUp or the binding of player two behind it (kind 0Dh)
 	dd 0D04h
 	dd splitOneShiftUp
 	dd noChoices
-dword_4D3598: dd 1410002h, 0
+splitShiftDownItem: dd 1410002h, 0 ;Menu item of splitControlsMenu: shift down of both players, Enter binds a key or button to splitOneShiftDown or the binding of player two behind it (kind 0Dh)
 	dd 0D04h
 	dd splitOneShiftDown
 	dd noChoices
-dword_4D35AC: dd 1380000h
+splitControlsHeading: dd 1380000h ;Menu item of splitControlsMenu that cannot be selected: heading SETUP
 	times 4 dd 0
-dword_4D35C0: dd 1390000h
+splitControlsPlayerOneHeading: dd 1390000h ;Menu item of splitControlsMenu that cannot be selected: PLAYER ONE above the left column
 	times 4 dd 0
-dword_4D35D4: dd 13A0000h
+splitControlsPlayerTwoHeading: dd 13A0000h ;Menu item of splitControlsMenu that cannot be selected: PLAYER TWO above the right column
 	times 4 dd 0
 splitControlsMenu: dd aMain ;Menu record: keys and buttons of two players in split screen
 	dd aBlk4_0 ; "blk4"
 	dd 13h
-	dd dword_4D34E4
-	dd dword_4D34F8
-	dd dword_4D350C
-	dd dword_4D3520
-	dd dword_4D355C
-	dd dword_4D3584
-	dd dword_4D3598
-	dd dword_4D3548
-	dd dword_4D3534
-	dd dword_4D3570
-	dd dword_4D344C
-	dd dword_4D3460
-	dd dword_4D3474
-	dd dword_4D35AC
-	dd dword_4D35C0
-	dd dword_4D35D4
+	dd splitSteerLeftItem
+	dd splitSteerRightItem
+	dd splitAccelerateItem
+	dd splitBrakeItem
+	dd splitHandbrakeItem
+	dd splitShiftUpItem
+	dd splitShiftDownItem
+	dd splitCameraViewItem
+	dd splitLookBehindItem
+	dd splitHornItem
+	dd controlsResetItem
+	dd controlsDoneItem
+	dd controlsCancelItem
+	dd splitControlsHeading
+	dd splitControlsPlayerOneHeading
+	dd splitControlsPlayerTwoHeading
 	dd 0
 	dd 14F0000h
 	times 4 dd 0
-dword_4D364C: dd 1570156h, 1590158h, 0
-dword_4D3658: dd 1530002h, 0
+steeringSensitivityTexts: dd 1570156h, 1590158h, 0 ;Text ids for steeringSensitivity 0 to 3, 16 bits each: full, three quarter, half, one quarter, then 0
+steeringSensitivityItem: dd 1530002h, 0 ;Menu item of steeringSensitivityMenu: changes steeringSensitivity, choices at steeringSensitivityTexts
 	dd 4
 	dd steeringSensitivity
-	dd dword_4D364C
-dword_4D366C: dd 1540002h, 0FFFFFFFFh, 8, 0
+	dd steeringSensitivityTexts
+steeringSensitivityDoneItem: dd 1540002h, 0FFFFFFFFh, 8, 0 ;Menu item of steeringSensitivityMenu: DONE, left one of a pair with CANCEL
 	dd noChoices
-dword_4D3680: dd 1550002h, 0FFFFFFFFh, 10h, 0
+steeringSensitivityCancelItem: dd 1550002h, 0FFFFFFFFh, 10h, 0 ;Menu item of steeringSensitivityMenu: CANCEL, goes back with the old settings
 	dd noChoices
-dword_4D3694: dd 1520000h
+steeringSensitivityHeading: dd 1520000h ;Menu item of steeringSensitivityMenu that cannot be selected: heading STEERING SENSITIVITY
 	times 4 dd 0
 steeringSensitivityMenu: dd aMain ;Menu record: steering sensitivity of analog controls
 	dd aBlk4_0 ; "blk4"
 	dd 0
-	dd dword_4D3658
-	dd dword_4D366C
-	dd dword_4D3680
-	dd dword_4D3694
+	dd steeringSensitivityItem
+	dd steeringSensitivityDoneItem
+	dd steeringSensitivityCancelItem
+	dd steeringSensitivityHeading
 	dd 0
-dword_4D36C8: dd 15E0002h, 0
+forceFeedbackStrengthItem: dd 15E0002h, 0 ;Menu item of forceFeedbackMenu: effects, the strength in forceFeedbackStrengthSetting. Its slider is handled by runForceFeedbackMenu
 	dd 1204h
 	dd forceFeedbackStrengthSetting
 	dd noChoices
-dword_4D36DC: dd 15F0002h, 0FFFFFFFFh, 8, 0
+forceFeedbackDoneItem: dd 15F0002h, 0FFFFFFFFh, 8, 0 ;Menu item of forceFeedbackMenu: DONE, left one of a pair with CANCEL
 	dd noChoices
-dword_4D36F0: dd 1600002h, 0FFFFFFFFh, 10h, 0
+forceFeedbackCancelItem: dd 1600002h, 0FFFFFFFFh, 10h, 0 ;Menu item of forceFeedbackMenu: CANCEL, goes back with the old settings
 	dd noChoices
-dword_4D3704: dd 15B0000h
+forceFeedbackHeading: dd 15B0000h ;Menu item of forceFeedbackMenu that cannot be selected: first part of the heading, FEEDBACK
 	times 4 dd 0
-dword_4D3718: dd 15C0000h
+forceFeedbackHeadingEnd: dd 15C0000h ;Menu item of forceFeedbackMenu that cannot be selected: second part of the heading, : SENSITIVITY
 	times 4 dd 0
 forceFeedbackMenu: dd aMain ;Menu record: strength of the force feedback
 	dd aBlk4_0 ; "blk4"
 	dd 14h
-	dd dword_4D36C8
-	dd dword_4D36DC
-	dd dword_4D36F0
-	dd dword_4D3704
-	dd dword_4D3718
+	dd forceFeedbackStrengthItem
+	dd forceFeedbackDoneItem
+	dd forceFeedbackCancelItem
+	dd forceFeedbackHeading
+	dd forceFeedbackHeadingEnd
 	dd 0
-dword_4D3750: dd 1450000h
+controlsSetupHeading: dd 1450000h ;Menu item of controlsSetupMenu that cannot be selected: heading CONTROLS
 	times 4 dd 0
-dword_4D3764: dd 1480002h
+openControlsItem: dd 1480002h ;Menu item of controlsSetupMenu: setup, opens controlsMenu, in split screen runMenus takes splitControlsMenu instead
 	dd controlsMenu
 	dd 2, 0
 	dd noChoices
-dword_4D3778: dd 1490002h
+openSteeringSensitivityItem: dd 1490002h ;Menu item of controlsSetupMenu: opens steeringSensitivityMenu, its flags are steeringItemFlags
 	dd steeringSensitivityMenu
 steeringItemFlags: db 2 ;Flags of the item that opens the steering sensitivity menu, bit 0 disabled: a player steers with a key or button
 	times 7 db 0
 	dd noChoices
-dword_4D378C: dd 14A0002h
+openForceFeedbackItem: dd 14A0002h ;Menu item of controlsSetupMenu: opens forceFeedbackMenu. Kind 15h: handleMenuKey looks for a controller with force feedback first while forceFeedbackFound is 0
 	dd forceFeedbackMenu
 	dd 1502h, 0
 	dd noChoices
-dword_4D37A0: dd 14B0002h, 0FFFFFFFFh
+controlsSetupDoneItem: dd 14B0002h, 0FFFFFFFFh ;Menu item of controlsSetupMenu: DONE. A record for CANCEL follows that is in no menu
 	times 2 dd 0
 	dd noChoices
 	dd 14C0002h, 0FFFFFFFFh, 10h, 0
@@ -231383,13 +231383,13 @@ dword_4D37A0: dd 14B0002h, 0FFFFFFFFh
 controlsSetupMenu: dd aMain ;Menu record: the way to controls, steering sensitivity and force feedback
 	dd aBlk4_0 ; "blk4"
 	dd 0
-	dd dword_4D3764
-	dd dword_4D3778
-	dd dword_4D378C
-	dd dword_4D37A0
-	dd dword_4D3750
+	dd openControlsItem
+	dd openSteeringSensitivityItem
+	dd openForceFeedbackItem
+	dd controlsSetupDoneItem
+	dd controlsSetupHeading
 	dd 0
-dword_4D3800: dd 1640002h, 0
+brightnessItem: dd 1640002h, 0 ;Menu item of graphicsMenu: brightness, left and right change it with stepBrightness (kind 18h)
 	dd 1804h, 0
 	dd noChoices
 dword_4D3814: dd 16E016Ch, 1770176h, 0 ; integer, bilinear, 4:3, any aspect
@@ -231401,124 +231401,124 @@ dword_4D3850: dd 1750174h, 0, 1660002h, 0 ; max, original, Level of detail
 	dd 4
 	dd detailLevel
 	dd dword_4D3850
-dword_4D386C: dd 0DB00DAh, 0
-dword_4D3874: dd 1670002h, 0
+horizonTexts: dd 0DB00DAh, 0 ;Text ids for horizonSetting 0 and 1, 16 bits each: on, off, then 0
+horizonItem: dd 1670002h, 0 ;Menu item of graphicsMenu: changes horizonSetting, choices at horizonTexts
 	dd 4
 	dd horizonSetting
-	dd dword_4D386C
-dword_4D3888: dd 1690002h, 0
+	dd horizonTexts
+graphicsResetItem: dd 1690002h, 0 ;Menu item of graphicsMenu: reset, calls resetGraphicsSettings (kind 14h)
 	dd 1400h, 0
 	dd noChoices
-dword_4D389C: dd 16A0002h, 0FFFFFFFFh, 8, 0
+graphicsDoneItem: dd 16A0002h, 0FFFFFFFFh, 8, 0 ;Menu item of graphicsMenu: DONE, left one of a pair with CANCEL
 	dd noChoices
-dword_4D38B0: dd 16B0002h, 0FFFFFFFFh, 10h, 0
+graphicsCancelItem: dd 16B0002h, 0FFFFFFFFh, 10h, 0 ;Menu item of graphicsMenu: CANCEL, goes back with the old settings. The brightness is not among them and stays as it is
 	dd noChoices
-dword_4D38C4: dd 1610000h
+graphicsHeading: dd 1610000h ;Menu item of graphicsMenu that cannot be selected: heading GRAPHICS
 	times 4 dd 0
 graphicsMenu: dd aMain ;Menu record: display mode, brightness, horizon and level of detail
 	dd aBlk4_0 ; "blk4"
 	dd 0
 	dd dword_4D3814+12
-	dd dword_4D3800
-	dd dword_4D3874
+	dd brightnessItem
+	dd horizonItem
 	dd dword_4D3850+8
-	dd dword_4D3888
-	dd dword_4D389C
-	dd dword_4D38B0
-	dd dword_4D38C4
+	dd graphicsResetItem
+	dd graphicsDoneItem
+	dd graphicsCancelItem
+	dd graphicsHeading
 	dd 0
-dword_4D3908: dd 1790002h, 0
+saveTournamentItem: dd 1790002h, 0 ;Menu item of loadSaveMenu, number 0: save tournament, done by runLoadSaveMenu. Its flags are saveTournamentItemFlags
 saveTournamentItemFlags: db 0 ;Flags of the item save tournament, bit 0 disabled: no tournament runs
 	times 7 db 0
 	dd noChoices
-dword_4D391C: dd 17A0002h
+loadTournamentItem: dd 17A0002h ;Menu item of loadSaveMenu, number 1: load tournament, done by runLoadSaveMenu
 	times 3 dd 0
 	dd noChoices
-dword_4D3930: dd 17B0002h
+deleteTournamentItem: dd 17B0002h ;Menu item of loadSaveMenu, number 2: delete tournament, done by runLoadSaveMenu
 	times 3 dd 0
 	dd noChoices
-dword_4D3944: dd 17C0002h, 0
+saveReplayItem: dd 17C0002h, 0 ;Menu item of loadSaveMenu, number 3: save replay, done by runLoadSaveMenu. Its flags are saveReplayItemFlags
 saveReplayItemFlags: db 0 ;Flags of the item save replay, bit 0 disabled: there is no replay.rpy
 	times 3 db 0
 	dd 0
 	dd noChoices
-dword_4D3958: dd 17D0002h
+viewReplayItem: dd 17D0002h ;Menu item of loadSaveMenu, number 4: view replay, done by runLoadSaveMenu
 	times 3 dd 0
 	dd noChoices
-dword_4D396C: dd 17E0002h
+deleteReplayItem: dd 17E0002h ;Menu item of loadSaveMenu, number 5: delete replay, done by runLoadSaveMenu
 	times 3 dd 0
 	dd noChoices
-dword_4D3980: dd 17F0002h, 0FFFFFFFFh
+loadSaveDoneItem: dd 17F0002h, 0FFFFFFFFh ;Menu item of loadSaveMenu, number 6: DONE
 	times 2 dd 0
 	dd noChoices
-dword_4D3994: dd 1780000h
+loadSaveHeading: dd 1780000h ;Menu item of loadSaveMenu that cannot be selected: heading LOAD/SAVE
 	times 4 dd 0
 loadSaveMenu: dd aMain ;Menu record: saving and loading tournaments and replays
 	dd aBlk4_0 ; "blk4"
 	dd 9
-	dd dword_4D3908
-	dd dword_4D391C
-	dd dword_4D3930
-	dd dword_4D3944
-	dd dword_4D3958
-	dd dword_4D396C
-	dd dword_4D3980
-	dd dword_4D3994
+	dd saveTournamentItem
+	dd loadTournamentItem
+	dd deleteTournamentItem
+	dd saveReplayItem
+	dd viewReplayItem
+	dd deleteReplayItem
+	dd loadSaveDoneItem
+	dd loadSaveHeading
 	dd 0
-dword_4D39D8: dd 880087h, 0
-dword_4D39E0: dd 7F0002h, 0
+speedUnitTexts: dd 880087h, 0 ;Text ids for speedUnit 0 and 1, 16 bits each: mph, kmh, then 0
+speedometerItem: dd 7F0002h, 0 ;Menu item of optionsMenu: speedometer, changes speedUnit, choices at speedUnitTexts
 	dd 4
 	dd speedUnit
-	dd dword_4D39D8
-dword_4D39F4: dd 800002h
+	dd speedUnitTexts
+openAudioItem: dd 800002h ;Menu item of optionsMenu: opens audioMenu
 	dd audioMenu
 	dd 2, 0
 	dd noChoices
-dword_4D3A08: dd 810002h
+openControlsSetupItem: dd 810002h ;Menu item of optionsMenu: opens controlsSetupMenu
 	dd controlsSetupMenu
 	dd 2, 0
 	dd noChoices
-dword_4D3A1C: dd 830002h
+openGraphicsItem: dd 830002h ;Menu item of optionsMenu: opens graphicsMenu
 	dd graphicsMenu
 	dd 2, 0
 	dd noChoices
-dword_4D3A30: dd 820002h
+openLoadSaveItem: dd 820002h ;Menu item of optionsMenu: opens loadSaveMenu, its flags are loadSaveItemFlags
 	dd loadSaveMenu
 loadSaveItemFlags: db 2 ;Flags of the item of optionsMenu that opens loadSaveMenu, bit 0 disabled: only in networkOnlyMode
 	times 7 db 0
 	dd noChoices
-dword_4D3A44: dd 0DA00DBh, 0
-dword_4D3A4C: dd 840002h, 0
+personalStatsOnTexts: dd 0DA00DBh, 0 ;Text ids for personalStatsOn 0 and 1, 16 bits each: off, on, then 0
+personalStatsOnItem: dd 840002h, 0 ;Menu item of optionsMenu: personal stats, changes personalStatsOn, choices at personalStatsOnTexts. Its flags are personalStatsOnItemFlags
 personalStatsOnItemFlags: db 4 ;Flags of the item of optionsMenu for personalStatsOn, bit 0 disabled: only in networkOnlyMode
 	times 3 db 0
 	dd personalStatsOn
-	dd dword_4D3A44
-dword_4D3A60: dd 850002h
+	dd personalStatsOnTexts
+openCreditsItem: dd 850002h ;Menu item of optionsMenu: opens creditsMenu
 	dd creditsMenu
 	dd 2, 0
 	dd noChoices
-dword_4D3A74: dd 860002h, 0FFFFFFFFh
+optionsDoneItem: dd 860002h, 0FFFFFFFFh ;Menu item of optionsMenu: DONE
 	times 2 dd 0
 	dd noChoices
 optionsMenu: dd aMain ;Menu record of the options
 	dd aBlk4_0 ; "blk4"
 	dd 2
-	dd dword_4D39E0
-	dd dword_4D39F4
-	dd dword_4D3A08
-	dd dword_4D3A30
-	dd dword_4D3A1C
-	dd dword_4D3A4C
-	dd dword_4D3A60
-	dd dword_4D3A74
+	dd speedometerItem
+	dd openAudioItem
+	dd openControlsSetupItem
+	dd openLoadSaveItem
+	dd openGraphicsItem
+	dd personalStatsOnItem
+	dd openCreditsItem
+	dd optionsDoneItem
 	dd 0
-dword_4D3AB8: dd 2DB0002h, 0FFFFFFFFh
+knockoutSummaryContinueItem: dd 2DB0002h, 0FFFFFFFFh ;Menu item of knockoutSummaryMenu: continue
 	times 2 dd 0
 	dd noChoices
-dword_4D3ACC: dd 2DF0002h, 0FFFFFFFFh
+knockoutSummaryPreviousItem: dd 2DF0002h, 0FFFFFFFFh ;Menu item of knockoutSummaryMenu: previous, goes back a menu
 	times 2 dd 0
 	dd noChoices
-dword_4D3AE0: dd 2E10002h, 0FFFFFFFDh
+knockoutSummarySaveReplayItem: dd 2E10002h, 0FFFFFFFDh ;Menu item of knockoutSummaryMenu: save replay, runKnockoutSummary calls saveReplayAs and does not leave the menu. A record for quit follows that is in no menu
 	times 2 dd 0
 	dd noChoices
 	dd 2E20002h, 0FFFFFFFFh
@@ -231527,41 +231527,41 @@ dword_4D3AE0: dd 2E10002h, 0FFFFFFFDh
 knockoutSummaryMenu: dd aPost ;Menu record: summary of the knockout after its last race
 	dd aBack_4 ; "back"
 	dd 10h
-	dd dword_4D3AB8
-	dd dword_4D3ACC
-	dd dword_4D3AE0
+	dd knockoutSummaryContinueItem
+	dd knockoutSummaryPreviousItem
+	dd knockoutSummarySaveReplayItem
 	dd 0
-byte_4D3B24: db 2, 0
+knockoutStandingsNextItem: db 2, 0 ;Menu item of knockoutStandingsMenu: leads to knockoutSummaryMenu, at which runMenus leaves the menus. Its text is knockoutStandingsNextText
 knockoutStandingsNextText: dw 2DBh ;Text number of the first item of the knockout standings: 2DCh next race, 2DDh main menu, 2DEh comms menu
 	dd knockoutSummaryMenu
 	times 2 dd 0
 	dd noChoices
-dword_4D3B38: dd 2DF0002h, 0FFFFFFFFh
+knockoutStandingsPreviousItem: dd 2DF0002h, 0FFFFFFFFh ;Menu item of knockoutStandingsMenu: previous, goes back a menu
 	times 2 dd 0
 	dd noChoices
-dword_4D3B4C: dd 2E10002h, 0FFFFFFFDh
+knockoutStandingsSaveReplayItem: dd 2E10002h, 0FFFFFFFDh ;Menu item of knockoutStandingsMenu: save replay
 	times 2 dd 0
 	dd noChoices
-dword_4D3B60: dd 2E20002h, 0FFFFFFFCh
+knockoutStandingsQuitItem: dd 2E20002h, 0FFFFFFFCh ;Menu item of knockoutStandingsMenu: quit, after a question. Goes on with -4: the knockout ends, raceType becomes 0 and runMenus leaves the menus
 	times 2 dd 0
 	dd noChoices
 knockoutStandingsMenu: dd aPost ;Menu record: standings of the knockout
 	dd aBack_4 ; "back"
 	dd 0Fh
-	dd byte_4D3B24
-	dd dword_4D3B38
-	dd dword_4D3B4C
-	dd dword_4D3B60
+	dd knockoutStandingsNextItem
+	dd knockoutStandingsPreviousItem
+	dd knockoutStandingsSaveReplayItem
+	dd knockoutStandingsQuitItem
 	dd 0
-byte_4D3B94: db 2, 0
+tournamentSummaryNextItem: db 2, 0 ;Menu item of tournamentSummaryMenu: leads to knockoutStandingsMenu, at which runMenus leaves the menus. Its text is tournamentSummaryNextText
 tournamentSummaryNextText: dw 2CDh ;Text number of the first item of the tournament summary: 2C1h main menu, 2CEh comms menu
 	dd knockoutStandingsMenu
 	times 2 dd 0
 	dd noChoices
-dword_4D3BA8: dd 2CF0002h, 0FFFFFFFFh
+tournamentSummaryPreviousItem: dd 2CF0002h, 0FFFFFFFFh ;Menu item of tournamentSummaryMenu: previous, goes back a menu
 	times 2 dd 0
 	dd noChoices
-byte_4D3BBC: db 2, 0
+tournamentSummaryReplayItem: db 2, 0 ;Menu item of tournamentSummaryMenu: shows the replay or, in a network game, saves it. Its text is tournamentSummaryReplayText. A record for quit follows that is in no menu
 tournamentSummaryReplayText: dw 2D0h ;Text id of the replay item of the tournament summary: 2D0h replay, 2D1h save replay in a network game
 	dd 0FFFFFFFDh
 	times 2 dd 0
@@ -231572,19 +231572,19 @@ tournamentSummaryReplayText: dw 2D0h ;Text id of the replay item of the tourname
 tournamentSummaryMenu: dd aPost ;Menu record: summary of the tournament after its last race
 	dd aBack_4 ; "back"
 	dd 6
-	dd byte_4D3B94
-	dd dword_4D3BA8
-	dd byte_4D3BBC
+	dd tournamentSummaryNextItem
+	dd tournamentSummaryPreviousItem
+	dd tournamentSummaryReplayItem
 	dd 0
-byte_4D3C00: db 2, 0
+tournamentStandingsNextItem: db 2, 0 ;Menu item of tournamentStandingsMenu: leads to tournamentSummaryMenu, at which runMenus leaves the menus. Its text is tournamentStandingsNextText
 tournamentStandingsNextText: dw 2C0h ;Text number of the first item of the tournament standings: 2C0h continue, 2C1h main menu, 2C2h comms menu
 	dd tournamentSummaryMenu
 	dd 0, 0
 	dd noChoices
-dword_4D3C14: dd 2C30002h, 0FFFFFFFFh
+tournamentStandingsPreviousItem: dd 2C30002h, 0FFFFFFFFh ;Menu item of tournamentStandingsMenu: previous, goes back a menu
 	times 2 dd 0
 	dd noChoices
-byte_4D3C28: db 2, 0
+tournamentStandingsReplayItem: db 2, 0 ;Menu item of tournamentStandingsMenu: shows the replay or, in a network game, saves it. Its text is tournamentStandingsReplayText. A record for quit follows that is in no menu
 tournamentStandingsReplayText: dw 2C4h ;Text id of the replay item of the tournament standings: 2C4h replay, 2C5h save replay in a network game
 	dd 0FFFFFFFDh
 	times 2 dd 0
@@ -231595,90 +231595,90 @@ tournamentStandingsReplayText: dw 2C4h ;Text id of the replay item of the tourna
 tournamentStandingsMenu: dd aPost ;Menu record: standings of the tournament
 	dd aBack_4 ; "back"
 	dd 5
-	dd byte_4D3C00
-	dd dword_4D3C14
-	dd byte_4D3C28
+	dd tournamentStandingsNextItem
+	dd tournamentStandingsPreviousItem
+	dd tournamentStandingsReplayItem
 	dd 0
-byte_4D3C6C: db 2, 0
+lapTimesNextItem: db 2, 0 ;Menu item of lapTimesMenu: goes on to tournamentStandingsMenu, for which runMenus takes the summary of the tournament, a knockout menu or the end of the menus as the race needs. Its text is lapTimesNextText
 lapTimesNextText: dw 2ACh ;Text number of the first item of the lap times: 2ACh continue, 2ADh main menu, 2AEh comms menu
 	dd tournamentStandingsMenu
 	times 2 dd 0
 	dd noChoices
-dword_4D3C80: dd 2AF0002h, 0FFFFFFFFh
+lapTimesPreviousItem: dd 2AF0002h, 0FFFFFFFFh ;Menu item of lapTimesMenu: previous, goes back a menu
 	times 2 dd 0
 	dd noChoices
-dword_4D3C94: dd 2B20002h, 0FFFFFFFDh
+lapTimesRestartItem: dd 2B20002h, 0FFFFFFFDh ;Menu item of lapTimesMenu: restart
 	times 2 dd 0
 	dd noChoices
-byte_4D3CA8: db 2, 0
+lapTimesReplayItem: db 2, 0 ;Menu item of lapTimesMenu: shows the replay or, in a network game, saves it. Its text is lapTimesReplayText
 lapTimesReplayText: dw 2B0h ;Text id of the replay item of the lap times: 2B0h replay, 2B1h save replay in a network game
 	dd 0FFFFFFFDh
 	times 2 dd 0
 	dd noChoices
-dword_4D3CBC: dd 2B30002h
+lapTimesRecordsItem: dd 2B30002h ;Menu item of lapTimesMenu: view records, runLapTimes opens raceTrackRecordsMenu
 	times 3 dd 0
 	dd noChoices
-dword_4D3CD0: dd 1, 666C7774h, 666C7974h, 1, 74727774h, 74727974h, 2B40002h
+lapTimesArrowItems: dd 1, 666C7774h, 666C7974h, 1, 74727774h, 74727974h, 2B40002h ;Two menu items with a picture of lapTimesMenu, 0Ch bytes each: arrows twlf and twrt, Enter on them acts like the left and the right key. A record for quit follows that is in no menu
 	dd 0FFFFFFFFh
 	times 2 dd 0
 	dd noChoices
 lapTimesMenu: dd aPost ;Menu record: lap times of the race
 	dd aBack_4 ; "back"
 	dd 4
-	dd byte_4D3C6C
-	dd dword_4D3C80
-	dd byte_4D3CA8
-	dd dword_4D3C94
-	dd dword_4D3CBC
-	dd dword_4D3CD0
-	dd dword_4D3CD0+0Ch
+	dd lapTimesNextItem
+	dd lapTimesPreviousItem
+	dd lapTimesReplayItem
+	dd lapTimesRestartItem
+	dd lapTimesRecordsItem
+	dd lapTimesArrowItems
+	dd lapTimesArrowItems+0Ch
 	dd 0
-dword_4D3D28: dd 27F0002h
+raceSummaryContinueItem: dd 27F0002h ;Menu item of raceSummaryMenu: continue, opens lapTimesMenu. Also the only item of winnerMenu, where it only ends showWinnerScreen
 	dd lapTimesMenu
 	times 2 dd 0
 	dd noChoices
-dword_4D3D3C: dd 2800002h, 0FFFFFFFDh
+raceSummaryRestartItem: dd 2800002h, 0FFFFFFFDh ;Menu item of raceSummaryMenu: restart
 	times 2 dd 0
 	dd noChoices
-byte_4D3D50: db 2, 0
+raceSummaryReplayItem: db 2, 0 ;Menu item of raceSummaryMenu: shows the replay or, in a network game, saves it. Its text is raceSummaryReplayText
 raceSummaryReplayText: dw 281h ;Text id of the replay item of the race summary: 281h replay, 282h save replay in a network game
 	dd 0FFFFFFFDh
 	times 2 dd 0
 	dd noChoices
-dword_4D3D64: dd 2830002h
+raceSummaryRecordsItem: dd 2830002h ;Menu item of raceSummaryMenu: view records, runRaceSummary opens raceTrackRecordsMenu
 	times 3 dd 0
 	dd noChoices
-dword_4D3D78: dd 1, 666C7762h, 666C7962h, 1, 74727762h, 74727962h
+raceSummaryArrowItems: dd 1, 666C7762h, 666C7962h, 1, 74727762h, 74727962h ;Two menu items with a picture of raceSummaryMenu, 0Ch bytes each: arrows bwlf and bwrt, Enter on them acts like the left and the right key. Hidden with two racers or fewer
 raceSummaryMenu: dd aPost ;Menu record: summary of the race, the first menu after a race
 	dd aBack_4 ; "back"
 	dd 3
-	dd dword_4D3D28
-	dd dword_4D3D3C
-	dd byte_4D3D50
-	dd dword_4D3D64
-	dd dword_4D3D78
-	dd dword_4D3D78+0Ch
+	dd raceSummaryContinueItem
+	dd raceSummaryRestartItem
+	dd raceSummaryReplayItem
+	dd raceSummaryRecordsItem
+	dd raceSummaryArrowItems
+	dd raceSummaryArrowItems+0Ch
 	dd 0
 winnerMenu: dd aVictory ;Menu record of the winner screen, its art file is victory.qfs
 	dd aBack_4 ; "back"
 	dd 0
-	dd dword_4D3D28
+	dd raceSummaryContinueItem
 	dd 0
-dword_4D3DCC: dd 8A0002h, 0FFFFFFFFh
+unusedContinueItem: dd 8A0002h, 0FFFFFFFFh ;Menu item of a menu without a label behind unusedQuitItem that nothing uses: continue
 	times 2 dd 0
 	dd noChoices
-dword_4D3DE0: dd 8B0002h, 0FFFFFFFFh
+unusedSaveReplayItem: dd 8B0002h, 0FFFFFFFFh ;Menu item of a menu without a label behind unusedQuitItem that nothing uses: save replay
 	times 2 dd 0
 	dd noChoices
-dword_4D3DF4: dd 8C0002h, 0FFFFFFFFh
+unusedQuitItem: dd 8C0002h, 0FFFFFFFFh ;Menu item of a menu without a label behind this record that nothing uses: quit
 	times 2 dd 0
 	dd noChoices
 	dd aMain ; "main"
 	dd aBlk4_0 ; "blk4"
 	dd 0
-	dd dword_4D3DCC
-	dd dword_4D3DE0
-	dd dword_4D3DF4
+	dd unusedContinueItem
+	dd unusedSaveReplayItem
+	dd unusedQuitItem
 	dd 0
 dword_4D3E24: dd 2
 	dd gameSetupMenu
@@ -231686,16 +231686,16 @@ gameSetupItemFlags: db 0 ;Flags of the main menu item of the game setup, bit 0 d
 	times 3 db 0
 	dd 0
 	dd noChoices
-dword_4D3E38: dd 10002h
+mainMenuLocationItem: dd 10002h ;Menu item of mainMenu: location, opens trackMenu, its flags are locationItemFlags
 	dd trackMenu
 locationItemFlags: db 0 ;Flags of the main menu item of the location, bit 0 disabled: knockout
 	times 7 db 0
 	dd noChoices
-dword_4D3E4C: dd 20002h
+mainMenuPlayerOneItem: dd 20002h ;Menu item of mainMenu: opens playerOneMenu
 	dd playerOneMenu
 	times 2 dd 0
 	dd noChoices
-dword_4D3E60: dd 30002h
+mainMenuPlayerTwoItem: dd 30002h ;Menu item of mainMenu: opens playerTwoMenu, its flags are playerTwoItemFlags
 	dd playerTwoMenu
 playerTwoItemFlags: db 0 ;Flags of the main menu item of player two, bit 0 disabled: not split screen
 	times 7 db 0
@@ -231706,16 +231706,16 @@ opponentsItemFlags: db 0 ;Flags of the main menu item of the opponents, bit 0 di
 	times 3 db 0
 	dd 0
 	dd noChoices
-byte_4D3E88: db 2, 0
+mainMenuRaceItem: db 2, 0 ;Menu item of mainMenu: RACE leaves the menus with -3, with CONNECT (network game) runMainMenu returns 0 instead and runMenus opens networkMenu. Its text is raceItemText
 raceItemText: dw 5 ;Text id of the item that starts the race: 5 RACE, 6 CONNECT
 	dd 0FFFFFFFDh
 	times 2 dd 0
 	dd noChoices
-dword_4D3E9C: dd 70002h
+mainMenuOptionsItem: dd 70002h ;Menu item of mainMenu: opens optionsMenu
 	dd optionsMenu
 	times 2 dd 0
 	dd noChoices
-dword_4D3EB0: dd 80002h, 0FFFFFFFFh
+mainMenuExitItem: dd 80002h, 0FFFFFFFFh ;Menu item of mainMenu: exit, with -1
 	times 2 dd 0
 	dd noChoices
 mainMenu: dd aMain ;Menu record: name of the art file, backdrop shape, number (word at +8), selected item (word at +0Ah, 64h = none), then pointers to the items, 0 at the end
@@ -231723,83 +231723,83 @@ mainMenuBackdrop: dd aBlk6_0 ;Name of the backdrop shape of mainMenu
 mainMenuNumber: db 1, 0 ;Word at +8 of mainMenu, its number 1. Read as a dword for the selected item in the high word
 mainMenuSelection: dw 0 ;Selected item of mainMenu
 mainMenuItems: dd dword_4D3E24 ;Items of mainMenu, 0 at the end
-	dd dword_4D3E38
-	dd dword_4D3E4C
-	dd dword_4D3E60
+	dd mainMenuLocationItem
+	dd mainMenuPlayerOneItem
+	dd mainMenuPlayerTwoItem
 opponentsMenuItem: dd dword_4D3E74 ;Entry of mainMenu: item that opens the opponents menu
-	dd byte_4D3E88
-	dd dword_4D3E9C
-	dd dword_4D3EB0
+	dd mainMenuRaceItem
+	dd mainMenuOptionsItem
+	dd mainMenuExitItem
 	dd 0
-dword_4D3EF4: dd 890002h, 0
+networkRaceTypeItem: dd 890002h, 0 ;Menu item of networkRaceMenu: changes raceType
 	dd 4
 	dd raceType
-	dd dword_4D26E8
-dword_4D3F08: dd 8F0002h, 0
+	dd raceTypeTexts
+networkTrackItem: dd 8F0002h, 0 ;Menu item of networkRaceMenu: changes selectedTrack, choices at networkTrackChoices
 	dd 4
 	dd selectedTrack
 networkTrackChoices: dd allTrackNameTexts ;Text ids that the track item of the network race menu offers
-dword_4D3F1C: dd 900002h, 0
+networkLapsItem: dd 900002h, 0 ;Menu item of networkRaceMenu: changes lapsChoice
 	dd 4
 	dd lapsChoice
-	dd dword_4D29A0
-dword_4D3F30: dd 930002h, 0
+	dd lapsChoiceTexts
+networkTrafficItem: dd 930002h, 0 ;Menu item of networkRaceMenu: changes trafficChoice
 	dd 4
 	dd trafficChoice
-	dd dword_4D2720
-dword_4D3F44: dd 8D0002h, 0
+	dd onOffTexts
+networkDrivingStyleItem: dd 8D0002h, 0 ;Menu item of networkRaceMenu: changes drivingStyle
 	dd 4
 	dd drivingStyle
-	dd dword_4D2704
-dword_4D3F58: dd 9C009Bh, 9Dh, 910002h, 0
+	dd drivingStyleTexts
+networkCarClassTexts: dd 9C009Bh, 9Dh, 910002h, 0 ;Text ids for networkCarClass 0 to 2, 16 bits each: A, B, C, then 0. From +8 on the menu item of networkRaceMenu that changes it, 14h bytes
 	dd 4
 	dd networkCarClass
-	dd dword_4D3F58
-dword_4D3F74: dd 610060h, 630062h, 650064h, 670066h, 690068h, 6B006Ah
+	dd networkCarClassTexts
+networkOpponentCarTexts: dd 610060h, 630062h, 650064h, 670066h, 690068h, 6B006Ah ;Text ids for networkOpponentCar, 16 bits each: twelve cars, class A, B and C, none, then 0. The rest up to the next label is behind that end
 	dd 7D007Ch, 6F007Eh, 15A0000h
 	times 8 dd 15A015Ah
 	dd 0
-dword_4D3FBC: dd 920002h, 0
+networkOpponentCarItem: dd 920002h, 0 ;Menu item of networkRaceMenu: opponents, changes networkOpponentCar, choices at networkOpponentCarTexts
 	dd 4
 	dd networkOpponentCar
-	dd dword_4D3F74
-dword_4D3FD0: dd 940002h, 0
+	dd networkOpponentCarTexts
+networkPlayerCarItem: dd 940002h, 0 ;Menu item of networkRaceMenu: player car, changes selectedCarOne, choices at networkCarChoices
 	dd 4
 	dd selectedCarOne
 networkCarChoices: dd carNameTexts ;Text ids that the car item of the network race menu offers
-dword_4D3FE4: dd 950002h, 0
+networkTransmissionItem: dd 950002h, 0 ;Menu item of networkRaceMenu: changes transmissionOne
 	dd 4
 	dd transmissionOne
-	dd dword_4D2F64
-dword_4D3FF8: dd 960002h, 0
+	dd transmissionTexts
+networkColorItem: dd 960002h, 0 ;Menu item of networkRaceMenu: color of the car of player one (kind 10h), its flags are networkColorItemFlags
 networkColorItemFlags: db 4 ;Flags of the color item of the network race menu, bit 0 disabled: the car has one color
 	db 10h
 	times 2 db 0
 	dd 1
 	dd noChoices
-dword_4D400C: dd 15A015Ah, 0
-dword_4D4014: dd 970002h, 0
+playerReadyTexts: dd 15A015Ah, 0 ;Text ids for playerReady 0 and 1, 16 bits each: both a text that is only a space, then 0
+networkReadyItem: dd 970002h, 0 ;Menu item of networkRaceMenu: RACE, changes playerReady
 	dd 4
 	dd playerReady
-	dd dword_4D400C
-dword_4D4028: dd 9A0002h, 0FFFFFFFFh
+	dd playerReadyTexts
+networkQuitItem: dd 9A0002h, 0FFFFFFFFh ;Menu item of networkRaceMenu: quit, with -1. With playerReady set runNetworkRaceMenu only clears that
 	times 2 dd 0
 	dd noChoices
 networkRaceMenu: dd 0 ;Menu record: race settings of a network game
 	dd aBack_4 ; "back"
 	dd 6000Dh
-	dd dword_4D3EF4
-	dd dword_4D3F44
-	dd dword_4D3F08
-	dd dword_4D3F1C
-	dd dword_4D3F58+8
-	dd dword_4D3FBC
-	dd dword_4D3F30
-	dd dword_4D3FD0
-	dd dword_4D3FE4
-	dd dword_4D3FF8
-	dd dword_4D4014
-	dd dword_4D4028
+	dd networkRaceTypeItem
+	dd networkDrivingStyleItem
+	dd networkTrackItem
+	dd networkLapsItem
+	dd networkCarClassTexts+8
+	dd networkOpponentCarItem
+	dd networkTrafficItem
+	dd networkPlayerCarItem
+	dd networkTransmissionItem
+	dd networkColorItem
+	dd networkReadyItem
+	dd networkQuitItem
 	dd 0
 carColorRanges: db 3Ch ;Pairs of bytes per car: first color, number of colors
 carColorCounts: db 6 ;Number of colors, the second byte of the pairs of carColorRanges
@@ -232909,7 +232909,7 @@ raceSettings: dd 2 ;Number of each race setting and address of its variable, two
 	dd 0Ah
 	dd trackFileNumber
 	dd 0Bh
-	dd dword_512220
+	dd unusedRaceSetting0B
 	dd 0Ch
 	dd raceRandomSeed
 	dd 0Dh
@@ -232937,9 +232937,9 @@ raceSettings: dd 2 ;Number of each race setting and address of its variable, two
 	dd 19h
 	dd raceHorizonHidden
 	dd 1Ah
-	dd dword_512254
+	dd unusedRaceSetting1A
 	dd 1Bh
-	dd dword_512258
+	dd unusedRaceSetting1B
 	dd 1Ch
 	dd raceInteractiveMusic
 	dd 7Bh
@@ -234056,7 +234056,7 @@ projectionMiddlePixelY: dd 64h ;y of the middle of the view in pixels, whole num
 projectionFocalLength: dd 0 ;Half the width of the view / tangent of half the field of view, in pixels, whole number, updateCameraTrackside sets a larger one for a distant target. Above 1F4h particles have a size on the screen that does not depend on their distance
 projectionFocalLengthY: dd 0 ;Vertical focal length, negative, in pixels, whole number, see projectionFocalLength
 projectionHalfAngle: dd 0 ;Half the horizontal field of view, 400h is a full turn
-dword_4DAC34: dd 0
+projectionHalfAngleY: dd 0 ;Half the vertical field of view as given to setFieldOfView, 400h is a full turn. When it is 0 the routine leaves an angle of getAngleOfVector here at the end (x = projectionFocalLengthY, z = half the height), which nothing reads
 projectionHeightFactor: dd 10000h ;16.16, always 1.0: factor from the horizontal to the vertical focal length when setFieldOfView gets no vertical field of view
 off_4DAC3C: dd defaultRoutineReturnZero
 off_4DAC40: dd defaultRoutineReturnZero
@@ -234383,8 +234383,8 @@ packetLinkLargestPacket: dw 102h ;+1Ch of the link routines at packetLinkRoutine
 	dw 1B0h
 gameServerName: dd aEac_ea_com ;Address of the name of the computer that serves the list of TCP games, eac.ea.com
 gameServerPort: dd 3E80h ;TCP port of the game server, 16000
-dword_4DBB64: dd 0
-dword_4DBB68: dd 0
+serverCreateCodeRt: dd 0 ;Always 0. Not 0 would make createServerGame send the code rtd instead of new, or rta together with serverCreateCodeA
+serverCreateCodeA: dd 0 ;Always 0. Not 0 would make createServerGame send the code nwa instead of new, or rta together with serverCreateCodeRt
 tcpSessionDriver: dd 1 ;Session routines for TCP/IP, see networkSessionDrivers: +0 the number 1, from +4 on 14 addresses of routines
 	dd returnOneTcpSession
 	dd openTcpSession
@@ -234690,7 +234690,7 @@ playerStream: dd 0 ;Stream from which the stream player takes its chunks
 firstStreamBlock: dd 0 ;First waiting sound block of the stream, 0 none. The very last block stays here while it plays. Blocks: next +0, bytes +4, samples +8, sound +0Ch
 lastStreamBlock: dd 0 ;Last waiting sound block of the stream, 0 none
 lastTakenStreamBlock: dd 0 ;Sound block that left the list of waiting ones last, given back to the stream when the next one leaves it. 0 none. It is the one that plays, except when the mixer has the very last block, which stays at firstStreamBlock
-dword_4DCE68: dd 0
+unusedPrebufferNumber: dd 0 ;ecx of prebufferStream, 40000h for a film, 0 from openMusicStream. Nothing reads it
 musicSoundHandle: dd 0 ;Sound handle of the music stream or of the sound of a film, negative when it does not play
 streamBlocksPlayed: dd 0 ;Number of sound blocks that have left the list of waiting ones since the stream started
 streamBlocksWaiting: dd 0 ;Number of sound blocks between firstStreamBlock and lastStreamBlock
@@ -234710,14 +234710,14 @@ streamStartFailures: dw 0 ;Failed attempts to start the voice of the stream sinc
 streamTaskAdded: db 0 ;1 while runStreamPlayer is among the periodic tasks
 streamFilesRequested: db 0 ;Number of queued sound files whose head has not been read yet
 streamFilesStarted: db 0 ;Number of sound files whose head is read but whose blocks are not all played
-byte_4DCEE7: db 0
+streamHeadsUntilHold: db 0 ;Heads of sound files that handleStreamHead still takes before runStreamPlayer holds reading, see streamHoldBytes. 0: it holds now, below 0: no limit. Every start of a stream sets it to -1 and nothing sets another number, so it never holds
 streamFormatKnown: db 0 ;1 after the first head of a sound file: only then a new format is compared with the one before
 streamSilenceState: db 0 ;0 the last block is new, 1 the mixer has the last block already, 2 that block is filled with silence and repeated
 playedFileIndex: db 0 ;Place in streamFileBlocks of the file that plays, 0-13h
 readFileIndex: db 0 ;Place in streamFileBlocks of the file that was read last, 0-13h
 streamBlocksCollected: dd 0 ;Number of sound blocks read in state 1, before the voice starts
 streamBlocksToStart: dd 0 ;Number of sound blocks that are collected before the voice starts
-dword_4DCEF4: dd 0
+streamHoldBytes: dd 0 ;While streamHeadsUntilHold is 0 runStreamPlayer reads on once getStreamBytesReady gives this or more, or isStreamReaderWaiting says so, -1 keeps it holding. Always 0, and never used because nothing triggers the hold
 streamFileBlocks: dd 0 ;Ring of 14h numbers: sound blocks of each queued file that are still to be played
 	times 13h dd 0
 streamTimeWanted: dd 0 ;Milliseconds of sound that requestStreamBuffered waits for, 0 none
@@ -234891,7 +234891,7 @@ rowTableMemory: dd 0 ;Address of the memory with the row tables of the draw buff
 unusedReciprocalsFilled: dd 0 ;1 after fillUnusedReciprocals has filled its table
 memoryPageSize: dd 0 ;Page size of the system from GetSystemInfo, 0: not asked yet
 physicalMemorySize: dd 0 ;Size of the physical memory, 0: not asked yet
-dword_4DD3B0: dd 1
+unusedFastReadFlag: dd 1 ;Always 1: measureReadSpeed sets it to 1 when reducedReadTimePerByte is below 0A3h, but it starts with 1. Nothing reads it
 defaultMusicQueueLimit: dw 0 ;Music map: length of the waiting sound below which the next piece is queued, as given to startMusicMap, 1500 in the game
 musicQueueLimit: dw 0 ;Music map: limit in use, compared with the result of getStreamTimeBuffered, see defaultMusicQueueLimit
 currentMusicNode: dw 0 ;Number of the node of the music map whose piece was queued last
@@ -235510,13 +235510,13 @@ frictionForceGuid: dd 13541C2Ah, 11D08E33h, 0A000D09Ah, 356EA0C9h ;DirectInput n
 systemMouseGuid: dd 6F1D2B60h, 11CFD5A0h, 4544C7BFh, 5453h ;DirectInput number of the system mouse, GUID_SysMouse, for creating mouseDevice
 joystickInterfaceGuid: dd 5944E682h, 11CFC92Eh, 4544C7BFh, 5453h ;Number of the DirectInput interface IDirectInputDevice2, which every joystick is asked for
 ;ObjectTypes
-dword_4E2818: dd 0A36D02E2h, 11CFC9F3h, 4544C7BFh, 5453h
-dword_4E2828: dd 0A36D02E1h, 11CFC9F3h, 4544C7BFh, 5453h
+zAxisGuid: dd 0A36D02E2h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_ZAxis, listed in off_4C4B50 and off_4C4BE0
+yAxisGuid: dd 0A36D02E1h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_YAxis, listed in off_4C4B50 and off_4C4BE0
 dword_4E2838: dd 0A36D02E0h, 11CFC9F3h, 4544C7BFh, 5453h
-dword_4E2848: dd 0A36D02F2h, 11CFC9F3h, 4544C7BFh, 5453h
-dword_4E2858: dd 0A36D02E4h, 11CFC9F3h, 4544C7BFh, 5453h
-dword_4E2868: dd 0A36D02E3h, 11CFC9F3h, 4544C7BFh, 5453h
-dword_4E2878: dd 0A36D02F5h, 11CFC9F3h, 4544C7BFh, 5453h
+povGuid: dd 0A36D02F2h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_POV (direction hat), listed four times in off_4C4BE0
+sliderGuid: dd 0A36D02E4h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_Slider, listed twice in off_4C4BE0
+rzAxisGuid: dd 0A36D02E3h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_RzAxis, turning around the z axis, listed in off_4C4BE0
+ryAxisGuid: dd 0A36D02F5h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_RyAxis, turning around the y axis, listed in off_4C4BE0
 dword_4E2888: dd 0A36D02F4h, 11CFC9F3h, 4544C7BFh, 5453h ; GUID_RxAxis
 ;</GUID>
 	times 2 dd 0
@@ -236718,7 +236718,7 @@ activeCheats: db ? ;Cheats in this race, one bit each: 4 PIONEER, 8 SLIP, 10h an
 activeCheatsHigh: db ? ;More cheats in this race: 1 CHASE, 2 KCJONES, 4 RUSHHOUR, 8 ROADRAGE, 10h RUSHHOUR with a GOnn code above 37
 	times 2 db ?
 trackFileNumber: dd ? ;0 or 2 to 8: number in the name of the track file
-dword_512220: dd ?
+unusedRaceSetting0B: dd ? ;Race setting 0Bh: in the table raceSettings, but buildRaceSettingsList never sends it. Only copied with the whole block of settings (from currentRaceType on) into a replay and in a network game. Meaning unknown
 raceRandomSeed: dd ? ;Race setting: seed of the random numbers of the computer and traffic cars
 trackBackwards: dd ? ;1: the track is driven in the other direction
 trackMirrored: dd ? ;1: left and right are swapped
@@ -236731,8 +236731,8 @@ raceWorldViewShift: dd ? ;Race setting: worldViewShiftNumber at the start of the
 dword_512248: dd ?
 dword_51224C: dd ?
 raceHorizonHidden: dd ? ;Race setting: horizonHidden at the start of the race, the menu sets it from horizonSetting. Gets the value in use at the end of the race
-dword_512254: dd ?
-dword_512258: dd ?
+unusedRaceSetting1A: dd ? ;Race setting 1Ah: in the table raceSettings, but buildRaceSettingsList never sends it. Only copied with the whole block of settings (from currentRaceType on) into a replay and in a network game. Meaning unknown
+unusedRaceSetting1B: dd ? ;Race setting 1Bh: in the table raceSettings, but buildRaceSettingsList never sends it. Only copied with the whole block of settings (from currentRaceType on) into a replay and in a network game. Meaning unknown
 raceInteractiveMusic: dd ? ;Race setting 1Ch: interactiveMusicOn of the menus, never read
 drivenCarCount: dd ? ;Cars at the front of allCars that are racers or traffic, the loose objects follow them
 playerCount: dd ? ;People who play, in network play also those on other computers, without the cars driven by the computer
@@ -237656,7 +237656,7 @@ receivedServerMessageSize: dd ? ;Size of the message of the game server in recei
 receivedServerMessage: dd ? ;Message of the game server, 0ACh bytes up to byte_5644A0: +0 code, 0EAh and three letters. The next variables are its fields
 receivedServerAddress: times 5 dd ? ;+4 of the message of the game server: address of the game, 14h bytes. When a player wants to join it goes back to the server with the answer
 receivedServerResult: dd ? ;+18h of the message of the game server: result of joining a game, high byte first, above 0 when joined
-dword_564410: times 3 dd ?
+receivedServerPlayer: times 3 dd ? ;+1Ch of the message of the game server: player record of an answer "ply", which listGamePlayers hands to its routine. It goes on into receivedServerDescription
 receivedServerDescription: times 11h dd ? ;+28h of the message of the game server: description of a game (34h bytes), or the record of the player who wants to join
 receivedServerPlayerMask: dd ? ;+6Ch of the message of the game server: one bit for each player of the game, 40h bytes up to byte_5644A0
 	times 5 dd ?
@@ -237673,14 +237673,14 @@ movieRedBlockRow4: times 8 dd ? ;Film decoder: row 4 of the 8x8 values of the re
 movieRedBlockRow5: times 8 dd ? ;Film decoder: row 5 of the 8x8 values of the red colour difference Cr
 movieRedBlockRow6: times 8 dd ? ;Film decoder: row 6 of the 8x8 values of the red colour difference Cr
 movieRedBlockRow7: times 8 dd ? ;Film decoder: row 7 of the 8x8 values of the red colour difference Cr
-movieBlueBlock: times 3Fh dd ? ;Film decoder: 8x8 values (16.16) of the blue colour difference Cb for 16x16 pixels, its last value is at dword_564758
-dword_564758: dd ?
-movieCodeTable: dd ? ;Film decoder, 2000h entries by the next 13 bits of a packed picture: low word the 16-bit code, high word how many bits it takes; 21h there means that the code follows as 16 plain bits after 6 bits, 20h that it stands in movieLongCodeTable. The last entry is at dword_56C758
+movieBlueBlock: times 3Fh dd ? ;Film decoder: 8x8 values (16.16) of the blue colour difference Cb for 16x16 pixels, its last value is at lastMovieBlueValue
+lastMovieBlueValue: dd ? ;Last of the 64 values of movieBlueBlock. Also the base in front of movieCodeTable for the loops of buildMovieTables from +4 on
+movieCodeTable: dd ? ;Film decoder, 2000h entries by the next 13 bits of a packed picture: low word the 16-bit code, high word how many bits it takes; 21h there means that the code follows as 16 plain bits after 6 bits, 20h that it stands in movieLongCodeTable. The last entry is at lastMovieCode
 	times 1FFEh dd ?
-dword_56C758: dd ?
-movieLongCodeTable: dd ? ;Film decoder, 200h entries by the 9 bits after 8 zero bits: low word the 16-bit code, high word how many of the 9 bits it takes. The last entry is at dword_56CF58
+lastMovieCode: dd ? ;Entry 1FFFh, the last one of movieCodeTable. Also the base in front of movieLongCodeTable for a loop of buildMovieTables from +4 on
+movieLongCodeTable: dd ? ;Film decoder, 200h entries by the 9 bits after 8 zero bits: low word the 16-bit code, high word how many of the 9 bits it takes. The last entry is at lastMovieLongCode
 	times 1FEh dd ?
-dword_56CF58: dd ?
+lastMovieLongCode: dd ? ;Entry 1FFh, the last one of movieLongCodeTable. Also the base in front of movieCoefficientFactors for the loop of setMovieQuantisation, which starts at +8
 movieCoefficientFactors: dd ? ;Film decoder: 64 factors for the coefficients of a block. setMovieQuantisation works them out from the scale of each picture, only the first one does not depend on it
 	times 3Fh dd ?
 movieSampleTable: db ? ;Film decoder, 100h bytes by the low byte of a decoded value: the value (-80h to 7Eh) limited to -40h to 3Fh, plus 40h. The last entry, for 7Fh, is never set
@@ -237707,21 +237707,21 @@ movieBrightnessRow15: times 10h dd ? ;Film decoder: row 15 of the 16x16 values o
 movieTablesReady: dd ? ;1 when buildMovieTables has built the tables of the film decoder
 yuvBluePixels: dd ? ;Blue part of a 15 or 16-bit pixel by bits 0 to 8 of the sum described at yuvBrightnessTable, 162h entries, twice in each: rounded to the nearest in the low word and down in the high one
 	times 0AFh dd ?
-dword_56D820: dd ?
+yuvBluePixelsMiddle: dd ? ;Entry 0B0h of yuvBluePixels, for the blue value 7Fh. buildYCbCrTables fills the whole table through this label, from the offset -2C0h on
 	times 0B1h dd ?
 yuvGreenPixels: dd ? ;Green part of a 15 or 16-bit pixel by bits 11 to 19 of the sum described at yuvBrightnessTable, 106h entries, twice in each as at yuvBluePixels
 	times 81h dd ?
-dword_56DCF0: dd ?
+yuvGreenPixelsMiddle: dd ? ;Entry 82h of yuvGreenPixels, for the green value 7Fh. buildYCbCrTables fills the whole table through this label, from the offset -208h on
 	times 83h dd ?
 yuvRedPixels: dd ? ;Red part of a 15 or 16-bit pixel by bits 23 to 31 of the sum described at yuvBrightnessTable, 132h entries, twice in each as at yuvBluePixels
 	times 98h dd ?
-dword_56E164: dd ?
+yuvRedPixelsMiddle: dd ? ;Entry 99h of yuvRedPixels, for the red value 81h. buildYCbCrTables fills the whole table through this label, from the offset -264h on
 	times 98h dd ?
 yuvBrightnessTable: dd ? ;128 entries by the 7-bit brightness of a pixel: its part in the sum for three colours, where bits 0 to 8 become the index in yuvBluePixels (blue), bits 11 to 19 in yuvGreenPixels (green) and bits 23 to 31 in yuvRedPixels (red), with an offset that keeps them positive
 	times 7Fh dd ?
-yuvBlueDifferenceTable: dd ? ;128 entries by the 7-bit blue difference: its part in the sum described at yuvBrightnessTable, 1.772 for blue and -0.3441 for green. The last one is at dword_56E7C4
+yuvBlueDifferenceTable: dd ? ;128 entries by the 7-bit blue difference: its part in the sum described at yuvBrightnessTable, 1.772 for blue and -0.3441 for green. The last one is at lastYuvBlueDifference
 	times 7Eh dd ?
-dword_56E7C4: dd ?
+lastYuvBlueDifference: dd ? ;Entry 7Fh, the last one of yuvBlueDifferenceTable. Also the base in front of yuvRedDifferenceTable for the loop of buildYCbCrTables from +4 on
 yuvRedDifferenceTable: dd ? ;128 entries by the 7-bit red difference: its part in the sum described at yuvBrightnessTable, 1.402 for red and -0.7141 for green
 	times 7Fh dd ?
 yCbCrTablesBits: dd ? ;Bits per pixel for which buildYCbCrTables has built its tables, 0 before
@@ -237768,7 +237768,7 @@ reverbLevel: dd ? ;0-127, raised in tunnels, each voice takes its own share of i
 soundVoices: dd ? ;16 records of 60h bytes: sound handle (negative: none), state (+0Ch, 1: plays), volume in 16.16 (+20h), group of voices that belong to one sound (+3Bh, 0: none)
 	dd ?
 	times 3 db ?
-byte_59BFBB: db ?
+voiceBlocksPerSecond: db ? ;+0Bh of soundVoices, 60h bytes each: for a stream sound blocks per second, startStreamVoice copies it to streamBlocksPerSecond
 soundVoiceStates: dd ? ;State of each voice, field +0Ch of soundVoices: 0 free
 	times 7 dd ?
 	times 2 db ?
@@ -237778,16 +237778,16 @@ voiceEchoShares: dd ? ;+36h of soundVoices, 60h bytes each: a dword whose top by
 	db ?
 byte_59BFEB: db ?
 	times 2 dd ?
-byte_59BFF4: db ?
+voiceFirstNumbers: db ? ;+44h of soundVoices, 60h bytes each: number of the first voice of the sound, set by allocateSoundVoices only in the further voices
 	times 3 db ?
 	times 16Ch dd ?
-dword_59C5A8: dd ?
-dword_59C5AC: dd ?
+lastVoiceVolumeTable: dd ? ;+58h of the last of the 16 records of soundVoices: address of its table of volumes. Also the base in front of soundBanks for the loop of clearSoundState from +8 on
+lastVoicePitchTable: dd ? ;+5Ch of the last of the 16 records of soundVoices: address of its table of pitches. Also the base in front of soundBankSampleBases for the loop of clearSoundState from +8 on
 soundBanks: dd ? ;10 records of 8 bytes, the first field is the address of the bank (BNKl), 0: free
 soundBankSampleBases: dd ? ;Second field of soundBanks: address that the offsets of the samples of a bank count from
 	times 12h dd ?
 dword_59C600: dd ?
-dword_59C604: dd ?
+unusedSoundNumber: dd ? ;Set to 0 by clearSoundState, nothing reads it
 soundTicks: dd ? ;Number of sound ticks (runs of updateSoundVoices) since the start of the sound library, start time of the voices (+14h)
 	db ?
 masterVolume: db ? ;Volume of all sounds, 0-127
@@ -237824,7 +237824,7 @@ echoLineStart2: dd ? ;Echo: address of the first float of the second delay line
 echoLineStart3: dd ? ;Echo: address of the first float of the third delay line
 echoLineStart4: dd ? ;Echo: address of the first float of the fourth delay line. initEchoDelayLines keeps a copy of the four starts in the 4 dwords behind it, through this label + 4
 	times 3 dd ?
-dword_5B4F3C: dd ?
+echoLineStartCopy4: dd ? ;Copy of echoLineStart4 that initEchoDelayLines makes, the last of the four behind that label. Also the base in front of flt_5B4F40 (echoFeedback1) for its loop from +4 on
 flt_5B4F40: dd ? ;echoFeedback1: Echo: float, value read last from the first delay line times its gain, is added to the next sample that goes into the line
 flt_5B4F44: dd ? ;echoFeedback2: Echo: float, value read last from the second delay line times its gain, is added to the next sample that goes into the line
 flt_5B4F48: dd ? ;echoFeedback3: Echo: float, value read last from the third delay line times its gain, is added to the next sample that goes into the line
