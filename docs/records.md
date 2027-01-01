@@ -57,6 +57,7 @@ Some fields have another meaning in the copies, which is said in their rows.
 | +238h | 20h | Time of each of up to 8 laps, in steps |
 | +258h | 20h | Top speed in each of up to 8 laps, 16.16 |
 | +278h | 4 | Position in the race from 1, 0 when the car is not in the standings. In `raceResults`, `setResultPositions` stores it from 0. In its own copies `prepareRaceResults` sorts it again by time, from 1, in the knockout of a network game |
+| +27Ch | 4 | Number of fatal crashes: hits with a strength (+160h) above `crashImpactLimit` |
 | +280h | 4 | 2 when the car has finished, 1 when the race was left. 3 only in the copies of `prepareRaceResults`: a car of model 24h in a network knockout that did not leave, shown as "eliminated" |
 | +288h | 4 | Counts up while the car of a player faces the wrong way, once per update of its sounds. 0 when it faces the right way or has finished |
 | +28Ch | 0Ch | Acceleration in the axes of the track |
@@ -101,7 +102,8 @@ Proof: `addCarToLists`, `updateCarProgress`, `updatePositionsAndCatchUp`, `close
 `applyCarImpulse`, `findBoxContact`, `findCarContact`, `initCarBody`, `updateCarGroundAxes`, `measureComputerCarState`,
 `applyDrivingAcceleration`, `setAccelerationInControl`, `setAccelerationOutOfControl`, `createCarShadowEntry`,
 `projectRaisedPoints`, `createPaletteEntry`, `freeCarNodes`, `setResultPositions`, `prepareRaceResults`,
-`saveBestLapRecord`, `runKnockoutStandings`, `getCarShineAlpha`, `shakeCarPartByEngine`.
+`saveBestLapRecord`, `runKnockoutStandings`, `getCarShineAlpha`, `shakeCarPartByEngine`, `handleHitsAndCrash`,
+`addPersonalHistoryEntry`, `rankNetworkKnockoutResults`.
 
 ## Computer driving
 
@@ -159,13 +161,15 @@ Engine and gears of a car, found through +2ECh of the car. Tables "for each gear
 | +4Ch | 4 each | Torque by engine speed / 256, 41 entries |
 | +0F0h | 4 | Highest engine speed of the dial |
 | +0F4h | 4 | Top speed, m/s in 16.16 |
+| +100h | 4 | Share of the brake force, 16.16. +28h of the [car setup](#car-setup) is added to it |
+| +12Ch | 4 | Factor for the steering. `deriveCarSpecs` multiplies it by +24h of the car setup, only in simulation driving |
 | +168h | 4 each | For each gear +0Ch divided by +0F0h, 16.16 |
 | +188h | 4 each | For each gear 1 / +0Ch, 16.16 |
 | +1A8h | 4 each | For each gear the factor from the torque to the drive of the car |
 | +1C8h | 4 | Drag: times the cube of the speed in m/s it is taken off the drive |
 | +1D8h | 4 | Highest number of the table +4Ch |
 
-Proof: `deriveCarSpecs`, `getMaxRpmAndTopSpeed`, `updateSimulationEngine`.
+Proof: `deriveCarSpecs`, `getMaxRpmAndTopSpeed`, `updateSimulationEngine`, `updateSimulationCarPhysics`.
 
 ## Car setup
 
@@ -181,11 +185,49 @@ What the menus chose for a car, found through +21Ch of the car. The first `drive
 | +10h | 4 | 0: the steering takes effect at once, otherwise gradually |
 | +14h | 4 | 0: the accelerator moves by up to 18h per step, otherwise by up to 10h |
 | +18h | 4 | 0: the brake takes effect at once, otherwise gradually |
+| +1Ch | 4 | `carSetupFrontDownforce`: factor for the downforce at the front, 16.16: 1.0, 1.5 or 2.0 |
+| +20h | 4 | `carSetupRearDownforce`: the same at the rear |
+| +24h | 4 | `carSetupSteeringFactor`: factor for the steering, 16.16: 0.8, 1.0 or 1.2. Used only in simulation driving |
+| +28h | 4 | `carSetupBrakeBias`: added to the share of the brake force (+100h of the car specs), 16.16: 0.2 front, 0 or -0.2 rear |
+| +2Ch | 4 | `carSetupGearRatio`: factor of the gears, 16.16: 0.85, 1.0 or 1.15. The table +0Ch of the car specs is divided by it. Used only in simulation driving and when it is not 0 |
 | +30h | 4 | Number of the driver of a computer car, 0 to 0Ah, index in `opponentNames`. With other numbers the result screens show "AI" |
 | +34h | 0Ch | Name: of the player, of the driver or of the model of the car |
 
 Proof: `createCars`, `addCarToLists`, `updateCarProgress`, `checkRaceFinished`, `updateSimulationEngine`, `buildCarModel`,
-`applyCarControls`, `applyRaceSettings`, `getOpponentName`.
+`applyCarControls`, `applyRaceSettings`, `getOpponentName`, `writePlayerOneSetup`, `updateAxleGripFactors`, `deriveCarSpecs`,
+`updateSimulationCarPhysics`.
+
+## List of race settings
+
+What the menus hand over to the race, made by `buildRaceSettingsList`: numbers of 4 bytes each, one entry behind the other. An entry
+starts with the number of the setting, 0 ends the list.
+
+| Number | Rest of the entry |
+|---|---|
+| 1 to 21h | Value. `raceSettings` has the address of the variable for each number |
+| 22h | How many places follow, then the places on the start grid |
+| 23h to 7Ah | Binding for `controlBindings`, whose index is the number minus 23h (see [control binding](#control-binding)) |
+| 7Bh to 87h | Number of the car, then the value: a field of the [car setup](#car-setup), from +0 for 7Bh to +30h for 87h in steps of 4 |
+
+Proof: `buildRaceSettingsList`, `applyRaceSettings`, `writePlayerOneSetup`, `writeKnockoutGrid`.
+
+## Settings
+
+The settings as they stand in `config.dat`, 2ACh bytes from `settingsBlock` + 2 on. Most fields have a variable of their own. Proven by
+their offset are those that `copyTournamentSettings` copies, 1 byte each:
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +9 | 1 | `gameType`: 0 one player, 1 split screen, 2 network |
+| +0Ah | 1 | `raceType`: 0 single race, 1 tournament, 2 knockout |
+| +0Bh | 1 | `drivingStyle`: 0 simulation, 1 wild, 2 arcade |
+| +10h | 1 | `selectedTrack`: index of the track in the menus |
+| +1Fh | 1 | `selectedCarOne`: car of player one |
+| +20h | 1 | `transmissionOne`: 0 manual, 1 automatic |
+| +21h | 1 each | `carColorsOne`: colour of each car of player one |
+| +5Ah | 1 | `speedUnit` |
+
+Proof: `copyTournamentSettings`.
 
 ## Standings
 
@@ -276,13 +318,13 @@ Proof: `setUpTrafficSettings`, `setTrafficSettings`, `getTrackSpeedFactor`, `get
 | Offset | Size | Meaning |
 |---|---|---|
 | +0 | 2 | 2C8h in a saved file |
-| +4 | 2ACh | Copy of the settings |
+| +4 | 2ACh | Copy of the [settings](#settings) |
 | +2B0h | 2 each | Points of the eight racers, by car number |
-| +2C0h | 2 | Number of different tracks driven |
+| +2C0h | 2 | Number of different tracks driven. Above 6 the tournament ends |
 | +2C4h | 1 | One bit for each track driven. By track index from 0 to 7: 1, 2, 10h, 4, 8, 20h, 40h, 80h |
 
 Proof: `startTournament`, `addTournamentPoints`, `isTrackDrivenInTournament`, `runTournamentStandings`, `runTournamentSummary`,
-`sub_409BF0`.
+`saveTournament`, `loadTournament`, `runResultMenus`.
 
 ## Knockout
 
@@ -306,6 +348,23 @@ from 0Bh for 4 laps and from 15h for 8 laps.
 
 Proof: `loadTrackRecords`, `saveBestLapRecord`, `checkBestLapRecord`, `saveTotalTimeRecords`, `formatRaceRecord`, `getLapRecord`,
 `formatLapRecord`.
+
+## Personal history
+
+The races of the player on a track, a `.stf` file with 451 records of 14h bytes, of which the last is never filled. There are ten records
+for each car and number of laps, the newest first: the number of a record is 30 * model of the car + 10 * index of the number of laps +
+age. When the file is missing it is made from a text file `.ssf` with the same six numbers for each record, or empty.
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 2 | Model of the car |
+| +2 | 2 | Number of laps |
+| +4 | 2 | Fatal crashes (+27Ch of the car) |
+| +8 | 4 | Best lap time in steps, 0 when the record is empty |
+| +0Ch | 4 | Time of the whole race in steps |
+| +10h | 4 | Top speed, 16.16 |
+
+Proof: `createPersonalHistoryFile`, `loadPersonalHistory`, `addPersonalHistoryEntry`, `drawPersonalHistoryGraph`.
 
 ## View
 
@@ -492,7 +551,7 @@ Proof: `initTrackView`, `selectTrackView`, `locateViewOnTrack`, `collectTrackPol
 
 ## Track file
 
-The `.trk` file with the chunks of a track. Its head is at `dword_5451C0`, 20h bytes:
+The `.trk` file with the chunks of a track. Its head is at `trackFileHead`, 20h bytes:
 
 | Offset | Size | Meaning |
 |---|---|---|
@@ -543,7 +602,7 @@ An extra block: +4 type, +6 number of entries (both 16 bits), +8 the entries. Th
 | 12h | +18h | Places of objects |
 | 13h | +14h | Places of objects |
 
-Proof: `sub_47FAE0`, `getChunkInGroup`, `addLoadedChunks`, `readVisibleChunkList`, `findChunkBlock`, `getChunkModel`, `getChunkCorners`,
+Proof: `readTrackFileTables`, `getChunkInGroup`, `addLoadedChunks`, `readVisibleChunkList`, `findChunkBlock`, `getChunkModel`, `getChunkCorners`,
 `getChunkDataNumber`, `getChunkFirstTrackPoint`, `getModelVertices`, `getModelPolygons`, `listTrackPolygons`, `drawTrackObjects`,
 `transformRoadMarkings`.
 
@@ -631,13 +690,17 @@ A vertex as it is seen from the camera, 30h bytes.
 | +0Eh | 2 | Only in vertices made by `projectRaisedPoints`: 1 when the depth is below 0 |
 | +10h | 4 | x on the screen, float |
 | +14h | 4 | y on the screen, float |
+| +18h | 4 | Number for the depth buffer, float |
 | +1Ch | 4 | 1 / depth, float, scaled |
 | +20h | 4 | Colour: alpha, red, green, blue |
-| +24h | 1 | Sides of the view that the vertex is outside of: 1 left, 2 right, 4 bottom, 8 top, 10h depth |
+| +24h | 1 | Sides of the view that the vertex is outside of: 1 left, 2 right, 4 bottom, 8 top, 10h nearer than `clipNearReciprocal` or behind the camera. 20h stands for farther than `clipFarReciprocal`: the cutting tests it, but no routine is known that sets it |
 | +28h | 8 | Place in the texture, two floats |
 
-Proof: `transformVertices`, `transformSkidMarkVertices`, `sub_42B6B0`, `sub_42B970`, `addModelPolygons`,
-`projectRaisedPoints`.
+The 20h bytes from +10h on are the vertex that the routines for cutting and for the graphics card take. The 200 records from
+`clippedVertexX` on, for the new corners of polygons that are cut, and the vertices of `drawQuads` have only this part.
+
+Proof: `transformVertices`, `transformSkidMarkVertices`, `drawLitQuad`, `drawTintedQuad`, `addModelPolygons`,
+`projectRaisedPoints`, `clipPolygon`, `clipUntexturedPolygon`, `submitTriangle`, `drawQuads`, `setClipLimits`, `shadeShinyCarVertices`.
 
 ## Texture record
 
@@ -646,10 +709,12 @@ Proof: `transformVertices`, `transformSkidMarkVertices`, `sub_42B6B0`, `sub_42B9
 | Offset | Size | Meaning |
 |---|---|---|
 | +0 | 4 | Address of a copy of the head of the picture (14h bytes in `pictureHeaders`), width at +4 and height at +6 as in a [shape](#shape) |
-| +4 | 10h | For each of the four corners of a polygon the number of the texture corner it gets. 0, 1, 2, 3 after loading |
+| +4 | 10h | For each of the four corners of a polygon the number of the texture corner it gets. 0, 1, 2, 3 after loading. `copyTurnedCarTexture` and `copyTurnedTrackTexture` change the order to turn or mirror the picture |
 | +14h | 4 | Handle of the texture |
+| +18h | 4 | 1 when the picture has parts that can be seen through, always 1 for a picture in the shared texture (names with "paz" or "tpg") |
 
-Proof: `loadTexture`, `getTextureSize`, `sub_42B6B0`, `sub_42AD80`, `drawImageRectangle`, `prepareTrackTextures`.
+Proof: `loadTexture`, `getTextureSize`, `drawLitQuad`, `drawPlainImageRectangle`, `drawImageRectangle`, `prepareTrackTextures`,
+`uploadPicture`, `convertPictureForTexture`, `copyTurnedCarTexture`, `copyTurnedTrackTexture`.
 
 ## Drawing list entry
 
@@ -666,34 +731,36 @@ Types (an empty producer means that none is known):
 
 | Type | Routine | Producers | What it draws |
 |---|---|---|---|
-| 3, 4, 5, 16h | `sub_42C4C0` | `buildHorizonList` (3), `drawInsects` (4), `drawParticle` (4 and 5) | Picture on the screen |
-| 6 | `sub_42C8B0` | `drawRain`, `drawSnowflakes`, `drawLightStreaks`, `drawLensSplats` | The same, with a kind of blending of its own |
-| 7 | `sub_42C0D0` | `setGouraudQuadEntry` | Quad on the screen with a colour for each corner |
-| 8, 9 | `sub_42B6B0` | `addModelPolygons`, `addRoadMarkings` (8), `transformCarPart` (8) | 3D polygon with a texture |
-| 0Ah | `sub_42B970` | `drawSkidMarks`, `createCarShadowEntry` | 3D polygon with one colour for all corners |
-| 0Bh | `sub_42BBA0` | `drawParticle` | As 0Ah, with blending |
-| 0Ch-0Fh | `sub_42B170` | `transformCarPart` (0Ch) | 3D triangle |
-| 11h | `sub_42A8B0` | | Line in a colour of the palette |
-| 12h | `sub_42A7D0` | `prepareMapTrack` | Line |
-| 13h | `sub_42AAC0` | | Quad on the screen in a colour of the palette |
-| 14h, 15h | `sub_42AD80` | `buildHudText`, `addReplayPanelPicture` | Rectangular picture |
+| 3, 4, 5, 16h | `drawScreenPicture` | `buildHorizonList` (3), `drawInsects` (4), `drawParticle` (4 and 5) | Picture on the screen |
+| 6 | `drawAdditiveScreenPicture` | `drawRain`, `drawSnowflakes`, `drawLightStreaks`, `drawLensSplats` | The same, added to the picture behind it |
+| 7 | `drawGouraudQuad` | `setGouraudQuadEntry` | Quad on the screen with a colour for each corner |
+| 8, 9 | `drawLitQuad` | `addModelPolygons`, `addRoadMarkings` (8), `transformCarPart` (8) | 3D polygon with a texture |
+| 0Ah | `drawTintedQuad` | `drawSkidMarks`, `createCarShadowEntry` | 3D polygon with a texture, in one colour when +20h is not 0 |
+| 0Bh | `drawAdditiveQuad` | `drawParticle` | As 0Ah, but added to the picture behind it and always drawn from both sides |
+| 0Ch-0Fh | `drawLitTriangle` | `transformCarPart` (0Ch) | 3D triangle |
+| 11h | `drawPixelValueLine` | | Line, colour as a pixel value |
+| 12h | `drawColouredLine` | `prepareMapTrack` | Line |
+| 13h | `drawPixelValueQuad` | | Quad on the screen, colour as a pixel value |
+| 14h, 15h | `drawPlainImageRectangle` | `buildHudText`, `addReplayPanelPicture` | Rectangular picture |
+| 17h | `storeType23EntryValue` | `addSettingEntriesToDepthSlots` | Nothing: stores a number that is not read |
 | 18h | `applyClipWindowEntry` | `buildClipWindow`, `addMirrorClipWindow` | Nothing: sets the clip window |
+| 19h | `applyPolygonRoutinesEntry` | `addSettingEntriesToDepthSlots` | Nothing: sets the routines of the types 8 to 0Bh again |
 | 1Ah | `applyPaletteEntry` | `createPaletteEntry` | Nothing: chooses a palette |
 | 1Bh | `applyDrawStateEntry` | `listDrawState`, `beginHorizonList`, `finishHorizonList` | Nothing: changes a drawing state |
 | 1Ch | `nullsub_10` | `listNoOpEntryOnce` | Nothing |
-| 1Dh | `drawColouredQuad` | `sub_47D1A0` | Quad on the screen in one colour |
+| 1Dh | `drawColouredQuad` | `addHudQuad` | Quad on the screen in one colour |
 | 1Eh | `drawImageRectangle` | `buildMapCars` | Rectangular picture in a colour |
-| 1Fh, 20h | `sub_42AF00`, `sub_42B320` | `transformCarPart` | Triangle and quad of a car, drawn a second time with a light texture |
-| 21h | `sub_42BCD0` | `sub_47D040` | Quad on the screen with a colour for each corner, used by `buildTachometer` |
+| 1Fh, 20h | `drawShinyTriangle`, `drawShinyQuad` | `transformCarPart` | Triangle and quad of a car, drawn a second time with the light texture `carShineTexture`, which is added |
+| 21h | `drawUnclippedGouraudQuad` | `addHudGradientQuad` | Quad on the screen with a colour for each corner, used by `buildTachometer`. Unlike type 7 it is not cut at the edges of the view |
 
 3D polygons, types 8 to 0Fh, 1Fh and 20h (24h bytes):
 
 | Offset | Size | Meaning |
 |---|---|---|
-| +0Ah | 2 | 3: the back side is not drawn. Other values: drawn from both sides |
+| +0Ah | 2 | 3: the back side is not drawn. Other values: drawn from both sides. Type 0Bh does not read it |
 | +0Ch | 10h | Addresses of the four [transformed vertices](#transformed-vertex), three for a triangle |
 | +1Ch | 4 | Address of the [texture record](#texture-record) |
-| +20h | 4 | Types 8 and 9: light of the corners. Types 0Ah and 0Bh: colour, 0 leaves the colour as it is |
+| +20h | 4 | Types 8, 9 and 0Ch to 0Fh: light of the corners, 3 bits each from bit 4 on. The grey is 50 + 24 * light. Types 0Ah and 0Bh: alpha, red, green, blue for all corners, 0 keeps the colours of the vertices |
 
 Pictures on the screen, types 3 to 6 and 16h (38h bytes):
 
@@ -702,16 +769,19 @@ Pictures on the screen, types 3 to 6 and 16h (38h bytes):
 | +8 | 20h | x and y of the four corners |
 | +28h | 4 | Address of the texture record |
 | +2Ch | 4 | Alpha, red, green, blue, one byte each |
+| +30h | 4 | (Depth in metres - 1) / 499, float. Not proven for type 16h |
 | +34h | 4 | 1 / depth of all corners, float |
 
 Type 7 (40h bytes): +8 x and y of the four corners, +28h a colour for each corner (alpha, red, green, blue), +3Ch 1 /
 depth as
-float. Type 21h has the corners and colours at the same places.
+float. Type 21h has the same fields, with 0 at +38h and always 1.0 at +3Ch.
 
 Type 12h (14h bytes): +8 x1, +0Ah y1, +0Ch x2, +0Eh y2 as 16-bit numbers, +10h alpha, red, green, blue.
-Type 11h: +8 colour (8 bits), then the same four numbers from +0Ah.
+Type 11h: +8 colour (8 bits), then the same four numbers from +0Ah. The colours of the types 11h
+and 13h are pixel values of the draw buffer. They are numbers of the palette only when it has less than 15 bits per pixel, and the
+screen has 16.
 
-Type 13h: +8 x and y of the four corners, +28h colour (8 bits). Type 1Dh (34h bytes): the corners, +28h alpha, red, green,
+Type 13h: +8 x and y of the four corners, +28h colour (8 bits). Type 1Dh (2Ch bytes): the corners, +28h alpha, red, green,
 blue.
 
 Types 14h and 15h (24h bytes) and 1Eh (28h bytes): +8 x, +0Ch y, +10h width, +14h height, +18h and +1Ch place in the texture,
@@ -721,9 +791,41 @@ Type 18h (14h bytes): 16-bit numbers. +8 is 1 to drop the drawing origin and cle
 right,
 +10h bottom. A negative +0Ah stands for the clip window of the view.
 
-Type 1Ah (0Ch bytes): +8 number of the palette (8 bits). Type 1Bh (10h bytes): +8 value, +0Ch state.
+Type 1Ah (0Ch bytes): +8 number of the palette (8 bits). Type 1Bh (10h bytes): +8 value, +0Ch state. Types 17h and 19h
+(0Ch bytes): +8 a number (8 bits), for type 19h always 1 and not read.
 
-Proof: `installDrawRoutines`, `allocDrawMemory`, `joinDrawLists` and the routines in the table of types.
+Proof: `installDrawRoutines`, `allocDrawMemory`, `joinDrawLists`, `addHudQuad`, `convertDepth`, `placeRaisedParticleQuad`, `placeParticleQuad`,
+`drawLensSplats`, `sub_49B2E0` and the routines in the table of types.
+
+## .rlf file
+
+Backgrounds of the HUD, in `huddata.viv`: entries of a [drawing list](#drawing-list-entry) one behind the other, without a head. The sizes
+are those of the types: 14h for 12h, 24h for 14h, 2Ch for 1Dh, 28h for 1Eh and 40h for 21h. After loading, +0 of each entry gets
+the address of the next one. In type 14h, +20h is the number of a texture in the file and becomes the address of its record.
+
+Proof: `loadHudDrawList`.
+
+## Places of the HUD
+
+`hudFieldPlaces`, 8 bytes each: x and y on the screen. `hudSplitFieldPlaces` has the same for split screen, 70h bytes for each player.
+
+| Number | Content |
+|---|---|
+| 0 | Lap time |
+| 1 | Lap |
+| 2 | Position |
+| 3 | Gear |
+| 4 | Speed |
+| 7 | The word "LAP" |
+| 8 | The word "POS" |
+| 9 | Name of the rival car |
+| 0Bh | Best lap time |
+| 0Ch | The word "RECORD" |
+| 0Dh | Message |
+
+No text uses the numbers 5, 6 and 0Ah.
+
+Proof: `buildInstruments`, `buildHudMessage`, `setUpHudPlaces`, `setHudPlacesFromShape`.
 
 ## Road marking
 
@@ -878,6 +980,19 @@ Bits per pixel by type, from `byte_4DD7B0`:
 Proof: `copyShapeByHotSpot`, `copyShapeAtOwnPosition`, `grabShape`, `blitShape`, `convertShape565To1555`, `drawSmallShape`,
 `sub_4A96A0`.
 
+## Table of row routines
+
+24h bytes, tells `blitShape` how to draw a row of a [shape](#shape).
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 4 each | Routines for 4, 8, 15, 16, 24 and 32 bits per pixel |
+| +18h | 4 | Routine used instead of them, 0 none |
+| +1Ch | 4 | Kind: 0 for `grabShape`, 2 for `copyShape`, 3 for `drawShapeBlended` and `drawShapeAlpha`. `blitShape` compares it with 1 and 2 |
+| +20h | 4 | Shape type that the routine reads, 0: that of the draw buffer |
+
+Proof: `blitShape`, `drawShapeBlended`, `drawShapeAlpha`, `grabShape`, `copyShape`.
+
 ## Font
 
 A `.ffn` file.
@@ -908,7 +1023,10 @@ and have 0Bh bytes:
 | +9 | 1 | Shift to the right, signed |
 | +0Ah | 1 | Shift down, signed |
 
-Proof: `selectFont`, `sub_4867D8`, `findFontCharacter`, `sub_4866D0`, `getTextWidthOfLength`.
+`kerningPairs` can hold the address of pairs of characters with another distance, 8 bytes each: +0 character before and +2 character (16
+bits each), +4 extra distance (8 bits, signed). Nothing sets it.
+
+Proof: `selectFont`, `drawText`, `findFontCharacter`, `searchSortedRecords`, `getTextWidthOfLength`, `getKerning`.
 
 ## Menu
 
@@ -936,13 +1054,14 @@ An item with a text (14h bytes):
 | +4 | 4 | What Enter does: address of the next menu, 0 stay, -1 back with the settings kept, -2 back with the old settings, -3 leave the menus |
 | +8 | 1 | Flags: 1 disabled, 2 "..." behind the text, 4 ":" behind the text, 8 left one of a pair, 10h right one of a pair |
 | +9 | 1 | Kind of action, 0 to 18h, chosen from in `handleMenuKey` |
-| +0Ch | 4 | For most kinds the address of the setting that the item changes. For the kind 10h (colour) 1 is the first player, any other number the second |
+| +0Ch | 4 | For most kinds the address of the setting that the item changes. For the kind 10h (colour) 1 is the first player, any other number the second. For the kind 0Dh the address of two [control bindings](#control-binding) in a row, player one and player two |
 | +10h | 4 | Address of the numbers of the texts of the choices, 16 bits each, 0 at the end. `noChoices` when there are none |
 
 An item with a picture has 1 at +0. Bit 0 of +2 hides it, +4 is the name of its shape and +8 the name of the shape when it is
 selected, four letters each.
 
-Proof: `drawMenuItems`, `handleMenuKey`, `skipDisabledMenuItem`, `movePointerToSelectedItem`, `drawCarColorSample`.
+Proof: `drawMenuItems`, `handleMenuKey`, `skipDisabledMenuItem`, `movePointerToSelectedItem`, `drawCarColorSample`,
+`assignControl`, `drawControlItemValue`.
 
 ## Menu text
 
@@ -961,6 +1080,41 @@ The text files of the menus, at `menuTexts`. 0Ch bytes for each text number, the
 Proof: `getTextFont`, `getTextColor`, `getTextSelectedColor`, `getTextAlignment`, `getTextX`, `getTextY`, `getText`,
 `drawMenuText`.
 
+## List of saved files
+
+Filled by `listSavedFiles`: names of 9 bytes each, 8 characters without the ending of the file and a 0, at most 250.
+
+Proof: `listSavedFiles`.
+
+## Text editors
+
+The texts of the chat, 10C8h bytes. `textEditors` is the address.
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 4 | Length at which a line is full. In an editor of one line the highest column |
+| +4 | 4 | Number of lines kept |
+| +8 | 4 | Number of editors, one for each player: 8 or 2 |
+| +0Ch | 4 | Number of visible lines: 1 or 0Ah |
+| +10h | 4 | Characters in a line, 25h |
+| +14h | 4 | Extra: added to +4, or to +0 when one line is visible |
+| +28h | 214h each | Eight editors |
+
+The fields +8 to +27h are a copy of the settings that `openTextEditors` gets. An editor:
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 4 | First visible line |
+| +4 | 4 | Oldest line |
+| +8 | 4 | Line being written |
+| +0Ch | 34h each | Ten lines: +0 and +4 first column (not 0 only in an editor of one line, which is a ring), +8 column behind the last character, +0Ch text (28h bytes) |
+
+`getTextEditorView` copies the visible text of an editor to `textEditorView`, 180h bytes: +0 number of lines (4 bytes), from +4 on ten
+lines of 26h bytes.
+
+Proof: `openTextEditors`, `getTextEditorView`, `appendEditorCharacter`, `deleteLastEditorCharacter`, `clearEditorLine`, `createChatTexts`,
+`drawChatTexts`.
+
 ## Control binding
 
 A 32-bit number that tells which key, button or axis does something: `controlSteerLeft` to `controlShiftDown` in the
@@ -970,10 +1124,10 @@ settings, and
 | Kind | Name | Rest of the number |
 |---|---|---|
 | 0 | Null | Nothing is bound |
-| 1 | Analog | Bits 8-15 and 16-23 the two ends of the range of the axis, bits 24-26 axis, bits 28-31 joystick |
+| 1 | Analog | Bits 8-15 position of the axis at which the control has its full effect, bits 16-23 position at which the effect begins, bits 24-26 axis, bits 28-31 joystick |
 | 2 | Button | Bits 8-12 button, bits 24-31 joystick |
 | 3 | Key | Bits 8-15 scan code |
-| 4 | Intface | Bits 8-15 scan code, bits 24-31 key code |
+| 4 | Intface | Bits 8-15 scan code, bits 24-31 character, as a capital |
 
 `controlBindings` has 58h bindings: for each of two players 4 axes and 8 buttons, then 20h actions and 20h extra controls.
 The kinds are described by `controlKinds`, 0Ch bytes each: +0 name, +4 routine that reads the control, +8 routine called
@@ -981,7 +1135,8 @@ when it
 is bound.
 
 Proof: `packControlBinding`, `resetControls`, `sampleControls`, `clearControls`, `applyRaceSettings`, `bindActionKeys`,
-`readMenuKeyControl`, `calibrateAxisControl`, `prepareAxisControl`, `readButtonControl`.
+`readMenuKeyControl`, `calibrateAxisControl`, `prepareAxisControl`, `readButtonControl`,
+`readJoystickBinding`, `applySteeringSensitivity`, `assignControl`, `getKeyName`.
 
 ## Joystick input
 
@@ -994,10 +1149,54 @@ Proof: `packControlBinding`, `resetControls`, `sampleControls`, `clearControls`,
 | +20h | 4 each | Values of the 7 axes |
 | +3Ch | 4 | Buttons |
 
+What DirectInput tells about a joystick, 16 records of 5Ch bytes from `joystickButtonCount` on:
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 4 | `joystickButtonCount`: number of buttons |
+| +4 | 4 | `joystickAxisMask`: one bit for each axis found |
+| +8 | 1 | `joystickKind`: 4 game pad, 2 steering wheel, 1 other |
+| +9 | 50h | `joystickName`: name |
+
 The file `JOYCAL.CFG` has the number of its records at +0. A record has 14h bytes: +0 joystick, +4 axis, +8 lowest, +0Ch middle and +10h
 highest value.
 
-Proof: `prepareAxisControl`, `prepareButtonControl`, `pollJoysticks`, `calibrateAxisControl`.
+Proof: `prepareAxisControl`, `prepareButtonControl`, `pollJoysticks`, `calibrateAxisControl`, `sub_4217F0`, `sub_421BD0`.
+
+## Key queue
+
+`keyQueue`, a ring of 32 key presses of 4 bytes.
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 1 | 1 for an extended key (bit 24 of the lParam of the window message) |
+| +1 | 1 | Scan code |
+| +2 | 2 | Key code, 0: worked out when it is read |
+
+Proof: `addKeyPress`, `handleKeyDownMessage`, `handleCharacterMessage`.
+
+## Window message handler
+
+`messageHandlers`, up to 128 records of 8 bytes, sorted by message.
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 4 | Number of the window message |
+| +4 | 4 | Routine. It gets the window record, window, message, wParam, lParam and the address of the result on the stack. When it returns 0, the message goes to DefWindowProc |
+
+Proof: `setMessageHandler`, `gameWindowProcedure`.
+
+## Window record
+
+The record of the game window, `gameWindowRecord`.
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +454h | 4 | `gameWindowHandle`: handle of the window, 0 without one |
+| +45Dh | 1 | Mode given to `openGameWindow` |
+| +474h | 4 | `gameWindowActive`: set to 1 when the window is opened or gets the focus. Nothing clears it |
+
+Proof: `openGameWindow`, `runGameWindowThread`, `handleWindowDestroyed`, `handleFocusGained`.
 
 ## Memory pool
 
@@ -1009,10 +1208,10 @@ Proof: `prepareAxisControl`, `prepareButtonControl`, `pollJoysticks`, `calibrate
 | +4 | 4 | Last block, a marker with the name "HIGH" |
 | +8 | 4 | Alignment of the blocks, minus 1 |
 | +0Ch | 4 | Alignment minus 1 for allocations with the flag 40h |
-| +10h | 4 | What happens when the pool is full. 0: `sub_484A00` drops a block, otherwise `sub_4A4508` moves one |
+| +10h | 4 | Flags of the pool in which `sub_4A4624` searches next, 0 none. When the pool is full and this is 0, `dropMemoryBlock` drops a block, otherwise `sub_4A4508` moves one |
 | +14h | 4 | Guard bytes behind each block, 0 or 4 |
 
-Proof: `sub_48438C`, `allocateFromPool`, `findMemoryBlock`, `sub_484B64`, `sub_4A4508`.
+Proof: `initMemoryPool`, `allocateFromPool`, `findMemoryBlock`, `getLargestFreePiece`, `sub_4A4508`, `sub_4A4624`.
 
 ## Memory block
 
@@ -1031,8 +1230,8 @@ Proof: `sub_48438C`, `allocateFromPool`, `findMemoryBlock`, `sub_484B64`, `sub_4
 
 The guard is 42454E44h ("BEND"), written right behind the size asked for.
 
-Proof: `allocateFromPool`, `releaseMemoryBlock`, `sub_48438C`, `sub_484D40`, `findMemoryBlock`, `sub_4A4110`,
-`sub_4A4508`, `sub_484A00`.
+Proof: `allocateFromPool`, `releaseMemoryBlock`, `initMemoryPool`, `initBlockRecords`, `findMemoryBlock`, `sub_4A4110`,
+`sub_4A4508`, `dropMemoryBlock`.
 
 ## Critical section
 
@@ -1043,7 +1242,7 @@ Proof: `allocateFromPool`, `releaseMemoryBlock`, `sub_48438C`, `sub_484D40`, `fi
 | +0 | 4 | Next unused one |
 | +4 | 4 | 46524545h ("FREE") |
 
-Proof: `createCriticalSection`, `deleteCriticalSection`, `sub_4899E0`.
+Proof: `createCriticalSection`, `deleteCriticalSection`, `addFreeCriticalSections`.
 
 ## Linked list
 
@@ -1074,6 +1273,20 @@ Proof: `initLinkedList`, `addToListHead`, `takeListHead`, `takeListTail`, `inser
 
 Proof: `addPeriodicTask`, `runPeriodicTasks`, `removePeriodicTask`.
 
+## Thread record
+
+14h bytes, filled by `sub_489AE0` when it starts a thread.
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 4 | Handle of the thread |
+| +4 | 4 | Size of the stack |
+| +8 | 4 | Priority, -3 to 3 |
+| +0Ch | 4 | 0 |
+| +10h | 4 | Number of the thread |
+
+Proof: `sub_489AE0`, `endThread`, `isCurrentThread`, `setThreadPriority`.
+
 ## Schedule
 
 A list of routines that run one after the other, made by `createSchedule`. 18h bytes plus 10h for each entry it can hold.
@@ -1095,11 +1308,13 @@ Proof: `createSchedule`, `addToSchedule`, `removeFromSchedule`, `runSchedule`.
 | +0 | 4 | Event that wakes the thread, 0 when it does not run |
 | +4 | 4 | Not 0: the thread has to stop |
 | +8 | 4 | File |
-| +0Ch | 4 | Added to the offset of every read |
+| +0Ch | 4 | Offset of the data of the opened file, added to the offset of every read |
+| +10h | 4 | Size of the opened file |
+| +14h | 4 | [Memory block](#memory-block) of this record |
 | +18h | 4 | Request being handled |
 | +1Ch | 1Ch | [Linked list](#linked-list) of free requests |
-| +38h | 1Ch | Finished requests |
-| +54h | 1Ch | Finished requests whose callback has not run |
+| +38h | 1Ch | Finished reads |
+| +54h | 1Ch | Finished reads whose callback has not run |
 | +70h | 1Ch | Waiting requests |
 
 A request (28h bytes):
@@ -1107,17 +1322,18 @@ A request (28h bytes):
 | Offset | Size | Meaning |
 |---|---|---|
 | +0 | 4 | Next request in the list |
-| +4 | 4 | Number of the request |
+| +4 | 4 | Number of the request, counted from 1 |
 | +8 | 4 | Buffer |
 | +0Ch | 4 | Offset in the file |
 | +10h | 4 | Size |
 | +14h | 4 | Flags for the allocation of the buffer |
-| +18h | 4 | [Memory block](#memory-block) of the buffer |
+| +18h | 4 | [Memory block](#memory-block) of the buffer. +14h of the reader when the caller gave the buffer, which is then not freed |
 | +1Ch | 4 | File name |
-| +20h | 4 | 1 read a whole file, 2 open, 3 read, 4 close; 0 after an error |
+| +20h | 4 | 1 read a whole file, 2 open, 3 read, 4 close; 0 after an error or `cancelCurrentAsyncRequest` |
 | +24h | 4 | Callback, 0 none |
 
-Proof: `startAsyncReader`, `stopAsyncReader`, `getAsyncReadStatus`, `sub_485930`, `sub_485A10`, `sub_485C38`, `sub_48549C`.
+Proof: `startAsyncReader`, `stopAsyncReader`, `getAsyncReadStatus`, `queueAsyncFileOpen`, `queueAsyncRead`, `asyncReaderThread`, `runAsyncCallbacks`,
+`cancelCurrentAsyncRequest`.
 
 ## Open file
 
@@ -1161,6 +1377,21 @@ Used for the spoken texts, the head and the directory are at `narrationDirectory
 | +10h | | Directory: for each file its offset (4), its size (4) and its name ending with 0. The next entry follows directly |
 
 Proof: `readVivDirectory`, `findVivEntry`, `loadNarrationClip`.
+
+## Film picture
+
+A piece of a film (`.dct`) with one picture.
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 4 | 4443546Dh ("mTCD") |
+| +4 | 4 | Size |
+| +0Ch | 2 | Width |
+| +0Eh | 2 | Height |
+| +14h | 2 | Scale of the quantisation: factor for the 63 coefficients of a table |
+| +18h | | Packed data |
+
+Proof: `getNextMovieFrame`, `playMovie`, `decodeMovieFrame`, `sub_4953DC`, `sub_4929D4`.
 
 ## .hrz file
 
@@ -1266,15 +1497,17 @@ Proof: `addLensDrop`, `drawLensSplats`, `moveWeather`.
 | +0 | 1 | Kind, 1 to 9. 0: its time is over and the record is removed |
 | +1 | 1 | Index of the record when it was made |
 | +2 | 1 | 1: a slow movement that changes in circles is added to its speed |
-| +4 | 4 | Updates left |
+| +4 | 4 | Updates left. At first 20h for the kinds 1 to 3, 8 for 4 and 5, 10h for 6, 3 for 7 and 8, 4 for 9 |
 | +8 | 4 | Angle |
 | +0Ch | 4 | Spin, added to the angle on every update and slowed down |
 | +10h | 0Ch | Place on the track |
 | +1Ch | 0Ch | Movement per update |
-| +28h | 0Ch | Place seen from the camera |
+| +28h | 0Ch | Place seen from the camera. A depth (+30h) below 1 m is raised to 1 m when the particle is drawn |
+| +38h | 4 | x on the screen, float |
+| +3Ch | 4 | y on the screen, float |
 
-Proof: `addParticle`, `updateParticles`, `spinParticle`, `setRandomParticleSpin`, `setRandomParticleVelocity`, `sub_433BA4`, `drawParticles`,
-`drawParticle`.
+Proof: `addParticle`, `updateParticles`, `spinParticle`, `setRandomParticleSpin`, `setRandomParticleVelocity`, `setParticleLifetime`, `drawParticles`,
+`drawParticle`, `placeRaisedParticleQuad`, `placeParticleQuad`.
 
 ## Skid mark
 
@@ -1336,7 +1569,8 @@ track,
 | +0 | 4 | Number of the bank in the sound library |
 | +8 | 4 | `gameSoundBankData`: address of the loaded file |
 
-The sound library has its own table, `soundBanks`, 8 bytes each, with the address of the bank at +0 (0 when free).
+The sound library has its own table, `soundBanks`, 8 bytes each, with the address of the bank at +0 (0 when free) and
+the address from which the offsets of the samples are counted at +4.
 
 A bank file:
 
@@ -1345,10 +1579,48 @@ A bank file:
 | +0 | 4 | 6C4B4E42h ("BNKl") |
 | +4 | 1 | Version |
 | +6 | 2 | Number of sounds. 80h is assumed for version 0 |
+| +8 | 4 | From version 2 on: size of the head |
 | +8 or +0Ch | 4 each | Offsets of the sounds, each counted from its own place, 0Ch from version 2 on. They are changed to addresses after loading |
 
 Proof: `loadSoundBank`, `loadRaceSoundBanks`, `freeSoundBanks`, `playOnSoundChannel`, `addSoundBank`, `removeSoundBank`,
-`playBankSound`, `sub_486170`.
+`playBankSound`, `prepareBankSounds`, `getSoundBankHeadSize`, `moveSoundBankHead`.
+
+## Sound sample
+
+A sound that is described by a record with the name "TMpl":
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 4 | 6C704D54h ("TMpl") |
+| +4 | 1 | Version, has to be 0 |
+| +5 | 1 | Bits per sample, 8 or 10h |
+| +6 | 1 | Channels, 1 or 2 |
+| +7 | 1 | Packing |
+| +0Ah | 2 | Samples per second |
+| +0Ch | 4 | Length |
+| +10h, +14h | 4 each | Two numbers for the mixer, -1 none. That they are the start and end of a loop is not proven |
+| +18h | 4 | Offset of the sample, changed to its address after loading |
+
+The other kind, "PT", is a list of fields. A field has its number (1 byte), its length (1 byte; 0FFh: the length follows in 4 bytes)
+and its value, big endian. 0FCh has neither length nor value, 0FEh and 0FFh end the list.
+
+| Number | Meaning | Without the field |
+|---|---|---|
+| 81h | Bits per sample | 10h |
+| 82h | Channels | 1 |
+| 83h | Packing | 0 |
+| 84h | Samples per second | 5622h |
+| 85h | Length | 0 |
+| 86h, 87h | As +10h and +14h above | -1 |
+| 88h | Offset of the sample | |
+| 8Ah | Place for the address of the sample | |
+| 91h | Number that chooses the resampling, `resamplerChoiceOffset` is added | 0 |
+| 92h | Mode of left and right, see [sound voice](#sound-voice) | 0 |
+
+In packing 2, 8 bytes of head are followed by half a byte for each sample. In packing 7 they are followed by 15 bytes for each 28 samples
+of a channel.
+
+Proof: `startTmplVoice`, `setTmplSampleAddress`, `startPtVoice`, `setPtSampleAddress`, `writeSilentSamples`.
 
 ## Sound channel
 
@@ -1370,7 +1642,7 @@ Proof: `playOnSoundChannel`, `stopSoundChannel`.
 | +0 | 4 | Handle, the low 5 bits are the number of the voice |
 | +8 | 2 | Number of the sound in its bank |
 | +0Ah | 1 | Bank |
-| +0Ch | 1 | 0 free, 1 plays |
+| +0Ch | 1 | 0 free, 1 plays, 2 set by `sub_4A5678` for a voice whose sound still has other voices in use |
 | +0Eh | 1 | Priority: the lowest one is replaced first |
 | +0Fh | 1 | Left and right, current value |
 | +10h | 2 | Pitch in cents |
@@ -1388,9 +1660,24 @@ Proof: `playOnSoundChannel`, `stopSoundChannel`.
 | +3Bh | 1 | Number shared by the voices of one sound, 0 none |
 | +42h | 2 | Range of the pitch, 0: the pitch has no effect |
 
+The sample of each voice is described in a second table, 10h records of 10h bytes from `voiceSampleRates` on:
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 2 | `voiceSampleRates`: samples per second |
+| +2 | 1 | `voiceSampleBits`: bits per sample |
+| +3 | 1 | `voiceSampleChannels`: channels |
+| +4 | 1 | `voiceSampleFormats`: packing |
+| +5 | 1 | `voicePanModes`: mode of left and right, 0 or 1 |
+| +6 | 1 | 1: left and right (+0Fh of the voice) counts, 0: the direction counts |
+| +8 | 1 | Level left, only in mode 1 |
+| +9 | 1 | `voiceRightLevels`: level right, only in mode 1 |
+| +0Ah | 2 | `voiceAzimuths`: direction of the sound |
+| +0Ch | 4 | `voiceSampleLengths`: length, 0 for a stream |
+
 Proof: `sub_4A80C4`, `sub_4A53BC`, `sub_4A8BF0`, `sub_4A5170`, `sub_49E020`, `sub_49DBA8`, `setSoundPan`,
 `fadeSoundVolume`, `stopSound`,
-`findSoundVoice`.
+`findSoundVoice`, `sub_4A5678`, `startTmplVoice`, `startPtVoice`, `setVoicePan`, `setVoiceAzimuth`, `setVoiceVolume`.
 
 ## Sound listener
 
@@ -1457,8 +1744,8 @@ The first byte of a message is its type, index in `networkMessageHandlers`.
 | 4 | up to 63h | `receiveSettingsPiece` | From +1 the next piece of the race settings that start at `currentRaceType`, 5B0h bytes in all |
 | 5 | 6 or 21h | `receiveInput` | Input, see below |
 | 7 | 8 | `receivePauseMessage` | +1 what to do (8 bits): 0 pause, 1 go on, 2 start again, 3 leave the race. +4 input step of the pause |
-| 8 | | `sub_4214D0` | Key of the chat: +1 number of the player (8 bits), +2 the key (16 bits) |
-| 9 | | `sub_47E440` | From +2 eight 16-bit numbers for `playerDropState` |
+| 8 | 4 | `receiveChatKey` | Key of the chat: +1 slot of the sender, which leads to his number through `networkPlayerNumbers` (8 bits), +2 the key (16 bits) |
+| 9 | | `receivePlayerDropStates` | From +2 eight 16-bit numbers for `playerDropState` |
 
 Player list, sent by the host:
 
@@ -1490,7 +1777,7 @@ queued from the other player minus the own ones. In a game for up to eight it is
 used yet, and the host sends 21h bytes: four input bytes for each player from +1.
 
 Proof: `sendPlayerList`, `findSlotOfNetworkPlayer`, `sendRaceSettings`, `exchangeNetworkSettings`, `waitForAllPlayers`, `shareRaceSettings`,
-`sendLocalInput`, `getInputLeadToReport` and the handlers in the table.
+`sendLocalInput`, `getInputLeadToReport`, `typeChatKey` and the handlers in the table.
 
 ## Lobby player
 
@@ -1530,18 +1817,77 @@ Proof: `sendPlayerSettings`, `receivePlayerSettings`, `drawNetworkPlayers`, `sta
 | +18h | 4 | Routine for a lost connection |
 | +1Ch | 4 | Routine called when +4 has run out, its result is the new +4. 0 none |
 | +20h | 4 | Routine for a received message. It returns 0 when it does not take the message |
-| +24h | 4 | Packet layer: updates until a confirmation is sent alone, first value of +2Ch of its record |
+| +24h | 4 | Packet layer: updates until a confirmation is sent alone, first value of +2Ch of its record. `setUpConnection` sets this field and the next two to a quarter of `ticksPerSecond` |
 | +28h | 4 | Packet layer: updates until a request to send a packet again is repeated |
 | +2Ch | 4 | Packet layer: updates until a data packet is sent again |
-| +30h | 10h | TCP: address of the other side |
+| +30h | 14h | TCP: address of the other side |
 | +44h | 4 | TCP: socket, -1 none |
-| +48h | 4 | Session |
-
-A session: +4 its routines, +8 [network service](#network-service), +0Ch listener, +10h routine asked whether a caller may stay.
+| +48h | 4 | [Session](#network-session) |
 
 Proof: `setConnectionCallbacks`, `openTcpConnection`, `closeTcpConnection`, `dropTcpConnection`, `receiveTcpPacket`, `addTcpConnectionToSelect`,
 `openPacketConnection`, `updatePacketConnection`, `dropPacketConnection`, `getPacketConfirmation`, `sendControlPacket`, `sendDataPacket`,
-`runTcpListener`, `sub_48A188`, `sub_48B0B4`, `sub_48E2C8`.
+`runTcpListener`, `sub_48A188`, `setUpConnection`.
+
+## Network session
+
+`networkSessionRecord`, 0ACh bytes: the network game that this computer has created or joined.
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +4 | 4 | Address of the session routines, for example `tcpSessionDriver` |
+| +8 | 4 | [Network service](#network-service) |
+| +0Ch | 4 | [Listener](#tcp-listener) |
+| +10h | 4 | Routine asked whether a caller may stay |
+| +14h | 4 | Routine asked whether a player may join the game, 0 none |
+| +1Ch | 14h | Address of the game, which is that of its host |
+| +44h | 33h | Text given when the session was opened |
+| +78h | 13h | Name of the player |
+| +8Ch | 10h | Number of the program (`networkGameGuid`), sent with every request |
+| +9Ch | 4 | 1 while the session is open |
+| +0A0h | 4 | Not 0 once a game is created or joined, 0 again after leaving it |
+| +0A4h | 4 | The same |
+
+The session routines:
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +4 | 4 | Routine: report the services to the callback of `sub_48B02C`, 0 none |
+| +8 | 4 | Routine: open a session |
+| +0Ch | 4 | Routine: close it |
+| +10h | 4 | Routine: list the games |
+| +14h | 4 | Routine: join a game |
+| +1Ch | 4 | Routine: create a game |
+| +24h | 4 | Routine: with edx = 0 close the game to new players, with 1 end it |
+| +28h | 4 | Routine: open the game to new players |
+| +2Ch | 4 | Routine: leave the game |
+| +34h | 4 | Routine: a player has left |
+| +38h | 4 | Routine: connect |
+
+Proof: `sub_48B0B4`, `sub_48B1FC`, `sub_48B238`, `sub_48B244`, `sub_48B25C`, `sub_48B274`, `sub_48B280`, `sub_48B28C`, `sub_48B2C0`, `sub_48B2CC`,
+`sub_48E2C8`, `sub_48E350`, `sub_48E438`, `sub_48E5A0`, `sub_48E75C`, `sub_48E844`, `askForHostAddress`, `joinNetworkGame`, `createNetworkGame`,
+`listNetworkGames`.
+
+## Network game
+
+The description of the own game, `networkGameDescription`, 34h bytes: +0 name of the host, +30h highest number of players (8 or 2, 4
+bytes).
+
+The games found in a search, up to 20 records of 40h bytes at `foundNetworkGames`:
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | | Name, ending with 0 |
+| +1Ch | 10h | Four numbers from +20h of its description |
+| +2Ch | 14h | Address of the host |
+
+The computers that want to join, `joinRequests`, a ring of 6 records of 1Dh bytes:
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 9 | Name of the player |
+| +9 | 14h | Address |
+
+Proof: `createNetworkGame`, `addFoundNetworkGame`, `listNetworkGames`, `addJoinRequest`, `takeJoinRequest`, `updateNetworkPlayers`, `sub_48E5A0`.
 
 ## Network service
 
@@ -1559,8 +1905,16 @@ Proof: `setConnectionCallbacks`, `openTcpConnection`, `closeTcpConnection`, `dro
 | +3Ch | 4 | Routine: compare two addresses |
 | +40h | 4 | Routine: get the own address |
 
+The menu chooses from a list of its own, `networkServiceList`, up to 10 records of 24h bytes:
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 0Fh | Name |
+| +0Fh | 1 | 0 for the own TCP, 1 for a service reported by `sub_48B02C` |
+| +10h | 10h | Number of the service (GUID) |
+
 Proof: `registerTcpService`, `openTcpListener`, `closeTcpListener`, `resolveTcpAddress`, `getTcpListenerAddress`, `sub_48E2C8`, `sub_48E350`,
-`sub_48B2F0`, `sub_48B2FC`.
+`sub_48B2F0`, `sub_48B2FC`, `buildNetworkServiceList`, `addNetworkServiceEntry`.
 
 ## TCP listener
 
