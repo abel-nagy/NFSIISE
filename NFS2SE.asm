@@ -37,6 +37,7 @@ extern view_chunk_list_wrap
 extern polygon_without_area_wrap
 extern terrain_load_wrap
 extern fog_density_wrap
+extern extra_fog_wrap
 extern sharper_textures_wrap
 extern sharpen_track_pictures_wrap
 extern horizon_points_wrap
@@ -50712,6 +50713,17 @@ loc_4291C4:
 loc_4291CB:
 	test ecx, ecx ; jumptable 00429186 case 7
 	jnz loc_4291BA
+	push dword [playMode]
+	push dword [cameraTrackPoint]
+	push dword [loadedTrackFile]
+	call extra_fog_wrap ;A foggy stretch that the original does not have
+	add esp, 0Ch
+	test eax, eax
+	jz loc_no_extra_fog
+	call setFogDensity
+	jmp loc_4291C4
+
+loc_no_extra_fog:
 	mov edx, dword [cameraTrackPoint]
 	cmp edx, 55Fh
 	jle loc_4291E9
