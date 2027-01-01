@@ -28,8 +28,8 @@ its generated name.
 
 | | Named | Of | Share |
 |---|---|---|---|
-| Routines | 1312 | 2370 | 55% |
-| Variables | 1562 | 3674 | 43% |
+| Routines | 1322 | 2370 | 56% |
+| Variables | 1618 | 3674 | 44% |
 
 Named so far: the race loop, timing, cameras, drawing of the track, cars, weather, horizon and HUD, race sound, replay,
 pause menu, the menus and their settings, the library routines for memory, files, pictures, text and sound, the car
@@ -167,6 +167,7 @@ There are no command-line or environment-variable configuration overrides.
 - Place the other flat elements (the gradient of the sky, smoke, sparks) without rounding to whole 640x480 pixels, as was done for the horizon.
 - Find the cause of the single slow frames in races: about 8 in 4 minutes, each almost exactly 29 ms instead of 16 ms, so probably a repeating event and not the amount of track drawn. First measure without MangoHud, which may cause them itself.
 - Draw the two triangles of a quad with four shared vertices and an index list, instead of six vertices. Estimated 4-6% less CPU time per frame. Best done as part of the new renderer below.
+- Decide about two constants that the disassembly took for addresses: `dword_500000` is 80.0 and `dword_5A0000` is 90.0 (16.16), but the built game uses the addresses of these labels, at present 81.62 and 88.97, and the values move whenever the variables before them change size. Four places: a speed limit in `updateSimulationCarPhysics`, the distance of body sway in `updateHitsAndBodySway`, the distance of middle detail in `initTrackView` and the car detail of camera mode 5 in `selectVisibleCars`. Left as it is for now, because it changes physics. Not compared with the original program file.
 - Later, after the points above: a renderer on SDL_GPU that lets the graphics card do the 3D work, as the base for shadows and lights. The plan: [docs/gpu-renderer-plan.md](docs/gpu-renderer-plan.md).
 
 ## Function keys in-game
