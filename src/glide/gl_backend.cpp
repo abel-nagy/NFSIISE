@@ -1393,8 +1393,27 @@ void GlBackend::updateMipmaps(std::uint32_t width, std::uint32_t height)
     }
 }
 
+void GlBackend::deleteTexture(GLuint id)
+{
+    m_api->deleteTextures(1, &id);
+    std::replace(m_boundTexture.begin(), m_boundTexture.end(), id, GLuint{0});
+}
+
+void GlBackend::releasePaletteImages(PaletteImages& images)
+{
+    for (const GLuint id : images.release())
+    {
+        deleteTexture(id);
+    }
+}
+
 void GlBackend::destroyTextures()
 {
+    for (auto& [slot, images] : m_paletteImages)
+    {
+        releasePaletteImages(images);
+    }
+    m_paletteImages.clear();
     for (GLuint& id : m_textureIds)
     {
         if (id != 0)
@@ -1456,6 +1475,11 @@ void GlBackend::uploadTexture(std::uint32_t address, std::int32_t format, std::u
         return;
     }
 
+    if (const auto images = m_paletteImages.find(address >> 2); images != m_paletteImages.end())
+    {
+        releasePaletteImages(images->second);
+    }
+
     if (acquireTexture(address) == 0)
     {
         return;
@@ -1482,6 +1506,19 @@ void GlBackend::uploadTexture(std::uint32_t address, std::int32_t format, std::u
         return;
     }
     updateMipmaps(width, height);
+}
+
+bool GlBackend::selectPalettedTexture(std::uint32_t address, std::uint64_t palette)
+{
+    const std::uint32_t slot = address >> 2;
+    if (!m_initialized || slot >= m_textureIds.size())
+    {
+        return false;
+    }
+
+    const PaletteImages::Choice choice = m_paletteImages[slot].select(m_textureIds[slot], palette);
+    m_textureIds[slot] = choice.texture;
+    return choice.ready;
 }
 
 void GlBackend::uploadPalettedTexture(
@@ -1593,14 +1630,7 @@ void GlBackend::destroyOverlayTexture(std::uint32_t texture)
     {
         if (*it == id)
         {
-            m_api->deleteTextures(1, &id);
-            for (GLuint& bound : m_boundTexture)
-            {
-                if (bound == id)
-                {
-                    bound = 0;
-                }
-            }
+            deleteTexture(id);
             m_overlayTextureIds.erase(it);
             return;
         }

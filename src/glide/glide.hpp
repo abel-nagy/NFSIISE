@@ -115,6 +115,9 @@ public:
     virtual bool swap() = 0;
 
     virtual void uploadTexture(std::uint32_t address, std::int32_t format, std::uint32_t width, std::uint32_t height, const void* data) = 0;
+    /* Makes the image of a paletted texture with this palette current. Returns
+     * false when it has to be uploaded first. */
+    virtual bool selectPalettedTexture(std::uint32_t address, std::uint64_t palette) = 0;
     virtual void uploadPalettedTexture(std::uint32_t address, std::uint32_t width, std::uint32_t height, const std::uint8_t* indices, const std::uint32_t* paletteRgba) = 0;
     /* Number of textures that triangles of one batch can use, at most BatchTextures::MAX_SLOTS. */
     virtual std::uint32_t batchTextureCount() const = 0;
@@ -199,14 +202,14 @@ private:
         std::uint32_t width = 0;
         std::uint32_t height = 0;
         std::int32_t format = 0;
-        std::uint32_t paletteGeneration = 0;
+        std::uint64_t paletteGeneration = 0;
     };
 
     struct PaletteCacheEntry
     {
         const void* source = nullptr;
         std::array<std::uint32_t, 256> palette{};
-        std::uint32_t generation = 0;
+        std::uint64_t generation = 0;
     };
 
     bool ensureBackend(std::string& error);
@@ -216,8 +219,7 @@ private:
     void setClipState(std::int32_t minX, std::int32_t minY, std::int32_t maxX, std::int32_t maxY);
     void resetDeviceState();
 
-    static constexpr std::uint32_t PALETTE_NOT_DOWNLOADED = 0;
-    static constexpr std::uint32_t PALETTE_NONE = 1;
+    static constexpr std::uint64_t PALETTE_NONE = 1;
     static constexpr std::size_t PALETTE_CACHE_SIZE = 256;
     /* Keeps the batch cache-friendly without a large transient vertex buffer. */
     static constexpr std::uint32_t MAX_TRIANGLES = 0x1000;
@@ -236,8 +238,8 @@ private:
     std::array<PaletteCacheEntry, PALETTE_CACHE_SIZE> m_paletteCache{};
     std::size_t m_paletteCacheCursor = 0;
     bool m_paletteValid = false;
-    std::uint32_t m_paletteGeneration = PALETTE_NONE;
-    std::uint32_t m_nextPaletteGeneration = 2;
+    std::uint64_t m_paletteGeneration = PALETTE_NONE;
+    std::uint64_t m_nextPaletteGeneration = 2;
 
     std::vector<BatchVertex> m_batch;
     std::uint32_t m_batchVertices = 0;

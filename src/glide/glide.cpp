@@ -233,8 +233,11 @@ void Device::restoreBackendState()
 
         if (slot.format == GR_TEXFMT_P_8)
         {
+            /* Drops the images of an older picture. */
+            m_backend->uploadTexture(address, slot.format, slot.width, slot.height, m_textureMemory.data() + address);
             if (m_paletteValid)
             {
+                m_backend->selectPalettedTexture(address, m_paletteGeneration);
                 m_backend->uploadPalettedTexture(
                     address,
                     slot.width,
@@ -778,25 +781,6 @@ void Device::textureDownloadTable(std::int32_t type, const void* data)
     std::memcpy(m_palette.data(), palette, sizeof(m_palette));
     m_paletteValid = true;
 
-    if (m_nextPaletteGeneration == 0)
-    {
-        m_nextPaletteGeneration = 2;
-        m_paletteCacheCursor = 0;
-        for (PaletteCacheEntry& entry : m_paletteCache)
-        {
-            entry.generation = 0;
-            entry.source = nullptr;
-        }
-        for (auto& [address, slot] : m_textureSlots)
-        {
-            (void)address;
-            if (slot.paletteGeneration != PALETTE_NOT_DOWNLOADED)
-            {
-                slot.paletteGeneration = PALETTE_NONE;
-            }
-        }
-    }
-
     m_paletteGeneration = m_nextPaletteGeneration++;
     if (cacheEntry == nullptr)
     {
@@ -828,15 +812,18 @@ void Device::textureSource(std::uint32_t startAddress, const GrTexInfo& info)
         const auto found = m_textureSlots.find(startAddress);
         if (found != m_textureSlots.end() && found->second.paletteGeneration != m_paletteGeneration)
         {
-            /* The waiting triangles may use the old image. */
-            flush();
-            const TextureSlot& slot = found->second;
-            m_backend->uploadPalettedTexture(
-                startAddress,
-                slot.width,
-                slot.height,
-                m_textureMemory.data() + startAddress,
-                m_paletteRgba.data());
+            if (!m_backend->selectPalettedTexture(startAddress, m_paletteGeneration))
+            {
+                /* The waiting triangles may use the old image. */
+                flush();
+                const TextureSlot& slot = found->second;
+                m_backend->uploadPalettedTexture(
+                    startAddress,
+                    slot.width,
+                    slot.height,
+                    m_textureMemory.data() + startAddress,
+                    m_paletteRgba.data());
+            }
             found->second.paletteGeneration = m_paletteGeneration;
             m_batchTextures.forget(startAddress);
         }
