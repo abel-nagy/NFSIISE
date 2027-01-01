@@ -8,7 +8,7 @@ global dword_5637CC
 global dword_5637D8
 global dword_4DB1B0
 global dword_4DDA70
-global dword_5637A0
+global timerPeriod
 global dword_557540
 global mousePositionX
 global mousePositionY
@@ -9555,7 +9555,7 @@ loc_407C6D:
 	movsx edi, si
 	cmp ecx, edi
 	jl loc_407D63
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jle loc_407D8E
 	mov edx, dword [dword_4D76BC]
 	xor eax, eax
@@ -9574,7 +9574,7 @@ loc_407C9C:
 	mov ebx, 1
 
 loc_407CA7:
-	mov ecx, dword [dword_512208]
+	mov ecx, dword [playMode]
 	cmp ecx, 2
 	jl loc_407D96
 
@@ -9772,7 +9772,7 @@ loc_407F4D:
 	mov byte byte_513073[eax], dl
 	cmp eax, 9
 	jl loc_407F4D
-	mov ecx, dword [dword_512208]
+	mov ecx, dword [playMode]
 	mov dword [dword_4D5EF8], edi
 	cmp ecx, 2
 	jl loc_407F6F
@@ -14718,7 +14718,7 @@ loc_40BDF6:
 	mov esi, 0FFFFFFFDh
 	mov dx, word word_4D246A[ecx]
 	mov word word_4D2452[ecx], si
-	call sub_488074
+	call gameRandom
 	xor dh, dh
 	xor ah, ah
 	and dl, 0FEh
@@ -14738,14 +14738,14 @@ loc_40BE35:
 	sar edx, 1Fh
 	idiv esi
 	mov word word_4D2452[ecx], bx
-	call sub_488074
+	call gameRandom
 	and eax, 1
 	add edx, eax
 	mov word word_4D246A[ecx], dx
 	jmp loc_40BCA2
 
 loc_40BE6F:
-	call sub_488074
+	call gameRandom
 	xor ah, ah
 	and al, 1
 	mov dx, word word_4D2448[ecx]
@@ -14754,7 +14754,7 @@ loc_40BE6F:
 	jle loc_40BEAB
 	mov esi, 0Ah
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div esi
 	neg edx
 	lea eax, [edx-0Ah]
@@ -14764,23 +14764,23 @@ loc_40BE6F:
 loc_40BEAB:
 	mov esi, 5
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div esi
 	test edx, edx
 	jnz loc_40BCA2
 	mov esi, 0Ah
-	call sub_488074
+	call gameRandom
 	div esi
 	add edx, esi
 	mov esi, 18h
 	mov word word_4D2452[ecx], dx
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div esi
 	sub edx, 0Ch
 	mov word word_4D245A[ecx], dx
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div esi
 	sub edx, 0Ch
 	mov word word_4D2462[ecx], dx
@@ -24056,7 +24056,7 @@ loc_413391:
 	mov word [edi+ebx*2], 0
 
 loc_413399:
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jg loc_413563
 	xor edi, edi
 	xor eax, eax
@@ -24092,7 +24092,7 @@ loc_4133F0:
 	jmp loc_41336D
 
 loc_4133FB:
-	cmp dword [dword_512208], 0 ; jumptable 004132F0 case 1
+	cmp dword [playMode], 0 ; jumptable 004132F0 case 1
 	jz loc_41343F
 
 loc_413404:
@@ -24258,7 +24258,7 @@ loc_413596:
 	lea ebp, [ebx+ebx]
 	add ebp, ecx
 	mov edi, ecx
-	mov ebx, dword [dword_512208]
+	mov ebx, dword [playMode]
 	mov word [ebp+0], 0
 	cmp ebx, 2
 	jl loc_41358F
@@ -24584,7 +24584,7 @@ sub_413914: ;SUBROUTINE
 	sub esp, 58h
 	mov ebp, eax
 	mov [esp+54h], dx
-	mov eax, dword [dword_512208]
+	mov eax, dword [playMode]
 	cmp eax, 4 ; switch 5 cases
 	ja loc_413934 ; jumptable 0041392D default case
 	jmp off_413900[eax*4] ; switch jump
@@ -25008,7 +25008,7 @@ loc_413E28:
 	jmp loc_413D95
 
 loc_413E37:
-	cmp dword [dword_512208], 2
+	cmp dword [playMode], 2
 	jge loc_41416D
 	test byte [eax+1F4h], 4
 	jz loc_413E0A
@@ -25126,7 +25126,7 @@ loc_413FAE:
 loc_413FEC:
 	cmp word [esp+188h], 1
 	jnz loc_41427E
-	mov edi, dword [dword_512208]
+	mov edi, dword [playMode]
 	cmp edi, 1
 	jnz loc_414245
 	cmp edi, dword [dword_512264]
@@ -25228,7 +25228,7 @@ loc_4140EE:
 	cmp dx, 0Ah
 	jl loc_4140EE
 	mov eax, [esp+17Ch]
-	mov ebx, dword [dword_512208]
+	mov ebx, dword [playMode]
 	cmp ebx, 1
 	jnz loc_413E0A
 	xor eax, eax
@@ -25299,7 +25299,7 @@ loc_414231:
 	jmp loc_41403C
 
 loc_414245:
-	cmp dword [dword_512208], 2
+	cmp dword [playMode], 2
 	jl loc_414274
 	mov eax, [esp+18Eh]
 	sar eax, 10h
@@ -25316,7 +25316,7 @@ loc_414274:
 	jmp loc_41403C
 
 loc_41427E:
-	mov edi, dword [dword_512208]
+	mov edi, dword [playMode]
 	cmp edi, 1
 	jnz loc_4142CC
 	cmp edi, dword [dword_512264]
@@ -25339,7 +25339,7 @@ loc_4142B8:
 	jmp loc_41403C
 
 loc_4142CC:
-	cmp dword [dword_512208], 2
+	cmp dword [playMode], 2
 	jl loc_4142FB
 	mov eax, [esp+18Eh]
 	sar eax, 10h
@@ -25520,7 +25520,7 @@ loc_41448B:
 	mov word [esp+128h], 1
 
 loc_41453B:
-	mov ecx, dword [dword_512208]
+	mov ecx, dword [playMode]
 	cmp ecx, 1
 	jnz loc_414609
 	cmp ecx, dword [dword_512264]
@@ -25582,7 +25582,7 @@ loc_4145F5:
 	jmp loc_41456B
 
 loc_414609:
-	cmp dword [dword_512208], 2
+	cmp dword [playMode], 2
 	jl loc_41462A
 	mov eax, [esp+142h]
 	mov edi, dword [dword_51220C]
@@ -25725,7 +25725,7 @@ loc_4147A9:
 loc_4147BA:
 	mov eax, esi
 	call sub_41A240
-	mov ebx, dword [dword_512208]
+	mov ebx, dword [playMode]
 	cmp ebx, 2
 	jl loc_41482F
 	imul edx, dword [dword_51220C], 684h
@@ -25772,7 +25772,7 @@ loc_41482F:
 	ret
 
 loc_41485F:
-	mov ebx, dword [dword_512208]
+	mov ebx, dword [playMode]
 	cmp ebx, 1
 	jnz loc_41488C
 	cmp ebx, dword [dword_512264]
@@ -25842,7 +25842,7 @@ loc_4148A2:
 	mov eax, aTrkrcrds ; "trkrcrds"
 	shl edx, 5
 	call sub_484498
-	mov ebx, dword [dword_512208]
+	mov ebx, dword [playMode]
 	mov ebp, eax
 	cmp ebx, 1
 	jz loc_414A9C
@@ -26253,7 +26253,7 @@ sub_414E80: ;SUBROUTINE
 	jz loc_414EF3
 	cmp dword [ebx+280h], 2
 	jnz loc_414EF3
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_414F7C
 	test ax, ax
 	jnz loc_414F6C
@@ -26270,7 +26270,7 @@ loc_414EF3:
 	jz loc_414F30
 	cmp dword [ebx+280h], 2
 	jnz loc_414F30
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_414F9F
 	test dx, dx
 	jnz loc_414F92
@@ -26287,7 +26287,7 @@ loc_414F30:
 	jz loc_414F65
 	cmp dword [esi+280h], 2
 	jnz loc_414F65
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_414FCE
 	test cx, cx
 	jz loc_414FB1
@@ -26398,7 +26398,7 @@ loc_415045:
 	jnz loc_415086
 	cmp si, 1
 	jnz loc_415086
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_415097
 	cmp dword [dword_512264], 2
 	jnz loc_415097
@@ -26450,7 +26450,7 @@ sub_4150B0: ;SUBROUTINE
 	mov esi, dword [dword_4D76BC]
 	mov edi, eax
 	call sub_41A020
-	mov ecx, dword [dword_512208]
+	mov ecx, dword [playMode]
 	xor edx, edx
 	cmp ecx, 2
 	jl loc_4150FA
@@ -26544,7 +26544,7 @@ loc_415191:
 	imul edx, eax, 684h
 	test byte [ecx+edx+1F4h], 4
 	jz loc_415176
-	cmp dword [dword_512208], 2
+	cmp dword [playMode], 2
 	jl loc_4151B5
 	cmp eax, dword [dword_51220C]
 	jnz loc_415176
@@ -26570,7 +26570,7 @@ sub_4151D0: ;SUBROUTINE
 	mov ebp, eax
 	mov [esp], edx
 	call sub_41A020
-	mov ecx, dword [dword_512208]
+	mov ecx, dword [playMode]
 	mov [esp+4], ax
 	xor edx, edx
 	xor ebx, ebx
@@ -26713,7 +26713,7 @@ loc_415314:
 	ret
 
 loc_415329:
-	cmp dword [dword_512208], 2
+	cmp dword [playMode], 2
 	jl loc_4153A0
 	mov ecx, dword [dword_51220C]
 	movsx eax, di
@@ -26941,19 +26941,19 @@ loc_415594:
 	sar eax, 10h
 	cmp eax, esi
 	jz loc_4155C4
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jg loc_415887
 
 loc_4155C4:
 	cmp di, 2
 	jl loc_415887
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_4155E6
 	cmp word [esp+0B8h], 1
 	jg loc_415887
 
 loc_4155E6:
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jg loc_415819
 
 loc_4155F3:
@@ -27185,7 +27185,7 @@ loc_4158EF:
 	jmp loc_4157C4
 
 loc_41590E:
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_415970
 	mov ebx, [esp+0B8h]
 	cmp di, bx
@@ -27684,7 +27684,7 @@ sub_415E60: ;SUBROUTINE
 	mov [esp+4EC4h], edx
 	cmp esi, 2
 	jz loc_415F26
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jg loc_415F37
 	mov word [word_4D3B26], 2DDh
 
@@ -27699,7 +27699,7 @@ loc_415EC2:
 	movsx edx, ax
 	lea eax, [esp+4]
 	call sub_41A570
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jg loc_415F42
 	xor edi, edi
 	mov [esp+4EC4h], di
@@ -28135,7 +28135,7 @@ loc_4164F6:
 	jnz loc_416573
 	cmp dword [dword_51220C], 0
 	jz loc_41654B
-	cmp dword [dword_512208], 4
+	cmp dword [playMode], 4
 	jnz loc_41654B
 	cmp word [word_51345A], 0
 	jnz loc_416532
@@ -28223,7 +28223,7 @@ loc_4165F5:
 	jz loc_4167BC
 	cmp byte [esp+10h], 1
 	jnz loc_4167A6
-	cmp dword [dword_512208], 4
+	cmp dword [playMode], 4
 	jnz loc_4166E0
 	mov eax, 2
 	mov edx, 1
@@ -28240,7 +28240,7 @@ loc_416625:
 	jmp loc_416625
 
 loc_41664A:
-	cmp dword [dword_512208], 4
+	cmp dword [playMode], 4
 	jnz loc_41658A
 
 loc_416657:
@@ -28527,7 +28527,7 @@ loc_41696C:
 	call sub_415470
 	lea eax, [esp+4EB4h]
 	call sub_4150B0
-	mov edx, dword [dword_512208]
+	mov edx, dword [playMode]
 	cmp edx, 4 ; switch 5 cases
 	ja loc_416997 ; jumptable 00416990 default case
 	jmp off_416870[edx*4] ; switch jump
@@ -28549,7 +28549,7 @@ loc_4169AF:
 	call sub_410E80
 	lea eax, [esp+4]
 	call sub_4159E0
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jle loc_416CCD
 	xor eax, eax
 
@@ -29136,7 +29136,7 @@ sub_417230: ;SUBROUTINE
 	mov [esp+4EC0h], edx
 	cmp esi, 2
 	jz loc_4172D8
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jg loc_4172E9
 	mov word [word_4D3B96], 2C1h
 
@@ -29188,7 +29188,7 @@ loc_4172F4:
 	lea edx, [esp+4E84h]
 	lea eax, [esp+4]
 	call sub_414D70
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jg loc_417753
 	xor edi, edi
 	mov [esp+4EC8h], di
@@ -29435,7 +29435,7 @@ loc_4176E7:
 	jnz loc_417708
 	cmp dx, 0Dh
 	jnz loc_417708
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jle loc_4178CD
 	call sub_4098D0
 	xor edx, edx
@@ -29592,7 +29592,7 @@ sub_417900: ;SUBROUTINE
 	mov eax, dword [dword_4D76B8]
 	cmp word [eax+2C0h], 6
 	jg loc_4179F1
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jle loc_4179FF
 	mov word [word_4D3C02], 2C2h
 
@@ -29832,7 +29832,7 @@ loc_417CE9:
 	jnz loc_417D1E
 	cmp dx, 0Dh
 	jnz loc_417D1E
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jle loc_417DAB
 	call sub_4098D0
 	xor edx, edx
@@ -29999,7 +29999,7 @@ loc_417EFC:
 loc_417F0F:
 	cmp edx, 2
 	jz loc_417E7E
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jle loc_417F2F
 	mov word [word_4D3C6E], 2AEh
 	jmp loc_417E87
@@ -30022,7 +30022,7 @@ loc_417F3D:
 	jmp loc_417EA8
 
 loc_417F7A:
-	mov eax, dword [dword_512208]
+	mov eax, dword [playMode]
 	cmp eax, 4 ; switch 5 cases
 	ja loc_417F8B ; jumptable 00417F84 default case
 	jmp off_417DC0[eax*4] ; switch jump
@@ -30661,7 +30661,7 @@ loc_4189A6:
 	jnz loc_4189E3
 	cmp word [esp+4F40h], 0Dh
 	jnz loc_4189E3
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jle loc_418EFA
 	xor ebx, ebx
 	call sub_4098D0
@@ -31259,7 +31259,7 @@ loc_419228:
 	jmp loc_4191B0
 
 loc_41923D:
-	mov eax, dword [dword_512208]
+	mov eax, dword [playMode]
 	cmp eax, 4 ; switch 5 cases
 	ja loc_41924E ; jumptable 00419247 default case
 	jmp off_419030[eax*4] ; switch jump
@@ -31554,7 +31554,7 @@ loc_4196AB:
 	call sub_4054E0
 	cmp word [esp+4F60h], 1
 	jle loc_419853
-	cmp dword [dword_512208], 0
+	cmp dword [playMode], 0
 	jnz loc_419C98
 	mov eax, [esp+4F62h]
 	sar eax, 10h
@@ -31590,7 +31590,7 @@ loc_4196EF:
 	lea edx, [esp+4E80h]
 	mov eax, [esp+eax+234h]
 	call sub_41B150
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jg loc_4197D3
 	mov eax, [esp+ecx+4F1Eh]
 	sar eax, 10h
@@ -31764,7 +31764,7 @@ loc_4199E7:
 	jnz loc_419A08
 	cmp bx, 0Dh
 	jnz loc_419A08
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jle loc_419D59
 	call sub_4098D0
 	xor ebx, ebx
@@ -32361,7 +32361,7 @@ loc_41A18A:
 sub_41A1A0: ;SUBROUTINE
 	push ecx
 	push edx
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_41A1E3
 	test eax, eax
 	jz loc_41A1B8
@@ -32374,7 +32374,7 @@ loc_41A1B8:
 	jz loc_41A1E3
 	cmp word [ecx], 0
 	jnz loc_41A1D1
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jz loc_41A1F9
 
 loc_41A1D1:
@@ -32474,7 +32474,7 @@ loc_41A28B:
 sub_41A2A0: ;SUBROUTINE
 	push ecx
 	push edx
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jz loc_41A2DA
 	cmp byte [byte_512DA9], 1
 	jz loc_41A2DA
@@ -32580,7 +32580,7 @@ loc_41A3BF:
 sub_41A3E0: ;SUBROUTINE
 	cmp eax, 24h
 	jnz loc_41A3F7
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jle loc_41A3F7
 	cmp dword [dword_5121F8], 2
 	jz loc_41A406
@@ -32749,7 +32749,7 @@ loc_41A583:
 	jl loc_41A5DA
 	cmp dword [dword_512214], 0
 	jnz loc_41A81D
-	cmp dword [dword_512208], 2
+	cmp dword [playMode], 2
 	jge loc_41A611
 	xor ecx, ecx
 	mov esi, 1
@@ -32886,7 +32886,7 @@ loc_41A6F1:
 	mov eax, dword [dword_5121F8]
 	cmp eax, 2
 	jnz loc_41A81D
-	cmp eax, dword [dword_512208]
+	cmp eax, dword [playMode]
 	jg loc_41A81D
 	xor edx, edx
 
@@ -45018,7 +45018,7 @@ sub_424E60: ;SUBROUTINE
 	push ebp
 	sub esp, 7Ch
 	mov [esp+5Ch], eax
-	mov ecx, dword [dword_512208]
+	mov ecx, dword [playMode]
 	xor edx, edx
 	xor edi, edi
 	mov [esp+54h], edx
@@ -50072,7 +50072,7 @@ sub_428F20: ;SUBROUTINE
 sub_428F60: ;SUBROUTINE
 	push ebx
 	push ecx
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_428F9A
 	xor ecx, ecx
 	mov dword [dword_4EC644], ecx
@@ -50093,16 +50093,16 @@ loc_428F9A:
 	jmp loc_428F73
 ;sub_428F60 endp
 
-sub_428FB0: ;SUBROUTINE
+countDrawnFrame: ;SUBROUTINE
 	cmp dword [dword_extraDraw], 0 ;Counts frames for random track sounds: once per physics step
 	jnz loc_428FB0_ret
-	inc dword [dword_4EC64C]
+	inc dword [drawnFrameCounter]
 
 loc_428FB0_ret:
 	ret
-;sub_428FB0 endp
+;countDrawnFrame endp
 
-sub_428FC0: ;SUBROUTINE
+swapPreviousFrameAndClear: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -50127,7 +50127,7 @@ loc_428FDC:
 loc_428FFB:
 	call sub_4976B8
 	jmp loc_428FDC
-;sub_428FC0 endp
+;swapPreviousFrameAndClear endp
 
 sub_429010: ;SUBROUTINE
 	push ecx
@@ -50196,7 +50196,7 @@ loc_42909A:
 loc_42909E:
 	cmp edi, 3
 	jnz loc_42911E
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_429103
 	cmp dword [dword_511FE0], 0
 	jz loc_4290D4
@@ -50237,7 +50237,7 @@ loc_42912F:
 
 loc_429136:
 	push dword [edx+4]
-	push dword [dword_512208]
+	push dword [playMode]
 	call hud_start_lights_begin_wrap
 	add esp, 8
 	mov eax, [edx+4]
@@ -51835,7 +51835,7 @@ sub_42A170: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_42A1E7
 	push 0F0h
 	push 280h
@@ -51935,7 +51935,7 @@ sub_42A2A0: ;SUBROUTINE
 	mov dl, byte byte_4D524C[eax*2]
 	mov byte [byte_4EC66C], dl
 	mov al, byte byte_4D524D[eax*2]
-	mov edx, dword [dword_512208]
+	mov edx, dword [playMode]
 	mov byte [byte_4EC66D], al
 	cmp edx, 1
 	jnz loc_42A315
@@ -52011,8 +52011,8 @@ sub_42A3C0: ;SUBROUTINE
 	jz loc_42A3EC
 
 loc_42A3D8:
-	push dword [dword_512208]
-	push dword [dword_5222DC]
+	push dword [playMode]
+	push dword [currentView]
 	push dword [dword_4EC63C]
 	push dword [dword_4EC638]
 	push ebx
@@ -56596,7 +56596,7 @@ loc_42D804:
 ;sub_42D730 endp
 
 sub_42D810: ;SUBROUTINE
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov dword [dword_4D5270], eax
 	ret
 ;sub_42D810 endp
@@ -56613,7 +56613,7 @@ sub_42D820: ;SUBROUTINE
 	cmp edx, 8
 	jz loc_42D84C
 	mov ebx, dword [dword_4D5270]
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	cmp eax, ebx
 	jnz loc_42D852
 
@@ -56687,7 +56687,7 @@ loc_42D852:
 ;sub_42D820 endp
 
 sub_42D920: ;SUBROUTINE
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov dword [dword_4D5270], eax
 	ret
 ;sub_42D920 endp
@@ -58396,7 +58396,7 @@ loc_42F064:
 	jz loc_42EF54
 	mov edx, 6
 	mov ecx, 24h
-	mov ebx, dword [dword_512208]
+	mov ebx, dword [playMode]
 	mov [esp], edx
 	cmp ebx, 1
 	jle loc_42F08F
@@ -58447,7 +58447,7 @@ loc_42F123:
 	jl loc_42F0C4
 
 loc_42F12E:
-	mov edx, dword [dword_512208]
+	mov edx, dword [playMode]
 	test edx, edx
 	jz loc_42F04B
 	cmp edx, 1
@@ -58898,7 +58898,7 @@ sub_42F9F0: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
-	mov edx, dword [dword_512208]
+	mov edx, dword [playMode]
 	mov ecx, 24h
 	cmp edx, 1
 	jle loc_42FA08
@@ -59132,7 +59132,7 @@ sub_430200: ;SUBROUTINE
 	mov dword [dword_4DB208], ebp
 	call sub_47F010
 	mov eax, 80h
-	call sub_483C18
+	call setTimerRate
 	mov eax, 80h
 	xor edx, edx
 	mov dword [dword_4DABCC], eax
@@ -59153,7 +59153,7 @@ sub_430200: ;SUBROUTINE
 	mov ebx, ebp
 	push dword_4EFCC8
 	xor edx, edx
-	mov eax, sub_453840
+	mov eax, inputThread
 	call sub_489AE0
 	call sub_478040
 	mov edx, ebp
@@ -64948,7 +64948,7 @@ loc_435C90:
 	mov ecx, eax
 	mov edx, eax
 	mov eax, esi
-	call sub_437690
+	call moveWeather
 	mov eax, esi
 	call sub_480830
 	mov eax, dword [dword_50A8A4]
@@ -65170,7 +65170,7 @@ loc_435F12:
 	mov eax, [esp+94h]
 	mov ebx, edx
 	mov edx, [esp+98h]
-	call sub_437120
+	call respawnRainDrops
 	mov eax, [esp+0A4h]
 	xor dh, dh
 	mov byte byte_501295[eax], dh
@@ -65302,7 +65302,7 @@ loc_4360BE:
 	mov edx, [esp+58h]
 	push edx
 	mov eax, [esp+0A0h]
-	call sub_4373B0
+	call drawLensDrops
 	test eax, eax
 	jz loc_435F47
 	mov edx, 0FFFFFFFFh
@@ -65311,7 +65311,7 @@ loc_4360BE:
 	call sub_444B40
 	mov edx, [esp+98h]
 	mov eax, [esp+94h]
-	call sub_437120
+	call respawnRainDrops
 	mov eax, [esp+0A4h]
 	xor ch, ch
 	mov byte byte_501295[eax], ch
@@ -66053,7 +66053,7 @@ loc_436B40:
 	mov eax, [esp+88h]
 	mov ebx, edx
 	mov edx, [esp+90h]
-	call sub_437120
+	call respawnRainDrops
 	jmp loc_4367AE
 
 loc_436B5A:
@@ -66063,13 +66063,13 @@ loc_436B5A:
 	mov eax, [esp+58h]
 	push eax
 	mov eax, [esp+94h]
-	call sub_4373B0
+	call drawLensDrops
 	test eax, eax
 	jz loc_4368B7
 	mov ebx, [esp+94h]
 	mov edx, [esp+90h]
 	mov eax, [esp+88h]
-	call sub_437120
+	call respawnRainDrops
 	jmp loc_4367AE
 ;sub_436730 endp
 
@@ -66413,7 +66413,7 @@ loc_437001:
 	mov eax, [esp+8Ch]
 	mov ebx, edx
 	mov edx, [esp+98h]
-	call sub_437120
+	call respawnRainDrops
 	jmp loc_436C35
 
 loc_43701B:
@@ -66427,13 +66427,13 @@ loc_437022:
 	mov eax, [esp+64h]
 	push eax
 	mov eax, [esp+98h]
-	call sub_4373B0
+	call drawLensDrops
 	test eax, eax
 	jz loc_436D59
 	mov ebx, [esp+90h]
 	mov edx, [esp+98h]
 	mov eax, [esp+8Ch]
-	call sub_437120
+	call respawnRainDrops
 	mov edx, 5
 	mov eax, [esp+8Ch]
 	call sub_444B40
@@ -66505,7 +66505,7 @@ loc_4370FC:
 	ret
 ;sub_4370F0 endp
 
-sub_437120: ;SUBROUTINE
+respawnRainDrops: ;SUBROUTINE
 	cmp dword [dword_extraDraw], 0 ;Drops that left the view come back once per physics step
 	jz loc_drop_again
 	ret
@@ -66529,7 +66529,7 @@ loc_drop_again:
 	add ecx, eax
 	mov eax, dword [dword_50A8D8]
 	mov dword dword_501284[ecx], eax
-	call sub_488074
+	call gameRandom
 	mov edx, eax
 	mov esi, dword [dword_50A8D0]
 	shl edx, 10h
@@ -66540,7 +66540,7 @@ loc_drop_again:
 	mov esi, dword [dword_50A8D0]
 	sub edx, esi
 	mov dword dword_501280[ecx], edx
-	call sub_488074
+	call gameRandom
 	mov edx, eax
 	mov esi, dword [dword_50A8D0]
 	shl edx, 10h
@@ -66568,7 +66568,7 @@ loc_drop_again:
 	pop esi
 	pop ecx
 	ret
-;sub_437120 endp
+;respawnRainDrops endp
 
 sub_4371E0: ;SUBROUTINE
 	push ebx
@@ -66728,7 +66728,7 @@ loc_43728B:
 	jmp loc_437234
 ;sub_4371E0 endp
 
-sub_4373B0: ;SUBROUTINE
+drawLensDrops: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -66870,7 +66870,7 @@ loc_437517:
 
 loc_437556:
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	mov ecx, dword [dword_50A8F4]
 	sub ecx, edx
@@ -66889,7 +66889,7 @@ loc_437556:
 	xor edx, ebp
 	movsd
 	movsd
-	call sub_488074
+	call gameRandom
 	div dword [dword_50A8F8]
 	mov eax, dword [dword_50A8F8]
 	mov ecx, edx
@@ -66899,7 +66899,7 @@ loc_437556:
 	sar eax, 1
 	cmp ecx, eax
 	jbe loc_4375CD
-	call sub_488074
+	call gameRandom
 	mov ebx, dword [dword_50A8F8]
 	xor edx, edx
 	div ebx
@@ -66909,7 +66909,7 @@ loc_4375CD:
 	mov esi, dword [dword_50A8F8]
 	cmp eax, esi
 	jnb loc_43766A
-	call sub_488074
+	call gameRandom
 	mov edi, dword [dword_50A8F8]
 	xor edx, edx
 	div edi
@@ -66921,7 +66921,7 @@ loc_4375CD:
 	sar eax, 1
 	cmp ecx, eax
 	jbe loc_437666
-	call sub_488074
+	call gameRandom
 	mov ecx, dword [dword_50A8F8]
 	xor edx, edx
 	div ecx
@@ -66942,7 +66942,7 @@ loc_43760C:
 	shl eax, 2
 	add edx, eax
 	mov byte byte_500F6C[edx], bl
-	call sub_488074
+	call gameRandom
 	and eax, 0FFFFh
 	mov dword dword_500F70[edx], eax
 	mov eax, 1
@@ -66989,9 +66989,9 @@ loc_43767A:
 	pop ecx
 	pop ebx
 	ret 0Ch
-;sub_4373B0 endp
+;drawLensDrops endp
 
-sub_437690: ;SUBROUTINE
+moveWeather: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -67001,7 +67001,7 @@ sub_437690: ;SUBROUTINE
 	mov ebp, edx
 	mov edx, [eax+4]
 	lea edi, [esp+0Ch]
-	mov ecx, dword [dword_540F48]
+	mov ecx, dword [stepCounter]
 	mov ebx, dword dword_50A880[edx*4]
 	lea esi, [eax+8]
 	sub ecx, ebx
@@ -67031,7 +67031,7 @@ loc_4376C4:
 loc_4376E3:
 	mov edi, dword [dword_50A8F0]
 	mov [esp+18h], eax
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	xor ebx, ebx
 	mov dword dword_50A880[edx*4], eax
 	test edi, edi
@@ -67085,7 +67085,7 @@ loc_437756:
 	jge loc_437870
 	cmp byte byte_501294[ecx], 0
 	jnz loc_437870
-	mov edx, dword [dword_540F48]
+	mov edx, dword [stepCounter]
 	shl edx, 8
 	add edx, esi
 	mov eax, edx
@@ -67154,7 +67154,7 @@ loc_437870:
 	jge loc_4377D7
 	cmp byte byte_501294[ecx], 0
 	jnz loc_4377D7
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	shl eax, 8
 	add eax, esi
 	call sub_49C150
@@ -67182,7 +67182,7 @@ loc_4378BC:
 	xor al, al
 	neg edx
 	mov byte byte_501295[ecx], al
-	call sub_488074
+	call gameRandom
 	shl eax, 10h
 	mov [esp], edx
 
@@ -67194,7 +67194,7 @@ loc_4378EF:
 	mov eax, dword [dword_50A8D4]
 	add eax, edx
 	mov [esp+4], eax
-	call sub_488074
+	call gameRandom
 	mov edx, eax
 	mov edi, dword [dword_50A8D0]
 	shl edx, 10h
@@ -67216,7 +67216,7 @@ loc_43792B:
 	mov [esp+8], eax
 	mov byte byte_501295[ecx], dl
 	mov edx, eax
-	call sub_488074
+	call gameRandom
 	neg edx
 
 loc_437957:
@@ -67229,7 +67229,7 @@ loc_437957:
 	mov eax, dword [dword_50A8D4]
 	add eax, edx
 	mov [esp+4], eax
-	call sub_488074
+	call gameRandom
 	mov edx, eax
 	mov edi, dword [dword_50A8D0]
 	shl edx, 10h
@@ -67251,7 +67251,7 @@ loc_43799A:
 	mov [esp+4], eax
 
 loc_4379BB:
-	call sub_488074
+	call gameRandom
 	mov edx, eax
 	mov edi, dword [dword_50A8D0]
 	shl edx, 10h
@@ -67260,7 +67260,7 @@ loc_4379BB:
 	sar edx, 1Fh
 	idiv edi
 	sub edx, dword [dword_50A8D0]
-	call sub_488074
+	call gameRandom
 	mov [esp], edx
 	mov edx, eax
 	mov edi, dword [dword_50A8D0]
@@ -67295,7 +67295,7 @@ loc_437A34:
 	jle loc_43792B
 	xor dh, dh
 	mov byte byte_501295[ecx], dh
-	call sub_488074
+	call gameRandom
 	shl eax, 10h
 	mov [esp], edi
 	jmp loc_4378EF
@@ -67308,7 +67308,7 @@ loc_437A5B:
 	jle loc_43799A
 	xor ah, ah
 	mov byte byte_501295[ecx], ah
-	call sub_488074
+	call gameRandom
 	jmp loc_437957
 
 loc_437A7D:
@@ -67319,7 +67319,7 @@ loc_437A7D:
 	mov [esp+4], eax
 	mov byte byte_501295[ecx], dh
 	jmp loc_4379BB
-;sub_437690 endp
+;moveWeather endp
 
 sub_437AA0: ;SUBROUTINE
 	push ebx
@@ -67513,7 +67513,7 @@ sub_437C20: ;SUBROUTINE
 	mov ebx, dword dword_4D5410[eax*8]
 	mov esi, dword dword_4D5414[eax*8]
 	mov edx, dword dword_4D5418[eax*8]
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	sub eax, ebp
 	test edi, edi
 	jz loc_437C96
@@ -67569,7 +67569,7 @@ loc_437CB1:
 	jmp loc_437C98
 
 loc_437CB5:
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov dword [dword_50A8C0], eax
 	mov eax, ecx
 	pop ebp
@@ -67582,13 +67582,13 @@ loc_437CB5:
 ;sub_437C20 endp
 
 sub_437CD0: ;SUBROUTINE
-	test byte [dword_540F48], 1
+	test byte [stepCounter], 1
 	jnz loc_437CDA
 	ret
 
 loc_437CDA:
 	push edx
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	shl eax, 2
 	call sub_49C150
 	mov edx, eax
@@ -67658,7 +67658,7 @@ loc_437D7F:
 	shl ecx, 2
 	mov word [word_50A8B8], ax
 	add ecx, edx
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	shl ecx, 2
 	mov dword [dword_50A8C0], eax
 	mov edx, dword dword_4D5308[ecx]
@@ -67747,7 +67747,7 @@ loc_437D7F:
 	mov eax, dword dword_4D5320[ecx]
 	mov edx, dword dword_4D5330[ecx]
 	mov dword [dword_50A8B0], eax
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	shl edx, 10h
 	mov dword [dword_50A880], eax
 	mov dword [dword_50A884], eax
@@ -67794,7 +67794,7 @@ loc_437D7F:
 	xor ecx, ecx
 
 loc_437FC2:
-	call sub_488074
+	call gameRandom
 	mov edx, eax
 	mov ebx, dword [dword_50A8D0]
 	shl edx, 10h
@@ -67805,7 +67805,7 @@ loc_437FC2:
 	mov edi, dword [dword_50A8D0]
 	sub edx, edi
 	mov dword dword_501280[ecx], edx
-	call sub_488074
+	call gameRandom
 	shl eax, 10h
 	mov edx, eax
 	mov ebp, dword [dword_50A8DC]
@@ -67814,7 +67814,7 @@ loc_437FC2:
 	mov eax, dword [dword_50A8D4]
 	add edx, eax
 	mov dword dword_501284[ecx], edx
-	call sub_488074
+	call gameRandom
 	mov edx, eax
 	mov ebx, dword [dword_50A8D0]
 	shl edx, 10h
@@ -67825,7 +67825,7 @@ loc_437FC2:
 	mov ebx, dword [dword_50A8D0]
 	sub edx, ebx
 	mov dword dword_501288[ecx], edx
-	call sub_488074
+	call gameRandom
 	mov edx, eax
 	mov ebx, dword [dword_50A8D0]
 	shl edx, 10h
@@ -67836,7 +67836,7 @@ loc_437FC2:
 	mov edi, dword [dword_50A8D0]
 	sub edx, edi
 	mov dword dword_505D80[ecx], edx
-	call sub_488074
+	call gameRandom
 	shl eax, 10h
 	mov edx, eax
 	mov ebp, dword [dword_50A8DC]
@@ -67845,7 +67845,7 @@ loc_437FC2:
 	mov eax, dword [dword_50A8D4]
 	add edx, eax
 	mov dword dword_505D84[ecx], edx
-	call sub_488074
+	call gameRandom
 	mov edx, eax
 	mov ebx, dword [dword_50A8D0]
 	shl edx, 10h
@@ -68238,14 +68238,14 @@ sub_438680: ;SUBROUTINE
 	mov edi, eax
 	mov ebp, edx
 	mov esi, 2710h
-	mov edx, dword [dword_511E40]
+	mov edx, dword [racerCount]
 	xor ebx, ebx
 	test edx, edx
 	jle loc_4386C4
 	xor ecx, ecx
 
 loc_43869C:
-	mov edx, dword dword_511D08[ecx]
+	mov edx, dword racerCars[ecx]
 	mov eax, [edi+14h]
 	mov edx, [edx+14h]
 	call sub_43D400
@@ -68258,7 +68258,7 @@ loc_4386B1:
 	mov esi, eax
 
 loc_4386B7:
-	mov eax, dword [dword_511E40]
+	mov eax, dword [racerCount]
 	inc ebx
 	add ecx, 4
 	cmp ebx, eax
@@ -68317,11 +68317,11 @@ loc_43872D:
 	mov edi, [ecx+21Ch]
 	cmp dword [edi], 0
 	jnz loc_438797
-	mov eax, dword [dword_511B48]
+	mov eax, dword [allCars]
 	mov eax, [eax+21Ch]
 	cmp dword [eax], 0
 	jz loc_438797
-	cmp dword [dword_512208], 0
+	cmp dword [playMode], 0
 	jnz loc_438797
 	mov eax, [ecx+14h]
 	mov edx, eax
@@ -69309,12 +69309,12 @@ sub_4390F0: ;SUBROUTINE
 	test byte [esi+1F4h], 40h
 	jnz loc_4392ED
 	push edi
-	mov ecx, dword [dword_540F48]
+	mov ecx, dword [stepCounter]
 	cmp ecx, 480h
 	jle loc_4391BF
 	cmp ecx, 4C0h
 	jge loc_4391BF
-	mov eax, dword [dword_511B48]
+	mov eax, dword [allCars]
 	cmp byte [eax+2DCh], 0
 	jz loc_4391BF
 	mov ecx, dword [dword_5118A0]
@@ -69324,7 +69324,7 @@ sub_4390F0: ;SUBROUTINE
 	jge loc_4391BF
 	cmp edi, dword [dword_5118A0]
 	jge loc_4391BF
-	mov eax, dword [dword_511D08]
+	mov eax, dword [racerCars]
 	mov dword [esi+53Ch], 0C350h
 	mov [esi+544h], eax
 
@@ -70788,7 +70788,7 @@ sub_43A1D0: ;SUBROUTINE
 	push ebp
 	mov edi, dword [dword_50AC90]
 	mov ebp, dword [dword_50AC84]
-	mov edx, dword [dword_511E40]
+	mov edx, dword [racerCount]
 	xor ebx, ebx
 	test edx, edx
 	jle loc_43A218
@@ -70796,7 +70796,7 @@ sub_43A1D0: ;SUBROUTINE
 	xor eax, eax
 
 loc_43A1F7:
-	mov edx, dword dword_511D08[eax]
+	mov edx, dword racerCars[eax]
 	xor ecx, ecx
 	mov cx, [edx+6]
 	cmp ecx, ebx
@@ -70864,7 +70864,7 @@ loc_43A26F:
 	mov eax, dword [dword_4D6A7C]
 	and eax, 0FFFF00h
 	shr eax, 8
-	mov edi, dword [dword_512208]
+	mov edi, dword [playMode]
 	and eax, 0FFh
 	cmp edi, 1
 	jz loc_43A2E4
@@ -71630,7 +71630,7 @@ loc_43AB30:
 	jnz loc_43AE87
 	mov eax, 1
 	xor ecx, ecx
-	mov esi, dword [dword_511E3C]
+	mov esi, dword [allCarCount]
 	mov [esp+40h], ecx
 	mov [esp+14h], eax
 	cmp esi, eax
@@ -71640,8 +71640,8 @@ loc_43AB30:
 
 loc_43AB88:
 	mov edx, [esp+10h]
-	add edx, dword [dword_511E3C]
-	mov ecx, dword [dword_511E3C]
+	add edx, dword [allCarCount]
+	mov ecx, dword [allCarCount]
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
@@ -71662,7 +71662,7 @@ loc_43ABB4:
 	cmp ecx, 3
 	jz loc_43ABDB
 	mov eax, [esp+14h]
-	cmp eax, dword [dword_511E3C]
+	cmp eax, dword [allCarCount]
 	jl loc_43AB88
 
 loc_43ABDB:
@@ -71876,7 +71876,7 @@ loc_43AE78:
 
 loc_43AE87:
 	xor ecx, ecx
-	mov eax, dword [dword_511E3C]
+	mov eax, dword [allCarCount]
 	mov [esp+3Ch], ecx
 	mov [esp+8], eax
 	test eax, eax
@@ -71888,7 +71888,7 @@ loc_43AE87:
 loc_43AEA4:
 	mov eax, [esp+34h]
 	mov edx, eax
-	mov ecx, dword [dword_511E3C]
+	mov ecx, dword [allCarCount]
 	sar edx, 1Fh
 	idiv ecx
 	mov esi, dword dword_511AC8[edx*4]
@@ -72133,7 +72133,7 @@ loc_43B1F0:
 
 loc_43B202:
 	mov edx, 1
-	mov ebp, dword [dword_511E3C]
+	mov ebp, dword [allCarCount]
 	xor edi, edi
 	mov [esp+8], edx
 	cmp ebp, edx
@@ -72144,7 +72144,7 @@ loc_43B202:
 
 loc_43B224:
 	mov edx, [esp+0Ch]
-	mov ecx, dword [dword_511E3C]
+	mov ecx, dword [allCarCount]
 	add edx, ecx
 	mov eax, edx
 	sar edx, 1Fh
@@ -72165,7 +72165,7 @@ loc_43B248:
 	cmp edi, 3
 	jz loc_43B17E
 	mov eax, [esp+8]
-	cmp eax, dword [dword_511E3C]
+	cmp eax, dword [allCarCount]
 	jl loc_43B224
 	add esp, 10h
 	pop ebp
@@ -72440,19 +72440,19 @@ loc_43B539:
 	add ecx, ecx
 	add ecx, eax
 	mov [esp], ecx
-	mov ecx, dword [dword_511E3C]
+	mov ecx, dword [allCarCount]
 	xor edi, edi
 	test ecx, ecx
 	jle loc_43B583
 	xor esi, esi
 
 loc_43B56C:
-	mov ecx, dword dword_511B48[esi]
+	mov ecx, dword allCars[esi]
 	cmp ebx, ecx
 	jnz loc_43B594
 
 loc_43B576:
-	mov eax, dword [dword_511E3C]
+	mov eax, dword [allCarCount]
 	inc edi
 	add esi, 4
 	cmp edi, eax
@@ -72524,19 +72524,19 @@ sub_43B620: ;SUBROUTINE
 	push edi
 	push ebp
 	mov esi, eax
-	mov edx, dword [dword_511E3C]
+	mov edx, dword [allCarCount]
 	xor edi, edi
 	test edx, edx
 	jle loc_43B64E
 	xor ebp, ebp
 
 loc_43B636:
-	mov ecx, dword dword_511B48[ebp]
+	mov ecx, dword allCars[ebp]
 	cmp esi, ecx
 	jnz loc_43B655
 
 loc_43B640:
-	mov ecx, dword [dword_511E3C]
+	mov ecx, dword [allCarCount]
 	inc edi
 	add ebp, 4
 	cmp edi, ecx
@@ -73329,7 +73329,7 @@ sub_43BE40: ;SUBROUTINE
 	jle loc_43BF9B
 	and byte [esi+3A9h], 0F7h
 	mov ecx, [ebp+1F0h]
-	mov edx, dword [dword_511E3C]
+	mov edx, dword [allCarCount]
 	inc ecx
 	xor edi, edi
 	add ecx, edx
@@ -73337,7 +73337,7 @@ sub_43BE40: ;SUBROUTINE
 	jle loc_43BF04
 
 loc_43BED9:
-	mov ebx, dword [dword_511E3C]
+	mov ebx, dword [allCarCount]
 	mov edx, ecx
 	mov eax, ecx
 	sar edx, 1Fh
@@ -73347,7 +73347,7 @@ loc_43BED9:
 	jz loc_43BF4A
 
 loc_43BEF8:
-	mov ebx, dword [dword_511E3C]
+	mov ebx, dword [allCarCount]
 	inc edi
 	inc ecx
 	cmp edi, ebx
@@ -73410,7 +73410,7 @@ loc_43BF9B:
 	or dl, 8
 	mov [esi+3A9h], dl
 	mov ecx, [ebp+1F0h]
-	mov ebx, dword [dword_511E3C]
+	mov ebx, dword [allCarCount]
 	dec ecx
 	xor edi, edi
 	add ecx, ebx
@@ -73418,7 +73418,7 @@ loc_43BF9B:
 	jle loc_43BF04
 
 loc_43BFCE:
-	mov ebx, dword [dword_511E3C]
+	mov ebx, dword [allCarCount]
 	mov edx, ecx
 	mov eax, ecx
 	sar edx, 1Fh
@@ -73428,7 +73428,7 @@ loc_43BFCE:
 	jz loc_43BFFD
 
 loc_43BFED:
-	mov eax, dword [dword_511E3C]
+	mov eax, dword [allCarCount]
 	inc edi
 	dec ecx
 	cmp edi, eax
@@ -73508,7 +73508,7 @@ loc_43C0C3:
 loc_43C0F6:
 	cmp dword [esp], 0
 	jnz loc_43C0C3
-	cmp dword [dword_511E40], 1
+	cmp dword [racerCount], 1
 	jz loc_43C0C3
 	jmp loc_43BF25
 
@@ -73531,7 +73531,7 @@ sub_43C120: ;SUBROUTINE
 	push edx
 	push esi
 	push edi
-	mov edx, dword [dword_511E40]
+	mov edx, dword [racerCount]
 	lea esi, [eax+9Ch]
 	xor ebx, ebx
 	test edx, edx
@@ -73540,11 +73540,11 @@ sub_43C120: ;SUBROUTINE
 
 loc_43C139:
 	mov eax, esi
-	mov edx, dword dword_511D08[ecx]
+	mov edx, dword racerCars[ecx]
 	call sub_43C170
 	test eax, eax
 	jnz loc_43C160
-	mov edi, dword [dword_511E40]
+	mov edi, dword [racerCount]
 	inc ebx
 	add ecx, 4
 	cmp ebx, edi
@@ -74017,12 +74017,12 @@ loc_43C672:
 	mov dword [dword_4D6A78], eax
 	mov eax, dword [dword_4D6A7C]
 	and eax, 0FFFF00h
-	mov ecx, dword [dword_511E3C]
+	mov ecx, dword [allCarCount]
 	shr eax, 8
 	imul ecx, eax
 	mov eax, [esp+14h]
 	mov eax, [eax+3B0h]
-	mov ebx, dword [dword_511E3C]
+	mov ebx, dword [allCarCount]
 	mov eax, [eax+1F0h]
 	mov esi, [esp+0Ch]
 	add eax, ebx
@@ -74040,7 +74040,7 @@ loc_43C672:
 	mov [esp+10h], eax
 
 loc_43C6E5:
-	mov ebx, dword [dword_511E3C]
+	mov ebx, dword [allCarCount]
 	mov edx, ecx
 	mov eax, ecx
 	sar edx, 1Fh
@@ -74052,7 +74052,7 @@ loc_43C6E5:
 
 loc_43C709:
 	mov eax, [esp+0Ch]
-	mov edx, dword [dword_511E3C]
+	mov edx, dword [allCarCount]
 	inc ebp
 	add ecx, eax
 	cmp ebp, edx
@@ -74257,7 +74257,7 @@ loc_43C948:
 	push esi
 	push ebx
 	call sub_43D2D0
-	mov esi, dword [dword_511E3C]
+	mov esi, dword [allCarCount]
 	mov edi, eax
 	test esi, esi
 	jle loc_43C974
@@ -74297,7 +74297,7 @@ loc_43C981:
 	jl loc_43C981
 
 loc_43C9C4:
-	mov eax, dword [dword_511D08]
+	mov eax, dword [racerCars]
 	xor ebx, ebx
 	xor ecx, ecx
 	mov dword [dword_50AC90], eax
@@ -76052,18 +76052,18 @@ sub_43DDD0: ;SUBROUTINE
 	jle loc_43DE84
 
 loc_43DE08:
-	mov edx, dword [dword_540F48]
+	mov edx, dword [stepCounter]
 	sub edx, 18h
 	mov [eax+528h], edx
 
 loc_43DE17:
-	mov edx, dword [dword_540F48]
+	mov edx, dword [stepCounter]
 	mov ebp, [eax+528h]
 	mov ecx, [eax+520h]
 	sub edx, ebp
 	cmp edx, ecx
 	jle loc_43DE45
-	mov edx, dword [dword_540F48]
+	mov edx, dword [stepCounter]
 	mov dword [eax+524h], 1
 	mov [eax+528h], edx
 
@@ -76108,7 +76108,7 @@ sub_43DEB0: ;SUBROUTINE
 	mov ebx, edx
 	cmp dword [eax+524h], 0FFFFFFFFh
 	jnz loc_43DEE2
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov esi, [ecx+528h]
 	sub eax, esi
 	mov esi, eax
@@ -76128,7 +76128,7 @@ loc_43DEE2:
 	sar edx, 1Fh
 	sub eax, edx
 	sar eax, 1
-	mov esi, dword [dword_540F48]
+	mov esi, dword [stepCounter]
 	sub esi, [ecx+528h]
 	cmp esi, eax
 	jle loc_43DF1B
@@ -76146,7 +76146,7 @@ loc_43DF1B:
 
 loc_43DF1F:
 	mov dword [ecx+524h], 1
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov [ecx+520h], ebx
 	mov [ecx+528h], eax
 	pop esi
@@ -76165,7 +76165,7 @@ loc_43DF3E:
 
 loc_43DF4B:
 	mov dword [ecx+524h], 0FFFFFFFFh
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov [ecx+520h], ebx
 	mov [ecx+528h], eax
 	pop esi
@@ -78163,7 +78163,7 @@ sub_43F5D0: ;SUBROUTINE
 	mov ebx, eax
 	mov edx, dword [dword_511C08]
 	mov ecx, [edx+1E8h]
-	mov edx, dword [dword_511E3C]
+	mov edx, dword [allCarCount]
 	mov edi, [eax+1E8h]
 	dec edx
 	sub edi, ecx
@@ -78181,7 +78181,7 @@ loc_43F5FE:
 loc_43F617:
 	cmp esi, 2BCh
 	jge loc_43F658
-	mov ebp, dword [dword_540F48]
+	mov ebp, dword [stepCounter]
 	cmp ebp, 5C0h
 	jle loc_43F658
 	lea edx, [ebp-200h]
@@ -78330,7 +78330,7 @@ loc_43F78E:
 	shr edx, 10h
 	mov eax, ebx
 	call sub_46D2E0
-	mov edx, dword [dword_511E3C]
+	mov edx, dword [allCarCount]
 	dec edx
 	test edx, edx
 	jl loc_43F7F8
@@ -79918,7 +79918,7 @@ loc_4408CC:
 	shl eax, 2
 	sub eax, edi
 	lea edi, 0[eax*8]
-	mov ebx, dword [dword_540F48]
+	mov ebx, dword [stepCounter]
 	push esi
 	mov ecx, dword dword_50AE18[edi]
 	mov ebp, dword dword_50AE20[edi]
@@ -80057,7 +80057,7 @@ sub_440A40: ;SUBROUTINE
 	lea edx, 0[eax*4]
 	sub edx, eax
 	lea ecx, 0[edx*8]
-	mov edx, dword [dword_540F48]
+	mov edx, dword [stepCounter]
 	mov edi, dword dword_50AE18[ecx]
 	mov ecx, dword dword_50AE14[ecx]
 	sub edx, edi
@@ -80279,7 +80279,7 @@ loc_440C6A:
 loc_440C6E:
 	push edi
 	push esi
-	mov ecx, dword [dword_540F48]
+	mov ecx, dword [stepCounter]
 	mov ebx, 2
 	mov dword dword_50AE18[eax], ecx
 	mov esi, 1
@@ -80697,7 +80697,7 @@ loc_441010:
 loc_441022:
 	mov [esi+0Ch], edi
 	mov [esi+8], edx
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov [esi+4], ebp
 	mov [esi+10h], eax
 	mov eax, edx
@@ -80783,7 +80783,7 @@ sub_4410A0: ;SUBROUTINE
 	mov eax, esi
 	mov ebx, [esp]
 	call sub_44B660
-	mov edx, dword [dword_540F48]
+	mov edx, dword [stepCounter]
 	sub edx, [ebx+4]
 	mov ecx, eax
 	cmp edx, 8
@@ -80793,7 +80793,7 @@ sub_4410A0: ;SUBROUTINE
 
 loc_4410E6:
 	mov edx, [esp]
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov esi, [edx]
 	mov [edx+4], eax
 	cmp ecx, esi
@@ -80813,11 +80813,11 @@ loc_44110E:
 	mov [esp+0Ch], eax
 	mov eax, [esp]
 	mov edx, [esp+4]
-	mov ebx, dword [dword_511E3C]
+	mov ebx, dword [allCarCount]
 	mov eax, [eax+0Ch]
 	xor ecx, ecx
 	mov [edx], eax
-	mov edx, dword_511B48
+	mov edx, allCars
 	test ebx, ebx
 	jle loc_441164
 
@@ -80827,7 +80827,7 @@ loc_441147:
 	jz loc_4411C9
 
 loc_441156:
-	mov esi, dword [dword_511E3C]
+	mov esi, dword [allCarCount]
 	inc ecx
 	add edx, 4
 	cmp ecx, esi
@@ -81467,7 +81467,7 @@ loc_4417B2:
 	mov eax, [esp+1Ch]
 	add edx, 9Ch
 	call sub_440DF0
-	mov ebx, dword [dword_512208]
+	mov ebx, dword [playMode]
 	mov edx, eax
 	cmp ebx, 1
 	jnz loc_441803
@@ -81570,7 +81570,7 @@ loc_4418FC:
 	shl edx, 10h
 	sbb eax, edx
 	sar eax, 10h
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_441956
 	cmp dword [esp+24h], 0
 	jnz loc_441B85
@@ -81720,7 +81720,7 @@ loc_441B04:
 loc_441B0D:
 	test edi, edi
 	jge loc_441B59
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jz loc_441B59
 	lea ebx, [esp+8]
 	mov edx, [esp+18h]
@@ -81910,15 +81910,15 @@ loc_441D04:
 	mov eax, ebp
 	xor edx, edx
 	call sub_441D90
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jle loc_441D77
 	test ebx, ebx
 	jnz loc_441D52
-	mov edx, dword [dword_511E40]
+	mov edx, dword [racerCount]
 	mov eax, dword [dword_51220C]
 	cmp eax, edx
 	jge loc_441D52
-	mov eax, dword dword_511D08[eax*4]
+	mov eax, dword racerCars[eax*4]
 
 loc_441D4F:
 	mov [ecx+0Ch], eax
@@ -81944,10 +81944,10 @@ loc_441D52:
 	ret
 
 loc_441D77:
-	cmp ebx, dword [dword_511E40]
+	cmp ebx, dword [racerCount]
 	jge loc_441D52
 	mov eax, [esp]
-	mov eax, dword dword_511D08[eax]
+	mov eax, dword racerCars[eax]
 	jmp loc_441D4F
 ;sub_441CC0 endp
 
@@ -81968,7 +81968,7 @@ sub_441DD0: ;SUBROUTINE
 	push ecx
 	push edx
 	sub esp, 6Ch
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jz loc_441E47
 	cmp dword [dword_4D9550], 0
 	jnz loc_441EB7
@@ -82509,7 +82509,7 @@ sub_442430: ;SUBROUTINE
 	jz locret_442450
 	test eax, eax
 	jz loc_442451
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_442451
 	mov eax, 0Dh
 	jmp sub_4447D0
@@ -82557,7 +82557,7 @@ loc_442496:
 	mov edx, eax
 	test edi, edi
 	jz loc_4424D7
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_4424D7
 	push eax
 	mov edx, 3
@@ -82897,7 +82897,7 @@ loc_4427F6:
 	jz loc_443705
 	cmp byte [byte_4D5A48], 0
 	jnz loc_442827
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jz loc_442827
 	mov edx, 7Fh
 	xor eax, eax
@@ -82913,7 +82913,7 @@ loc_442827:
 	mov [ebp-0Ch], eax
 
 loc_442838:
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_443760
 	mov al, 1
 	mov edi, dword [dword_4D96B0]
@@ -82958,7 +82958,7 @@ loc_4428B1:
 	jnz loc_443887
 
 loc_4428BF:
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_443895
 	mov eax, [esi+1E8h]
 
@@ -83021,7 +83021,7 @@ loc_442977:
 	jnz loc_4429ED
 	mov ecx, 64h
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	cmp edx, 5Ah
 	jbe loc_4429ED
@@ -83033,7 +83033,7 @@ loc_4429B4:
 	mov edx, dword [dword_4D96B0]
 	test edx, edx
 	jz loc_443980
-	call sub_488074
+	call gameRandom
 	and eax, 3Fh
 	add eax, 40h
 	push eax
@@ -83041,7 +83041,7 @@ loc_4429B4:
 	xor edx, edx
 
 loc_4429D5:
-	call sub_488074
+	call gameRandom
 	div ecx
 	mov eax, dword [dword_50B44C]
 	mov ecx, edx
@@ -83063,7 +83063,7 @@ loc_4429ED:
 	mov edx, 1
 	mov dword [dword_50B40C], ecx
 	mov dword dword_50B2F4[eax*4], edx
-	call sub_488074
+	call gameRandom
 	mov edx, [esi+1E8h]
 	and eax, 7Fh
 	mov ebx, dword [dword_4D96B0]
@@ -83074,7 +83074,7 @@ loc_4429ED:
 
 loc_442A67:
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	mov dword [dword_50B408], edx
 	cmp dword [dword_4D96B0], 0
@@ -83110,7 +83110,7 @@ loc_442AB9:
 	mov dword dword_50B2F4[eax*4], 1
 	xor eax, eax
 	mov dword [dword_50B40C], eax
-	call sub_488074
+	call gameRandom
 	mov edx, eax
 	mov eax, [esi+1E8h]
 	and edx, 7Fh
@@ -83122,7 +83122,7 @@ loc_442AB9:
 	xor edx, edx
 
 loc_442B35:
-	call sub_488074
+	call gameRandom
 	div ecx
 	mov dword [dword_50B408], edx
 	cmp dword [dword_4D96B0], 0
@@ -83159,7 +83159,7 @@ loc_442B82:
 	mov edx, 1
 	mov dword [dword_50B40C], ecx
 	mov dword dword_50B2F4[eax*4], edx
-	call sub_488074
+	call gameRandom
 	mov edx, [esi+1E8h]
 	and eax, 7Fh
 	mov ebx, dword [dword_4D96B0]
@@ -83170,7 +83170,7 @@ loc_442B82:
 
 loc_442BFC:
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	mov dword [dword_50B408], edx
 	cmp dword [dword_4D96B0], 0
@@ -83218,7 +83218,7 @@ loc_442C6E:
 	mov dword dword_50B33C[eax*4], ecx
 
 loc_442CA5:
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_443CB5
 	mov eax, [esi+1E8h]
 	mov [ebp-6Ch], eax
@@ -83233,7 +83233,7 @@ loc_442CBB:
 	jge loc_443D46
 	mov ecx, 64h
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	cmp edx, 5Fh
 	jbe loc_442D52
@@ -83247,13 +83247,13 @@ loc_442D05:
 	push 40h
 	mov ebx, 7Fh
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ebx
 	mov [ebp-48h], ecx
 	mov ecx, 64h
 	mov ebx, edx
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	cmp edx, 32h
 	jbe loc_443CEC
@@ -83281,18 +83281,18 @@ loc_442D5C:
 	jnz loc_442E67
 	mov ecx, 1F40h
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	cmp edx, 1F3Bh
 	jbe loc_442DF7
 	cmp dword [dword_4D96B0], 0
 	jz loc_443D69
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	push eax
 	mov ecx, 28h
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	mov ch, [ebp-8]
 	lea ebx, [edx+32h]
@@ -83304,7 +83304,7 @@ loc_442DCF:
 	mov ecx, 64h
 	mov [ebp-50h], edx
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	mov edx, 1
 	mov eax, dword [dword_50B44C]
@@ -83317,7 +83317,7 @@ loc_442DF2:
 loc_442DF7:
 	mov ecx, 0C8h
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	cmp edx, 0B4h
 	jbe loc_442E67
@@ -83332,10 +83332,10 @@ loc_442E34:
 	mov ebx, 41C0h
 
 loc_442E39:
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	push eax
-	call sub_488074
+	call gameRandom
 	mov ecx, eax
 	and ecx, 3Fh
 	mov ah, [ebp-8]
@@ -83361,17 +83361,17 @@ loc_442E67:
 	jge loc_442EE0
 	mov ecx, 0FA0h
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	cmp edx, 0F96h
 	jbe loc_442EE0
 	cmp dword [dword_4D96B0], 0
 	jz loc_443E75
-	call sub_488074
+	call gameRandom
 	and eax, 3Fh
 	add eax, 40h
 	push eax
-	call sub_488074
+	call gameRandom
 	mov ebx, eax
 	and ebx, 3Fh
 	mov dh, [ebp-8]
@@ -83399,16 +83399,16 @@ loc_442EE0:
 	jge loc_442F74
 	mov ecx, 64h
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	cmp edx, 61h
 	jbe loc_442F74
 	cmp dword [dword_4D96B0], 0
 	jz loc_443EDC
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	push eax
-	call sub_488074
+	call gameRandom
 	and eax, 3Fh
 	add eax, 40h
 	mov ch, [ebp-8]
@@ -83421,7 +83421,7 @@ loc_442F49:
 	mov ecx, 64h
 	mov ebx, edx
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	cmp edx, 32h
 	jbe loc_443ED2
@@ -83446,7 +83446,7 @@ loc_442F74:
 loc_442F9A:
 	mov ecx, 64h
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	cmp edx, 5Fh
 	jbe loc_443007
@@ -83461,10 +83461,10 @@ loc_442FD4:
 	mov ebx, 3FFEh
 
 loc_442FD9:
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	push eax
-	call sub_488074
+	call gameRandom
 	mov ecx, eax
 	and ecx, 3Fh
 	mov ah, [ebp-8]
@@ -83490,7 +83490,7 @@ loc_443007:
 	jge loc_4430AE
 	mov ecx, 64h
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	cmp edx, 5Ah
 	jbe loc_4430AE
@@ -83518,7 +83518,7 @@ loc_443083:
 	mov ebx, edi
 
 loc_44308F:
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	push eax
 	mov edx, 5
@@ -83533,16 +83533,16 @@ loc_4430AE:
 	jnz loc_44313B
 	mov ecx, 64h
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	cmp edx, 61h
 	jbe loc_44313B
 	cmp dword [dword_4D96B0], 0
 	jz loc_44404F
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	push eax
-	call sub_488074
+	call gameRandom
 	mov ebx, eax
 	and ebx, 3Fh
 	mov ch, [ebp-8]
@@ -83555,7 +83555,7 @@ loc_44310D:
 	mov ecx, 64h
 	mov [ebp-64h], edx
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	cmp edx, 32h
 	jbe loc_444045
@@ -83577,16 +83577,16 @@ loc_44313B:
 	jnz loc_4431A6
 	mov ecx, 64h
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	cmp edx, 61h
 	jbe loc_4431A6
 	cmp dword [dword_4D96B0], 0
 	jz loc_4440C9
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	push eax
-	call sub_488074
+	call gameRandom
 	mov ebx, eax
 	and ebx, 3Fh
 	mov cl, [ebp-8]
@@ -83614,16 +83614,16 @@ loc_4431A6:
 	jge loc_443223
 	mov ecx, 0C8h
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	cmp edx, 0C5h
 	jbe loc_443223
 	cmp dword [dword_4D96B0], 0
 	jz loc_444119
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	push eax
-	call sub_488074
+	call gameRandom
 	mov ebx, eax
 	and ebx, 3Fh
 	mov ah, [ebp-8]
@@ -83651,7 +83651,7 @@ loc_443223:
 	jge loc_4432BD
 	mov ecx, 64h
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	cmp edx, 61h
 	jbe loc_4432BD
@@ -83666,10 +83666,10 @@ loc_443284:
 	mov ebx, 41C0h
 
 loc_443289:
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	push eax
-	call sub_488074
+	call gameRandom
 	mov ecx, eax
 	and ecx, 3Fh
 	mov dh, [ebp-8]
@@ -83681,7 +83681,7 @@ loc_4432A6:
 	mov ebx, edi
 
 loc_4432A8:
-	call sub_488074
+	call gameRandom
 	and eax, 1
 	lea edx, [eax+2]
 	mov eax, dword [dword_50B44C]
@@ -83697,17 +83697,17 @@ loc_4432BD:
 	jge loc_443345
 	mov ecx, 64h
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	cmp edx, 5Ah
 	jbe loc_443345
 	cmp dword [dword_4D96B0], 0
 	jz loc_44421A
-	call sub_488074
+	call gameRandom
 	and eax, 3Fh
 	add eax, 40h
 	push eax
-	call sub_488074
+	call gameRandom
 	mov ebx, eax
 	and ebx, 3Fh
 	mov cl, [ebp-8]
@@ -83717,7 +83717,7 @@ loc_4432BD:
 	mov edx, edi
 
 loc_443326:
-	call sub_488074
+	call gameRandom
 	mov ecx, dword [dword_50B44C]
 	and eax, 1
 	mov [ebp-70h], ecx
@@ -83739,7 +83739,7 @@ loc_443345:
 	jge loc_4433DB
 	mov ecx, 64h
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	cmp edx, 5Fh
 	jbe loc_4433DB
@@ -83755,10 +83755,10 @@ loc_4433A6:
 
 loc_4433AB:
 	mov ebx, eax
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	push eax
-	call sub_488074
+	call gameRandom
 	mov ecx, eax
 	and ecx, 3Fh
 	mov ah, [ebp-8]
@@ -83784,7 +83784,7 @@ loc_4433DB:
 	jge loc_443471
 	mov ecx, 64h
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	cmp edx, 5Fh
 	jbe loc_443471
@@ -83800,10 +83800,10 @@ loc_44343C:
 
 loc_443441:
 	mov ebx, eax
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	push eax
-	call sub_488074
+	call gameRandom
 	mov ecx, eax
 	and ecx, 3Fh
 	mov dh, [ebp-8]
@@ -83918,7 +83918,7 @@ loc_443571:
 	mov [ebp-34h], eax
 	imul ecx, [ebp-2Ch]
 	sar ecx, 7
-	mov edx, dword [dword_512208]
+	mov edx, dword [playMode]
 	mov [ebp-2Ch], ecx
 	cmp edx, 1
 	jnz loc_4435BA
@@ -83929,7 +83929,7 @@ loc_443571:
 	xor edi, edi
 
 loc_4435BA:
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_4443FB
 	cmp dword [esi+1E8h], 0
 	jz loc_4443FB
@@ -84036,7 +84036,7 @@ loc_4436F1:
 loc_443705:
 	cmp byte [byte_4D5A48], 0
 	jz loc_442838
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jz loc_442838
 	xor edx, edx
 	xor eax, eax
@@ -84240,19 +84240,19 @@ loc_443953:
 	jz loc_443971
 	mov ecx, 0FFFFh
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	mov ebx, edx
 	jmp loc_4429B4
 
 loc_443971:
-	call sub_488074
+	call gameRandom
 	mov ebx, eax
 	and ebx, 7Fh
 	jmp loc_4429B4
 
 loc_443980:
-	call sub_488074
+	call gameRandom
 	and eax, 3Fh
 	add eax, 40h
 	push eax
@@ -84454,13 +84454,13 @@ loc_443C1E:
 	jz loc_443C40
 	mov ecx, 0FFFFh
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	mov dword [dword_50B408], edx
 	jmp loc_443B8C
 
 loc_443C40:
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	mov dword [dword_50B408], eax
 	jmp loc_443B8C
@@ -84495,7 +84495,7 @@ loc_443C94:
 	jmp loc_443C72
 
 loc_443C9B:
-	call sub_488074
+	call gameRandom
 	mov edx, [esi+1E8h]
 	and eax, 7Fh
 	mov dword dword_50B33C[edx*4], eax
@@ -84511,13 +84511,13 @@ loc_443CBF:
 	jz loc_443CDD
 	mov ecx, 0FFFFh
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	mov ecx, edx
 	jmp loc_442D05
 
 loc_443CDD:
-	call sub_488074
+	call gameRandom
 	mov ecx, eax
 	and ecx, 7Fh
 	jmp loc_442D05
@@ -84530,13 +84530,13 @@ loc_443CF6:
 	push 40h
 	mov ebx, 7Fh
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ebx
 	mov [ebp-5Ch], ecx
 	mov ecx, 64h
 	mov ebx, edx
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	cmp edx, 32h
 	jbe loc_443D32
@@ -84562,17 +84562,17 @@ loc_443D46:
 loc_443D56:
 	mov ecx, 0FFFFh
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	jmp loc_442DCF
 
 loc_443D69:
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	push eax
 	mov ecx, 28h
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	add edx, 32h
 	mov cl, [ebp-8]
@@ -84585,7 +84585,7 @@ loc_443D8F:
 	mov ecx, 64h
 	mov ebx, eax
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	mov edx, 1
 	mov ecx, [ebp-54h]
@@ -84593,7 +84593,7 @@ loc_443D8F:
 	jmp loc_442DF2
 
 loc_443DB4:
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	jmp loc_443D8F
 
@@ -84631,10 +84631,10 @@ loc_443E12:
 	mov ebx, eax
 
 loc_443E14:
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	push eax
-	call sub_488074
+	call gameRandom
 	mov ecx, eax
 	and ecx, 3Fh
 	mov al, [ebp-8]
@@ -84665,16 +84665,16 @@ loc_443E52:
 loc_443E62:
 	mov ecx, 0FFFFh
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	jmp loc_442ECD
 
 loc_443E75:
-	call sub_488074
+	call gameRandom
 	and eax, 3Fh
 	add eax, 40h
 	push eax
-	call sub_488074
+	call gameRandom
 	mov ecx, eax
 	and ecx, 3Fh
 	mov dl, [ebp-8]
@@ -84687,7 +84687,7 @@ loc_443E75:
 	jmp loc_442EDB
 
 loc_443EA6:
-	call sub_488074
+	call gameRandom
 	mov ebx, eax
 	and ebx, 7Fh
 	mov edx, 3
@@ -84697,7 +84697,7 @@ loc_443EA6:
 loc_443EBF:
 	mov ecx, 0FFFFh
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	jmp loc_442F49
 
@@ -84706,10 +84706,10 @@ loc_443ED2:
 	jmp loc_442F67
 
 loc_443EDC:
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	push eax
-	call sub_488074
+	call gameRandom
 	mov ebx, eax
 	and ebx, 3Fh
 	mov cl, [ebp-8]
@@ -84722,7 +84722,7 @@ loc_443EFB:
 	mov ecx, 64h
 	mov [ebp-4Ch], eax
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	cmp edx, 32h
 	jbe loc_443F2F
@@ -84733,7 +84733,7 @@ loc_443EFB:
 	jmp loc_442F6F
 
 loc_443F25:
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	jmp loc_443EFB
 
@@ -84779,10 +84779,10 @@ loc_443FA2:
 
 loc_443FA7:
 	mov ebx, eax
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	push eax
-	call sub_488074
+	call gameRandom
 	mov ecx, eax
 	and ecx, 3Fh
 	mov al, [ebp-8]
@@ -84824,13 +84824,13 @@ loc_444005:
 	jz loc_444023
 	mov ebx, 0FFFFh
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ebx
 	mov ebx, edx
 	jmp loc_44308F
 
 loc_444023:
-	call sub_488074
+	call gameRandom
 	mov ebx, eax
 	and ebx, 7Fh
 	jmp loc_44308F
@@ -84838,7 +84838,7 @@ loc_444023:
 loc_444032:
 	mov ecx, 0FFFFh
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	jmp loc_44310D
 
@@ -84847,10 +84847,10 @@ loc_444045:
 	jmp loc_44312C
 
 loc_44404F:
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	push eax
-	call sub_488074
+	call gameRandom
 	mov ebx, eax
 	and ebx, 3Fh
 	mov cl, [ebp-8]
@@ -84863,7 +84863,7 @@ loc_44406E:
 	mov ecx, 64h
 	mov [ebp-68h], eax
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	cmp edx, 32h
 	jbe loc_4440A2
@@ -84874,7 +84874,7 @@ loc_44406E:
 	jmp loc_443136
 
 loc_444098:
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	jmp loc_44406E
 
@@ -84888,15 +84888,15 @@ loc_4440A2:
 loc_4440B6:
 	mov ecx, 0FFFFh
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	jmp loc_443196
 
 loc_4440C9:
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	push eax
-	call sub_488074
+	call gameRandom
 	mov ecx, eax
 	and ecx, 3Fh
 	mov dh, [ebp-8]
@@ -84908,7 +84908,7 @@ loc_4440C9:
 	jmp loc_44319F
 
 loc_4440F2:
-	call sub_488074
+	call gameRandom
 	mov ebx, eax
 	and ebx, 7Fh
 	mov eax, dword [dword_50B44C]
@@ -84917,15 +84917,15 @@ loc_4440F2:
 loc_444106:
 	mov ecx, 0FFFFh
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	jmp loc_443210
 
 loc_444119:
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	push eax
-	call sub_488074
+	call gameRandom
 	mov ecx, eax
 	and ecx, 3Fh
 	mov al, [ebp-8]
@@ -84938,7 +84938,7 @@ loc_444119:
 	jmp loc_44321E
 
 loc_444147:
-	call sub_488074
+	call gameRandom
 	mov ebx, eax
 	and ebx, 7Fh
 	mov edx, 3
@@ -84976,10 +84976,10 @@ loc_4441B0:
 	mov ebx, 7Fh
 
 loc_4441B5:
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	push eax
-	call sub_488074
+	call gameRandom
 	mov ecx, eax
 	and ecx, 3Fh
 	mov dl, [ebp-8]
@@ -85012,16 +85012,16 @@ loc_4441F5:
 loc_444207:
 	mov ecx, 0FFFFh
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	jmp loc_443326
 
 loc_44421A:
-	call sub_488074
+	call gameRandom
 	and eax, 3Fh
 	add eax, 40h
 	push eax
-	call sub_488074
+	call gameRandom
 	mov ecx, eax
 	and ecx, 3Fh
 	mov bl, [ebp-8]
@@ -85029,17 +85029,17 @@ loc_44421A:
 	test bl, bl
 	jz loc_444250
 	mov ebx, edi
-	call sub_488074
+	call gameRandom
 	mov edx, eax
 	mov eax, dword [dword_50B44C]
 	and edx, 1
 	jmp loc_443340
 
 loc_444250:
-	call sub_488074
+	call gameRandom
 	mov ebx, eax
 	and ebx, 7Fh
-	call sub_488074
+	call gameRandom
 	mov edx, eax
 	mov eax, dword [dword_50B44C]
 	and edx, 1
@@ -85074,10 +85074,10 @@ loc_4442B8:
 	mov ebx, 7Fh
 
 loc_4442BD:
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	push eax
-	call sub_488074
+	call gameRandom
 	mov ecx, eax
 	and ecx, 3Fh
 	mov al, [ebp-8]
@@ -85138,10 +85138,10 @@ loc_44435B:
 
 loc_44435D:
 	mov ebx, eax
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	push eax
-	call sub_488074
+	call gameRandom
 	mov ecx, eax
 	and ecx, 3Fh
 	mov dl, [ebp-8]
@@ -85496,7 +85496,7 @@ sub_444770: ;SUBROUTINE
 	push edi
 	mov edi, [esp+10h]
 	mov esi, eax
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_4447B9
 	mov eax, dword [dword_4D96B0]
 	test eax, eax
@@ -85604,7 +85604,7 @@ sub_444830: ;SUBROUTINE
 	mov esi, eax
 
 loc_44487A:
-	mov ebx, dword [dword_512208]
+	mov ebx, dword [playMode]
 	cmp ebx, 1
 	jnz loc_444899
 	mov eax, [ebp+14h]
@@ -85770,7 +85770,7 @@ loc_444A04:
 	jnz loc_444AEF
 	cmp byte [ebp-8], 0Ah
 	jnz loc_444AEF
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_444AD9
 	cmp byte [byte_4D5A0F], 1
 	jnz loc_444AC6
@@ -85782,7 +85782,7 @@ loc_444A48:
 	push eax
 	mov edi, 64h
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div edi
 	mov ebx, 40h
 	mov ecx, esi
@@ -85831,7 +85831,7 @@ loc_444AC6:
 	jz loc_444A48
 
 loc_444AD9:
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jz loc_444AEF
 	cmp byte [byte_4D5A0F], 1
 	jz loc_444A48
@@ -85874,7 +85874,7 @@ sub_444B40: ;SUBROUTINE
 	push esi
 	push edi
 	mov esi, edx
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_444BA8
 	mov ecx, dword [dword_4D96B0]
 	mov bl, 1
@@ -85926,11 +85926,11 @@ loc_444BA8:
 	jmp loc_444B64
 
 loc_444BAC:
-	call sub_488074
+	call gameRandom
 	mov ecx, 1Eh
 	mov esi, eax
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div ecx
 	and esi, 3
 	lea ecx, [edx+5Ah]
@@ -85941,13 +85941,13 @@ loc_444BC9:
 	jz loc_444BE4
 	mov edi, 0FFFFh
 	xor edx, edx
-	call sub_488074
+	call gameRandom
 	div edi
 	mov eax, edx
 	jmp loc_444B73
 
 loc_444BE4:
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	jmp loc_444B73
 ;sub_444B40 endp
@@ -86078,7 +86078,7 @@ loc_444CF6:
 	jmp loc_444CA2 ; jumptable 00444E03 default case
 
 loc_444D0C:
-	call sub_488074
+	call gameRandom
 	test al, dl
 	jz loc_444D1C ; jumptable 00444D51 case 2
 	mov eax, 1Eh
@@ -86103,7 +86103,7 @@ loc_444D30:
 	jmp loc_444CA2 ; jumptable 00444E03 default case
 
 loc_444D44:
-	call sub_488074
+	call gameRandom
 	and eax, 3
 	cmp eax, 3 ; switch 4 cases
 	ja loc_444D58 ; jumptable 00444D51 default case
@@ -86142,7 +86142,7 @@ loc_444D8D:
 	jnb loc_444E42
 	cmp ecx, 1Dh
 	jnz loc_444CA2 ; jumptable 00444E03 default case
-	call sub_488074
+	call gameRandom
 	test al, 1
 	jz loc_444D1C ; jumptable 00444D51 case 2
 
@@ -86195,14 +86195,14 @@ loc_444E42:
 	jbe loc_444E64
 	cmp ecx, 22h
 	jnz loc_444CA2 ; jumptable 00444E03 default case
-	call sub_488074
+	call gameRandom
 	test al, 1
 	jz loc_444D1C ; jumptable 00444D51 case 2
 	mov eax, 1Dh
 	jmp loc_444CA2 ; jumptable 00444E03 default case
 
 loc_444E64:
-	call sub_488074
+	call gameRandom
 	test al, 1
 	jz loc_444DC3 ; jumptable 00444E03 case 30
 	mov eax, 1Dh
@@ -86238,21 +86238,21 @@ loc_444EB4:
 	jmp loc_444DE0
 
 loc_444EC7:
-	call sub_488074 ; jumptable 00444E03 case 34
+	call gameRandom ; jumptable 00444E03 case 34
 	test al, 1
 	jz loc_444D6C ; jumptable 00444D51 case 3
 	mov eax, 1Eh
 	jmp loc_444CA2 ; jumptable 00444E03 default case
 
 loc_444EDE:
-	call sub_488074 ; jumptable 00444E03 case 37
+	call gameRandom ; jumptable 00444E03 case 37
 	test al, 1
 	jz loc_444DC3 ; jumptable 00444E03 case 30
 	mov eax, 1Eh
 	jmp loc_444CA2 ; jumptable 00444E03 default case
 
 loc_444EF5:
-	call sub_488074 ; jumptable 00444E03 case 32
+	call gameRandom ; jumptable 00444E03 case 32
 	test al, 1
 	jz loc_444DC3 ; jumptable 00444E03 case 30
 	mov eax, 25h
@@ -86336,7 +86336,7 @@ sub_444FB0: ;SUBROUTINE
 	jnz loc_445043
 	cmp dword [dword_4D96B0], 0
 	jz loc_4450FB
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_4450F4
 	mov esi, 0C000h
 
@@ -86369,7 +86369,7 @@ loc_444FE2:
 	mov dword [dword_50B288], edi
 
 loc_445043:
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_4450ED
 	cmp dword [dword_50B23C], 0FFFFFFFFh
 	jnz loc_4450ED
@@ -86429,7 +86429,7 @@ loc_4450F4:
 	jmp loc_444FE2
 
 loc_4450FB:
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_44510B
 	xor esi, esi
 	jmp loc_444FE2
@@ -86516,7 +86516,7 @@ sub_4451C0: ;SUBROUTINE
 	mov ecx, 0Fh
 	lea edi, [esp+0DCh]
 	mov esi, off_441FD4
-	mov edx, dword [dword_512208]
+	mov edx, dword [playMode]
 	rep movsd
 	cmp edx, 1
 	jnz loc_4456BA
@@ -86851,7 +86851,7 @@ loc_4454C3:
 	call sub_4760F0
 
 loc_4454CF:
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_44554D
 	mov edx, dword [dword_5122B0]
 	cmp edx, 0Fh
@@ -87620,7 +87620,7 @@ sub_445B10: ;SUBROUTINE
 	mov [ebp-4], al
 	xor eax, eax
 	mov al, [ebp-4]
-	mov edi, dword dword_511B48[eax*4]
+	mov edi, dword allCars[eax*4]
 	mov edx, [esi+24h]
 	mov edi, [edi+278h]
 	test edx, edx
@@ -87631,7 +87631,7 @@ sub_445B10: ;SUBROUTINE
 loc_445B4B:
 	mov dl, al
 	mov eax, [esi+1E8h]
-	mov ecx, dword [dword_512208]
+	mov ecx, dword [playMode]
 	mov byte byte_50B38C[eax], dl
 	cmp ecx, 1
 	jz loc_445ED3
@@ -87659,7 +87659,7 @@ loc_445B6D:
 	jz loc_445EDD
 
 loc_445BCD:
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_445F88
 	mov dl, [ebp-4]
 
@@ -87673,7 +87673,7 @@ loc_445BDD:
 	xor ebx, ebx
 
 loc_445BF7:
-	call sub_488074
+	call gameRandom
 	and eax, 1
 	mov [ebp-0Ch], eax
 	xor eax, eax
@@ -87759,7 +87759,7 @@ loc_445CE7:
 	test dl, dl
 	jnz loc_445D1C
 	lea edx, 0[eax*4]
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov ebx, dword dword_50B3BC[edx]
 	sub eax, ebx
 	mov dword dword_50B3DC[edx], eax
@@ -87784,7 +87784,7 @@ loc_445D40:
 	jnz loc_445EC3
 	cmp dword [dword_4D5A38], 0
 	jz loc_445EC3
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_445D93
 	cmp edi, 2
 	jz loc_445EC3
@@ -87906,7 +87906,7 @@ loc_445ED3:
 	jmp loc_445B6D
 
 loc_445EDD:
-	cmp dword [dword_512208], 0
+	cmp dword [playMode], 0
 	jnz loc_445BCD
 
 loc_445EEA:
@@ -87921,7 +87921,7 @@ loc_445EEA:
 	jle loc_445F9D
 	cmp eax, 0Fh
 	jge loc_445F9D
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov ebx, dword dword_50B3BC[edx*4]
 	mov edx, dword [dword_4D5A14]
 	sub eax, ebx
@@ -87942,7 +87942,7 @@ loc_445F45:
 	call sub_442280
 	xor ecx, ecx
 	mov cl, [ebp-4]
-	mov edx, dword [dword_540F48]
+	mov edx, dword [stepCounter]
 	mov dword dword_50B394[ecx*4], eax
 	mov eax, dword dword_50B3BC[ecx*4]
 	sub edx, eax
@@ -87974,7 +87974,7 @@ loc_445F9D:
 	cmp ebx, 1
 	jle loc_445C24
 	lea edx, 0[eax*4]
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov ecx, dword dword_50B3BC[edx]
 	mov ebx, dword dword_50B3DC[edx]
 	sub eax, ecx
@@ -87993,7 +87993,7 @@ loc_445FF5:
 	call sub_442280
 	xor edx, edx
 	mov dl, [ebp-4]
-	mov ebx, dword [dword_540F48]
+	mov ebx, dword [stepCounter]
 	mov ecx, dword dword_50B3BC[edx*4]
 	mov dword dword_50B394[edx*4], eax
 	sub ebx, ecx
@@ -88500,7 +88500,7 @@ sub_446530: ;SUBROUTINE
 
 sub_4465C0: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_512208]
+	mov edx, dword [playMode]
 	cmp edx, 1
 	jnz loc_446641
 	mov dword [dword_50E108], 1B80000h
@@ -89009,7 +89009,7 @@ sub_446CB0: ;SUBROUTINE
 	sub eax, edx
 	mov ecx, dword_50DFA0
 	shl eax, 6
-	mov edx, dword [dword_5222DC]
+	mov edx, dword [currentView]
 	add ecx, eax
 	cmp edx, 1
 	jz loc_446CFB
@@ -89501,7 +89501,7 @@ loc_4471E0:
 	ret
 ;sub_4471C0 endp
 
-sub_447210: ;SUBROUTINE
+playTrackObjectSound: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -89543,7 +89543,7 @@ loc_44724D:
 	call sub_486550
 	cmp word [edi+0Eh], 1
 	jnz loc_4472DE
-	mov edx, dword [dword_4EC64C]
+	mov edx, dword [drawnFrameCounter]
 	and edx, 3Fh
 	mov eax, edx
 	sar edx, 1Fh
@@ -89581,7 +89581,7 @@ loc_4472B1:
 	mov ebx, 40h
 	mov dx, [edi+0Ch]
 	call sub_444770
-	call sub_488074
+	call gameRandom
 	and eax, 7
 	mov dword [dword_4D5C38], eax
 	jmp loc_44729A
@@ -89605,7 +89605,7 @@ loc_4472DE:
 	pop esi
 	pop ecx
 	ret
-;sub_447210 endp
+;playTrackObjectSound endp
 
 sub_447310: ;SUBROUTINE
 	push ebx
@@ -89680,7 +89680,7 @@ loc_4473C4:
 	ret
 ;sub_447310 endp
 
-sub_4473E0: ;SUBROUTINE
+drawTrackObjects: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -89757,7 +89757,7 @@ loc_4474DF:
 	lea ecx, [esp+48h]
 	mov edx, 1
 	push eax
-	mov ebx, dword [dword_540F48]
+	mov ebx, dword [stepCounter]
 	mov eax, esi
 	call sub_440AB0
 	xor eax, eax
@@ -90019,7 +90019,7 @@ loc_447845:
 	pop edi
 	pop esi
 	ret 0Ch
-;sub_4473E0 endp
+;drawTrackObjects endp
 
 sub_447870: ;SUBROUTINE
 	push ecx
@@ -90411,7 +90411,7 @@ loc_447ED4:
 	push ecx
 	lea ebx, [esp+0D0h]
 	mov ecx, esi
-	call sub_4473E0
+	call drawTrackObjects
 	mov ecx, [esp+15Ch]
 	add ecx, eax
 	add ebp, eax
@@ -90432,7 +90432,7 @@ loc_447F1F:
 	push ebx
 	lea edx, [esp+0E8h]
 	lea ebx, [esp+0D8h]
-	call sub_4473E0
+	call drawTrackObjects
 	mov ebx, [esp+15Ch]
 	add ebx, eax
 	add ebp, eax
@@ -90454,7 +90454,7 @@ loc_447F69:
 	mov ecx, esi
 	lea edx, [esp+0DCh]
 	mov esi, [esp+168h]
-	call sub_4473E0
+	call drawTrackObjects
 	add esi, eax
 	add ebp, eax
 	mov [esp+15Ch], esi
@@ -90488,7 +90488,7 @@ loc_447FDF:
 	xor ecx, ecx
 	lea ebx, [esp+0D4h]
 	mov esi, [esp+168h]
-	call sub_4473E0
+	call drawTrackObjects
 	add esi, eax
 	mov [esp+15Ch], esi
 	jmp loc_447974
@@ -90579,7 +90579,7 @@ loc_4480CE:
 	mov edx, ebx
 	mov eax, edi
 	mov ebx, ecx
-	call sub_447210
+	call playTrackObjectSound
 	or ecx, eax
 	jmp loc_4480AC
 
@@ -90836,7 +90836,7 @@ loc_448382:
 	xor eax, eax
 	mov al, [ebp+8]
 	mov [esp], eax
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov edx, eax
 	sar edx, 1Fh
 	idiv dword [esp]
@@ -91813,7 +91813,7 @@ loc_449165:
 	mov eax, dword_5117D8
 	call sub_447180
 	call sub_446D10
-	mov eax, dword [dword_512208]
+	mov eax, dword [playMode]
 	cmp eax, 1
 	jnz loc_449214
 	mov ecx, dword_50E2A0
@@ -91895,7 +91895,7 @@ loc_449243:
 	add esp, 14h
 	test eax, eax
 	jz loc_chunk_distance_kept ;Monolithic Studios
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jz loc_chunk_distance_kept ;Split screen
 	mov dword [dword_50E048], 0B500000h ;Chunk view distance, 500 m in sub_4465C0: the longest whose square fits
 	mov dword [dword_50DFA0+164h], 0B500000h ;The same for the rear view mirror, which showed 6 chunks up to 100 m
@@ -94738,7 +94738,7 @@ sub_44B2A0: ;SUBROUTINE
 	shl eax, 4
 	add eax, edx
 	shl eax, 4
-	mov eax, dword dword_4D5C78[eax]
+	mov eax, dword cameraTargetCar[eax]
 	pop edx
 	ret
 ;sub_44B2A0 endp
@@ -94750,7 +94750,7 @@ sub_44B2C0: ;SUBROUTINE
 	shl eax, 4
 	add eax, edx
 	shl eax, 4
-	mov eax, dword dword_4D5C74[eax]
+	mov eax, dword cameraCar[eax]
 	pop edx
 	ret
 ;sub_44B2C0 endp
@@ -94765,16 +94765,16 @@ sub_44B2E0: ;SUBROUTINE
 	add eax, edx
 	shl eax, 4
 	and edx, 1
-	mov ebx, dword dword_4D5C74[eax]
+	mov ebx, dword cameraCar[eax]
 	mov eax, edx
 	shl eax, 4
 	add eax, edx
 	shl eax, 4
-	cmp byte byte_4D5C7C[eax], 0Bh
+	cmp byte cameraMode[eax], 0Bh
 	jz loc_44B504
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_44B3EA
-	cmp byte byte_4D5C7C[eax], 0Ch
+	cmp byte cameraMode[eax], 0Ch
 	jnz loc_44B3EA
 	test edx, edx
 	jnz loc_44B509
@@ -94789,8 +94789,8 @@ loc_44B335:
 	lea ecx, [edx+eax]
 	shl esi, 4
 	shl ecx, 4
-	mov eax, dword dword_4D5C74[esi]
-	mov dword dword_4D5C74[ecx], eax
+	mov eax, dword cameraCar[esi]
+	mov dword cameraCar[ecx], eax
 	test edx, edx
 	jnz loc_44B510
 	mov ecx, 1
@@ -94804,8 +94804,8 @@ loc_44B363:
 	lea ecx, [edx+eax]
 	shl esi, 4
 	shl ecx, 4
-	mov eax, dword dword_4D5C78[esi]
-	mov dword dword_4D5C78[ecx], eax
+	mov eax, dword cameraTargetCar[esi]
+	mov dword cameraTargetCar[ecx], eax
 	test edx, edx
 	jnz loc_44B517
 	mov ecx, 1
@@ -94820,8 +94820,8 @@ loc_44B391:
 	add esi, ecx
 	shl eax, 4
 	shl esi, 4
-	lea edi, dword dword_4D5C84[eax]
-	lea esi, dword dword_4D5C84[esi]
+	lea edi, dword cameraPosition[eax]
+	lea esi, dword cameraPosition[esi]
 	movsd
 	movsd
 	movsd
@@ -94839,33 +94839,33 @@ loc_44B3C2:
 	mov ecx, 9
 	shl eax, 4
 	shl esi, 4
-	lea edi, dword dword_4D5C9C[eax]
-	lea esi, dword dword_4D5C9C[esi]
+	lea edi, dword cameraMatrix[eax]
+	lea esi, dword cameraMatrix[esi]
 	rep movsd
 	pop edi
 
 loc_44B3EA:
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jle loc_44B525
 	mov eax, edx
 	shl eax, 4
 	add eax, edx
 	shl eax, 4
-	cmp byte byte_4D5C7C[eax], 0Ch
+	cmp byte cameraMode[eax], 0Ch
 	jnz loc_44B525
-	mov byte byte_4D5C7C[eax], 1
+	mov byte cameraMode[eax], 1
 
 loc_44B415:
 	mov eax, edx
 	shl eax, 4
 	add eax, edx
 	shl eax, 4
-	cmp byte byte_4D5C7C[eax], 9
+	cmp byte cameraMode[eax], 9
 	jl loc_44B42F
-	mov byte byte_4D5C7C[eax], 1
+	mov byte cameraMode[eax], 1
 
 loc_44B42F:
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jz loc_44B43F
 	mov eax, [ebx+21Ch]
 	cmp dword [eax], 0Ch
@@ -94876,7 +94876,7 @@ loc_44B43F:
 	shl eax, 4
 	add eax, edx
 	shl eax, 4
-	cmp byte byte_4D5C7C[eax], 0
+	cmp byte cameraMode[eax], 0
 	jnz loc_44B452
 	mov eax, edx
 	call sub_44B2E0
@@ -94886,7 +94886,7 @@ loc_44B452:
 	shl eax, 4
 	add eax, edx
 	shl eax, 4
-	cmp byte byte_4D5C7C[eax], 0
+	cmp byte cameraMode[eax], 0
 	jnz loc_44B475
 	call sub_42A360
 	test eax, eax
@@ -94901,7 +94901,7 @@ loc_44B4B4:
 	shl eax, 4
 	add eax, edx
 	shl eax, 4
-	cmp byte byte_4D5C7C[eax], 6
+	cmp byte cameraMode[eax], 6
 	jnz loc_44B4CE
 	mov eax, edx
 	call sub_44D460
@@ -94912,13 +94912,13 @@ loc_44B4CE:
 	add eax, edx
 	mov ebx, 32h
 	shl eax, 4
-	mov esi, dword [dword_512208]
+	mov esi, dword [playMode]
 	mov dword dword_4D5D70[eax], ebx
 	cmp esi, 1
 	jz loc_44B504
 	cmp dword [dword_512214], 0
 	jnz loc_44B504
-	cmp byte byte_4D5C7C[eax], 3
+	cmp byte cameraMode[eax], 3
 	jle loc_44B58F
 
 loc_44B504:
@@ -94945,9 +94945,9 @@ loc_44B51E:
 	jmp loc_44B3C2
 
 loc_44B525:
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_44B56B
-	mov eax, dword dword_511D08[edx*4]
+	mov eax, dword racerCars[edx*4]
 	test byte [eax+1F4h], 1
 	jz loc_44B56B
 	cmp dword [eax+280h], 2
@@ -94956,10 +94956,10 @@ loc_44B525:
 	shl eax, 4
 	add eax, edx
 	shl eax, 4
-	mov ecx, dword (dword_4D5C78+1)[eax]
+	mov ecx, dword (cameraTargetCar+1)[eax]
 	sar ecx, 18h
 	mov cl, byte byte_5118CC[ecx]
-	mov byte byte_4D5C7C[eax], cl
+	mov byte cameraMode[eax], cl
 	jmp loc_44B415
 
 loc_44B56B:
@@ -94967,14 +94967,14 @@ loc_44B56B:
 	shl eax, 4
 	add eax, edx
 	shl eax, 4
-	mov ecx, dword (dword_4D5C78+1)[eax]
+	mov ecx, dword (cameraTargetCar+1)[eax]
 	sar ecx, 18h
 	mov cl, byte byte_5118D9[ecx]
-	mov byte byte_4D5C7C[eax], cl
+	mov byte cameraMode[eax], cl
 	jmp loc_44B415
 
 loc_44B58F:
-	mov eax, dword (dword_4D5C78+1)[eax]
+	mov eax, dword (cameraTargetCar+1)[eax]
 	sar eax, 18h
 	mov dword [dword_511FF0], eax
 	pop esi
@@ -94996,14 +94996,14 @@ sub_44B5B0: ;SUBROUTINE
 	xor ebx, ecx
 	shl eax, 4
 	and ecx, 1
-	mov esi, dword dword_4D5C74[eax]
+	mov esi, dword cameraCar[eax]
 	mov eax, ecx
 	shl eax, 4
 	add eax, ecx
-	mov edi, dword [dword_512208]
+	mov edi, dword [playMode]
 	shl eax, 4
 	mov dword [dword_4D965C], ebx
-	mov byte byte_4D5C7C[eax], dl
+	mov byte cameraMode[eax], dl
 	cmp edi, 1
 	jnz loc_44B5F7
 	test dl, dl
@@ -95016,7 +95016,7 @@ loc_44B5F7:
 	shl eax, 4
 	add eax, ecx
 	shl eax, 4
-	cmp byte byte_4D5C7C[eax], 0
+	cmp byte cameraMode[eax], 0
 	jnz loc_44B61A
 	call sub_42A360
 	test eax, eax
@@ -95029,7 +95029,7 @@ loc_44B61A:
 	shl eax, 4
 	add eax, ecx
 	shl eax, 4
-	cmp byte byte_4D5C7C[eax], 0
+	cmp byte cameraMode[eax], 0
 	jnz loc_44B638
 	mov eax, [esi+21Ch]
 	cmp dword [eax], 0Ch
@@ -95061,12 +95061,12 @@ sub_44B660: ;SUBROUTINE
 	add edx, eax
 	shl edx, 4
 	and eax, 1
-	mov ebx, dword dword_4D5C74[edx]
+	mov ebx, dword cameraCar[edx]
 	mov edx, eax
 	shl edx, 4
 	add edx, eax
 	shl edx, 4
-	cmp byte byte_4D5C7C[edx], 0
+	cmp byte cameraMode[edx], 0
 	jnz loc_44B692
 	cmp dword dword_5128C8[eax*4], 0
 	jnz loc_44B69B
@@ -95090,7 +95090,7 @@ loc_44B6A3:
 	shl eax, 4
 	add eax, edx
 	shl eax, 4
-	mov eax, dword (dword_4D5C78+1)[eax]
+	mov eax, dword (cameraTargetCar+1)[eax]
 	sar eax, 18h
 	pop edx
 	pop ebx
@@ -95139,7 +95139,7 @@ sub_44B710: ;SUBROUTINE
 	cmp dword dword_4D5D68[eax], 0
 	jnz loc_44B80C
 	mov edi, ebp
-	lea esi, dword dword_4D5C84[eax]
+	lea esi, dword cameraPosition[eax]
 	movsd
 	movsd
 	movsd
@@ -95148,7 +95148,7 @@ loc_44B744:
 	mov esi, ecx
 	shl esi, 4
 	add esi, ecx
-	mov edx, dword_4D5C74
+	mov edx, cameraCar
 	shl esi, 4
 	mov ebx, 1
 	add edx, esi
@@ -95157,14 +95157,14 @@ loc_44B744:
 	call sub_44A6D0
 	cmp dword dword_4D5D68[esi], 0
 	jz loc_44B785
-	mov ah, byte byte_4D5C7C[esi]
+	mov ah, byte cameraMode[esi]
 	test ah, ah
 	jz loc_44B785
 	cmp ah, 1
 	jz loc_44B785
 	mov edx, ebp
 	mov eax, ecx
-	call sub_44BD40
+	call keepCameraAboveGround
 
 loc_44B785:
 	mov eax, ecx
@@ -95175,7 +95175,7 @@ loc_44B785:
 	jz loc_44B7A1
 	mov edx, ebp
 	mov eax, ecx
-	call sub_44B9B0
+	call aimCameraAtTargetCar
 
 loc_44B7A1:
 	cmp dword [esp+0Ch], 1
@@ -95186,7 +95186,7 @@ loc_44B7A1:
 	lea edi, [ebp+0Ch]
 	shl eax, 4
 	mov ecx, 9
-	lea esi, dword dword_4D5C9C[eax]
+	lea esi, dword cameraMatrix[eax]
 	rep movsd
 
 loc_44B7C2:
@@ -95222,7 +95222,7 @@ loc_44B7C2:
 loc_44B80C:
 	mov edx, ebp
 	mov eax, ecx
-	call sub_44BF30
+	call keepCameraInsideWalls
 	jmp loc_44B744
 
 loc_44B81A:
@@ -95258,13 +95258,13 @@ loc_44B859:
 	jz loc_44B952
 	mov edx, ebp
 	mov eax, ecx
-	call sub_44BF30
+	call keepCameraInsideWalls
 
 loc_44B879:
 	mov esi, ecx
 	shl esi, 4
 	add esi, ecx
-	mov edx, dword_4D5C74
+	mov edx, cameraCar
 	shl esi, 4
 	mov ebx, 1
 	add edx, esi
@@ -95273,14 +95273,14 @@ loc_44B879:
 	call sub_44A6D0
 	cmp dword dword_4D5D68[esi], 0
 	jz loc_44B8BA
-	mov ah, byte byte_4D5C7C[esi]
+	mov ah, byte cameraMode[esi]
 	test ah, ah
 	jz loc_44B8BA
 	cmp ah, 1
 	jz loc_44B8BA
 	mov edx, ebp
 	mov eax, ecx
-	call sub_44BD40
+	call keepCameraAboveGround
 
 loc_44B8BA:
 	mov eax, ecx
@@ -95291,7 +95291,7 @@ loc_44B8BA:
 	jz loc_44B8D6
 	mov edx, ebp
 	mov eax, ecx
-	call sub_44B9B0
+	call aimCameraAtTargetCar
 
 loc_44B8D6:
 	cmp dword [esp+54h], 1
@@ -95336,12 +95336,12 @@ loc_44B8F8:
 
 loc_44B946:
 	mov eax, ecx
-	call sub_44C780
+	call tiltCameraInCar
 	jmp loc_44B859
 
 loc_44B952:
 	mov edi, ebp
-	lea esi, dword dword_4D5C84[eax]
+	lea esi, dword cameraPosition[eax]
 	movsd
 	movsd
 	movsd
@@ -95354,7 +95354,7 @@ loc_44B962:
 	lea edi, [ebp+0Ch]
 	shl eax, 4
 	mov ecx, 9
-	lea esi, dword dword_4D5C9C[eax]
+	lea esi, dword cameraMatrix[eax]
 	rep movsd
 	jmp loc_44B8EB
 
@@ -95373,7 +95373,7 @@ loc_44B981:
 	jmp loc_44B8F8
 ;sub_44B830 endp
 
-sub_44B9B0: ;SUBROUTINE
+aimCameraAtTargetCar: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -95390,10 +95390,10 @@ sub_44B9B0: ;SUBROUTINE
 	mov esi, eax
 	shl esi, 4
 	add esi, eax
-	mov ecx, dword_4D5C74
+	mov ecx, cameraCar
 	shl esi, 4
 	add ecx, esi
-	mov eax, dword dword_4D5C78[esi]
+	mov eax, dword cameraTargetCar[esi]
 	lea ebx, [ecx+28h]
 	add eax, 9Ch
 	lea ebp, [ecx+34h]
@@ -95401,18 +95401,18 @@ sub_44B9B0: ;SUBROUTINE
 	add ecx, 40h
 	cmp eax, 960000h
 	jg loc_44BBE0
-	mov eax, dword dword_4D5C78[esi]
+	mov eax, dword cameraTargetCar[esi]
 	mov edx, [esp+18h]
 	mov eax, [eax+9Ch]
 	mov edi, [edx]
 	sub eax, edi
 	mov [ecx], eax
-	mov eax, dword dword_4D5C78[esi]
+	mov eax, dword cameraTargetCar[esi]
 	mov edi, [edx+4]
 	mov eax, [eax+0A0h]
 	sub eax, edi
 	mov [ecx+4], eax
-	mov eax, dword dword_4D5C78[esi]
+	mov eax, dword cameraTargetCar[esi]
 	mov edi, [edx+8]
 	mov eax, [eax+0A4h]
 	sub eax, edi
@@ -95723,9 +95723,9 @@ loc_44BC27:
 	pop ecx
 	pop ebx
 	ret
-;sub_44B9B0 endp
+;aimCameraAtTargetCar endp
 
-sub_44BD40: ;SUBROUTINE
+keepCameraAboveGround: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -95735,7 +95735,7 @@ sub_44BD40: ;SUBROUTINE
 	mov [esp+30h], edx
 	shl eax, 4
 	add eax, esi
-	mov ecx, dword_4D5C74
+	mov ecx, cameraCar
 	shl eax, 4
 	add ecx, eax
 	xor ebp, ebp
@@ -95788,7 +95788,7 @@ loc_44BDCA:
 	shl eax, 4
 	add eax, esi
 	shl eax, 4
-	mov esi, dword dword_4D5C74[eax]
+	mov esi, dword cameraCar[eax]
 	lea edi, [esp+4]
 	lea esi, [esi+9Ch]
 	movsd
@@ -95903,9 +95903,9 @@ loc_44BF1A:
 	lea edi, [esp+4]
 	lea esi, [esp+28h]
 	jmp loc_44BE0C
-;sub_44BD40 endp
+;keepCameraAboveGround endp
 
-sub_44BF30: ;SUBROUTINE
+keepCameraInsideWalls: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -95919,11 +95919,11 @@ sub_44BF30: ;SUBROUTINE
 	mov edx, eax
 	shl eax, 4
 	add eax, edx
-	mov edx, dword_4D5C74
+	mov edx, cameraCar
 	shl eax, 4
 	add edx, eax
 	lea ebp, [edx+10h]
-	mov eax, dword dword_4D5C74[eax]
+	mov eax, dword cameraCar[eax]
 	add edx, 54h
 	mov eax, [eax+14h]
 	mov [edx+0Ch], eax
@@ -96256,7 +96256,7 @@ loc_44C381:
 	add eax, edx
 	shl eax, 4
 	mov [edi+8], ebx
-	cmp byte byte_4D5C7C[eax], 0Ch
+	cmp byte cameraMode[eax], 0Ch
 	jz loc_44C3E9
 
 loc_44C3DD:
@@ -96550,7 +96550,7 @@ loc_44C6FB:
 	add eax, edx
 	shl eax, 4
 	mov [edi+8], esi
-	cmp byte byte_4D5C7C[eax], 0Ch
+	cmp byte cameraMode[eax], 0Ch
 	jnz loc_44C3DD
 	mov dword dword_4D5D78[eax], 1
 	add esp, 94h
@@ -96560,9 +96560,9 @@ loc_44C6FB:
 	pop ecx
 	pop ebx
 	ret
-;sub_44BF30 endp
+;keepCameraInsideWalls endp
 
-sub_44C780: ;SUBROUTINE
+tiltCameraInCar: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -96575,7 +96575,7 @@ sub_44C780: ;SUBROUTINE
 	add edx, eax
 	shl edx, 4
 	mov ebx, dword dword_4D5D74[edx]
-	mov eax, dword dword_4D5C74[edx]
+	mov eax, dword cameraCar[edx]
 	cmp ebx, 1
 	jnz loc_44C82C
 	mov ebx, [eax+664h]
@@ -96606,14 +96606,14 @@ loc_44C7CE:
 	lea edx, [esp+24h]
 	mov eax, esp
 	call sub_49E840
-	mov edx, dword_4D5C74
+	mov edx, cameraCar
 	mov ebx, esp
 	add edx, esi
 	lea eax, [esp+48h]
 	add edx, 28h
 	mov ecx, 9
 	call sub_49E840
-	lea edi, dword dword_4D5C9C[esi]
+	lea edi, dword cameraMatrix[esi]
 	mov esi, esp
 	rep movsd
 	add esp, 6Ch
@@ -96629,7 +96629,7 @@ loc_44C82C:
 	mov ebx, [eax+664h]
 	sar edx, 1
 	jmp loc_44C7B7
-;sub_44C780 endp
+;tiltCameraInCar endp
 
 sub_44C840: ;SUBROUTINE
 	push edx
@@ -96637,7 +96637,7 @@ sub_44C840: ;SUBROUTINE
 	push edi
 	push ebp
 	sub esp, 0A4h
-	mov edx, dword [dword_512208]
+	mov edx, dword [playMode]
 	cmp edx, 1
 	jnz loc_44CA6C
 	mov eax, edx
@@ -96681,25 +96681,25 @@ loc_44C8BD:
 	mov esi, edx
 
 loc_44C8C7:
-	mov ecx, dword dword_511D08[esi*4]
-	mov dword dword_4D5C80[eax], ebx
-	mov dword dword_4D5C74[eax], ecx
-	mov dword dword_4D5C78[eax], ecx
-	mov byte byte_4D5C7C[eax], 0Bh
-	mov esi, dword dword_4D5C74[eax]
-	lea edi, dword dword_4D5C84[eax]
+	mov ecx, dword racerCars[esi*4]
+	mov dword lastCamera[eax], ebx
+	mov dword cameraCar[eax], ecx
+	mov dword cameraTargetCar[eax], ecx
+	mov byte cameraMode[eax], 0Bh
+	mov esi, dword cameraCar[eax]
+	lea edi, dword cameraPosition[eax]
 	lea esi, [esi+9Ch]
 	xor ecx, ecx
 	movsd
 	movsd
 	movsd
-	mov dword dword_4D5C90[eax], ecx
+	mov dword cameraOffset[eax], ecx
 	mov dword dword_4D5C94[eax], ecx
 	mov edi, 0FFFD0000h
-	mov esi, dword dword_4D5C74[eax]
+	mov esi, dword cameraCar[eax]
 	mov dword dword_4D5C98[eax], edi
 	mov ecx, 9
-	lea edi, dword dword_4D5C9C[eax]
+	lea edi, dword cameraMatrix[eax]
 	lea esi, [esi+0C4h]
 	rep movsd
 	xor ecx, ecx
@@ -96716,7 +96716,7 @@ loc_44C8C7:
 	mov dword dword_4D5D4C[eax], ecx
 	test esi, esi
 	jnz loc_44CA7E
-	cmp dword [dword_512208], 4
+	cmp dword [playMode], 4
 	jz loc_44CA7E
 	cmp dword [dword_512228], 0
 	jnz loc_44CA7E
@@ -96825,20 +96825,20 @@ off_44CAD0: dd loc_44CC17
 	dd loc_44CC83
 	dd loc_44CC8F
 
-sub_44CB04: ;SUBROUTINE
+updateCameras: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	push esi
 	push edi
-	mov edx, dword [dword_4D5C80]
+	mov edx, dword [lastCamera]
 	xor ecx, ecx
 	test edx, edx
 	jl loc_44CBD3
 	xor ebx, ebx
 
 loc_44CB1B:
-	mov esi, dword dword_4D5C74[ebx]
+	mov esi, dword cameraCar[ebx]
 	test byte [esi+1F4h], 1
 	jz loc_44CBAE
 	cmp dword [esi+280h], 2
@@ -96846,13 +96846,13 @@ loc_44CB1B:
 	cmp dword dword_4D5D58[ebx], 0
 	jnz loc_44CBAE
 	mov eax, 1
-	mov edx, dword [dword_512208]
+	mov edx, dword [playMode]
 	mov dword dword_4D5D58[ebx], eax
 	cmp edx, eax
 	jz loc_44CB6F
-	cmp byte [byte_4D5C7C], 3
+	cmp byte [cameraMode], 3
 	jg loc_44CB6F
-	mov eax, dword [dword_4D5C78+1]
+	mov eax, dword [cameraTargetCar+1]
 	sar eax, 18h
 	mov dword [dword_511FF0], eax
 
@@ -96884,7 +96884,7 @@ loc_44CBAE:
 	call sub_44CCA0
 
 loc_44CBBE:
-	mov esi, dword [dword_4D5C80] ; jumptable 0044CC10 cases 9,10
+	mov esi, dword [lastCamera] ; jumptable 0044CC10 cases 9,10
 	inc ecx
 	add ebx, 110h
 	cmp ecx, esi
@@ -96910,7 +96910,7 @@ loc_44CBE6:
 	jnz loc_44CC20
 	cmp dword [esi+2E8h], 0
 	jnz loc_44CC29
-	mov al, byte byte_4D5C7C[ebx]
+	mov al, byte cameraMode[ebx]
 	cmp al, 0Ch
 	ja loc_44CBBE ; jumptable 0044CC10 cases 9,10
 	and eax, 0FFh ; switch 13 cases
@@ -96918,12 +96918,12 @@ loc_44CBE6:
 
 loc_44CC17:
 	mov eax, ecx ; jumptable 0044CC10 cases 0,1
-	call sub_44EB20
+	call updateCameraInCar
 	jmp loc_44CBBE ; jumptable 0044CC10 cases 9,10
 
 loc_44CC20:
 	mov eax, ecx
-	call sub_44E0A0
+	call updateCameraPauseOrbit
 	jmp loc_44CBBE ; jumptable 0044CC10 cases 9,10
 
 loc_44CC29:
@@ -96933,27 +96933,27 @@ loc_44CC29:
 
 loc_44CC32:
 	mov eax, ecx ; jumptable 0044CC10 case 2
-	call sub_44E490
+	call updateCameraChase
 	jmp loc_44CBBE ; jumptable 0044CC10 cases 9,10
 
 loc_44CC3B:
 	mov eax, ecx ; jumptable 0044CC10 case 3
-	call sub_44E820
+	call updateCameraNearChase
 	jmp loc_44CBBE ; jumptable 0044CC10 cases 9,10
 
 loc_44CC47:
 	mov eax, ecx ; jumptable 0044CC10 case 4
-	call sub_44E230
+	call updateCameraOrbit
 	jmp loc_44CBBE ; jumptable 0044CC10 cases 9,10
 
 loc_44CC53:
 	mov eax, ecx ; jumptable 0044CC10 case 5
-	call sub_44DC40
+	call updateCameraTrackside
 	jmp loc_44CBBE ; jumptable 0044CC10 cases 9,10
 
 loc_44CC5F:
 	mov eax, ecx ; jumptable 0044CC10 case 6
-	call sub_44CE50
+	call updateCameraAlongTrack
 	jmp loc_44CBBE ; jumptable 0044CC10 cases 9,10
 
 loc_44CC6B:
@@ -96968,14 +96968,14 @@ loc_44CC77:
 
 loc_44CC83:
 	mov eax, ecx ; jumptable 0044CC10 case 11
-	call sub_44DA30
+	call updateCameraFlyby
 	jmp loc_44CBBE ; jumptable 0044CC10 cases 9,10
 
 loc_44CC8F:
 	mov eax, ecx ; jumptable 0044CC10 case 12
-	call sub_44D750
+	call updateCameraAfterFinish
 	jmp loc_44CBBE ; jumptable 0044CC10 cases 9,10
-;sub_44CB04 endp
+;updateCameras endp
 
 sub_44CCA0: ;SUBROUTINE
 	push ebx
@@ -96989,10 +96989,10 @@ sub_44CCA0: ;SUBROUTINE
 	mov edi, eax
 	shl edi, 4
 	add eax, edi
-	mov edi, dword_4D5C74
+	mov edi, cameraCar
 	shl eax, 4
 	add edi, eax
-	mov eax, dword dword_4D5C74[eax]
+	mov eax, dword cameraCar[eax]
 	add edi, 10h
 	lea ecx, [eax+9Ch]
 	mov edx, edi
@@ -97133,7 +97133,7 @@ loc_44CE0F:
 	ret
 ;sub_44CCA0 endp
 
-sub_44CE50: ;SUBROUTINE
+updateCameraAlongTrack: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -97154,7 +97154,7 @@ sub_44CE50: ;SUBROUTINE
 	shl eax, 4
 	rep movsd
 	mov edx, dword [dword_540F2C]
-	mov esi, dword dword_4D5C74[eax]
+	mov esi, dword cameraCar[eax]
 	xor edi, edi
 	test edx, edx
 	jz loc_44CEA0
@@ -97304,7 +97304,7 @@ loc_44CFCD:
 	shl eax, 4
 	add eax, ebx
 	shl eax, 4
-	mov dword dword_4D5C84[eax], ebp
+	mov dword cameraPosition[eax], ebp
 	mov ebp, [ecx+4]
 	add edx, ebp
 	mov dword dword_4D5C88[eax], edx
@@ -97330,7 +97330,7 @@ loc_44D0C2:
 	shl eax, 4
 	add eax, ebx
 	shl eax, 4
-	mov eax, dword dword_4D5C74[eax]
+	mov eax, dword cameraCar[eax]
 	cmp dword [eax+0C0h], 0
 	jl loc_44D3B2
 	mov edx, [esi+14h]
@@ -97361,7 +97361,7 @@ loc_44D103:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	add dword dword_4D5C84[edi], eax
+	add dword cameraPosition[edi], eax
 	mov edx, [esi+14h]
 	lea eax, 0[edx*8]
 	add eax, edx
@@ -97394,8 +97394,8 @@ loc_44D199:
 	shl eax, 4
 	lea edx, [ebx+eax]
 	shl edx, 4
-	mov eax, dword dword_4D5C74[edx]
-	mov esi, dword dword_4D5C84[edx]
+	mov eax, dword cameraCar[edx]
+	mov esi, dword cameraPosition[edx]
 	mov eax, [eax+9Ch]
 	sub eax, esi
 	test eax, eax
@@ -97407,7 +97407,7 @@ loc_44D1C2:
 	shl eax, 4
 	lea edx, [ebx+eax]
 	shl edx, 4
-	mov eax, dword dword_4D5C74[edx]
+	mov eax, dword cameraCar[edx]
 	mov edi, dword dword_4D5C8C[edx]
 	mov eax, [eax+0A4h]
 	sub eax, edi
@@ -97422,7 +97422,7 @@ loc_44D1EB:
 	shl eax, 4
 	cmp ecx, edx
 	jle loc_44D3FD
-	mov edx, dword dword_4D5C74[eax]
+	mov edx, dword cameraCar[eax]
 	mov edi, dword dword_4D5C8C[eax]
 	mov edx, [edx+0A4h]
 	sub edx, edi
@@ -97435,8 +97435,8 @@ loc_44D219:
 	mov ecx, edx
 	lea edx, [ebx+eax]
 	shl edx, 4
-	mov eax, dword dword_4D5C74[edx]
-	mov ebp, dword dword_4D5C84[edx]
+	mov eax, dword cameraCar[edx]
+	mov ebp, dword cameraPosition[edx]
 	mov eax, [eax+9Ch]
 	sub eax, ebp
 	sar ecx, 2
@@ -97609,9 +97609,9 @@ loc_44D3F6:
 	jmp loc_44D245
 
 loc_44D3FD:
-	mov edx, dword dword_4D5C74[eax]
+	mov edx, dword cameraCar[eax]
 	mov edx, [edx+9Ch]
-	mov ebp, dword dword_4D5C84[eax]
+	mov ebp, dword cameraPosition[eax]
 	mov eax, edx
 	sub eax, ebp
 	test eax, eax
@@ -97623,7 +97623,7 @@ loc_44D417:
 	shl eax, 4
 	lea edx, [ebx+eax]
 	shl edx, 4
-	mov eax, dword dword_4D5C74[edx]
+	mov eax, dword cameraCar[edx]
 	mov esi, dword dword_4D5C8C[edx]
 	mov eax, [eax+0A4h]
 	sub eax, esi
@@ -97639,7 +97639,7 @@ loc_44D444:
 loc_44D448:
 	mov eax, 38000h
 	jmp loc_44D260
-;sub_44CE50 endp
+;updateCameraAlongTrack endp
 
 sub_44D460: ;SUBROUTINE
 	push ebx
@@ -97659,7 +97659,7 @@ sub_44D460: ;SUBROUTINE
 	rep movsd
 	shl eax, 4
 	xor edx, edx
-	mov esi, dword dword_4D5C74[eax]
+	mov esi, dword cameraCar[eax]
 	mov edi, [esp+4]
 	and ebx, 1
 	mov ecx, [esi+39Ch]
@@ -97744,17 +97744,17 @@ sub_44D520: ;SUBROUTINE
 	movsd
 	movsd
 	movsd
-	mov edx, dword dword_4D5C74[eax]
+	mov edx, dword cameraCar[eax]
 	mov ecx, [esp]
 	mov edx, [edx+9Ch]
 	add edx, ecx
-	mov dword dword_4D5C84[eax], edx
-	mov edx, dword dword_4D5C74[eax]
+	mov dword cameraPosition[eax], edx
+	mov edx, dword cameraCar[eax]
 	mov ebx, [esp+4]
 	mov edx, [edx+0A0h]
 	add edx, ebx
 	mov dword dword_4D5C88[eax], edx
-	mov edx, dword dword_4D5C74[eax]
+	mov edx, dword cameraCar[eax]
 	xor edi, edi
 	mov edx, [edx+0A4h]
 	mov dword dword_4D5CC0[eax], edi
@@ -97788,7 +97788,7 @@ sub_44D5B0: ;SUBROUTINE
 	lea edi, [esp+0Ch]
 	shl ecx, 4
 	mov esi, dword_44B11C
-	mov edx, dword dword_4D5C74[ecx]
+	mov edx, dword cameraCar[ecx]
 	movsd
 	movsd
 	movsd
@@ -97806,17 +97806,17 @@ loc_44D600:
 	add ecx, eax
 	shl ecx, 4
 	mov dword dword_4D5D6C[ecx], edx
-	mov ebx, dword dword_4D5C74[ecx]
-	mov edx, dword dword_4D5C84[ecx]
+	mov ebx, dword cameraCar[ecx]
+	mov edx, dword cameraPosition[ecx]
 	mov ebp, [ebx+9Ch]
 	sub edx, ebp
-	mov dword dword_4D5C90[ecx], edx
-	mov ebx, dword dword_4D5C74[ecx]
+	mov dword cameraOffset[ecx], edx
+	mov ebx, dword cameraCar[ecx]
 	mov edx, dword dword_4D5C88[ecx]
 	mov esi, [ebx+0A0h]
 	sub edx, esi
 	mov dword dword_4D5C94[ecx], edx
-	mov ebx, dword dword_4D5C74[ecx]
+	mov ebx, dword cameraCar[ecx]
 	mov edx, dword dword_4D5C8C[ecx]
 	mov edi, [ebx+0A4h]
 	sub edx, edi
@@ -97847,21 +97847,21 @@ loc_44D698:
 	add ecx, eax
 	shl ecx, 4
 	mov ebx, esp
-	mov edx, dword dword_4D5C74[ecx]
+	mov edx, dword cameraCar[ecx]
 	lea eax, [esp+0Ch]
 	add edx, 0C4h
 	call sub_480720
-	mov eax, dword dword_4D5C74[ecx]
+	mov eax, dword cameraCar[ecx]
 	mov esi, [esp]
 	mov eax, [eax+9Ch]
 	add eax, esi
-	mov dword dword_4D5C84[ecx], eax
-	mov eax, dword dword_4D5C74[ecx]
+	mov dword cameraPosition[ecx], eax
+	mov eax, dword cameraCar[ecx]
 	mov edi, [esp+4]
 	mov eax, [eax+0A0h]
 	add eax, edi
 	mov dword dword_4D5C88[ecx], eax
-	mov eax, dword dword_4D5C74[ecx]
+	mov eax, dword cameraCar[ecx]
 	mov ebx, 1
 	mov eax, [eax+0A4h]
 	mov dword dword_4D5D78[ecx], ebx
@@ -97889,7 +97889,7 @@ loc_44D72F:
 loc_44D736:
 	lea ebp, [edx-1]
 	mov dword dword_4D5D7C[ecx], ebp
-	call sub_44EC50
+	call updateCameraCrashRecovery
 	add esp, 18h
 	pop ebp
 	pop edi
@@ -97900,7 +97900,7 @@ loc_44D736:
 	ret
 ;sub_44D5B0 endp
 
-sub_44D750: ;SUBROUTINE
+updateCameraAfterFinish: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -97912,14 +97912,14 @@ sub_44D750: ;SUBROUTINE
 	mov ecx, eax
 	shl ecx, 4
 	add ecx, eax
-	mov esi, dword_4D5C74
+	mov esi, cameraCar
 	shl ecx, 4
 	add esi, ecx
 	mov edx, dword dword_4D5D54[ecx]
 	add esi, 10h
 	cmp edx, 0FFFFFFFFh
 	jnz loc_44D906
-	mov eax, dword [dword_512208]
+	mov eax, dword [playMode]
 	cmp eax, 1
 	jnz loc_44D864
 	test ebp, ebp
@@ -97934,8 +97934,8 @@ loc_44D794:
 	add ecx, ebp
 	shl eax, 4
 	shl ecx, 4
-	mov eax, dword dword_4D5C74[eax]
-	mov dword dword_4D5C74[ecx], eax
+	mov eax, dword cameraCar[eax]
+	mov dword cameraCar[ecx], eax
 	test ebp, ebp
 	jnz loc_44D855
 	mov eax, 1
@@ -97949,8 +97949,8 @@ loc_44D7C1:
 	add ecx, ebp
 	shl edx, 4
 	shl ecx, 4
-	mov eax, dword dword_4D5C78[edx]
-	mov dword dword_4D5C78[ecx], eax
+	mov eax, dword cameraTargetCar[edx]
+	mov dword cameraTargetCar[ecx], eax
 	test ebp, ebp
 	jnz loc_44D85C
 	mov eax, 1
@@ -97964,8 +97964,8 @@ loc_44D7EA:
 	add esi, eax
 	shl ecx, 4
 	shl esi, 4
-	lea edi, dword dword_4D5C84[ecx]
-	lea esi, dword dword_4D5C84[esi]
+	lea edi, dword cameraPosition[ecx]
+	lea esi, dword cameraPosition[esi]
 	movsd
 	movsd
 	movsd
@@ -97983,8 +97983,8 @@ loc_44D816:
 	add edx, eax
 	shl esi, 4
 	shl edx, 4
-	lea edi, dword dword_4D5C9C[esi]
-	lea esi, dword dword_4D5C9C[edx]
+	lea edi, dword cameraMatrix[esi]
+	lea esi, dword cameraMatrix[edx]
 	mov eax, ebp
 	rep movsd
 	call sub_44B2E0
@@ -98027,24 +98027,24 @@ loc_44D880:
 	shl ebp, 4
 	add ebp, eax
 	shl ebp, 4
-	mov ecx, dword dword_4D5C74[ebp]
+	mov ecx, dword cameraCar[ebp]
 	mov edx, [esp+24h]
 	mov ecx, [ecx+9Ch]
 	add ecx, edx
 	mov [esi], ecx
-	mov ecx, dword dword_4D5C74[ebp]
+	mov ecx, dword cameraCar[ebp]
 	mov ebx, [esp+28h]
 	mov ecx, [ecx+0A0h]
 	add ecx, ebx
 	mov [esi+4], ecx
-	mov ecx, dword dword_4D5C74[ebp]
+	mov ecx, dword cameraCar[ebp]
 	mov edi, [esp+2Ch]
 	mov ecx, [ecx+0A4h]
 	add ecx, edi
 	mov [esi+8], ecx
 	mov ecx, 9
 	mov esi, esp
-	lea edi, dword dword_4D5C9C[ebp]
+	lea edi, dword cameraMatrix[ebp]
 	xor eax, eax
 	rep movsd
 	mov dword dword_4D5CC0[ebp], eax
@@ -98074,7 +98074,7 @@ loc_44D906:
 	mov eax, dword dword_4D5D54[ecx]
 	mov ebx, 0FFFFFFFFh
 	call sub_440BC0
-	mov edi, dword [dword_512208]
+	mov edi, dword [playMode]
 	mov dword dword_4D5D54[ecx], ebx
 	cmp edi, 1
 	jnz loc_44D864
@@ -98091,8 +98091,8 @@ loc_44D955:
 	add ecx, ebp
 	shl eax, 4
 	shl ecx, 4
-	mov eax, dword dword_4D5C74[eax]
-	mov dword dword_4D5C74[ecx], eax
+	mov eax, dword cameraCar[eax]
+	mov dword cameraCar[ecx], eax
 	test ebp, ebp
 	jnz loc_44DA16
 	mov ecx, 1
@@ -98106,8 +98106,8 @@ loc_44D982:
 	add ecx, ebp
 	shl eax, 4
 	shl ecx, 4
-	mov eax, dword dword_4D5C78[eax]
-	mov dword dword_4D5C78[ecx], eax
+	mov eax, dword cameraTargetCar[eax]
+	mov dword cameraTargetCar[ecx], eax
 	test ebp, ebp
 	jnz loc_44DA1D
 	mov eax, 1
@@ -98121,8 +98121,8 @@ loc_44D9AB:
 	add ecx, ebp
 	shl eax, 4
 	shl ecx, 4
-	lea esi, dword dword_4D5C84[eax]
-	lea edi, dword dword_4D5C84[ecx]
+	lea esi, dword cameraPosition[eax]
+	lea edi, dword cameraPosition[ecx]
 	movsd
 	movsd
 	movsd
@@ -98140,8 +98140,8 @@ loc_44D9D7:
 	add esi, eax
 	shl edi, 4
 	shl esi, 4
-	lea edi, dword dword_4D5C9C[edi]
-	lea esi, dword dword_4D5C9C[esi]
+	lea edi, dword cameraMatrix[edi]
+	lea esi, dword cameraMatrix[esi]
 	mov eax, ebp
 	rep movsd
 	call sub_44B2E0
@@ -98169,9 +98169,9 @@ loc_44DA1D:
 loc_44DA21:
 	xor eax, eax
 	jmp loc_44D9D7
-;sub_44D750 endp
+;updateCameraAfterFinish endp
 
-sub_44DA30: ;SUBROUTINE
+updateCameraFlyby: ;SUBROUTINE
 	push ebx
 	push edx
 	push esi
@@ -98221,7 +98221,7 @@ loc_44DAB8:
 	add eax, ebp
 	shl eax, 4
 	mov ecx, 9
-	mov esi, dword dword_4D5C74[eax]
+	mov esi, dword cameraCar[eax]
 	lea edi, [esp+4]
 	lea ebx, [esp+4Ch]
 	lea esi, [esi+118h]
@@ -98239,29 +98239,29 @@ loc_44DAFB:
 	shl ebp, 4
 	add ebp, eax
 	shl ebp, 4
-	mov eax, dword dword_4D5C74[ebp]
+	mov eax, dword cameraCar[ebp]
 	mov edx, [esp+7Ch]
 	mov eax, [eax+9Ch]
 	add eax, edx
-	mov dword dword_4D5C84[ebp], eax
-	mov eax, dword dword_4D5C74[ebp]
+	mov dword cameraPosition[ebp], eax
+	mov eax, dword cameraCar[ebp]
 	mov ecx, [esp+80h]
 	mov eax, [eax+0A0h]
 	add eax, ecx
 	mov dword dword_4D5C88[ebp], eax
-	mov eax, dword dword_4D5C74[ebp]
+	mov eax, dword cameraCar[ebp]
 	mov ebx, [esp+84h]
 	mov eax, [eax+0A4h]
 	lea esi, [esp+7Ch]
 	add eax, ebx
-	lea edi, dword dword_4D5C90[ebp]
+	lea edi, dword cameraOffset[ebp]
 	mov dword dword_4D5C8C[ebp], eax
 	movsd
 	movsd
 	movsd
 	mov ecx, 9
 	lea esi, [esp+4Ch]
-	lea edi, dword dword_4D5C9C[ebp]
+	lea edi, dword cameraMatrix[ebp]
 	rep movsd
 	xor esi, esi
 	mov dword dword_4D5CC0[ebp], esi
@@ -98330,9 +98330,9 @@ loc_44DC15:
 	movsd
 	movsd
 	jmp loc_44DAFB
-;sub_44DA30 endp
+;updateCameraFlyby endp
 
-sub_44DC40: ;SUBROUTINE
+updateCameraTrackside: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -98344,7 +98344,7 @@ sub_44DC40: ;SUBROUTINE
 	add eax, ebp
 	shl eax, 4
 	mov edx, dword dword_4D5CD4[eax]
-	mov ecx, dword dword_4D5C74[eax]
+	mov ecx, dword cameraCar[eax]
 	lea eax, 0[edx*8]
 	add eax, edx
 	mov edx, dword [dword_5118A4]
@@ -98361,7 +98361,7 @@ loc_44DC8C:
 	shl eax, 4
 	add eax, ebp
 	shl eax, 4
-	mov eax, dword dword_4D5C74[eax]
+	mov eax, dword cameraCar[eax]
 	cmp dword [eax+0C0h], 0
 	jl loc_44DEB9
 	mov ebx, 1
@@ -98405,17 +98405,17 @@ loc_44DD1A:
 	add ecx, ebp
 	shl ecx, 4
 	lea esi, [esp+4]
-	lea edi, dword dword_4D5C84[ecx]
+	lea edi, dword cameraPosition[ecx]
 	movsd
 	movsd
 	movsd
-	mov eax, dword dword_4D5C78[ecx]
+	mov eax, dword cameraTargetCar[ecx]
 	lea edx, [esp+4]
 	add eax, 9Ch
 	call sub_45EEB0
 	test eax, eax
 	jle loc_44DED0
-	mov eax, dword dword_4D5C78[ecx]
+	mov eax, dword cameraTargetCar[ecx]
 	lea edx, [esp+4]
 	add eax, 9Ch
 	call sub_45EEB0
@@ -98537,13 +98537,13 @@ loc_44DEC0:
 	ret
 
 loc_44DED0:
-	mov eax, dword dword_4D5C78[ecx]
+	mov eax, dword cameraTargetCar[ecx]
 	lea edx, [esp+4]
 	add eax, 9Ch
 	call sub_45EEB0
 	neg eax
 	jmp loc_44DD62
-;sub_44DC40 endp
+;updateCameraTrackside endp
 
 sub_44DEF0: ;SUBROUTINE
 	push ebx
@@ -98605,7 +98605,7 @@ sub_44DF40: ;SUBROUTINE
 	shl ecx, 4
 	add ecx, eax
 	shl ecx, 4
-	mov esi, dword dword_4D5C74[ecx]
+	mov esi, dword cameraCar[ecx]
 	mov edx, [esi+2E8h]
 	shl edx, 8
 	mov edi, 30h
@@ -98646,27 +98646,27 @@ loc_44DF95:
 	adc eax, edx
 	mov [esp+8], eax
 	mov [esp+4], ebx
-	mov edx, dword dword_4D5C74[ecx]
+	mov edx, dword cameraCar[ecx]
 	lea ebx, [esp+0Ch]
 	mov eax, esp
 	add edx, 0C4h
 	call sub_480720
-	mov eax, dword dword_4D5C74[ecx]
+	mov eax, dword cameraCar[ecx]
 	mov esi, [esp+0Ch]
 	mov eax, [eax+9Ch]
 	add eax, esi
-	mov dword dword_4D5C84[ecx], eax
-	mov eax, dword dword_4D5C74[ecx]
+	mov dword cameraPosition[ecx], eax
+	mov eax, dword cameraCar[ecx]
 	mov edi, [esp+10h]
 	mov eax, [eax+0A0h]
 	add eax, edi
 	mov dword dword_4D5C88[ecx], eax
-	mov eax, dword dword_4D5C74[ecx]
+	mov eax, dword cameraCar[ecx]
 	mov ebp, [esp+14h]
 	mov eax, [eax+0A4h]
 	lea esi, [esp+0Ch]
 	add eax, ebp
-	lea edi, dword dword_4D5C90[ecx]
+	lea edi, dword cameraOffset[ecx]
 	mov dword dword_4D5C8C[ecx], eax
 	mov eax, 2Ah
 	movsd
@@ -98694,7 +98694,7 @@ loc_44E091:
 	jmp loc_44DF95
 ;sub_44DF40 endp
 
-sub_44E0A0: ;SUBROUTINE
+updateCameraPauseOrbit: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -98762,22 +98762,22 @@ loc_44E0EF:
 	sub eax, edx
 	lea ebx, [esp+0Ch]
 	add eax, 20000h
-	mov edx, dword dword_4D5C74[esi]
+	mov edx, dword cameraCar[esi]
 	mov [esp+4], eax
 	add edx, 0C4h
 	mov eax, esp
 	call sub_480720
-	mov eax, dword dword_4D5C74[esi]
+	mov eax, dword cameraCar[esi]
 	mov edi, [esp+0Ch]
 	mov eax, [eax+9Ch]
 	add eax, edi
-	mov dword dword_4D5C84[esi], eax
-	mov eax, dword dword_4D5C74[esi]
+	mov dword cameraPosition[esi], eax
+	mov eax, dword cameraCar[esi]
 	mov ebp, [esp+10h]
 	mov eax, [eax+0A0h]
 	add eax, ebp
 	mov dword dword_4D5C88[esi], eax
-	mov eax, dword dword_4D5C74[esi]
+	mov eax, dword cameraCar[esi]
 	xor ecx, ecx
 	mov eax, [eax+0A4h]
 	mov dword dword_4D5CC0[esi], ecx
@@ -98807,9 +98807,9 @@ loc_44E213:
 	mov edx, dword [dword_4D5EB0]
 	add dword dword_4D5D60[esi], edx
 	jmp loc_44E0EF
-;sub_44E0A0 endp
+;updateCameraPauseOrbit endp
 
-sub_44E230: ;SUBROUTINE
+updateCameraOrbit: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -98821,7 +98821,7 @@ sub_44E230: ;SUBROUTINE
 	shl edx, 4
 	add edx, eax
 	shl edx, 4
-	mov ecx, dword dword_4D5C74[edx]
+	mov ecx, dword cameraCar[edx]
 	cmp dword [dword_540F2C], 0
 	jz loc_44E25F
 	cmp dword [dword_5227A8], 0
@@ -98834,7 +98834,7 @@ loc_44E25F:
 	shl edx, 4
 	add edx, eax
 	shl edx, 4
-	mov ebx, dword dword_4D5C74[edx]
+	mov ebx, dword cameraCar[edx]
 	cmp dword [ebx+100h], 0E666h
 	jge loc_44E319
 	cmp dword dword_4D5D7C[edx], 0
@@ -98849,17 +98849,17 @@ loc_44E2A7:
 	add esi, eax
 	shl esi, 4
 	mov dword dword_4D5D6C[esi], ebx
-	mov ebx, dword dword_4D5C74[esi]
-	mov edx, dword dword_4D5C84[esi]
+	mov ebx, dword cameraCar[esi]
+	mov edx, dword cameraPosition[esi]
 	mov ecx, [ebx+9Ch]
 	sub edx, ecx
-	mov dword dword_4D5C90[esi], edx
-	mov ebx, dword dword_4D5C74[esi]
+	mov dword cameraOffset[esi], edx
+	mov ebx, dword cameraCar[esi]
 	mov edx, dword dword_4D5C88[esi]
 	mov edi, [ebx+0A0h]
 	sub edx, edi
 	mov dword dword_4D5C94[esi], edx
-	mov ecx, dword dword_4D5C74[esi]
+	mov ecx, dword cameraCar[esi]
 	mov edx, dword dword_4D5C8C[esi]
 	mov ebp, [ecx+0A4h]
 	sub edx, ebp
@@ -98932,22 +98932,22 @@ loc_44E35A:
 	sub eax, edx
 	mov ebx, esp
 	add eax, 20000h
-	mov edx, dword dword_4D5C74[esi]
+	mov edx, dword cameraCar[esi]
 	mov [esp+10h], eax
 	add edx, 0C4h
 	lea eax, [esp+0Ch]
 	call sub_480720
-	mov eax, dword dword_4D5C74[esi]
+	mov eax, dword cameraCar[esi]
 	mov ebp, [esp]
 	mov eax, [eax+9Ch]
 	add eax, ebp
-	mov dword dword_4D5C84[esi], eax
-	mov eax, dword dword_4D5C74[esi]
+	mov dword cameraPosition[esi], eax
+	mov eax, dword cameraCar[esi]
 	mov edx, [esp+4]
 	mov eax, [eax+0A0h]
 	add eax, edx
 	mov dword dword_4D5C88[esi], eax
-	mov eax, dword dword_4D5C74[esi]
+	mov eax, dword cameraCar[esi]
 	xor ebx, ebx
 	mov eax, [eax+0A4h]
 	mov dword dword_4D5CC0[esi], ebx
@@ -98977,7 +98977,7 @@ loc_44E46C:
 loc_44E473:
 	lea ecx, [ebx-1]
 	mov dword dword_4D5D7C[edx], ecx
-	call sub_44EC50
+	call updateCameraCrashRecovery
 	add esp, 20h
 	pop ebp
 	pop edi
@@ -98986,9 +98986,9 @@ loc_44E473:
 	pop ecx
 	pop ebx
 	ret
-;sub_44E230 endp
+;updateCameraOrbit endp
 
-sub_44E490: ;SUBROUTINE
+updateCameraChase: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -99008,7 +99008,7 @@ sub_44E490: ;SUBROUTINE
 	movsd
 	movsd
 	movsd
-	mov ecx, dword dword_4D5C74[eax]
+	mov ecx, dword cameraCar[eax]
 	test ebx, ebx
 	jz loc_44E4D5
 	cmp dword [dword_5227A8], 0
@@ -99027,7 +99027,7 @@ loc_44E4D5:
 	mov dword dword_4D5D74[eax], edi
 	mov dword dword_4D5D78[eax], esi
 	mov dword dword_4D5D68[eax], esi
-	mov edx, dword dword_4D5C74[eax]
+	mov edx, dword cameraCar[eax]
 	mov dword dword_4D5D64[eax], esi
 	cmp dword [edx+100h], 0E666h
 	jge loc_44E565
@@ -99124,12 +99124,12 @@ loc_44E613:
 	test eax, eax
 	jnz loc_44E7A0
 	lea ebx, [esp+18h]
-	mov edx, dword dword_4D5C74[ecx]
+	mov edx, dword cameraCar[ecx]
 	lea eax, [esp+0Ch]
 	add edx, 0C4h
 	mov edi, esp
 	call sub_480720
-	lea esi, dword dword_4D5C90[ecx]
+	lea esi, dword cameraOffset[ecx]
 	mov edx, dword dword_4D5D70[ecx]
 	movsd
 	movsd
@@ -99156,7 +99156,7 @@ loc_44E676:
 	add eax, edi
 	shl ecx, 4
 	mov ebx, [esp+4]
-	mov dword dword_4D5C90[ecx], eax
+	mov dword cameraOffset[ecx], eax
 	mov eax, [esp+1Ch]
 	mov edx, [esp+24h]
 	sub eax, ebx
@@ -99176,17 +99176,17 @@ loc_44E676:
 	adc eax, edx
 	add eax, edi
 	mov dword dword_4D5C98[ecx], eax
-	mov eax, dword dword_4D5C74[ecx]
-	mov edx, dword dword_4D5C90[ecx]
+	mov eax, dword cameraCar[ecx]
+	mov edx, dword cameraOffset[ecx]
 	mov eax, [eax+9Ch]
 	add eax, edx
-	mov dword dword_4D5C84[ecx], eax
-	mov eax, dword dword_4D5C74[ecx]
+	mov dword cameraPosition[ecx], eax
+	mov eax, dword cameraCar[ecx]
 	mov ebx, dword dword_4D5C94[ecx]
 	mov eax, [eax+0A0h]
 	add eax, ebx
 	mov dword dword_4D5C88[ecx], eax
-	mov eax, dword dword_4D5C74[ecx]
+	mov eax, dword cameraCar[ecx]
 	mov esi, dword dword_4D5C98[ecx]
 	mov eax, [eax+0A4h]
 	add eax, esi
@@ -99210,7 +99210,7 @@ loc_44E73E:
 	lea esi, [ebx-1]
 	mov dword dword_4D5D7C[eax], esi
 	mov eax, ebp
-	call sub_44EC50
+	call updateCameraCrashRecovery
 	add esp, 28h
 	pop ebp
 	pop edi
@@ -99263,22 +99263,22 @@ loc_44E79A:
 loc_44E7A0:
 	lea ebx, [esp+18h]
 	lea eax, [esp+0Ch]
-	mov edx, dword dword_4D5C74[ecx]
+	mov edx, dword cameraCar[ecx]
 	neg edi
 	add edx, 0C4h
 	mov [esp+14h], edi
 	call sub_480720
-	mov eax, dword dword_4D5C74[ecx]
+	mov eax, dword cameraCar[ecx]
 	mov ebp, [esp+18h]
 	mov eax, [eax+9Ch]
 	add eax, ebp
-	mov dword dword_4D5C84[ecx], eax
-	mov eax, dword dword_4D5C74[ecx]
+	mov dword cameraPosition[ecx], eax
+	mov eax, dword cameraCar[ecx]
 	mov edx, [esp+1Ch]
 	mov eax, [eax+0A0h]
 	add eax, edx
 	mov dword dword_4D5C88[ecx], eax
-	mov eax, dword dword_4D5C74[ecx]
+	mov eax, dword cameraCar[ecx]
 	mov ebx, [esp+20h]
 	mov eax, [eax+0A4h]
 	add eax, ebx
@@ -99291,9 +99291,9 @@ loc_44E7A0:
 	pop ecx
 	pop ebx
 	ret
-;sub_44E490 endp
+;updateCameraChase endp
 
-sub_44E820: ;SUBROUTINE
+updateCameraNearChase: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -99313,7 +99313,7 @@ sub_44E820: ;SUBROUTINE
 	movsd
 	movsd
 	movsd
-	mov ecx, dword dword_4D5C74[eax]
+	mov ecx, dword cameraCar[eax]
 	test ebx, ebx
 	jz loc_44E865
 	cmp dword [dword_5227A8], 0
@@ -99332,7 +99332,7 @@ loc_44E865:
 	mov dword dword_4D5D74[eax], edi
 	mov dword dword_4D5D78[eax], esi
 	mov dword dword_4D5D68[eax], esi
-	mov edx, dword dword_4D5C74[eax]
+	mov edx, dword cameraCar[eax]
 	mov dword dword_4D5D64[eax], esi
 	cmp dword [edx+100h], 0E666h
 	jge loc_44E8F5
@@ -99401,12 +99401,12 @@ loc_44E968:
 	test edi, edi
 	jnz loc_44EAAA
 	lea ebx, [esp+18h]
-	mov edx, dword dword_4D5C74[ecx]
+	mov edx, dword cameraCar[ecx]
 	lea eax, [esp+0Ch]
 	add edx, 0C4h
 	mov edi, esp
 	call sub_480720
-	lea esi, dword dword_4D5C90[ecx]
+	lea esi, dword cameraOffset[ecx]
 	mov eax, dword dword_4D5D70[ecx]
 	movsd
 	movsd
@@ -99433,7 +99433,7 @@ loc_44E9C1:
 	add eax, esi
 	shl ecx, 4
 	mov ebp, [esp+4]
-	mov dword dword_4D5C90[ecx], eax
+	mov dword cameraOffset[ecx], eax
 	mov eax, [esp+1Ch]
 	mov edx, [esp+24h]
 	sub eax, ebp
@@ -99453,17 +99453,17 @@ loc_44E9C1:
 	adc eax, edx
 	add eax, ebx
 	mov dword dword_4D5C98[ecx], eax
-	mov eax, dword dword_4D5C74[ecx]
-	mov edi, dword dword_4D5C90[ecx]
+	mov eax, dword cameraCar[ecx]
+	mov edi, dword cameraOffset[ecx]
 	mov eax, [eax+9Ch]
 	add eax, edi
-	mov dword dword_4D5C84[ecx], eax
-	mov eax, dword dword_4D5C74[ecx]
+	mov dword cameraPosition[ecx], eax
+	mov eax, dword cameraCar[ecx]
 	mov ebp, dword dword_4D5C94[ecx]
 	mov eax, [eax+0A0h]
 	add eax, ebp
 	mov dword dword_4D5C88[ecx], eax
-	mov eax, dword dword_4D5C74[ecx]
+	mov eax, dword cameraCar[ecx]
 	mov edx, dword dword_4D5C98[ecx]
 	mov eax, [eax+0A4h]
 	add eax, edx
@@ -99487,7 +99487,7 @@ loc_44EA89:
 	lea edx, [ebx-1]
 	mov dword dword_4D5D7C[eax], edx
 	mov eax, ebp
-	call sub_44EC50
+	call updateCameraCrashRecovery
 	add esp, 28h
 	pop ebp
 	pop edi
@@ -99504,23 +99504,23 @@ loc_44EAA3:
 loc_44EAAA:
 	mov ebx, [esp+14h]
 	lea eax, [esp+0Ch]
-	mov edx, dword dword_4D5C74[ecx]
+	mov edx, dword cameraCar[ecx]
 	neg ebx
 	add edx, 0C4h
 	mov [esp+14h], ebx
 	lea ebx, [esp+18h]
 	call sub_480720
-	mov eax, dword dword_4D5C74[ecx]
+	mov eax, dword cameraCar[ecx]
 	mov esi, [esp+18h]
 	mov eax, [eax+9Ch]
 	add eax, esi
-	mov dword dword_4D5C84[ecx], eax
-	mov eax, dword dword_4D5C74[ecx]
+	mov dword cameraPosition[ecx], eax
+	mov eax, dword cameraCar[ecx]
 	mov edi, [esp+1Ch]
 	mov eax, [eax+0A0h]
 	add eax, edi
 	mov dword dword_4D5C88[ecx], eax
-	mov eax, dword dword_4D5C74[ecx]
+	mov eax, dword cameraCar[ecx]
 	mov ebp, [esp+20h]
 	mov eax, [eax+0A4h]
 	add eax, ebp
@@ -99533,9 +99533,9 @@ loc_44EAAA:
 	pop ecx
 	pop ebx
 	ret
-;sub_44E820 endp
+;updateCameraNearChase endp
 
-sub_44EB20: ;SUBROUTINE
+updateCameraInCar: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -99550,7 +99550,7 @@ sub_44EB20: ;SUBROUTINE
 	shl edx, 4
 	add edx, ebp
 	shl edx, 4
-	cmp byte byte_4D5C7C[edx], 0
+	cmp byte cameraMode[edx], 0
 	jnz loc_44EB25
 	mov esi, dword_44B0EC
 
@@ -99562,7 +99562,7 @@ loc_44EB25:
 	shl esi, 4
 	add esi, ebp
 	shl esi, 4
-	mov edx, dword dword_4D5C78[esi]
+	mov edx, dword cameraTargetCar[esi]
 	mov eax, [esp+4]
 	mov edx, [edx+100h]
 	imul edx
@@ -99581,21 +99581,21 @@ loc_44EB6C:
 	add esi, ebp
 	shl esi, 4
 	lea ebx, [esp+0Ch]
-	mov edx, dword dword_4D5C74[esi]
+	mov edx, dword cameraCar[esi]
 	mov eax, esp
 	add edx, 0C4h
 	call sub_480720
-	mov eax, dword dword_4D5C74[esi]
+	mov eax, dword cameraCar[esi]
 	mov ebx, [esp+0Ch]
 	mov eax, [eax+9Ch]
 	add eax, ebx
-	mov dword dword_4D5C84[esi], eax
-	mov eax, dword dword_4D5C74[esi]
+	mov dword cameraPosition[esi], eax
+	mov eax, dword cameraCar[esi]
 	mov edi, [esp+10h]
 	mov eax, [eax+0A0h]
 	add eax, edi
 	mov dword dword_4D5C88[esi], eax
-	mov eax, dword dword_4D5C74[esi]
+	mov eax, dword cameraCar[esi]
 	mov edx, [esp+14h]
 	mov eax, [eax+0A4h]
 	add eax, edx
@@ -99603,18 +99603,18 @@ loc_44EB6C:
 	mov dword dword_4D5C8C[esi], eax
 	test ecx, ecx
 	jnz loc_44EC3C
-	mov eax, dword dword_4D5C74[esi]
+	mov eax, dword cameraCar[esi]
 	mov ecx, 9
-	lea edi, dword dword_4D5C9C[esi]
+	lea edi, dword cameraMatrix[esi]
 	lea esi, [eax+0C4h]
 	rep movsd
 	mov esi, ebp
 	shl esi, 4
 	add esi, ebp
 	shl esi, 4
-	cmp byte byte_4D5C7C[esi], 0
+	cmp byte cameraMode[esi], 0
 	jnz loc_44EBF9
-	lea eax, dword dword_4D5C9C[esi]
+	lea eax, dword cameraMatrix[esi]
 	push eax
 	call cockpit_adjust_camera_wrap
 	add esp, 4
@@ -99643,15 +99643,15 @@ loc_44EBF9:
 	ret
 
 loc_44EC3C:
-	mov edx, dword_4D5C74
+	mov edx, cameraCar
 	add edx, esi
 	mov eax, ebp
 	add edx, 28h
 	call sub_44EE20
 	jmp loc_44EBF9
-;sub_44EB20 endp
+;updateCameraInCar endp
 
-sub_44EC50: ;SUBROUTINE
+updateCameraCrashRecovery: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -99670,7 +99670,7 @@ sub_44EC50: ;SUBROUTINE
 	movsd
 	movsd
 	movsd
-	mov eax, dword dword_4D5C74[ecx]
+	mov eax, dword cameraCar[ecx]
 	mov ecx, dword dword_4D5D6C[ecx]
 	mov [esp+24h], eax
 	xor ecx, edx
@@ -99683,12 +99683,12 @@ loc_44EC8D:
 	add ecx, ebp
 	shl ecx, 4
 	lea ebx, [esp+18h]
-	mov edx, dword dword_4D5C74[ecx]
+	mov edx, dword cameraCar[ecx]
 	mov eax, esp
 	add edx, 118h
 	lea edi, [esp+0Ch]
 	call sub_480720
-	lea esi, dword dword_4D5C90[ecx]
+	lea esi, dword cameraOffset[ecx]
 	movsd
 	movsd
 	movsd
@@ -99702,7 +99702,7 @@ loc_44EC8D:
 	adc eax, edx
 	add eax, ebx
 	mov edi, [esp+10h]
-	mov dword dword_4D5C90[ecx], eax
+	mov dword cameraOffset[ecx], eax
 	mov eax, [esp+1Ch]
 	mov edx, 51Eh
 	sub eax, edi
@@ -99722,17 +99722,17 @@ loc_44EC8D:
 	adc eax, edx
 	add eax, ebx
 	mov dword dword_4D5C98[ecx], eax
-	mov eax, dword dword_4D5C74[ecx]
-	mov edi, dword dword_4D5C90[ecx]
+	mov eax, dword cameraCar[ecx]
+	mov edi, dword cameraOffset[ecx]
 	mov eax, [eax+9Ch]
 	add eax, edi
-	mov dword dword_4D5C84[ecx], eax
-	mov eax, dword dword_4D5C74[ecx]
+	mov dword cameraPosition[ecx], eax
+	mov eax, dword cameraCar[ecx]
 	mov edx, dword dword_4D5C94[ecx]
 	mov eax, [eax+0A0h]
 	add eax, edx
 	mov dword dword_4D5C88[ecx], eax
-	mov eax, dword dword_4D5C74[ecx]
+	mov eax, dword cameraCar[ecx]
 	mov ebx, dword dword_4D5C98[ecx]
 	mov eax, [eax+0A4h]
 	add eax, ebx
@@ -99744,13 +99744,13 @@ loc_44EC8D:
 	mov edi, [eax+288h]
 	test edi, edi
 	jnz loc_44EDC2
-	mov eax, dword dword_4D5C74[ecx]
+	mov eax, dword cameraCar[ecx]
 	mov eax, [eax+0DCh]
 	shl eax, 3
 	neg eax
-	mov dword dword_4D5C90[ecx], eax
+	mov dword cameraOffset[ecx], eax
 	mov dword dword_4D5C94[ecx], 10000h
-	mov eax, dword dword_4D5C74[ecx]
+	mov eax, dword cameraCar[ecx]
 	mov eax, [eax+0E4h]
 	shl eax, 3
 	mov dword dword_4D5D7C[ecx], edi
@@ -99790,7 +99790,7 @@ loc_44EDD5:
 loc_44EE13:
 	mov dword dword_4D5D70[ecx], 32h
 	jmp loc_44EDD5
-;sub_44EC50 endp
+;updateCameraCrashRecovery endp
 
 sub_44EE20: ;SUBROUTINE
 	push ebx
@@ -99802,7 +99802,7 @@ sub_44EE20: ;SUBROUTINE
 	shl eax, 4
 	add eax, ecx
 	shl eax, 4
-	mov eax, dword dword_4D5C74[eax]
+	mov eax, dword cameraCar[eax]
 	mov ecx, [eax+0C4h]
 	mov [edx], ecx
 	neg ecx
@@ -99869,7 +99869,7 @@ loc_44EEE0:
 	shl eax, 4
 	add eax, edx
 	shl eax, 4
-	cmp byte byte_4D5C7C[eax], 5
+	cmp byte cameraMode[eax], 5
 	jz loc_44EF00
 	pop edx
 	ret
@@ -99906,7 +99906,7 @@ loc_44EF60:
 	shl eax, 4
 	add eax, ecx
 	shl eax, 4
-	mov bl, byte byte_4D5C7C[eax]
+	mov bl, byte cameraMode[eax]
 	cmp bl, 5
 	jz loc_44EF81
 	pop edx
@@ -99931,7 +99931,7 @@ loc_44EF81:
 	fstp dword [flt_5118B4]
 	mov dword [dword_5118B0], ecx
 	mov ecx, dword [dword_4DAC1C]
-	mov byte byte_4D5C7C[eax], bh
+	mov byte cameraMode[eax], bh
 	mov dword [dword_5118C0], ecx
 	mov ecx, dword [dword_4DAC20]
 	mov eax, edx
@@ -99942,7 +99942,7 @@ loc_44EF81:
 	shl eax, 4
 	add eax, edx
 	shl eax, 4
-	mov byte byte_4D5C7C[eax], bl
+	mov byte cameraMode[eax], bl
 	pop edx
 	pop ecx
 	pop ebx
@@ -99976,7 +99976,7 @@ sub_44F070: ;SUBROUTINE
 	push ebp
 	sub esp, 5Ch
 	mov esi, 1
-	mov eax, dword [dword_511E3C]
+	mov eax, dword [allCarCount]
 	sub eax, esi
 	mov edi, 4
 	mov [esp+54h], eax
@@ -100013,11 +100013,11 @@ loc_44F0C4:
 loc_44F0D7:
 	cmp dword [dword_512228], 0
 	jz loc_44F130
-	mov esi, dword [dword_511E3C]
+	mov esi, dword [allCarCount]
 	xor ecx, ecx
 	test esi, esi
 	jle loc_44F10C
-	mov edx, dword [dword_511E3C]
+	mov edx, dword [allCarCount]
 	xor eax, eax
 
 loc_44F0F4:
@@ -100031,7 +100031,7 @@ loc_44F0F4:
 	jl loc_44F0F4
 
 loc_44F10C:
-	mov edi, dword [dword_511E3C]
+	mov edi, dword [allCarCount]
 	test edi, edi
 	jle loc_44F130
 	lea ecx, 0[edi*4]
@@ -100045,7 +100045,7 @@ loc_44F11F:
 	jl loc_44F11F
 
 loc_44F130:
-	mov ebp, dword [dword_511E3C]
+	mov ebp, dword [allCarCount]
 	xor eax, eax
 	test ebp, ebp
 	jle loc_44F158
@@ -100054,7 +100054,7 @@ loc_44F130:
 loc_44F13E:
 	mov edx, dword dword_511AC8[edi]
 	mov [edx+1F0h], eax
-	mov edx, dword [dword_511E3C]
+	mov edx, dword [allCarCount]
 	inc eax
 	add edi, 4
 	cmp eax, edx
@@ -100062,7 +100062,7 @@ loc_44F13E:
 
 loc_44F158:
 	mov edi, 1
-	mov eax, dword [dword_511E3C]
+	mov eax, dword [allCarCount]
 	sub eax, edi
 	mov ebp, 4
 	mov [esp+50h], eax
@@ -100121,19 +100121,19 @@ sub_44F1E0: ;SUBROUTINE
 	push ecx
 	push edx
 	push esi
-	mov edx, dword [dword_511E3C]
+	mov edx, dword [allCarCount]
 	xor ebx, ebx
 	test edx, edx
 	jle loc_44F20F
 	xor esi, esi
 
 loc_44F1F2:
-	mov ecx, dword dword_511B48[esi]
+	mov ecx, dword allCars[esi]
 	cmp byte [ecx+8Dh], 0
 	jnz loc_44F219
 
 loc_44F201:
-	mov ecx, dword [dword_511E3C]
+	mov ecx, dword [allCarCount]
 	inc ebx
 	add esi, 4
 	cmp ebx, ecx
@@ -100419,57 +100419,57 @@ sub_44F4E0: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
-	mov edx, dword [dword_511E3C]
+	mov edx, dword [allCarCount]
 	xor esi, esi
 	test edx, edx
 	jle loc_44F63F
 	xor ecx, ecx
 
 loc_44F4F8:
-	mov ebx, dword dword_511B48[ecx]
+	mov ebx, dword allCars[ecx]
 	mov eax, dword [dword_540F54]
 	mov edx, [ebx+36Ch]
 	call sub_471430
-	mov ebx, dword dword_511B48[ecx]
+	mov ebx, dword allCars[ecx]
 	mov eax, dword [dword_540F54]
 	mov edx, [ebx+374h]
 	call sub_471430
-	mov ebx, dword dword_511B48[ecx]
+	mov ebx, dword allCars[ecx]
 	test byte [ebx+1F4h], 1
 	jnz loc_44F646
 
 loc_44F537:
-	mov ebx, dword dword_511B48[ecx]
+	mov ebx, dword allCars[ecx]
 	mov eax, dword [dword_540F54]
 	mov edx, [ebx+37Ch]
 	call sub_471430
-	mov ebx, dword dword_511B48[ecx]
+	mov ebx, dword allCars[ecx]
 	mov eax, dword [dword_540F54]
 	mov edx, [ebx+380h]
 	call sub_471430
-	mov ebx, dword dword_511B48[ecx]
+	mov ebx, dword allCars[ecx]
 	mov eax, dword [dword_540F50]
 	mov edx, [ebx+384h]
 	call sub_471430
-	mov ebx, dword dword_511B48[ecx]
+	mov ebx, dword allCars[ecx]
 	mov eax, dword [dword_540F54]
 	mov edx, [ebx+38Ch]
 	call sub_471430
-	mov ebx, dword dword_511B48[ecx]
+	mov ebx, dword allCars[ecx]
 	mov eax, dword [dword_540F54]
 	mov edx, [ebx+390h]
 	call sub_471430
-	mov eax, dword dword_511B48[ecx]
+	mov eax, dword allCars[ecx]
 	call sub_4784D0
 	test eax, eax
 	jz loc_44F5C9
 	mov edx, sub_478360
 	mov eax, dword [dword_540F54]
-	mov ebx, dword dword_511B48[ecx]
+	mov ebx, dword allCars[ecx]
 	call sub_471430
 
 loc_44F5C9:
-	mov ebx, dword dword_511B48[ecx]
+	mov ebx, dword allCars[ecx]
 	test byte [ebx+1F4h], 4
 	jz loc_44F65B
 	mov eax, dword [dword_540F50]
@@ -100478,13 +100478,13 @@ loc_44F5E1:
 	mov edx, [ebx+388h]
 	call sub_471430
 	mov edx, esi
-	mov eax, dword dword_511B48[ecx]
+	mov eax, dword allCars[ecx]
 	call sub_44FCB0
-	mov eax, dword dword_511B48[ecx]
+	mov eax, dword allCars[ecx]
 	xor edi, edi
 	call sub_4848FC
 	mov ebp, dword dword_511B88[ecx]
-	mov dword dword_511B48[ecx], edi
+	mov dword allCars[ecx], edi
 	test ebp, ebp
 	jz loc_44F61C
 	mov dword dword_511B88[ecx], edi
@@ -100496,7 +100496,7 @@ loc_44F61C:
 	mov dword dword_5118E8[ecx], ebx
 
 loc_44F62D:
-	mov ebx, dword [dword_511E3C]
+	mov ebx, dword [allCarCount]
 	inc esi
 	add ecx, 4
 	cmp esi, ebx
@@ -100578,7 +100578,7 @@ loc_44F6FE:
 	add esi, ecx
 	cmp edi, esi
 	jge loc_44F8A4
-	mov esi, dword dword_511B48[ebp]
+	mov esi, dword allCars[ebp]
 	mov edx, edi
 	mov eax, esi
 	mov ecx, 6
@@ -101010,7 +101010,7 @@ sub_44FC40: ;SUBROUTINE
 	push edx
 	push esi
 	push edi
-	mov edx, dword [dword_511E3C]
+	mov edx, dword [allCarCount]
 	test edx, edx
 	jle loc_44FC74
 	lea ebx, 0[edx*4]
@@ -101025,7 +101025,7 @@ loc_44FC58:
 	jl loc_44FC58
 
 loc_44FC74:
-	mov ebx, dword [dword_511E3C]
+	mov ebx, dword [allCarCount]
 	xor ecx, ecx
 	test ebx, ebx
 	jle loc_44FCA0
@@ -101033,9 +101033,9 @@ loc_44FC74:
 
 loc_44FC82:
 	mov edx, ecx
-	mov eax, dword dword_511B48[ebx]
+	mov eax, dword allCars[ebx]
 	call sub_450000
-	mov esi, dword [dword_511E3C]
+	mov esi, dword [allCarCount]
 	inc ecx
 	add ebx, 4
 	cmp ecx, esi
@@ -101188,8 +101188,8 @@ loc_44FE52:
 	mov dword [ecx+378h], sub_474AF0
 	mov dword [ecx+37Ch], sub_4679E0
 	mov dword [ecx+380h], sub_460030
-	mov dword [ecx+384h], sub_462180
-	mov dword [ecx+388h], sub_461F50
+	mov dword [ecx+384h], moveCar
+	mov dword [ecx+388h], turnPlayerCar
 	mov dword [ecx+38Ch], sub_453860
 	mov dword [ecx+390h], sub_4505E0
 	mov bl, [ecx+1F4h]
@@ -101198,7 +101198,7 @@ loc_44FE52:
 	jz loc_44FEE9
 	mov dword [ecx+374h], sub_4589F0
 	mov dword [ecx+37Ch], sub_43D920
-	mov dword [ecx+388h], sub_461E80
+	mov dword [ecx+388h], turnOtherCar
 	mov dword [ecx+370h], 0
 
 loc_44FEE9:
@@ -101208,7 +101208,7 @@ loc_44FEE9:
 	mov dword [ecx+374h], 0
 	mov dword [ecx+378h], 0
 	mov dword [ecx+37Ch], sub_4740C0
-	mov dword [ecx+388h], sub_461E80
+	mov dword [ecx+388h], turnOtherCar
 	mov dword [ecx+390h], sub_473E60
 	mov dword [ecx+2ECh], 0
 
@@ -101217,7 +101217,7 @@ loc_44FF38:
 	jz loc_44FF67
 	cmp dword [dword_512210], 0
 	jz loc_44FF67
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jl loc_44FF67
 	mov dword [ecx+388h], sub_452F50
 	mov dword [ecx+384h], sub_453010
@@ -101824,7 +101824,7 @@ loc_4507EE:
 	mov edx, ebp
 
 loc_45080B:
-	call sub_488074
+	call gameRandom
 	shr eax, 0Ch
 	imul edx
 	shl edx, 10h
@@ -101837,7 +101837,7 @@ loc_45080B:
 	sar eax, 0Ch
 	add [ecx+664h], eax
 	mov edx, [ecx+67Ch]
-	call sub_488074
+	call gameRandom
 	shr eax, 0Ch
 	imul edx
 	shl edx, 10h
@@ -102625,7 +102625,7 @@ loc_451194:
 	jle loc_4512AD
 
 loc_4511A0:
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_4512C6
 	test eax, eax
 	jz loc_4512B4
@@ -102736,7 +102736,7 @@ loc_4512C6:
 	test eax, eax
 	jnz loc_4512DC
 	mov eax, dword [dword_51220C]
-	cmp esi, dword dword_511D08[eax*4]
+	cmp esi, dword racerCars[eax*4]
 	jnz loc_4511D7
 
 loc_4512DC:
@@ -102846,7 +102846,7 @@ loc_451377:
 	mov eax, ebx
 
 loc_45143E:
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_45148B
 	test eax, eax
 	jnz loc_451458
@@ -102881,7 +102881,7 @@ loc_45148B:
 	test eax, eax
 	jnz loc_4514A1
 	mov eax, dword [dword_51220C]
-	cmp esi, dword dword_511D08[eax*4]
+	cmp esi, dword racerCars[eax*4]
 	jnz loc_451233
 
 loc_4514A1:
@@ -104679,19 +104679,19 @@ sub_452BD0: ;SUBROUTINE
 	mov ebx, dword [dword_511E34]
 	mov edx, eax
 	mov ecx, [eax+21Ch]
-	mov eax, dword [dword_511E3C]
+	mov eax, dword [allCarCount]
 	mov ecx, [ecx+4]
-	mov dword dword_511B48[eax*4], edx
+	mov dword allCars[eax*4], edx
 	mov dword dword_511AC8[eax*4], edx
 	mov dword dword_511A88[eax*4], edx
 	mov dword [edx+1F4h], 0
 	mov [edx+1E8h], eax
-	mov edi, dword [dword_511E3C]
+	mov edi, dword [allCarCount]
 	mov eax, [edx+21Ch]
 	mov dword [edx+1ECh], 0FFFFFFFFh
 	inc edi
 	mov esi, [eax]
-	mov dword [dword_511E3C], edi
+	mov dword [allCarCount], edi
 	shl esi, 3
 	lea edi, [edx+1DCh]
 	add esi, aMcf1 ; "MCF1"
@@ -104779,20 +104779,20 @@ loc_452D39:
 	ret
 
 loc_452D4B:
-	mov eax, dword [dword_511E40]
+	mov eax, dword [racerCount]
 	mov [edx+1ECh], eax
-	mov dword dword_511D08[eax*4], edx
+	mov dword racerCars[eax*4], edx
 	or byte [edx+1F4h], 4
 	mov eax, dword [dword_511E44]
 	mov dword dword_511CC8[eax*4], edx
 	mov al, [edx+1F4h]
 	or al, 1
-	mov ebp, dword [dword_511E40]
+	mov ebp, dword [racerCount]
 	mov [edx+1F4h], al
 	mov eax, dword [dword_511E44]
 	inc ebp
 	inc eax
-	mov dword [dword_511E40], ebp
+	mov dword [racerCount], ebp
 	mov dword [dword_511E44], eax
 	jmp loc_452C62
 
@@ -104845,11 +104845,11 @@ sub_452E40: ;SUBROUTINE
 	mov dword [dword_511E44], edx
 	mov dword [dword_511E34], edx
 	mov dword [dword_511E4C], edx
-	mov dword [dword_511E40], edx
+	mov dword [racerCount], edx
 	mov dword [dword_511E30], edx
 	mov dword [dword_511E48], edx
 	mov dword [dword_511E38], edx
-	mov dword [dword_511E3C], edx
+	mov dword [allCarCount], edx
 	pop edx
 	ret
 ;sub_452E40 endp
@@ -105620,7 +105620,7 @@ sub_453780: ;SUBROUTINE
 loc_45378A:
 	push ecx
 	xor ecx, ecx
-	mov eax, sub_4537F0
+	mov eax, timerTick
 	mov dword [dword_4D6260], ecx
 	call sub_483AC0
 	pop ecx
@@ -105639,32 +105639,32 @@ sub_4537A0: ;SUBROUTINE
 loc_4537B4:
 	push ebx
 	mov ebx, 1
-	mov eax, sub_4537F0
+	mov eax, timerTick
 	mov dword [dword_4D6260], ebx
 	call sub_483A70
-	mov dword [dword_511E54], edx
-	mov dword [dword_511E58], edx
-	mov dword [dword_511E5C], edx
-	mov dword [dword_512A3C], edx
+	mov dword [tick128Hz], edx
+	mov dword [tick64Hz], edx
+	mov dword [tick32Hz], edx
+	mov dword [inputPacketsRead], edx
 	pop ebx
 	pop edx
 	ret
 ;sub_4537A0 endp
 
-sub_4537F0: ;SUBROUTINE
+timerTick: ;SUBROUTINE
 	push edx
-	inc dword [dword_511E54]
+	inc dword [tick128Hz]
 	mov edx, dword [dword_511E60]
 	inc dword [dword_511E60]
-	test byte [dword_511E54], 1
+	test byte [tick128Hz], 1
 	jnz loc_45381B
-	inc dword [dword_511E58]
+	inc dword [tick64Hz]
 	push eax
 	push ecx
 	call frame_tick_wrap ;The time of this physics step, for drawing between steps
 	pop ecx
 	pop eax
-	test byte [dword_511E58], 1
+	test byte [tick64Hz], 1
 	jz loc_45381D
 
 loc_45381B:
@@ -105673,28 +105673,28 @@ loc_45381B:
 
 loc_45381D:
 	push esi
-	mov esi, dword [dword_511E5C]
+	mov esi, dword [tick32Hz]
 	mov eax, dword_4EFCC8
 	inc esi
-	mov edx, dword [dword_511E50]
-	mov dword [dword_511E5C], esi
+	mov edx, dword [inputThreadEvent]
+	mov dword [tick32Hz], esi
 	call sub_489E20
 	pop esi
 	pop edx
 	ret
-;sub_4537F0 endp
+;timerTick endp
 
-sub_453840: ;SUBROUTINE
+inputThread: ;SUBROUTINE
 	call sub_489E0C
-	mov dword [dword_511E50], eax
+	mov dword [inputThreadEvent], eax
 
 loc_45384A:
-	mov eax, dword [dword_511E50]
+	mov eax, dword [inputThreadEvent]
 	call sub_489E5C
 	call sub_45BB50
 	call sub_45BAD0
 	jmp loc_45384A
-;sub_453840 endp
+;inputThread endp
 
 sub_453860: ;SUBROUTINE
 	push ebx
@@ -105870,7 +105870,7 @@ loc_453A91:
 	test byte [ebp+180h], 80h
 	jz loc_453AA8
 	mov eax, ebp
-	call sub_4616E0
+	call updateCarShadow
 	mov eax, ebp
 	call sub_4610D0
 
@@ -106412,7 +106412,7 @@ sub_4540A0: ;SUBROUTINE
 	sub esp, 18h
 	mov ecx, eax
 	mov esi, 1
-	mov ah, byte [dword_540F48]
+	mov ah, byte [stepCounter]
 	xor edi, edi
 	mov ebp, esi
 	test ah, 4
@@ -106420,7 +106420,7 @@ sub_4540A0: ;SUBROUTINE
 	mov esi, 0FFFFFFFFh
 
 loc_4540C4:
-	test byte [dword_540F48], 8
+	test byte [stepCounter], 8
 	jz loc_4540D2
 	mov ebp, 0FFFFFFFFh
 
@@ -112898,7 +112898,7 @@ loc_458C16:
 	call sub_46FDA0
 	cmp dword [dword_51200C], 0
 	jz loc_458FD3
-	test byte [dword_540F48], 10h
+	test byte [stepCounter], 10h
 	jz loc_458FD3
 	mov ebx, 1
 	mov eax, asc_4CC788 ; " / "
@@ -113106,7 +113106,7 @@ loc_458FD3:
 	jmp loc_458CD7
 
 loc_459009:
-	test byte [dword_540F48], 10h
+	test byte [stepCounter], 10h
 	jz loc_458F2A
 	jmp loc_458F78
 
@@ -113218,7 +113218,7 @@ sub_459100: ;SUBROUTINE
 	push ebp
 	mov edx, eax
 	call sub_44B2A0
-	mov ecx, dword [dword_512208]
+	mov ecx, dword [playMode]
 	mov esi, eax
 	cmp ecx, 1
 	jnz loc_459262
@@ -113248,7 +113248,7 @@ loc_45915D:
 	mov dword [dword_512028], ebp
 
 loc_459171:
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	cmp eax, 200h
 	jge loc_459269
 	xor ebx, ebx
@@ -113256,7 +113256,7 @@ loc_459171:
 	mov dword [dword_512024], ebx
 
 loc_45918F:
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	sub eax, [esi+234h]
 	cmp eax, 140h
 	jge loc_4593AE
@@ -113350,7 +113350,7 @@ loc_4592BA:
 
 loc_4592D2:
 	mov eax, [esi+224h]
-	mov ebp, dword [dword_540F48]
+	mov ebp, dword [stepCounter]
 	add eax, 0C0h
 	cmp eax, ebp
 	jge loc_459373
@@ -113370,7 +113370,7 @@ loc_459311:
 	jz loc_459287
 
 loc_45931E:
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov ebp, [esi+234h]
 	sub eax, ebp
 	mov dword [dword_512024], eax
@@ -113394,7 +113394,7 @@ loc_459354:
 loc_459373:
 	cmp dword [dword_512008], 0
 	jz loc_4592F3
-	test byte [dword_540F48], 10h
+	test byte [stepCounter], 10h
 	jz loc_4592F3
 	cmp dword [dword_512070], 0
 	jnz loc_45918F
@@ -113563,7 +113563,7 @@ sub_459500: ;SUBROUTINE
 	push edi
 	push ebp
 	sub esp, 0FCh
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jz loc_45952C
 	cmp dword [dword_512214], 0
 	jz loc_459539
@@ -113651,7 +113651,7 @@ sub_4595F0: ;SUBROUTINE
 	xor edx, edx
 	mov [esp+1A0h], edx
 	xor edx, edx
-	mov ecx, dword [dword_512208]
+	mov ecx, dword [playMode]
 	mov [esp+194h], edx
 	cmp ecx, 1
 	jz loc_45966F
@@ -113684,7 +113684,7 @@ loc_45966F:
 	mov dword [dword_51205C], ecx
 
 loc_45968C:
-	mov esi, dword [dword_512208]
+	mov esi, dword [playMode]
 	cmp esi, 1
 	jnz loc_459889
 	mov eax, esi
@@ -116387,7 +116387,7 @@ loc_45B8E0:
 ;sub_45B890 endp
 
 sub_45B8F0: ;SUBROUTINE
-	mov eax, dword [dword_540F4C]
+	mov eax, dword [inputPacketsUsed]
 	and eax, 1Fh
 	mov eax, dword dword_512848[eax*4]
 	and eax, 1
@@ -116399,7 +116399,7 @@ sub_45B910: ;SUBROUTINE
 	push ecx
 	push esi
 	mov esi, dword [dword_512A40]
-	mov ecx, dword [dword_540F4C]
+	mov ecx, dword [inputPacketsUsed]
 	and ecx, 1Fh
 	lea ebx, 0[ecx*4]
 	mov cl, al
@@ -116407,7 +116407,7 @@ sub_45B910: ;SUBROUTINE
 	shl eax, cl
 	test dword dword_512848[ebx], eax
 	jz loc_45B970
-	mov eax, dword [dword_540F4C]
+	mov eax, dword [inputPacketsUsed]
 	lea ecx, [eax-1]
 	and eax, 1Fh
 	and ecx, 1Fh
@@ -116443,7 +116443,7 @@ sub_45B980: ;SUBROUTINE
 	push esi
 	mov ebx, edx
 	mov edx, 1
-	mov esi, dword [dword_540F4C]
+	mov esi, dword [inputPacketsUsed]
 	mov cl, al
 	and esi, 1Fh
 	shl edx, cl
@@ -116451,7 +116451,7 @@ sub_45B980: ;SUBROUTINE
 	test ebx, ebx
 	jz loc_45B9C9
 	mov ebx, dword dword_512848[eax]
-	mov eax, dword [dword_540F4C]
+	mov eax, dword [inputPacketsUsed]
 	dec eax
 	and eax, 1Fh
 	mov eax, dword dword_512848[eax*4]
@@ -116488,7 +116488,7 @@ sub_45B9E0: ;SUBROUTINE
 	push esi
 	mov ebx, edx
 	mov edx, 1
-	mov esi, dword [dword_540F4C]
+	mov esi, dword [inputPacketsUsed]
 	mov cl, al
 	and esi, 1Fh
 	shl edx, cl
@@ -116496,7 +116496,7 @@ sub_45B9E0: ;SUBROUTINE
 	test ebx, ebx
 	jz loc_45BA29
 	mov ebx, dword dword_5127C8[eax]
-	mov eax, dword [dword_540F4C]
+	mov eax, dword [inputPacketsUsed]
 	dec eax
 	and eax, 1Fh
 	mov eax, dword dword_5127C8[eax*4]
@@ -116619,7 +116619,7 @@ loc_45BAED:
 	ret
 
 loc_45BAF0:
-	inc dword [dword_4D9678]
+	inc dword [inputTickCounter]
 	pop edx
 	pop ebx
 	ret
@@ -116627,7 +116627,7 @@ loc_45BAF0:
 loc_45BAF9:
 	cmp dword [dword_4D967C], 0
 	jnz loc_45BAED
-	mov ebx, dword [dword_512208]
+	mov ebx, dword [playMode]
 	cmp ebx, 1
 	jz loc_45BB23
 	test ebx, ebx
@@ -116735,7 +116735,7 @@ loc_45BC0C:
 	cmp ebx, 8
 	jl loc_45BC00
 	add edi, 4
-	mov eax, dword [dword_512208]
+	mov eax, dword [playMode]
 	mov [edi-1], dl
 	cmp eax, 1
 	jz loc_45BC29
@@ -116771,7 +116771,7 @@ loc_45BC60:
 	add ecx, 4
 	cmp ebx, 20h
 	jl loc_45BC37
-	mov eax, dword [dword_512A3C]
+	mov eax, dword [inputPacketsRead]
 	inc eax
 	and eax, 1Fh
 	xor ebx, ebx
@@ -116800,11 +116800,11 @@ loc_45BCA6:
 	add ecx, 4
 	cmp ebx, 20h
 	jl loc_45BC7D
-	mov eax, dword [dword_512A3C]
+	mov eax, dword [inputPacketsRead]
 	inc eax
 	mov ecx, eax
 	and ecx, 1Fh
-	mov dword [dword_512A3C], eax
+	mov dword [inputPacketsRead], eax
 	mov dword dword_5127C8[ecx*4], edx
 	add esp, 4
 	pop ebp
@@ -121354,7 +121354,7 @@ sub_45F980: ;SUBROUTINE
 	mov dword [dword_512AA4], eax
 	test esi, esi
 	jnz loc_45FA39
-	mov edi, dword [dword_512208]
+	mov edi, dword [playMode]
 	test edi, edi
 	jnz loc_45FA2B
 
@@ -121367,7 +121367,7 @@ loc_45F9EE:
 	xor edx, edx
 
 loc_45F9F9:
-	mov ebx, dword [dword_512208]
+	mov ebx, dword [playMode]
 	xor ecx, ecx
 	cmp ebx, 1
 	jle loc_45FA40
@@ -123838,7 +123838,7 @@ loc_4616D6:
 	jmp loc_4615D1
 ;sub_4613E0 endp
 
-sub_4616E0: ;SUBROUTINE
+updateCarShadow: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -124032,7 +124032,7 @@ loc_4618CE:
 	add edx, eax
 	mov [esp+20h], edx
 	jmp loc_4617DE
-;sub_4616E0 endp
+;updateCarShadow endp
 
 sub_461960: ;SUBROUTINE
 	push ecx
@@ -124429,7 +124429,7 @@ loc_461E21:
 	jmp loc_461C5C
 ;sub_461960 endp
 
-sub_461E80: ;SUBROUTINE
+turnOtherCar: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -124501,9 +124501,9 @@ loc_461F23:
 	pop ecx
 	pop ebx
 	ret
-;sub_461E80 endp
+;turnOtherCar endp
 
-sub_461F50: ;SUBROUTINE
+turnPlayerCar: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -124575,7 +124575,7 @@ loc_461FF3:
 	pop ecx
 	pop ebx
 	ret
-;sub_461F50 endp
+;turnPlayerCar endp
 
 sub_462020: ;SUBROUTINE
 	push esi
@@ -124704,7 +124704,7 @@ loc_46214B:
 	ret 0Ch
 ;sub_462020 endp
 
-sub_462180: ;SUBROUTINE
+moveCar: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	cmp byte [eax+8Dh], 0
@@ -124748,7 +124748,7 @@ loc_46218E:
 	pop esi
 	pop ecx
 	ret
-;sub_462180 endp
+;moveCar endp
 
 sub_462200: ;SUBROUTINE
 	push esi
@@ -125299,10 +125299,10 @@ sub_462950: ;SUBROUTINE
 	push edi
 	sub esp, 0Ch
 	mov ecx, eax
-	cmp dword [dword_511E40], 2
+	cmp dword [racerCount], 2
 	jg loc_462BD6
 	mov edx, dword [dword_51220C]
-	mov edx, dword dword_511D08[edx*4]
+	mov edx, dword racerCars[edx*4]
 	mov eax, [eax+9Ch]
 	sub eax, [edx+9Ch]
 	test eax, eax
@@ -125310,7 +125310,7 @@ sub_462950: ;SUBROUTINE
 
 loc_462987:
 	mov ebx, dword [dword_51220C]
-	mov ebx, dword dword_511D08[ebx*4]
+	mov ebx, dword racerCars[ebx*4]
 	mov edx, eax
 	mov eax, [ecx+0A4h]
 	sub eax, [ebx+0A4h]
@@ -125326,17 +125326,17 @@ loc_4629B5:
 	add eax, edx
 	mov [ecx+88h], eax
 	mov eax, dword [dword_51220C]
-	mov edx, dword dword_511D08[eax*4]
+	mov edx, dword racerCars[eax*4]
 	mov edx, [edx+14h]
 	mov eax, [ecx+14h]
 	call sub_462F70
-	mov edi, dword [dword_511E40]
+	mov edi, dword [racerCount]
 	mov ebx, eax
 	cmp edi, 2
 	jnz loc_462A7D
 	mov eax, 1
 	sub eax, dword [dword_51220C]
-	mov edx, dword dword_511D08[eax*4]
+	mov edx, dword racerCars[eax*4]
 	mov eax, [ecx+9Ch]
 	sub eax, [edx+9Ch]
 	test eax, eax
@@ -125348,7 +125348,7 @@ loc_462A0B:
 	mov edx, eax
 	mov eax, 1
 	sub eax, edi
-	mov esi, dword dword_511D08[eax*4]
+	mov esi, dword racerCars[eax*4]
 	mov eax, [ecx+0A4h]
 	sub eax, [esi+0A4h]
 	test eax, eax
@@ -125371,7 +125371,7 @@ loc_462A4F:
 	mov [ecx+88h], eax
 	mov eax, 1
 	sub eax, esi
-	mov edx, dword dword_511D08[eax*4]
+	mov edx, dword racerCars[eax*4]
 	mov edx, [edx+14h]
 	mov eax, [ecx+14h]
 	call sub_462F70
@@ -126258,7 +126258,7 @@ loc_463478:
 loc_4634C3:
 	xor eax, eax
 	call sub_483EB0
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jle loc_4634F1
 	mov edx, 13h
 	mov eax, 1400h
@@ -126269,7 +126269,7 @@ loc_4634C3:
 
 loc_4634F1:
 	call sub_473B80
-	call sub_471B80 ;Funkcja gry
+	call raceLoop ;Funkcja gry
 	jmp loc_463478
 
 loc_463500:
@@ -126351,7 +126351,7 @@ loc_4635ED:
 	movsx eax, dx
 	cmp eax, edi
 	jge loc_46365A
-	mov esi, dword dword_511B48[eax*4]
+	mov esi, dword allCars[eax*4]
 	imul eax, 684h
 	mov edi, dword [dword_4D5EF8]
 	mov ecx, 684h
@@ -126405,7 +126405,7 @@ sub_463680: ;SUBROUTINE
 	call sub_473CE0
 	call sub_47F160
 	call sub_447040
-	mov edx, dword [dword_512208]
+	mov edx, dword [playMode]
 	cmp edx, 1
 	jnz loc_4636BE
 	mov eax, edx
@@ -126418,7 +126418,7 @@ loc_4636BE:
 	call sub_42E910
 	mov eax, 2
 	call sub_47D5E0
-;	mov ecx, dword_512208
+;	mov ecx, playMode
 ;	test ecx, ecx
 ;	jz loc_4636FE
 ;	cmp ecx, 1
@@ -126452,7 +126452,7 @@ loc_4636BE:
 	call sub_46F6C0
 	call sub_47A270
 	call sub_49F978
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jle loc_463793
 	call sub_472D10
 
@@ -132310,7 +132310,7 @@ sub_467A90: ;SUBROUTINE
 	jz loc_467B13
 	cmp dword [ebx+17Ch], 0
 	jnz loc_467B13
-	mov edx, dword [dword_511E3C]
+	mov edx, dword [allCarCount]
 	xor edi, edi
 	test edx, edx
 	jle loc_467B07
@@ -132319,12 +132319,12 @@ sub_467A90: ;SUBROUTINE
 	mov [esp+0Ch], eax
 
 loc_467AEF:
-	mov ecx, dword dword_511B48[esi]
+	mov ecx, dword allCars[esi]
 	cmp ecx, ebx
 	jnz loc_467B1D
 
 loc_467AF9:
-	mov ecx, dword [dword_511E3C]
+	mov ecx, dword [allCarCount]
 	inc edi
 	add esi, 4
 	cmp edi, ecx
@@ -133881,7 +133881,7 @@ loc_468E94:
 loc_468EA5:
 	cmp dword [edi+2B8h], 280000h
 	jge loc_468ED1
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov edx, eax
 	mov ecx, 4
 	sar edx, 1Fh
@@ -136073,7 +136073,7 @@ sub_46A620: ;SUBROUTINE
 	push ebp
 	sub esp, 0Ch
 	mov esi, eax
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_46A71D
 	cmp dword [eax+1E8h], 0
 	jz loc_46A711
@@ -136230,7 +136230,7 @@ loc_46A7E2:
 	shl eax, 6
 	cmp dword dword_512278[eax], 1
 	jnz loc_46A814
-	cmp dword [dword_540F48], 23Ch
+	cmp dword [stepCounter], 23Ch
 	jge loc_46A814
 	mov byte [esi+2D6h], 2
 
@@ -136245,7 +136245,7 @@ loc_46A814:
 	mov bl, [esi+2D6h]
 	cmp bl, 2
 	jnb loc_46A980
-	cmp dword [dword_512208], 2
+	cmp dword [playMode], 2
 	jl loc_46A862
 	mov ecx, dword [dword_51220C]
 	cmp ecx, [esi+1E8h]
@@ -136355,7 +136355,7 @@ loc_46A980:
 	jnz loc_46A8A1
 	cmp bl, [esi+2DAh]
 	jbe loc_46A8A1
-	cmp dword [dword_512208], 2
+	cmp dword [playMode], 2
 	jl loc_46A9F8
 	mov ebp, dword [dword_51220C]
 	cmp ebp, [esi+1E8h]
@@ -136408,7 +136408,7 @@ loc_46AA18:
 	jmp loc_46A88C
 
 loc_46AA21:
-	cmp dword [dword_512208], 2
+	cmp dword [playMode], 2
 	jl loc_46AA38
 	mov ebx, dword [dword_51220C]
 	cmp ebx, [esi+1E8h]
@@ -136514,7 +136514,7 @@ sub_46AB20: ;SUBROUTINE
 	push ebp
 	sub esp, 14h
 	mov ecx, eax
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_46AD15
 	cmp dword [eax+1E8h], 0
 	jz loc_46AD09
@@ -136634,7 +136634,7 @@ loc_46AC8B:
 	mov [ecx+2DAh], al
 	mov eax, [ecx+2ECh]
 	mov al, [eax+8]
-	mov esi, dword [dword_512208]
+	mov esi, dword [playMode]
 	mov [ecx+2DBh], al
 	cmp esi, 2
 	jl loc_46ADAA
@@ -136693,7 +136693,7 @@ loc_46AD3D:
 	mov eax, [ecx+2ECh]
 	mov [ecx+2DAh], bl
 	mov al, [eax+8]
-	mov edx, dword [dword_512208]
+	mov edx, dword [playMode]
 	mov [ecx+2DBh], al
 	cmp edx, 2
 	jl loc_46AEBF
@@ -136743,7 +136743,7 @@ loc_46ADDD:
 	mov eax, [ecx+2ECh]
 	mov al, [eax+8]
 	mov [ecx+2DBh], al
-	cmp dword [dword_512208], 2
+	cmp dword [playMode], 2
 	jl loc_46AE3C
 	mov edx, dword [dword_51220C]
 	cmp edx, [ecx+1E8h]
@@ -136781,7 +136781,7 @@ loc_46AE5E:
 	mov eax, [ecx+2ECh]
 	mov [ecx+2DAh], bl
 	mov al, [eax+8]
-	mov edi, dword [dword_512208]
+	mov edi, dword [playMode]
 	mov [ecx+2DBh], al
 	cmp edi, 2
 	jl loc_46AEBF
@@ -138818,7 +138818,7 @@ sub_46C710: ;SUBROUTINE
 	mov edi, eax
 	mov eax, dword [dword_51220C]
 	xor edx, edx
-	mov eax, dword dword_511D08[eax*4]
+	mov eax, dword racerCars[eax*4]
 	mov dword [dword_4D9548], edx
 	call sub_46EA10
 	mov word [word_4D9530], ax
@@ -138827,7 +138827,7 @@ sub_46C710: ;SUBROUTINE
 	mov eax, dword [dword_5222E0]
 	xor esi, esi
 	call sub_44B660
-	mov ecx, dword [dword_511E3C]
+	mov ecx, dword [allCarCount]
 	mov [esp], eax
 	test ecx, ecx
 	jle loc_46C781
@@ -138840,7 +138840,7 @@ loc_46C760:
 
 loc_46C769:
 	mov ebx, [esp+4]
-	mov eax, dword [dword_511E3C]
+	mov eax, dword [allCarCount]
 	add ebp, 20h
 	add ebx, 4
 	inc esi
@@ -138849,7 +138849,7 @@ loc_46C769:
 	jl loc_46C760
 
 loc_46C781:
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov dword [dword_4D928C], eax
 	add esp, 8
 	pop ebp
@@ -138863,30 +138863,30 @@ loc_46C781:
 loc_46C795:
 	mov ecx, [esp+4]
 	mov eax, dword [dword_5222E0]
-	mov ecx, dword dword_511B48[ecx]
+	mov ecx, dword allCars[ecx]
 	call sub_44B2C0
 	cmp eax, ecx
 	jnz loc_46C7C2
 	mov ebx, [esp]
 	test ebx, ebx
 	jz loc_46C769
-	cmp dword [dword_5222DC], 1
+	cmp dword [currentView], 1
 	jz loc_46C769
 	cmp ebx, 1
 	jz loc_46C769
 
 loc_46C7C2:
 	mov eax, ecx
-	call sub_4616E0
+	call updateCarShadow
 	cmp dword [ecx+16Ch], 0
 	jz loc_46C807
-	mov edx, dword [dword_540F48]
+	mov edx, dword [stepCounter]
 	cmp edx, [ecx+630h]
 	jz loc_46C7E6
 	inc dword [ecx+62Ch]
 
 loc_46C7E6:
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov [ecx+630h], eax
 	test byte [ecx+62Ch], 1
 	jz loc_46C807
@@ -138929,7 +138929,7 @@ sub_46C820: ;SUBROUTINE
 	jz loc_46C977
 
 loc_46C87B:
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_46C89F
 	mov edx, 12C000h
 	mov ebx, 1E0000h
@@ -138949,7 +138949,7 @@ loc_46C89F:
 	mov [esp+18h], edi
 
 loc_46C8BC:
-	mov edx, dword [dword_511E3C]
+	mov edx, dword [allCarCount]
 	xor edi, edi
 	test edx, edx
 	jle loc_46C94C
@@ -138957,8 +138957,8 @@ loc_46C8BC:
 	xor ebp, ebp
 
 loc_46C8D0:
-	mov edx, dword [dword_512208]
-	mov esi, dword dword_511B48[ebp]
+	mov edx, dword [playMode]
+	mov esi, dword allCars[ebp]
 	cmp edx, 1
 	jnz loc_46C984
 	mov eax, dword [dword_5222E0]
@@ -138968,7 +138968,7 @@ loc_46C8D0:
 loc_46C8F2:
 	mov eax, [esi+14h]
 	call sub_462F70
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jl loc_46C924
 	mov edx, dword [dword_51221C]
 	cmp edx, 3
@@ -138987,7 +138987,7 @@ loc_46C931:
 	mov dword dword_513658[ebx], 0FFFFFFFFh
 
 loc_46C93B:
-	mov esi, dword [dword_511E3C]
+	mov esi, dword [allCarCount]
 	add ebp, 4
 	inc edi
 	add ebx, 20h
@@ -139018,7 +139018,7 @@ loc_46C977:
 
 loc_46C984:
 	mov eax, dword [dword_51220C]
-	mov edx, dword dword_511D08[eax*4]
+	mov edx, dword racerCars[eax*4]
 	mov edx, [edx+14h]
 	jmp loc_46C8F2
 
@@ -139296,7 +139296,7 @@ sub_46CC50: ;SUBROUTINE
 	mov [esp], eax
 	mov edi, edx
 	mov esi, ebx
-	mov edx, dword [dword_511E3C]
+	mov edx, dword [allCarCount]
 	xor ecx, ecx
 	test edx, edx
 	jle loc_46CCFF
@@ -139316,7 +139316,7 @@ loc_46CC72:
 loc_46CC9E:
 	cmp dword [dword_512248], 0
 	jnz loc_46CCCA
-	mov ebx, dword dword_511B48[edx]
+	mov ebx, dword allCars[edx]
 	mov ebx, [ebx+21Ch]
 	cmp dword [ebx], 0Fh
 	jg loc_46CCCA
@@ -139337,7 +139337,7 @@ loc_46CCD5:
 	mov dword [dword_5222A8], ebp
 
 loc_46CCEA:
-	mov ebx, dword [dword_511E3C]
+	mov ebx, dword [allCarCount]
 	add edx, 4
 	inc ecx
 	add eax, 20h
@@ -139389,7 +139389,7 @@ loc_46CD6D:
 	jmp loc_46CCEA
 
 loc_46CD8B:
-	mov ebx, dword dword_511B48[edx]
+	mov ebx, dword allCars[edx]
 	cmp dword [ebx+17Ch], 0
 	jnz loc_46CD6D
 	cmp dword [ebx+100h], 0CCCCh
@@ -139402,7 +139402,7 @@ loc_46CD8B:
 	jmp loc_46CCEA
 
 loc_46CC50_max:
-	mov edx, dword [dword_511E3C]
+	mov edx, dword [allCarCount]
 	xor ecx, ecx
 	test edx, edx
 	jle loc_46CC50_max_done
@@ -139414,7 +139414,7 @@ loc_46CC50_max_loop:
 	mov dword dword_513664[eax], 0
 	test ebx, ebx
 	jl loc_46CC50_max_next
-	mov ebx, dword dword_511B48[edx]
+	mov ebx, dword allCars[edx]
 	mov ebx, [ebx+21Ch]
 	cmp dword [ebx], 0Fh
 	jg loc_46CC50_max_clear
@@ -139427,7 +139427,7 @@ loc_46CC50_max_next:
 	add edx, 4
 	add eax, 20h
 	inc ecx
-	mov ebx, dword [dword_511E3C]
+	mov ebx, dword [allCarCount]
 	cmp ecx, ebx
 	jl loc_46CC50_max_loop
 
@@ -139928,48 +139928,48 @@ loc_46D413:
 	jle loc_46D8E6
 
 loc_46D46E:
-	mov edx, dword dword_511B48[eax*4]
+	mov edx, dword allCars[eax*4]
 	mov ecx, [esp+8Ch]
 	mov edx, [edx+56Ch]
 	mov [ecx+568h], edx
-	mov edx, dword dword_511B48[eax*4]
+	mov edx, dword allCars[eax*4]
 	mov edx, [edx+56Ch]
 	mov [ecx+56Ch], edx
-	mov edx, dword dword_511B48[eax*4]
+	mov edx, dword allCars[eax*4]
 	mov edx, [edx+570h]
 	mov [ecx+570h], edx
-	mov edx, dword dword_511B48[eax*4]
+	mov edx, dword allCars[eax*4]
 	mov edx, [edx+628h]
 	mov [ecx+628h], edx
-	mov edx, dword dword_511B48[eax*4]
+	mov edx, dword allCars[eax*4]
 	mov edx, [edx+0B4h]
 	mov [ecx+0B4h], edx
-	mov edx, dword dword_511B48[eax*4]
+	mov edx, dword allCars[eax*4]
 	mov edx, [edx+0B8h]
 	mov [ecx+0B8h], edx
-	mov edx, dword dword_511B48[eax*4]
+	mov edx, dword allCars[eax*4]
 	mov edx, [edx+0F4h]
 	mov [ecx+0F4h], edx
-	mov edx, dword dword_511B48[eax*4]
+	mov edx, dword allCars[eax*4]
 	mov edx, [edx+0F8h]
 	mov [ecx+0F8h], edx
-	mov edx, dword dword_511B48[eax*4]
+	mov edx, dword allCars[eax*4]
 	mov edx, [edx+108h]
 	mov [ecx+108h], edx
-	mov edx, dword dword_511B48[eax*4]
+	mov edx, dword allCars[eax*4]
 	mov edx, [edx+10Ch]
 	mov [ecx+10Ch], edx
-	mov edx, dword dword_511B48[eax*4]
+	mov edx, dword allCars[eax*4]
 	mov edx, [edx+110h]
 	mov [ecx+110h], edx
-	mov edx, dword dword_511B48[eax*4]
+	mov edx, dword allCars[eax*4]
 	mov edx, [edx+114h]
 	mov [ecx+114h], edx
-	mov edx, dword dword_511B48[eax*4]
+	mov edx, dword allCars[eax*4]
 	mov edx, [edx+114h]
 	mov [ecx+114h], edx
 	mov edi, [esp+8Ch]
-	mov esi, dword dword_511B48[eax*4]
+	mov esi, dword allCars[eax*4]
 	mov ecx, 1Eh
 	lea edi, [edi+60Ch]
 	lea esi, [esi+60Ch]
@@ -141345,7 +141345,7 @@ sub_46E610: ;SUBROUTINE
 	push edi
 	push ebp
 	mov esi, eax
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov ecx, dword [dword_4D928C]
 	xor edi, edi
 	cmp eax, ecx
@@ -141383,7 +141383,7 @@ loc_46E67D:
 	jle loc_46E735
 
 loc_46E69A:
-	call sub_488074
+	call gameRandom
 	shr eax, 8
 	mov edx, ecx
 	imul edx
@@ -141397,7 +141397,7 @@ loc_46E69A:
 	sar eax, 0Ch
 	test eax, eax
 	jle loc_46E762
-	call sub_488074
+	call gameRandom
 	shr eax, 8
 	mov edx, ecx
 	imul edx
@@ -141460,7 +141460,7 @@ loc_46E73F:
 	jmp loc_46E69A
 
 loc_46E762:
-	call sub_488074
+	call gameRandom
 	shr eax, 8
 	mov edx, ecx
 	imul edx
@@ -141564,7 +141564,7 @@ loc_46E89C:
 	mov eax, esi
 
 loc_46E8AC:
-	mov edx, dword [dword_540F48]
+	mov edx, dword [stepCounter]
 	cmp edx, dword [dword_4D928C]
 	jz loc_46E8C0
 	inc dword [ecx+648h]
@@ -142974,7 +142974,7 @@ loc_46F78D:
 	ret
 ;sub_46F760 endp
 
-sub_46F7A0: ;SUBROUTINE
+drawFrame: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -142985,14 +142985,14 @@ sub_46F7A0: ;SUBROUTINE
 	call any_aspect_frame_wrap
 	mov eax, dword [dword_5222D0]
 	call sub_46F930
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jz loc_46F89A
 	push 0
 	xor ecx, ecx
 	xor ebx, ebx
 	xor edx, edx
 	xor eax, eax
-	call sub_46F980
+	call drawView
 	call sub_cockpit_prepare
 	cmp dword [dword_5222D0], 0
 	jnz loc_46F841
@@ -143029,7 +143029,7 @@ loc_mirror_render:
 	push ebp
 	mov eax, 1
 	xor edx, edx
-	call sub_46F980
+	call drawView
 	cmp dword [dword_cockpitState], 0
 	jz loc_46F81D
 	push 0FFFFFFFFh
@@ -143053,7 +143053,7 @@ loc_mirror_render:
 	xor ebx, ebx
 	xor edx, edx
 	mov eax, 1
-	call sub_46F980
+	call drawView
 	push 0FFFFFFFFh
 	call cockpit_mirror_target_wrap
 	add esp, 4
@@ -143065,7 +143065,7 @@ loc_46F81D:
 	xor ecx, ecx
 	xor ebx, ebx
 	xor edx, edx
-	call sub_46F980
+	call drawView
 	push 0
 	mov eax, 3
 	xor ecx, ecx
@@ -143073,7 +143073,7 @@ loc_46F81D:
 	xor edx, edx
 
 loc_46F83C:
-	call sub_46F980
+	call drawView
 
 loc_46F841:
 	test esi, esi
@@ -143092,7 +143092,7 @@ loc_46F867:
 
 loc_46F87A:
 	call sub_429FF0
-	call sub_428FB0
+	call countDrawnFrame
 	test esi, esi
 	jnz loc_46F900
 	cmp dword [dword_5222D0], 0
@@ -143122,13 +143122,13 @@ loc_46F89A:
 	xor ebx, ebx
 	xor edx, edx
 	xor eax, eax
-	call sub_46F980
+	call drawView
 	push 0
 	mov edx, 1
 	xor ecx, ecx
 	xor ebx, ebx
 	xor eax, eax
-	call sub_46F980
+	call drawView
 	mov eax, dword [dword_5222D0]
 	test eax, eax
 	jnz loc_46F841
@@ -143137,13 +143137,13 @@ loc_46F89A:
 	xor ebx, ebx
 	xor edx, edx
 	mov eax, 2
-	call sub_46F980
+	call drawView
 	push 0
 	mov eax, 3
 	xor ecx, ecx
 	xor ebx, ebx
 	xor edx, edx
-	call sub_46F980
+	call drawView
 	push 0
 	mov edx, 1
 	mov eax, 3
@@ -143170,14 +143170,14 @@ loc_46F907:
 	pop ecx
 	pop ebx
 	ret
-;sub_46F7A0 endp
+;drawFrame endp
 
 sub_46F930: ;SUBROUTINE
 	push ecx
 	push edx
 	mov edx, eax
 	call sub_448240
-	call sub_4744A0
+	call updateParticles
 	test edx, edx
 	jnz loc_46F95A
 	mov ecx, 1
@@ -143187,7 +143187,7 @@ loc_46F947:
 	jnz loc_46F95E
 	mov eax, 1
 	mov edx, ecx
-	call sub_428FC0
+	call swapPreviousFrameAndClear
 	pop edx
 	pop ecx
 	ret
@@ -143199,7 +143199,7 @@ loc_46F95A:
 loc_46F95E:
 	xor eax, eax
 	mov edx, ecx
-	call sub_428FC0
+	call swapPreviousFrameAndClear
 	pop edx
 	pop ecx
 	ret
@@ -143210,21 +143210,21 @@ off_46F970: dd loc_46F9CC
 	dd loc_46FA0C
 	dd loc_46FA23
 
-sub_46F980: ;SUBROUTINE
+drawView: ;SUBROUTINE
 	push esi
 	push edi
 	sub esp, 10h
 	mov esi, eax
 	mov edi, edx
 	mov eax, dword [dword_5222D4]
-	mov dword [dword_5222DC], esi
+	mov dword [currentView], esi
 	mov dword [dword_5222E0], edx
 	mov dword [dword_522344], ebx
 	mov dword [dword_5222D8], eax
 	mov eax, [esp+1Ch]
 	xor edx, edx
 	mov dword [dword_52234C], eax
-	mov eax, dword_5222DC
+	mov eax, currentView
 	mov dword [dword_522348], ecx
 	call sub_44EEC0
 	cmp esi, 3 ; switch 4 cases
@@ -143232,20 +143232,20 @@ sub_46F980: ;SUBROUTINE
 	jmp off_46F970[esi*4] ; switch jump
 
 loc_46F9CC:
-	mov eax, dword_5222DC ; jumptable 0046F9C5 cases 0,1
+	mov eax, currentView ; jumptable 0046F9C5 cases 0,1
 	call sub_448050
 	mov eax, esi
-	call sub_46FA40
+	call drawWorldView
 
 loc_46F9DD:
 	mov edx, 2 ; jumptable 0046F9C5 default case
-	mov eax, dword_5222DC
+	mov eax, currentView
 	call sub_44EEC0
 	mov edx, dword [dword_5222C0]
 	push edx
 	mov ecx, dword [dword_5222BC]
 	push ecx
-	mov eax, dword_5222DC
+	mov eax, currentView
 	call sub_429010
 	add esp, 10h
 	pop edi
@@ -143253,7 +143253,7 @@ loc_46F9DD:
 	ret 4
 
 loc_46FA0C:
-	mov eax, dword_5222DC ; jumptable 0046F9C5 case 2
+	mov eax, currentView ; jumptable 0046F9C5 case 2
 	mov esi, esp
 	mov edi, dword_5222BC
 	call sub_458A10
@@ -143271,9 +143271,9 @@ loc_46FA23:
 	movsd
 	movsd
 	jmp loc_46F9DD ; jumptable 0046F9C5 default case
-;sub_46F980 endp
+;drawView endp
 
-sub_46FA40: ;SUBROUTINE
+drawWorldView: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -143283,16 +143283,16 @@ sub_46FA40: ;SUBROUTINE
 	sub esp, 48h
 	mov ecx, eax
 	call sub_4713D0
-	mov eax, dword_5222DC
+	mov eax, currentView
 	call sub_42A5B0
-	mov eax, dword_5222DC
+	mov eax, currentView
 	mov esi, esp
 	call sub_448120
 	xor eax, eax
 	mov edi, dword_5222BC
 	call sub_46FC20
 	mov esi, esp
-	mov eax, dword_5222DC
+	mov eax, currentView
 	movsd
 	movsd
 	call sub_45BD70
@@ -143301,7 +143301,7 @@ sub_46FA40: ;SUBROUTINE
 	mov edi, dword_5222BC
 	call sub_46FC20
 	lea esi, [esp+8]
-	mov eax, dword_5222DC
+	mov eax, currentView
 	movsd
 	movsd
 	call sub_47F310
@@ -143310,7 +143310,7 @@ sub_46FA40: ;SUBROUTINE
 	mov edi, dword_5222BC
 	call sub_46FC20
 	lea esi, [esp+10h]
-	mov eax, dword_5222DC
+	mov eax, currentView
 	movsd
 	movsd
 	call sub_46C710
@@ -143319,7 +143319,7 @@ sub_46FA40: ;SUBROUTINE
 	mov edi, dword_5222BC
 	call sub_46FC20
 	lea esi, [esp+18h]
-	mov eax, dword_5222DC
+	mov eax, currentView
 	movsd
 	movsd
 	call sub_4742A0
@@ -143330,7 +143330,7 @@ sub_46FA40: ;SUBROUTINE
 	lea esi, [esp+20h]
 	movsd
 	movsd
-	mov eax, dword_5222DC
+	mov eax, currentView
 	lea esi, [esp+28h]
 	call sub_435C50
 	mov edx, [esp+2Ch]
@@ -143346,7 +143346,7 @@ sub_46FA40: ;SUBROUTINE
 	lea esi, [esp+30h]
 	mov edi, dword_5222BC
 	mov edx, 1
-	mov eax, dword_5222DC
+	mov eax, currentView
 	movsd
 	movsd
 	call sub_44EEC0
@@ -143355,7 +143355,7 @@ sub_46FA40: ;SUBROUTINE
 	mov eax, dword [dword_5222BC]
 	push eax
 	lea esi, [esp+40h]
-	mov eax, dword_5222DC
+	mov eax, currentView
 	call sub_45B580
 	mov edx, [esp+44h]
 	push edx
@@ -143403,7 +143403,7 @@ loc_cockpit_mirror_rect_ready:
 	pop ecx
 	pop ebx
 	ret
-;sub_46FA40 endp
+;drawWorldView endp
 
 sub_46FBC0: ;SUBROUTINE
 	push ecx
@@ -143789,7 +143789,7 @@ sub_46FF10: ;SUBROUTINE
 	shl eax, 2
 	add eax, ecx
 	shl eax, 2
-	mov esi, dword [dword_540F48]
+	mov esi, dword [stepCounter]
 	mov edx, dword dword_5227C0[eax]
 	sub esi, 200h
 	test edx, edx
@@ -143829,7 +143829,7 @@ loc_46FFA0:
 	shl eax, 4
 	add eax, ecx
 	shl eax, 4
-	mov eax, dword dword_4D5C74[eax]
+	mov eax, dword cameraCar[eax]
 	cmp dword [eax+288h], 0
 	jz loc_470025
 	mov edx, 2
@@ -143931,7 +143931,7 @@ loc_4700B7:
 	shl ecx, 2
 	add ecx, eax
 	xor esi, esi
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov dword dword_5227C0[ecx*4], esi
 	sub eax, 200h
 	mov dword dword_5227B4[ecx*4], eax
@@ -143973,12 +143973,12 @@ sub_470110: ;SUBROUTINE
 	mov esi, 1
 	cmp edx, 5
 	jnz loc_47013F
-	cmp byte [byte_4D5C7C], 7
+	cmp byte [cameraMode], 7
 	jnz loc_47013F
 	mov dword [dword_52279C], 4
 
 loc_47013F:
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_47014D
 	mov esi, 2
 
@@ -144106,7 +144106,7 @@ loc_47028B:
 
 loc_4702A6:
 	mov edx, dword [dword_522794] ; jumptable 00470284 case 1
-	mov ebp, dword [dword_512208]
+	mov ebp, dword [playMode]
 	inc edx
 	cmp ebp, 1
 	jnz loc_4702DE
@@ -144169,7 +144169,7 @@ loc_470319:
 
 loc_470365:
 	add ecx, 14h
-	mov edx, dword [dword_540F48]
+	mov edx, dword [stepCounter]
 	xor ebp, ebp
 	mov dword dword_52279C[ecx], edi
 	mov eax, ebx
@@ -144194,7 +144194,7 @@ loc_470365:
 	ret
 
 loc_4703B8:
-	call sub_44CB04
+	call updateCameras
 	pop ebp
 	pop edi
 	pop esi
@@ -144281,7 +144281,7 @@ sub_470470: ;SUBROUTINE
 	add esp, 8
 	test edx, edx
 	jnz loc_47049E
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov dword [dword_4D955C], eax
 
 loc_47049E:
@@ -144324,7 +144324,7 @@ sub_4704E0: ;SUBROUTINE
 loc_470513:
 	mov ebp, dword dword_522370[edx*4]
 	inc ebp
-	mov eax, dword [dword_512208]
+	mov eax, dword [playMode]
 	mov dword dword_522370[edx*4], ebp
 	cmp eax, 2
 	jl loc_470615
@@ -144397,7 +144397,7 @@ loc_4705ED:
 	jmp loc_470513
 
 loc_470615:
-	mov ebx, dword [dword_512208]
+	mov ebx, dword [playMode]
 	test ebx, ebx
 	jz loc_47053C
 	cmp ebx, 1
@@ -144643,7 +144643,7 @@ sub_4708F0: ;SUBROUTINE
 	add eax, 80h
 	cmp eax, 1E000h
 	jl loc_470923
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov edi, 1
 	mov dword [dword_4D955C], eax
 	mov dword [dword_540D94], edi
@@ -144802,7 +144802,7 @@ sub_470AC0: ;SUBROUTINE
 loc_470AC9:
 	cmp dword [dword_540D94], 1
 	jle locret_470ADB
-	cmp dword [dword_512208], 2
+	cmp dword [playMode], 2
 	jge loc_470AE3
 
 locret_470ADB:
@@ -144815,7 +144815,7 @@ loc_470ADC:
 loc_470AE3:
 	push esi
 	xor esi, esi
-	mov dword [dword_512208], esi
+	mov dword [playMode], esi
 	pop esi
 	ret
 ;sub_470AC0 endp
@@ -146025,12 +146025,12 @@ loc_471650:
 	mov ecx, [esp+10h]
 	mov edx, dword dword_4D95B8[eax]
 	mov [ecx], edx
-	cmp dword [dword_540F48], 0
+	cmp dword [stepCounter], 0
 	jnz loc_4716BB
 	xor ecx, ecx
 
 loc_471698:
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov edx, eax
 	sar edx, 1Fh
 	sub eax, edx
@@ -146057,7 +146057,7 @@ loc_4716C3:
 ;sub_471620 endp
 
 
-sub_471B80: ;SUBROUTINE
+raceLoop: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -146066,31 +146066,31 @@ sub_471B80: ;SUBROUTINE
 	push ebp
 	sub esp, 4
 	xor eax, eax
-	mov esi, dword [dword_511E58]
+	mov esi, dword [tick64Hz]
 	call sub_483EB0
 	xor ecx, ecx
-	mov edx, dword [dword_511E58]
+	mov edx, dword [tick64Hz]
 	add esi, 2710h
 	test edx, edx
 	jle loc_471D40
-	mov eax, dword [dword_512A3C]
+	mov eax, dword [inputPacketsRead]
 	xor ebx, ebx
 	xor edx, edx
-	mov dword [dword_540F4C], eax
+	mov dword [inputPacketsUsed], eax
 	call sub_4824BC
 	xor eax, eax
 	call sub_422060
-	cmp dword [dword_540F24], 0
+	cmp dword [raceOver], 0
 	jnz loc_471D29
 
 loc_471BDD:
 
-;	push dword_511E50
+;	push inputThreadEvent
 ;	call MyWait
 ;	add esp, 4
 ;	test eax, eax
 ;	jz asdzq1
-;	mov eax, dword_511E50
+;	mov eax, inputThreadEvent
 ;	call sub_489E5C
 
 ;	call sub_45BB50
@@ -146098,27 +146098,27 @@ loc_471BDD:
 ;	asdzq1:
 	xor eax, eax
 	call sub_483EB0
-	mov eax, dword [dword_4D9678]
+	mov eax, dword [inputTickCounter]
 	add eax, eax
-	mov dword [dword_540F30], eax
-	mov eax, dword [dword_511E58]
+	mov dword [stepTarget], eax
+	mov eax, dword [tick64Hz]
 	mov edx, eax
 	sub edx, esi
 	mov esi, edx
-	mov edx, dword [dword_540F30]
+	mov edx, dword [stepTarget]
 	sub edx, ecx
 	cmp esi, edx
 	jle loc_471C0D
-	inc dword [dword_540F30]
+	inc dword [stepTarget]
 
 loc_471C0D:
 	mov esi, eax
 	xor eax, eax
-	mov edx, dword [dword_540F4C]
-	mov dword [dword_540F3C], eax
-	mov eax, dword [dword_512A3C]
+	mov edx, dword [inputPacketsUsed]
+	mov dword [skipDraw], eax
+	mov eax, dword [inputPacketsRead]
 	sub eax, edx
-	mov ecx, dword [dword_540F30]
+	mov ecx, dword [stepTarget]
 	cmp eax, 10h
 	jg loc_471D4F
 
@@ -146128,10 +146128,10 @@ loc_471C32:
 	xor ebx, ebx
 
 loc_471C3E:
-	mov edx, dword [dword_512A3C]
-	cmp edx, dword [dword_540F4C]
+	mov edx, dword [inputPacketsRead]
+	cmp edx, dword [inputPacketsUsed]
 	jl loc_471C58
-	cmp ebx, dword [dword_540F24]
+	cmp ebx, dword [raceOver]
 	jz loc_471D5E
 
 loc_471C58:
@@ -146139,10 +146139,10 @@ loc_471C58:
 	jnz loc_47210B
 	cmp dword [dword_540F2C], 0
 	jnz loc_47210B
-	cmp dword [dword_540F24], 0
+	cmp dword [raceOver], 0
 	jnz loc_47210B
-	mov edx, dword [dword_540F30]
-	cmp edx, dword [dword_540F34]
+	mov edx, dword [stepTarget]
+	cmp edx, dword [stepsRun]
 	jl loc_472029
 
 loc_471C91:
@@ -146151,8 +146151,8 @@ loc_471C91:
 	xor ebx, ebx
 
 loc_471C9D:
-	mov edx, dword [dword_540F30]
-	cmp edx, dword [dword_540F34]
+	mov edx, dword [stepTarget]
+	cmp edx, dword [stepsRun]
 	jl loc_471CBA
 	mov eax, ebx
 	call sub_472170
@@ -146160,22 +146160,22 @@ loc_471C9D:
 	jz loc_472038
 
 loc_471CBA:
-	cmp dword [dword_540F3C], 0
+	cmp dword [skipDraw], 0
 	jnz loc_471CCD
 	push ecx
 	push edx
-	push dword [dword_540F48]
+	push dword [stepCounter]
 	call frame_blend_begin_wrap ;Moves cars and cameras between their last two steps
 	add esp, 4
 	mov eax, dword [inPauseMenu]
-	call sub_46F7A0
+	call drawFrame
 	call frame_blend_end_wrap ;Puts them back
 	pop edx
 	pop ecx
 	mov dword [dword_extraDraw], 0
 
 loc_471CCD:
-	cmp dword [dword_512208], 4
+	cmp dword [playMode], 4
 	jnz loc_471CED
 	cmp dword [dword_512214], 1
 	jg loc_471CED
@@ -146199,7 +146199,7 @@ loc_471D14:
 	mov eax, 1
 	mov edi, 1
 	call sub_4748F0
-	mov dword [dword_540F24], edi
+	mov dword [raceOver], edi
 
 loc_471D29:
 	cmp dword [dword_512214], 1
@@ -146217,12 +146217,12 @@ loc_471D40:
 	jmp ExitProcess1
 
 loc_471D4F:
-	mov eax, dword [dword_512A3C]
-	mov dword [dword_540F4C], eax
+	mov eax, dword [inputPacketsRead]
+	mov dword [inputPacketsUsed], eax
 	jmp loc_471C32
 
 loc_471D5E:
-	cmp ebp, dword [dword_512208]
+	cmp ebp, dword [playMode]
 	jle loc_471D6B
 	call sub_46F760
 
@@ -146237,7 +146237,7 @@ loc_471D6B:
 	jnz loc_471DBA
 	mov eax, dword [dword_522798]
 	mov dword [dword_5227A4], edx
-	mov dword [dword_540F24], eax
+	mov dword [raceOver], eax
 	cmp edx, eax
 	jz loc_471F5B
 	cmp edx, dword [dword_540F2C]
@@ -146246,7 +146246,7 @@ loc_471D6B:
 	call sub_4421B0
 
 loc_471DBA:
-	mov edx, dword [dword_540F24]
+	mov edx, dword [raceOver]
 	cmp ebx, edx
 	jnz loc_471DD5
 	cmp edx, dword [inPauseMenu]
@@ -146341,7 +146341,7 @@ loc_471ECB:
 	call sub_44B2E0
 
 loc_471EE5:
-	mov eax, dword [dword_512208]
+	mov eax, dword [playMode]
 	cmp edi, eax
 	jnz loc_471F06
 	call sub_477C40
@@ -146357,7 +146357,7 @@ loc_471F06:
 	mov edx, ebx
 	call sub_45B980
 	mov dword [dword_5128C8], eax
-	cmp edi, dword [dword_512208]
+	cmp edi, dword [playMode]
 	jnz loc_471F30
 	mov eax, 19h
 	mov edx, ebx
@@ -146365,7 +146365,7 @@ loc_471F06:
 	mov dword [dword_5128CC], eax
 
 loc_471F30:
-	cmp ebp, dword [dword_512208]
+	cmp ebp, dword [playMode]
 	jle loc_472002
 
 loc_471F3C:
@@ -146374,7 +146374,7 @@ loc_471F3C:
 	call sub_45B980
 	test eax, eax
 	jnz loc_472019
-	inc dword [dword_540F4C]
+	inc dword [inputPacketsUsed]
 	jmp loc_471C3E
 
 loc_471F5B:
@@ -146384,7 +146384,7 @@ loc_471F5B:
 	mov dword [dword_540F2C], edx
 	cmp ebx, edx
 	jz loc_471F86
-	call sub_44CB04
+	call updateCameras
 	call sub_442240
 	jmp loc_471DBA
 
@@ -146423,7 +146423,7 @@ loc_471FD5:
 	call sub_428910
 
 loc_471FDA:
-	cmp edi, dword [dword_512208]
+	cmp edi, dword [playMode]
 	jl loc_471F30
 	call sub_472350
 	jmp loc_471F30
@@ -146439,28 +146439,28 @@ loc_471FF0:
 loc_472002:
 	cmp edi, dword [dword_512214]
 	jl loc_471F3C
-	inc dword [dword_540F4C]
+	inc dword [inputPacketsUsed]
 	jmp loc_471C3E
 
 loc_472019:
-	inc dword [dword_540F4C]
+	inc dword [inputPacketsUsed]
 	jmp loc_471C3E
 
 loc_472029: ;No physics step is due: draws once more between two steps when the display is ready for it
 	push ecx
 	push edx
-	push dword [dword_512208]
+	push dword [playMode]
 	call frame_extra_draw_wrap
 	add esp, 4
 	pop edx
 	pop ecx
 	mov dword [dword_extraDraw], eax
 	xor eax, 1
-	mov dword [dword_540F3C], eax
+	mov dword [skipDraw], eax
 	jmp loc_471C91
 
 loc_472038:
-	mov eax, dword [dword_540F34]
+	mov eax, dword [stepsRun]
 	test ebp, eax
 	jnz loc_472048
 	sar eax, 1
@@ -146473,7 +146473,7 @@ loc_472048:
 	jnz loc_4720D9
 	cmp ebx, dword [dword_522794]
 	jnz loc_472091
-	mov eax, dword [dword_540F34]
+	mov eax, dword [stepsRun]
 	mov edx, eax
 	mov dword [esp], 4
 	sar edx, 1Fh
@@ -146482,15 +146482,15 @@ loc_472048:
 	jnz loc_472091
 
 loc_47207C:
-	mov eax, dword [dword_540F34]
-	call sub_472480
-	inc dword [dword_540F34]
+	mov eax, dword [stepsRun]
+	call physicsStep
+	inc dword [stepsRun]
 	jmp loc_471C9D
 
 loc_472091:
 	cmp ebp, dword [dword_522794]
 	jnz loc_4720A9
-	mov eax, dword [dword_540F34]
+	mov eax, dword [stepsRun]
 	mov edx, eax
 	sar edx, 1Fh
 	idiv edi
@@ -146503,14 +146503,14 @@ loc_4720A9:
 	jz loc_47207C
 	cmp eax, 3
 	jnz loc_4720C3
-	mov eax, dword [dword_540F34]
-	call sub_472480
+	mov eax, dword [stepsRun]
+	call physicsStep
 	jmp loc_47207C
 
 loc_4720C3:
 	mov dword [dword_4D965C], ebp
-	call sub_44CB04
-	inc dword [dword_540F34]
+	call updateCameras
+	inc dword [stepsRun]
 	jmp loc_471C9D
 
 loc_4720D9:
@@ -146522,12 +146522,12 @@ loc_4720D9:
 	mov ebx, 1
 	xor edi, edi
 	mov dword [dword_540D94], edx
-	mov dword [dword_540F3C], ebx
-	mov dword [dword_4D9678], edi
+	mov dword [skipDraw], ebx
+	mov dword [inputTickCounter], edi
 	jmp loc_471CCD
 
 loc_47210B:
-	call sub_44CB04
+	call updateCameras
 	jmp loc_471CBA
 
 loc_472115:
@@ -146535,11 +146535,11 @@ loc_472115:
 	jnz loc_471CFA
 	cmp dword [dword_540D94], 3
 	jnz loc_47213C
-	cmp dword [dword_540F48], 240h
+	cmp dword [stepCounter], 240h
 	jg loc_471CFA
 
 loc_47213C:
-	cmp dword [dword_540F24], 0
+	cmp dword [raceOver], 0
 	jz loc_471BDD
 	jmp loc_471D29
 
@@ -146555,7 +146555,7 @@ loc_47214E:
 	pop ecx
 	pop ebx
 	ret
-;sub_471B80 endp
+;raceLoop endp
 
 sub_472170: ;SUBROUTINE
 	push ecx
@@ -146563,7 +146563,7 @@ sub_472170: ;SUBROUTINE
 	push ebp
 	cmp dword [dword_540F20], 0
 	jnz loc_4721CB
-	mov ecx, dword [dword_540F48]
+	mov ecx, dword [stepCounter]
 	cmp ecx, 20h
 	jl loc_4721CB
 	cmp ecx, 140h
@@ -146603,9 +146603,9 @@ loc_4721D1:
 	xor edx, edx
 	xor eax, eax
 	call sub_428830
-	cmp dword [dword_512208], 2
+	cmp dword [playMode], 2
 	jl loc_472211
-	mov eax, dword [dword_511E5C]
+	mov eax, dword [tick32Hz]
 	add eax, 20h
 
 loc_4721EB:
@@ -146622,7 +146622,7 @@ loc_4721EB:
 	ret
 
 loc_472211:
-	mov eax, dword [dword_511E5C]
+	mov eax, dword [tick32Hz]
 	add eax, 10h
 	jmp loc_4721EB
 ;sub_472170 endp
@@ -146631,7 +146631,7 @@ sub_472220: ;SUBROUTINE
 	push ecx
 	push edx
 	push esi
-	mov edx, dword [dword_511E5C]
+	mov edx, dword [tick32Hz]
 	cmp edx, dword [dword_540F40]
 	jl loc_47223B
 	mov ecx, dword [dword_4D966C]
@@ -146696,7 +146696,7 @@ loc_4722E5:
 	call sub_442160
 	mov eax, 1
 	mov dword [inPauseMenu], ecx
-	mov dword [dword_540F24], eax
+	mov dword [raceOver], eax
 	mov dword [dword_540F20], eax
 	call sub_479260
 	pop esi
@@ -146711,7 +146711,7 @@ loc_472312:
 	mov esi, 1
 	mov dword [inPauseMenu], ecx
 	mov dword [dword_540F20], ecx
-	mov dword [dword_540F24], esi
+	mov dword [raceOver], esi
 	call sub_479260
 	mov eax, esi
 	call sub_4748F0
@@ -146829,7 +146829,7 @@ loc_472462:
 	ret
 ;sub_472350 endp
 
-sub_472480: ;SUBROUTINE
+physicsStep: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -146837,7 +146837,7 @@ sub_472480: ;SUBROUTINE
 	push edi
 	cmp dword [dword_540F44], 0
 	jnz loc_4724DE
-	mov ecx, dword [dword_540F48]
+	mov ecx, dword [stepCounter]
 	cmp ecx, 200h
 	jl loc_472536
 	mov esi, 1
@@ -146862,7 +146862,7 @@ loc_4724C8:
 loc_4724DE:
 	call sub_453F20
 	call sub_474EA0
-	test byte [dword_540F48], 1
+	test byte [stepCounter], 1
 	jnz loc_472507
 	xor eax, eax
 	call sub_483EB0
@@ -146873,18 +146873,18 @@ loc_4724DE:
 loc_472507:
 	mov eax, dword [dword_540F50]
 	call sub_4713F0
-	inc dword [dword_540F48]
-	test byte [dword_540F48], 1
+	inc dword [stepCounter]
+	test byte [stepCounter], 1
 	jz loc_472610
 	call sub_474EE0
 
 loc_step_done: ;Records where cars and cameras are now, for drawing between steps
-	push dword [dword_512208]
-	push dword [dword_540F48]
-	push dword [dword_4D5C80] ;Number of the last camera
-	push dword_4D5C74
-	push dword [dword_511E3C]
-	push dword_511B48
+	push dword [playMode]
+	push dword [stepCounter]
+	push dword [lastCamera] ;Number of the last camera
+	push cameraCar
+	push dword [allCarCount]
+	push allCars
 	call frame_step_wrap
 	add esp, 18h
 	pop edi
@@ -146971,14 +146971,14 @@ loc_472610:
 	call sub_441DD0
 	call sub_474EE0
 	jmp loc_step_done
-;sub_472480 endp
+;physicsStep endp
 
 sub_472620: ;SUBROUTINE
 	push ebx
 	push edx
 	call sub_479220
 	call sub_473B50
-	mov edx, sub_44CB04
+	mov edx, updateCameras
 	mov eax, dword [dword_540F50]
 	xor ebx, ebx
 	call sub_471430
@@ -147014,13 +147014,13 @@ sub_4726E0: ;SUBROUTINE
 	push edx
 	xor edx, edx
 	mov eax, dword [dword_512224]
-	mov dword [dword_540F24], edx
+	mov dword [raceOver], edx
 	mov dword [inPauseMenu], edx
 	mov dword [dword_540F2C], edx
-	mov dword [dword_540F30], edx
-	mov dword [dword_540F34], edx
+	mov dword [stepTarget], edx
+	mov dword [stepsRun], edx
 	mov dword [dword_540F44], edx
-	mov dword [dword_540F48], edx
+	mov dword [stepCounter], edx
 	call sub_45B2E0
 	call sub_43CA90
 	call sub_46E100
@@ -147028,8 +147028,8 @@ sub_4726E0: ;SUBROUTINE
 	call sub_43C930
 	call sub_46F6E0
 	call sub_479240
-	mov eax, dword [dword_512A3C]
-	mov dword [dword_540F4C], eax
+	mov eax, dword [inputPacketsRead]
+	mov dword [inputPacketsUsed], eax
 	pop edx
 	ret
 ;sub_4726E0 endp
@@ -147043,14 +147043,14 @@ sub_472750: ;SUBROUTINE
 	xor ecx, ecx
 	xor ebx, ebx
 	mov dword [dword_540F20], edx
-	mov dword [dword_540F24], ecx
+	mov dword [raceOver], ecx
 	mov dword [inPauseMenu], ecx
 	mov dword [dword_540F2C], ecx
-	mov dword [dword_540F30], ecx
-	mov dword [dword_540F34], ecx
+	mov dword [stepTarget], ecx
+	mov dword [stepsRun], ecx
 	mov dword [dword_540F44], ecx
 	mov edx, 90h
-	mov dword [dword_540F48], ecx
+	mov dword [stepCounter], ecx
 	call sub_4715C0
 	mov edx, 90h
 	mov dword [dword_540F54], eax
@@ -147072,7 +147072,7 @@ sub_472750: ;SUBROUTINE
 	mov ecx, 64h
 	call sub_47D4C0
 	mov eax, 9
-	mov edx, sub_44CB04
+	mov edx, updateCameras
 	call sub_47D4C0
 	call sub_43CA70
 	mov eax, 0Ah
@@ -147625,7 +147625,7 @@ sub_472EE0: ;SUBROUTINE
 	push ebp
 	sub esp, 10h
 	mov ebx, eax
-	mov edx, dword [dword_512208]
+	mov edx, dword [playMode]
 	test edx, edx
 	jz loc_472F03
 	cmp edx, 1
@@ -147788,17 +147788,17 @@ loc_4730A3:
 	jbe loc_4730FD
 	cmp ebx, 3
 	jnz loc_47306F
-	mov edx, dword [dword_511E40]
+	mov edx, dword [racerCount]
 	xor eax, eax
 	test edx, edx
 	jle loc_4730D8
 	xor edx, edx
 
 loc_4730B8:
-	mov ecx, dword dword_511D08[edx]
+	mov ecx, dword racerCars[edx]
 	inc eax
 	mov dword [ecx+280h], 1
-	mov ecx, dword [dword_511E40]
+	mov ecx, dword [racerCount]
 	add edx, 4
 	cmp eax, ecx
 	jl loc_4730B8
@@ -147870,15 +147870,15 @@ loc_47316B:
 	jbe loc_4730FD
 	cmp ax, 16h
 	jnz loc_473138
-	mov ecx, dword [dword_511E40]
+	mov ecx, dword [racerCount]
 	xor eax, eax
 	test ecx, ecx
 	jle loc_4731A0
 	xor edx, edx
 
 loc_473181:
-	mov edi, dword [dword_511E40]
-	mov ecx, dword dword_511D08[edx]
+	mov edi, dword [racerCount]
+	mov ecx, dword racerCars[edx]
 	add edx, 4
 	inc eax
 	mov dword [ecx+280h], 1
@@ -147957,7 +147957,7 @@ sub_473260: ;SUBROUTINE
 	push esi
 	push ebp
 	sub esp, 8
-	mov edx, dword [dword_512208]
+	mov edx, dword [playMode]
 	test edx, edx
 	jz loc_4732EC
 	cmp edx, 1
@@ -148110,7 +148110,7 @@ sub_473424: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
-	mov edx, dword [dword_512208]
+	mov edx, dword [playMode]
 	cmp edx, 4 ; switch 5 cases
 	ja loc_473551 ; jumptable 00473438 default case
 	jmp off_473410[edx*4] ; switch jump
@@ -148267,7 +148267,7 @@ sub_473594: ;SUBROUTINE
 	push edx
 	mov edx, dword [dword_5423CC]
 	mov ecx, dword [dword_5423C8]
-	mov eax, dword [dword_512208]
+	mov eax, dword [playMode]
 	cmp eax, 4 ; switch 5 cases
 	ja loc_4735B8 ; jumptable 004735AC default case
 	jmp off_473580[eax*4] ; switch jump
@@ -148468,7 +148468,7 @@ loc_47378C:
 	jl loc_473729
 
 loc_4737D7:
-	inc dword [dword_4D9678]
+	inc dword [inputTickCounter]
 	add esp, 10h
 	pop ebp
 	pop edi
@@ -148711,7 +148711,7 @@ loc_473A4D:
 	add ebp, edi
 	cmp byte byte_541FA4[ebp], 0
 	jz loc_473A8C
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jle loc_473A82
 	mov esi, 1
 	mov word [word_51345C], si
@@ -148745,14 +148745,14 @@ loc_473A8C:
 	mov byte byte_541FA4[ebp], 1
 	mov ecx, dword dword_5423A8[edx]
 	inc ecx
-	mov eax, dword [dword_512208]
+	mov eax, dword [playMode]
 	mov dword dword_5423A8[edx], ecx
 	cmp eax, 4 ; switch 5 cases
 	ja loc_473ADB ; jumptable 00473ACE default case
 	jmp off_473A00[eax*4] ; switch jump
 
 loc_473AD5:
-	inc dword [dword_4D9678] ; jumptable 00473ACE case 0
+	inc dword [inputTickCounter] ; jumptable 00473ACE case 0
 
 loc_473ADB:
 	mov ebx, 1 ; jumptable 00473ACE default case
@@ -148771,7 +148771,7 @@ loc_473AE8:
 	jnz loc_473ADB ; jumptable 00473ACE default case
 	cmp dword [dword_51220C], 0
 	jz loc_473ADB ; jumptable 00473ACE default case
-	inc dword [dword_4D9678]
+	inc dword [inputTickCounter]
 	mov ebx, 1
 	mov eax, ebx
 	pop ebp
@@ -148790,7 +148790,7 @@ loc_473B11:
 
 loc_473B22:
 	dec edx
-	mov dword [dword_4D9678], edx
+	mov dword [inputTickCounter], edx
 	mov ebx, 1
 	mov eax, ebx
 	pop ebp
@@ -148803,7 +148803,7 @@ loc_473B22:
 loc_473B36:
 	test ebx, ebx ; jumptable 00473ACE case 1
 	jz loc_473ADB ; jumptable 00473ACE default case
-	inc dword [dword_4D9678]
+	inc dword [inputTickCounter]
 	mov ebx, 1
 	mov eax, ebx
 	pop ebp
@@ -148879,7 +148879,7 @@ loc_473BDA:
 
 loc_473C0C:
 	xor eax, eax
-	mov dword [dword_4D9678], eax
+	mov dword [inputTickCounter], eax
 	add esp, 0Ch
 	pop ebp
 	ret
@@ -148902,7 +148902,7 @@ loc_473C18:
 	xor eax, eax
 	xor ecx, ecx
 	mov dword [dword_5423A4], eax
-	mov dword [dword_4D9678], edx
+	mov dword [inputTickCounter], edx
 	call sub_4733D0
 	xor ah, ah
 	mov edx, 0Fh
@@ -149364,22 +149364,22 @@ sub_4741C0: ;SUBROUTINE
 
 sub_474260: ;SUBROUTINE
 	push edx
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	xor edx, edx
 	mov dword [dword_5450FC], eax
 	mov dword [dword_5450F4], edx
-	mov dword [dword_5450F8], edx
+	mov dword [particleCount], edx
 	pop edx
 	ret
 ;sub_474260 endp
 
 sub_474280: ;SUBROUTINE
 	push edx
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	xor edx, edx
 	mov dword [dword_5450FC], eax
 	mov dword [dword_5450F4], edx
-	mov dword [dword_5450F8], edx
+	mov dword [particleCount], edx
 	pop edx
 	ret
 ;sub_474280 endp
@@ -149394,9 +149394,9 @@ sub_4742A0: ;SUBROUTINE
 	sub esp, 3E0h
 	mov [esp+3D4h], eax
 	mov edx, 4
-	mov eax, dword [dword_5450F8]
+	mov eax, dword [particleCount]
 	xor edx, edx
-	mov ebx, dword [dword_5450F8]
+	mov ebx, dword [particleCount]
 	mov [esp+3D8h], edx
 	mov [esp+3D0h], edx
 	test ebx, ebx
@@ -149408,7 +149408,7 @@ sub_4742A0: ;SUBROUTINE
 	add eax, 44h
 	mov [esp+3C8h], eax
 	mov eax, [esp+3D4h]
-	mov edi, byte_5425D4
+	mov edi, particles
 	add eax, 8
 	xor ebp, ebp
 	mov [esp+3CCh], eax
@@ -149421,7 +149421,7 @@ loc_474316:
 
 loc_47431E:
 	mov esi, [esp+3D8h]
-	mov edx, dword [dword_5450F8]
+	mov edx, dword [particleCount]
 	inc esi
 	add edi, 5Ch
 	mov [esp+3D8h], esi
@@ -149559,7 +149559,7 @@ loc_474486:
 	jmp loc_474355
 ;sub_4742A0 endp
 
-sub_4744A0: ;SUBROUTINE
+updateParticles: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -149567,23 +149567,23 @@ sub_4744A0: ;SUBROUTINE
 	push edi
 	push ebp
 	sub esp, 0Ch
-	mov ebp, dword [dword_5450F8]
+	mov ebp, dword [particleCount]
 	mov edx, dword [dword_5450FC]
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	sub eax, edx
 	cmp eax, 3
 	jle loc_474569
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov dword [dword_5450FC], eax
 	test ebp, ebp
 	jnz loc_474579
 
 loc_4744D7:
-	mov ebp, dword [dword_5450F8]
+	mov ebp, dword [particleCount]
 	xor ebx, ebx
 	test ebp, ebp
 	jle loc_47454E
-	mov edx, byte_5425D4
+	mov edx, particles
 
 loc_4744E8:
 	mov ah, [edx+2]
@@ -149609,7 +149609,7 @@ loc_4744E8:
 
 loc_474522:
 	add esi, eax
-	mov dword [dword_5450F8], ebp
+	mov dword [particleCount], ebp
 	mov [edx+18h], esi
 	mov eax, ecx
 	call sub_474780
@@ -149620,7 +149620,7 @@ loc_474522:
 	mov byte [ecx], 0
 
 loc_474540:
-	mov ebp, dword [dword_5450F8]
+	mov ebp, dword [particleCount]
 	inc ebx
 	add edx, 5Ch
 	cmp ebx, ebp
@@ -149633,7 +149633,7 @@ loc_47454E:
 
 loc_474554:
 	imul esi, eax, 5Ch
-	cmp byte byte_5425D4[esi], 0
+	cmp byte particles[esi], 0
 	jz loc_474620
 
 loc_474564:
@@ -149642,7 +149642,7 @@ loc_474564:
 	jl loc_474554
 
 loc_474569:
-	mov dword [dword_5450F8], ebp
+	mov dword [particleCount], ebp
 	add esp, 0Ch
 	pop ebp
 	pop edi
@@ -149712,13 +149712,13 @@ loc_474620:
 	lea edx, [ebp-1]
 	imul ebx, edx, 5Ch
 	mov ecx, 17h
-	lea edi, byte byte_5425D4[esi]
-	lea esi, byte byte_5425D4[ebx]
+	lea edi, byte particles[esi]
+	lea esi, byte particles[ebx]
 	dec eax
 	mov ebp, edx
 	rep movsd
 	jmp loc_474564
-;sub_4744A0 endp
+;updateParticles endp
 
 off_474650: dd loc_474720
 	dd loc_474720 ; jump table for switch statement
@@ -149736,7 +149736,7 @@ sub_474674: ;SUBROUTINE
 	push edi
 	push ebp
 	sub esp, 14h
-	mov ebp, dword [dword_5450F8]
+	mov ebp, dword [particleCount]
 	mov esi, eax
 	mov [esp+0Ch], edx
 	mov [esp+10h], ebx
@@ -149767,7 +149767,7 @@ loc_4746C0:
 	sub eax, ebx
 	shl eax, 3
 	sub eax, ebx
-	mov edx, byte_5425D4
+	mov edx, particles
 	shl eax, 2
 	add edx, eax
 	lea edi, [edx+10h]
@@ -149791,7 +149791,7 @@ loc_4746C0:
 loc_474709:
 	mov eax, [esp+0Ch]
 	dec eax
-	mov dword [dword_5450F8], ebp
+	mov dword [particleCount], ebp
 	cmp eax, 8 ; switch 9 cases
 	ja loc_474732 ; jumptable 00474719 default case
 	jmp off_474650[eax*4] ; switch jump
@@ -149808,7 +149808,7 @@ loc_47472D:
 loc_474732:
 	mov eax, edx ; jumptable 00474719 default case
 	call sub_433BA4
-	mov ebp, dword [dword_5450F8]
+	mov ebp, dword [particleCount]
 	mov eax, edx
 	add esp, 14h
 	pop ebp
@@ -149879,9 +149879,9 @@ loc_4747A7:
 sub_4747C0: ;SUBROUTINE
 	push edx
 	mov edx, eax
-	call sub_488074
+	call gameRandom
 	mov [edx+8], eax
-	call sub_488074
+	call gameRandom
 	and eax, 7Fh
 	sub eax, 3Fh
 	mov [edx+0Ch], eax
@@ -149892,13 +149892,13 @@ sub_4747C0: ;SUBROUTINE
 sub_4747E0: ;SUBROUTINE
 	push edx
 	mov edx, eax
-	call sub_488074
+	call gameRandom
 	and eax, 3FFh
 	mov [edx+1Ch], eax
-	call sub_488074
+	call gameRandom
 	and eax, 3FFh
 	mov [edx+24h], eax
-	call sub_488074
+	call gameRandom
 	and eax, 3FFh
 	add eax, 7FFh
 	mov [edx+20h], eax
@@ -149914,28 +149914,28 @@ sub_474820: ;SUBROUTINE
 	push edi
 	push ebp
 	sub esp, 4
-	mov edx, dword [dword_540F24]
+	mov edx, dword [raceOver]
 	xor ebx, ebx
 	xor esi, esi
 	test edx, edx
 	jnz loc_4748A0
-	cmp dword [dword_511E40], 0
+	cmp dword [racerCount], 0
 	jle loc_474891
-	mov edx, dword [dword_511E40]
+	mov edx, dword [racerCount]
 	xor eax, eax
 	add edx, edx
 	xor ecx, ecx
 	mov [esp], edx
 
 loc_474853:
-	mov edx, dword dword_511D08[ecx]
+	mov edx, dword racerCars[ecx]
 	mov edi, [edx+21Ch]
 	cmp dword [edi], 24h
 	jz loc_4748BF
 	cmp dword [edx+280h], 2
 	jnz loc_4748AA
 	mov edx, [edx+224h]
-	mov ebp, dword [dword_540F48]
+	mov ebp, dword [stepCounter]
 	add edx, 140h
 	cmp edx, ebp
 	jge loc_4748AA
@@ -149951,7 +149951,7 @@ loc_474884:
 	jl loc_474853
 
 loc_474891:
-	mov eax, dword [dword_511E40]
+	mov eax, dword [racerCount]
 	sub eax, esi
 	cmp ebx, eax
 	jnz loc_4748A0
@@ -149969,7 +149969,7 @@ loc_4748A0:
 	ret
 
 loc_4748AA:
-	cmp dword [dword_512208], 4
+	cmp dword [playMode], 4
 	jnz loc_474884
 	cmp word word_513448[eax], 0
 	jnz loc_474883
@@ -149982,7 +149982,7 @@ loc_4748BF:
 loc_4748C2:
 	mov ebp, 1
 	mov eax, 2
-	mov dword [dword_540F24], ebp
+	mov dword [raceOver], ebp
 	call sub_4748F0
 	add esp, 4
 	pop ebp
@@ -150004,7 +150004,7 @@ sub_4748F0: ;SUBROUTINE
 	sub esp, 4
 	mov edi, eax
 	mov edx, 1
-	mov ecx, dword [dword_511E40]
+	mov ecx, dword [racerCount]
 	xor esi, esi
 	mov [esp], edx
 	test ecx, ecx
@@ -150014,7 +150014,7 @@ sub_4748F0: ;SUBROUTINE
 loc_474915:
 	mov edx, dword [dword_5118A0]
 	imul edx, dword [dword_5121FC]
-	mov ebx, dword dword_511D08[ecx]
+	mov ebx, dword racerCars[ecx]
 	mov eax, [ebx+21Ch]
 	cmp dword [eax], 24h
 	jnz loc_474A23
@@ -150026,11 +150026,11 @@ loc_474915:
 	xor eax, eax
 
 loc_47494B:
-	mov edx, dword dword_511D08[ecx]
+	mov edx, dword racerCars[ecx]
 	mov [edx+234h], eax
 
 loc_474957:
-	mov eax, dword dword_511D08[ecx]
+	mov eax, dword racerCars[ecx]
 	mov [eax+280h], edi
 
 loc_474963:
@@ -150038,13 +150038,13 @@ loc_474963:
 	jnz loc_474980
 	cmp edi, dword [dword_5121F8]
 	jz loc_474A8C
-	mov eax, dword dword_511D08[ecx]
+	mov eax, dword racerCars[ecx]
 
 loc_47497A:
 	mov [eax+280h], edi
 
 loc_474980:
-	mov ebx, dword [dword_511E40]
+	mov ebx, dword [racerCount]
 	inc esi
 	add ecx, 4
 	cmp esi, ebx
@@ -150114,13 +150114,13 @@ loc_474A23:
 	xor eax, eax
 
 loc_474A3C:
-	mov edx, dword dword_511D08[ecx]
+	mov edx, dword racerCars[ecx]
 	mov [edx+234h], eax
 	cmp dword [dword_5121F8], 1
 	jz loc_474A82
 
 loc_474A51:
-	mov eax, dword dword_511D08[ecx]
+	mov eax, dword racerCars[ecx]
 	mov dword [eax+280h], 1
 
 loc_474A61:
@@ -150143,7 +150143,7 @@ loc_474A82:
 	jmp loc_474A51
 
 loc_474A8C:
-	mov eax, dword dword_511D08[ecx]
+	mov eax, dword racerCars[ecx]
 	cmp dword [eax+280h], 2
 	jz loc_474980
 	cmp esi, dword [dword_51220C]
@@ -150191,7 +150191,7 @@ sub_474AF0: ;SUBROUTINE
 	mov ebx, [eax]
 	cmp ebx, 0Fh
 	jge loc_474DBF
-	cmp dword [dword_512208], 2
+	cmp dword [playMode], 2
 	jl loc_474D75
 	imul eax, [ebp+1E8h], 1999h
 	mov edx, dword dword_4D5F74[ebx*4]
@@ -150211,13 +150211,13 @@ loc_474B79:
 	jz loc_474C1C
 	cmp dword [ebp+280h], 2
 	jz loc_474C1C
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov edx, [ebp+234h]
 	sub eax, edx
 	mov edx, eax
 	mov eax, [ebp+230h]
 	mov [ebp+eax*4+238h], edx
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov [ebp+234h], eax
 	mov eax, [ebp+1F8h]
 	mov ecx, dword [dword_5121FC]
@@ -150228,7 +150228,7 @@ loc_474B79:
 	cmp dword [eax], 24h
 	jz loc_474C1C
 	mov edx, [ebp+230h]
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	inc edx
 	mov [ebp+224h], eax
 	mov eax, dword [dword_5118A0]
@@ -150247,7 +150247,7 @@ loc_474C1C:
 	mov [ebp+228h], edi
 	cmp eax, 2
 	jz loc_474C7C
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov edx, dword [dword_512228]
 	mov [ebp+224h], eax
 	test edx, edx
@@ -150393,7 +150393,7 @@ sub_474E10: ;SUBROUTINE
 	jle loc_474E26
 	shl eax, 4
 	mov eax, dword dword_5450E0[eax]
-	mov eax, dword dword_511B48[eax*4]
+	mov eax, dword allCars[eax*4]
 	ret
 
 loc_474E26:
@@ -150475,7 +150475,7 @@ loc_474EAF:
 	mov dword dword_5450F4[eax], ecx
 	xor ebx, ebx
 	mov dword dword_5450F0[eax], edx
-	mov dword dword_5450F8[eax], ebx
+	mov dword particleCount[eax], ebx
 	mov dword dword_5450FC[eax], ebx
 	cmp eax, 0C0h
 	jnz loc_474EAF
@@ -150492,7 +150492,7 @@ sub_474EE0: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
-	mov ebp, dword [dword_511E40]
+	mov ebp, dword [racerCount]
 	mov edi, 63h
 	mov ecx, dword [dword_511E44]
 	xor edx, edx
@@ -150527,7 +150527,7 @@ loc_474F40:
 
 loc_474F51:
 	mov eax, dword [dword_512210]
-	mov ebp, dword [dword_511E40]
+	mov ebp, dword [racerCount]
 	test eax, eax
 	jz loc_474FAB
 	xor esi, esi
@@ -150537,7 +150537,7 @@ loc_474F51:
 	xor ebx, ebx
 
 loc_474F6B:
-	mov eax, dword dword_511D08[ebx]
+	mov eax, dword racerCars[ebx]
 	mov edx, [eax+21Ch]
 	cmp dword [edx], 24h
 	jz loc_474F99
@@ -150558,7 +150558,7 @@ loc_474FA3:
 	jl loc_474F6B
 
 loc_474FAB:
-	mov dword [dword_511E40], ebp
+	mov dword [racerCount], ebp
 	pop ebp
 	pop edi
 	pop esi
@@ -151600,7 +151600,7 @@ sub_475B50: ;SUBROUTINE
 	push esi
 	push edi
 	mov esi, 10h
-	mov edx, dword [dword_540F48]
+	mov edx, dword [stepCounter]
 	xor ebx, ebx
 	mov dword [dword_54592C], edx
 	mov dword [dword_545930], edx
@@ -151646,7 +151646,7 @@ sub_475BA0: ;SUBROUTINE
 	lea ecx, 0[ebp*4]
 	shl eax, 4
 	add ecx, eax
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	sub eax, dword dword_54562C[ecx]
 	test eax, eax
 	jle loc_475C22
@@ -151656,7 +151656,7 @@ loc_475BD2:
 	lea eax, 0[ebp*4]
 	shl ecx, 4
 	add ecx, eax
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov dword dword_54562C[ecx], eax
 	lea eax, 0[ebp*4]
 	sub eax, ebp
@@ -151834,7 +151834,7 @@ sub_475DA0: ;SUBROUTINE
 	push edx
 	mov ecx, eax
 	mov edx, dword [dword_54592C]
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	sub eax, edx
 	cmp eax, 4
 	jg loc_475DB9
@@ -151844,9 +151844,9 @@ sub_475DA0: ;SUBROUTINE
 
 loc_475DB9:
 	push ebx
-	mov eax, dword [dword_540F48]
+	mov eax, dword [stepCounter]
 	mov dword [dword_54592C], eax
-	call sub_488074
+	call gameRandom
 	test al, 7
 	jz loc_475DE2
 	mov edx, 2
@@ -151883,7 +151883,7 @@ loc_475E16:
 	shl edi, 2
 	shl esi, 4
 	add edi, esi
-	mov esi, dword [dword_540F48]
+	mov esi, dword [stepCounter]
 	sub esi, dword dword_54572C[edi]
 	cmp esi, 2
 	jg loc_475E57
@@ -151901,13 +151901,13 @@ loc_475E34:
 	shl edi, 2
 	shl esi, 4
 	add edi, esi
-	mov esi, dword [dword_540F48]
+	mov esi, dword [stepCounter]
 	sub esi, dword dword_54572C[edi]
 	cmp esi, 5
 	jle loc_475E2F
 
 loc_475E57:
-	mov esi, dword [dword_540F48]
+	mov esi, dword [stepCounter]
 	mov dword dword_54572C[edi], esi
 	call sub_474674
 	pop edi
@@ -155118,7 +155118,7 @@ loc_478128:
 sub_478140: ;SUBROUTINE
 	push ecx
 	push edx
-	mov ecx, dword [dword_511E40]
+	mov ecx, dword [racerCount]
 	cmp ecx, dword [dword_51220C]
 	jle loc_47817D
 	mov edx, [eax+2B8h]
@@ -156556,7 +156556,7 @@ sub_4790E0: ;SUBROUTINE
 	push ebx
 	push ebp
 	call sub_4791B4
-	mov ebx, dword dword_511D08[eax*4]
+	mov ebx, dword racerCars[eax*4]
 	call sub_4780C0
 	test eax, eax
 	jz loc_479185
@@ -156590,7 +156590,7 @@ loc_47914A:
 loc_479154:
 	call sub_4791B4
 	mov ecx, 0Ah
-	mov eax, dword dword_511D08[eax*4]
+	mov eax, dword racerCars[eax*4]
 	mov edx, sub_478360
 	mov dword [dword_4D990C], eax
 	mov ebx, eax
@@ -156625,7 +156625,7 @@ sub_4791B4: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
-	mov eax, dword [dword_512208]
+	mov eax, dword [playMode]
 	xor ebx, ebx
 	cmp eax, 4 ; switch 5 cases
 	ja loc_4791D0 ; jumptable 004791C3 default case
@@ -156980,7 +156980,7 @@ loc_4795C8:
 	mov ecx, dword [dword_4D955C]
 	test ecx, ecx
 	jz loc_479613
-	mov edx, dword [dword_540F48]
+	mov edx, dword [stepCounter]
 	mov eax, edx
 	shl eax, 4
 	add edx, eax
@@ -160061,7 +160061,7 @@ sub_47B930: ;SUBROUTINE
 	push ecx
 	push edx
 	push esi
-	mov edx, dword [dword_540F48]
+	mov edx, dword [stepCounter]
 	cmp edx, 220h
 	jge loc_47B9AD
 	cmp edx, 120h
@@ -160072,7 +160072,7 @@ sub_47B930: ;SUBROUTINE
 	mov esi, edx
 	test edx, edx
 	jl loc_47B9AD
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_47B9B2
 	test eax, eax
 	jz loc_47B9B2
@@ -162496,7 +162496,7 @@ loc_47D675:
 loc_47D67F:
 	cmp word [esp+1B4h], 2
 	jge loc_47D6AD
-	cmp dword [dword_512208], 4
+	cmp dword [playMode], 4
 	jnz loc_47D6AD
 	mov edx, dword [dword_51220C]
 	cmp word (dword_512F98+2)[edx*2], 24h
@@ -162505,7 +162505,7 @@ loc_47D67F:
 	jz loc_47D668
 
 loc_47D6AD:
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_47D6DE
 	cmp word [esp+1B4h], 2
 	jge loc_47D6DE
@@ -162519,7 +162519,7 @@ loc_47D6AD:
 	jle loc_47D668
 
 loc_47D6DE:
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jge loc_47D70B
 	cmp word [esp+1B4h], 2
 	jge loc_47D70B
@@ -162551,7 +162551,7 @@ loc_47D73E:
 	jnz loc_47D8AA
 
 loc_47D746:
-	mov ebp, dword [dword_512208]
+	mov ebp, dword [playMode]
 	inc ebx
 	cmp ebp, 1
 	jnz loc_47D97F
@@ -162724,7 +162724,7 @@ loc_47D972:
 	jmp loc_47D788
 
 loc_47D97F:
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_47D9CE
 	cmp word [esp+1B4h], 1
 	jnz loc_47D9CE
@@ -162744,7 +162744,7 @@ loc_47D97F:
 	jmp loc_47D788
 
 loc_47D9CE:
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_47D780
 	cmp word [esp+1B4h], 0
 	jnz loc_47D780
@@ -162834,7 +162834,7 @@ loc_47DAFA:
 	jnz loc_47D943
 	cmp word [esp+1B4h], 2
 	jnz loc_47DB2F
-	cmp dword [dword_512208], 4
+	cmp dword [playMode], 4
 	jnz loc_47DB2F
 	mov eax, dword [dword_51220C]
 	cmp word (dword_512F98+2)[eax*2], 24h
@@ -162843,7 +162843,7 @@ loc_47DAFA:
 loc_47DB2F:
 	cmp word [esp+1B4h], 2
 	jnz loc_47DB67
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_47DB67
 	xor eax, eax
 	mov al, byte [byte_512DBD]
@@ -162857,7 +162857,7 @@ loc_47DB2F:
 loc_47DB67:
 	cmp word [esp+1B4h], 2
 	jnz loc_47D668
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jge loc_47D668
 	xor eax, eax
 	mov al, byte [byte_512DBD]
@@ -165450,7 +165450,7 @@ loc_47F7C1:
 	call sub_47F8D0
 	cmp dword [esp+10h], 2
 	jnz loc_47F8B5
-	call sub_488074
+	call gameRandom
 	mov dl, al
 	and dl, 1
 	mov eax, [ebp+0Ch]
@@ -165533,7 +165533,7 @@ loc_47F8A8:
 	jmp loc_47F796
 
 loc_47F8B5:
-	call sub_488074
+	call gameRandom
 	mov edx, [ebp+0Ch]
 	and al, 1
 	mov [edx+ebp+190h], al
@@ -166802,7 +166802,7 @@ sub_480730: ;SUBROUTINE
 	mov edx, [eax]
 	cmp edx, 1
 	jz loc_480760
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jz loc_480784
 	mov eax, [eax+4]
 	call sub_44B660
@@ -166912,7 +166912,7 @@ sub_480830: ;SUBROUTINE
 	push ecx
 	push edx
 	sub esp, 20h
-	cmp dword [dword_512208], 1
+	cmp dword [playMode], 1
 	jnz loc_48088E
 	push edi
 	push esi
@@ -170006,7 +170006,7 @@ loc_4837BA:
 	ret
 ;strcmp_ endp
 
-sub_4837D0: ;SUBROUTINE
+runTimerCallbacks: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -170041,7 +170041,7 @@ loc_4837ED:
 	and ebx, 0FFFFh
 
 loc_483839:
-	mov ebp, dword [dword_563780]
+	mov ebp, dword [timerCallbacks]
 	mov ecx, edi
 	mov edx, edi
 	cmp edi, ebp
@@ -170050,11 +170050,11 @@ loc_483839:
 loc_483847:
 	mov eax, edx
 	inc ecx
-	call dword dword_563780[eax] ;Game function
+	call dword timerCallbacks[eax] ;Game function
 	add edx, 4
 	cmp ecx, 8
 	jnb loc_4837ED
-	cmp edi, dword dword_563780[edx]
+	cmp edi, dword timerCallbacks[edx]
 	jnz loc_483847
 	jmp loc_4837ED
 
@@ -170071,7 +170071,7 @@ loc_483862:
 	pop ecx
 	pop ebx
 	ret
-;sub_4837D0 endp
+;runTimerCallbacks endp
 
 sub_483884: ;SUBROUTINE
 	push ebx
@@ -170190,13 +170190,13 @@ sub_483A70: ;SUBROUTINE
 	xor eax, eax
 
 loc_483A86:
-	cmp dword dword_563780[eax], 0
+	cmp dword timerCallbacks[eax], 0
 	jnz loc_483A93
 	test ecx, ecx
 	jl loc_483ABC
 
 loc_483A93:
-	cmp ebx, dword dword_563780[eax]
+	cmp ebx, dword timerCallbacks[eax]
 	jz loc_483AB0
 
 loc_483A9B:
@@ -170206,7 +170206,7 @@ loc_483A9B:
 	jl loc_483A86
 	cmp ecx, 0FFFFFFFFh
 	jz loc_483AB0
-	mov dword dword_563780[ecx*4], ebx
+	mov dword timerCallbacks[ecx*4], ebx
 
 loc_483AB0:
 	dec esi
@@ -170229,7 +170229,7 @@ sub_483AC0: ;SUBROUTINE
 	push esi
 	mov ebx, dword [dword_4DB1B0]
 	mov ecx, eax
-	mov esi, dword [dword_563780]
+	mov esi, dword [timerCallbacks]
 	inc ebx
 	xor edx, edx
 	xor eax, eax
@@ -170241,21 +170241,21 @@ loc_483ADB:
 	inc edx
 	cmp eax, 20h
 	jge loc_483AEC
-	cmp ecx, dword dword_563780[eax]
+	cmp ecx, dword timerCallbacks[eax]
 	jnz loc_483ADB
 
 loc_483AEC:
 	cmp edx, 8
 	jge loc_483B23
 	lea eax, 0[edx*4]
-	cmp ecx, dword dword_563780[eax]
+	cmp ecx, dword timerCallbacks[eax]
 	jnz loc_483B23
 	cmp edx, 7
 	jge loc_483B1C
 
 loc_483B05:
 	add eax, 4
-	mov edx, dword dword_563780[eax]
+	mov edx, dword timerCallbacks[eax]
 	mov dword dword_56377C[eax], edx
 	cmp eax, 1Ch
 	jl loc_483B05
@@ -170323,7 +170323,7 @@ loc_483C0C:
 	jmp loc_483BBE
 ;sub_483B7C endp
 
-sub_483C18: ;SUBROUTINE
+setTimerRate: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -170344,7 +170344,7 @@ loc_483C32:
 	sar edx, 1Fh
 	idiv esi
 	xor edx, edx
-	mov dword [dword_5637A0], eax
+	mov dword [timerPeriod], eax
 	mov dword [dword_5637F4], edx
 	push 8 ; cbtc
 	mov dword [dword_5637D4], edx
@@ -170354,7 +170354,7 @@ loc_483C32:
 	test eax, eax
 	jnz loc_483CA7
 	mov edi, 1
-	mov edx, dword [dword_5637A0]
+	mov edx, dword [timerPeriod]
 	mov [esp], edi
 	mov [esp+4], edi
 	mov dword [uResolution], edi
@@ -170390,7 +170390,7 @@ loc_483CB7:
 	push dword_5637DC
 	mov ecx, 0FFFFFFFFh
 	mov ebx, 2
-	mov eax, sub_4837D0
+	mov eax, runTimerCallbacks
 	xor edx, edx
 	call sub_489AE0
 	test eax, eax
@@ -170471,7 +170471,7 @@ loc_483DA1:
 	pop ecx
 	pop ebx
 	ret
-;sub_483C18 endp
+;setTimerRate endp
 
 sub_483DD0: ;SUBROUTINE
 	push ecx
@@ -176013,7 +176013,7 @@ sub_488064: ;SUBROUTINE
 	ret
 ;sub_488064 endp
 
-sub_488074: ;SUBROUTINE
+gameRandom: ;SUBROUTINE
 	mov eax, dword [dword_4DB640]
 	add eax, dword [dword_4DB63C]
 	mov dword [dword_4DB63C], eax
@@ -176039,7 +176039,7 @@ sub_488074: ;SUBROUTINE
 loc_4880D4:
 	mov dword [dword_4DB62C], eax
 	ret
-;sub_488074 endp
+;gameRandom endp
 
 sub_4880DA: ;SUBROUTINE
 	add eax, 0F22D0E56h
@@ -195833,7 +195833,7 @@ loc_49D069:
 	xor eax, eax
 	call sub_4A02E8
 	mov eax, dword [dword_4DABCC]
-	call sub_483C18
+	call setTimerRate
 	call sub_4879D0
 ;	call sub_487BF4
 	call sub_4B09C0
@@ -206948,7 +206948,7 @@ loc_4A8315:
 	mov [ecx+40h], ax
 	cmp dword [esi+7Ch], 0
 	jz loc_4A84E7
-	call sub_488074
+	call gameRandom
 	mov ebx, [esi+78h]
 	xor edx, edx
 	div ebx
@@ -206957,7 +206957,7 @@ loc_4A8315:
 loc_4A8372:
 	cmp dword [esi+8Ch], 0
 	jz loc_4A84F0
-	call sub_488074
+	call gameRandom
 	mov ebx, [esi+84h]
 	xor edx, edx
 	div ebx
@@ -213130,7 +213130,7 @@ sub_4B3E80: ;SUBROUTINE
 	jl loc_4B3EAC
 
 loc_4B3E8E:
-	call sub_488074
+	call gameRandom
 	and eax, 7FFFh
 	sub eax, 4000h
 	imul eax, edx
@@ -226719,7 +226719,7 @@ sub_cockpit_prepare: ;SUBROUTINE
 	call sub_44B660
 	mov ecx, eax
 	mov edx, dword [dword_5128C8]
-	mov ebp, dword [dword_4D5C74]
+	mov ebp, dword [cameraCar]
 	test ebp, ebp
 	jz loc_cockpit_prepare_no_car
 	mov eax, dword [dword_51220C]
@@ -230150,18 +230150,18 @@ dword_4D5C64: dd 0FFFFFFFAh
 dword_4D5C68: dd 7
 dword_4D5C6C: dd 0FFFFFFF8h
 dword_4D5C70: dd 4
-dword_4D5C74: dd 0
-dword_4D5C78: dd 0
-byte_4D5C7C: db 0
+cameraCar: dd 0 ;First field of a player's camera record: the player's car. The record of player 2 is 110h bytes further, for every camera field
+cameraTargetCar: dd 0 ;The car the camera looks at
+cameraMode: db 0
 	times 3 db 0
-dword_4D5C80: dd 0
-dword_4D5C84: dd 0
+lastCamera: dd 0 ;1 in split screen, else 0
+cameraPosition: dd 0 ;Place on the track, set once per physics step
 dword_4D5C88: dd 0
 dword_4D5C8C: dd 0
-dword_4D5C90: dd 0
+cameraOffset: dd 0 ;Smoothed distance from the car
 dword_4D5C94: dd 0
 dword_4D5C98: dd 0
-dword_4D5C9C: times 9 dd 0
+cameraMatrix: times 9 dd 0 ;Axes of the view
 dword_4D5CC0: dd 0
 dword_4D5CC4: dd 0
 dword_4D5CC8: times 3 dd 0
@@ -230539,7 +230539,7 @@ dword_4D6C58: dd 2
 	dd 5
 	dd dword_512204
 	dd 6
-	dd dword_512208
+	dd playMode
 	dd 8
 	dd dword_51220C
 	dd 9
@@ -231273,7 +231273,7 @@ dword_4D9668: dd 0
 dword_4D966C: dd 0
 dword_4D9670: dd 0
 dword_4D9674: dd 0
-dword_4D9678: dd 0FFFFFFFFh
+inputTickCounter: dd 0FFFFFFFFh ;32 per second; the step target is twice this
 dword_4D967C: dd 1
 dword_4D9680: dd 1
 dword_4D9684: dd 0
@@ -233578,7 +233578,7 @@ dword_4EC63C: dd ?
 dword_4EC640: dd ?
 dword_4EC644: dd ?
 dword_4EC648: dd ?
-dword_4EC64C: dd ?
+drawnFrameCounter: dd ?
 dword_4EC650: dd ?
 dword_4EC654: dd ?
 dword_4EC658: dd ?
@@ -234189,7 +234189,7 @@ dword_511AD0: dd ?
 dword_511B08: dd ?
 	times 0Eh dd ?
 dword_511B44: dd ?
-dword_511B48: dd ?
+allCars: dd ? ;Pointers to every car: racers, traffic and police
 	times 0Fh dd ?
 dword_511B88: dd ?
 	times 0Fh dd ?
@@ -234203,7 +234203,7 @@ dword_511C88: dd ?
 	times 0Fh dd ?
 dword_511CC8: dd ?
 	times 0Fh dd ?
-dword_511D08: dd ?
+racerCars: dd ? ;Pointers to the cars that race
 	times 0Fh dd ?
 dword_511D48: dd ?
 dword_511D4C: dd ?
@@ -234238,15 +234238,15 @@ dword_511DB8: dd ?
 dword_511E30: dd ?
 dword_511E34: dd ?
 dword_511E38: dd ?
-dword_511E3C: dd ?
-dword_511E40: dd ?
+allCarCount: dd ?
+racerCount: dd ?
 dword_511E44: dd ?
 dword_511E48: dd ?
 dword_511E4C: dd ?
-dword_511E50: dd ?
-dword_511E54: dd ?
-dword_511E58: dd ?
-dword_511E5C: dd ?
+inputThreadEvent: dd ?
+tick128Hz: dd ?
+tick64Hz: dd ? ;One per physics step that is due
+tick32Hz: dd ?
 dword_511E60: dd ?
 dword_511E64: dd ?
 	times 13h dd ?
@@ -234350,7 +234350,7 @@ dword_5121F8: dd ?
 dword_5121FC: dd ?
 dword_512200: dd ?
 dword_512204: dd ?
-dword_512208: dd ?
+playMode: dd ? ;0: single player, 1: split screen, 2 and above: network play
 dword_51220C: dd ?
 dword_512210: dd ?
 dword_512214: dd ?
@@ -234455,7 +234455,7 @@ dword_512A35: dd ?
 byte_512A39: db ?
 byte_512A3A: db ?
 byte_512A3B: db ?
-dword_512A3C: dd ?
+inputPacketsRead: dd ? ;Counted by the input thread, 32 per second
 dword_512A40: dd ?
 dword_512A44: dd ?
 dword_512A48: dd ?
@@ -234770,7 +234770,7 @@ dword_5222CC: dd ?
 dword_5222D0: dd ?
 dword_5222D4: dd ?
 dword_5222D8: dd ?
-dword_5222DC: dd ?
+currentView: dd ? ;The view being drawn: mode, player, position at +8, matrix at +14h
 dword_5222E0: dd ?
 dword_5222E4: times 18h dd ?
 dword_522344: dd ?
@@ -234837,17 +234837,17 @@ dword_540F04: dd ?
 dword_540F08: dd ?
 dword_540F0C: times 5 dd ?
 dword_540F20: dd ?
-dword_540F24: dd ?
+raceOver: dd ?
 inPauseMenu: dd ?
 dword_540F2C: dd ?
-dword_540F30: dd ?
-dword_540F34: dd ?
+stepTarget: dd ? ;Step the race loop has to reach now
+stepsRun: dd ? ;Steps the race loop has run, also those of a slow motion replay that made no physics step
 dword_540F38: dd ?
-dword_540F3C: dd ?
+skipDraw: dd ? ;1: this turn of the race loop draws no frame
 dword_540F40: dd ?
 dword_540F44: dd ?
-dword_540F48: dd ?
-dword_540F4C: dd ?
+stepCounter: dd ? ;Physics steps made in this race
+inputPacketsUsed: dd ?
 dword_540F50: dd ?
 dword_540F54: dd ?
 dword_540F58: dd ?
@@ -234897,7 +234897,7 @@ dword_54243C: dd ?
 dword_542440: dd ?
 	times 54h dd ?
 dword_542594: times 10h dd ?
-byte_5425D4: db ?
+particles: db ? ;5Ch bytes each, position at +10h
 	times 3 db ?
 dword_5425D8: dd ?
 	times 0AC1h dd ?
@@ -234905,7 +234905,7 @@ dword_5450E0: dd ?
 	times 3 dd ?
 dword_5450F0: dd ?
 dword_5450F4: dd ?
-dword_5450F8: dd ?
+particleCount: dd ?
 dword_5450FC: dd ?
 dword_545100: dd ?
 dword_545104: dd ?
@@ -235199,10 +235199,10 @@ dword_5636E4: dd ?
 dword_5636E8: dd ?
 dword_5636EC: dd ?
 dword_56377C: dd ?
-dword_563780: dd ?
+timerCallbacks: dd ?
 	times 6 dd ?
 dword_56379C: dd ?
-dword_5637A0: dd ?
+timerPeriod: dd ? ;In milliseconds, 16.16 fixed point
 ;	UINT uResolution
 uResolution: dd ?
 dword_5637AC: dd ?
