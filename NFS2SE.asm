@@ -246,7 +246,7 @@ loc_4010D3:
 loc_4010F9:
 	mov eax, dword [dword_4D40B8]
 	mov edx, ebp
-	call sub_482EB4
+	call findShape
 	mov cx, [eax+4]
 	mov eax, [eax+0Ch]
 	shl eax, 14h
@@ -258,8 +258,8 @@ loc_4010F9:
 	call sub_482474
 	mov edx, eax
 	mov [esp+0Ch], eax
-	call sub_428A20
-	call sub_405C70
+	call beginMenuFrame
+	call presentMenuFrame
 	call unknown_libname_4 ; Watcom v9-*1.5 32bit NT runtime
 	xor ebx, ebx
 	mov eax, [esp+52h]
@@ -270,27 +270,27 @@ loc_4010F9:
 	mov eax, [esp+10h]
 	mov [esp+38h], cx
 	call sub_4850B0
-	call sub_4824BC
+	call deselectDrawBuffer
 	test cx, cx
 	jl loc_401239
 	add ecx, 1E8h
 	mov [esp+28h], ecx
 
 loc_401173:
-	call sub_428A20
+	call beginMenuFrame
 	mov ebx, [esp+52h]
 	mov eax, [esp+0Ch]
 	mov edx, 0C00h
 	xor ecx, ecx
 	sar ebx, 10h
 	mov eax, [eax+20h]
-	call sub_405B60
+	call drawShapeWithMode
 	mov ebx, [esp+36h]
 	mov edx, 2C00h
 	mov eax, aBsld ; "bsld"
 	xor ecx, ecx
 	sar ebx, 10h
-	call sub_405B30
+	call drawMenuShape
 	xor eax, eax
 	mov ecx, 62h
 	mov [esp+68h], ax
@@ -315,7 +315,7 @@ loc_4011C4:
 	push 0
 	sar ebx, 10h
 	sar edx, 10h
-	call sub_4054E0
+	call drawAlignedText
 	mov edx, [esp+18h]
 	mov ebx, [esp+68h]
 	add edx, 16h
@@ -326,7 +326,7 @@ loc_4011C4:
 	jl loc_4011C4
 
 loc_401214:
-	call sub_405C70
+	call presentMenuFrame
 	mov ebx, [esp+28h]
 	mov ecx, [esp+38h]
 	sub ebx, 8
@@ -343,19 +343,19 @@ loc_401239:
 	mov [esp+2Ch], dx
 
 loc_40124D:
-	call sub_428A20
+	call beginMenuFrame
 	mov ebx, [esp+52h]
 	mov eax, [esp+0Ch]
 	mov edx, 0C00h
 	xor ecx, ecx
 	sar ebx, 10h
 	mov eax, [eax+20h]
-	call sub_405B60
+	call drawShapeWithMode
 	mov edx, 2800h
 	mov eax, ebp
 	xor ecx, ecx
 	xor ebx, ebx
-	call sub_405B30
+	call drawMenuShape
 	mov eax, 62h
 	xor edx, edx
 	mov [esp+30h], ax
@@ -378,7 +378,7 @@ loc_40128D:
 	push 0
 	mov ecx, 12h
 	sar ebx, 10h
-	call sub_4054E0
+	call drawAlignedText
 	mov ebx, [esp+30h]
 	mov ecx, [esp+20h]
 	add ebx, 16h
@@ -396,7 +396,7 @@ loc_4012DC:
 	mov [esp+14h], eax
 	mov ebx, eax
 	mov eax, aTsld ; "tsld"
-	call sub_405B30
+	call drawMenuShape
 	push 0
 	mov edx, [esp+76h]
 	mov ecx, 12h
@@ -407,7 +407,7 @@ loc_4012DC:
 	mov ebx, dword (dword_4D1FEC+2)[eax*2]
 	mov eax, 77h
 	sar ebx, 10h
-	call sub_41B710
+	call getText
 	call sub_4053A0
 	test si, si
 	jz loc_401347
@@ -416,7 +416,7 @@ loc_4012DC:
 	mov eax, aUppd ; "uppd"
 	xor ecx, ecx
 	add ebx, 2
-	call sub_405B30
+	call drawMenuShape
 
 loc_401347:
 	mov edx, [esp+5Ah]
@@ -431,10 +431,10 @@ loc_401347:
 	sar ebx, 10h
 	xor ecx, ecx
 	add ebx, 2
-	call sub_405B30
+	call drawMenuShape
 
 loc_401373:
-	call sub_405C70
+	call presentMenuFrame
 	mov edx, [esp+74h]
 	mov ebx, [esp+2Ch]
 	sub edx, 4
@@ -443,7 +443,7 @@ loc_401373:
 	mov [esp+2Ch], bx
 	test bx, bx
 	jge loc_40124D
-	call sub_4833C7
+	call getTicksSinceLastCall
 	mov eax, [esp+5Ah]
 	mov ebx, 1
 	sar eax, 10h
@@ -468,8 +468,8 @@ loc_4013CD:
 loc_4013F7:
 	xor eax, eax
 	mov ebx, [esp+8]
-	call sub_403550
-	call sub_4833C7
+	call updateNarration
+	call getTicksSinceLastCall
 	add ebx, eax
 	mov edx, [esp+40h]
 	mov [esp+8], ebx
@@ -477,7 +477,7 @@ loc_4013F7:
 	jz loc_401885
 
 loc_40141A:
-	call sub_428A20
+	call beginMenuFrame
 	mov eax, [esp+0Ch]
 	mov edx, 0C00h
 	xor ebx, ebx
@@ -486,12 +486,12 @@ loc_40141A:
 	mov ebx, [esp+52h]
 	mov eax, [eax+20h]
 	sar ebx, 10h
-	call sub_405B60
+	call drawShapeWithMode
 	mov edx, 2800h
 	mov eax, ebp
 	xor ecx, ecx
 	xor ebx, ebx
-	call sub_405B30
+	call drawMenuShape
 	mov ecx, 62h
 	xor eax, eax
 	mov [esp+4Ch], cx
@@ -520,7 +520,7 @@ loc_40148C:
 	push 0
 	mov ecx, 12h
 	sar ebx, 10h
-	call sub_4054E0
+	call drawAlignedText
 	mov ebx, [esp+1Ch]
 	mov edx, [esp+4Ch]
 	inc ebx
@@ -535,7 +535,7 @@ loc_4014C2:
 	mov eax, aTsld ; "tsld"
 	xor ecx, ecx
 	xor ebx, ebx
-	call sub_405B30
+	call drawMenuShape
 	mov eax, [esp+3Ah]
 	sar eax, 10h
 	cmp eax, 0FFFFFFFFh
@@ -553,7 +553,7 @@ loc_4014EA:
 	mov ebx, dword (dword_4D1FEC+2)[eax*2]
 	mov eax, 77h
 	sar ebx, 10h
-	call sub_41B710
+	call getText
 	call sub_4053A0
 	test si, si
 	jz loc_401533
@@ -561,7 +561,7 @@ loc_4014EA:
 	mov edx, 2C00h
 	mov eax, aUppd ; "uppd"
 	xor ecx, ecx
-	call sub_405B30
+	call drawMenuShape
 
 loc_401533:
 	mov edx, [esp+5Ah]
@@ -574,14 +574,14 @@ loc_401533:
 	mov edx, 2C00h
 	mov eax, aDwnd ; "dwnd"
 	xor ecx, ecx
-	call sub_405B30
+	call drawMenuShape
 
 loc_40155A:
-	call sub_405C70
+	call presentMenuFrame
 
 loc_401564:
 	call sub_423B90
-	call sub_405960
+	call pollMenuKey
 	xor edx, edx
 	mov [esp+48h], eax
 	mov [esp+60h], edx
@@ -608,7 +608,7 @@ loc_401564:
 	mov [esp+3Ch], cx
 
 loc_4015D0:
-	call sub_4423F0
+	call playMenuSound
 
 loc_4015D5:
 	mov ebx, 1
@@ -648,7 +648,7 @@ loc_401622:
 loc_401650:
 	mov edx, 7Fh
 	mov eax, 1
-	call sub_4423F0
+	call playMenuSound
 
 loc_40165F:
 	test bx, bx
@@ -665,7 +665,7 @@ loc_40167E:
 
 loc_401683:
 	mov edx, [esp+8]
-	call sub_4833C7
+	call getTicksSinceLastCall
 	add edx, eax
 	mov ebx, [esp+44h]
 	mov [esp+8], edx
@@ -681,20 +681,20 @@ loc_40169F:
 	mov [esp+34h], cx
 
 loc_4016B7:
-	call sub_428A20
+	call beginMenuFrame
 	mov ebx, [esp+52h]
 	mov eax, [esp+0Ch]
 	mov edx, 0C00h
 	xor ecx, ecx
 	sar ebx, 10h
 	mov eax, [eax+20h]
-	call sub_405B60
+	call drawShapeWithMode
 	mov ebx, [esp+32h]
 	mov edx, 2C00h
 	mov eax, ebp
 	xor ecx, ecx
 	sar ebx, 10h
-	call sub_405B30
+	call drawMenuShape
 	mov eax, 62h
 	xor edx, edx
 	mov [esp+24h], ax
@@ -719,7 +719,7 @@ loc_401705:
 	push 0
 	sar ebx, 10h
 	sar edx, 10h
-	call sub_4054E0
+	call drawAlignedText
 	mov ebx, [esp+24h]
 	mov ecx, [esp+58h]
 	add ebx, 16h
@@ -737,7 +737,7 @@ loc_401755:
 	mov [esp], eax
 	mov ebx, eax
 	mov eax, aTsld ; "tsld"
-	call sub_405B30
+	call drawMenuShape
 	test si, si
 	jz loc_40178E
 	mov ebx, [esp]
@@ -745,7 +745,7 @@ loc_401755:
 	mov eax, aUppd ; "uppd"
 	xor ecx, ecx
 	add ebx, 2
-	call sub_405B30
+	call drawMenuShape
 
 loc_40178E:
 	mov edx, [esp+5Ah]
@@ -760,10 +760,10 @@ loc_40178E:
 	sar ebx, 10h
 	xor ecx, ecx
 	add ebx, 2
-	call sub_405B30
+	call drawMenuShape
 
 loc_4017BA:
-	call sub_405C70
+	call presentMenuFrame
 	mov edx, [esp+50h]
 	mov ebx, [esp+34h]
 	add edx, 0Ch
@@ -781,7 +781,7 @@ loc_4017BA:
 	call sub_4222C0
 	mov eax, [esp+0Ch]
 	mov esi, [esp+3Ch]
-	call sub_482DA0
+	call freeDrawBuffer
 	test si, si
 	jl loc_40181E
 	mov eax, [esp+3Ah]
@@ -941,14 +941,14 @@ loc_4019CB:
 	jnz loc_40165F
 	mov edx, 7Fh
 	mov eax, 3
-	call sub_4423F0
+	call playMenuSound
 	mov [esp+44h], ecx
 	jmp loc_40165F
 
 loc_4019EF:
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 	mov [esp+44h], ecx
 	jmp loc_40165F
 
@@ -971,7 +971,7 @@ loc_401A12:
 loc_401A39:
 	mov edx, 7Fh
 	mov eax, 1
-	call sub_4423F0
+	call playMenuSound
 	inc word [esp+3Ch]
 	mov edx, [esp+3Ah]
 	movsx eax, si
@@ -996,7 +996,7 @@ loc_401A68:
 loc_401A8F:
 	mov edx, 7Fh
 	mov eax, 1
-	call sub_4423F0
+	call playMenuSound
 	sub [esp+3Ch], cx
 	mov edx, [esp+3Ah]
 	movsx eax, si
@@ -1041,13 +1041,13 @@ sub_401AE0: ;SUBROUTINE
 	mov ebx, 20h
 	movsd
 	movsw
-	call sub_41B710
-	call sub_482424
+	call getText
+	call getTextWidth
 	mov edi, eax
 	mov eax, 2FAh
 	lea esi, [esp+54h]
-	call sub_41B710
-	call sub_482424
+	call getText
+	call getTextWidth
 	mov dword [dword_4DB1D8], edx
 	mov edx, [esp+50h]
 	mov ebp, eax
@@ -1055,7 +1055,7 @@ sub_401AE0: ;SUBROUTINE
 	mov eax, aDialogargv ; "DialogArgv"
 	add edx, 4
 	mov dword [dword_4DB1DC], ecx
-	call sub_484498
+	call allocateMemory
 	mov ebx, [esp+50h]
 	mov [esp+14h], eax
 	xor edx, edx
@@ -1066,7 +1066,7 @@ sub_401AE0: ;SUBROUTINE
 loc_401B78:
 	mov eax, [esi]
 	add esi, 4
-	call sub_41B710
+	call getText
 	mov [ecx], eax
 	inc edx
 	mov eax, [esp+50h]
@@ -1081,23 +1081,23 @@ loc_401B90:
 	add eax, edx
 	xor ebx, ebx
 	mov dword [eax], dword_4C8014
-	mov edx, dword [dword_4DAB80]
-	mov eax, dword [dword_4DAB7C]
+	mov edx, dword [screenHeight]
+	mov eax, dword [screenWidth]
 	call sub_482474
 	mov [esp+18h], eax
-	call sub_4825A8
-	mov eax, dword [dword_4D4D24]
+	call selectDrawBuffer
+	mov eax, dword [menuDrawBuffer]
 	mov eax, [eax+20h]
 	xor ecx, ecx
 	call sub_483470
-	call sub_4824BC
+	call deselectDrawBuffer
 
 loc_401BD7:
-	call sub_405910
+	call pollMenuKeyDuringWait
 	test eax, eax
 	jz loc_401BE9
 	mov eax, ecx
-	call sub_403550
+	call updateNarration
 	jmp loc_401BD7
 
 loc_401BE9:
@@ -1121,20 +1121,20 @@ loc_401BE9:
 loc_401C15:
 	cmp word [esp+24h], 0
 	jnz loc_401C72
-	mov eax, dword [dword_4D4D24]
-	call sub_4825A8
+	mov eax, dword [menuDrawBuffer]
+	call selectDrawBuffer
 	mov eax, [esp+18h]
 	mov eax, [eax+20h]
 	call sub_4834C4
-	call sub_428A20
-	mov eax, dword [dword_4D4D24]
+	call beginMenuFrame
+	mov eax, dword [menuDrawBuffer]
 	mov eax, [eax+20h]
 	call sub_426B70
-	call sub_405C70
+	call presentMenuFrame
 	mov eax, [esp+18h]
-	call sub_482DA0
+	call freeDrawBuffer
 	mov eax, [esp+14h]
-	call sub_4848FC
+	call freeMemory
 	mov eax, [esp+2Eh]
 	sar eax, 10h
 	add esp, 34h
@@ -1148,10 +1148,10 @@ loc_401C15:
 
 loc_401C72:
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 	cmp word [esp+28h], 0
 	jz loc_401E30
-	call sub_428A20
+	call beginMenuFrame
 	mov eax, [esp+18h]
 	xor edx, edx
 	mov eax, [eax+20h]
@@ -1173,8 +1173,8 @@ loc_401C72:
 	sar esi, 10h
 	mov edx, 118h
 	mov ebx, esi
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	push 1
 
 loc_401CE3:
@@ -1183,9 +1183,9 @@ loc_401CE3:
 	push 2
 	mov edx, 168h
 	mov ebx, esi
-	call sub_41B710
-	call sub_4054E0
-	call sub_405C70
+	call getText
+	call drawAlignedText
+	call presentMenuFrame
 
 loc_401D0A:
 	mov ecx, 1Ch
@@ -1199,7 +1199,7 @@ loc_401D0A:
 	jz loc_401D39
 	mov edx, 2Dh
 	mov eax, 1
-	call sub_4423F0
+	call playMenuSound
 
 loc_401D39:
 	mov esi, 1
@@ -1218,7 +1218,7 @@ loc_401D47:
 	jz loc_401D76
 	mov edx, 2Dh
 	mov eax, 1
-	call sub_4423F0
+	call playMenuSound
 
 loc_401D76:
 	mov ecx, 1
@@ -1229,7 +1229,7 @@ loc_401D76:
 loc_401D86:
 	cmp word [esp+2Ch], 0
 	jz loc_401E3A
-	call sub_405910
+	call pollMenuKeyDuringWait
 	mov ebx, eax
 	test ax, ax
 	jz loc_401DA4
@@ -1257,12 +1257,12 @@ loc_401DD9:
 	mov edx, 7Fh
 	xor eax, eax
 	mov ebx, 1
-	call sub_4423F0
+	call playMenuSound
 	xor esi, esi
 	mov [esp+30h], bx
 	mov [esp+28h], ebx
 	mov [esp+24h], esi
-	call sub_4833C7
+	call getTicksSinceLastCall
 	jmp loc_401C15
 
 loc_401E03:
@@ -1274,8 +1274,8 @@ loc_401E03:
 	sar esi, 10h
 	mov edx, 118h
 	mov ebx, esi
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	push 2
 	jmp loc_401CE3
 
@@ -1284,7 +1284,7 @@ loc_401E30:
 	jmp loc_401D0A
 
 loc_401E3A:
-	call sub_405910
+	call pollMenuKeyDuringWait
 	xor ebx, ebx
 	test eax, eax
 	jnz loc_401DA4
@@ -1301,7 +1301,7 @@ loc_401E56:
 loc_401E69:
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 	xor eax, eax
 	mov edx, 1
 	mov [esp+30h], ax
@@ -1318,7 +1318,7 @@ loc_401E9B:
 	mov edx, 7Fh
 	mov eax, 1
 	mov ecx, [esp+30h]
-	call sub_4423F0
+	call playMenuSound
 	test cx, cx
 	jnz loc_401F0A
 	mov eax, 1
@@ -1334,7 +1334,7 @@ loc_401ECB:
 	mov edx, 7Fh
 	xor eax, eax
 	xor esi, esi
-	call sub_4423F0
+	call playMenuSound
 	mov [esp+30h], si
 	mov [esp+24h], esi
 	jmp loc_401DC1
@@ -1342,7 +1342,7 @@ loc_401ECB:
 loc_401EF3:
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 	xor edx, edx
 	mov [esp+24h], edx
 	jmp loc_401DC1
@@ -1359,7 +1359,7 @@ loc_401F1F:
 	and eax, 0FFh
 	cmp eax, edx
 	jz loc_401DD9
-	call sub_4833C7
+	call getTicksSinceLastCall
 	jmp loc_401C15
 ;sub_401AE0 endp
 
@@ -1415,20 +1415,20 @@ loc_401FB8:
 
 loc_401FD0:
 	pop edi
-	mov edx, dword [dword_4DAB80]
-	mov eax, dword [dword_4DAB7C]
+	mov edx, dword [screenHeight]
+	mov eax, dword [screenWidth]
 	call sub_482474
 	mov [esp+70h], eax
-	call sub_4825A8
-	mov eax, dword [dword_4D4D24]
+	call selectDrawBuffer
+	mov eax, dword [menuDrawBuffer]
 	mov [esp+84h], cx
 	mov eax, [eax+20h]
 	xor edx, edx
 	call sub_483470
-	call sub_4824BC
+	call deselectDrawBuffer
 
 loc_402006:
-	call sub_405910
+	call pollMenuKeyDuringWait
 	test eax, eax
 	jnz loc_402077
 
@@ -1437,20 +1437,20 @@ loc_40200F:
 	sar esi, 10h
 	cmp esi, 0FFFFFFFFh
 	jz loc_402080
-	mov eax, dword [dword_4D4D24]
-	call sub_4825A8
+	mov eax, dword [menuDrawBuffer]
+	call selectDrawBuffer
 	mov eax, [esp+70h]
 	mov eax, [eax+20h]
 	call sub_4834C4
 	push 1
-	call sub_497680
-	mov eax, dword [dword_4D4D24]
+	call selectRenderBuffer
+	mov eax, dword [menuDrawBuffer]
 	mov eax, [eax+20h]
 	call sub_426B70
-	call sub_4824BC
+	call deselectDrawBuffer
 	mov eax, [esp+70h]
 	mov ebx, 1
-	call sub_482DA0
+	call freeDrawBuffer
 	mov eax, ebp
 	mov dword [dword_4D2310], ebx
 	call sub_402960
@@ -1463,12 +1463,12 @@ loc_40200F:
 
 loc_402077:
 	mov eax, edx
-	call sub_403550
+	call updateNarration
 	jmp loc_402006
 
 loc_402080:
 
-	call sub_403550
+	call updateNarration
 	cmp word [esp+8Ch], 0
 	jz loc_40215A
 	mov esi, esp
@@ -1519,7 +1519,7 @@ loc_4020F9:
 	pop edi
 
 loc_4020FA:
-	call sub_4287C0
+	call clearMenuBackBuffer
 	mov eax, [esp+70h]
 	mov eax, [eax+20h]
 	lea edx, [esp+68h]
@@ -1530,13 +1530,13 @@ loc_4020FA:
 	push 0
 	movsx ebx, ax
 	lea eax, [esp+8]
-	call sub_482424
+	call getTextWidth
 	mov edx, eax
 	sar edx, 1Fh
 	sub eax, edx
 	sar eax, 1
 	mov esi, eax
-	mov eax, dword [dword_4DAB7C]
+	mov eax, dword [screenWidth]
 	mov edx, eax
 	sar edx, 1Fh
 	sub eax, edx
@@ -1545,13 +1545,13 @@ loc_4020FA:
 	mov ecx, 12h
 	movsx edx, ax
 	lea eax, [esp+3Ch]
-	call sub_4054E0
-	call sub_405C70
+	call drawAlignedText
+	call presentMenuFrame
 
 loc_40215A:
 	cmp word [esp+90h], 0
 	jz loc_402210
-	call sub_405910
+	call pollMenuKeyDuringWait
 	mov edx, eax
 	test ax, ax
 	jz loc_40217E
@@ -1590,11 +1590,11 @@ loc_4021B5:
 	sar eax, 10h
 	mov [esp+8Ch], edi
 	mov [esp+eax], dl
-	call sub_4833C7
+	call getTicksSinceLastCall
 
 loc_4021D5:
 	mov edx, [esp+7Ch]
-	call sub_4833C7
+	call getTicksSinceLastCall
 	add edx, eax
 	mov [esp+7Ch], edx
 	cmp dx, 0Fh
@@ -1609,7 +1609,7 @@ loc_4021D5:
 	jmp loc_40200F
 
 loc_402210:
-	call sub_405910
+	call pollMenuKeyDuringWait
 	xor edx, edx
 	test eax, eax
 	jnz loc_40217E
@@ -1698,25 +1698,25 @@ sub_402340: ;SUBROUTINE
 loc_402349:
 	mov eax, dword [dword_4E5010]
 	add eax, 96h
-	cmp eax, dword [dword_5637F4]
+	cmp eax, dword [tickCount]
 	jle loc_402364
 	mov eax, edx
-	call sub_483EB0
+	call runPeriodicTasks
 	jmp loc_402349
 
 loc_402364:
-	mov eax, dword [dword_4D4D24]
-	call sub_4825A8
+	mov eax, dword [menuDrawBuffer]
+	call selectDrawBuffer
 	mov eax, [ebx+20h]
 	call sub_4834C4
 	push 1
-	call sub_497680
-	mov eax, dword [dword_4D4D24]
+	call selectRenderBuffer
+	mov eax, dword [menuDrawBuffer]
 	mov eax, [eax+20h]
 	call sub_426B70
-	call sub_4824BC
+	call deselectDrawBuffer
 	mov eax, ebx
-	call sub_482DA0
+	call freeDrawBuffer
 	test esi, esi
 	jnz loc_4023A9
 	mov dword [dword_4D2310], 1
@@ -1727,7 +1727,7 @@ loc_402364:
 
 loc_4023A9:
 	mov eax, 303h
-	call sub_402CD0
+	call showMessageBox
 	mov eax, 100h
 	call sub_4833E7
 	mov dword [dword_4D2310], 1
@@ -1745,30 +1745,30 @@ sub_4023D0: ;SUBROUTINE
 	sub esp, 8
 	mov edi, eax
 	mov esi, edx
-	mov eax, dword [dword_4DAB7C]
+	mov eax, dword [screenWidth]
 	xor edx, edx
 	xor ebx, ebx
 	mov dword [dword_4D2310], edx
-	mov edx, dword [dword_4DAB80]
+	mov edx, dword [screenHeight]
 	call sub_482474
 	mov ecx, eax
-	call sub_4825A8
-	mov eax, dword [dword_4D4D24]
+	call selectDrawBuffer
+	mov eax, dword [menuDrawBuffer]
 	mov eax, [eax+20h]
 	call sub_483470
-	call sub_4824BC
+	call deselectDrawBuffer
 	mov eax, edi
-	call sub_41B710
+	call getText
 	mov [esp], eax
 	mov eax, esi
 	mov edx, esp
-	call sub_41B710
+	call getText
 	mov [esp+4], eax
-	call sub_428A20
+	call beginMenuFrame
 	mov eax, 2
 	call sub_402E80
-	call sub_405C70
-	mov eax, dword [dword_5637F4]
+	call presentMenuFrame
+	mov eax, dword [tickCount]
 	mov dword [dword_4E5010], eax
 	mov eax, ecx
 	add esp, 8
@@ -1799,7 +1799,7 @@ sub_402460: ;SUBROUTINE
 	mov edx, dword_4C8014
 	rep movsd
 	movsw
-	call sub_41B710
+	call getText
 	mov [esp+68h], eax
 	mov [esp+70h], edx
 	lea eax, [esp+34h]
@@ -1811,7 +1811,7 @@ sub_402460: ;SUBROUTINE
 	mov [esp+88h], eax
 	mov eax, 2FCh
 	mov ebx, 1
-	call sub_41B710
+	call getText
 	mov edx, eax
 	mov eax, ebp
 	mov [esp+84h], ebx
@@ -1847,24 +1847,24 @@ loc_402512:
 
 loc_40252A:
 	pop edi
-	mov edx, dword [dword_4DAB80]
-	mov eax, dword [dword_4DAB7C]
+	mov edx, dword [screenHeight]
+	mov eax, dword [screenWidth]
 	call sub_482474
 	mov [esp+70h], eax
-	call sub_4825A8
-	mov eax, dword [dword_4D4D24]
+	call selectDrawBuffer
+	mov eax, dword [menuDrawBuffer]
 	mov [esp+8Ch], cx
 	mov eax, [eax+20h]
 	xor edx, edx
 	call sub_483470
-	call sub_4824BC
+	call deselectDrawBuffer
 
 loc_402560:
-	call sub_405910
+	call pollMenuKeyDuringWait
 	test eax, eax
 	jz loc_402572
 	mov eax, edx
-	call sub_403550
+	call updateNarration
 	jmp loc_402560
 
 loc_402572:
@@ -1874,7 +1874,7 @@ loc_402572:
 	jnz loc_4028E6
 	xor eax, eax
 	mov ebx, [esp+84h]
-	call sub_403550
+	call updateNarration
 	test bx, bx
 	jz loc_40262C
 	mov esi, esp
@@ -1895,7 +1895,7 @@ loc_4025A0:
 
 loc_4025B8:
 	pop edi
-	call sub_428A20
+	call beginMenuFrame
 	mov eax, [esp+70h]
 	lea edx, [esp+68h]
 	xor ecx, ecx
@@ -1911,13 +1911,13 @@ loc_4025B8:
 	push 0
 	movsx ebx, ax
 	lea eax, [esp+8]
-	call sub_482424
+	call getTextWidth
 	mov edx, eax
 	sar edx, 1Fh
 	sub eax, edx
 	sar eax, 1
 	mov esi, eax
-	mov eax, dword [dword_4DAB7C]
+	mov eax, dword [screenWidth]
 	mov edx, eax
 	sar edx, 1Fh
 	sub eax, edx
@@ -1926,15 +1926,15 @@ loc_4025B8:
 	mov ecx, 12h
 	movsx edx, ax
 	mov eax, a_ ; "_"
-	call sub_4054E0
+	call drawAlignedText
 
 loc_402627:
-	call sub_405C70
+	call presentMenuFrame
 
 loc_40262C:
 	cmp word [esp+7Ch], 0
 	jz loc_4026E1
-	call sub_405910
+	call pollMenuKeyDuringWait
 	mov edx, eax
 	test ax, ax
 	jz loc_40264A
@@ -1972,11 +1972,11 @@ loc_40267E:
 	xor dl, dl
 	mov [esp+eax], dl
 	mov dword [esp+84h], 1
-	call sub_4833C7
+	call getTicksSinceLastCall
 
 loc_40269D:
 	mov edx, [esp+80h]
-	call sub_4833C7
+	call getTicksSinceLastCall
 	add edx, eax
 	mov [esp+80h], edx
 	cmp dx, 0Fh
@@ -1991,7 +1991,7 @@ loc_40269D:
 	jmp loc_402572
 
 loc_4026E1:
-	call sub_405910
+	call pollMenuKeyDuringWait
 	xor edx, edx
 	test eax, eax
 	jnz loc_40264A
@@ -2119,20 +2119,20 @@ loc_40289C:
 	jmp loc_40267E
 
 loc_4028E6:
-	mov eax, dword [dword_4D4D24]
-	call sub_4825A8
+	mov eax, dword [menuDrawBuffer]
+	call selectDrawBuffer
 	mov eax, [esp+70h]
 	mov eax, [eax+20h]
 	call sub_4834C4
 	push 1
-	call sub_497680
-	mov eax, dword [dword_4D4D24]
+	call selectRenderBuffer
+	mov eax, dword [menuDrawBuffer]
 	mov eax, [eax+20h]
 	call sub_426B70
-	call sub_4824BC
+	call deselectDrawBuffer
 	mov eax, [esp+70h]
 	mov edi, ebp
-	call sub_482DA0
+	call freeDrawBuffer
 	sub ecx, ecx
 	dec ecx
 	xor eax, eax
@@ -2206,7 +2206,7 @@ loc_402995:
 
 loc_40299F:
 	mov eax, 2A1h
-	call sub_41B710
+	call getText
 	mov edi, ebp
 	mov esi, eax
 	push edi
@@ -2265,7 +2265,7 @@ sub_402A00: ;SUBROUTINE
 	mov ebx, eax
 	mov eax, 2A1h
 	mov edi, esp
-	call sub_41B710
+	call getText
 	mov esi, eax
 	push edi
 
@@ -2325,7 +2325,7 @@ loc_402A68:
 loc_402A76:
 	mov eax, 2A1h
 	mov edi, esp
-	call sub_41B710
+	call getText
 	mov esi, eax
 	push edi
 
@@ -2549,7 +2549,8 @@ loc_402CB3:
 	ret
 ;sub_402C40 endp
 
-sub_402CD0: ;SUBROUTINE
+;Shows a message over the current menu and waits for a key or 350 ticks of the 128 Hz timer, eax = text id (30Ch adds the line 30Dh and doubles the time)
+showMessageBox: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -2562,41 +2563,41 @@ sub_402CD0: ;SUBROUTINE
 	mov edx, dword_4C8014
 	xor ecx, ecx
 	mov [esp], edx
-	call sub_41B710
+	call getText
 	mov [esp+4], eax
 	cmp esi, 30Ch
 	jz loc_402D55
 
 loc_402CFB:
-	mov edx, dword [dword_4DAB80]
-	mov eax, dword [dword_4DAB7C]
+	mov edx, dword [screenHeight]
+	mov eax, dword [screenWidth]
 	xor ebp, ebp
 	xor ebx, ebx
 	mov dword [dword_4D2310], ebp
 	call sub_482474
 	mov ebx, eax
-	call sub_4825A8
-	mov eax, dword [dword_4D4D24]
+	call selectDrawBuffer
+	mov eax, dword [menuDrawBuffer]
 	mov eax, [eax+20h]
 	mov edx, esp
 	call sub_483470
-	call sub_4824BC
+	call deselectDrawBuffer
 	mov eax, edi
 	call sub_402E80
-	call sub_405C70
+	call presentMenuFrame
 	xor edx, edx
 
 loc_402D43:
-	call sub_405910
+	call pollMenuKeyDuringWait
 	test eax, eax
 	jz loc_402D78
 	mov eax, edx
-	call sub_403550
+	call updateNarration
 	jmp loc_402D43
 
 loc_402D55:
 	mov eax, 30Dh
-	call sub_41B710
+	call getText
 	mov ebx, dword [dword_4D1FEC]
 	mov edi, 3
 	add ebx, ebx
@@ -2605,19 +2606,19 @@ loc_402D55:
 	jmp loc_402CFB
 
 loc_402D78:
-	call sub_4833C7
+	call getTicksSinceLastCall
 	xor edx, edx
 
 loc_402D7F:
-	call sub_405910
+	call pollMenuKeyDuringWait
 	test eax, eax
 	jnz loc_402DA0
 	cmp ecx, dword [dword_4D1FEC]
 	jge loc_402DA0
-	call sub_4833C7
+	call getTicksSinceLastCall
 	add ecx, eax
 	mov eax, edx
-	call sub_403550
+	call updateNarration
 	jmp loc_402D7F
 
 loc_402DA0:
@@ -2632,19 +2633,19 @@ loc_402DA0:
 
 loc_402DBB:
 	mov edx, 1
-	mov eax, dword [dword_4D4D24]
+	mov eax, dword [menuDrawBuffer]
 	mov dword [dword_4D2310], edx
-	call sub_4825A8
+	call selectDrawBuffer
 	mov eax, [ebx+20h]
 	call sub_4834C4
 	push edx
-	call sub_497680
-	mov eax, dword [dword_4D4D24]
+	call selectRenderBuffer
+	mov eax, dword [menuDrawBuffer]
 	mov eax, [eax+20h]
 	call sub_426B70
-	call sub_4824BC
+	call deselectDrawBuffer
 	mov eax, ebx
-	call sub_482DA0
+	call freeDrawBuffer
 	add esp, 0Ch
 	pop ebp
 	pop edi
@@ -2653,7 +2654,7 @@ loc_402DBB:
 	pop ecx
 	pop ebx
 	ret
-;sub_402CD0 endp
+;showMessageBox endp
 
 sub_402E10: ;SUBROUTINE
 	push ebx
@@ -2664,7 +2665,7 @@ sub_402E10: ;SUBROUTINE
 	mov ebx, dword_4C8014
 	mov ecx, 2
 	mov [esp], ebx
-	call sub_41B710
+	call getText
 	mov [esp+4], eax
 	cmp edx, 30Ch
 	jz loc_402E46
@@ -2680,7 +2681,7 @@ sub_402E10: ;SUBROUTINE
 loc_402E46:
 	push esi
 	mov eax, 30Dh
-	call sub_41B710
+	call getText
 	mov esi, dword [dword_4D1FEC]
 	mov ecx, 3
 	add esi, esi
@@ -2716,7 +2717,7 @@ sub_402E80: ;SUBROUTINE
 
 loc_402EA1:
 	mov eax, [ebx]
-	call sub_482424
+	call getTextWidth
 	mov edx, eax
 	test esi, esi
 	jnz loc_402EB1
@@ -2740,13 +2741,13 @@ loc_402EBF:
 	xor esi, esi
 
 loc_402ECD:
-	mov edx, dword [dword_4DAB7C]
+	mov edx, dword [screenWidth]
 	sub edx, edi
 	mov eax, edx
 	sar edx, 1Fh
 	sub eax, edx
 	sar eax, 1
-	mov edx, dword [dword_4DAB80]
+	mov edx, dword [screenHeight]
 	sub edx, esi
 	mov [esp+4], eax
 	mov eax, edx
@@ -2755,27 +2756,27 @@ loc_402ECD:
 	sar eax, 1
 	xor ebx, ebx
 	mov [esp+8], eax
-	call sub_428A20
+	call beginMenuFrame
 	mov edx, esi
 	mov eax, edi
 	mov ecx, 0B4h
 	call sub_482474
 	mov ebx, [esp+8]
 	mov esi, eax
-	call sub_4825A8
+	call selectDrawBuffer
 	mov eax, 0FF080808h
 	mov edx, [esp+4]
-	call sub_48266C
-	call sub_482740
-	call sub_428A20
+	call rgbToPixel
+	call fillClipRectangle
+	call beginMenuFrame
 	mov eax, [esi+20h]
 	call sub_482C78
 	mov eax, esi
-	call sub_482DA0
+	call freeDrawBuffer
 	xor edx, edx
 	mov eax, [esp+4]
-	mov ecx, dword [dword_4DAB80]
-	mov ebx, dword [dword_4DAB7C]
+	mov ecx, dword [screenHeight]
+	mov ebx, dword [screenWidth]
 	add eax, 14h
 	mov esi, [esp+4]
 	call sub_482E00
@@ -2788,8 +2789,8 @@ loc_402ECD:
 	sub ebx, 1Fh
 	mov edx, esi
 	call sub_48330C
-	mov ecx, dword [dword_4DAB80]
-	mov ebx, dword [dword_4DAB7C]
+	mov ecx, dword [screenHeight]
+	mov ebx, dword [screenWidth]
 	xor edx, edx
 	xor eax, eax
 	call sub_482E00
@@ -2846,7 +2847,7 @@ loc_40302B:
 	push 2
 	sar ebx, 10h
 	movsx edx, dx
-	call sub_4054E0
+	call drawAlignedText
 	mov edx, [esp+14h]
 	add edi, 4
 	add edx, 1Eh
@@ -2894,7 +2895,7 @@ loc_40308D:
 	push ecx
 	mov eax, edx
 	xor ecx, ecx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4E5098], ecx
 	pop ecx
 	pop edx
@@ -2985,7 +2986,7 @@ sub_403150: ;SUBROUTINE
 
 loc_403175:
 	mov eax, ecx
-	call sub_483EB0
+	call runPeriodicTasks
 	mov eax, edx
 	call sub_485BDC
 	test eax, eax
@@ -3071,7 +3072,7 @@ loc_40326A:
 
 loc_403282:
 	mov eax, ebx
-	call sub_483EB0
+	call runPeriodicTasks
 	mov eax, edx
 	call sub_485BDC
 	test eax, eax
@@ -3276,7 +3277,8 @@ loc_40342E:
 	ret
 ;sub_403410 endp
 
-sub_403480: ;SUBROUTINE
+;Starts to load a spoken clip of the showcase from the .viv and lowers the menu music to a quarter, eax = clip name such as "c04", "h10" or "020"
+startNarration: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -3284,7 +3286,7 @@ sub_403480: ;SUBROUTINE
 	push ebp
 	mov ecx, eax
 	call sub_403920
-	mov eax, dword [dword_4D5A30]
+	mov eax, dword [soundEffectsVolume]
 	mov dword [dword_4E509C], eax
 	cmp eax, 7Fh
 	jle loc_4034A5
@@ -3318,9 +3320,9 @@ loc_4034D4:
 	call sub_403860
 	test eax, eax
 	jz loc_40353C
-	cmp dword [dword_4D5A30], 0
+	cmp dword [soundEffectsVolume], 0
 	jz loc_40353C
-	mov eax, dword [dword_4D5A28]
+	mov eax, dword [menuMusicVolume]
 	mov edx, eax
 	sar edx, 1Fh
 	shl edx, 2
@@ -3328,7 +3330,7 @@ loc_4034D4:
 	sar eax, 2
 	mov edx, eax
 	mov eax, 0Ah
-	call sub_4864A0
+	call fadeStreamVolume
 
 loc_40353C:
 	call sub_4038F0
@@ -3343,9 +3345,10 @@ loc_40353C:
 loc_40354C:
 	xor eax, eax
 	jmp loc_4034D4
-;sub_403480 endp
+;startNarration endp
 
-sub_403550: ;SUBROUTINE
+;Keeps the spoken clip going: starts it when it has been read, continues with the next part, and stops it when dword_4D1FFC is set, eax is not used
+updateNarration: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -3353,7 +3356,7 @@ sub_403550: ;SUBROUTINE
 	push edi
 	push ebp
 	xor eax, eax
-	call sub_483EB0
+	call runPeriodicTasks
 	call sub_403920
 	cmp byte [byte_4E5084], 0
 	jnz loc_4035AB
@@ -3377,7 +3380,7 @@ loc_403590:
 	test eax, eax
 	jnz loc_40368F
 	mov eax, edx
-	call sub_483EB0
+	call runPeriodicTasks
 	jmp loc_403590
 
 loc_4035AB:
@@ -3392,21 +3395,21 @@ loc_4035AB:
 
 loc_4035CA:
 	mov eax, dword [dword_4E5080]
-	call sub_486040
+	call isSoundStopped
 	test eax, eax
 	jz loc_403574
 	mov ebx, 0FFFFFFFFh
 	mov eax, dword [dword_4E5080]
 	xor edx, edx
-	call sub_486080
+	call fadeSoundVolume
 	mov eax, dword [dword_4E507C]
-	call sub_486404
+	call removeSoundBank
 	mov edx, dword [dword_4E5090]
 	test edx, edx
 	jz loc_40360C
 	mov eax, edx
 	xor ecx, ecx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4E5090], ecx
 
 loc_40360C:
@@ -3415,7 +3418,7 @@ loc_40360C:
 	jz loc_403625
 	mov eax, ebx
 	xor esi, esi
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4E5088], esi
 
 loc_403625:
@@ -3429,7 +3432,7 @@ loc_403630:
 	test eax, eax
 	jnz loc_403647
 	mov eax, edx
-	call sub_483EB0
+	call runPeriodicTasks
 	jmp loc_403630
 
 loc_403647:
@@ -3456,20 +3459,20 @@ loc_40368F:
 	mov ebx, 0FFFFFFFFh
 	mov eax, dword [dword_4E5080]
 	xor edx, edx
-	call sub_486080
+	call fadeSoundVolume
 	mov eax, dword [dword_4E507C]
-	call sub_486404
+	call removeSoundBank
 
 loc_4036B3:
 	mov eax, 64h
-	mov edx, dword [dword_4D5A28]
-	call sub_4864A0
+	mov edx, dword [menuMusicVolume]
+	call fadeStreamVolume
 	mov edx, dword [dword_4E508C]
 	test edx, edx
 	jz loc_4036DC
 	mov eax, edx
 	xor ecx, ecx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4E508C], ecx
 
 loc_4036DC:
@@ -3478,7 +3481,7 @@ loc_4036DC:
 	jz loc_4036F5
 	mov eax, ebx
 	xor esi, esi
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4E5090], esi
 
 loc_4036F5:
@@ -3487,7 +3490,7 @@ loc_4036F5:
 	jz loc_40370E
 	mov eax, edi
 	xor ebp, ebp
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4E5088], ebp
 
 loc_40370E:
@@ -3528,7 +3531,7 @@ loc_403737:
 	pop ecx
 	pop ebx
 	ret
-;sub_403550 endp
+;updateNarration endp
 
 sub_403770: ;SUBROUTINE
 	push ebx
@@ -3567,7 +3570,7 @@ loc_40378C:
 	mov edx, eax
 	xor ebx, ebx
 	mov eax, aComheader ; "comHeader"
-	call sub_484498
+	call allocateMemory
 	mov edx, [ecx+8]
 	mov [ecx+14h], eax
 	call sub_485218
@@ -3575,12 +3578,12 @@ loc_40378C:
 	test edi, edi
 	jz loc_4037E9
 	mov eax, edi
-	call sub_4848FC
+	call freeMemory
 	mov dword [ecx+18h], 0
 
 loc_4037E9:
 	mov eax, esp
-	call sub_485380
+	call initSoundOptions
 	mov al, [ecx+8]
 	mov [esp+4], al
 	mov al, byte [dword_4E509C]
@@ -3588,7 +3591,7 @@ loc_4037E9:
 	mov [esp+8], al
 	mov eax, esp
 	mov [esp], ebp
-	call sub_4853C0
+	call playBankSound
 	mov [ecx+0Ch], eax
 	mov eax, [ecx+4]
 	mov byte [ecx+11h], 1
@@ -3651,7 +3654,7 @@ sub_403860: ;SUBROUTINE
 	test ebx, ebx
 	jz loc_40389E
 	mov eax, ebx
-	call sub_4848FC
+	call freeMemory
 	mov dword [esi+18h], 0
 
 loc_40389E:
@@ -3666,7 +3669,7 @@ loc_40389E:
 	jnz loc_4038D3
 	test eax, eax
 	jz loc_4038C8
-	call sub_4848FC
+	call freeMemory
 	mov [esi+18h], edi
 
 loc_4038C8:
@@ -3710,7 +3713,7 @@ loc_403909:
 
 loc_40390C:
 	mov eax, dword_4E5014
-	call sub_4825A8
+	call selectDrawBuffer
 	pop edx
 	pop ecx
 	ret
@@ -3751,10 +3754,10 @@ sub_403970: ;SUBROUTINE
 	mov [esp+8], eax
 	mov eax, esi
 	mov [esp], edx
-	call sub_410E80
+	call openMenu
 
 loc_40399D:
-	call sub_4833C7
+	call getTicksSinceLastCall
 	add ebp, eax
 	xor edx, edx
 	mov eax, esi
@@ -3764,12 +3767,12 @@ loc_40399D:
 
 loc_4039B5:
 	call sub_40EB20
-	call sub_428A20
+	call beginMenuFrame
 	mov edx, 400h
 	mov eax, [esi+4]
 	xor ecx, ecx
 	xor ebx, ebx
-	call sub_405B30
+	call drawMenuShape
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov edx, 1000h
@@ -3777,9 +3780,9 @@ loc_4039B5:
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [eax+20h]
-	call sub_405B60
+	call drawShapeWithMode
 	mov eax, esi
-	call sub_40FA90
+	call drawMenuItems
 	cmp byte [byte_512DFB], 2
 	jnz loc_403AEA
 	mov ecx, 1
@@ -3788,15 +3791,15 @@ loc_4039B5:
 
 loc_403A13:
 	mov eax, 137h
-	call sub_405580
-	call sub_405C70
+	call drawMenuText
+	call presentMenuFrame
 
 loc_403A27:
 	call sub_423B90
 	mov ecx, 1E0h
 	mov eax, esi
 	mov ebx, 87h
-	call sub_423CA0
+	call selectMenuItemUnderMouse
 	xor edx, edx
 	mov edi, eax
 	mov eax, 1F9h
@@ -3810,10 +3813,10 @@ loc_403A27:
 	mov [esp+8], eax
 	mov eax, 1
 	mov edi, 1
-	call sub_4423F0
+	call playMenuSound
 
 loc_403A75:
-	call sub_405960
+	call pollMenuKey
 	mov edx, eax
 	test ax, ax
 	jz loc_403AC4
@@ -3831,7 +3834,7 @@ loc_403A75:
 loc_403AA1:
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 	cmp byte [byte_512DA8], 0
 	jnz loc_403B14
 	mov al, 1
@@ -3873,7 +3876,7 @@ loc_403AFE:
 loc_403B04:
 	movsx edx, dx
 	mov eax, esi
-	call sub_410414
+	call handleMenuKey
 	mov [esp+4], eax
 	jmp loc_403AC4
 
@@ -3969,7 +3972,7 @@ sub_403C20: ;SUBROUTINE
 	sub esp, 84h
 	mov [esp+64h], eax
 	xor edx, edx
-	call sub_410E80
+	call openMenu
 	mov [esp+74h], edx
 	mov edx, 1
 	mov eax, 140h
@@ -3978,7 +3981,7 @@ sub_403C20: ;SUBROUTINE
 	call sub_4242C0
 
 loc_403C56:
-	call sub_405960
+	call pollMenuKey
 	test eax, eax
 	jnz loc_403C56
 	mov [esp+78h], eax
@@ -4122,7 +4125,7 @@ loc_403DB7:
 	jmp loc_403C9A
 
 loc_403DC4:
-	call sub_4833C7
+	call getTicksSinceLastCall
 	mov eax, [esp+64h]
 	xor edx, edx
 	call sub_40BBE0
@@ -4131,7 +4134,7 @@ loc_403DC4:
 
 loc_403DDC:
 	call sub_40EB20
-	call sub_428A20
+	call beginMenuFrame
 	mov eax, [esp+64h]
 	xor edx, edx
 	xor ecx, ecx
@@ -4139,7 +4142,7 @@ loc_403DDC:
 	mov [esp+80h], edx
 	mov eax, [eax+4]
 	mov edx, 400h
-	call sub_405B30
+	call drawMenuShape
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov edx, 1000h
@@ -4147,9 +4150,9 @@ loc_403DDC:
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [eax+20h]
-	call sub_405B60
+	call drawShapeWithMode
 	mov eax, [esp+64h]
-	call sub_40FA90
+	call drawMenuItems
 	cmp dword [esp+78h], 0
 	jle loc_403EB7
 	mov ebp, [esp+60h]
@@ -4215,7 +4218,7 @@ loc_403ED6:
 	mov ecx, ebp
 	mov [esp+7Ch], eax
 	mov eax, aCali ; "cali"
-	call sub_405B30
+	call drawMenuShape
 	imul edx, [esp+6Ch], 0Ch
 	mov eax, [esp+7Ch]
 	add eax, eax
@@ -4227,7 +4230,7 @@ loc_403ED6:
 	sar ebx, 10h
 	mov edx, 3000h
 	add ebx, 145h
-	call sub_405B30
+	call drawMenuShape
 	mov ebx, [esp+6Ch]
 	add edi, 4
 	mov edx, 3000h
@@ -4237,17 +4240,17 @@ loc_403ED6:
 	mov ecx, esi
 	add ebx, 145h
 	add ebp, 2Dh
-	call sub_405B30
+	call drawMenuShape
 	mov ebx, [esp+68h]
 	add esi, 2Dh
 	cmp edi, ebx
 	jl loc_403ED6
 
 loc_403F65:
-	call sub_405C70
+	call presentMenuFrame
 
 loc_403F6A:
-	call sub_405960
+	call pollMenuKey
 	cmp ax, 1Bh
 	jnz loc_403FA1
 
@@ -4428,13 +4431,13 @@ loc_404111:
 
 loc_404140:
 	mov eax, ecx
-	call sub_486550
+	call isKeyDown
 	test eax, eax
 	jz loc_404175
 
 loc_40414B:
 	mov eax, edx
-	call sub_403550
+	call updateNarration
 	jmp loc_404140
 
 loc_404154:
@@ -4473,13 +4476,13 @@ loc_40418C:
 	ret
 
 loc_40419F:
-	call sub_428A20
+	call beginMenuFrame
 	mov eax, [esp+2Ch]
 	mov edx, 400h
 	mov ecx, edi
 	mov ebx, edi
 	mov eax, [eax+4]
-	call sub_405B30
+	call drawMenuShape
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov edx, 1000h
@@ -4487,16 +4490,16 @@ loc_40419F:
 	mov ecx, edi
 	mov ebx, edi
 	mov eax, [eax+20h]
-	call sub_405B60
+	call drawShapeWithMode
 	mov eax, [esp+2Ch]
-	call sub_40FA90
+	call drawMenuItems
 	mov eax, [esp+34h]
 	mov eax, [eax]
 	sar eax, 10h
-	call sub_41B670
+	call getTextX
 	mov eax, 120h
-	call sub_41B710
-	call sub_482424
+	call getText
+	call getTextWidth
 	mov eax, [esp+34h]
 	cmp byte [eax+9], 0Dh
 	jnz loc_4042D1
@@ -4506,10 +4509,10 @@ loc_40419F:
 
 loc_40421C:
 	mov eax, ebp
-	call sub_405580
-	call sub_405C70
+	call drawMenuText
+	call presentMenuFrame
 	mov eax, edi
-	call sub_403550
+	call updateNarration
 	call sub_482030
 	mov edx, eax
 	sar edx, 10h
@@ -4540,7 +4543,7 @@ loc_40427B:
 	jz loc_40418C
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 	mov edx, [esp+2Ch]
 	mov eax, ecx
 	call sub_404590
@@ -4565,11 +4568,11 @@ loc_40427B:
 
 loc_4042D1:
 	mov eax, ebp
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, ebp
-	call sub_41B710
-	call sub_482424
+	call getText
+	call getTextWidth
 	mov edx, eax
 	sar edx, 1Fh
 	sub eax, edx
@@ -4693,7 +4696,7 @@ loc_40440E:
 	test eax, eax
 	jz loc_404443
 	mov eax, edx
-	call sub_483EB0
+	call runPeriodicTasks
 	jmp loc_40440E
 
 loc_404424:
@@ -5101,12 +5104,12 @@ loc_4047CB:
 	mov [esp+9Ch], eax
 	mov eax, 121h
 	mov ebx, [esp+9Ch]
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	mov eax, 121h
 	mov edx, [esp]
-	call sub_41B710
-	call sub_482424
+	call getText
+	call getTextWidth
 	add eax, esi
 	add edx, eax
 	mov [esp+80h], edx
@@ -5128,7 +5131,7 @@ loc_4047CB:
 	push 3
 	sar edx, 10h
 	lea eax, [esp+10h]
-	call sub_4054E0
+	call drawAlignedText
 	mov eax, [esp+edi+66h]
 	sar eax, 10h
 	mov esi, [esp+0A4h]
@@ -5138,12 +5141,12 @@ loc_4047CB:
 	push 3
 	mov eax, 123h
 	movsx edx, si
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	mov eax, 123h
 	mov ebx, [esp]
-	call sub_41B710
-	call sub_482424
+	call getText
+	call getTextWidth
 	add eax, ebx
 	add esi, eax
 	mov eax, [esp+7Ch]
@@ -5166,7 +5169,7 @@ loc_40493A:
 	lea eax, [esp+10h]
 
 loc_40493E:
-	call sub_4054E0
+	call drawAlignedText
 	mov eax, [esp+78h]
 	cmp byte [eax+9], 0Dh
 	jnz loc_404C11
@@ -5247,8 +5250,8 @@ loc_404A2B:
 	mov [esp+0B0h], eax
 	mov eax, 120h
 	mov ebx, [esp+0B0h]
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	lea edx, [esp+8]
 	mov eax, [esp+84h]
 	call sub_404C20
@@ -5277,12 +5280,12 @@ loc_404AB4:
 	mov [esp+0A8h], eax
 	mov eax, 121h
 	mov ebx, [esp+0A8h]
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	mov eax, 121h
 	mov edx, [esp]
-	call sub_41B710
-	call sub_482424
+	call getText
+	call getTextWidth
 	add eax, esi
 	add edx, eax
 	mov [esp+80h], edx
@@ -5303,7 +5306,7 @@ loc_404AB4:
 	push 3
 	sar edx, 10h
 	lea eax, [esp+10h]
-	call sub_4054E0
+	call drawAlignedText
 	mov eax, [esp+edi+66h]
 	sar eax, 10h
 	mov esi, [esp+0A4h]
@@ -5313,12 +5316,12 @@ loc_404AB4:
 	push 3
 	mov eax, 122h
 	movsx edx, si
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	mov eax, 122h
 	mov ecx, [esp]
-	call sub_41B710
-	call sub_482424
+	call getText
+	call getTextWidth
 	add eax, ecx
 	add esi, eax
 	mov eax, [esp+84h]
@@ -5349,7 +5352,7 @@ loc_404BE1:
 	push 3
 	mov eax, 136h
 	sar ebx, 10h
-	call sub_41B710
+	call getText
 	jmp loc_40493E
 
 loc_404C11:
@@ -5371,7 +5374,7 @@ sub_404C20: ;SUBROUTINE
 loc_404C32:
 	push edi
 	push esi
-	call sub_41B710
+	call getText
 	mov esi, eax
 	mov edi, edx
 	push edi
@@ -5497,13 +5500,14 @@ sub_404D40: ;SUBROUTINE
 	ret
 ;sub_404D40 endp
 
-sub_404D50: ;SUBROUTINE
+;Builds a control binding, al = device kind (4 = keyboard), edx = key (scan code in the low byte, key code in the high word)
+packControlBinding: ;SUBROUTINE
 	shl edx, 8
 	movsx eax, al
 	xor dl, dl
 	add eax, edx
 	ret
-;sub_404D50 endp
+;packControlBinding endp
 
 sub_404D60: ;SUBROUTINE
 	cmp word [word_4D231A], 0
@@ -5516,7 +5520,7 @@ loc_404D6D:
 	test eax, eax
 	jnz loc_404D84
 	mov eax, 1
-	call sub_486550
+	call isKeyDown
 	test eax, eax
 	jz loc_404D8A
 
@@ -5526,27 +5530,27 @@ loc_404D84:
 
 loc_404D8A:
 	mov eax, 39h
-	call sub_486550
+	call isKeyDown
 	test eax, eax
 	jnz loc_404D84
 	mov eax, 1Ch
-	call sub_486550
+	call isKeyDown
 	test eax, eax
 	jnz loc_404D84
 	mov eax, 48h
-	call sub_486550
+	call isKeyDown
 	test eax, eax
 	jnz loc_404D84
 	mov eax, 50h
-	call sub_486550
+	call isKeyDown
 	test eax, eax
 	jnz loc_404D84
 	mov eax, 4Bh
-	call sub_486550
+	call isKeyDown
 	test eax, eax
 	jnz loc_404D84
 	mov eax, 4Dh
-	call sub_486550
+	call isKeyDown
 	test eax, eax
 	jnz loc_404D84
 	cmp dword [dword_4D4C88], 0
@@ -5621,7 +5625,7 @@ loc_404E8F:
 loc_404EB4:
 	mov edx, 7Fh
 	mov eax, 5
-	call sub_4423F0
+	call playMenuSound
 	cmp byte [byte_512DBD], 3
 	jnb loc_404EDA
 	mov byte [byte_512DBD], 3
@@ -5701,7 +5705,7 @@ loc_404F73:
 loc_404F7D:
 	mov edx, 7Fh
 	mov eax, 5
-	call sub_4423F0
+	call playMenuSound
 	mov al, byte [dword_4D21A0]
 	mov byte [byte_4D1FE8], al
 	mov byte [byte_4D1FE9], al
@@ -5734,7 +5738,7 @@ loc_404FA7:
 loc_404FD8:
 	mov edx, 7Fh
 	mov eax, 5
-	call sub_4423F0
+	call playMenuSound
 	cmp byte [byte_512DBD], 2
 	jnb loc_404EDA
 	mov dl, 0Dh
@@ -5756,7 +5760,7 @@ loc_404FD8:
 loc_405018:
 	mov edx, 7Fh
 	mov eax, 5
-	call sub_4423F0
+	call playMenuSound
 	cmp byte [byte_512DBD], 1
 	jnb loc_404EDA
 	mov byte [byte_512DBD], 1
@@ -5776,7 +5780,7 @@ loc_405018:
 loc_405056:
 	mov edx, 7Fh
 	mov eax, 5
-	call sub_4423F0
+	call playMenuSound
 	mov ah, byte [byte_512DBC]
 	mov dl, 7
 	or ah, 1
@@ -5798,9 +5802,9 @@ loc_405056:
 loc_405095:
 	mov edx, 7Fh
 	mov eax, 5
-	call sub_4423F0
+	call playMenuSound
 	mov eax, 34Eh
-	call sub_402CD0
+	call showMessageBox
 	mov dword [dword_4E5508], 1
 	inc ecx
 	add esi, 4
@@ -5818,7 +5822,7 @@ loc_4050CC:
 	mov edx, 7Fh
 	mov eax, 5
 	mov edi, 1
-	call sub_4423F0
+	call playMenuSound
 	mov dword [dword_4E5514], edi
 	inc ecx
 	add esi, 4
@@ -5836,7 +5840,7 @@ loc_4050FA:
 	mov edx, 7Fh
 	mov eax, 5
 	mov ebx, 1
-	call sub_4423F0
+	call playMenuSound
 	mov al, 1
 	mov dword [dword_4D209C], ebx
 	mov byte [byte_512DBE], al
@@ -5855,7 +5859,7 @@ loc_4050FA:
 loc_40512F:
 	mov edx, 7Fh
 	mov eax, 5
-	call sub_4423F0
+	call playMenuSound
 	mov dword [dword_4E550C], 1
 	inc ecx
 	add esi, 4
@@ -5873,7 +5877,7 @@ loc_40515C:
 	mov edx, 7Fh
 	mov eax, 5
 	mov edi, 1
-	call sub_4423F0
+	call playMenuSound
 	mov dword [dword_4E5504], edi
 	inc ecx
 	add esi, 4
@@ -5890,7 +5894,7 @@ loc_40515C:
 loc_40518A:
 	mov edx, 7Fh
 	mov eax, 5
-	call sub_4423F0
+	call playMenuSound
 	mov dword [dword_4E5500], 1
 	inc ecx
 	add esi, 4
@@ -5908,7 +5912,7 @@ loc_4051B7:
 	mov edx, 7Fh
 	mov eax, 5
 	mov ebx, 1
-	call sub_4423F0
+	call playMenuSound
 	mov dword [dword_4E54F8], ebx
 	inc ecx
 	add esi, 4
@@ -5926,7 +5930,7 @@ loc_4051E5:
 	mov edx, 7Fh
 	mov eax, 5
 	mov bl, 2Bh
-	call sub_4423F0
+	call playMenuSound
 	mov edx, 1
 	mov byte [byte_4D1FE8], bl
 	mov byte [byte_4D1FE9], bl
@@ -5947,7 +5951,7 @@ loc_405221:
 	mov edx, 7Fh
 	mov eax, 5
 	mov edi, 1
-	call sub_4423F0
+	call playMenuSound
 	mov dl, 2Ah
 	mov dword [dword_4E5508], edi
 	mov dword [dword_4E54F8], edi
@@ -5968,7 +5972,7 @@ loc_405221:
 loc_405263:
 	mov edx, 7Fh
 	mov eax, 5
-	call sub_4423F0
+	call playMenuSound
 	mov edx, 1
 	mov al, 14h
 	mov dword [dword_4E5508], edx
@@ -5992,7 +5996,7 @@ loc_4052A3:
 	mov eax, 5
 	mov edi, 1
 	mov bl, 23h
-	call sub_4423F0
+	call playMenuSound
 	mov dword [dword_4E5508], edi
 	mov byte [byte_4D1FE8], bl
 	mov byte [byte_4D1FE9], bl
@@ -6013,7 +6017,7 @@ loc_4052E5:
 	mov edx, 7Fh
 	mov eax, 5
 	mov ebx, 1
-	call sub_4423F0
+	call playMenuSound
 	mov dword [dword_4E54FC], ebx
 	inc ecx
 	add esi, 4
@@ -6089,7 +6093,7 @@ sub_4053A0: ;SUBROUTINE
 
 loc_4053F4:
 	mov edx, [esp+0Ch]
-	call sub_482424
+	call getTextWidth
 
 loc_4053FD:
 	sub edx, eax
@@ -6116,7 +6120,7 @@ loc_405419:
 	jnz loc_405404
 
 loc_405425:
-	call sub_482424
+	call getTextWidth
 	mov edx, eax
 	sar edx, 1Fh
 	sub eax, edx
@@ -6173,7 +6177,8 @@ loc_40549D:
 	jmp loc_405406
 ;sub_4053A0 endp
 
-sub_4054E0: ;SUBROUTINE
+;Draws a text, eax = text, edx = x, ebx = y, ecx = font size, stack: alignment, color index
+drawAlignedText: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -6191,7 +6196,7 @@ sub_4054E0: ;SUBROUTINE
 
 loc_405503:
 	mov eax, ecx
-	call sub_482424
+	call getTextWidth
 	sub esi, eax
 
 loc_40550C:
@@ -6220,7 +6225,7 @@ loc_405538:
 
 loc_405544:
 	mov eax, ecx
-	call sub_482424
+	call getTextWidth
 	mov edx, eax
 	sar edx, 1Fh
 	sub eax, edx
@@ -6240,9 +6245,10 @@ loc_40555D:
 	mov eax, ecx
 	call sub_405CF0
 	jmp loc_405512
-;sub_4054E0 endp
+;drawAlignedText endp
 
-sub_405580: ;SUBROUTINE
+;Draws a string of the text file with its own font and alignment, eax = text id, edx = x, ebx = y, ecx = 0 normal, 1 selected, 2 highlighted
+drawMenuText: ;SUBROUTINE
 	push esi
 	push edi
 	sub esp, 10h
@@ -6264,7 +6270,7 @@ sub_405580: ;SUBROUTINE
 	movsx eax, bx
 	call sub_4056F0
 	mov eax, ecx
-	call sub_41B710
+	call getText
 	mov ecx, eax
 	cmp dx, 1
 	jz loc_4055D3
@@ -6273,7 +6279,7 @@ sub_405580: ;SUBROUTINE
 
 loc_4055D3:
 	mov eax, ecx
-	call sub_482424
+	call getTextWidth
 	sub esi, eax
 
 loc_4055DC:
@@ -6318,7 +6324,7 @@ loc_40563A:
 
 loc_405646:
 	mov eax, ecx
-	call sub_482424
+	call getTextWidth
 	mov edx, eax
 	sar edx, 1Fh
 	sub eax, edx
@@ -6349,7 +6355,7 @@ loc_405688:
 	call sub_41B6D0
 	mov [esp], ax
 	jmp loc_405610
-;sub_405580 endp
+;drawMenuText endp
 
 sub_4056A0: ;SUBROUTINE
 	mov dword [dword_4D20D4], eax
@@ -6358,15 +6364,15 @@ sub_4056A0: ;SUBROUTINE
 
 sub_4056B0: ;SUBROUTINE
 	mov eax, dword [dword_4E5118]
-	call sub_4848FC
+	call freeMemory
 	mov eax, dword [dword_4E5114]
-	call sub_4848FC
+	call freeMemory
 	mov eax, dword [dword_4E54A8]
-	call sub_4848FC
+	call freeMemory
 	mov eax, dword [dword_4E54A4]
-	call sub_4848FC
+	call freeMemory
 	mov eax, dword [dword_4E511C]
-	jmp sub_4848FC
+	jmp freeMemory
 ;sub_4056B0 endp
 
 sub_4056F0: ;SUBROUTINE
@@ -6398,8 +6404,8 @@ loc_405728:
 	ret
 
 loc_40572B:
-	mov eax, dword [dword_4D4D24]
-	call sub_4825A8
+	mov eax, dword [menuDrawBuffer]
+	call selectDrawBuffer
 	jmp loc_405711
 
 loc_405737:
@@ -6453,7 +6459,7 @@ loc_40579A:
 	ret
 
 loc_4057B0:
-	call sub_4824BC
+	call deselectDrawBuffer
 	pop edx
 	pop ecx
 	ret
@@ -6478,7 +6484,7 @@ sub_4057C0: ;SUBROUTINE
 	add esp, 0Ch
 	mov edx, 20h
 	mov eax, esp
-	call sub_486F40
+	call loadFile
 	mov dword [dword_4E54A8], eax
 	call sub_487060
 	mov eax, dword_4E5288
@@ -6492,7 +6498,7 @@ sub_4057C0: ;SUBROUTINE
 	add esp, 0Ch
 	mov edx, 20h
 	mov eax, esp
-	call sub_486F40
+	call loadFile
 	mov dword [dword_4E5118], eax
 	call sub_487060
 	mov eax, dword_4E51D4
@@ -6506,7 +6512,7 @@ sub_4057C0: ;SUBROUTINE
 	add esp, 0Ch
 	mov edx, 20h
 	mov eax, esp
-	call sub_486F40
+	call loadFile
 	mov dword [dword_4E5114], eax
 	call sub_487060
 	mov eax, dword_4E5120
@@ -6520,7 +6526,7 @@ sub_4057C0: ;SUBROUTINE
 	add esp, 0Ch
 	mov edx, 20h
 	mov eax, esp
-	call sub_486F40
+	call loadFile
 	mov dword [dword_4E54A4], eax
 	call sub_487060
 	mov eax, dword_4E533C
@@ -6534,7 +6540,7 @@ sub_4057C0: ;SUBROUTINE
 	add esp, 0Ch
 	mov edx, 20h
 	mov eax, esp
-	call sub_486F40
+	call loadFile
 	mov dword [dword_4E511C], eax
 	call sub_487060
 	mov eax, dword_4E53F0
@@ -6551,9 +6557,10 @@ sub_4057C0: ;SUBROUTINE
 	ret
 ;sub_4057C0 endp
 
-sub_405910: ;SUBROUTINE
+;Key poll of message boxes and waits: updates the narration and returns the key, 0Dh for a mouse click, a joystick direction, or 0
+pollMenuKeyDuringWait: ;SUBROUTINE
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 	call sub_405A30
 	call sub_424280
 	test eax, eax
@@ -6566,10 +6573,10 @@ loc_40592B:
 	call sub_482030
 	and eax, 0FFFFh
 	jnz loc_405958
-	mov edx, dword [dword_5637F4]
+	mov edx, dword [tickCount]
 	cmp edx, dword [dword_4D20A8]
 	jle loc_405958
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	add eax, 28h
 	mov dword [dword_4D20A8], eax
 	call sub_405A60
@@ -6577,13 +6584,14 @@ loc_40592B:
 loc_405958:
 	pop edx
 	ret
-;sub_405910 endp
+;pollMenuKeyDuringWait endp
 
-sub_405960: ;SUBROUTINE
+;Key poll of the menus: as pollMenuKeyDuringWait, and also handles cheat codes and F10 / shift+F10 for the brightness, and empties the key queue
+pollMenuKey: ;SUBROUTINE
 	push edx
 	call sub_405A30
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 	call sub_424280
 	test eax, eax
 	jz loc_40597D
@@ -6603,10 +6611,10 @@ loc_40597D:
 	call sub_404E44
 	test edx, edx
 	jnz loc_4059C0
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	cmp eax, dword [dword_4D20A8]
 	jle loc_4059C0
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	add eax, 1Eh
 	mov dword [dword_4D20A8], eax
 	call sub_405A60
@@ -6630,13 +6638,13 @@ loc_4059E0:
 
 loc_4059E4:
 	mov eax, 36h
-	call sub_486550
+	call isKeyDown
 	test eax, eax
 	jz loc_405A05
 
 loc_4059F2:
 	mov eax, 1
-	call sub_428910
+	call stepBrightness
 	call sub_486F28
 	xor eax, eax
 	pop edx
@@ -6644,19 +6652,19 @@ loc_4059F2:
 
 loc_405A05:
 	mov eax, 2Ah
-	call sub_486550
+	call isKeyDown
 	test eax, eax
 	jnz loc_4059F2
-	call sub_428910
+	call stepBrightness
 	call sub_486F28
 	xor eax, eax
 	pop edx
 	ret
-;sub_405960 endp
+;pollMenuKey endp
 
 sub_405A30: ;SUBROUTINE
 	mov eax, 38h
-	call sub_486550
+	call isKeyDown
 	test eax, eax
 	jnz loc_405A3F
 
@@ -6665,7 +6673,7 @@ locret_405A3E:
 
 loc_405A3F:
 	mov eax, 19h
-	call sub_486550
+	call isKeyDown
 	test eax, eax
 	jz locret_405A3E
 
@@ -6683,7 +6691,7 @@ loc_405A3F:
 	call unknown_libname_4 ; Watcom v9-*1.5 32bit NT runtime
 	mov eax, esp
 	call sub_487538
-	call sub_4824BC
+	call deselectDrawBuffer
 	add esp, 50h
 	pop edx
 	ret
@@ -6692,7 +6700,7 @@ loc_405A3F:
 sub_405A60: ;SUBROUTINE
 	push ebx
 	mov eax, 0Fh
-	call sub_486550
+	call isKeyDown
 	xor ebx, ebx
 	test eax, eax
 	jnz loc_405A99
@@ -6780,7 +6788,8 @@ loc_405B12:
 	jmp loc_405A84
 ;sub_405A60 endp
 
-sub_405B30: ;SUBROUTINE
+;Draws a picture of the loaded menu art, eax = four letter name, edx = draw mode (see drawShapeWithMode), ebx = x, ecx = y
+drawMenuShape: ;SUBROUTINE
 	push esi
 	push edi
 	mov edi, edx
@@ -6796,13 +6805,14 @@ sub_405B30: ;SUBROUTINE
 
 loc_405B4A:
 	movsx edx, di
-	call sub_405B60
+	call drawShapeWithMode
 	pop edi
 	pop esi
 	ret
-;sub_405B30 endp
+;drawMenuShape endp
 
-sub_405B60: ;SUBROUTINE
+;Draws a shape, eax = shape, edx = mode, ebx = x, ecx = y, mode 400h/800h/C00h copy, 1000h/1400h/1800h keyed, 1C00h/2000h/2400h blended by the low 9 bits, 2800h/3000h/2C00h alpha: each at own position / by hot spot / at x y
+drawShapeWithMode: ;SUBROUTINE
 	push esi
 	push edi
 	mov esi, ebx
@@ -6930,16 +6940,17 @@ loc_405C5D:
 	pop edi
 	pop esi
 	ret
-;sub_405B60 endp
+;drawShapeWithMode endp
 
-sub_405C70: ;SUBROUTINE
+;Puts the menu canvas with the mouse pointer on the screen and swaps the buffers
+presentMenuFrame: ;SUBROUTINE
 	push edx
 	xor edx, edx
 	call sub_428770
 	mov dword [dword_4D2094], edx
 	pop edx
 	ret
-;sub_405C70 endp
+;presentMenuFrame endp
 
 sub_405CF0: ;SUBROUTINE
 	cmp dword [dword_4D20A0], 0
@@ -7032,11 +7043,11 @@ sub_405D10: ;SUBROUTINE
 loc_405D23:
 	push ecx
 	xor eax, eax
-	call sub_48266C
+	call rgbToPixel
 	mov ecx, eax
 	mov eax, edx
 	mov edx, ecx
-	call sub_48266C
+	call rgbToPixel
 	call sub_486560
 	pop ecx
 	pop edx
@@ -7063,7 +7074,7 @@ sub_405DD4: ;SUBROUTINE
 	mov [esp+68h], eax
 	mov edx, 18h
 	mov eax, 1E00h
-	call sub_463930
+	call waitForAllPlayers
 	xor eax, eax
 
 loc_405DF3:
@@ -7563,7 +7574,7 @@ loc_40640D:
 	mov [ecx-4], eax
 	mov eax, 4
 	mov dword [ecx], 28h
-	call sub_404D50
+	call packControlBinding
 	mov [ecx+4], eax
 	add ecx, 4
 	xor eax, eax
@@ -7640,7 +7651,7 @@ loc_40653C:
 
 loc_406601:
 	add ecx, 4
-	call sub_404D50
+	call packControlBinding
 	mov [ecx], eax
 	add ecx, 4
 
@@ -7650,41 +7661,41 @@ loc_40660E:
 	add ecx, 4
 	mov eax, 4
 	add ecx, 4
-	call sub_404D50
+	call packControlBinding
 	mov [ecx-4], eax
 	mov edx, 48h
 	mov dword [ecx], 3Ch
 	add ecx, 4
 	mov eax, 4
 	add ecx, 4
-	call sub_404D50
+	call packControlBinding
 	mov [ecx-4], eax
 	mov edx, 50h
 	mov dword [ecx], 3Dh
 	add ecx, 4
 	mov eax, 4
 	add ecx, 4
-	call sub_404D50
+	call packControlBinding
 	mov [ecx-4], eax
 	mov edx, 4Bh
 	mov dword [ecx], 3Eh
 	add ecx, 4
 	mov eax, 4
 	add ecx, 4
-	call sub_404D50
+	call packControlBinding
 	mov [ecx-4], eax
 	mov edx, 4Dh
 	mov dword [ecx], 3Fh
 	add ecx, 4
 	mov eax, 4
 	add ecx, 4
-	call sub_404D50
+	call packControlBinding
 	mov edx, 1Ch
 	mov [ecx-4], eax
 	mov eax, 4
 	mov dword [ecx], 40h
 	add ecx, 4
-	call sub_404D50
+	call packControlBinding
 	mov [ecx], eax
 	add ecx, 4
 	pop ebx
@@ -7694,21 +7705,21 @@ loc_40660E:
 	add ecx, 4
 	mov eax, 4
 	add ecx, 4
-	call sub_404D50
+	call packControlBinding
 	mov [ecx-4], eax
 	mov edx, 0Fh
 	mov dword [ecx], 43h
 	add ecx, 4
 	mov eax, 4
 	add ecx, 4
-	call sub_404D50
+	call packControlBinding
 	mov [ecx-4], eax
 	mov edx, 44h
 	mov dword [ecx], 44h
 	add ecx, 4
 	mov eax, 4
 	add ecx, 4
-	call sub_404D50
+	call packControlBinding
 	mov [ecx-4], eax
 	mov dword [ecx], 15h
 	add ecx, 4
@@ -9748,7 +9759,7 @@ sub_407E50: ;SUBROUTINE
 	xor ebx, ebx
 	mov dword [dword_4D2310], eax
 	call sub_408BF0
-	call sub_4762E0
+	call fadeOutMusic
 	mov dword [dword_4D21AC], ebx
 	call sub_403080
 	call sub_4761E0
@@ -9814,7 +9825,7 @@ loc_407FA7:
 loc_407FC0:
 	mov eax, edi
 	mov dword [dword_4D5EF8], edi
-	call sub_4848FC
+	call freeMemory
 	xor edi, edi
 
 loc_407FCF:
@@ -9920,7 +9931,7 @@ loc_408136:
 	call sub_41AE70
 	mov dword [dword_512DB4], eax
 	call sub_403080
-	call sub_4762E0
+	call fadeOutMusic
 	mov dword [dword_4D21AC], ebp
 	call sub_408BF0
 	call sub_423C40
@@ -9942,7 +9953,7 @@ loc_408199:
 	jz loc_4081B2
 	mov eax, ebx
 	xor esi, esi
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4D231C], esi
 
 loc_4081B2:
@@ -9951,7 +9962,7 @@ loc_4081B2:
 	jz loc_4081CB
 	mov eax, edi
 	xor ebp, ebp
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4D2320], ebp
 
 loc_4081CB:
@@ -9997,7 +10008,7 @@ loc_40822B:
 
 loc_40823D:
 	xor edx, edx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4D2324], edx
 	call sub_4289F0
 	mov eax, ecx
@@ -10011,16 +10022,16 @@ loc_40823D:
 ;sub_408020 endp
 
 sub_408260: ;SUBROUTINE
-	call sub_428A20
+	call beginMenuFrame
 	mov eax, 0FF000000h
-	call sub_48266C
-	call sub_482740
-	call sub_4824BC
+	call rgbToPixel
+	call fillClipRectangle
+	call deselectDrawBuffer
 	call unknown_libname_4 ; Watcom v9-*1.5 32bit NT runtime
 	mov eax, 0FF000000h
-	call sub_48266C
-	call sub_482740
-	jmp sub_4824BC
+	call rgbToPixel
+	call fillClipRectangle
+	jmp deselectDrawBuffer
 ;sub_408260 endp
 
 off_4082A0: dd loc_4082D5
@@ -10128,7 +10139,7 @@ loc_40837C:
 	jmp loc_408346
 
 loc_408386:
-	cmp word [word_51345A], 0
+	cmp word [connectionLost], 0
 	jnz loc_40834E
 	mov ebp, dword [dword_513408]
 	sar ebp, 10h
@@ -10224,7 +10235,7 @@ loc_408486:
 
 loc_408490:
 	mov eax, ebx
-	call sub_403550
+	call updateNarration
 	jmp loc_408486
 
 loc_408499:
@@ -10240,7 +10251,7 @@ loc_4084A0:
 	jnz loc_4084F5
 
 loc_4084B8:
-	call sub_4833C7
+	call getTicksSinceLastCall
 	xor edx, edx
 	xor ebx, ebx
 
@@ -10256,10 +10267,10 @@ loc_4084C1:
 	jnz loc_408505
 	cmp edx, 1F4h
 	jge loc_408505
-	call sub_4833C7
+	call getTicksSinceLastCall
 	add edx, eax
 	mov eax, ebx
-	call sub_403550
+	call updateNarration
 	jmp loc_4084C1
 
 loc_4084F5:
@@ -10283,12 +10294,12 @@ loc_40850C:
 
 loc_408516:
 	mov eax, edx
-	call sub_403550
+	call updateNarration
 	jmp loc_40850C
 
 loc_40851F:
 	mov eax, ecx
-	call sub_4848FC
+	call freeMemory
 	jmp loc_408509
 
 loc_408528:
@@ -10315,10 +10326,10 @@ sub_408558: ;SUBROUTINE
 	push edx
 	mov ecx, eax
 	mov edx, aBack ; "back"
-	call sub_482EB4
+	call findShape
 	mov ebx, eax
 	mov edx, eax
-	call sub_428A20
+	call beginMenuFrame
 	mov eax, ebx
 	call sub_483470
 	mov bl, byte [byte_512DFB]
@@ -10332,7 +10343,7 @@ loc_40858F:
 
 loc_408594:
 	mov eax, ecx
-	call sub_482EB4
+	call findShape
 	mov edx, eax
 	mov eax, edx
 	call sub_486D10
@@ -10370,7 +10381,7 @@ loc_4085D0:
 	mov ebx, 2C9h
 	push aBugUnsupported ; "BUG: unsupported language <%d>\n"
 	mov dword [dword_4DB1DC], ebx
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 8
 	mov eax, edx
 	call sub_486D10
@@ -10395,13 +10406,13 @@ sub_408610: ;SUBROUTINE
 	mov byte [byte_512ECE], dl
 	mov byte [byte_512ECF], dl
 	mov byte [byte_512ED0], dl ;Level of detail (max)
-	mov byte [byte_512ED1], 3 ;Display mode (any aspect ratio)
+	mov byte [displayMode], 3 ;Display mode (any aspect ratio)
 	mov byte [byte_512DB1], 1 ;Display mode config marker
 	mov eax, 1
 	mov dword [dword_4D69C0], eax
 	mov byte [byte_512ED2], dl ;Horizon
 	mov ecx, 3F99999Ah
-	mov dword [dword_4D4D20], ecx ;Brightness
+	mov dword [screenBrightness], ecx ;Brightness
 
 	call sub_428990
 	pop edx
@@ -10556,7 +10567,7 @@ loc_408926:
 	mov ebx, 1
 	mov eax, edi
 	mov word [byte_4E5518], bx
-	call sub_487950
+	call closeFile
 	mov ecx, dword [dword_5134C8]
 	push ecx
 	push aSconfig_dat ; "%sconfig.dat"
@@ -10580,7 +10591,7 @@ loc_408974:
 	mov dword [dword_4DB1DC], edx
 	mov edx, ebp
 	mov ecx, 2ACh
-	call sub_484498
+	call allocateMemory
 	mov ebx, [esp+110h]
 	mov ebp, eax
 	mov edx, eax
@@ -10589,7 +10600,7 @@ loc_408974:
 	call sub_487958
 	mov eax, [esp+118h]
 	mov esi, ebp
-	call sub_487950
+	call closeFile
 	push edi
 	mov eax, ecx
 	shr ecx, 2
@@ -10599,7 +10610,7 @@ loc_408974:
 	rep movsb
 	pop edi
 	mov eax, ebp
-	call sub_4848FC
+	call freeMemory
 	cmp byte [byte_512ED0], 1
 	jbe loc_408980
 	xor al, al
@@ -10609,26 +10620,26 @@ loc_408980:
 	cmp byte [byte_512DB1], 1
 	jz loc_40899A
 	mov byte [byte_512DB1], 1
-	mov byte [byte_512ED1], 3 ;Migrate old car detail value to display mode
+	mov byte [displayMode], 3 ;Migrate old car detail value to display mode
 	jmp loc_4089A4
 
 loc_40899A:
-	cmp byte [byte_512ED1], 3
+	cmp byte [displayMode], 3
 	jbe loc_4089A4
-	mov byte [byte_512ED1], 3
+	mov byte [displayMode], 3
 
 loc_4089A4:
 	xor eax, eax
 	mov al, byte [byte_512DFE]
-	mov dword [dword_4D5A30], eax
-	mov dword [dword_4D5A34], eax
+	mov dword [soundEffectsVolume], eax
+	mov dword [savedSoundEffectsVolume], eax
 	xor eax, eax
 	mov al, byte [byte_512DFD]
-	mov dword [dword_4D5A2C], eax
+	mov dword [raceMusicVolume], eax
 	xor eax, eax
 	mov al, byte [byte_512DFC]
 	xor ebp, ebp
-	mov dword [dword_4D5A28], eax
+	mov dword [menuMusicVolume], eax
 	jmp loc_4087BC
 
 loc_408A16:
@@ -10752,19 +10763,19 @@ sub_408BF0: ;SUBROUTINE
 	mov edx, aCNfs2seFront_0 ; "c:\\nfs2se\\frontend\\common\\Front.c"
 	mov ecx, 1C2h
 	mov esi, (dword_512D9E+2)
-	mov al, byte [dword_4D5A30]
+	mov al, byte [soundEffectsVolume]
 	xor ebx, ebx
 	mov byte [byte_512DFE], al
 	mov dword [dword_4DB1D8], edx
-	mov al, byte [dword_4D5A2C]
+	mov al, byte [raceMusicVolume]
 	mov dword [dword_4DB1DC], ecx
 	mov byte [byte_512DFD], al
-	mov al, byte [dword_4D5A28]
+	mov al, byte [menuMusicVolume]
 	mov edx, 2ACh
 	mov byte [byte_512DFC], al
 	mov eax, aFrontend ; "frontend"
 	mov ecx, 2ACh
-	call sub_484498
+	call allocateMemory
 	mov edi, eax
 	mov ebp, eax
 	push edi
@@ -10789,7 +10800,7 @@ sub_408BF0: ;SUBROUTINE
 	lea eax, [esp+14h]
 	call sub_4875B0
 	mov eax, ebp
-	call sub_4848FC
+	call freeMemory
 	pop ebx
 	pop ecx
 	pop edx
@@ -10810,7 +10821,7 @@ sub_408CC0: ;SUBROUTINE
 	call sub_41B730
 	mov eax, 2A1h
 	mov edi, esp
-	call sub_41B710
+	call getText
 	mov esi, eax
 	push edi
 
@@ -11065,7 +11076,7 @@ loc_408F9E:
 	mov byte [byte_512ECE], dh
 	mov byte [byte_512ECF], dh
 	mov byte [byte_512ED0], dh
-	mov byte [byte_512ED1], 3 ;Display mode (any aspect ratio)
+	mov byte [displayMode], 3 ;Display mode (any aspect ratio)
 	mov byte [byte_512DB1], 1 ;Display mode config marker
 	mov byte [byte_512ED2], dh
 	call sub_4090C0
@@ -11176,35 +11187,35 @@ loc_4090E2:
 loc_4090FA:
 	mov edx, 4B00004Bh
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov edx, 4D00004Dh
 	mov dword [dword_512E0C], eax
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov edx, 48000048h
 	mov dword [dword_512E10], eax
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov edx, 50000050h
 	mov dword [dword_512E14], eax
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov edx, 420030h
 	mov dword [dword_512E18], eax
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov edx, 43002Eh
 	mov dword [dword_512E1C], eax
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov edx, 200039h
 	mov dword [dword_512E20], eax
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov edx, 480023h
 	mov dword [dword_512E24], eax
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov dword [dword_512E28], eax
 	xor eax, eax
 	mov al, bh
@@ -11212,100 +11223,100 @@ loc_4090FA:
 	lea ecx, [eax+1Eh]
 	mov eax, 4
 	mov edx, ecx
-	call sub_404D50
+	call packControlBinding
 	mov dword [dword_512E2C], eax
 	and ebx, 0FFh
 	shl ebx, 10h
 	add ebx, 2Ch
 	mov eax, 4
 	mov edx, ebx
-	call sub_404D50
+	call packControlBinding
 	mov dword [dword_512E30], eax
 	mov edx, 4B00004Bh
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov edx, 4D00004Dh
 	mov dword [dword_512E34], eax
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov edx, 48000048h
 	mov dword [dword_512E3C], eax
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov edx, 50000050h
 	mov dword [dword_512E44], eax
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov edx, 51000051h
 	mov dword [dword_512E4C], eax
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov edx, 49000049h
 	mov dword [dword_512E54], eax
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov edx, 47000047h
 	mov dword [dword_512E5C], eax
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov edx, 4F00004Fh
 	mov dword [dword_512E64], eax
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov edx, 52000052h
 	mov dword [dword_512E6C], eax
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov edx, 53000053h
 	mov dword [dword_512E74], eax
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov edx, 53001Fh
 	mov dword [dword_512E7C], eax
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov dword [dword_512E38], eax
 	mov edx, 460021h
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov edx, 450012h
 	mov dword [dword_512E40], eax
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov edx, 440020h
 	mov dword [dword_512E48], eax
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov dword [dword_512E50], eax
 	mov edx, ebx
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov edx, 520013h
 	mov dword [dword_512E58], eax
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov dword [dword_512E60], eax
 	xor eax, eax
 	mov al, [esp+4]
 	shl eax, 10h
 	lea edx, [eax+11h]
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov edx, 540014h
 	mov dword [dword_512E68], eax
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	xor edx, edx
 	mov dl, [esp]
 	mov dword [dword_512E70], eax
 	shl edx, 10h
 	mov eax, 4
 	add edx, 10h
-	call sub_404D50
+	call packControlBinding
 	mov dword [dword_512E78], eax
 	mov edx, ecx
 	mov eax, 4
-	call sub_404D50
+	call packControlBinding
 	mov dword [dword_512E80], eax
 	add esp, 8
 	pop edx
@@ -11356,7 +11367,7 @@ loc_4093E2:
 loc_409400:
 	mov eax, ebp
 	mov edi, [esp+93Ch]
-	call sub_410E80
+	call openMenu
 	test edi, edi
 	jnz loc_4095D9
 
@@ -11366,7 +11377,7 @@ loc_409416:
 	mov dword [esp+93Ch], 0FFFFFFFDh
 
 loc_40942A:
-	call sub_4833C7
+	call getTicksSinceLastCall
 	mov ebx, [esp+938h]
 	xor edx, edx
 	add ebx, eax
@@ -11378,12 +11389,12 @@ loc_40942A:
 
 loc_409450:
 	call sub_40EB20
-	call sub_428A20
+	call beginMenuFrame
 	mov edx, 400h
 	mov eax, [ebp+4]
 	xor ecx, ecx
 	xor ebx, ebx
-	call sub_405B30
+	call drawMenuShape
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov edx, 1000h
@@ -11391,18 +11402,18 @@ loc_409450:
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [eax+20h]
-	call sub_405B60
+	call drawShapeWithMode
 	mov eax, ebp
-	call sub_40FA90
-	call sub_405C70
+	call drawMenuItems
+	call presentMenuFrame
 
 loc_40949C:
 	mov eax, ebp
-	call sub_423CA0
+	call selectMenuItemUnderMouse
 	mov [esp+940h], eax
 
 loc_4094AA:
-	call sub_405960
+	call pollMenuKey
 	mov ecx, eax
 	test ax, ax
 	jz loc_4095BE ; jumptable 0040950C default case
@@ -11416,7 +11427,7 @@ loc_4094AA:
 	jnz loc_409891 ; jumptable 0040950C case 6
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 	mov ax, [ebp+0Ah]
 	cmp ax, 6 ; switch 7 cases
 	ja loc_4095BE ; jumptable 0040950C default case
@@ -11428,7 +11439,7 @@ loc_409513:
 	lea edi, [esp+8CCh]
 	mov ecx, 2
 	mov ebx, 8
-	call sub_41B710
+	call getText
 	mov esi, eax
 	mov edx, 2E5h
 	push edi
@@ -11600,7 +11611,7 @@ loc_4096FD:
 	lea eax, [esp+900h]
 	call sub_4879AE
 	mov eax, 2F0h
-	call sub_402CD0
+	call showMessageBox
 	jmp loc_4095BE ; jumptable 0040950C default case
 
 loc_409773:
@@ -11610,7 +11621,7 @@ loc_409773:
 	jz loc_4097EB
 	mov eax, 2E9h
 	mov edx, esp
-	call sub_41B710
+	call getText
 	mov ebx, eax
 	mov eax, a_rpy ; "*.rpy"
 
@@ -11689,13 +11700,13 @@ loc_40981B:
 	lea eax, [esp+900h]
 	call sub_4879AE
 	mov eax, 2F6h
-	call sub_402CD0
+	call showMessageBox
 	jmp loc_4095BE ; jumptable 0040950C default case
 
 loc_409891:
 	movsx edx, cx ; jumptable 0040950C case 6
 	mov eax, ebp
-	call sub_410414
+	call handleMenuKey
 	mov [esp+93Ch], eax
 	jmp loc_4095BE ; jumptable 0040950C default case
 
@@ -11723,7 +11734,7 @@ sub_4098D0: ;SUBROUTINE
 	lea edi, [esp+100h]
 	mov ecx, 2
 	mov ebx, 8
-	call sub_41B710
+	call getText
 	mov esi, eax
 	mov edx, 2E6h
 	push edi
@@ -11772,7 +11783,7 @@ loc_409933:
 	jz loc_409985
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 	push 2F9h
 	push 1
 	call sub_401AE0
@@ -11994,7 +12005,7 @@ loc_409B38:
 
 loc_409B46:
 	xor edx, edx
-	call sub_486F40
+	call loadFile
 	mov ecx, eax
 	test eax, eax
 	jz loc_409B7F
@@ -12008,13 +12019,13 @@ loc_409B46:
 	call sub_4875B0
 	mov edx, eax
 	mov eax, ecx
-	call sub_4848FC
+	call freeMemory
 	test edx, edx
 	jnz loc_409B38
 
 loc_409B7F:
 	mov eax, 2F4h
-	call sub_402CD0
+	call showMessageBox
 	pop edx
 	pop ecx
 	pop ebx
@@ -12029,7 +12040,7 @@ sub_409B90: ;SUBROUTINE
 	mov esi, eax
 	mov eax, aReplay_rpy ; "replay.rpy"
 	xor edx, edx
-	call sub_486F40
+	call loadFile
 	mov ecx, eax
 	test eax, eax
 	jz loc_409BD4
@@ -12040,11 +12051,11 @@ sub_409B90: ;SUBROUTINE
 	call sub_4875B0
 	mov esi, eax
 	mov eax, ecx
-	call sub_4848FC
+	call freeMemory
 	test esi, esi
 	jz loc_409BD4
 	mov eax, 2F2h
-	call sub_402CD0
+	call showMessageBox
 	pop esi
 	pop edx
 	pop ecx
@@ -12053,7 +12064,7 @@ sub_409B90: ;SUBROUTINE
 
 loc_409BD4:
 	mov eax, 2F3h
-	call sub_402CD0
+	call showMessageBox
 	pop esi
 	pop edx
 	pop ecx
@@ -12067,7 +12078,7 @@ sub_409BF0: ;SUBROUTINE
 	push ebp
 	sub esp, 20h
 	xor edx, edx
-	call sub_486F40
+	call loadFile
 	xor ebx, ebx
 	mov ebp, eax
 	test eax, eax
@@ -12098,7 +12109,7 @@ loc_409C16:
 	cmp eax, 2C8h
 	jnz loc_409CDC
 	mov eax, 180h
-	call sub_402CD0
+	call showMessageBox
 	mov edx, dword [dword_4D76B8]
 	mov eax, (dword_512D9E+2)
 	add edx, 4
@@ -12129,7 +12140,7 @@ loc_409CA3:
 	jl loc_409CA3
 	mov ebx, 1
 	mov eax, ebp
-	call sub_4848FC
+	call freeMemory
 	pop ecx
 	pop esi
 	pop edi
@@ -12149,9 +12160,9 @@ loc_409CDC:
 	xor esi, esi
 	mov eax, 2F4h
 	mov dword [dword_4D76B8], esi
-	call sub_402CD0
+	call showMessageBox
 	mov eax, ebp
-	call sub_4848FC
+	call freeMemory
 	pop ecx
 	pop esi
 	pop edi
@@ -12164,9 +12175,9 @@ loc_409CDC:
 
 loc_409D06:
 	mov eax, 2F4h
-	call sub_402CD0
+	call showMessageBox
 	mov eax, ebp
-	call sub_4848FC
+	call freeMemory
 	pop ecx
 	pop esi
 	pop edi
@@ -12179,7 +12190,7 @@ loc_409D06:
 
 loc_409D23:
 	mov eax, 2F4h
-	call sub_402CD0
+	call showMessageBox
 	mov eax, ebx
 	add esp, 20h
 	pop ebp
@@ -12256,7 +12267,7 @@ loc_409DA9:
 	test eax, eax
 	jz loc_409DF2
 	mov eax, 2F1h
-	call sub_402CD0
+	call showMessageBox
 	pop ebp
 	pop edi
 	pop esi
@@ -12267,7 +12278,7 @@ loc_409DA9:
 
 loc_409DF2:
 	mov eax, 2F3h
-	call sub_402CD0
+	call showMessageBox
 	pop ebp
 	pop edi
 	pop esi
@@ -12440,64 +12451,64 @@ sub_40A0B0: ;SUBROUTINE
 	mov esi, off_40A098
 	mov [esp+18h], ebx
 	rep movsd
-	call sub_4762E0
+	call fadeOutMusic
 	mov ecx, 40CCh
 	mov eax, edx
 	mov dword [dword_4D2310], ebx
-	call sub_410E80
+	call openMenu
 	mov ebx, 64h
 	mov edx, 3000h
-	mov eax, dword [dword_4D4D24]
+	mov eax, dword [menuDrawBuffer]
 	mov [esp+1Ch], ecx
-	call sub_4825A8
+	call selectDrawBuffer
 	mov eax, 0FF000000h
 	mov ecx, 32h
-	call sub_48266C
-	call sub_482740
+	call rgbToPixel
+	call fillClipRectangle
 	mov eax, aKnwd ; "knwd"
-	call sub_405B30
+	call drawMenuShape
 	mov ecx, 1Eh
 	mov ebx, 12Ch
 	mov edx, 3000h
 	mov eax, aChy2 ; "chy2"
-	call sub_405B30
-	call sub_4824BC
+	call drawMenuShape
+	call deselectDrawBuffer
 	xor eax, eax
 	mov dword [dword_4EB584], eax
-	mov eax, dword [dword_4D4D24]
+	mov eax, dword [menuDrawBuffer]
 	xor edx, edx
 	xor ecx, ecx
 	mov eax, [eax+20h]
 	xor ebx, ebx
-	call sub_428250
-	mov eax, dword [dword_4D4D24]
+	call uploadMenuLayer
+	mov eax, dword [menuDrawBuffer]
 	mov edx, 400h
-	call sub_4825A8
+	call selectDrawBuffer
 	mov eax, aBac1 ; "Bac1"
-	call sub_405B30
+	call drawMenuShape
 	xor eax, eax
 	mov edx, 400h
 	mov al, byte [byte_512DFB]
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [esp+eax*4]
-	call sub_405B30
-	call sub_4824BC
+	call drawMenuShape
+	call deselectDrawBuffer
 	xor edx, edx
-	mov eax, dword [dword_4D4D24]
+	mov eax, dword [menuDrawBuffer]
 	mov dword [dword_4EB588], edx
 	mov eax, [eax+20h]
 	mov edx, 1
 	mov esi, 0FFFFFFFFh
-	call sub_428250
+	call uploadMenuLayer
 	mov eax, 13h
-	mov edx, dword [dword_4D5A28]
+	mov edx, dword [menuMusicVolume]
 	mov [esp+20h], esi
 	call sub_476750
 	xor edx, edx
 
 loc_40A1BF:
-	call sub_405960
+	call pollMenuKey
 	test eax, eax
 	jnz loc_40A1D1
 	call sub_424240
@@ -12506,7 +12517,7 @@ loc_40A1BF:
 
 loc_40A1D1:
 	mov eax, edx
-	call sub_403550
+	call updateNarration
 	jmp loc_40A1BF
 
 loc_40A1DA:
@@ -12519,7 +12530,7 @@ loc_40A1E2:
 	cmp eax, ebx
 	jge loc_40A42B
 	mov eax, 50h
-	call sub_486550
+	call isKeyDown
 	test eax, eax
 	jz loc_40A209
 	lea edx, [ebx-0Ah]
@@ -12527,7 +12538,7 @@ loc_40A1E2:
 
 loc_40A209:
 	mov eax, 48h
-	call sub_486550
+	call isKeyDown
 	test eax, eax
 	jnz loc_40A3BD
 
@@ -12536,15 +12547,15 @@ loc_40A21B:
 	call sub_4833E7
 	push 2
 	xor ebx, ebx
-	call sub_497680
-	call sub_49769C
+	call selectRenderBuffer
+	call clearRenderBuffer
 	push 0FFFFFFFFh
 	mov ecx, 20h
 	mov eax, 1
 	xor edx, edx
 	call sub_427B30
 	push 1C2h
-	mov eax, dword [dword_4DAB7C]
+	mov eax, dword [screenWidth]
 	push eax
 	push 64h
 	mov edi, 1
@@ -12552,10 +12563,10 @@ loc_40A21B:
 	push 0
 	mov dword [dword_4D20A0], edi
 	mov edi, 35Eh
-	call sub_497714
+	call setClipWindow
 
 loc_40A271:
-	mov eax, dword [dword_4DAB7C]
+	mov eax, dword [screenWidth]
 	sar eax, 1
 	mov [esp+24h], eax
 	mov eax, edi
@@ -12594,7 +12605,7 @@ loc_40A29A:
 	movsx ebx, si
 	movsx edx, ax
 	mov eax, asc_4C869C ; ":"
-	call sub_4054E0
+	call drawAlignedText
 
 loc_40A2E3:
 	mov eax, edi
@@ -12610,8 +12621,8 @@ loc_40A2E3:
 	push eax
 	mov eax, edi
 	sar edx, 10h
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 
 loc_40A310:
 	cmp edi, 5DAh
@@ -12644,16 +12655,16 @@ loc_40A358:
 	add esi, 1Ah
 	cmp edi, 5DCh
 	jle loc_40A271
-	mov ecx, dword [dword_4DAB80]
+	mov ecx, dword [screenHeight]
 	push ecx
-	mov ebx, dword [dword_4DAB7C]
+	mov ebx, dword [screenWidth]
 	push ebx
 	push 0
 	push 0
-	call sub_497714
-	call sub_4976B8
+	call setClipWindow
+	call showRenderBuffer
 	call sub_4833F3
-	call sub_405960
+	call pollMenuKey
 	cmp eax, 0Dh
 	jnz loc_40A410
 
@@ -12710,9 +12721,9 @@ loc_40A42B:
 	jz loc_40A469
 
 loc_40A43B:
-	call sub_4762E0
+	call fadeOutMusic
 	mov eax, 12h
-	mov edx, dword [dword_4D5A28]
+	mov edx, dword [menuMusicVolume]
 	mov esi, 1
 	call sub_476750
 	mov eax, [esp+20h]
@@ -12729,17 +12740,17 @@ loc_40A43B:
 loc_40A469:
 	mov ebp, 7Fh
 	mov eax, 6
-	mov ebx, dword [dword_4D5A30]
+	mov ebx, dword [soundEffectsVolume]
 	mov edx, ebp
-	mov dword [dword_4D5A30], ebp
-	call sub_4423F0
+	mov dword [soundEffectsVolume], ebp
+	call playMenuSound
 	mov eax, 64h
-	call sub_483410
+	call waitTicks
 	mov edx, ebp
 	mov eax, 4
 	mov [esp+24h], esi
-	call sub_4423F0
-	mov dword [dword_4D5A30], ebx
+	call playMenuSound
+	mov dword [soundEffectsVolume], ebx
 	mov ebp, 12h
 
 loc_40A4AB:
@@ -12748,8 +12759,8 @@ loc_40A4AB:
 	push 2
 	mov esi, [esp+2Ch]
 	xor ebx, ebx
-	call sub_497680
-	call sub_49769C
+	call selectRenderBuffer
+	call clearRenderBuffer
 	push 0FFFFFFFFh
 	mov ecx, 20h
 	mov eax, 1
@@ -12777,12 +12788,12 @@ loc_40A4FA:
 	push eax
 	mov eax, edi
 	add esi, 1Ah
-	call sub_41B710
+	call getText
 	inc edi
-	call sub_4054E0
+	call drawAlignedText
 	cmp edi, 5DCh
 	jle loc_40A4FA
-	call sub_4976B8
+	call showRenderBuffer
 	call sub_4833F3
 	mov eax, [esp+24h]
 	mov ecx, [esp+24h]
@@ -12812,12 +12823,12 @@ sub_40A570: ;SUBROUTINE
 
 loc_40A5B5:
 	mov eax, esi
-	call sub_410E80
+	call openMenu
 	xor eax, eax
 	mov al, byte [byte_512DFF]
 	mov [esp+20h], eax
 	mov dword [esp], 0
-	mov edx, dword [dword_4D5A30]
+	mov edx, dword [soundEffectsVolume]
 	lea eax, 0[edx*8]
 	add eax, edx
 	shl eax, 2
@@ -12830,7 +12841,7 @@ loc_40A5B5:
 	mov byte [byte_512DFE], al
 	xor eax, eax
 	mov al, byte [byte_512DFE]
-	mov edx, dword [dword_4D5A2C]
+	mov edx, dword [raceMusicVolume]
 	mov [esp+18h], eax
 	lea eax, 0[edx*8]
 	add eax, edx
@@ -12843,7 +12854,7 @@ loc_40A5B5:
 	mov byte [byte_512DFD], al
 	xor eax, eax
 	mov al, byte [byte_512DFD]
-	mov edx, dword [dword_4D5A28]
+	mov edx, dword [menuMusicVolume]
 	mov [esp+14h], eax
 	lea eax, 0[edx*8]
 	add eax, edx
@@ -12865,13 +12876,13 @@ loc_40A5B5:
 	jle loc_40AEC6
 	cmp dx, 3
 	jge loc_40AEC6
-	mov eax, dword [dword_4D5A2C]
+	mov eax, dword [raceMusicVolume]
 
 loc_40A693:
-	call sub_489800
+	call setStreamVolume
 	mov edx, aLaul ; "laul"
 	mov eax, dword [dword_4D40B8]
-	call sub_482EB4
+	call findShape
 	mov eax, [eax+0Ch]
 	shl eax, 14h
 	sar eax, 14h
@@ -12879,7 +12890,7 @@ loc_40A693:
 	mov edx, aRaul ; "raul"
 	mov [esp+50h], eax
 	mov eax, dword [dword_4D40B8]
-	call sub_482EB4
+	call findShape
 	mov edx, eax
 	mov eax, [eax+0Ch]
 	shl eax, 14h
@@ -12909,7 +12920,7 @@ loc_40A693:
 
 loc_40A71D:
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 	cmp byte [byte_512F3F], 0
 	jz loc_40AED0
 	mov bh, byte [byte_4D32C8]
@@ -12932,7 +12943,7 @@ loc_40A748:
 	call sub_4766D0
 	mov ecx, eax
 	call sub_476280
-	mov edx, dword [dword_4D5A28]
+	mov edx, dword [menuMusicVolume]
 	mov eax, ecx
 	call sub_476350
 
@@ -12943,7 +12954,7 @@ loc_40A785:
 
 loc_40A790:
 	mov edx, [esp+58h]
-	call sub_4833C7
+	call getTicksSinceLastCall
 	add edx, eax
 	mov [esp+58h], edx
 	mov eax, esi
@@ -13039,16 +13050,16 @@ loc_40A8A7:
 loc_40A8B9:
 	mov edx, 2Dh
 	mov eax, 1
-	call sub_4423F0
+	call playMenuSound
 
 loc_40A8C8:
 	call sub_40EB20
-	call sub_428A20
+	call beginMenuFrame
 	mov edx, 400h
 	mov eax, [esi+4]
 	xor ecx, ecx
 	xor ebx, ebx
-	call sub_405B30
+	call drawMenuShape
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov edx, 1000h
@@ -13056,7 +13067,7 @@ loc_40A8C8:
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [eax+20h]
-	call sub_405B60
+	call drawShapeWithMode
 	mov eax, 8Ch
 	mov ecx, 100h
 	mov [esp+38h], eax
@@ -13092,7 +13103,7 @@ loc_40A95B:
 	mov [esp+48h], eax
 	mov edx, eax
 	mov eax, aAudi ; "audi"
-	call sub_405B30
+	call drawMenuShape
 	mov eax, [esp+3Ch]
 	add ah, 20h
 	mov ecx, 21h
@@ -13101,7 +13112,7 @@ loc_40A95B:
 	mov [esp+64h], eax
 	mov edx, eax
 	mov eax, aAudi ; "audi"
-	call sub_405B30
+	call drawMenuShape
 	mov eax, [esp+38h]
 	add ah, 20h
 	mov ecx, 3Ch
@@ -13110,10 +13121,10 @@ loc_40A95B:
 	mov [esp+60h], eax
 	mov edx, eax
 	mov eax, aAudi ; "audi"
-	call sub_405B30
+	call drawMenuShape
 	mov eax, 188h
-	mov ecx, dword [dword_4DAB80]
-	mov ebx, dword [dword_4DAB7C]
+	mov ecx, dword [screenHeight]
+	mov ebx, dword [screenWidth]
 	xor edx, edx
 	call sub_482E00
 	mov ecx, 6
@@ -13122,23 +13133,23 @@ loc_40A95B:
 	mov bl, byte [byte_512DFC]
 	mov eax, aAbar ; "abar"
 	sub ebx, 0A3h
-	call sub_405B30
+	call drawMenuShape
 	mov ecx, 21h
 	xor ebx, ebx
 	mov edx, [esp+64h]
 	mov bl, byte [byte_512DFD]
 	mov eax, aAbar ; "abar"
 	sub ebx, 0A3h
-	call sub_405B30
+	call drawMenuShape
 	mov ecx, 3Ch
 	xor ebx, ebx
 	mov edx, [esp+60h]
 	mov bl, byte [byte_512DFE]
 	mov eax, aAbar ; "abar"
 	sub ebx, 0A3h
-	call sub_405B30
-	mov ecx, dword [dword_4DAB80]
-	mov ebx, dword [dword_4DAB7C]
+	call drawMenuShape
+	mov ecx, dword [screenHeight]
+	mov ebx, dword [screenWidth]
 	xor edx, edx
 	xor eax, eax
 	call sub_482E00
@@ -13148,36 +13159,36 @@ loc_40A95B:
 	mov ebx, 0FFFFFFE9h
 	movsx edx, ax
 	mov eax, aLaud ; "laud"
-	call sub_405B30
+	call drawMenuShape
 	mov ecx, 6
 	mov ebx, 0FFFFFFE9h
 	mov edx, [esp+48h]
 	mov eax, aRaud ; "raud"
-	call sub_405B30
+	call drawMenuShape
 	mov eax, [esp+30h]
 	mov ecx, 21h
 	add ah, 20h
 	mov ebx, 0FFFFFFE9h
 	movsx edx, ax
 	mov eax, aLaud ; "laud"
-	call sub_405B30
+	call drawMenuShape
 	mov ecx, 21h
 	mov ebx, 0FFFFFFE9h
 	mov edx, [esp+64h]
 	mov eax, aRaud ; "raud"
-	call sub_405B30
+	call drawMenuShape
 	mov eax, [esp+44h]
 	mov ecx, 3Ch
 	add ah, 20h
 	mov ebx, 0FFFFFFE9h
 	movsx edx, ax
 	mov eax, aLaud ; "laud"
-	call sub_405B30
+	call drawMenuShape
 	mov ecx, 3Ch
 	mov ebx, 0FFFFFFE9h
 	mov edx, [esp+60h]
 	mov eax, aRaud ; "raud"
-	call sub_405B30
+	call drawMenuShape
 	cmp edi, 1
 	jnz loc_40AF75
 	mov bx, [esi+0Ah]
@@ -13191,19 +13202,19 @@ loc_40AB13:
 	mov eax, aLaul ; "laul"
 
 loc_40AB18:
-	call sub_405B30
+	call drawMenuShape
 
 loc_40AB1D:
 	mov eax, esi
-	call sub_40FA90
-	call sub_405C70
+	call drawMenuItems
+	call presentMenuFrame
 
 loc_40AB2E:
 	call sub_423B90
 	mov eax, esi
-	call sub_423CA0
+	call selectMenuItemUnderMouse
 	mov [esp+6Ch], eax
-	call sub_405960
+	call pollMenuKey
 	mov dx, [esi+0Ah]
 	mov [esp+68h], ax
 	test dx, dx
@@ -13217,17 +13228,17 @@ loc_40AB2E:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
-	mov dword [dword_4D5A2C], eax
+	mov dword [raceMusicVolume], eax
 	cmp eax, 7Fh
 	jle loc_40AB8A
-	mov dword [dword_4D5A2C], 7Fh
+	mov dword [raceMusicVolume], 7Fh
 
 loc_40AB8A:
 	mov eax, 32h
-	mov edx, dword [dword_4D5A2C]
+	mov edx, dword [raceMusicVolume]
 
 loc_40AB95:
-	call sub_4864A0
+	call fadeStreamVolume
 	mov cx, [esi+0Ah]
 	cmp cx, 1
 	jnz loc_40B01A
@@ -13244,7 +13255,7 @@ loc_40ABA8:
 	xor ebx, ebx
 
 loc_40ABD5:
-	call sub_442280
+	call playSound
 	mov dword [dword_4E5910], eax
 	mov byte [byte_4D24D8], 1
 
@@ -13256,10 +13267,10 @@ loc_40ABE6:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
-	mov dword [dword_4D5A30], eax
+	mov dword [soundEffectsVolume], eax
 	cmp eax, 7Fh
 	jle loc_40AC11
-	mov dword [dword_4D5A30], 7Fh
+	mov dword [soundEffectsVolume], 7Fh
 
 loc_40AC11:
 	mov ecx, [esp+68h]
@@ -13306,7 +13317,7 @@ loc_40AC99:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
-	call sub_489800
+	call setStreamVolume
 
 loc_40ACA5:
 	cmp byte [byte_512F3F], 0
@@ -13329,32 +13340,32 @@ loc_40ACCA:
 	xor edx, edx
 	mov dl, byte [byte_512DFC]
 	imul edx, 7Fh
-	mov dword [dword_4D5A2C], eax
+	mov dword [raceMusicVolume], eax
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
 	xor edx, edx
 	mov dl, byte [byte_512DFE]
 	imul edx, 7Fh
-	mov dword [dword_4D5A28], eax
+	mov dword [menuMusicVolume], eax
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
-	mov ecx, dword [dword_4D5A2C]
-	mov dword [dword_4D5A30], eax
+	mov ecx, dword [raceMusicVolume]
+	mov dword [soundEffectsVolume], eax
 	cmp ecx, 7Fh
 	jle loc_40AD29
-	mov dword [dword_4D5A2C], 7Fh
+	mov dword [raceMusicVolume], 7Fh
 
 loc_40AD29:
-	cmp dword [dword_4D5A28], 7Fh
+	cmp dword [menuMusicVolume], 7Fh
 	jle loc_40AD3C
-	mov dword [dword_4D5A28], 7Fh
+	mov dword [menuMusicVolume], 7Fh
 
 loc_40AD3C:
-	cmp dword [dword_4D5A30], 7Fh
+	cmp dword [soundEffectsVolume], 7Fh
 	jle loc_40AD4F
-	mov dword [dword_4D5A30], 7Fh
+	mov dword [soundEffectsVolume], 7Fh
 
 loc_40AD4F:
 	mov eax, [esp+34h]
@@ -13381,7 +13392,7 @@ loc_40AD7B:
 	idiv ecx
 	xor edx, edx
 	mov dl, byte [byte_512DFC]
-	mov dword [dword_4D5A2C], eax
+	mov dword [raceMusicVolume], eax
 	mov eax, edx
 	shl eax, 7
 	sub eax, edx
@@ -13390,42 +13401,42 @@ loc_40AD7B:
 	idiv ecx
 	xor edx, edx
 	mov dl, byte [byte_512DFE]
-	mov dword [dword_4D5A28], eax
+	mov dword [menuMusicVolume], eax
 	mov eax, edx
 	shl eax, 7
 	sub eax, edx
 	mov edx, eax
 	sar edx, 1Fh
 	idiv ecx
-	mov ecx, dword [dword_4D5A2C]
-	mov dword [dword_4D5A30], eax
-	mov dword [dword_4D5A34], eax
+	mov ecx, dword [raceMusicVolume]
+	mov dword [soundEffectsVolume], eax
+	mov dword [savedSoundEffectsVolume], eax
 	cmp ecx, 7Fh
 	jle loc_40ADEB
-	mov dword [dword_4D5A2C], 7Fh
+	mov dword [raceMusicVolume], 7Fh
 
 loc_40ADEB:
-	cmp dword [dword_4D5A28], 7Fh
+	cmp dword [menuMusicVolume], 7Fh
 	jle loc_40ADFE
-	mov dword [dword_4D5A28], 7Fh
+	mov dword [menuMusicVolume], 7Fh
 
 loc_40ADFE:
-	cmp dword [dword_4D5A30], 7Fh
+	cmp dword [soundEffectsVolume], 7Fh
 	jle loc_40AE11
-	mov dword [dword_4D5A30], 7Fh
+	mov dword [soundEffectsVolume], 7Fh
 
 loc_40AE11:
 	cmp byte [byte_4D24D8], 0
 	jz loc_40AE2C
 	mov eax, dword [dword_4E5910]
 	xor dh, dh
-	call sub_489840
+	call stopSound
 	mov byte [byte_4D24D8], dh
 
 loc_40AE2C:
 	mov eax, 32h
-	mov edx, dword [dword_4D5A28]
-	call sub_4864A0
+	mov edx, dword [menuMusicVolume]
+	call fadeStreamVolume
 	mov bl, byte [byte_512DFF]
 	cmp bl, 1
 	jnz loc_40B218
@@ -13440,9 +13451,9 @@ loc_40AE59:
 
 loc_40AE68:
 	call sub_488898
-	mov eax, dword [dword_4D5A28]
+	mov eax, dword [menuMusicVolume]
 	mov edi, [esp+34h]
-	call sub_489800
+	call setStreamVolume
 	cmp edi, 0FFFFFFFEh
 	jz loc_40AEA5
 	xor eax, eax
@@ -13470,7 +13481,7 @@ loc_40AEB8:
 	ret
 
 loc_40AEC6:
-	mov eax, dword [dword_4D5A28]
+	mov eax, dword [menuMusicVolume]
 	jmp loc_40A693
 
 loc_40AED0:
@@ -13485,7 +13496,7 @@ loc_40AEDC:
 	jge loc_40A785
 	call sub_476280
 	mov eax, 12h
-	mov edx, dword [dword_4D5A28]
+	mov edx, dword [menuMusicVolume]
 	call sub_476750
 	jmp loc_40A785
 
@@ -13557,14 +13568,14 @@ loc_40AFDF:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
-	mov dword [dword_4D5A28], eax
+	mov dword [menuMusicVolume], eax
 	cmp eax, 7Fh
 	jle loc_40B00A
-	mov dword [dword_4D5A28], 7Fh
+	mov dword [menuMusicVolume], 7Fh
 
 loc_40B00A:
 	mov eax, 32h
-	mov edx, dword [dword_4D5A28]
+	mov edx, dword [menuMusicVolume]
 	jmp loc_40AB95
 
 loc_40B01A:
@@ -13585,7 +13596,7 @@ loc_40B037:
 	jz loc_40ABE6
 	mov eax, dword [dword_4E5910]
 	xor cl, cl
-	call sub_489840
+	call stopSound
 	mov byte [byte_4D24D8], cl
 	jmp loc_40ABE6
 
@@ -13603,7 +13614,7 @@ loc_40B076:
 	jmp loc_40B037
 
 loc_40B07E:
-	mov eax, dword [dword_4D5A30]
+	mov eax, dword [soundEffectsVolume]
 	mov edx, eax
 	sar edx, 1Fh
 	sub eax, edx
@@ -13611,7 +13622,7 @@ loc_40B07E:
 	mov ecx, dword [dword_4E5910]
 	mov edx, eax
 	mov eax, ecx
-	call sub_48999C
+	call setSoundVolume
 	jmp loc_40ABE6
 
 loc_40B0A0:
@@ -13624,7 +13635,7 @@ loc_40B0B6:
 	mov edx, [esp+66h]
 	mov eax, esi
 	sar edx, 10h
-	call sub_410414
+	call handleMenuKey
 	mov [esp+34h], eax
 	jmp loc_40ACA5
 
@@ -13741,7 +13752,7 @@ loc_40B1F2:
 
 loc_40B201:
 	mov eax, 30Ch
-	call sub_402CD0
+	call showMessageBox
 	xor ah, ah
 	mov byte [byte_512F3F], ah
 	jmp loc_40ACCA
@@ -13760,10 +13771,10 @@ loc_40B238:
 	jmp loc_40AE68
 
 loc_40B242:
-	call sub_4762E0
+	call fadeOutMusic
 	call sub_4761E0
 	mov eax, 306h
-	call sub_402CD0
+	call showMessageBox
 	call sub_476CA0
 	xor edx, edx
 	xor eax, eax
@@ -13771,7 +13782,7 @@ loc_40B242:
 	call sub_476CC0
 	call sub_445A60
 	mov eax, 12h
-	mov edx, dword [dword_4D5A28]
+	mov edx, dword [menuMusicVolume]
 	call sub_476750
 	mov eax, [esp+34h]
 	add esp, 70h
@@ -13784,9 +13795,9 @@ loc_40B242:
 	ret
 
 loc_40B292:
-	call sub_4762E0
+	call fadeOutMusic
 	mov eax, 12h
-	mov edx, dword [dword_4D5A28]
+	mov edx, dword [menuMusicVolume]
 	call sub_476750
 	mov eax, [esp+34h]
 	add esp, 70h
@@ -13825,7 +13836,7 @@ sub_40B2C0: ;SUBROUTINE
 	shl edx, 2
 	mov eax, esi
 	sub edx, ecx
-	call sub_410E80
+	call openMenu
 	shl edx, 2
 	mov ecx, 64h
 	mov eax, edx
@@ -13834,7 +13845,7 @@ sub_40B2C0: ;SUBROUTINE
 	mov edx, aLaul ; "laul"
 	mov [esp+30h], eax
 	mov eax, dword [dword_4D40B8]
-	call sub_482EB4
+	call findShape
 	mov eax, [eax+0Ch]
 	shl eax, 14h
 	sar eax, 14h
@@ -13842,7 +13853,7 @@ sub_40B2C0: ;SUBROUTINE
 	mov edx, aRaul ; "raul"
 	mov [esp+4], eax
 	mov eax, dword [dword_4D40B8]
-	call sub_482EB4
+	call findShape
 	mov edx, [eax+0Ch]
 	mov edi, 1
 	shl edx, 14h
@@ -13865,8 +13876,8 @@ sub_40B2C0: ;SUBROUTINE
 loc_40B38E:
 	xor eax, eax
 	mov edx, [esp+2Ch]
-	call sub_403550
-	call sub_4833C7
+	call updateNarration
+	call getTicksSinceLastCall
 	add edx, eax
 	mov [esp+2Ch], edx
 	mov eax, esi
@@ -13913,16 +13924,16 @@ loc_40B40D:
 loc_40B41F:
 	mov edx, 2Dh
 	mov eax, 1
-	call sub_4423F0
+	call playMenuSound
 
 loc_40B42E:
 	call sub_40EB20
-	call sub_428A20
+	call beginMenuFrame
 	mov edx, 400h
 	mov eax, [esi+4]
 	xor ecx, ecx
 	xor ebx, ebx
-	call sub_405B30
+	call drawMenuShape
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov edx, 1000h
@@ -13930,7 +13941,7 @@ loc_40B42E:
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [eax+20h]
-	call sub_405B60
+	call drawShapeWithMode
 	mov dword [esp+28h], 100h
 	mov dx, [esi+0Ah]
 	mov eax, 8Ch
@@ -13946,10 +13957,10 @@ loc_40B488:
 	movsx edi, ax
 	mov eax, aAudi ; "audi"
 	mov edx, edi
-	call sub_405B30
+	call drawMenuShape
 	mov eax, 188h
-	mov ecx, dword [dword_4DAB80]
-	mov ebx, dword [dword_4DAB7C]
+	mov ecx, dword [screenHeight]
+	mov ebx, dword [screenWidth]
 	xor edx, edx
 	call sub_482E00
 	mov ebx, [esp+30h]
@@ -13957,9 +13968,9 @@ loc_40B488:
 	mov eax, aAbar ; "abar"
 	mov edx, edi
 	sub ebx, 0A3h
-	call sub_405B30
-	mov ecx, dword [dword_4DAB80]
-	mov ebx, dword [dword_4DAB7C]
+	call drawMenuShape
+	mov ecx, dword [screenHeight]
+	mov ebx, dword [screenWidth]
 	xor edx, edx
 	xor eax, eax
 	call sub_482E00
@@ -13969,12 +13980,12 @@ loc_40B488:
 	mov ebx, 0FFFFFFE9h
 	movsx edx, ax
 	mov eax, aLaud ; "laud"
-	call sub_405B30
+	call drawMenuShape
 	mov ecx, 21h
 	mov ebx, 0FFFFFFE9h
 	mov eax, aRaud ; "raud"
 	mov edx, edi
-	call sub_405B30
+	call drawMenuShape
 	cmp word [esi+0Ah], 0
 	jnz loc_40B546
 	cmp ebp, 1
@@ -13985,19 +13996,19 @@ loc_40B488:
 
 loc_40B53F:
 	mov edx, edi
-	call sub_405B30
+	call drawMenuShape
 
 loc_40B546:
 	mov eax, esi
-	call sub_40FA90
-	call sub_405C70
+	call drawMenuItems
+	call presentMenuFrame
 
 loc_40B557:
 	call sub_423B90
 	mov eax, esi
-	call sub_423CA0
+	call selectMenuItemUnderMouse
 	mov edi, eax
-	call sub_405960
+	call pollMenuKey
 	mov edx, eax
 	test ax, ax
 	jz loc_40B5AF
@@ -14111,7 +14122,7 @@ loc_40B686:
 loc_40B691:
 	movsx edx, dx
 	mov eax, esi
-	call sub_410414
+	call handleMenuKey
 	mov [esp+24h], eax
 	jmp loc_40B5AF
 
@@ -14175,7 +14186,7 @@ loc_40B745:
 loc_40B77C:
 	cmp word [esp+194h], 0
 	jz loc_40BACC
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	mov ecx, 1F2h
 	add eax, 14h
 	xor ebx, ebx
@@ -14401,7 +14412,7 @@ loc_40B9CC:
 loc_40B9CD:
 	lea edx, [esp+160h]
 	mov eax, dword [dword_4D40B8]
-	call sub_482EB4
+	call findShape
 	mov edx, eax
 	mov eax, [esp+1A0h]
 	cmp ax, 7D0h
@@ -14559,7 +14570,7 @@ loc_40BC02:
 	mov ebx, dword [dword_4D2440]
 	test ebx, ebx
 	jz loc_40BC20
-	cmp ebx, dword [dword_5637F4]
+	cmp ebx, dword [tickCount]
 	jge loc_40BD11
 
 loc_40BC20:
@@ -14571,8 +14582,8 @@ loc_40BC20:
 	idiv ecx
 	xor eax, eax
 	mov dword [dword_4D2444], edx
-	call sub_403550
-	mov eax, dword [dword_5637F4]
+	call updateNarration
+	mov eax, dword [tickCount]
 	add eax, 14h
 	mov ecx, [esp+1Ch]
 	mov dword [dword_4D2440], eax
@@ -14612,10 +14623,10 @@ loc_40BCA2:
 	xor ecx, ecx
 	mov eax, dword dword_4D231C[edx*4]
 	xor ebx, ebx
-	call sub_4825A8
+	call selectDrawBuffer
 	mov edx, 400h
 	mov eax, aSide ; "side"
-	call sub_405B30
+	call drawMenuShape
 	call sub_404D60
 	test eax, eax
 	jnz loc_40BF1C
@@ -14631,10 +14642,10 @@ loc_40BCE6:
 	jnz loc_40BF2D
 
 loc_40BCFF:
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	add eax, 14h
 	mov dword [dword_4D2440], eax
-	call sub_4824BC
+	call deselectDrawBuffer
 
 loc_40BD11:
 	xor eax, eax
@@ -14660,7 +14671,7 @@ loc_40BD39:
 	mov dword [dword_4E592C], eax
 	mov eax, [esp+14h]
 	mov dword [dword_4E5930], eax
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	add eax, 14h
 	mov dword [dword_4D2440], eax
 
@@ -14668,7 +14679,7 @@ loc_40BD58:
 	call sub_404D60
 	test eax, eax
 	jz loc_40BC02
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	add eax, 14h
 	mov dword [dword_4D2440], eax
 	jmp loc_40BC02
@@ -14816,7 +14827,7 @@ loc_40BF2D:
 	mov edi, dword off_4D2474[ecx*4]
 	mov ecx, eax
 	mov eax, edi
-	call sub_405B30
+	call drawMenuShape
 
 loc_40BF73:
 	inc esi
@@ -14831,7 +14842,7 @@ loc_40BF73:
 	mov edx, 2800h
 	mov eax, [esp+eax*4]
 	xor ecx, ecx
-	call sub_405B30
+	call drawMenuShape
 	call sub_404D60
 	test eax, eax
 	jz loc_40BFB5
@@ -14868,7 +14879,7 @@ loc_40BFB5:
 	mov eax, [esp+edx*4]
 	xor ecx, ecx
 	mov edx, edi
-	call sub_405B30
+	call drawMenuShape
 	call sub_404D60
 	test eax, eax
 	jz loc_40C01F
@@ -14880,7 +14891,7 @@ loc_40C01F:
 	mov eax, aLogo_0 ; "logo"
 	xor ecx, ecx
 	xor ebx, ebx
-	call sub_405B30
+	call drawMenuShape
 	call sub_404D60
 	test eax, eax
 	jz loc_40C047
@@ -14893,14 +14904,14 @@ loc_40C047:
 	call sub_40C110
 
 loc_40C054:
-	call sub_4824BC
+	call deselectDrawBuffer
 	mov eax, 1
 	sub ax, word [word_4D2318]
 	mov esi, 1
 	mov word [word_4D2318], ax
-	mov eax, dword [dword_4D4D24]
+	mov eax, dword [menuDrawBuffer]
 	mov word [word_4D231A], si
-	call sub_4825A8
+	call selectDrawBuffer
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov edx, 2800h
@@ -14908,7 +14919,7 @@ loc_40C054:
 	xor ebx, ebx
 	xor ecx, ecx
 	mov eax, [eax+20h]
-	call sub_405B60
+	call drawShapeWithMode
 	call sub_404D60
 	test eax, eax
 	jz loc_40C0B6
@@ -14916,12 +14927,12 @@ loc_40C054:
 	jz loc_40BCFF
 
 loc_40C0B6:
-	mov eax, dword [dword_4D4D24]
+	mov eax, dword [menuDrawBuffer]
 	mov edx, 1
 	xor edi, edi
 	mov eax, [eax+20h]
 	mov dword [dword_4EB588], edi
-	call sub_428250
+	call uploadMenuLayer
 	call sub_404D60
 	test eax, eax
 	jz loc_40C0E5
@@ -14934,7 +14945,7 @@ loc_40C0E5:
 	mov eax, dword dword_4D231C[eax*4]
 	xor edx, edx
 	mov eax, [eax+20h]
-	call sub_428250
+	call uploadMenuLayer
 	mov eax, 1
 	add esp, 20h
 	pop ebp
@@ -14955,18 +14966,18 @@ sub_40C110: ;SUBROUTINE
 	mov edx, dword off_4D3ED0[eax*4]
 	mov eax, [edx]
 	sar eax, 10h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, [edx]
 	sar eax, 10h
 	mov ecx, 1
-	call sub_41B670
+	call getTextX
 	mov esi, [edx]
 	cwde
 	sar esi, 10h
 	mov edx, eax
 	mov eax, esi
-	call sub_405580
+	call drawMenuText
 	pop esi
 	pop edx
 	pop ecx
@@ -14990,7 +15001,7 @@ sub_40C160: ;SUBROUTINE
 	mov [esp], edx
 	mov dword [dword_4D2310], ecx
 	mov dword [dword_4D2420], ebx
-	call sub_410E80
+	call openMenu
 	call sub_40EB20
 	mov ebx, 270Fh
 	mov eax, 6
@@ -15016,22 +15027,22 @@ sub_40C160: ;SUBROUTINE
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov eax, dword dword_4D231C[eax*4]
-	call sub_4825A8
+	call selectDrawBuffer
 	call sub_40C110
-	call sub_4824BC
+	call deselectDrawBuffer
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov eax, dword dword_4D231C[eax*4]
 	xor edx, edx
 	mov eax, [eax+20h]
-	call sub_428250
+	call uploadMenuLayer
 	cmp dword [dword_4D243C], dword_4D2870
 	jnz loc_40C25E
 	mov edx, aBlk6 ; "blk6"
 	mov eax, dword [dword_4D40B8]
-	call sub_482EB4
+	call findShape
 	mov edx, 1
-	call sub_428250
+	call uploadMenuLayer
 
 loc_40C25E:
 	mov ecx, 1
@@ -15048,9 +15059,9 @@ loc_40C274:
 loc_40C286:
 	mov edx, aBlk6 ; "blk6"
 	mov eax, dword [dword_4D40B8]
-	call sub_482EB4
+	call findShape
 	mov edx, 1
-	call sub_428250
+	call uploadMenuLayer
 
 loc_40C29F:
 	cmp dword [dword_4D243C], off_4D2C80
@@ -15060,12 +15071,12 @@ loc_40C29F:
 	mov eax, dword dword_4D231C[eax*4]
 	xor edx, edx
 	mov eax, [eax+20h]
-	call sub_428250
+	call uploadMenuLayer
 	mov edx, aBlk6 ; "blk6"
 	mov eax, dword [dword_4D40B8]
-	call sub_482EB4
+	call findShape
 	mov edx, 1
-	call sub_428250
+	call uploadMenuLayer
 
 loc_40C2DD:
 	mov cx, word [word_4D3ECE]
@@ -15095,14 +15106,14 @@ loc_40C32A:
 loc_40C342:
 	push 2
 	mov ebx, [esp+10h]
-	call sub_497680
+	call selectRenderBuffer
 	test bx, bx
 	jz loc_40C375
 	mov ecx, ebx
 	dec ecx
 	xor ebx, ebx
 	mov [esp+0Ch], ecx
-	call sub_49769C
+	call clearRenderBuffer
 	push 0FF8C8C8Ch
 	mov eax, 1
 	mov ecx, ebp
@@ -15125,7 +15136,7 @@ loc_40C375:
 	mov edx, edi
 	sar eax, 10h
 	call sub_4276F0
-	call sub_4976B8
+	call showRenderBuffer
 	mov eax, [esp+10h]
 	add eax, 0Ch
 	mov [esp+10h], ax
@@ -15135,13 +15146,13 @@ loc_40C375:
 loc_40C3CC:
 	mov ebx, 1
 	mov edx, 400h
-	mov eax, dword [dword_4D4D24]
+	mov eax, dword [menuDrawBuffer]
 	xor ecx, ecx
 	mov word [dword_4E5924+2], bx
-	call sub_4825A8
+	call selectDrawBuffer
 	mov eax, aBlk4 ; "blk4"
 	xor ebx, ebx
-	call sub_405B30
+	call drawMenuShape
 	mov ebx, 13Ch
 	mov edx, 0D3h
 	mov eax, esi
@@ -15153,14 +15164,14 @@ loc_40C3CC:
 	mov edx, 2800h
 	xor ebx, ebx
 	mov eax, [eax+20h]
-	call sub_405B60
-	call sub_4824BC
+	call drawShapeWithMode
+	call deselectDrawBuffer
 	xor eax, eax
 	mov dword [dword_4EB588], eax
-	mov eax, dword [dword_4D4D24]
+	mov eax, dword [menuDrawBuffer]
 	mov edx, 1
 	mov eax, [eax+20h]
-	call sub_428250
+	call uploadMenuLayer
 	call sub_486F28
 	xor eax, eax
 	xor ebp, ebp
@@ -15175,8 +15186,8 @@ loc_40C3CC:
 
 loc_40C473:
 	xor eax, eax
-	call sub_403550
-	call sub_4833C7
+	call updateNarration
+	call getTicksSinceLastCall
 	mov ecx, dword [dword_4D2314]
 	add edi, eax
 	test ecx, ecx
@@ -15198,7 +15209,7 @@ loc_40C494:
 
 loc_40C4BF:
 	mov eax, esi
-	call sub_410E80
+	call openMenu
 
 loc_40C4C6:
 	xor eax, eax
@@ -15281,13 +15292,13 @@ loc_40C5A4:
 	mov [esp+8], ax
 
 loc_40C5C6:
-	mov eax, dword [dword_4D4D24]
+	mov eax, dword [menuDrawBuffer]
 	mov edx, 400h
-	call sub_4825A8
+	call selectDrawBuffer
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, aBlk4 ; "blk4"
-	call sub_405B30
+	call drawMenuShape
 	mov ebx, 13Ch
 	mov edx, 0D3h
 	mov eax, esi
@@ -15299,16 +15310,16 @@ loc_40C5C6:
 	mov edx, 2800h
 	xor ebx, ebx
 	mov eax, [eax+20h]
-	call sub_405B60
+	call drawShapeWithMode
 	mov eax, esi
 	call sub_40CAB0
-	call sub_4824BC
+	call deselectDrawBuffer
 	xor eax, eax
 	mov dword [dword_4EB588], eax
-	mov eax, dword [dword_4D4D24]
+	mov eax, dword [menuDrawBuffer]
 	mov edx, 1
 	mov eax, [eax+20h]
-	call sub_428250
+	call uploadMenuLayer
 
 loc_40C639:
 	mov edx, 7D0h
@@ -15319,8 +15330,8 @@ loc_40C639:
 
 loc_40C64C:
 	push 2
-	call sub_497680
-	call sub_49769C
+	call selectRenderBuffer
+	call clearRenderBuffer
 	xor ebx, ebx
 	push 0FFFFFFFFh
 	mov ecx, 20h
@@ -15330,7 +15341,7 @@ loc_40C64C:
 	mov edx, 1
 	mov eax, esi
 	mov dword [dword_4D20A0], edx
-	call sub_40FA90
+	call drawMenuItems
 	mov eax, esi
 	xor ecx, ecx
 	call sub_40CB00
@@ -15344,11 +15355,11 @@ loc_40C64C:
 	mov edx, dword [dword_4D4C80]
 	sub eax, 7
 	call sub_4267C0
-	call sub_4976B8
+	call showRenderBuffer
 	mov eax, esi
-	call sub_423CA0
+	call selectMenuItemUnderMouse
 	mov ebx, eax
-	call sub_405960
+	call pollMenuKey
 	test ax, ax
 	jz loc_40C6F2
 	cmp edi, [esp]
@@ -15358,7 +15369,7 @@ loc_40C64C:
 	movsx edx, ax
 	mov eax, esi
 	mov ebx, 1
-	call sub_410414
+	call handleMenuKey
 	mov ebp, eax
 
 loc_40C6F2:
@@ -15410,12 +15421,12 @@ loc_40C792:
 	mov ebx, ebp
 	sar edx, 10h
 	call sub_40B6C4
-	call sub_428A20
+	call beginMenuFrame
 	mov edx, 400h
 	mov ecx, ebp
 	mov ebx, ebp
 	mov eax, [esi+4]
-	call sub_405B30
+	call drawMenuShape
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov edx, 1000h
@@ -15423,8 +15434,8 @@ loc_40C792:
 	mov ecx, ebp
 	mov ebx, ebp
 	mov eax, [eax+20h]
-	call sub_405B60
-	call sub_405C70
+	call drawShapeWithMode
+	call presentMenuFrame
 	mov eax, [esp+14h]
 	add eax, 32h
 	mov [esp+14h], ax
@@ -15435,7 +15446,7 @@ loc_40C792:
 loc_40C7FB:
 	mov edx, 7Fh
 	mov eax, 4
-	call sub_4423F0
+	call playMenuSound
 	jmp loc_40C32A
 
 loc_40C80F:
@@ -15540,19 +15551,19 @@ loc_40C93B:
 loc_40C970:
 	mov edx, 7Fh
 	mov eax, 5
-	call sub_4423F0
+	call playMenuSound
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov eax, dword dword_4D231C[eax*4]
 	xor edx, edx
 	mov eax, [eax+20h]
-	call sub_428250
+	call uploadMenuLayer
 	mov edx, aBlk4 ; "blk4"
 	mov eax, dword [dword_4D40B8]
-	call sub_482EB4
+	call findShape
 	mov edx, 1
 	xor esi, esi
-	call sub_428250
+	call uploadMenuLayer
 
 loc_40C9B3:
 	movsx eax, si
@@ -15560,8 +15571,8 @@ loc_40C9B3:
 	cmp eax, 0FFFFFEE8h
 	jl loc_40CA75
 	push 2
-	call sub_497680
-	call sub_49769C
+	call selectRenderBuffer
+	call clearRenderBuffer
 	xor ebx, ebx
 	push 0FF8C8C8Ch
 	mov ecx, 20h
@@ -15583,7 +15594,7 @@ loc_40C9B3:
 	xor eax, eax
 	sub esi, 0Fh
 	call sub_427B30
-	call sub_4976B8
+	call showRenderBuffer
 	jmp loc_40C9B3
 
 loc_40CA30:
@@ -15623,7 +15634,7 @@ loc_40CA75:
 	mov eax, dword dword_4D231C[eax*4]
 	xor edx, edx
 	mov eax, [eax+20h]
-	call sub_428250
+	call uploadMenuLayer
 	jmp loc_40CA53
 
 loc_40CA98:
@@ -15695,41 +15706,41 @@ loc_40CB42:
 	cmp word [dword_4E5928], 0Bh
 	jg loc_40CBF4
 	mov eax, 58h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 58h
 	mov ecx, 1
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, 58h
-	call sub_405580
+	call drawMenuText
 	mov eax, 59h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 59h
 	mov ecx, 1
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, 59h
-	call sub_405580
+	call drawMenuText
 	mov eax, 5Ah
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 5Ah
 	mov ecx, 1
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, 5Ah
-	call sub_405580
+	call drawMenuText
 	mov eax, 5Bh
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 5Bh
 	mov ecx, 1
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, 5Bh
-	call sub_405580
+	call drawMenuText
 
 loc_40CBF4:
 	cmp ebp, off_4D3204
@@ -15747,42 +15758,42 @@ loc_40CBF4:
 	push 1
 	mov eax, 58h
 	mov ecx, 12h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, [esp+esi*4+8]
 	mov edx, 0AAh
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	push 0
 	push 1
 	mov eax, 59h
 	mov ecx, 12h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, [esp+esi*4+0Ch]
 	mov edx, 0AAh
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	push 0
 	push 1
 	mov eax, 5Ah
 	mov ecx, 12h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, [esp+esi*4+10h]
 	mov edx, 0AAh
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	push 0
 	push 1
 	mov eax, 5Bh
 	mov ecx, 12h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, [esp+esi*4+14h]
 	mov edx, 0AAh
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 
 loc_40CCC6:
 	mov edx, 0FFFFFFFFh
@@ -15832,12 +15843,12 @@ loc_40CD31:
 	push 1
 	mov eax, 58h
 	mov ecx, 12h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, [esp+edx*4+38h]
 	mov edx, 0AAh
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	add esp, 60h
 	pop ebp
 	pop edi
@@ -15883,12 +15894,12 @@ loc_40CDEB:
 	mov eax, 0FF000000h
 	mov ecx, 80h
 	mov ebx, 118h
-	call sub_48266C
+	call rgbToPixel
 	mov edx, ebp
 	push eax
 	mov eax, [esp+0C0h]
 	mov edi, [esp+0BCh]
-	call sub_488620
+	call fillRectangle
 	cmp edi, off_4D3050
 	jnz loc_40CFF0
 	xor eax, eax
@@ -15904,7 +15915,7 @@ loc_40CE28:
 	mov edx, 3000h
 	mov eax, aGrph ; "grph"
 	mov ecx, ebp
-	call sub_405B30
+	call drawMenuShape
 	mov eax, dword [dword_4E5924+2]
 	sar eax, 10h
 	mov esi, 0Ch
@@ -15918,7 +15929,7 @@ loc_40CE28:
 	mov edx, 3000h
 	sub ebx, eax
 	mov eax, aGrpg ; "grpg"
-	call sub_405B30
+	call drawMenuShape
 	mov eax, dword [dword_4E5924+2]
 	sar eax, 10h
 	mov ecx, 0Ch
@@ -15931,7 +15942,7 @@ loc_40CE28:
 	sub ebx, eax
 	mov edx, 3000h
 	mov eax, aGrpb ; "grpb"
-	call sub_405B30
+	call drawMenuShape
 	mov eax, dword [dword_4E5924+2]
 	sar eax, 10h
 	mov ecx, 0Ch
@@ -15944,7 +15955,7 @@ loc_40CE28:
 	sub ebx, eax
 	mov edx, 3000h
 	mov eax, aGrpr ; "grpr"
-	call sub_405B30
+	call drawMenuShape
 	mov eax, dword [dword_4E5924+2]
 	lea ecx, [ebp+65h]
 	sar eax, 10h
@@ -15956,7 +15967,7 @@ loc_40CE28:
 	mov edx, 3000h
 	sub ebx, eax
 	mov eax, aGrpy ; "grpy"
-	call sub_405B30
+	call drawMenuShape
 
 loc_40CF3B:
 	add esp, 0C0h
@@ -15970,11 +15981,11 @@ loc_40CF46:
 	mov eax, 0FF000000h
 	mov ecx, 80h
 	mov ebx, 118h
-	call sub_48266C
+	call rgbToPixel
 	push eax
 	mov edx, ebp
 	mov eax, [esp+0C0h]
-	call sub_488620
+	call fillRectangle
 	xor eax, eax
 	mov al, byte [byte_512DB0]
 	mov word [dword_4E5928], ax
@@ -15984,7 +15995,7 @@ loc_40CF46:
 	mov edx, 3000h
 	mov ecx, ebp
 	mov eax, [esp+eax*4+80h]
-	call sub_405B30
+	call drawMenuShape
 	xor eax, eax
 	mov al, byte [byte_512DB0]
 	call sub_40D0C0
@@ -15996,14 +16007,14 @@ loc_40CF46:
 	add esi, 0B5h
 	lea ecx, [ebp+2Dh]
 	mov ebx, esi
-	call sub_405B30
+	call drawMenuShape
 	xor eax, eax
 	mov edx, 3000h
 	mov al, byte [byte_512DFB]
 	lea ecx, [ebp+0Ah]
 	mov ebx, esi
 	mov eax, [esp+eax*4+0A0h]
-	call sub_405B30
+	call drawMenuShape
 	add esp, 0C0h
 	pop ebp
 	pop edi
@@ -16023,7 +16034,7 @@ loc_40CFFC:
 	sar eax, 10h
 	mov ecx, ebp
 	mov eax, [esp+eax*4+40h]
-	call sub_405B30
+	call drawMenuShape
 	add esp, 0C0h
 	pop ebp
 	pop edi
@@ -16039,11 +16050,11 @@ loc_40D026:
 	mov eax, 0FF000000h
 	mov ecx, 80h
 	mov ebx, 118h
-	call sub_48266C
+	call rgbToPixel
 	push eax
 	mov edx, ebp
 	mov eax, [esp+0C0h]
-	call sub_488620
+	call fillRectangle
 	xor eax, eax
 	mov al, byte [byte_512DF5]
 	mov word [dword_4E5928], ax
@@ -16053,7 +16064,7 @@ loc_40D026:
 	mov edx, 3000h
 	mov ecx, ebp
 	mov eax, [esp+eax*4]
-	call sub_405B30
+	call drawMenuShape
 	add esp, 0C0h
 	pop ebp
 	pop edi
@@ -16225,16 +16236,16 @@ loc_40D237:
 	mov edx, 7Fh
 	mov eax, 4
 	mov edi, 0FFFFFFE3h
-	call sub_4423F0
+	call playMenuSound
 
 loc_40D24B:
 	push 2
-	call sub_497680
+	call selectRenderBuffer
 	mov eax, ebp
 	inc ebp
 	cmp eax, 2
 	jge loc_40D38F
-	call sub_49769C
+	call clearRenderBuffer
 	push 0FFFFFFFFh
 	mov ecx, 20h
 	mov eax, 1
@@ -16245,7 +16256,7 @@ loc_40D24B:
 	mov eax, esi
 	xor edx, edx
 	mov dword [dword_4D20A0], ebx
-	call sub_40FA90
+	call drawMenuItems
 	mov eax, esi
 	call sub_40CB00
 	xor eax, eax
@@ -16262,20 +16273,20 @@ loc_40D24B:
 
 loc_40D2C3:
 	add edi, 0Ch
-	call sub_4976B8
+	call showRenderBuffer
 	cmp edi, 0DFh
 	jnz loc_40D24B
 
 loc_40D2DE:
 	xor eax, eax
 	mov edx, 400h
-	call sub_403550
+	call updateNarration
 	xor ecx, ecx
-	mov eax, dword [dword_4D4D24]
+	mov eax, dword [menuDrawBuffer]
 	xor ebx, ebx
-	call sub_4825A8
+	call selectDrawBuffer
 	mov eax, aBlk4 ; "blk4"
-	call sub_405B30
+	call drawMenuShape
 	mov ebx, 13Ch
 	mov edx, 0D3h
 	mov eax, esi
@@ -16287,14 +16298,14 @@ loc_40D2DE:
 	mov edx, 2800h
 	xor ebx, ebx
 	mov eax, [eax+20h]
-	call sub_405B60
-	call sub_4824BC
+	call drawShapeWithMode
+	call deselectDrawBuffer
 	xor edx, edx
-	mov eax, dword [dword_4D4D24]
+	mov eax, dword [menuDrawBuffer]
 	mov dword [dword_4EB588], edx
 	mov eax, [eax+20h]
 	mov edx, 1
-	call sub_428250
+	call uploadMenuLayer
 	cmp esi, off_4D3050
 	jnz loc_40D363
 	mov al, [esp+4]
@@ -16378,7 +16389,7 @@ loc_40D401:
 	test eax, eax
 	jnz loc_40D46B
 	mov eax, 157h
-	mov edx, dword [dword_4DAB80]
+	mov edx, dword [screenHeight]
 	xor ebx, ebx
 	call sub_482474
 	mov dword [dword_4D231C], eax
@@ -16387,7 +16398,7 @@ loc_40D46B:
 	cmp dword [dword_4D2320], 0
 	jnz loc_40D48B
 	mov eax, 157h
-	mov edx, dword [dword_4DAB80]
+	mov edx, dword [screenHeight]
 	xor ebx, ebx
 	call sub_482474
 	mov dword [dword_4D2320], eax
@@ -16396,18 +16407,18 @@ loc_40D48B:
 	cmp dword [dword_4D2324], 0
 	jnz loc_40D4AB
 	mov eax, 280h
-	mov edx, dword [dword_4DAB80]
+	mov edx, dword [screenHeight]
 	xor ebx, ebx
 	call sub_482474
 	mov dword [dword_4D2324], eax
 
 loc_40D4AB:
 	mov eax, esi
-	call sub_410E80
+	call openMenu
 	cmp dword [dword_4D21AC], 0
 	jnz loc_40D4D6
 	mov eax, 12h
-	mov edx, dword [dword_4D5A28]
+	mov edx, dword [menuMusicVolume]
 	mov edi, 1
 	call sub_476750
 	mov dword [dword_4D21AC], edi
@@ -16415,10 +16426,10 @@ loc_40D4AB:
 loc_40D4D6:
 	mov edx, aSide ; "side"
 	mov eax, dword [dword_4D40B8]
-	call sub_482EB4
+	call findShape
 	xor ebx, ebx
 	mov eax, [eax+2]
-	mov edx, dword [dword_4DAB80]
+	mov edx, dword [screenHeight]
 	sar eax, 10h
 	call sub_482474
 	mov edx, 1
@@ -16427,7 +16438,7 @@ loc_40D4D6:
 	mov eax, esi
 	call sub_40BBE0
 	mov eax, [esp+118h]
-	call sub_4825A8
+	call selectDrawBuffer
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	xor ecx, ecx
@@ -16436,7 +16447,7 @@ loc_40D4D6:
 	mov edx, 400h
 	mov eax, [eax+20h]
 	xor edi, edi
-	call sub_405B60
+	call drawShapeWithMode
 	mov ebx, 1
 	mov cx, word [word_4D232C]
 	mov [esp+124h], ebx
@@ -16444,26 +16455,26 @@ loc_40D4D6:
 	jz loc_40D63E
 	xor eax, eax
 	mov word [word_4D232C], ax
-	call sub_428A20
+	call beginMenuFrame
 	mov eax, 0FF000000h
-	call sub_48266C
-	call sub_482740
-	call sub_405C70
-	call sub_428A20
+	call rgbToPixel
+	call fillClipRectangle
+	call presentMenuFrame
+	call beginMenuFrame
 	mov eax, 0FF000000h
 	mov edx, aBlk6 ; "blk6"
-	call sub_48266C
-	call sub_482740
+	call rgbToPixel
+	call fillClipRectangle
 	mov eax, dword [dword_4D40B8]
-	call sub_482EB4
+	call findShape
 	mov edx, 1
-	call sub_428250
+	call uploadMenuLayer
 	mov eax, [esp+118h]
 	mov ebx, 1
 	xor edx, edx
 	mov eax, [eax+20h]
 	xor ecx, ecx
-	call sub_428250
+	call uploadMenuLayer
 	xor eax, eax
 	mov edx, 0E6h
 	call sub_427450
@@ -16475,13 +16486,13 @@ loc_40D4D6:
 	call sub_476BB0
 	test eax, eax
 	jnz loc_40D63E
-	mov eax, dword [dword_4D4D24]
+	mov eax, dword [menuDrawBuffer]
 	mov edx, 400h
-	call sub_4825A8
+	call selectDrawBuffer
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [esi+4]
-	call sub_405B30
+	call drawMenuShape
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov edx, 2800h
@@ -16489,21 +16500,21 @@ loc_40D4D6:
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [eax+20h]
-	call sub_405B60
-	call sub_4824BC
+	call drawShapeWithMode
+	call deselectDrawBuffer
 	mov eax, 30Ch
 	xor bl, bl
-	call sub_402CD0
+	call showMessageBox
 	mov byte [byte_512F3F], bl
 
 loc_40D63E:
-	mov eax, dword [dword_4D4D24]
+	mov eax, dword [menuDrawBuffer]
 	mov edx, 400h
-	call sub_4825A8
+	call selectDrawBuffer
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [esi+4]
-	call sub_405B30
+	call drawMenuShape
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov edx, 2800h
@@ -16511,26 +16522,26 @@ loc_40D63E:
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [eax+20h]
-	call sub_405B60
-	call sub_4824BC
+	call drawShapeWithMode
+	call deselectDrawBuffer
 	xor eax, eax
 	mov dword [dword_4EB588], eax
-	mov eax, dword [dword_4D4D24]
+	mov eax, dword [menuDrawBuffer]
 	mov edx, 1
 	mov eax, [eax+20h]
-	call sub_428250
+	call uploadMenuLayer
 	xor edx, edx
 	mov ecx, 1
 	mov dword [dword_4D2420], edx
-	call sub_4833C7
+	call getTicksSinceLastCall
 	mov dword [dword_4D2310], ecx
 	test edi, edi
 	jnz loc_40D9F2
 
 loc_40D6B7:
 	xor eax, eax
-	call sub_403550
-	call sub_4833C7
+	call updateNarration
+	call getTicksSinceLastCall
 	mov ebx, dword [dword_4E5914]
 	lea edx, [esp+104h]
 	add ebx, eax
@@ -16544,7 +16555,7 @@ loc_40D6B7:
 
 loc_40D6FF:
 	mov ebp, dword [dword_4E5914]
-	call sub_4833C7
+	call getTicksSinceLastCall
 
 loc_40D70A:
 	cmp word [esp+124h], 0
@@ -16560,7 +16571,7 @@ loc_40D722:
 	cmp eax, 0C80h
 	jle loc_40DAD8
 	call sub_4056B0
-	call sub_4762E0
+	call fadeOutMusic
 	call sub_476250
 	mov eax, dword [dword_4D2328]
 	push eax
@@ -16584,7 +16595,7 @@ loc_40D722:
 loc_40D794:
 	call sub_4769D0
 	mov eax, 12h
-	mov edx, dword [dword_4D5A28]
+	mov edx, dword [menuMusicVolume]
 	call sub_476750
 	call sub_4057C0
 	xor ebp, ebp
@@ -16592,17 +16603,17 @@ loc_40D794:
 	xor ebx, ebx
 	mov eax, esi
 	mov edx, 1
-	call sub_410E80
+	call openMenu
 	call sub_408450
 	call sub_486F28
 	mov dword [dword_4E5914], ebp
-	call sub_4833C7
-	mov eax, dword [dword_4D4D24]
+	call getTicksSinceLastCall
+	mov eax, dword [menuDrawBuffer]
 	mov dword [dword_4D2310], edx
-	call sub_4825A8
+	call selectDrawBuffer
 	mov edx, 400h
 	mov eax, [esi+4]
-	call sub_405B30
+	call drawMenuShape
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov edx, 2800h
@@ -16610,13 +16621,13 @@ loc_40D794:
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [eax+20h]
-	call sub_405B60
-	call sub_4824BC
-	mov eax, dword [dword_4D4D24]
+	call drawShapeWithMode
+	call deselectDrawBuffer
+	mov eax, dword [menuDrawBuffer]
 	mov edx, 1
 	mov eax, [eax+20h]
 	mov dword [dword_4EB588], ebp
-	call sub_428250
+	call uploadMenuLayer
 
 loc_40D82F:
 	call sub_40EB20
@@ -16632,8 +16643,8 @@ loc_40D82F:
 
 loc_40D861:
 	push 2
-	call sub_497680
-	call sub_49769C
+	call selectRenderBuffer
+	call clearRenderBuffer
 	xor ebx, ebx
 	push 0FFFFFFFFh
 	mov ecx, 20h
@@ -16646,36 +16657,36 @@ loc_40D861:
 	mov edx, dword [dword_4D4C80]
 	sub eax, 7
 	call sub_4267C0
-	call sub_4976B8
+	call showRenderBuffer
 	push 0
-	call sub_4976C8
+	call getGraphicsStatus
 	cmp word [word_51345C], 0
 	jz loc_40D8D3
 	call sub_401080
 	mov eax, 300h
-	call sub_402CD0
+	call showMessageBox
 	xor eax, eax
 	mov word [word_51345C], ax
 
 loc_40D8D3:
-	cmp word [word_51345A], 0
+	cmp word [connectionLost], 0
 	jz loc_40D8FF
 	mov ebx, aCNfs2seFront_2 ; "c:\\nfs2se\\frontend\\common\\Mainmenu.c"
 	mov eax, 283h
 	push aBugUserDidNotG ; "BUG: User did not go back to netmenu_ne"...
 	mov dword [dword_4DB1D8], ebx
 	mov dword [dword_4DB1DC], eax
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 
 loc_40D8FF:
 	mov eax, esi
-	call sub_423CA0
+	call selectMenuItemUnderMouse
 	mov [esp+124h], eax
-	call sub_405960
+	call pollMenuKey
 	mov edx, eax
 	mov ebx, eax
-	call sub_4833C7
+	call getTicksSinceLastCall
 	mov ecx, dword [dword_4E5914]
 	add ecx, eax
 	mov dword [dword_4E5914], ecx
@@ -16692,7 +16703,7 @@ loc_40D93F:
 	mov [esp+11Ch], eax
 	mov eax, esi
 	mov [esp+124h], ecx
-	call sub_410414
+	call handleMenuKey
 	mov edi, eax
 	cmp bx, 4B00h
 	jnz loc_40DB04
@@ -16709,7 +16720,7 @@ loc_40D97F:
 
 loc_40D988:
 	mov eax, 10h
-	call sub_486550
+	call isKeyDown
 	test eax, eax
 	jnz loc_40D9C5
 	cmp byte [byte_512DAA], 1
@@ -16727,7 +16738,7 @@ loc_40D9B5:
 	xor edi, edi
 
 loc_40D9C5:
-	call sub_4833C7
+	call getTicksSinceLastCall
 	mov ebp, dword [dword_4E5914]
 	add ebp, eax
 	mov word [dword_4E5928+2], bx
@@ -16747,7 +16758,7 @@ loc_40D9F2:
 	test ebx, ebx
 	jz loc_40DA17
 	mov eax, ebx
-	call sub_4848FC
+	call freeMemory
 
 loc_40DA17:
 	cmp edi, 0FFFFFFFDh
@@ -16785,17 +16796,17 @@ loc_40DA60:
 	xor ebx, ebx
 
 loc_40DA89:
-	call sub_442280
+	call playSound
 	mov edx, eax
 	xor ebx, ebx
 
 loc_40DA92:
 	mov eax, edx
-	call sub_486040
+	call isSoundStopped
 	test eax, eax
 	jnz loc_40DC26
 	mov eax, ebx
-	call sub_483EB0
+	call runPeriodicTasks
 	jmp loc_40DA92
 
 loc_40DAAA:
@@ -16864,7 +16875,7 @@ loc_40DB60:
 	xor edx, edx
 	mov eax, [eax+20h]
 	mov ebx, ecx
-	call sub_428250
+	call uploadMenuLayer
 	mov eax, 0E6h
 	xor edx, edx
 	call sub_427280
@@ -16883,7 +16894,7 @@ loc_40DB98:
 	jz loc_40DBBE
 	mov eax, esi
 	xor ebp, ebp
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4D231C], ebp
 
 loc_40DBBE:
@@ -16891,7 +16902,7 @@ loc_40DBBE:
 	test eax, eax
 	jz loc_40DBD4
 	xor edx, edx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4D2320], edx
 
 loc_40DBD4:
@@ -16900,7 +16911,7 @@ loc_40DBD4:
 	jz loc_40DA45
 	mov eax, ecx
 	xor ebx, ebx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4D2324], ebx
 	jmp loc_40DA45
 
@@ -16941,7 +16952,7 @@ sub_40DC40: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	mov dword [dword_4D20A0], 1
-	call sub_40FA90
+	call drawMenuItems
 	mov eax, [edx+8]
 	sar eax, 10h
 	xor ebx, ebx
@@ -17055,7 +17066,7 @@ loc_40DD3D:
 loc_40DD55:
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 	jmp loc_40DD34
 
 loc_40DD63:
@@ -17107,7 +17118,7 @@ loc_40DDAA:
 loc_40DDAF:
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 	jmp loc_40DD94
 
 loc_40DDBD:
@@ -17148,8 +17159,8 @@ loc_40DDE8:
 	mov ebx, 49h
 	movsx eax, word [eax+edx*2]
 	mov edx, 23Ah
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	mov eax, dword [off_4D2428]
 	push 4
 	mov edx, [eax+0Ch]
@@ -17161,8 +17172,8 @@ loc_40DDE8:
 	mov ebx, 49h
 	movsx eax, word [eax+edx*2]
 	mov edx, 230h
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	cmp esi, 2
 	jz loc_40DE5A
 	pop esi
@@ -17183,8 +17194,8 @@ loc_40DE5A:
 	mov ebx, 0B5h
 	movsx eax, word [eax+edx*2]
 	mov edx, 23Eh
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	pop esi
 	pop edx
 	pop ecx
@@ -17263,8 +17274,8 @@ sub_40DF40: ;SUBROUTINE
 	push esi
 	push edi
 	mov eax, dword [dword_4D7708]
-	call sub_489F48
-	cmp word [word_51345A], 0
+	call enterCriticalSection
+	cmp word [connectionLost], 0
 	jz loc_40DF5B
 
 loc_40DF57:
@@ -17297,12 +17308,12 @@ loc_40DF5B:
 	mov ecx, 1
 	mov eax, dword [dword_4D7708]
 	mov word [dword_513428], cx
-	call sub_489F60
-	cmp word [word_513458], 0
+	call leaveCriticalSection
+	cmp word [isNetworkHost], 0
 	jz loc_40DF57
 	mov ebx, 20h
 	xor eax, eax
-	call sub_464070
+	call sendToPlayers
 	pop edi
 	pop esi
 	pop ecx
@@ -17310,7 +17321,7 @@ loc_40DF5B:
 
 loc_40DFC2:
 	mov eax, dword [dword_4D7708]
-	call sub_489F60
+	call leaveCriticalSection
 	pop edi
 	pop esi
 	pop ecx
@@ -17319,8 +17330,8 @@ loc_40DFC2:
 
 sub_40DFD0: ;SUBROUTINE
 	mov eax, dword [dword_4D24E0]
-	call sub_489F48
-	cmp word [word_51345A], 0
+	call enterCriticalSection
+	cmp word [connectionLost], 0
 	jz loc_40DFE5
 	ret
 
@@ -17350,7 +17361,7 @@ loc_40DFE5:
 
 loc_40E02E:
 	mov eax, dword [dword_4D24E0]
-	call sub_489F60
+	call leaveCriticalSection
 	pop ecx
 	pop esi
 	pop edi
@@ -17415,7 +17426,7 @@ loc_40E0B8:
 	cmp eax, dword dword_4E5944[edi]
 	jnz loc_40E10D
 	mov eax, dword [dword_4D7708]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword dword_51340C[ecx]
 	sar eax, 10h
 	cmp eax, edx
@@ -17425,7 +17436,7 @@ loc_40E0B8:
 
 loc_40E103:
 	mov eax, dword [dword_4D7708]
-	call sub_489F60
+	call leaveCriticalSection
 
 loc_40E10D:
 	mov eax, esi
@@ -17434,7 +17445,7 @@ loc_40E10D:
 	xor ecx, ecx
 	movsx ebx, ax
 	mov eax, 98h
-	call sub_405580
+	call drawMenuText
 	mov ebx, 0F6h
 	mov edx, 3000h
 	movsx ecx, si
@@ -17442,7 +17453,7 @@ loc_40E10D:
 
 loc_40E136:
 	add ecx, 8
-	call sub_405B30
+	call drawMenuShape
 
 loc_40E13E:
 	mov esi, [ebp-8]
@@ -17473,7 +17484,7 @@ loc_40E174:
 	movsx edi, si
 	mov eax, aWait ; "wait"
 	lea ecx, [edi+8]
-	call sub_405B30
+	call drawMenuShape
 	mov eax, [ebp-12h]
 	sar eax, 10h
 	push eax
@@ -17482,12 +17493,12 @@ loc_40E174:
 	push 3
 	mov ebx, edi
 	mov eax, a___ ; "..."
-	call sub_4054E0
+	call drawAlignedText
 	jmp loc_40E13E
 
 loc_40E1B7:
 	mov eax, dword [dword_4D7708]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, [ebp-12h]
 	sar eax, 10h
 	mov ecx, 12h
@@ -17501,7 +17512,7 @@ loc_40E1B7:
 	add eax, edi
 	mov ebx, [ebp-1Ch]
 	add eax, 9
-	call sub_4054E0
+	call drawAlignedText
 	mov eax, [ebp-20h]
 	mov ecx, 12h
 	push eax
@@ -17511,8 +17522,8 @@ loc_40E1B7:
 	push 3
 	add eax, 60h
 	mov edx, 1A4h
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	mov edx, [ebp-20h]
 	mov ecx, 12h
 	push edx
@@ -17526,10 +17537,10 @@ loc_40E1B7:
 
 loc_40E239:
 	add eax, 5Eh
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	mov eax, dword [dword_4D7708]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, [ebp-0Ah]
 	sar eax, 10h
 	shl eax, 5
@@ -17587,12 +17598,12 @@ loc_40E2D7:
 	xor ebx, ebx
 
 loc_40E2D9:
-	call sub_405B30
+	call drawMenuShape
 	mov edx, 2800h
 	mov eax, aLogo ; "logo"
 	xor ecx, ecx
 	xor ebx, ebx
-	call sub_405B30
+	call drawMenuShape
 	xor eax, eax
 	call sub_4211E0
 	cmp word [ebp-0Ch], 0
@@ -17728,7 +17739,7 @@ sub_40E420: ;SUBROUTINE
 	push ebp
 	cmp word [dword_513408+2], 2
 	jl loc_40E519
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jz loc_40E50B
 	xor ebx, ebx
 
@@ -17743,7 +17754,7 @@ loc_40E442:
 	jz loc_40E501
 
 loc_40E469:
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jnz loc_40E520
 
 loc_40E477:
@@ -17761,11 +17772,11 @@ loc_40E47E:
 	mov edx, 1
 	mov eax, 1400h
 	mov ebp, byte_512E84
-	call sub_463930
+	call waitForAllPlayers
 	mov edx, 1
 	mov eax, 0A00h
 	xor ebx, ebx
-	call sub_463930
+	call waitForAllPlayers
 	xor edx, edx
 
 loc_40E4B8:
@@ -17920,7 +17931,7 @@ sub_40E620: ;SUBROUTINE
 	mov edx, byte_4E5A60
 	mov word [word_4E5A6A], ax
 	xor eax, eax
-	call sub_464070
+	call sendToPlayers
 	pop edx
 	pop ebx
 	ret
@@ -18003,7 +18014,7 @@ loc_40E702:
 	rep movsb
 	pop edi
 	xor eax, eax
-	call sub_464070
+	call sendToPlayers
 	pop ebx
 	pop ecx
 	pop edx
@@ -18032,7 +18043,7 @@ sub_40E7C0: ;SUBROUTINE
 	jnz loc_40E883
 
 loc_40E7EC:
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jz loc_40E811
 	mov al, byte [byte_4E5A61]
 	cmp al, byte [byte_512DAA]
@@ -18058,14 +18069,14 @@ loc_40E829:
 	jz loc_40E860
 	mov eax, dword [dword_4D7708]
 	mov ecx, 1
-	call sub_489F48
+	call enterCriticalSection
 	xor edx, edx
 	mov eax, dword [dword_4D7708]
 	mov word [dword_513428], dx
-	call sub_489F60
+	call leaveCriticalSection
 
 loc_40E860:
-	mov bx, word [word_513458]
+	mov bx, word [isNetworkHost]
 	test bx, bx
 	jnz loc_40E87A
 	cmp word [word_513426], 0
@@ -18152,10 +18163,10 @@ loc_40E909:
 
 loc_40E9BD:
 	mov eax, dword [dword_4D24E0]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword [dword_4D24E0]
 	mov word [word_513426], bx
-	call sub_489F60
+	call leaveCriticalSection
 	mov al, byte [byte_4E5A61]
 	mov byte [byte_512DAA], al
 	mov al, byte [byte_4E5A62]
@@ -18201,18 +18212,18 @@ loc_40EA5F:
 sub_40EA70: ;SUBROUTINE
 	push edx
 	mov eax, dword [dword_4D24E0]
-	call sub_489F74
+	call deleteCriticalSection
 	xor edx, edx
 	mov eax, dword [dword_4D7708]
 	mov dword [dword_4D24E0], edx
-	call sub_489F74
+	call deleteCriticalSection
 	mov eax, dword [dword_4D770C]
 	mov dword [dword_4D7708], edx
-	call sub_489F74
+	call deleteCriticalSection
 	mov eax, byte_4E5A40
 	mov dword [dword_4D770C], edx
 	mov edx, 20h
-	call sub_48A01C
+	call clearMemory
 	pop edx
 	ret
 ;sub_40EA70 endp
@@ -18221,15 +18232,15 @@ sub_40EAC0: ;SUBROUTINE
 	push edx
 	xor edx, edx
 	mov dword [dword_4D24E4], edx
-	call sub_489EF8
+	call createCriticalSection
 	mov edx, 100h
 	mov dword [dword_4D24E0], eax
-	call sub_489EF8
+	call createCriticalSection
 	mov dword [dword_4D7708], eax
-	call sub_489EF8
+	call createCriticalSection
 	mov dword [dword_4D770C], eax
 	mov eax, dword_4E5940
-	call sub_48A01C
+	call clearMemory
 	pop edx
 	ret
 ;sub_40EAC0 endp
@@ -19158,7 +19169,7 @@ loc_40F6F1:
 	jnz loc_40F915
 	call sub_401080
 	mov eax, 2FEh
-	call sub_402CD0
+	call showMessageBox
 	xor edx, edx
 
 loc_40F739:
@@ -19337,7 +19348,7 @@ loc_40F9A2:
 	call sub_401080
 	mov eax, 2FEh
 	xor dl, dl
-	call sub_402CD0
+	call showMessageBox
 	mov byte [byte_512DA9], dl
 	xor edx, edx
 	jmp loc_40F869
@@ -19381,7 +19392,7 @@ loc_40FA4A:
 	test ebx, ebx
 	jz loc_40FA5B
 	mov eax, ebx
-	call sub_4848FC
+	call freeMemory
 
 loc_40FA5B:
 	call sub_4056B0
@@ -19410,7 +19421,8 @@ loc_40FA79:
 	ret
 ;sub_40F5C0 endp
 
-sub_40FA90: ;SUBROUTINE
+;Draws the items of a menu with their chosen values, the selected one highlighted, eax = menu
+drawMenuItems: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -19461,7 +19473,7 @@ loc_40FB18:
 	mov eax, [ebp+0]
 	sar eax, 10h
 	mov edi, esp
-	call sub_41B710
+	call getText
 	mov esi, eax
 	push edi
 
@@ -19487,7 +19499,7 @@ loc_40FB40:
 loc_40FB57:
 	mov eax, [ebp+0]
 	sar eax, 10h
-	call sub_41B670
+	call getTextX
 	mov [esp+54h], eax
 	mov eax, [esp+54h]
 	mov ecx, [esp+66h]
@@ -19496,7 +19508,7 @@ loc_40FB57:
 	sar ecx, 10h
 	sar eax, 10h
 	mov edx, [esp+52h]
-	call sub_41B650
+	call getTextY
 	mov edi, eax
 	cwde
 	sar edx, 10h
@@ -19504,7 +19516,7 @@ loc_40FB57:
 	mov eax, [ebp+0]
 	mov ebx, [esp+50h]
 	sar eax, 10h
-	call sub_405580
+	call drawMenuText
 	test byte [ebp+8], 4
 	jz loc_40FBDE
 	movsx eax, si
@@ -19524,7 +19536,7 @@ loc_40FB57:
 	mov ebx, [esp+58h]
 	movsx edx, ax
 	mov eax, asc_4C8780 ; ":"
-	call sub_4054E0
+	call drawAlignedText
 
 loc_40FBDE:
 	test byte [ebp+8], 2
@@ -19546,7 +19558,7 @@ loc_40FBDE:
 	movsx ebx, di
 	movsx edx, ax
 	mov eax, a____1 ; "..."
-	call sub_4054E0
+	call drawAlignedText
 
 loc_40FC1D:
 	cmp byte [ebp+0], 2
@@ -19584,7 +19596,7 @@ loc_40FC69:
 	lea eax, [edx+8]
 	xor ebx, ebx
 	mov edx, 2C00h
-	call sub_405B30
+	call drawMenuShape
 	cmp byte [ebp+0], 2
 	jz loc_40FD08
 	inc word [esp+6Ch]
@@ -19623,7 +19635,7 @@ loc_40FCE6:
 	lea eax, [edx+4]
 	xor ebx, ebx
 	mov edx, 2C00h
-	call sub_405B30
+	call drawMenuShape
 	cmp byte [ebp+0], 2
 	jz loc_40FD08
 	inc word [esp+6Ch]
@@ -19663,12 +19675,12 @@ loc_40FD42:
 	movsx ebx, di
 	movsx edx, ax
 	mov eax, [esi+0Ch]
-	call sub_4054E0
+	call drawAlignedText
 
 loc_40FD6D:
 	cmp byte [esi+9], 18h
 	jnz loc_40FDFF
-	fld dword [dword_4D4D20]
+	fld dword [screenBrightness]
 	fadd dword [flt_4C8790]
 	fmul dword [flt_4C878C]
 	call __CHP
@@ -19708,7 +19720,7 @@ loc_40FDD3:
 	movsx ebx, di
 	movsx edx, ax
 	lea eax, [esp+8]
-	call sub_4054E0
+	call drawAlignedText
 
 loc_40FDFF:
 	mov dh, [esi+9]
@@ -19741,7 +19753,7 @@ loc_40FE2C:
 	movsx ebx, di
 	movsx edx, ax
 	mov eax, dword [dword_512F48]
-	call sub_4054E0
+	call drawAlignedText
 	inc word [esp+6Ch]
 	jmp loc_40FAA4
 
@@ -19817,8 +19829,8 @@ loc_40FEEA:
 	movsx edx, ax
 	mov eax, ebp
 	movsx ebx, di
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	inc word [esp+6Ch]
 	jmp loc_40FAA4
 
@@ -19934,7 +19946,7 @@ loc_41003A:
 	movsx ebx, di
 	movsx edx, ax
 	mov eax, dword [dword_4D40BC]
-	call sub_4054E0
+	call drawAlignedText
 	inc word [esp+6Ch]
 	jmp loc_40FAA4
 
@@ -19955,7 +19967,7 @@ loc_41007C:
 	pop ecx
 	pop ebx
 	ret
-;sub_40FA90 endp
+;drawMenuItems endp
 
 sub_410090: ;SUBROUTINE
 	push ecx
@@ -20024,19 +20036,19 @@ loc_4100B2:
 	or ebp, eax
 	mov eax, 0FF000000h
 	mov ebx, 54h
-	call sub_48266C
+	call rgbToPixel
 	push eax
 	lea edx, [esi+6]
 	lea eax, [edi+2]
-	call sub_488620
+	call fillRectangle
 	mov ecx, 15h
 	mov eax, ebp
 	mov ebx, 54h
-	call sub_48266C
+	call rgbToPixel
 	push eax
 	lea edx, [esi+5]
 	lea eax, [edi+1]
-	call sub_488620
+	call fillRectangle
 	add esp, 38h
 	pop ebp
 	pop edi
@@ -20060,7 +20072,7 @@ sub_4101C0: ;SUBROUTINE
 	push ebp
 	sub esp, 8
 	mov esi, eax
-	mov eax, dword [dword_4D4D20]
+	mov eax, dword [screenBrightness]
 	mov ebx, 1
 	mov [esp+4], eax
 	mov ah, byte [byte_4D3468]
@@ -20070,10 +20082,10 @@ sub_4101C0: ;SUBROUTINE
 	mov byte [byte_4D3468], ah
 	mov eax, esi
 	mov [esp], ebp
-	call sub_410E80
+	call openMenu
 
 loc_4101F6:
-	call sub_4833C7
+	call getTicksSinceLastCall
 	add edi, eax
 	xor edx, edx
 	mov eax, esi
@@ -20083,12 +20095,12 @@ loc_4101F6:
 
 loc_41020E:
 	call sub_40EB20
-	call sub_428A20
+	call beginMenuFrame
 	mov edx, 400h
 	mov eax, [esi+4]
 	xor ecx, ecx
 	xor ebx, ebx
-	call sub_405B30
+	call drawMenuShape
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov edx, 1000h
@@ -20096,9 +20108,9 @@ loc_41020E:
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [eax+20h]
-	call sub_405B60
+	call drawShapeWithMode
 	mov eax, esi
-	call sub_40FA90
+	call drawMenuItems
 	cmp esi, off_4D36A8
 	jnz loc_41025D
 	call sub_410330
@@ -20112,32 +20124,32 @@ loc_410269:
 	push 5
 	mov eax, 135h
 	mov ecx, 12h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 137h
 	mov edx, 199h
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 
 loc_410293:
-	call sub_405C70
+	call presentMenuFrame
 
 loc_41029D:
 	call sub_423B90
 	mov eax, esi
-	call sub_423CA0
-	fld dword [dword_4D4D20]
+	call selectMenuItemUnderMouse
+	fld dword [screenBrightness]
 	mov ebx, eax
 	fcomp dword [esp+4]
 	fnstsw ax
 	sahf
 	jz loc_4102C8
-	mov eax, dword [dword_4D4D20]
+	mov eax, dword [screenBrightness]
 	mov ebx, 1
 	mov [esp+4], eax
 
 loc_4102C8:
-	call sub_405960
+	call pollMenuKey
 	test ax, ax
 	jz loc_4102EE
 	cmp edi, [esp]
@@ -20147,7 +20159,7 @@ loc_4102C8:
 	movsx edx, ax
 	mov eax, esi
 	mov ebx, 1
-	call sub_410414
+	call handleMenuKey
 	mov ebp, eax
 
 loc_4102EE:
@@ -20194,7 +20206,7 @@ loc_410348:
 	mov edx, 3000h
 	mov eax, aSful ; "sful"
 	mov ebx, ecx
-	call sub_405B30
+	call drawMenuShape
 
 loc_41035E:
 	pop edx
@@ -20207,7 +20219,7 @@ loc_410362:
 	mov edx, 3000h
 	mov eax, aSthr ; "sthr"
 	mov ebx, ecx
-	call sub_405B30
+	call drawMenuShape
 	pop edx
 	pop ecx
 	pop ebx
@@ -20218,7 +20230,7 @@ loc_41037C:
 	mov edx, 3000h
 	mov eax, aShlf ; "shlf"
 	mov ebx, ecx
-	call sub_405B30
+	call drawMenuShape
 	pop edx
 	pop ecx
 	pop ebx
@@ -20229,7 +20241,7 @@ loc_410396:
 	mov edx, 3000h
 	mov eax, aSqrt ; "sqrt"
 	mov ebx, ecx
-	call sub_405B30
+	call drawMenuShape
 	pop edx
 	pop ecx
 	pop ebx
@@ -20262,7 +20274,8 @@ off_4103B0: dd loc_41053C
 	dd loc_41053C
 	dd loc_4107DA
 
-sub_410414: ;SUBROUTINE
+;Handles a key in a menu: moves the selection, changes the value of the item, runs its action, eax = menu, edx = key, returns the target menu, a negative code to leave, or 0 to stay
+handleMenuKey: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -20308,7 +20321,7 @@ loc_4104C0:
 	xor eax, eax
 
 loc_4104C7:
-	call sub_4423F0
+	call playMenuSound
 
 loc_4104CC:
 	cmp di, 4800h
@@ -20323,7 +20336,7 @@ loc_4104E3:
 	jz loc_410760
 	mov edx, 7Fh
 	mov eax, 1
-	call sub_4423F0
+	call playMenuSound
 	mov dx, [esi+0Ah]
 	inc edx
 	mov eax, esi
@@ -20437,20 +20450,20 @@ loc_4105F8:
 loc_410624:
 	call sub_423E10
 	mov eax, 1
-	call sub_4423F0
+	call playMenuSound
 
 loc_410633:
 	cmp byte [ecx+9], 18h
 	jnz loc_410643
 	mov eax, 1
-	call sub_428910
+	call stepBrightness
 
 loc_410643:
 	cmp byte [ecx+9], 10h
 	jnz loc_4106A5
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 	mov eax, dword [dword_4D40B4]
 	inc eax
 	mov edx, [ecx+0Ch]
@@ -20477,7 +20490,7 @@ loc_4106A5:
 	jnz loc_41053C ; jumptable 00410535 cases 0,1,6,15,17,18,22,23
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 	mov eax, dword_4E5A6C
 	call sub_47EF30
 	mov dword [dword_4D40BC], eax
@@ -20517,7 +20530,7 @@ loc_410706:
 	jz loc_41072E
 	mov edx, 7Fh
 	mov eax, 1
-	call sub_4423F0
+	call playMenuSound
 
 loc_41072E:
 	mov eax, esi
@@ -20554,7 +20567,7 @@ loc_410760:
 	jnz loc_41050D
 	mov edx, 7Fh
 	mov eax, 1
-	call sub_4423F0
+	call playMenuSound
 	dec word [esi+0Ah]
 	mov eax, esi
 	jmp loc_410508
@@ -20586,7 +20599,7 @@ loc_4107D3:
 
 loc_4107DA:
 	xor eax, eax ; jumptable 00410535 case 24
-	call sub_428910
+	call stepBrightness
 	mov eax, ebx
 	pop ecx
 	add esp, 9Ch
@@ -20601,7 +20614,7 @@ loc_4107EF:
 	jnz loc_410802
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 
 loc_410802:
 	mov edx, dword [dword_4D40B4]
@@ -20768,37 +20781,37 @@ loc_4109A2:
 	xor edx, edx
 
 loc_4109C3:
-	call sub_405910
+	call pollMenuKeyDuringWait
 	test eax, eax
 	jz loc_4109D5
 	mov eax, edx
-	call sub_483EB0
+	call runPeriodicTasks
 	jmp loc_4109C3
 
 loc_4109D5:
 	mov eax, 14Ah
-	call sub_41B710
+	call getText
 	mov [esp+98h], eax
 	mov eax, 301h
 	lea edx, [esp+98h]
-	call sub_41B710
+	call getText
 	mov [esp+9Ch], eax
 	mov eax, 2
 	call sub_402E80
-	call sub_405C70
+	call presentMenuFrame
 	mov eax, 180h
 	call sub_4833E7
 	xor edx, edx
 
 loc_410A1E:
-	call sub_405910
+	call pollMenuKeyDuringWait
 	test eax, eax
 	jnz loc_410A39
 	call sub_483401
 	test eax, eax
 	jnz loc_410A39
 	mov eax, edx
-	call sub_483EB0
+	call runPeriodicTasks
 	jmp loc_410A1E
 
 loc_410A39:
@@ -20814,15 +20827,15 @@ loc_410A39:
 
 loc_410A49:
 	mov eax, 14Ah
-	call sub_41B710
+	call getText
 	mov [esp+98h], eax
 	mov eax, 302h
 	lea edx, [esp+98h]
-	call sub_41B710
+	call getText
 	mov [esp+9Ch], eax
 	mov eax, 2
 	call sub_402E80
-	call sub_405C70
+	call presentMenuFrame
 	mov eax, ebx
 	pop ecx
 	add esp, 9Ch
@@ -20863,7 +20876,7 @@ loc_410AF9:
 	jnz loc_410B0C
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 
 loc_410B0C:
 	mov eax, dword_4E5A6C
@@ -20971,7 +20984,7 @@ loc_410BE3:
 
 loc_410C0F:
 	mov eax, 35h
-	call sub_402CD0
+	call showMessageBox
 	xor ebx, ebx
 	mov eax, ebx
 	pop ecx
@@ -21026,7 +21039,7 @@ loc_410C85:
 	mov [esp+80h], eax
 	cmp byte [ecx+9], 0Ah
 	jnz loc_410CC2
-	mov word [word_513458], 1
+	mov word [isNetworkHost], 1
 
 loc_410CA1:
 	mov eax, 1 ; serial link was removed
@@ -21043,7 +21056,7 @@ loc_410CA1:
 
 loc_410CC2:
 	xor ecx, ecx
-	mov word [word_513458], cx
+	mov word [isNetworkHost], cx
 	jmp loc_410CA1
 
 loc_410CCD:
@@ -21134,7 +21147,7 @@ loc_410DCB:
 	jz loc_410DFB
 	mov edx, 7Fh
 	mov eax, 1
-	call sub_4423F0
+	call playMenuSound
 
 loc_410DFB:
 	mov eax, esi
@@ -21147,7 +21160,7 @@ loc_410DFB:
 	pop esi
 	pop ebx
 	ret
-;sub_410414 endp
+;handleMenuKey endp
 
 sub_410E10: ;SUBROUTINE
 	push ebx
@@ -21195,7 +21208,8 @@ loc_410E43:
 	ret
 ;sub_410E10 endp
 
-sub_410E80: ;SUBROUTINE
+;Loads the .qfs or .fsh art of a menu unless it is loaded, corrects the selection and sets up the mouse areas, eax = menu
+openMenu: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -21209,7 +21223,7 @@ sub_410E80: ;SUBROUTINE
 	call sub_40F540
 
 loc_410E9A:
-	call sub_405910
+	call pollMenuKeyDuringWait
 	test eax, eax
 	jnz loc_410E9A
 	mov edx, [ecx]
@@ -21219,7 +21233,7 @@ loc_410E9A:
 loc_410EA9:
 	mov eax, ecx
 	call sub_423EA0
-	call sub_4833C7
+	call getTicksSinceLastCall
 	add esp, 100h
 	pop ebp
 	pop edi
@@ -21346,10 +21360,10 @@ loc_410FCD:
 loc_411009:
 	mov eax, ebx
 	xor esi, esi
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4D40B8], esi
 	jmp loc_410F01
-;sub_410E80 endp
+;openMenu endp
 
 dword_411020: dd 4, 8, 2, 0
 
@@ -21364,7 +21378,7 @@ sub_411030: ;SUBROUTINE
 	mov ecx, eax
 	call sub_4118D0
 	mov esi, 1
-	mov ax, word [word_51345A]
+	mov ax, word [connectionLost]
 	xor edx, edx
 	xor ebp, ebp
 	xor edi, edi
@@ -21378,12 +21392,12 @@ sub_411030: ;SUBROUTINE
 
 loc_41107B:
 	mov eax, ecx
-	call sub_410E80
+	call openMenu
 	test bx, bx
 	jz loc_411094
 
 loc_411087:
-	call sub_405910
+	call pollMenuKeyDuringWait
 	mov ebx, eax
 	test ax, ax
 	jnz loc_411087
@@ -21396,7 +21410,7 @@ loc_411094:
 loc_4110A1:
 	test ebp, ebp
 	jnz loc_41118D
-	call sub_4833C7
+	call getTicksSinceLastCall
 	movsx edx, bx
 	add edi, eax
 	mov eax, ecx
@@ -21410,7 +21424,7 @@ loc_4110A1:
 
 loc_4110CD:
 	call sub_423B90
-	mov dx, word [word_513458]
+	mov dx, word [isNetworkHost]
 	xor esi, esi
 	test dx, dx
 	jnz loc_4111F1
@@ -21431,7 +21445,7 @@ loc_411100:
 	jnz loc_411143
 	cmp dword [dword_4D76B8], 0
 	jz loc_41112B
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jz loc_41112B
 	cmp word [dword_513408+2], 2
 	jge loc_41112B
@@ -21454,14 +21468,14 @@ loc_411143:
 	mov esi, 1
 
 loc_411158:
-	cmp word [word_51345A], 0
+	cmp word [connectionLost], 0
 	jz loc_4110A1
 	cmp word [word_51345C], 0
 	jz loc_411188
 	call sub_401080
 	mov eax, 300h
 	xor ebx, ebx
-	call sub_402CD0
+	call showMessageBox
 	mov word [word_51345C], bx
 
 loc_411188:
@@ -21509,9 +21523,9 @@ loc_4111E3:
 
 loc_4111F1:
 	mov eax, ecx
-	call sub_423CA0
+	call selectMenuItemUnderMouse
 	mov esi, eax
-	call sub_405910
+	call pollMenuKeyDuringWait
 	mov ebx, eax
 	test ax, ax
 	jz loc_4110F3
@@ -21531,7 +21545,7 @@ loc_411228:
 	movsx esi, bx
 	mov eax, ecx
 	mov edx, esi
-	call sub_410414
+	call handleMenuKey
 	mov edx, eax
 	mov ebp, eax
 	mov eax, esi
@@ -21648,7 +21662,7 @@ sub_411370: ;SUBROUTINE
 	xor edx, edx
 
 loc_411389:
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jz loc_41152D
 
 loc_411397:
@@ -21660,7 +21674,7 @@ loc_41139E:
 	add eax, 4
 	cmp edx, 0Ah
 	jle loc_411389
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jz loc_4114A5
 	test byte [byte_512DBC], 1
 	jz loc_411542
@@ -21927,7 +21941,7 @@ sub_4116F0: ;SUBROUTINE
 	push edi
 	push ebp
 	mov edi, dword [dword_4D76B8]
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jz loc_4117C6
 	mov ebp, 2
 
@@ -21998,7 +22012,7 @@ loc_4117C6:
 ;sub_4116F0 endp
 
 sub_4117E0: ;SUBROUTINE
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jnz loc_4117EB
 	ret
 
@@ -22029,16 +22043,16 @@ sub_411820: ;SUBROUTINE
 	push edx
 	push esi
 	mov esi, eax
-	call sub_428A20
+	call beginMenuFrame
 	mov edx, 400h
 	mov eax, [esi+4]
 	xor ecx, ecx
 	xor ebx, ebx
-	call sub_405B30
+	call drawMenuShape
 	call sub_40E040
 	mov eax, esi
-	call sub_40FA90
-	call sub_405C70
+	call drawMenuItems
+	call presentMenuFrame
 	pop esi
 	pop edx
 	pop ecx
@@ -22117,7 +22131,7 @@ loc_4118EC:
 	pop edi
 
 loc_411937:
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jz loc_41197B
 
 loc_411941:
@@ -22137,7 +22151,7 @@ loc_411948:
 
 loc_41195B:
 	mov eax, 12h
-	mov edx, dword [dword_4D5A28]
+	mov edx, dword [menuMusicVolume]
 	mov ebx, 1
 	call sub_476750
 	mov dword [dword_4D21AC], ebx
@@ -22264,24 +22278,24 @@ loc_411C81:
 	call sub_413180
 	mov eax, [esp+1F8h]
 	mov edi, [esp+208h]
-	call sub_410E80
+	call openMenu
 	test edi, edi
 	jnz loc_412064
 
 loc_411CB6:
-	call sub_4833C7
+	call getTicksSinceLastCall
 	mov edx, [esp+204h]
 	mov ecx, [esp+1F4h]
 	xor ebx, ebx
 	add edx, eax
 	add ecx, eax
-	call sub_428A20
+	call beginMenuFrame
 	mov eax, aBack_0 ; "back"
 	mov [esp+204h], edx
 	mov [esp+1F4h], ecx
 	mov edx, 400h
 	xor ecx, ecx
-	call sub_405B30
+	call drawMenuShape
 	xor eax, eax
 	mov edx, 400h
 	mov al, byte [byte_512DFB]
@@ -22289,18 +22303,18 @@ loc_411CB6:
 	xor ebx, ebx
 	mov eax, dword off_4D4134[eax*4]
 	mov esi, [esp+1FCh]
-	call sub_405B30
+	call drawMenuShape
 	mov eax, [esp+1F8h]
 	mov ecx, 12h
-	call sub_40FA90
+	call drawMenuItems
 	push 2
 	mov ebx, 0C8h
 	mov eax, [esp+esi*2+1AAh]
 	push 3
 	sar eax, 10h
 	mov edx, 0ECh
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	push 2
 	mov ecx, 12h
 	mov ebx, 15Eh
@@ -22308,8 +22322,8 @@ loc_411CB6:
 	push 3
 	sar eax, 10h
 	mov edx, 29h
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	push 2
 	mov ecx, 12h
 	mov ebx, 15Eh
@@ -22317,12 +22331,12 @@ loc_411CB6:
 	push 3
 	sar eax, 10h
 	mov edx, 0ECh
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	lea edx, 0[esi*8]
 	mov eax, [esp+edx]
 	xor ebx, ebx
-	call sub_41B650
+	call getTextY
 	mov [esp+210h], ebx
 	mov [esp+200h], edx
 	mov esi, [esp+edx+4]
@@ -22339,7 +22353,7 @@ loc_411DC9:
 	mov [esp+118h], ah
 	mov eax, ebp
 	lea edi, [esp+0C8h]
-	call sub_41B710
+	call getText
 	mov esi, eax
 	push edi
 
@@ -22358,13 +22372,13 @@ loc_411DF6:
 loc_411E0E:
 	pop edi
 	mov eax, ebp
-	call sub_41B670
+	call getTextX
 	mov esi, eax
 
 loc_411E18:
 	lea eax, [esp+0C8h]
-	call sub_482424
-	mov edx, dword [dword_4DAB7C]
+	call getTextWidth
+	mov edx, dword [screenWidth]
 	add eax, esi
 	sub edx, 5
 	cmp eax, edx
@@ -22402,7 +22416,7 @@ loc_411E6B:
 	call sub_41B6F0
 	movsx ecx, ax
 	lea eax, [esp+0D0h]
-	call sub_4054E0
+	call drawAlignedText
 	add dword [esp+20Ch], 1Ah
 
 loc_411EB2:
@@ -22424,7 +22438,7 @@ loc_411EB2:
 	call sub_41B6F0
 	movsx ecx, ax
 	lea eax, [esp+120h]
-	call sub_4054E0
+	call drawAlignedText
 	add dword [esp+20Ch], 1Ah
 
 loc_411EFC:
@@ -22437,9 +22451,9 @@ loc_411EFC:
 	jl loc_411DC9
 
 loc_411F1E:
-	call sub_405C70
+	call presentMenuFrame
 	mov eax, [esp+1F8h]
-	call sub_423CA0
+	call selectMenuItemUnderMouse
 	cmp dword [esp+1F4h], 0A0h
 	jle loc_411F88
 	cmp word [esp+214h], 1
@@ -22455,12 +22469,12 @@ loc_411F1E:
 	add esp, 0Ch
 	lea eax, [esp+168h]
 	xor edi, edi
-	call sub_403480
+	call startNarration
 	call sub_486F28
 	mov [esp+214h], edi
 
 loc_411F88:
-	call sub_405960
+	call pollMenuKey
 	mov edx, eax
 	test ax, ax
 	jz loc_412056
@@ -22477,7 +22491,7 @@ loc_411F88:
 	mov edx, 7Fh
 	xor eax, eax
 	mov ebx, [esp+1FCh]
-	call sub_4423F0
+	call playMenuSound
 	cmp ebx, 8
 	jnz loc_4120A3
 	mov dword [esp+1FCh], 7
@@ -22494,12 +22508,12 @@ loc_412010:
 	mov edx, [esp+1FCh]
 	xor eax, eax
 	mov dword [dword_4D1FFC], ebp
-	call sub_403550
+	call updateNarration
 	mov eax, [esp+1F8h]
 	call sub_413180
 	mov eax, [esp+1F8h]
 	mov edi, 1
-	call sub_410E80
+	call openMenu
 	xor eax, eax
 	mov [esp+214h], edi
 	mov [esp+1F4h], eax
@@ -22511,7 +22525,7 @@ loc_412056:
 loc_412064:
 	mov dword [dword_4D1FFC], 1
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 	cmp word [word_4D3ECE], 3
 	jnz loc_412216
 	mov al, [esp+1FCh]
@@ -22562,7 +22576,7 @@ loc_412105:
 	mov edx, 7Fh
 	xor eax, eax
 	mov esi, [esp+1FCh]
-	call sub_4423F0
+	call playMenuSound
 	cmp esi, 7
 	jnz loc_4121D3
 	mov dword [esp+1FCh], 8
@@ -22584,14 +22598,14 @@ loc_412162:
 	xor eax, eax
 	xor ecx, ecx
 	mov dword [dword_4D1FFC], edx
-	call sub_403550
+	call updateNarration
 	mov edx, [esp+1FCh]
 	mov eax, [esp+1F8h]
 	mov [esp+214h], esi
 	call sub_413180
 	mov eax, [esp+1F8h]
 	mov [esp+1F4h], ecx
-	call sub_410E80
+	call openMenu
 	jmp loc_412056
 
 loc_4121AD:
@@ -22601,7 +22615,7 @@ loc_4121AD:
 loc_4121B8:
 	mov eax, [esp+1F8h]
 	movsx edx, dx
-	call sub_410414
+	call handleMenuKey
 	mov [esp+208h], eax
 	jmp loc_412056
 
@@ -22766,7 +22780,7 @@ sub_412300: ;SUBROUTINE
 	mov dword [dword_4D1FFC], eax
 	xor eax, eax
 	mov [esp], esi
-	call sub_403550
+	call updateNarration
 	mov dx, word [word_4D3ECE]
 	mov [esp+4], esi
 	cmp dx, 3
@@ -22782,33 +22796,33 @@ loc_412344:
 	call sub_413100
 	mov eax, edi
 	mov edx, [esp]
-	call sub_410E80
+	call openMenu
 	test edx, edx
 	jnz loc_412444
 
 loc_412367:
-	call sub_4833C7
+	call getTicksSinceLastCall
 	add ebp, eax
 	test cx, cx
 	jz loc_412397
-	call sub_428A20
+	call beginMenuFrame
 	mov edx, 400h
 	mov eax, aBack_0 ; "back"
 	xor ecx, ecx
 	xor ebx, ebx
-	call sub_405B30
+	call drawMenuShape
 	mov eax, edi
-	call sub_40FA90
-	call sub_405C70
+	call drawMenuItems
+	call presentMenuFrame
 
 loc_412397:
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 	call sub_423B90
 	mov eax, edi
-	call sub_423CA0
+	call selectMenuItemUnderMouse
 	mov ecx, eax
-	call sub_405960
+	call pollMenuKey
 	mov edx, eax
 	test ax, ax
 	jz loc_41243A
@@ -22825,7 +22839,7 @@ loc_4123DC:
 	jnz loc_412489
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 	mov edx, [esp+8]
 	mov ebx, dword [dword_4E5FF8]
 	inc edx
@@ -22898,7 +22912,7 @@ loc_412489:
 	jnz loc_4124C9
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 	mov eax, [esp+8]
 	dec eax
 	mov [esp+8], eax
@@ -22926,7 +22940,7 @@ loc_4124D0:
 	mov edx, 7Fh
 	xor eax, eax
 	inc esi
-	call sub_4423F0
+	call playMenuSound
 	cmp esi, 8
 	jnz loc_4124EB
 	xor esi, esi
@@ -22957,7 +22971,7 @@ loc_412518:
 	mov edx, 7Fh
 	xor eax, eax
 	dec esi
-	call sub_4423F0
+	call playMenuSound
 	test esi, esi
 	jge loc_412426
 	mov esi, [esp+8]
@@ -22977,7 +22991,7 @@ loc_41254E:
 loc_41255D:
 	movsx edx, dx
 	mov eax, edi
-	call sub_410414
+	call handleMenuKey
 	mov [esp], eax
 	jmp loc_41243A
 
@@ -22998,7 +23012,7 @@ sub_412580: ;SUBROUTINE
 	jnz loc_4125A0
 
 loc_412591:
-	call sub_4833C7
+	call getTicksSinceLastCall
 	add esp, 100h
 	pop ebp
 	pop edx
@@ -23037,7 +23051,7 @@ loc_4125D3:
 	jz loc_4125ED
 	mov eax, ebx
 	xor esi, esi
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4D40B8], esi
 
 loc_4125ED:
@@ -23060,7 +23074,7 @@ loc_4125ED:
 	pop ebx
 	pop esi
 	pop edi
-	call sub_4833C7
+	call getTicksSinceLastCall
 	add esp, 100h
 	pop ebp
 	pop edx
@@ -23100,7 +23114,7 @@ sub_412670: ;SUBROUTINE
 	push ebp
 	sub esp, 174h
 	mov ebp, eax
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	mov edx, 1
 	lea edi, [esp+0FCh]
 	mov esi, off_411AB0
@@ -23136,7 +23150,7 @@ loc_4126F9:
 	call sub_412E60
 	mov eax, ebp
 	mov dword [dword_4D2098], edi
-	call sub_410E80
+	call openMenu
 	mov eax, [esp+166h]
 	push edi
 	sar eax, 10h
@@ -23158,7 +23172,7 @@ loc_412762:
 
 loc_412779:
 	mov edi, [esp+160h]
-	call sub_4833C7
+	call getTicksSinceLastCall
 	add edi, eax
 	mov ecx, 1
 	mov [esp+160h], edi
@@ -23179,7 +23193,7 @@ loc_4127BC:
 	jnz loc_412AB2
 	mov edx, [esp+158h]
 	add edx, 78h
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	cmp eax, edx
 	jle loc_412AB2
 	cmp byte [byte_512DFB], 0
@@ -23199,7 +23213,7 @@ loc_41281F:
 	call sprintf_
 	add esp, 0Ch
 	lea eax, [esp+12Ch]
-	call sub_403480
+	call startNarration
 	xor ebx, ebx
 	call sub_486F28
 	mov [esp+16Ch], ebx
@@ -23209,13 +23223,13 @@ loc_41284E:
 	jz loc_412B02
 
 loc_41285B:
-	call sub_428A20
+	call beginMenuFrame
 	mov edx, 400h
 	mov eax, aBack_0 ; "back"
 	xor ecx, ecx
 	xor ebx, ebx
 	mov edi, [esp+154h]
-	call sub_405B30
+	call drawMenuShape
 	cmp edi, 2
 	jnb loc_412AC0
 	cmp edi, 1
@@ -23226,12 +23240,12 @@ loc_41285B:
 loc_412892:
 	xor ecx, ecx
 	xor ebx, ebx
-	call sub_405B30
+	call drawMenuShape
 
 loc_41289B:
 	mov eax, ebp
-	call sub_40FA90
-	mov eax, dword [dword_4D4D24]
+	call drawMenuItems
+	mov eax, dword [menuDrawBuffer]
 	mov eax, [eax+20h]
 	mov ebx, [esp+168h]
 	call sub_426B70
@@ -23245,7 +23259,7 @@ loc_4128BF:
 	xor ecx, ecx
 
 loc_4128CD:
-	call sub_4274F0
+	call drawTurningTitle
 	cmp dword [dword_4D2310], 0
 	jz loc_4128EE
 	mov eax, dword [dword_4D4C7C]
@@ -23254,12 +23268,12 @@ loc_4128CD:
 	call sub_4267C0
 
 loc_4128EE:
-	call sub_4976B8
+	call showRenderBuffer
 
 loc_4128FA:
 	mov eax, ebp
-	call sub_423CA0
-	call sub_405960
+	call selectMenuItemUnderMouse
+	call pollMenuKey
 	mov edx, eax
 	test ax, ax
 	jz loc_412A10
@@ -23276,7 +23290,7 @@ loc_4128FA:
 	mov ebx, [esp+168h]
 	xor eax, eax
 	dec ebx
-	call sub_4423F0
+	call playMenuSound
 	mov [esp+168h], ebx
 	test ebx, ebx
 	jl loc_412B0C
@@ -23286,19 +23300,19 @@ loc_412967:
 	mov edx, [esp+168h]
 	xor eax, eax
 	mov dword [dword_4D1FFC], edi
-	call sub_403550
+	call updateNarration
 	mov eax, ebp
 	call sub_413160
 	xor eax, eax
 	mov edx, [esp+168h]
-	call sub_403550
+	call updateNarration
 	mov eax, [esp+154h]
 	call sub_412E60
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 	mov eax, ebp
 	mov ebx, edi
-	call sub_410E80
+	call openMenu
 	mov eax, [esp+166h]
 	push 0
 	sar eax, 10h
@@ -23309,7 +23323,7 @@ loc_412967:
 	call sub_428140
 	xor eax, eax
 	mov ecx, 1
-	call sub_403550
+	call updateNarration
 	xor ebx, ebx
 	xor edx, edx
 	mov eax, [esp+168h]
@@ -23324,7 +23338,7 @@ loc_4129FF:
 	xor ecx, ecx
 
 loc_412A0B:
-	call sub_4274F0
+	call drawTurningTitle
 
 loc_412A10:
 	cmp dword [esp+15Ch], 0
@@ -23340,7 +23354,7 @@ loc_412A38:
 	mov edi, 1
 	xor eax, eax
 	mov dword [dword_4D1FFC], edi
-	call sub_403550
+	call updateNarration
 	xor eax, eax
 	mov edx, [esp+168h]
 	mov dword [dword_4D2098], eax
@@ -23356,7 +23370,7 @@ loc_412A66:
 	mov eax, 12h
 
 loc_412A74:
-	call sub_4274F0
+	call drawTurningTitle
 	mov eax, [esp+15Ch]
 	add esp, 174h
 	pop ebp
@@ -23440,7 +23454,7 @@ loc_412B42:
 	mov edx, 7Fh
 	xor eax, eax
 	mov ecx, [esp+168h]
-	call sub_4423F0
+	call playMenuSound
 	mov eax, dword [dword_4E5FF8]
 	inc ecx
 	sar eax, 10h
@@ -23455,17 +23469,17 @@ loc_412B7D:
 	mov edx, [esp+168h]
 	xor eax, eax
 	mov dword [dword_4D1FFC], edi
-	call sub_403550
+	call updateNarration
 	mov eax, ebp
 	call sub_413160
 	xor eax, eax
 	mov edx, [esp+168h]
-	call sub_403550
+	call updateNarration
 	mov eax, [esp+154h]
 	call sub_412E60
 	mov eax, ebp
 	mov ebx, edi
-	call sub_410E80
+	call openMenu
 	mov eax, [esp+166h]
 	push 0
 	sar eax, 10h
@@ -23476,7 +23490,7 @@ loc_412B7D:
 	call sub_428140
 	xor eax, eax
 	mov edx, 1
-	call sub_403550
+	call updateNarration
 	xor eax, eax
 	mov [esp+16Ch], edx
 	mov [esp+170h], eax
@@ -23503,7 +23517,7 @@ loc_412C2C:
 	mov edi, [esp+154h]
 	xor eax, eax
 	inc edi
-	call sub_4423F0
+	call playMenuSound
 	mov [esp+154h], edi
 	cmp edi, 3
 	jle loc_412C5E
@@ -23528,7 +23542,7 @@ loc_412C7C:
 	mov ecx, [esp+154h]
 	xor eax, eax
 	dec ecx
-	call sub_4423F0
+	call playMenuSound
 	mov [esp+154h], ecx
 	cmp ecx, 1
 	jge loc_412CB4
@@ -23548,12 +23562,12 @@ loc_412CCC:
 	mov edx, 7Fh
 	mov eax, 2
 	mov ebx, 1
-	call sub_4423F0
+	call playMenuSound
 	xor eax, eax
 	mov dword [dword_4D1FFC], ebx
-	call sub_403550
+	call updateNarration
 	call sub_4056B0
-	call sub_4762E0
+	call fadeOutMusic
 	call sub_476250
 	mov eax, [esp+168h]
 	mov esi, [esp+eax*4+0FCh]
@@ -23568,13 +23582,13 @@ loc_412CCC:
 	call sub_4242F0
 	call sub_4769D0
 	mov eax, 12h
-	mov edx, dword [dword_4D5A28]
+	mov edx, dword [menuMusicVolume]
 	xor esi, esi
 	call sub_476750
 	call sub_4057C0
 	mov eax, ebp
 	mov dword [dword_4D2098], edi
-	call sub_410E80
+	call openMenu
 	mov eax, [esp+166h]
 	push edi
 	sar eax, 10h
@@ -23596,7 +23610,7 @@ loc_412D98:
 	xor ecx, ecx
 
 loc_412DA6:
-	call sub_4274F0
+	call drawTurningTitle
 	mov edx, [esp+168h]
 	mov eax, ebp
 	call sub_413160
@@ -23606,8 +23620,8 @@ loc_412DA6:
 	call sub_412E60
 	mov eax, ebp
 	mov [esp+16Ch], edi
-	call sub_410E80
-	mov eax, dword [dword_5637F4]
+	call openMenu
+	mov eax, dword [tickCount]
 	mov [esp+158h], eax
 	jmp loc_412A10
 
@@ -23626,14 +23640,14 @@ loc_412E02:
 	mov edx, 7Fh
 	mov eax, 3
 	mov esi, 0FFFFFFFFh
-	call sub_4423F0
+	call playMenuSound
 	mov [esp+15Ch], esi
 	jmp loc_412A1E
 
 loc_412E28:
 	movsx edx, ax
 	mov eax, ebp
-	call sub_410414
+	call handleMenuKey
 	mov [esp+15Ch], eax
 	jmp loc_412A10
 
@@ -23966,7 +23980,7 @@ loc_41326F:
 	push aErrorAllocatin ; "Error allocating memory\n"
 	mov dword [dword_4DB1D8], edi
 	mov dword [dword_4DB1DC], ebp
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 	jmp loc_413211
 
@@ -23976,7 +23990,7 @@ loc_413297:
 	push aErrorAllocatin ; "Error allocating memory\n"
 	mov dword [dword_4DB1D8], ebx
 	mov dword [dword_4DB1DC], edi
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 	jmp loc_413244
 
@@ -24285,7 +24299,7 @@ loc_4135F2:
 	test edx, edx
 	jz loc_413603
 	mov eax, edx
-	call sub_4848FC
+	call freeMemory
 
 loc_413603:
 	mov eax, [esp]
@@ -24305,7 +24319,7 @@ loc_41360A:
 	ret
 
 loc_41361F:
-	call sub_4848FC
+	call freeMemory
 	jmp loc_41360A
 ;sub_4131C4 endp
 
@@ -24481,8 +24495,8 @@ loc_4137C6:
 	jmp loc_41371C
 
 loc_4137DF:
-	mov eax, dword [dword_51221C]
-	call sub_41A3A0
+	mov eax, dword [trackFileNumber]
+	call getTrackIndex
 	cmp eax, 7 ; switch 8 cases
 	ja loc_4137F5 ; jumptable 004137EE default case
 	jmp off_413630[eax*4] ; switch jump
@@ -24610,11 +24624,11 @@ loc_41393C:
 loc_413954:
 	pop edi
 	mov eax, 2E7h
-	call sub_41B710
+	call getText
 	push eax
 	push 1
 	mov eax, 2A1h
-	call sub_41B710
+	call getText
 	push eax
 	push aSDS ; "%s %d: %s"
 	lea eax, [esp+10h]
@@ -24687,7 +24701,7 @@ loc_4139EF:
 
 loc_4139FD:
 	mov edx, [esp+52h] ; jumptable 0041392D cases 2-4
-	mov ecx, dword [dword_51220C]
+	mov ecx, dword [localRacer]
 	sar edx, 10h
 	cmp edx, ecx
 	jnz loc_4139EF
@@ -24714,12 +24728,12 @@ loc_413A23:
 loc_413A3B:
 	pop edi
 	mov eax, 2E7h
-	call sub_41B710
+	call getText
 	push eax
 	inc edx
 	push edx
 	mov eax, 2A1h
-	call sub_41B710
+	call getText
 	push eax
 	push aSDS ; "%s %d: %s"
 	lea eax, [esp+10h]
@@ -24798,14 +24812,14 @@ loc_413AF7:
 	cmp word [eax+2], 1
 	jnz loc_413BD1
 	mov eax, 2E7h
-	call sub_41B710
+	call getText
 	push eax
 	add ecx, ebx
 	push ecx
 
 loc_413B44:
 	mov eax, 2A1h
-	call sub_41B710
+	call getText
 	push eax
 	push aSDS ; "%s %d: %s"
 	lea eax, [esp+10h]
@@ -24853,7 +24867,7 @@ loc_413BB3:
 
 loc_413BD1:
 	mov eax, 2E7h
-	call sub_41B710
+	call getText
 	push eax
 	mov eax, [esp+56h]
 	sar eax, 10h
@@ -24907,7 +24921,7 @@ loc_413C40:
 	mov dword [dword_4DB1DC], esi
 	mov ebx, 20h
 	mov esi, [esp+17Eh]
-	call sub_484498
+	call allocateMemory
 	mov ebx, 20h
 	mov [esp+160h], eax
 	sar esi, 10h
@@ -24916,7 +24930,7 @@ loc_413C40:
 	mov dword [dword_4DB1DC], eax
 	mov eax, aCarttime ; "carttime"
 	mov dword [dword_4DB1D8], edi
-	call sub_484498
+	call allocateMemory
 	mov ebx, 20h
 	mov [esp+170h], eax
 	mov dword [dword_4DB1D8], edi
@@ -24925,14 +24939,14 @@ loc_413C40:
 	mov eax, aCarttrnk ; "carttrnk"
 	mov esi, 1D0h
 	mov ecx, [esp+164h]
-	call sub_484498
+	call allocateMemory
 	mov ebx, 20h
 	mov edx, 0C8h
 	mov [esp+16Ch], eax
 	mov dword [dword_4DB1D8], edi
 	mov eax, aRecords ; "records"
 	mov dword [dword_4DB1DC], esi
-	call sub_484498
+	call allocateMemory
 	mov [esp+168h], eax
 	xor eax, eax
 
@@ -24953,12 +24967,12 @@ loc_413D34:
 	jmp loc_413D34
 
 loc_413D65:
-	mov eax, dword [dword_51221C]
+	mov eax, dword [trackFileNumber]
 	mov edx, [esp+160h]
-	call sub_41A3A0
+	call getTrackIndex
 	cwde
 	call sub_41B040
-	mov edi, dword [dword_5121FC]
+	mov edi, dword [lapCount]
 	cmp edi, 2
 	jnz loc_413E14
 	mov word [esp+184h], 1
@@ -25143,7 +25157,7 @@ loc_413FEC:
 	mov eax, aC04 ; "c04"
 
 loc_41403C:
-	call sub_403480
+	call startNarration
 
 loc_414041:
 	mov eax, [esp+18Eh]
@@ -25234,12 +25248,12 @@ loc_4140EE:
 	jnz loc_413E0A
 	xor eax, eax
 	mov dword [dword_4D1FFC], ebx
-	call sub_403550
+	call updateNarration
 	inc word [esp+190h]
 	jmp loc_413DBF
 
 loc_41416D:
-	cmp edx, dword [dword_51220C]
+	cmp edx, dword [localRacer]
 	jnz loc_413E0A
 	test byte [eax+1F4h], 4
 	jz loc_413E0A
@@ -25307,7 +25321,7 @@ loc_414245:
 	mov ecx, [esp+16Ch]
 	add eax, eax
 	add eax, ecx
-	mov ebx, dword [dword_51220C]
+	mov ebx, dword [localRacer]
 	movsx eax, word [eax]
 	cmp eax, ebx
 	jnz loc_414041
@@ -25347,7 +25361,7 @@ loc_4142CC:
 	mov ecx, [esp+16Ch]
 	add eax, eax
 	add eax, ecx
-	mov ebx, dword [dword_51220C]
+	mov ebx, dword [localRacer]
 	movsx eax, word [eax]
 	cmp eax, ebx
 	jnz loc_414041
@@ -25367,7 +25381,7 @@ loc_414305:
 	xor ebx, ebx
 	mov dword [dword_4DB1D8], esi
 	mov dword [dword_4DB1DC], edi
-	call sub_484498
+	call allocateMemory
 	lea esi, [esp+160h]
 	mov edi, eax
 	mov ebp, eax
@@ -25379,9 +25393,9 @@ loc_414305:
 	and cl, 3
 	rep movsb
 	pop edi
-	mov eax, dword [dword_51221C]
+	mov eax, dword [trackFileNumber]
 	lea edx, [esp+8]
-	call sub_41A3A0
+	call getTrackIndex
 	cwde
 	call sub_41B250
 	xor eax, eax
@@ -25397,41 +25411,41 @@ loc_414371:
 	test eax, eax
 	jnz loc_41439B
 	mov eax, 2F3h
-	call sub_402CD0
+	call showMessageBox
 
 loc_41439B:
 	test ebp, ebp
 	jz loc_4143A6
 	mov eax, ebp
-	call sub_4848FC
+	call freeMemory
 
 loc_4143A6:
 	mov edx, [esp+168h]
 	test edx, edx
 	jz loc_4143B8
 	mov eax, edx
-	call sub_4848FC
+	call freeMemory
 
 loc_4143B8:
 	mov ecx, [esp+16Ch]
 	test ecx, ecx
 	jz loc_4143CA
 	mov eax, ecx
-	call sub_4848FC
+	call freeMemory
 
 loc_4143CA:
 	mov ebx, [esp+170h]
 	test ebx, ebx
 	jz loc_4143DC
 	mov eax, ebx
-	call sub_4848FC
+	call freeMemory
 
 loc_4143DC:
 	mov esi, [esp+160h]
 	test esi, esi
 	jz loc_4143EE
 	mov eax, esi
-	call sub_4848FC
+	call freeMemory
 
 loc_4143EE:
 	mov eax, [esp+18Ch]
@@ -25487,12 +25501,12 @@ loc_41448B:
 	mov dword [dword_4DB1D8], ebx
 	mov ebx, 20h
 	mov dword [dword_4DB1DC], esi
-	call sub_484498
+	call allocateMemory
 	mov esi, eax
 	mov ebp, eax
-	mov eax, dword [dword_51221C]
+	mov eax, dword [trackFileNumber]
 	mov ecx, 14h
-	call sub_41A3A0
+	call getTrackIndex
 	mov edx, esi
 	cwde
 	lea edi, [esp+104h]
@@ -25532,10 +25546,10 @@ loc_41453B:
 	mov eax, aC10 ; "c10"
 
 loc_41456B:
-	call sub_403480
+	call startNarration
 
 loc_414570:
-	mov eax, dword [dword_5121FC]
+	mov eax, dword [lapCount]
 	cmp eax, 2
 	jnz loc_414634
 	mov esi, 1
@@ -25586,7 +25600,7 @@ loc_414609:
 	cmp dword [playMode], 2
 	jl loc_41462A
 	mov eax, [esp+142h]
-	mov edi, dword [dword_51220C]
+	mov edi, dword [localRacer]
 	sar eax, 10h
 	cmp eax, edi
 	jnz loc_414570
@@ -25656,7 +25670,7 @@ loc_4146E9:
 	test ebp, ebp
 	jz loc_4146F4
 	mov eax, ebp
-	call sub_4848FC
+	call freeMemory
 
 loc_4146F4:
 	mov eax, ecx
@@ -25677,9 +25691,9 @@ loc_414700:
 	jmp loc_414691
 
 loc_414726:
-	mov eax, dword [dword_51221C]
+	mov eax, dword [trackFileNumber]
 	lea edx, [esp+8]
-	call sub_41A3A0
+	call getTrackIndex
 	cwde
 	mov ebx, 26Ch
 	call sub_41B250
@@ -25689,7 +25703,7 @@ loc_414726:
 	test eax, eax
 	jnz loc_4146E9
 	mov eax, 2F3h
-	call sub_402CD0
+	call showMessageBox
 	jmp loc_4146E9
 ;sub_414400 endp
 
@@ -25729,13 +25743,13 @@ loc_4147BA:
 	mov ebx, dword [playMode]
 	cmp ebx, 2
 	jl loc_41482F
-	imul edx, dword [dword_51220C], 684h
+	imul edx, dword [localRacer], 684h
 	cmp dword [edx+esi+280h], 2
 	jz loc_4147E2
 	xor eax, eax
 
 loc_4147E2:
-	imul edx, dword [dword_51220C], 684h
+	imul edx, dword [localRacer], 684h
 	mov ebx, [edx+esi+21Ch]
 	xor edx, edx
 	mov dl, byte [byte_512DBD]
@@ -25746,7 +25760,7 @@ loc_4147E2:
 	xor eax, eax
 
 loc_414806:
-	imul edx, dword [dword_51220C], 684h
+	imul edx, dword [localRacer], 684h
 	test byte [edx+esi+1F4h], 4
 	jnz loc_4148A2
 	mov eax, [esp+84h]
@@ -25799,22 +25813,22 @@ loc_4148A2:
 	mov ebp, aCNfs2seFront_4 ; "c:\\nfs2se\\frontend\\common\\Statchk.c"
 	mov eax, 96h
 	mov ebx, 20h
-	mov edx, dword [dword_5121FC]
+	mov edx, dword [lapCount]
 	movsx edi, di
 	shl edx, 2
 	mov dword [dword_4DB1DC], eax
 	mov eax, aBestlaps ; "bestlaps"
 	mov dword [dword_4DB1D8], ebp
-	call sub_484498
+	call allocateMemory
 	mov ebx, 20h
-	mov edx, dword [dword_5121FC]
+	mov edx, dword [lapCount]
 	mov [esp+80h], eax
 	mov dword [dword_4DB1D8], ebp
 	mov ebp, 98h
 	mov eax, aRankspd ; "rankspd"
 	add edx, edx
 	mov dword [dword_4DB1DC], ebp
-	call sub_484498
+	call allocateMemory
 	mov edx, 99h
 	mov ebx, 20h
 	mov [esp+6Ch], eax
@@ -25824,7 +25838,7 @@ loc_4148A2:
 	lea edx, 0[edi*4]
 	mov eax, aRanklap ; "ranklap"
 	mov ebp, 9Ah
-	call sub_484498
+	call allocateMemory
 	mov ebx, aCNfs2seFront_4 ; "c:\\nfs2se\\frontend\\common\\Statchk.c"
 	mov [esp+78h], eax
 	lea edx, [edi+edi]
@@ -25832,7 +25846,7 @@ loc_4148A2:
 	mov dword [dword_4DB1D8], ebx
 	mov ebx, 20h
 	mov dword [dword_4DB1DC], ebp
-	call sub_484498
+	call allocateMemory
 	mov edx, 9Bh
 	mov ebx, 20h
 	mov [esp+7Ch], eax
@@ -25842,12 +25856,12 @@ loc_4148A2:
 	mov edx, ecx
 	mov eax, aTrkrcrds ; "trkrcrds"
 	shl edx, 5
-	call sub_484498
+	call allocateMemory
 	mov ebx, dword [playMode]
 	mov ebp, eax
 	cmp ebx, 1
 	jz loc_414A9C
-	mov ax, word [dword_51220C]
+	mov ax, word [localRacer]
 	mov [esp+88h], ax
 	mov ebx, esp
 	mov edx, [esp+86h]
@@ -25869,9 +25883,9 @@ loc_4149C7:
 	mov eax, [esi+eax*4+238h]
 	lea edi, [esp+50h]
 	mov [esp+68h], eax
-	mov eax, dword [dword_51221C]
+	mov eax, dword [trackFileNumber]
 	mov edx, ebp
-	call sub_41A3A0
+	call getTrackIndex
 	cwde
 	mov esi, ebp
 	call sub_41B040
@@ -25900,34 +25914,34 @@ loc_414A2A:
 	test ebp, ebp
 	jz loc_414A4A
 	mov eax, ebp
-	call sub_4848FC
+	call freeMemory
 
 loc_414A4A:
 	mov edi, [esp+7Ch]
 	test edi, edi
 	jz loc_414A59
 	mov eax, edi
-	call sub_4848FC
+	call freeMemory
 
 loc_414A59:
 	mov ebp, [esp+78h]
 	test ebp, ebp
 	jz loc_414A68
 	mov eax, ebp
-	call sub_4848FC
+	call freeMemory
 
 loc_414A68:
 	mov eax, [esp+6Ch]
 	test eax, eax
 	jz loc_414A75
-	call sub_4848FC
+	call freeMemory
 
 loc_414A75:
 	mov edx, [esp+80h]
 	test edx, edx
 	jz loc_4147A9
 	mov eax, edx
-	call sub_4848FC
+	call freeMemory
 	mov eax, [esp+84h]
 	add esp, 8Ch
 	pop ebp
@@ -26261,7 +26275,7 @@ sub_414E80: ;SUBROUTINE
 	mov eax, aC13 ; "c13"
 
 loc_414EEE:
-	call sub_403480
+	call startNarration
 
 loc_414EF3:
 	movsx eax, dx
@@ -26278,7 +26292,7 @@ loc_414EF3:
 	mov eax, aC16 ; "c16"
 
 loc_414F2B:
-	call sub_403480
+	call startNarration
 
 loc_414F30:
 	movsx eax, cx
@@ -26310,7 +26324,7 @@ loc_414F6C:
 	jmp loc_414EEE
 
 loc_414F7C:
-	cmp edi, dword [dword_51220C]
+	cmp edi, dword [localRacer]
 	jnz loc_414EF3
 	mov eax, aC12 ; "c12"
 	jmp loc_414EEE
@@ -26322,19 +26336,19 @@ loc_414F92:
 	jmp loc_414F2B
 
 loc_414F9F:
-	cmp eax, dword [dword_51220C]
+	cmp eax, dword [localRacer]
 	jnz loc_414F30
 	mov eax, aC15 ; "c15"
 	jmp loc_414F2B
 
 loc_414FB1:
 	mov eax, aC19 ; "c19"
-	call sub_403480
+	call startNarration
 	jmp loc_414F65
 
 loc_414FBD:
 	mov eax, aC20 ; "c20"
-	call sub_403480
+	call startNarration
 	xor eax, eax
 	pop edi
 	pop esi
@@ -26343,10 +26357,10 @@ loc_414FBD:
 	ret
 
 loc_414FCE:
-	cmp eax, dword [dword_51220C]
+	cmp eax, dword [localRacer]
 	jnz loc_414F65
 	mov eax, aC18 ; "c18"
-	call sub_403480
+	call startNarration
 	xor eax, eax
 	pop edi
 	pop esi
@@ -26393,7 +26407,7 @@ loc_41502A:
 	jmp loc_415027
 
 loc_415045:
-	mov ecx, dword [dword_51220C]
+	mov ecx, dword [localRacer]
 	movsx edx, bx
 	cmp edx, ecx
 	jnz loc_415086
@@ -26408,7 +26422,7 @@ loc_415045:
 	mov eax, aC25 ; "c25"
 
 loc_415074:
-	call sub_403480
+	call startNarration
 
 loc_415079:
 	mov eax, 1
@@ -26433,7 +26447,7 @@ loc_41508A:
 
 loc_415097:
 	mov eax, aC24 ; "c24"
-	call sub_403480
+	call startNarration
 	mov eax, 1
 	add esp, 4
 	pop edi
@@ -26516,7 +26530,7 @@ sub_415120: ;SUBROUTINE
 	mov eax, aC28 ; "c28"
 
 loc_415171:
-	call sub_403480
+	call startNarration
 
 loc_415176:
 	mov eax, ebx
@@ -26547,12 +26561,12 @@ loc_415191:
 	jz loc_415176
 	cmp dword [playMode], 2
 	jl loc_4151B5
-	cmp eax, dword [dword_51220C]
+	cmp eax, dword [localRacer]
 	jnz loc_415176
 
 loc_4151B5:
 	mov eax, aC27 ; "c27"
-	call sub_403480
+	call startNarration
 	mov eax, ebx
 	pop edi
 	pop esi
@@ -26658,40 +26672,40 @@ loc_415297:
 	ret
 
 loc_4152A2:
-	mov eax, dword [dword_51221C]
-	call sub_41A3A0
+	mov eax, dword [trackFileNumber]
+	call getTrackIndex
 	cmp eax, 6
 	jnz loc_4152BD
 	mov eax, aC37 ; "c37"
-	call sub_403480
+	call startNarration
 	jmp loc_415297
 
 loc_4152BD:
 	mov eax, aC33 ; "c33"
-	call sub_403480
+	call startNarration
 	jmp loc_415297
 
 loc_4152C9:
-	mov eax, dword [dword_51221C]
-	call sub_41A3A0
+	mov eax, dword [trackFileNumber]
+	call getTrackIndex
 	cmp eax, 6
 	jnz loc_4152E4
 	mov eax, aC36 ; "c36"
-	call sub_403480
+	call startNarration
 	jmp loc_415297
 
 loc_4152E4:
 	mov eax, aC32 ; "c32"
-	call sub_403480
+	call startNarration
 	jmp loc_415297
 
 loc_4152F0:
-	mov eax, dword [dword_51221C]
-	call sub_41A3A0
+	mov eax, dword [trackFileNumber]
+	call getTrackIndex
 	cmp eax, 6
 	jnz loc_415314
 	mov eax, aC35 ; "c35"
-	call sub_403480
+	call startNarration
 	mov eax, edi
 	add esp, 8
 	pop ebp
@@ -26703,7 +26717,7 @@ loc_4152F0:
 
 loc_415314:
 	mov eax, aC31 ; "c31"
-	call sub_403480
+	call startNarration
 	mov eax, edi
 	add esp, 8
 	pop ebp
@@ -26716,7 +26730,7 @@ loc_415314:
 loc_415329:
 	cmp dword [playMode], 2
 	jl loc_4153A0
-	mov ecx, dword [dword_51220C]
+	mov ecx, dword [localRacer]
 	movsx eax, di
 	cmp eax, ecx
 	jz loc_415297
@@ -26727,12 +26741,12 @@ loc_415329:
 	mov eax, [ebp+21Ch]
 	cmp dword [eax], 24h
 	jz loc_415297
-	mov eax, dword [dword_51221C]
-	call sub_41A3A0
+	mov eax, dword [trackFileNumber]
+	call getTrackIndex
 	cmp eax, 6
 	jnz loc_41538B
 	mov eax, aC34 ; "c34"
-	call sub_403480
+	call startNarration
 	mov eax, edi
 	add esp, 8
 	pop ebp
@@ -26744,7 +26758,7 @@ loc_415329:
 
 loc_41538B:
 	mov eax, aC30 ; "c30"
-	call sub_403480
+	call startNarration
 	mov eax, edi
 	add esp, 8
 	pop ebp
@@ -26759,12 +26773,12 @@ loc_4153A0:
 	jz loc_415297
 	cmp dword [ebp+280h], 2
 	jnz loc_415297
-	mov eax, dword [dword_51221C]
-	call sub_41A3A0
+	mov eax, dword [trackFileNumber]
+	call getTrackIndex
 	cmp eax, 6
 	jnz loc_41538B
 	mov eax, aC34 ; "c34"
-	call sub_403480
+	call startNarration
 	mov eax, edi
 	add esp, 8
 	pop ebp
@@ -26784,7 +26798,7 @@ sub_4153E0: ;SUBROUTINE
 	sub esp, 4
 	mov edi, eax
 	mov [esp], edx
-	mov ebp, dword [dword_51220C]
+	mov ebp, dword [localRacer]
 	xor esi, esi
 	xor eax, eax
 	xor ebx, ebx
@@ -26938,7 +26952,7 @@ loc_415594:
 	cmp word [esp+0B0h], 0
 	jz loc_415887
 	mov eax, [esp+0B6h]
-	mov esi, dword [dword_51220C]
+	mov esi, dword [localRacer]
 	sar eax, 10h
 	cmp eax, esi
 	jz loc_4155C4
@@ -26962,7 +26976,7 @@ loc_4155F3:
 	xor edi, edi
 	mov edx, 1
 	mov dword [dword_4D2098], edi
-	call sub_410E80
+	call openMenu
 	mov eax, ebx
 	call sub_4159E0
 	mov eax, [esp+0B6h]
@@ -26986,16 +27000,16 @@ loc_415652:
 	mov ecx, [esp+0A8h]
 	cmp edi, ecx
 	jnz loc_415831
-	call sub_4833C7
+	call getTicksSinceLastCall
 	add ebp, eax
 	mov eax, [esp+0BCh]
 	mov edx, 400h
 	inc eax
 	mov ebx, ecx
 	mov [esp+0BCh], eax
-	call sub_428A20
+	call beginMenuFrame
 	mov eax, aBack_1 ; "back"
-	call sub_405B30
+	call drawMenuShape
 	xor edx, edx
 	mov eax, [esp+0B2h]
 	mov dl, byte [byte_512DBD]
@@ -27008,7 +27022,7 @@ loc_415652:
 	mov eax, esp
 	mov ecx, edi
 	mov ebx, edi
-	call sub_405B30
+	call drawMenuShape
 
 loc_4156B8:
 	xor eax, eax
@@ -27017,9 +27031,9 @@ loc_4156B8:
 	mov ecx, edi
 	mov ebx, edi
 	mov eax, [esp+eax*4+8Ch]
-	call sub_405B30
+	call drawMenuShape
 	call sub_415CC0
-	mov eax, dword [dword_4D4D24]
+	mov eax, dword [menuDrawBuffer]
 	mov eax, [eax+20h]
 	call sub_426B70
 	cmp byte [byte_512ECC], 1
@@ -27030,34 +27044,34 @@ loc_4156B8:
 	mov edx, esi
 
 loc_4156FE:
-	call sub_4274F0
+	call drawTurningTitle
 
 loc_415703:
 	mov ebx, [esp+0BCh]
-	call sub_4976B8
+	call showRenderBuffer
 	cmp bx, 11h
 	jl loc_415731
 	mov eax, edi
-	call sub_489800
+	call setStreamVolume
 	mov eax, edi
-	call sub_403550
+	call updateNarration
 	mov eax, edi
-	call sub_489800
+	call setStreamVolume
 
 loc_415731:
 	cmp byte [byte_512ECC], 1
 	jz loc_415741
 	mov eax, edi
-	call sub_489800
+	call setStreamVolume
 
 loc_415741:
-	call sub_405960
+	call pollMenuKey
 	mov bl, byte [byte_512ECC]
 	mov edx, eax
 	cmp bl, 1
 	jz loc_41575A
 	mov eax, edi
-	call sub_489800
+	call setStreamVolume
 
 loc_41575A:
 	test dx, dx
@@ -27075,18 +27089,18 @@ loc_415770:
 	cmp bh, 1
 	jz loc_41579C
 	mov eax, edi
-	call sub_489800
+	call setStreamVolume
 
 loc_41579C:
 	mov eax, [esp+0ACh]
 	movsx edx, dx
-	call sub_410414
+	call handleMenuKey
 	mov cl, byte [byte_512ECC]
 	mov [esp+0A8h], eax
 	cmp cl, 1
 	jz loc_4157C4
 	mov eax, edi
-	call sub_489800
+	call setStreamVolume
 
 loc_4157C4:
 	mov esi, [esp+0C0h]
@@ -27103,13 +27117,13 @@ loc_4157C4:
 
 loc_415808:
 	mov eax, edi
-	call sub_489800
-	call sub_4833C7
+	call setStreamVolume
+	call getTicksSinceLastCall
 	jmp loc_415652
 
 loc_415819:
 	mov eax, [esp+0B6h]
-	mov esi, dword [dword_51220C]
+	mov esi, dword [localRacer]
 	sar eax, 10h
 	cmp eax, esi
 	jz loc_4155F3
@@ -27119,12 +27133,12 @@ loc_415831:
 	jz loc_41585A
 	xor eax, eax
 	mov edi, 1
-	call sub_489800
+	call setStreamVolume
 	xor eax, eax
 	mov dword [dword_4D1FFC], edi
-	call sub_403550
+	call updateNarration
 	xor eax, eax
-	call sub_489800
+	call setStreamVolume
 
 loc_41585A:
 	cmp word [esp+0B4h], 0Ch
@@ -27137,7 +27151,7 @@ loc_41585A:
 	xor edx, edx
 
 loc_41587D:
-	call sub_4274F0
+	call drawTurningTitle
 
 loc_415882:
 	call sub_4159C0
@@ -27194,32 +27208,32 @@ loc_41590E:
 	cmp bx, dx
 	jnz loc_415808
 	mov eax, aC02 ; "c02"
-	call sub_403480
+	call startNarration
 	mov eax, edi
-	call sub_489800
+	call setStreamVolume
 	mov eax, edi
-	call sub_489800
-	call sub_4833C7
+	call setStreamVolume
+	call getTicksSinceLastCall
 	jmp loc_415652
 
 loc_41594E:
 	mov eax, aC01 ; "c01"
-	call sub_403480
+	call startNarration
 	mov eax, edi
-	call sub_489800
+	call setStreamVolume
 	mov eax, edi
-	call sub_489800
-	call sub_4833C7
+	call setStreamVolume
+	call getTicksSinceLastCall
 	jmp loc_415652
 
 loc_415970:
 	mov eax, aC00 ; "c00"
-	call sub_403480
+	call startNarration
 	mov eax, edi
-	call sub_489800
+	call setStreamVolume
 	mov eax, edi
-	call sub_489800
-	call sub_4833C7
+	call setStreamVolume
+	call getTicksSinceLastCall
 	jmp loc_415652
 
 loc_415992:
@@ -27248,7 +27262,7 @@ loc_4159CD:
 	push ecx
 	mov eax, edx
 	xor ecx, ecx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4D4208], ecx
 	pop ecx
 	pop edx
@@ -27282,7 +27296,7 @@ sub_4159E0: ;SUBROUTINE
 	mov edx, aOmg6 ; "omg6"
 	mov eax, dword [dword_4D40B8]
 	mov ecx, 0Dh
-	call sub_482EB4
+	call findShape
 	xor ebx, ebx
 	push ebp
 
@@ -27299,7 +27313,7 @@ loc_415A52:
 	jz loc_415A6B
 	mov eax, ebx
 	xor esi, esi
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4D4208], esi
 
 loc_415A6B:
@@ -27323,7 +27337,7 @@ loc_415A7F:
 	mov edx, aOmg6 ; "omg6"
 	mov eax, dword [dword_4D40B8]
 	mov ecx, 0Dh
-	call sub_482EB4
+	call findShape
 	xor ebx, ebx
 	push 0
 	jmp loc_415A49
@@ -27332,8 +27346,8 @@ loc_415AA4:
 	jbe loc_415B0F
 	cmp dx, 2
 	jnz loc_415A52
-	mov eax, dword [dword_51221C]
-	call sub_41A3A0
+	mov eax, dword [trackFileNumber]
+	call getTrackIndex
 	movsx ecx, ax
 	lea edx, [esp+50h]
 	mov eax, ecx
@@ -27352,7 +27366,7 @@ loc_415AA4:
 	call sub_488058
 	mov edx, aRec6 ; "rec6"
 	mov dword [dword_4D4208], eax
-	call sub_482EB4
+	call findShape
 	push 19h
 	mov edx, eax
 	mov eax, ecx
@@ -27412,7 +27426,7 @@ loc_415B6A:
 	call sub_488058
 	mov edx, aCar6_0 ; "car6"
 	mov dword [dword_4D4208], eax
-	call sub_482EB4
+	call findShape
 	push 0
 	mov edx, eax
 	mov ecx, [esp+ecx*4+0A4h]
@@ -27420,7 +27434,7 @@ loc_415B6A:
 
 loc_415BD7:
 	mov eax, ebp
-	call sub_4848FC
+	call freeMemory
 	add esp, 104h
 	pop ebp
 	pop edi
@@ -27490,7 +27504,7 @@ loc_415C83:
 	push 4
 	sar edx, 10h
 	inc edi
-	call sub_4054E0
+	call drawAlignedText
 	add esi, 1Ah
 	jmp loc_415C66
 
@@ -27513,13 +27527,13 @@ sub_415CC0: ;SUBROUTINE
 	push 2
 	mov ecx, 12h
 	push 5
-	mov eax, dword [dword_51221C]
+	mov eax, dword [trackFileNumber]
 	mov ebx, 0BEh
-	call sub_41A3A0
+	call getTrackIndex
 	add eax, 40h
 	mov edx, 7Ah
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	pop edx
 	pop ecx
 	pop ebx
@@ -27534,14 +27548,14 @@ sub_415D00: ;SUBROUTINE
 	add eax, 295h
 	movsx esi, ax
 	mov eax, esi
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 27Eh
 	xor ecx, ecx
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, esi
-	call sub_405580
+	call drawMenuText
 	pop esi
 	pop edx
 	pop ecx
@@ -27564,15 +27578,15 @@ sub_415D40: ;SUBROUTINE
 	push 2
 	push 5
 	mov eax, 284h
-	call sub_41B650
+	call getTextY
 	sub eax, 18h
 	movsx ebx, ax
 	mov eax, 27Eh
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+8]
-	call sub_4054E0
+	call drawAlignedText
 	add esp, 50h
 	pop edx
 	pop ecx
@@ -27609,14 +27623,14 @@ loc_415DCB:
 	push 2
 	push 5
 	mov eax, 2A3h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 2A3h
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+8]
-	call sub_4054E0
+	call drawAlignedText
 	add esp, 50h
 	pop edi
 	pop esi
@@ -27634,14 +27648,14 @@ sub_415E00: ;SUBROUTINE
 	push 5
 	push 5
 	mov eax, 2A2h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 2A2h
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, esi
-	call sub_4054E0
+	call drawAlignedText
 	pop esi
 	pop edx
 	pop ecx
@@ -27657,7 +27671,7 @@ sub_415E40: ;SUBROUTINE
 	mov eax, aBack_1 ; "back"
 	xor ecx, ecx
 	xor ebx, ebx
-	call sub_405B30
+	call drawMenuShape
 	pop edx
 	pop ecx
 	pop ebx
@@ -27735,7 +27749,7 @@ loc_415F37:
 	jmp loc_415EC2
 
 loc_415F42:
-	mov ax, word [dword_51220C]
+	mov ax, word [localRacer]
 	mov [esp+4EC4h], ax
 	jmp loc_415EFB
 
@@ -27758,7 +27772,7 @@ loc_415F7D:
 	xor edx, edx
 	mov eax, ebp
 	mov dword [dword_4D2098], edx
-	call sub_410E80
+	call openMenu
 	mov edx, 2
 	lea eax, [esp+4]
 	mov ecx, [esp+4EB8h]
@@ -27767,7 +27781,7 @@ loc_415F7D:
 	jnz loc_416323
 
 loc_415FA9:
-	call sub_4833C7
+	call getTicksSinceLastCall
 	mov edi, [esp+4EBCh]
 	mov edx, [esp+4ECCh]
 	add edi, eax
@@ -27787,7 +27801,7 @@ loc_415FF1:
 	jz loc_4161DD
 
 loc_415FFA:
-	call sub_428A20
+	call beginMenuFrame
 	call sub_415E40
 	xor eax, eax
 	mov edx, 400h
@@ -27795,15 +27809,15 @@ loc_415FFA:
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, dword off_4D41D0[eax*4]
-	call sub_405B30
+	call drawMenuShape
 	call sub_415CC0
 	mov eax, 2D8h
 	mov edx, [esp+4ED6h]
-	call sub_41B650
+	call getTextY
 	movsx ecx, ax
 	mov eax, 2D8h
 	sar edx, 10h
-	call sub_41B670
+	call getTextX
 	movsx ebx, ax
 	mov eax, 1
 	call sub_415C50
@@ -27836,17 +27850,17 @@ loc_416069:
 	push 3
 	mov eax, 2D9h
 	mov edi, [esp+4EDCh]
-	call sub_41B650
+	call getTextY
 	add eax, edi
 
 loc_4160D8:
 	movsx ebx, ax
 	mov eax, 2D9h
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+4E3Ch]
-	call sub_4054E0
+	call drawAlignedText
 	mov eax, [esp+4ECEh]
 	sar eax, 10h
 	mov eax, [esp+eax*2+4E9Ah]
@@ -27858,18 +27872,18 @@ loc_4160D8:
 	jnz loc_4163AB
 	mov eax, 2E3h
 	mov esi, [esp+4ED4h]
-	call sub_41B650
+	call getTextY
 	add eax, esi
 	movsx ebx, ax
 	mov eax, 2E3h
-	call sub_41B670
+	call getTextX
 	add eax, 19h
 	xor ecx, ecx
 	movsx edx, ax
 	mov eax, 2D4h
 
 loc_41615F:
-	call sub_405580
+	call drawMenuText
 	mov eax, [esp+4ED0h]
 	mov edi, [esp+4ED4h]
 	inc eax
@@ -27904,18 +27918,18 @@ loc_4161DD:
 
 loc_4161FA:
 	mov eax, ebp
-	call sub_423CA0
-	call sub_405960
+	call selectMenuItemUnderMouse
+	call pollMenuKey
 	mov edx, eax
 	test ax, ax
 	jz loc_416315
-	mov ecx, dword [dword_5637F4]
+	mov ecx, dword [tickCount]
 	cmp ecx, [esp+4EB4h]
 	jle loc_416315
 	mov ebx, [esp+4EC8h]
 	test bx, bx
 	jnz loc_416315
-	mov ecx, dword [dword_5637F4]
+	mov ecx, dword [tickCount]
 	add ecx, 0Fh
 	mov [esp+4EB4h], ecx
 	cmp ax, 1Bh
@@ -27934,8 +27948,8 @@ loc_416257:
 	mov dword [dword_5121F8], esi
 	test edi, edi
 	jz loc_41629A
-	mov eax, dword [dword_51221C]
-	call sub_41A3A0
+	mov eax, dword [trackFileNumber]
+	call getTrackIndex
 	cmp eax, 7
 	jl loc_41629A
 	call sub_41A2A0
@@ -27973,7 +27987,7 @@ loc_4162F0:
 loc_416304:
 	movsx edx, dx
 	mov eax, ebp
-	call sub_410414
+	call handleMenuKey
 	mov [esp+4EB8h], eax
 
 loc_416315:
@@ -27986,11 +28000,11 @@ loc_416323:
 	xor ecx, ecx
 	xor edx, edx
 	mov esi, 1
-	call sub_4274F0
+	call drawTurningTitle
 	call sub_4159C0
 	xor eax, eax
 	mov dword [dword_4D1FFC], esi
-	call sub_403550
+	call updateNarration
 	mov eax, [esp+4EB8h]
 	pop edi
 	add esp, 4ED8h
@@ -28027,18 +28041,18 @@ loc_41638E:
 	push 3
 	mov eax, 2D9h
 	mov esi, [esp+4EDCh]
-	call sub_41B650
+	call getTextY
 	add eax, esi
 	jmp loc_4160D8
 
 loc_4163AB:
 	mov eax, 2E4h
 	mov ecx, [esp+4ED4h]
-	call sub_41B650
+	call getTextY
 	add eax, ecx
 	movsx ebx, ax
 	mov eax, 2E4h
-	call sub_41B670
+	call getTextX
 	add eax, 19h
 	xor ecx, ecx
 	movsx edx, ax
@@ -28048,11 +28062,11 @@ loc_4163AB:
 loc_4163DF:
 	mov eax, 2E3h
 	mov edx, [esp+4ED4h]
-	call sub_41B650
+	call getTextY
 	add eax, edx
 	movsx ebx, ax
 	mov eax, 2E3h
-	call sub_41B670
+	call getTextX
 	add eax, 19h
 	xor ecx, ecx
 	movsx edx, ax
@@ -28061,17 +28075,17 @@ loc_4163DF:
 
 loc_416413:
 	mov eax, ebp
-	call sub_40FA90
-	mov eax, dword [dword_4D4D24]
+	call drawMenuItems
+	mov eax, dword [menuDrawBuffer]
 	mov ebx, 0FFFFFFF6h
 	mov eax, [eax+20h]
 	mov edx, [esp+4EC0h]
 	call sub_426B70
-	mov eax, dword [dword_51221C]
+	mov eax, dword [trackFileNumber]
 	xor ecx, ecx
-	call sub_41A3A0
+	call getTrackIndex
 	mov eax, 12h
-	call sub_4274F0
+	call drawTurningTitle
 	cmp dword [dword_4D2310], 0
 	jz loc_416465
 	mov eax, dword [dword_4D4C7C]
@@ -28084,9 +28098,9 @@ loc_416465:
 	jz loc_416475
 
 loc_416475:
-	call sub_4976B8
+	call showRenderBuffer
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 	jmp loc_4161FA
 
 loc_41648D:
@@ -28099,7 +28113,7 @@ loc_41648D:
 loc_4164A7:
 	xor esi, esi
 	xor cl, cl
-	mov dword [dword_51221C], esi
+	mov dword [trackFileNumber], esi
 	mov byte [byte_512DB0], cl
 	jmp loc_4162CD
 ;sub_415E60 endp
@@ -28134,15 +28148,15 @@ loc_4164F6:
 	mov dl, [esp+10h]
 	cmp dl, 3
 	jnz loc_416573
-	cmp dword [dword_51220C], 0
+	cmp dword [localRacer], 0
 	jz loc_41654B
 	cmp dword [playMode], 4
 	jnz loc_41654B
-	cmp word [word_51345A], 0
+	cmp word [connectionLost], 0
 	jnz loc_416532
 	mov edx, 1
 	mov word [word_51345C], dx
-	mov word [word_51345A], dx
+	mov word [connectionLost], dx
 
 loc_416532:
 	mov al, 3
@@ -28175,7 +28189,7 @@ loc_41654B:
 	xor eax, eax
 	mov [esp], cl
 	mov [esp+2], di
-	call sub_464070
+	call sendToPlayers
 	mov al, cl
 	add esp, 14h
 	pop edi
@@ -28188,7 +28202,7 @@ loc_41654B:
 loc_416573:
 	cmp dl, 4
 	jnz loc_416657
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jnz loc_41664A
 
 loc_41658A:
@@ -28199,19 +28213,19 @@ loc_41658A:
 	mov [esp+6], ax
 	mov eax, 308h
 	mov ebx, 4
-	call sub_402CD0
+	call showMessageBox
 	xor eax, eax
-	call sub_464070
+	call sendToPlayers
 	mov ebx, 16h
 	xor edx, edx
 
 loc_4165BB:
 	mov eax, edx
-	call sub_483EB0
-	mov cx, word [word_51345A]
+	call runPeriodicTasks
+	mov cx, word [connectionLost]
 	cmp dx, cx
 	jnz loc_416532
-	cmp cx, word [word_513458]
+	cmp cx, word [isNetworkHost]
 	jz loc_41668E
 	mov cx, word [word_51343A]
 	cmp bx, cx
@@ -28220,7 +28234,7 @@ loc_4165BB:
 	jnz loc_4165BB
 
 loc_4165F5:
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jz loc_4167BC
 	cmp byte [esp+10h], 1
 	jnz loc_4167A6
@@ -28234,7 +28248,7 @@ loc_416625:
 	sar ecx, 10h
 	cmp edx, ecx
 	jge loc_41676F
-	cmp word word_513448[eax], 0
+	cmp word playerDropState[eax], 0
 	jnz loc_416744
 	inc edx
 	add eax, 2
@@ -28247,7 +28261,7 @@ loc_41664A:
 loc_416657:
 	cmp byte [esp+10h], 2
 	jnz loc_4165F5
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jz loc_4166AD
 	mov eax, 2
 	mov edx, 1
@@ -28312,13 +28326,13 @@ loc_4166E0:
 loc_41670A:
 	mov eax, 308h
 	mov edx, 1
-	call sub_402CD0
+	call showMessageBox
 	xor eax, eax
-	call sub_463930
+	call waitForAllPlayers
 	mov edx, 0Fh
 	mov eax, 9600h
-	call sub_463930
-	cmp word [word_51345A], 0
+	call waitForAllPlayers
+	cmp word [connectionLost], 0
 	jz loc_4166CA
 	mov al, 3
 	add esp, 14h
@@ -28337,7 +28351,7 @@ loc_416744:
 	mov [esp+0Ah], ax
 	lea edx, [esp+8]
 	xor eax, eax
-	call sub_464070
+	call sendToPlayers
 	mov al, 3
 	add esp, 14h
 	pop edi
@@ -28391,7 +28405,7 @@ loc_4167C8:
 
 loc_4167D3:
 	mov eax, 308h
-	call sub_402CD0
+	call showMessageBox
 	mov si, word [dword_513428+2]
 	cmp si, 2
 	jnz loc_416805
@@ -28401,16 +28415,16 @@ loc_4167D3:
 	mov [esp+0Ch], al
 	xor eax, eax
 	mov [esp+0Eh], si
-	call sub_464070
+	call sendToPlayers
 
 loc_416805:
 	mov edx, 1
 	xor eax, eax
-	call sub_463930
+	call waitForAllPlayers
 	mov edx, 0Fh
 	mov eax, 9600h
-	call sub_463930
-	cmp word [word_51345A], 0
+	call waitForAllPlayers
+	cmp word [connectionLost], 0
 	jz loc_4166CA
 	mov al, 3
 	add esp, 14h
@@ -28439,7 +28453,7 @@ loc_41683F:
 
 loc_416858:
 	mov eax, dword [dword_4D76BC]
-	mov edx, dword [dword_51220C]
+	mov edx, dword [localRacer]
 	cmp word [eax+edx*2], 0
 	jz loc_4167D3
 	jmp loc_41683F
@@ -28534,7 +28548,7 @@ loc_41696C:
 	jmp off_416870[edx*4] ; switch jump
 
 loc_416997:
-	mov edi, dword [dword_51220C] ; jumptable 00416990 default case
+	mov edi, dword [localRacer] ; jumptable 00416990 default case
 	cwde
 	cmp eax, edi
 	jnz loc_416CA1
@@ -28547,7 +28561,7 @@ loc_4169AF:
 	xor ecx, ecx
 	mov eax, ebp
 	mov dword [dword_4D2098], ecx
-	call sub_410E80
+	call openMenu
 	lea eax, [esp+4]
 	call sub_4159E0
 	cmp dword [playMode], 1
@@ -28569,7 +28583,7 @@ loc_416A04:
 	mov esi, [esp+4EE4h]
 	test esi, esi
 	jnz loc_4171F2
-	call sub_4833C7
+	call getTicksSinceLastCall
 	mov edx, [esp+4EECh]
 	mov ecx, [esp+4F00h]
 	mov bh, byte [byte_4D76C4]
@@ -28589,7 +28603,7 @@ loc_416A5B:
 	jz loc_416D2F
 
 loc_416A64:
-	call sub_428A20
+	call beginMenuFrame
 	call sub_415E40
 	xor eax, eax
 	mov edx, 400h
@@ -28597,15 +28611,15 @@ loc_416A64:
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, dword off_4D41B8[eax*4]
-	call sub_405B30
+	call drawMenuShape
 	call sub_415CC0
 	mov eax, 2D8h
 	mov edx, [esp+4F06h]
-	call sub_41B650
+	call getTextY
 	movsx ecx, ax
 	mov eax, 2D8h
 	sar edx, 10h
-	call sub_41B670
+	call getTextX
 	movsx ebx, ax
 	mov eax, 1
 	mov esi, 1Ah
@@ -28638,17 +28652,17 @@ loc_416AD3:
 	push 3
 	mov eax, 2D9h
 	mov ebx, [esp+4F00h]
-	call sub_41B650
+	call getTextY
 	add eax, ebx
 
 loc_416B43:
 	movsx ebx, ax
 	mov eax, 2D9h
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+4E3Ch]
-	call sub_4054E0
+	call drawAlignedText
 	mov eax, [esp+4F0Ah]
 	sar eax, 10h
 	mov eax, [esp+eax*2+4EB2h]
@@ -28663,18 +28677,18 @@ loc_416B43:
 	jnz loc_416F49
 	mov eax, 2E3h
 	mov ebx, [esp+4EF8h]
-	call sub_41B650
+	call getTextY
 	add eax, ebx
 	movsx ebx, ax
 	mov eax, 2E3h
-	call sub_41B670
+	call getTextX
 	add eax, 19h
 	xor ecx, ecx
 	movsx edx, ax
 	mov eax, 2E3h
 
 loc_416BD4:
-	call sub_405580
+	call drawMenuText
 
 loc_416BD9:
 	mov esi, [esp+4F0Ch]
@@ -28686,7 +28700,7 @@ loc_416BD9:
 	jmp loc_416AD3
 
 loc_416BFF:
-	mov eax, dword [dword_51220C] ; jumptable 00416990 cases 2-4
+	mov eax, dword [localRacer] ; jumptable 00416990 cases 2-4
 	mov eax, [esp+eax*2+4EB2h]
 	sar eax, 10h
 	imul eax, 684h
@@ -28768,8 +28782,8 @@ loc_416D2F:
 
 loc_416D4C:
 	mov eax, ebp
-	call sub_423CA0
-	call sub_405960
+	call selectMenuItemUnderMouse
+	call pollMenuKey
 	mov edi, eax
 	cmp byte [byte_51345E], 0
 	jz loc_416D75
@@ -28781,12 +28795,12 @@ loc_416D4C:
 loc_416D75:
 	test di, di
 	jz loc_416A04
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	cmp eax, [esp+4EF0h]
 	jle loc_416A04
 	cmp word [esp+4EF4h], 0
 	jnz loc_416A04
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	add eax, 0Fh
 	mov [esp+4EF0h], eax
 	cmp di, 1Bh
@@ -28878,7 +28892,7 @@ loc_416EDE:
 loc_416EE9:
 	movsx edx, di
 	mov eax, ebp
-	call sub_410414
+	call handleMenuKey
 	mov [esp+4EE4h], eax
 	jmp loc_416A04
 
@@ -28908,7 +28922,7 @@ loc_416F2C:
 	push 3
 	mov eax, 2D9h
 	mov edx, [esp+4F00h]
-	call sub_41B650
+	call getTextY
 	add eax, edx
 	jmp loc_416B43
 
@@ -28917,11 +28931,11 @@ loc_416F49:
 	jnz loc_416F82
 	mov eax, 2E4h
 	mov edx, [esp+4EF8h]
-	call sub_41B650
+	call getTextY
 	add eax, edx
 	movsx ebx, ax
 	mov eax, 2E4h
-	call sub_41B670
+	call getTextX
 	add eax, 19h
 	xor ecx, ecx
 	movsx edx, ax
@@ -28933,17 +28947,17 @@ loc_416F82:
 	push 4
 	mov eax, 2E3h
 	mov edi, [esp+4F00h]
-	call sub_41B650
+	call getTextY
 	add eax, edi
 	movsx ebx, ax
 	mov eax, 2E3h
-	call sub_41B670
+	call getTextX
 	add eax, 19h
 	movsx edx, ax
 	mov eax, 2A5h
 	mov ecx, 12h
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	jmp loc_416BD9
 
 loc_416FC7:
@@ -28951,11 +28965,11 @@ loc_416FC7:
 	jz loc_417005
 	mov eax, 2E4h
 	mov esi, [esp+4EF8h]
-	call sub_41B650
+	call getTextY
 	add eax, esi
 	movsx ebx, ax
 	mov eax, 2E4h
-	call sub_41B670
+	call getTextX
 	add eax, 19h
 	xor ecx, ecx
 	movsx edx, ax
@@ -28967,32 +28981,32 @@ loc_417005:
 	push 4
 	mov eax, 2E3h
 	mov ecx, [esp+4F00h]
-	call sub_41B650
+	call getTextY
 	add eax, ecx
 	movsx ebx, ax
 	mov eax, 2E3h
-	call sub_41B670
+	call getTextX
 	add eax, 19h
 	movsx edx, ax
 	mov eax, 2A5h
 	mov ecx, 12h
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	jmp loc_416BD9
 
 loc_41704A:
 	mov eax, ebp
-	call sub_40FA90
-	mov eax, dword [dword_4D4D24]
+	call drawMenuItems
+	mov eax, dword [menuDrawBuffer]
 	mov ebx, 0FFFFFFF6h
 	mov eax, [eax+20h]
 	mov edx, [esp+4EE8h]
 	call sub_426B70
-	mov eax, dword [dword_51221C]
+	mov eax, dword [trackFileNumber]
 	xor ecx, ecx
-	call sub_41A3A0
+	call getTrackIndex
 	mov eax, 12h
-	call sub_4274F0
+	call drawTurningTitle
 	cmp dword [dword_4D2310], 0
 	jz loc_41709C
 	mov eax, dword [dword_4D4C7C]
@@ -29005,9 +29019,9 @@ loc_41709C:
 	jz loc_4170AC
 
 loc_4170AC:
-	call sub_4976B8
+	call showRenderBuffer
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 	jmp loc_416D4C
 
 loc_4170C4:
@@ -29027,7 +29041,7 @@ loc_4170DC:
 	call sub_415BF0
 	mov eax, ebp
 	mov word [ebp+0Ah], 3
-	call sub_410414
+	call handleMenuKey
 	mov [esp+4EE4h], eax
 	jmp loc_416A04
 
@@ -29038,7 +29052,7 @@ loc_41710F:
 	mov edx, 0Dh
 	mov eax, ebp
 	mov word [ebp+0Ah], 0
-	call sub_410414
+	call handleMenuKey
 	mov [esp+4EE4h], eax
 	jmp loc_416A04
 
@@ -29100,11 +29114,11 @@ loc_4171F2:
 	xor ecx, ecx
 	xor edx, edx
 	mov edi, 1
-	call sub_4274F0
+	call drawTurningTitle
 	call sub_4159C0
 	xor eax, eax
 	mov dword [dword_4D1FFC], edi
-	call sub_403550
+	call updateNarration
 	mov eax, esi
 	pop edi
 	add esp, 4F0Ch
@@ -29198,7 +29212,7 @@ loc_417336:
 	xor edx, edx
 	mov eax, ebp
 	mov dword [dword_4D2098], edx
-	call sub_410E80
+	call openMenu
 	mov edx, 2
 	lea eax, [esp+4]
 	mov ecx, [esp+4EB4h]
@@ -29210,7 +29224,7 @@ loc_417336:
 	mov [esp+4ECCh], eax
 
 loc_417371:
-	call sub_4833C7
+	call getTicksSinceLastCall
 	mov esi, [esp+4EBCh]
 	mov edx, [esp+4ED4h]
 	add esi, eax
@@ -29230,7 +29244,7 @@ loc_4173B9:
 	jz loc_417848
 
 loc_4173C2:
-	call sub_428A20
+	call beginMenuFrame
 	call sub_415E40
 	mov edx, 400h
 	xor eax, eax
@@ -29240,7 +29254,7 @@ loc_4173C2:
 	xor ebx, ebx
 	mov eax, dword off_4D41A0[eax*4]
 	sar esi, 10h
-	call sub_405B30
+	call drawMenuShape
 	call sub_415CC0
 	mov eax, [esp+esi*2+4E80h]
 	sar eax, 10h
@@ -29251,21 +29265,21 @@ loc_4173C2:
 	cmp edi, 2
 	jnz loc_4177A9
 	mov eax, 2D4h
-	call sub_41B650
+	call getTextY
 	add eax, 1Ah
 	movsx ebx, ax
 	mov eax, 2D4h
 	xor ecx, ecx
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, 2D4h
-	call sub_405580
+	call drawMenuText
 	mov eax, 2C9h
-	call sub_41B650
+	call getTextY
 	movsx ecx, ax
 	mov eax, 2C9h
 	mov edx, esi
-	call sub_41B670
+	call getTextX
 	movsx ebx, ax
 	mov eax, edi
 
@@ -29299,15 +29313,15 @@ loc_417492:
 loc_4174D3:
 	push 3
 	mov eax, 2CAh
-	call sub_41B650
+	call getTextY
 	add eax, esi
 	movsx ebx, ax
 	mov eax, 2CAh
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+4E3Ch]
-	call sub_4054E0
+	call drawAlignedText
 	movsx eax, di
 	mov eax, [esp+eax*2+4E82h]
 	mov edx, dword [dword_4D76B8]
@@ -29323,43 +29337,43 @@ loc_4174D3:
 	push 2
 	push 4
 	mov eax, 2CBh
-	call sub_41B650
+	call getTextY
 	add eax, esi
 	movsx ebx, ax
 	mov eax, 2CBh
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+4E3Ch]
-	call sub_4054E0
+	call drawAlignedText
 	mov eax, 2CBh
-	call sub_41B650
+	call getTextY
 	add eax, esi
 	dec edi
 	movsx ebx, ax
 	mov eax, 2C7h
 	xor ecx, ecx
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, 2C7h
 	add esi, 1Ah
-	call sub_405580
+	call drawMenuText
 	test di, di
 	jge loc_417492
 
 loc_41759B:
 	mov eax, ebp
-	call sub_40FA90
-	mov eax, dword [dword_4D4D24]
+	call drawMenuItems
+	mov eax, dword [menuDrawBuffer]
 	mov ebx, 0FFFFFFF6h
 	mov eax, [eax+20h]
 	mov edx, [esp+4EB8h]
 	call sub_426B70
-	mov eax, dword [dword_51221C]
+	mov eax, dword [trackFileNumber]
 	xor ecx, ecx
-	call sub_41A3A0
+	call getTrackIndex
 	mov eax, 12h
-	call sub_4274F0
+	call drawTurningTitle
 	cmp dword [dword_4D2310], 0
 	jz loc_4175ED
 	mov eax, dword [dword_4D4C7C]
@@ -29372,21 +29386,21 @@ loc_4175ED:
 	jz loc_4175FD
 
 loc_4175FD:
-	call sub_4976B8
+	call showRenderBuffer
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 
 loc_417610:
 	mov eax, ebp
-	call sub_423CA0
-	call sub_405960
+	call selectMenuItemUnderMouse
+	call pollMenuKey
 	mov edx, eax
 	test ax, ax
 	jz loc_417719
-	mov ecx, dword [dword_5637F4]
+	mov ecx, dword [tickCount]
 	cmp ecx, [esp+4EC0h]
 	jle loc_417719
-	mov ecx, dword [dword_5637F4]
+	mov ecx, dword [tickCount]
 	add ecx, 0Fh
 	mov [esp+4EC0h], ecx
 	cmp ax, 1Bh
@@ -29444,7 +29458,7 @@ loc_4176E7:
 loc_417708:
 	movsx edx, dx
 	mov eax, ebp
-	call sub_410414
+	call handleMenuKey
 	mov [esp+4EB4h], eax
 
 loc_417719:
@@ -29456,7 +29470,7 @@ loc_417727:
 	mov eax, 12h
 	xor ecx, ecx
 	xor edx, edx
-	call sub_4274F0
+	call drawTurningTitle
 	call sub_4159C0
 	mov eax, [esp+4EB4h]
 	pop edi
@@ -29469,7 +29483,7 @@ loc_417727:
 	ret
 
 loc_417753:
-	mov ax, word [dword_51220C]
+	mov ax, word [localRacer]
 	mov [esp+4EC8h], ax
 	jmp loc_417336
 
@@ -29489,32 +29503,32 @@ loc_417766:
 
 loc_4177A9:
 	mov eax, 2C9h
-	call sub_41B650
+	call getTextY
 	movsx ecx, ax
 	mov eax, 2C9h
 	mov edx, esi
-	call sub_41B670
+	call getTextX
 	movsx ebx, ax
 	mov eax, 1
 	jmp loc_41746E
 
 loc_4177CF:
 	mov eax, 2D4h
-	call sub_41B650
+	call getTextY
 	add eax, 1Ah
 	movsx ebx, ax
 	mov eax, 2D4h
 	xor ecx, ecx
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, 2D4h
-	call sub_405580
+	call drawMenuText
 	mov eax, 2C9h
-	call sub_41B650
+	call getTextY
 	movsx ecx, ax
 	mov eax, 2C9h
 	mov edx, esi
-	call sub_41B670
+	call getTextX
 	movsx ebx, ax
 	mov eax, 2
 	jmp loc_41746E
@@ -29654,7 +29668,7 @@ loc_417A0D:
 	mov dword [dword_4D2098], eax
 	mov eax, ebp
 	mov edx, 2
-	call sub_410E80
+	call openMenu
 	lea eax, [esp+0Ch]
 	call sub_4159E0
 	cmp dword [esp+4EC8h], 0
@@ -29665,14 +29679,14 @@ loc_417A0D:
 
 loc_417A46:
 	mov ebx, [esp+4EC4h]
-	call sub_4833C7
+	call getTicksSinceLastCall
 	add ebx, eax
 	mov eax, [esp+4ECCh]
 	mov edx, 400h
 	inc eax
 	xor ecx, ecx
 	mov [esp+4ECCh], eax
-	call sub_428A20
+	call beginMenuFrame
 	call sub_415E40
 	xor eax, eax
 	mov [esp+4EC4h], ebx
@@ -29680,15 +29694,15 @@ loc_417A46:
 	mov [esp+4EC0h], ebx
 	xor ebx, ebx
 	mov eax, dword off_4D4188[eax*4]
-	call sub_405B30
+	call drawMenuShape
 	call sub_415CC0
 	mov eax, 2BDh
 	mov edx, [esp+4ECEh]
-	call sub_41B650
+	call getTextY
 	movsx ecx, ax
 	mov eax, 2BDh
 	sar edx, 10h
-	call sub_41B670
+	call getTextX
 	movsx ebx, ax
 	mov eax, 1
 	mov edi, [esp+4ED4h]
@@ -29720,15 +29734,15 @@ loc_417AE9:
 loc_417B2B:
 	push 3
 	mov eax, 2BEh
-	call sub_41B650
+	call getTextY
 	add eax, esi
 	movsx ebx, ax
 	mov eax, 2BEh
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+4E44h]
-	call sub_4054E0
+	call drawAlignedText
 	movsx eax, di
 	mov eax, [esp+eax*2+4EA2h]
 	mov edx, dword [dword_4D76B8]
@@ -29744,43 +29758,43 @@ loc_417B2B:
 	push 2
 	push 4
 	mov eax, 2BFh
-	call sub_41B650
+	call getTextY
 	add eax, esi
 	movsx ebx, ax
 	mov eax, 2BFh
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+4E44h]
-	call sub_4054E0
+	call drawAlignedText
 	mov eax, 2BFh
-	call sub_41B650
+	call getTextY
 	add eax, esi
 	dec edi
 	movsx ebx, ax
 	mov eax, 2C7h
 	xor ecx, ecx
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, 2C7h
 	add esi, 1Ah
-	call sub_405580
+	call drawMenuText
 	test di, di
 	jge loc_417AE9
 
 loc_417BF3:
 	mov eax, ebp
-	call sub_40FA90
-	mov eax, dword [dword_4D4D24]
+	call drawMenuItems
+	mov eax, dword [menuDrawBuffer]
 	mov ebx, 0FFFFFFF6h
 	mov eax, [eax+20h]
 	mov edx, [esp+4EC0h]
 	call sub_426B70
-	mov eax, dword [dword_51221C]
+	mov eax, dword [trackFileNumber]
 	xor ecx, ecx
-	call sub_41A3A0
+	call getTrackIndex
 	mov eax, 12h
-	call sub_4274F0
+	call drawTurningTitle
 	cmp dword [dword_4D2310], 0
 	jz loc_417C45
 	mov eax, dword [dword_4D4C7C]
@@ -29793,19 +29807,19 @@ loc_417C45:
 	jz loc_417C55
 
 loc_417C55:
-	call sub_4976B8
+	call showRenderBuffer
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 	mov eax, ebp
-	call sub_423CA0
-	call sub_405960
+	call selectMenuItemUnderMouse
+	call pollMenuKey
 	mov edx, eax
 	test ax, ax
 	jz loc_417D2F
-	mov ecx, dword [dword_5637F4]
+	mov ecx, dword [tickCount]
 	cmp ecx, [esp+4EBCh]
 	jle loc_417D2F
-	mov ecx, dword [dword_5637F4]
+	mov ecx, dword [tickCount]
 	add ecx, 0Fh
 	mov [esp+4EBCh], ecx
 	cmp ax, 1Bh
@@ -29847,7 +29861,7 @@ loc_417D0A:
 loc_417D1E:
 	movsx edx, dx
 	mov eax, ebp
-	call sub_410414
+	call handleMenuKey
 	mov [esp+4EC8h], eax
 
 loc_417D2F:
@@ -29859,7 +29873,7 @@ loc_417D3D:
 	mov eax, 12h
 	xor ecx, ecx
 	xor edx, edx
-	call sub_4274F0
+	call drawTurningTitle
 	call sub_4159C0
 	mov eax, [esp+4EC8h]
 	pop ebx
@@ -30012,14 +30026,14 @@ loc_417F2F:
 loc_417F3D:
 	cmp byte [byte_512ECC], 1
 	jz loc_417EA8
-	mov edx, dword [dword_4D5A28]
-	mov eax, dword [dword_51221C]
+	mov edx, dword [menuMusicVolume]
+	mov eax, dword [trackFileNumber]
 	call sub_476750
 	mov edx, 1
 	mov eax, 64h
 	mov dword [dword_4D21AC], edx
-	mov edx, dword [dword_4D5A28]
-	call sub_4864A0
+	mov edx, dword [menuMusicVolume]
+	call fadeStreamVolume
 	jmp loc_417EA8
 
 loc_417F7A:
@@ -30029,9 +30043,9 @@ loc_417F7A:
 	jmp off_417DC0[eax*4] ; switch jump
 
 loc_417F8B:
-	mov eax, dword [dword_51221C] ; jumptable 00417F84 default case
+	mov eax, dword [trackFileNumber] ; jumptable 00417F84 default case
 	lea edx, [esp+4E80h]
-	call sub_41A3A0
+	call getTrackIndex
 	cwde
 	mov ecx, [esp+4F28h]
 	call sub_41AEF0
@@ -30060,7 +30074,7 @@ loc_417FE5:
 	xor ebx, ebx
 	xor edx, edx
 	mov dword [dword_4D2098], ebx
-	call sub_410E80
+	call openMenu
 	mov eax, esp
 	call sub_4159E0
 	cmp dword [esp+4EECh], 0
@@ -30071,14 +30085,14 @@ loc_417FE5:
 
 loc_418037:
 	mov edx, [esp+4EF4h]
-	call sub_4833C7
+	call getTicksSinceLastCall
 	add edx, eax
 	mov eax, [esp+4F60h]
 	xor ecx, ecx
 	inc eax
 	xor ebx, ebx
 	mov [esp+4F60h], eax
-	call sub_428A20
+	call beginMenuFrame
 	call sub_415E40
 	xor eax, eax
 	mov [esp+4EF4h], edx
@@ -30086,58 +30100,58 @@ loc_418037:
 	mov [esp+4EFCh], edx
 	mov edx, 400h
 	mov eax, dword off_4D41E8[eax*4]
-	call sub_405B30
+	call drawMenuShape
 	xor eax, eax
 	mov edx, 400h
 	mov al, byte [byte_512DFB]
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, dword off_4D4170[eax*4]
-	call sub_405B30
+	call drawMenuShape
 	call sub_415CC0
 	mov eax, 2B5h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 2B5h
 	xor ecx, ecx
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, 2B5h
-	call sub_405580
+	call drawMenuText
 	cmp word [esp+4F34h], 0
 	jz loc_41810E
 	push 2
 	push 3
 	mov eax, 2B5h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 2B5h
-	call sub_41B670
+	call getTextX
 	add eax, 0Ah
 	mov ecx, 12h
 	movsx edx, ax
 	lea eax, [esp+4E88h]
-	call sub_4054E0
+	call drawAlignedText
 
 loc_41810E:
 	cmp dword [dword_512264], 2
 	jl loc_418BD7
 	mov eax, 2B6h
-	call sub_41B650
+	call getTextY
 	add eax, edi
 	movsx ebx, ax
 	mov eax, 2B6h
 	xor ecx, ecx
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, 2B6h
-	call sub_405580
+	call drawMenuText
 	mov eax, 2B6h
-	call sub_41B650
+	call getTextY
 	add eax, edi
 	movsx ecx, ax
 	mov eax, 2B6h
-	call sub_41B670
+	call getTextX
 	mov edx, dword [dword_5121F8+2]
 	movsx ebx, ax
 	mov eax, 1
@@ -30163,7 +30177,7 @@ loc_41810E:
 
 loc_4181C9:
 	mov ecx, [esp+4F46h]
-	mov ebx, dword [dword_5121FC]
+	mov ebx, dword [lapCount]
 	sar ecx, 10h
 	cmp ecx, ebx
 	jge loc_418483
@@ -30183,7 +30197,7 @@ loc_4181C9:
 	push 5
 	mov eax, 2B6h
 	mov ebx, [esp+4F24h]
-	call sub_41B650
+	call getTextY
 	add eax, ebx
 
 loc_418236:
@@ -30191,10 +30205,10 @@ loc_418236:
 	movsx ebx, ax
 	mov eax, 2A8h
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+4E38h]
-	call sub_4054E0
+	call drawAlignedText
 	mov eax, [esp+4F48h]
 	mov ecx, [esp+4F1Ch]
 	inc eax
@@ -30204,7 +30218,7 @@ loc_418236:
 	jmp loc_4181C9
 
 loc_41827F:
-	mov ax, word [dword_51220C] ; jumptable 00417F84 cases 2,3
+	mov ax, word [localRacer] ; jumptable 00417F84 cases 2,3
 	lea edx, [esp+4ED0h]
 	mov [esp+4F30h], ax
 	mov eax, esp
@@ -30213,7 +30227,7 @@ loc_41827F:
 	jmp loc_417F8B ; jumptable 00417F84 default case
 
 loc_4182A2:
-	mov ax, word [dword_51220C] ; jumptable 00417F84 case 4
+	mov ax, word [localRacer] ; jumptable 00417F84 case 4
 	mov [esp+4F30h], ax
 	xor eax, eax
 	cmp bx, 1
@@ -30274,7 +30288,7 @@ loc_41836C:
 	push 5
 	mov eax, 2B6h
 	mov edx, [esp+4F74h]
-	call sub_41B650
+	call getTextY
 	add eax, edx
 	jmp loc_418236
 
@@ -30303,16 +30317,16 @@ loc_4183AB:
 	push 5
 	mov eax, 2B6h
 	mov ebx, [esp+4F20h]
-	call sub_41B650
+	call getTextY
 	add eax, ebx
 	add eax, edi
 	movsx ebx, ax
 	mov eax, 2A8h
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+4E38h]
-	call sub_4054E0
+	call drawAlignedText
 	mov ecx, [esp+4F18h]
 	mov eax, [esp+4F4Ch]
 	add ecx, 1Ah
@@ -30325,19 +30339,19 @@ loc_41844A:
 	push 4
 	push 5
 	mov eax, 2B6h
-	call sub_41B650
+	call getTextY
 	add eax, 1Ah
 	add eax, edi
 	movsx ebx, ax
 	mov eax, 2A8h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, 2E4h
 
 loc_418474:
 	mov ecx, 12h
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 
 loc_418483:
 	movsx eax, si
@@ -30361,7 +30375,7 @@ loc_418483:
 
 loc_4184DD:
 	mov ecx, [esp+4F62h]
-	mov ebx, dword [dword_5121FC]
+	mov ebx, dword [lapCount]
 	sar ecx, 10h
 	cmp ecx, ebx
 	jge loc_4186E3
@@ -30382,7 +30396,7 @@ loc_4184DD:
 	push 5
 	mov eax, 2B6h
 	mov ebx, [esp+4F2Ch]
-	call sub_41B650
+	call getTextY
 	add eax, ebx
 
 loc_41854D:
@@ -30390,10 +30404,10 @@ loc_41854D:
 	movsx ebx, ax
 	mov eax, 2AAh
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+4E38h]
-	call sub_4054E0
+	call drawAlignedText
 	mov eax, [esp+4F64h]
 	mov ecx, [esp+4F24h]
 	inc eax
@@ -30407,12 +30421,12 @@ loc_418596:
 	push 5
 	mov eax, 2B6h
 	mov edx, [esp+4F20h]
-	call sub_41B650
+	call getTextY
 	add eax, edx
 	add eax, edi
 	movsx ebx, ax
 	mov eax, 2A8h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, 2A5h
 	jmp loc_418474
@@ -30422,7 +30436,7 @@ loc_4185C9:
 	push 5
 	mov eax, 2B6h
 	mov edx, [esp+4F70h]
-	call sub_41B650
+	call getTextY
 	add eax, edx
 	jmp loc_41854D
 
@@ -30452,16 +30466,16 @@ loc_418608:
 	push 5
 	mov eax, 2B6h
 	mov ebx, [esp+4F28h]
-	call sub_41B650
+	call getTextY
 	add eax, ebx
 	add eax, edi
 	movsx ebx, ax
 	mov eax, 2AAh
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+4E38h]
-	call sub_4054E0
+	call drawAlignedText
 	mov ecx, [esp+4F20h]
 	mov eax, [esp+4F44h]
 	add ecx, 1Ah
@@ -30474,19 +30488,19 @@ loc_4186AA:
 	push 4
 	push 5
 	mov eax, 2B6h
-	call sub_41B650
+	call getTextY
 	add eax, 1Ah
 	add eax, edi
 	movsx ebx, ax
 	mov eax, 2AAh
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, 2E4h
 
 loc_4186D4:
 	mov ecx, 12h
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 
 loc_4186E3:
 	mov eax, [esp+4F2Eh]
@@ -30503,15 +30517,15 @@ loc_4186E3:
 	push 5
 	push 5
 	mov eax, 2BAh
-	call sub_41B650
+	call getTextY
 	add eax, edi
 	movsx ebx, ax
 	mov eax, 2BAh
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+4E38h]
-	call sub_4054E0
+	call drawAlignedText
 	movsx eax, si
 	add eax, eax
 	mov [esp+4EE8h], eax
@@ -30528,15 +30542,15 @@ loc_4186E3:
 	push 5
 	push 5
 	mov eax, 2BBh
-	call sub_41B650
+	call getTextY
 	add eax, edi
 	movsx ebx, ax
 	mov eax, 2BBh
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+4E38h]
-	call sub_4054E0
+	call drawAlignedText
 	imul eax, [esp+4F00h], 684h
 	mov eax, [esp+eax+21Ch]
 	mov eax, [eax]
@@ -30550,15 +30564,15 @@ loc_4186E3:
 	push 2
 	push 5
 	mov eax, 2B6h
-	call sub_41B650
+	call getTextY
 	add eax, edi
 	movsx ebx, ax
 	mov eax, 2A8h
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+4E38h]
-	call sub_4054E0
+	call drawAlignedText
 	mov eax, [esp+4EE8h]
 	mov eax, [esp+eax+4ECEh]
 	sar eax, 10h
@@ -30575,27 +30589,27 @@ loc_4186E3:
 	push 2
 	push 5
 	mov eax, 2B6h
-	call sub_41B650
+	call getTextY
 	add eax, edi
 	movsx ebx, ax
 	mov eax, 2AAh
 
 loc_41885B:
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+4E38h]
-	call sub_4054E0
+	call drawAlignedText
 	mov eax, ebp
-	call sub_40FA90
-	mov eax, dword [dword_4D4D24]
+	call drawMenuItems
+	mov eax, dword [menuDrawBuffer]
 	mov edx, [esp+4EFCh]
 	xor ecx, ecx
 	mov eax, [eax+20h]
 	xor ebx, ebx
 	call sub_426B70
 	mov eax, 12h
-	call sub_4274F0
+	call drawTurningTitle
 	cmp dword [dword_4D2310], 0
 	jz loc_4188B9
 	mov eax, dword [dword_4D4C7C]
@@ -30608,13 +30622,13 @@ loc_4188B9:
 	jz loc_4188C9
 
 loc_4188C9:
-	call sub_4976B8
+	call showRenderBuffer
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 	mov eax, ebp
 	mov ebx, [esp+4F60h]
-	call sub_423CA0
-	call sub_405960
+	call selectMenuItemUnderMouse
+	call pollMenuKey
 	mov [esp+4F40h], ax
 	test bx, bx
 	jl loc_418976
@@ -30639,23 +30653,23 @@ loc_4188C9:
 	sar edx, 10h
 	call sub_414400
 	mov [esp+4F34h], eax
-	mov eax, dword [dword_51221C]
+	mov eax, dword [trackFileNumber]
 	lea edx, [esp+4E80h]
-	call sub_41A3A0
+	call getTrackIndex
 	cwde
 	call sub_41AEF0
 
 loc_418976:
 	cmp word [esp+4F40h], 0
 	jz loc_418B59
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	cmp eax, [esp+4EF0h]
 	jle loc_418B59
 	cmp word [esp+4F04h], 0
 	jnz loc_418EE8
 
 loc_4189A6:
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	add eax, 0Fh
 	mov [esp+4EF0h], eax
 	cmp word [ebp+0Ah], 2
@@ -30718,7 +30732,7 @@ loc_418A7B:
 	mov [esp+4F40h], ax
 
 loc_418AAD:
-	mov ecx, dword [dword_51220C]
+	mov ecx, dword [localRacer]
 
 loc_418AB3:
 	mov eax, [esp+4F56h]
@@ -30743,7 +30757,7 @@ loc_418ACB:
 	mov word [ebp+0Ah], 6
 
 loc_418AF9:
-	call sub_4423F0
+	call playMenuSound
 
 loc_418AFE:
 	mov dx, [ebp+0Ah]
@@ -30758,7 +30772,7 @@ loc_418B0C:
 loc_418B1E:
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 	mov eax, ebp
 	mov word [ebp+0Ah], 0
 	xor edx, edx
@@ -30769,7 +30783,7 @@ loc_418B41:
 	mov edx, [esp+4F3Eh]
 	mov eax, ebp
 	sar edx, 10h
-	call sub_410414
+	call handleMenuKey
 	mov [esp+4EECh], eax
 
 loc_418B59:
@@ -30782,11 +30796,11 @@ loc_418B67:
 	xor ebx, ebx
 	xor edx, edx
 	mov esi, 1
-	call sub_4274F0
+	call drawTurningTitle
 	call sub_4159C0
 	xor eax, eax
 	mov dword [dword_4D1FFC], esi
-	call sub_403550
+	call updateNarration
 	mov esi, [esp+4EECh]
 	mov eax, esi
 	add esp, 4F74h
@@ -30803,33 +30817,33 @@ loc_418BA4:
 	push 5
 	mov eax, 2B6h
 	mov edx, [esp+4F28h]
-	call sub_41B650
+	call getTextY
 	add eax, edx
 	add eax, edi
 	movsx ebx, ax
 	mov eax, 2AAh
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, 2A5h
 	jmp loc_4186D4
 
 loc_418BD7:
 	mov eax, 2B6h
-	call sub_41B650
+	call getTextY
 	add eax, edi
 	movsx ebx, ax
 	mov eax, 2B6h
 	xor ecx, ecx
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, 2B6h
-	call sub_405580
+	call drawMenuText
 	mov eax, 2B6h
-	call sub_41B650
+	call getTextY
 	add eax, edi
 	movsx ecx, ax
 	mov eax, 2B6h
-	call sub_41B670
+	call getTextX
 	mov edx, dword [dword_5121F8+2]
 	movsx ebx, ax
 	mov eax, 1
@@ -30854,7 +30868,7 @@ loc_418BD7:
 
 loc_418C83:
 	mov ecx, [esp+4F4Eh]
-	mov ebx, dword [dword_5121FC]
+	mov ebx, dword [lapCount]
 	sar ecx, 10h
 	cmp ecx, ebx
 	jge loc_418E3C
@@ -30874,7 +30888,7 @@ loc_418C83:
 	push 5
 	mov eax, 2B6h
 	mov ebx, [esp+4F1Ch]
-	call sub_41B650
+	call getTextY
 	add eax, ebx
 
 loc_418CEC:
@@ -30882,10 +30896,10 @@ loc_418CEC:
 	movsx ebx, ax
 	mov eax, 2A8h
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+4E38h]
-	call sub_4054E0
+	call drawAlignedText
 	mov eax, [esp+4F50h]
 	mov ecx, [esp+4F14h]
 	inc eax
@@ -30899,7 +30913,7 @@ loc_418D35:
 	push 5
 	mov eax, 2B6h
 	mov edx, [esp+4F10h]
-	call sub_41B650
+	call getTextY
 	add eax, edx
 	jmp loc_418CEC
 
@@ -30926,16 +30940,16 @@ loc_418D64:
 	push 5
 	mov eax, 2B6h
 	mov edx, [esp+4F18h]
-	call sub_41B650
+	call getTextY
 	add eax, edx
 	add eax, edi
 	movsx ebx, ax
 	mov eax, 2A8h
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+4E38h]
-	call sub_4054E0
+	call drawAlignedText
 	mov ebx, [esp+4F10h]
 	mov ecx, [esp+4F54h]
 	add ebx, 1Ah
@@ -30949,17 +30963,17 @@ loc_418DFF:
 	push 5
 	mov eax, 2B6h
 	mov ecx, [esp+4F18h]
-	call sub_41B650
+	call getTextY
 	add eax, ecx
 	add eax, edi
 	movsx ebx, ax
 	mov eax, 2A8h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, 2A5h
 	mov ecx, 12h
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 
 loc_418E3C:
 	mov eax, [esp+4F2Eh]
@@ -30976,15 +30990,15 @@ loc_418E3C:
 	push 5
 	push 5
 	mov eax, 2AAh
-	call sub_41B650
+	call getTextY
 	add eax, edi
 	movsx ebx, ax
 	mov eax, 2A8h
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+4E38h]
-	call sub_4054E0
+	call drawAlignedText
 	imul eax, [esp+4F00h], 684h
 	mov eax, [esp+eax+21Ch]
 	mov eax, [eax]
@@ -30998,7 +31012,7 @@ loc_418E3C:
 	push 2
 	push 5
 	mov eax, 2B6h
-	call sub_41B650
+	call getTextY
 	add eax, edi
 	movsx ebx, ax
 	mov eax, 2A8h
@@ -31021,15 +31035,15 @@ loc_418F11:
 	xor ebx, ebx
 	xor edx, edx
 	mov edi, 1
-	call sub_4274F0
+	call drawTurningTitle
 	xor esi, esi
 	call sub_4159C0
 	mov dword [dword_4D21AC], esi
-	call sub_4762E0
+	call fadeOutMusic
 	mov esi, dword_4D28C4
 	xor eax, eax
 	mov dword [dword_4D1FFC], edi
-	call sub_403550
+	call updateNarration
 	mov eax, esi
 	add esp, 4F74h
 	pop ebp
@@ -31070,7 +31084,7 @@ loc_418FA3:
 	imul edx, eax, 684h
 	test byte [esp+edx+1F4h], 4
 	jz loc_418F97
-	cmp eax, dword [dword_51220C]
+	cmp eax, dword [localRacer]
 	jz loc_418F97
 	mov edx, 7Fh
 	xor eax, eax
@@ -31147,12 +31161,12 @@ loc_4190A4:
 	jnz loc_4190E5
 	cmp byte [byte_512ECC], 1
 	jz loc_4190E5
-	mov edx, dword [dword_4D5A28]
-	mov eax, dword [dword_51221C]
+	mov edx, dword [menuMusicVolume]
+	mov eax, dword [trackFileNumber]
 	call sub_476750
 	xor eax, eax
 	mov edx, 1
-	call sub_489800
+	call setStreamVolume
 	mov dword [dword_4D21AC], edx
 
 loc_4190E5:
@@ -31215,9 +31229,9 @@ loc_4191A3:
 
 loc_4191B0:
 	lea ebx, [esp+4E30h]
-	mov eax, dword [dword_51221C]
+	mov eax, dword [trackFileNumber]
 	mov edx, dword [dword_5121F8+2]
-	call sub_41A3A0
+	call getTrackIndex
 	sar edx, 10h
 	cwde
 	call sub_41ACA0
@@ -31250,13 +31264,13 @@ loc_419202:
 loc_419214:
 	mov edx, 30h
 	mov eax, dword_4E5FFC
-	call sub_48A01C
+	call clearMemory
 	jmp loc_4190A4
 
 loc_419228:
 	mov eax, 64h
-	mov edx, dword [dword_4D5A28]
-	call sub_4864A0
+	mov edx, dword [menuMusicVolume]
+	call fadeStreamVolume
 	jmp loc_4191B0
 
 loc_41923D:
@@ -31307,7 +31321,7 @@ loc_4192CC:
 	xor esi, esi
 	xor edx, edx
 	mov dword [dword_4D2098], esi
-	call sub_410E80
+	call openMenu
 	mov eax, esp
 	mov edi, [esp+4F44h]
 	call sub_4159E0
@@ -31318,11 +31332,11 @@ loc_4192CC:
 	mov [esp+4F58h], eax
 
 loc_419302:
-	call sub_4833C7
+	call getTicksSinceLastCall
 	mov ecx, [esp+4F48h]
 	mov edx, 400h
 	add ecx, eax
-	call sub_428A20
+	call beginMenuFrame
 	call sub_415E40
 	mov [esp+4F48h], ecx
 	mov [esp+4F40h], ecx
@@ -31334,21 +31348,21 @@ loc_419302:
 	mov eax, dword off_4D41E8[eax*4]
 	mov [esp+4F5Ch], ecx
 	xor ecx, ecx
-	call sub_405B30
+	call drawMenuShape
 	xor eax, eax
 	mov edx, 400h
 	mov al, byte [byte_512DFB]
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, dword off_4D4158[eax*4]
-	call sub_405B30
+	call drawMenuShape
 	call sub_415CC0
 	cmp byte [byte_512DFB], 5
 	jnz loc_419C0F
-	mov esi, dword [dword_5121FC]
+	mov esi, dword [lapCount]
 	push esi
 	mov eax, 2B8h
-	call sub_41B710
+	call getText
 	push eax
 	push aSD_0 ; "%s %d"
 
@@ -31360,71 +31374,71 @@ loc_419398:
 	push 2
 	push 4
 	mov eax, 2B8h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 2B8h
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+4E88h]
-	call sub_4054E0
+	call drawAlignedText
 	mov eax, 288h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 288h
 	xor ecx, ecx
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, 288h
 	mov esi, [esp+4F54h]
-	call sub_405580
+	call drawMenuText
 	test si, si
 	jz loc_41943D
 	push 2
 	push 3
 	mov eax, 288h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 288h
-	call sub_41B670
+	call getTextX
 	add eax, 0Ah
 	mov ecx, 12h
 	movsx edx, ax
 	lea eax, [esp+4E38h]
-	call sub_4054E0
+	call drawAlignedText
 
 loc_41943D:
 	mov eax, 284h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 284h
 	xor ecx, ecx
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, 284h
-	call sub_405580
+	call drawMenuText
 	mov eax, 285h
 	mov edi, 27Dh
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 285h
 	xor ecx, ecx
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, 285h
 	mov [esp+4F4Ch], di
-	call sub_405580
+	call drawMenuText
 	mov eax, 286h
 	mov edi, [esp+4F66h]
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 286h
 	xor ecx, ecx
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, 286h
 	sar edi, 10h
-	call sub_405580
+	call drawMenuText
 	lea eax, [edi+edi*8]
 	add eax, byte_512E84
 	push eax
@@ -31436,14 +31450,14 @@ loc_41943D:
 	push 5
 	push 5
 	mov eax, 2A1h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 27Dh
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+4E88h]
-	call sub_4054E0
+	call drawAlignedText
 	imul esi, edi, 684h
 	mov eax, [esp+esi+21Ch]
 	mov eax, [eax]
@@ -31457,15 +31471,15 @@ loc_41943D:
 	push 2
 	push 5
 	mov eax, 284h
-	call sub_41B650
+	call getTextY
 	sub eax, 18h
 	movsx ebx, ax
 	mov eax, 27Dh
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+4E88h]
-	call sub_4054E0
+	call drawAlignedText
 	cmp dword [esp+esi+280h], 2
 	jnz loc_419C2B
 	mov ax, [esp+esi+278h]
@@ -31474,17 +31488,17 @@ loc_41943D:
 	movsx ecx, ax
 	push 5
 	mov eax, ecx
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 27Dh
-	call sub_41B670
+	call getTextX
 	cwde
 	mov [esp+4F44h], eax
 	mov edx, [esp+4F44h]
 	mov eax, ecx
 	mov ecx, 12h
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	lea edx, [esp+4E80h]
 	mov eax, [esp+esi+234h]
 	shl edi, 2
@@ -31493,7 +31507,7 @@ loc_41943D:
 	test ecx, ecx
 	jz loc_419636
 	lea eax, [ecx+288h]
-	call sub_41B710
+	call getText
 	push eax
 	lea eax, [esp+4E84h]
 	push eax
@@ -31526,15 +31540,15 @@ loc_419636:
 	push 5
 	mov eax, 285h
 	mov esi, [esp+4F52h]
-	call sub_41B650
+	call getTextY
 	sar esi, 10h
 	movsx ebx, ax
 	mov eax, esi
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+4E88h]
-	call sub_4054E0
+	call drawAlignedText
 	mov edx, [esp+4F66h]
 	lea ebx, [esp+4E80h]
 	mov eax, esp
@@ -31543,16 +31557,16 @@ loc_419636:
 	push 4
 	push 5
 	mov eax, 286h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, esi
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+4E88h]
 
 loc_4196AB:
-	call sub_4054E0
+	call drawAlignedText
 	cmp word [esp+4F60h], 1
 	jle loc_419853
 	cmp dword [playMode], 0
@@ -31600,7 +31614,7 @@ loc_4196EF:
 	test edx, edx
 	jz loc_4197D3
 	lea eax, [edx+0B3h]
-	call sub_41B710
+	call getText
 	push eax
 	lea eax, [esp+4E84h]
 	push eax
@@ -31632,14 +31646,14 @@ loc_4197D3:
 	push 4
 	push 5
 	mov eax, 285h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 27Eh
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+4E88h]
-	call sub_4054E0
+	call drawAlignedText
 	mov eax, [esp+4F62h]
 	sar eax, 10h
 	lea ebx, [esp+4E80h]
@@ -31650,25 +31664,25 @@ loc_4197D3:
 	push 4
 	push 5
 	mov eax, 286h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 27Eh
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+4E88h]
 
 loc_41984E:
-	call sub_4054E0
+	call drawAlignedText
 
 loc_419853:
 	mov eax, ebp
-	call sub_40FA90
+	call drawMenuItems
 	mov eax, [esp+4F1Eh]
 	sar eax, 10h
 	imul eax, 684h
 	mov edx, [esp+eax+21Ch]
-	mov eax, dword [dword_4D4D24]
+	mov eax, dword [menuDrawBuffer]
 	mov eax, [eax+20h]
 	mov dx, [edx]
 	call sub_426B70
@@ -31678,7 +31692,7 @@ loc_419853:
 	mov eax, 12h
 	xor ecx, ecx
 	xor ebx, ebx
-	call sub_4274F0
+	call drawTurningTitle
 
 loc_41989C:
 	cmp dword [dword_4D2310], 0
@@ -31693,19 +31707,19 @@ loc_4198B8:
 	jz loc_4198C8
 
 loc_4198C8:
-	call sub_4976B8
+	call showRenderBuffer
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 	xor ebx, ebx
 	mov eax, ebp
 	mov dword [dword_4D2094], ebx
-	call sub_423CA0
+	call selectMenuItemUnderMouse
 	cmp word [word_51345C], 0
 	jz loc_419911
 	call sub_401080
 	mov eax, 300h
 	xor ecx, ecx
-	call sub_402CD0
+	call showMessageBox
 	mov word [word_51345C], cx
 	call sub_48A2B4
 
@@ -31729,25 +31743,25 @@ loc_419911:
 	cmp ax, si
 	jnz loc_419984
 	lea ebx, [esp+4E30h]
-	mov eax, dword [dword_51221C]
+	mov eax, dword [trackFileNumber]
 	mov edx, dword [dword_5121F8+2]
-	call sub_41A3A0
+	call getTrackIndex
 	sar edx, 10h
 	cwde
 	call sub_41ACA0
 	mov [esp+4F54h], eax
 
 loc_419984:
-	call sub_405960
+	call pollMenuKey
 	mov ebx, eax
 	test ax, ax
 	jz loc_419A7B
-	mov edx, dword [dword_5637F4]
+	mov edx, dword [tickCount]
 	cmp edx, [esp+4F38h]
 	jle loc_419A7B
 	cmp byte [byte_4D76C0], 0
 	jnz loc_419A7B
-	mov edx, dword [dword_5637F4]
+	mov edx, dword [tickCount]
 	add edx, 0Fh
 	mov [esp+4F38h], edx
 	cmp ax, 1Bh
@@ -31797,7 +31811,7 @@ loc_419A44:
 loc_419A4F:
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 	xor ebx, ebx
 	mov eax, ebp
 	mov word [ebp+0Ah], 0
@@ -31806,7 +31820,7 @@ loc_419A4F:
 loc_419A6A:
 	movsx edx, bx
 	mov eax, ebp
-	call sub_410414
+	call handleMenuKey
 	mov [esp+4F44h], eax
 
 loc_419A7B:
@@ -31818,12 +31832,12 @@ loc_419A89:
 	xor ecx, ecx
 	xor ebx, ebx
 	xor edx, edx
-	call sub_4274F0
+	call drawTurningTitle
 	call sub_4159C0
 	mov edx, 1
 	xor eax, eax
 	mov dword [dword_4D1FFC], edx
-	call sub_403550
+	call updateNarration
 	mov eax, [esp+4F44h]
 	add esp, 4F6Ch
 	pop ebp
@@ -31842,7 +31856,7 @@ loc_419AC4:
 	mov [esp+4F64h], ax
 
 loc_419ADC:
-	mov ax, word [dword_51220C] ; jumptable 00419247 case 4
+	mov ax, word [localRacer] ; jumptable 00419247 case 4
 	mov [esp+4F68h], ax
 	xor eax, eax
 	cmp cx, 1
@@ -31931,9 +31945,9 @@ loc_419BFC:
 
 loc_419C0F:
 	mov eax, 2B8h
-	call sub_41B710
+	call getText
 	push eax
-	mov ebx, dword [dword_5121FC]
+	mov ebx, dword [lapCount]
 	push ebx
 	push aDS ; "%d %s"
 	jmp loc_419398
@@ -31944,28 +31958,28 @@ loc_419C2B:
 	push 4
 	push 5
 	mov eax, 289h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 27Dh
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, 2E4h
 	mov ecx, 12h
-	call sub_41B710
+	call getText
 	jmp loc_4196AB
 
 loc_419C66:
 	push 4
 	push 5
 	mov eax, 289h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 27Dh
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, 2A5h
 	mov ecx, 12h
-	call sub_41B710
+	call getText
 	jmp loc_4196AB
 
 loc_419C98:
@@ -31987,28 +32001,28 @@ loc_419CD2:
 	push 4
 	push 5
 	mov eax, 295h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 27Eh
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, 2E4h
 	mov ecx, 12h
-	call sub_41B710
+	call getText
 	jmp loc_41984E
 
 loc_419D0D:
 	push 4
 	push 5
 	mov eax, 295h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 27Eh
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, 2A5h
 	mov ecx, 12h
-	call sub_41B710
+	call getText
 	jmp loc_41984E
 
 loc_419D3F:
@@ -32033,14 +32047,14 @@ loc_419D7C:
 	xor ebx, ebx
 	xor edx, edx
 	mov esi, 1
-	call sub_4274F0
+	call drawTurningTitle
 	xor ebx, ebx
 	call sub_4159C0
 	mov dword [dword_4D21AC], ebx
-	call sub_4762E0
+	call fadeOutMusic
 	xor eax, eax
 	mov dword [dword_4D1FFC], esi
-	call sub_403550
+	call updateNarration
 	mov eax, dword_4D28C4
 	add esp, 4F6Ch
 	pop ebp
@@ -32068,7 +32082,7 @@ loc_419DF2:
 	mov eax, [esp+4F62h]
 	sar eax, 10h
 	mov eax, [esp+eax*2+4F1Eh]
-	mov edx, dword [dword_51220C]
+	mov edx, dword [localRacer]
 	sar eax, 10h
 	cmp eax, edx
 	jnz loc_419E2F
@@ -32082,7 +32096,7 @@ loc_419E2F:
 	mov edx, 7Fh
 	xor eax, eax
 	mov word [ebp+0Ah], 4
-	call sub_4423F0
+	call playMenuSound
 
 loc_419E41:
 	cmp bx, 4D00h
@@ -32103,7 +32117,7 @@ loc_419E73:
 	mov eax, [esp+4F62h]
 	sar eax, 10h
 	mov edx, [esp+eax*2+4F1Eh]
-	mov ecx, dword [dword_51220C]
+	mov ecx, dword [localRacer]
 	sar edx, 10h
 	cmp edx, ecx
 	jnz loc_419EAE
@@ -32119,7 +32133,7 @@ loc_419EAE:
 	mov edx, 7Fh
 	xor eax, eax
 	mov word [ebp+0Ah], 5
-	call sub_4423F0
+	call playMenuSound
 	jmp loc_419A6A
 
 loc_419EC5:
@@ -32236,7 +32250,7 @@ sub_41A040: ;SUBROUTINE
 	mov edi, eax
 	mov [esp+30h], dx
 	mov ebp, ebx
-	mov esi, dword [dword_5121FC]
+	mov esi, dword [lapCount]
 	xor eax, eax
 
 loc_41A058:
@@ -32281,7 +32295,7 @@ sub_41A0B0: ;SUBROUTINE
 	mov ebp, eax
 	mov edi, edx
 	mov [esp+30h], ebx
-	mov esi, dword [dword_5121FC]
+	mov esi, dword [lapCount]
 	xor eax, eax
 
 loc_41A0C7:
@@ -32356,7 +32370,7 @@ sub_41A170: ;SUBROUTINE
 
 loc_41A18A:
 	mov eax, 2A3h
-	jmp sub_41B710
+	jmp getText
 ;sub_41A170 endp
 
 sub_41A1A0: ;SUBROUTINE
@@ -32410,7 +32424,7 @@ loc_41A1F9:
 ;sub_41A1A0 endp
 
 sub_41A210: ;SUBROUTINE
-	mov eax, dword [dword_5121FC]
+	mov eax, dword [lapCount]
 	cmp eax, 4
 	jnb loc_41A223
 	cmp eax, 2
@@ -32483,7 +32497,7 @@ sub_41A2A0: ;SUBROUTINE
 loc_41A2B4:
 	mov edx, 12h
 	mov eax, word_513062
-	call sub_48A01C
+	call clearMemory
 	xor ecx, ecx
 	mov edx, 1
 	mov dword [dword_4D76BC], ecx
@@ -32514,7 +32528,7 @@ sub_41A320: ;SUBROUTINE
 	push edx
 	mov edx, 12h
 	mov eax, word_513062
-	call sub_48A01C
+	call clearMemory
 	mov dword [dword_4D76BC], word_513062
 	mov word [word_4D4202], 1
 	pop edx
@@ -32525,7 +32539,7 @@ sub_41A350: ;SUBROUTINE
 	push edx
 	mov edx, 2C8h
 	mov eax, dword_512AD8
-	call sub_48A01C
+	call clearMemory
 	xor edx, edx
 	mov dword [dword_4D76B8], edx
 	pop edx
@@ -32537,7 +32551,7 @@ sub_41A370: ;SUBROUTINE
 	push edx
 	mov edx, 2C8h
 	mov eax, dword_512AD8
-	call sub_48A01C
+	call clearMemory
 	mov edx, dword_512AD8
 	xor ecx, ecx
 	mov dword [dword_4D76B8], edx
@@ -32552,7 +32566,8 @@ loc_41A38E:
 	ret
 ;sub_41A370 endp
 
-sub_41A3A0: ;SUBROUTINE
+;Converts the number of a track file (0 and 2 to 8) to the index of the track in the menus and tables (0 to 7), eax = track file number
+getTrackIndex: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -32576,7 +32591,7 @@ loc_41A3BF:
 	pop esi
 	pop ecx
 	ret
-;sub_41A3A0 endp
+;getTrackIndex endp
 
 sub_41A3E0: ;SUBROUTINE
 	cmp eax, 24h
@@ -32590,7 +32605,7 @@ loc_41A3F7:
 	cmp eax, 0Fh
 	jl loc_41A40C
 	mov eax, 70h
-	jmp sub_41B710
+	jmp getText
 
 loc_41A406:
 	mov eax, aJacques ; "Jacques"
@@ -32598,7 +32613,7 @@ loc_41A406:
 
 loc_41A40C:
 	add eax, 60h
-	jmp sub_41B710
+	jmp getText
 ;sub_41A3E0 endp
 
 sub_41A420: ;SUBROUTINE
@@ -32609,7 +32624,7 @@ sub_41A420: ;SUBROUTINE
 	cmp eax, 0Fh
 	jle loc_41A43F
 	mov eax, 70h
-	jmp sub_41B710
+	jmp getText
 
 loc_41A439:
 	mov eax, aJacques ; "Jacques"
@@ -32617,7 +32632,7 @@ loc_41A439:
 
 loc_41A43F:
 	add eax, 60h
-	jmp sub_41B710
+	jmp getText
 ;sub_41A420 endp
 
 sub_41A450: ;SUBROUTINE
@@ -32870,7 +32885,7 @@ loc_41A6B9:
 	jge loc_41A6F1
 	imul edx, 684h
 	mov ecx, dword [dword_4D5EF8]
-	mov ebx, dword [dword_5121FC]
+	mov ebx, dword [lapCount]
 	cmp ebx, [ecx+edx+230h]
 	jle loc_41A6E5
 
@@ -33017,7 +33032,7 @@ sub_41ACA0: ;SUBROUTINE
 	mov ecx, 21Dh
 	mov edx, 280h
 	mov dword [dword_4DB1DC], ecx
-	call sub_484498
+	call allocateMemory
 	mov ecx, [esp+0CEh]
 	mov ebx, eax
 	sar ecx, 10h
@@ -33055,7 +33070,7 @@ loc_41AD2D:
 	mov eax, 1Fh
 
 loc_41AD7E:
-	call sub_41B710
+	call getText
 	push eax
 	push aS ; "%s"
 	lea eax, [esp+8]
@@ -33139,7 +33154,7 @@ loc_41AE57:
 
 loc_41AE5B:
 	mov eax, ebx
-	call sub_4848FC
+	call freeMemory
 	mov eax, edx
 	add esp, 0D8h
 	pop ebp
@@ -33193,7 +33208,7 @@ sub_41AE70: ;SUBROUTINE
 
 loc_41AEDA:
 	mov eax, ebx
-	call sub_4848FC
+	call freeMemory
 	mov eax, [esp+0Ch]
 	add esp, 14h
 	pop edi
@@ -33225,7 +33240,7 @@ sub_41AEF0: ;SUBROUTINE
 	mov edx, 280h
 	lea edi, [esp+0B8h]
 	mov dword [dword_4DB1DC], ecx
-	call sub_484498
+	call allocateMemory
 	mov esi, eax
 	mov ebx, eax
 	mov eax, [esp+0CAh]
@@ -33252,7 +33267,7 @@ sub_41AEF0: ;SUBROUTINE
 	mov eax, 1Bh
 
 loc_41AFA3:
-	call sub_41B710
+	call getText
 	push eax
 	push aS ; "%s"
 	lea eax, [esp+8]
@@ -33304,7 +33319,7 @@ loc_41B01B:
 
 loc_41B01F:
 	mov eax, ebx
-	call sub_4848FC
+	call freeMemory
 	mov eax, esi
 	add esp, 0D0h
 	pop ebp
@@ -33333,7 +33348,7 @@ sub_41B040: ;SUBROUTINE
 	call sub_41B250
 	xor eax, eax
 	lea edx, [esp+0FCh]
-	call sub_403550
+	call updateNarration
 	mov eax, esp
 	call sub_4877BC
 	mov ecx, [esp+0FCh]
@@ -33357,7 +33372,7 @@ sub_41B040: ;SUBROUTINE
 	call sub_487958
 	mov eax, [esp+0FCh]
 	mov esi, ebp
-	call sub_487950
+	call closeFile
 	push edi
 	mov eax, ecx
 	shr ecx, 2
@@ -33386,7 +33401,7 @@ loc_41B118:
 
 loc_41B123:
 	mov eax, ecx
-	call sub_487950
+	call closeFile
 	mov eax, esp
 	xor edx, edx
 	call sub_4879AE
@@ -33396,7 +33411,7 @@ loc_41B123:
 
 loc_41B13C:
 	mov eax, ebp
-	call sub_4848FC
+	call freeMemory
 	add esp, 108h
 	pop ebp
 	pop edi
@@ -33693,7 +33708,7 @@ loc_41B40F:
 	push aStattool_ncrea ; "Stattool_nCreateIndex: This routine is"...
 	mov dword [dword_4DB1D8], ecx
 	mov dword [dword_4DB1DC], ebx
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 	jmp loc_41B407
 
@@ -33702,18 +33717,18 @@ loc_41B434:
 	push aStattoolMemory ; "Stattool: memory allocation failure\n"
 	mov dword [dword_4DB1D8], ecx
 	mov dword [dword_4DB1DC], edx
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 	jmp loc_41B407
 
 loc_41B454:
 	mov eax, [esp+8]
-	call sub_4848FC
+	call freeMemory
 	jmp loc_41B407
 
 loc_41B45F:
 	mov eax, edi
-	call sub_4848FC
+	call freeMemory
 	add esp, 14h
 	pop ebp
 	pop edi
@@ -33750,7 +33765,7 @@ sub_41B470: ;SUBROUTINE
 	push aStattoolMemory ; "Stattool: memory allocation failure\n"
 	mov dword [dword_4DB1D8], edi
 	mov dword [dword_4DB1DC], eax
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 
 loc_41B4DC:
@@ -33859,18 +33874,18 @@ loc_41B5DD:
 	push aStattool_creat ; "Stattool_CreateIndex: This routine is "...
 	mov dword [dword_4DB1D8], esi
 	mov dword [dword_4DB1DC], edi
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 	jmp loc_41B5D5
 
 loc_41B602:
 	mov eax, [esp+4]
-	call sub_4848FC
+	call freeMemory
 	jmp loc_41B5D5
 
 loc_41B60D:
 	mov eax, ebp
-	call sub_4848FC
+	call freeMemory
 	add esp, 18h
 	pop ebp
 	pop edi
@@ -33893,7 +33908,7 @@ sub_41B620: ;SUBROUTINE
 
 loc_41B637:
 	mov eax, edx
-	call sub_4848FC
+	call freeMemory
 	xor ecx, ecx
 	mov dword [dword_4D4AE0], ecx
 	pop edx
@@ -33901,7 +33916,8 @@ loc_41B637:
 	ret
 ;sub_41B620 endp
 
-sub_41B650: ;SUBROUTINE
+;Returns the y position of a menu text, eax = text id
+getTextY: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	shl eax, 2
@@ -33911,9 +33927,10 @@ sub_41B650: ;SUBROUTINE
 	movsx eax, word [edx+eax+6]
 	pop edx
 	ret
-;sub_41B650 endp
+;getTextY endp
 
-sub_41B670: ;SUBROUTINE
+;Returns the x position of a menu text, eax = text id
+getTextX: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	shl eax, 2
@@ -33923,7 +33940,7 @@ sub_41B670: ;SUBROUTINE
 	movsx eax, word [edx+eax+4]
 	pop edx
 	ret
-;sub_41B670 endp
+;getTextX endp
 
 sub_41B690: ;SUBROUTINE
 	push edx
@@ -33977,7 +33994,8 @@ sub_41B6F0: ;SUBROUTINE
 	ret
 ;sub_41B6F0 endp
 
-sub_41B710: ;SUBROUTINE
+;Returns a string of the menu text file, eax = text id
+getText: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	shl eax, 2
@@ -33987,7 +34005,7 @@ sub_41B710: ;SUBROUTINE
 	add eax, [edx+eax+8]
 	pop edx
 	ret
-;sub_41B710 endp
+;getText endp
 
 sub_41B730: ;SUBROUTINE
 	push ecx
@@ -34000,7 +34018,7 @@ sub_41B730: ;SUBROUTINE
 	test ecx, ecx
 	jz loc_41B750
 	mov eax, ecx
-	call sub_4848FC
+	call freeMemory
 
 loc_41B750:
 	push esi
@@ -34016,7 +34034,7 @@ loc_41B750:
 	add esp, 10h
 	xor edx, edx
 	lea eax, [esp+8]
-	call sub_486F40
+	call loadFile
 	mov dword [dword_4D4AE0], eax
 	pop ebx
 	pop esi
@@ -34117,7 +34135,7 @@ sub_41B8D0: ;SUBROUTINE
 	mov [esp+0C8h], eax
 	mov ecx, 6
 	lea edi, [esp+0A0h]
-	mov ax, word [dword_5121FC]
+	mov ax, word [lapCount]
 	xor edx, edx
 	mov esi, off_41B8B8
 	mov [esp+0CCh], edx
@@ -34138,27 +34156,27 @@ sub_41B8D0: ;SUBROUTINE
 	mov word [esp+0E4h], 7
 
 loc_41B957:
-	call sub_428A20
+	call beginMenuFrame
 	mov eax, 0FF000000h
 	mov esi, aCNfs2seFront_6 ; "c:\\nfs2se\\frontend\\common\\Trkstat.c"
 	mov edi, 31Ah
 	mov ebx, 20h
-	call sub_48266C
-	call sub_482740
-	call sub_4824BC
+	call rgbToPixel
+	call fillClipRectangle
+	call deselectDrawBuffer
 	call unknown_libname_4 ; Watcom v9-*1.5 32bit NT runtime
 	mov eax, 0FF000000h
 	shl edx, 5
-	call sub_48266C
-	call sub_482740
-	call sub_4824BC
+	call rgbToPixel
+	call fillClipRectangle
+	call deselectDrawBuffer
 	mov eax, aVtrkrcrd ; "vtrkrcrd"
 	mov dword [dword_4DB1D8], esi
 	mov dword [dword_4DB1DC], edi
-	call sub_484498
+	call allocateMemory
 	mov ebp, eax
-	mov eax, dword [dword_51221C]
-	call sub_41A3A0
+	mov eax, dword [trackFileNumber]
+	call getTrackIndex
 	mov [esp+0F0h], ax
 	cmp dword [dword_4D21AC], 0
 	jz loc_41BF24
@@ -34186,7 +34204,7 @@ loc_41B9E1:
 	mov [edx], eax
 	mov eax, edx
 	mov dword [dword_4D2098], ecx
-	call sub_410E80
+	call openMenu
 	push ecx
 	mov eax, ebx
 	mov edx, aRec6_0 ; "rec6"
@@ -34212,16 +34230,16 @@ loc_41BA4B:
 	call sub_41B040
 
 loc_41BA84:
-	call sub_4833C7
+	call getTicksSinceLastCall
 	mov edi, [esp+0C4h]
 	mov edx, 400h
 	add edi, eax
-	call sub_428A20
+	call beginMenuFrame
 	mov eax, [esp+0C8h]
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [eax+4]
-	call sub_405B30
+	call drawMenuShape
 	xor eax, eax
 	mov edx, 400h
 	mov al, byte [byte_512DFB]
@@ -34229,7 +34247,7 @@ loc_41BA84:
 	xor ebx, ebx
 	mov eax, [esp+eax*4+0A0h]
 	mov [esp+0C4h], edi
-	call sub_405B30
+	call drawMenuShape
 	mov dl, byte [byte_512DFB]
 	mov [esp+0B8h], edi
 	cmp dl, 5
@@ -34238,7 +34256,7 @@ loc_41BA84:
 	sar eax, 10h
 	push eax
 	mov eax, 0AEh
-	call sub_41B710
+	call getText
 	push eax
 	push aSD_1 ; "%s %d"
 
@@ -34250,16 +34268,16 @@ loc_41BB03:
 	push 2
 	push 4
 	mov eax, 0AEh
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 0AEh
-	call sub_41B670
+	call getTextX
 	sub eax, 14h
 	mov ecx, 12h
 	movsx edx, ax
 	lea eax, [esp+8]
 	mov esi, [esp+0DCh]
-	call sub_4054E0
+	call drawAlignedText
 	cmp si, 2
 	jnz loc_41BF63
 	mov dword [esp+0C0h], 1
@@ -34267,11 +34285,11 @@ loc_41BB03:
 loc_41BB5B:
 	mov eax, 0A7h
 	mov ebx, 1ACh
-	call sub_41B670
+	call getTextX
 	xor ecx, ecx
 	movsx edx, ax
 	mov eax, 0B3h
-	call sub_405580
+	call drawMenuText
 	cmp word [esp+0E8h], 0
 	jnz loc_41BF89
 
@@ -34286,15 +34304,15 @@ loc_41BB9F:
 	sar edi, 10h
 	lea esi, [edi+0B4h]
 	mov eax, esi
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 0A7h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, [esp+0D6h]
 	xor ecx, ecx
 	sar eax, 10h
-	call sub_405580
+	call drawMenuText
 	add edi, [esp+0C0h]
 	imul edi, 14h
 	add edi, ebp
@@ -34303,14 +34321,14 @@ loc_41BB9F:
 	push 4
 	push 3
 	mov eax, esi
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 0A8h
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, edi
-	call sub_4054E0
+	call drawAlignedText
 	mov eax, [edi+8]
 	sar eax, 10h
 	call sub_41A420
@@ -34323,36 +34341,36 @@ loc_41BB9F:
 	push 4
 	push 3
 	mov eax, esi
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 0A9h
-	call sub_41B670
+	call getTextX
 	sub eax, 19h
 	mov ecx, 12h
 	movsx edx, ax
 	lea eax, [esp+8]
-	call sub_4054E0
+	call drawAlignedText
 	mov edx, esp
 	mov eax, [edi+0Ch]
 	call sub_41B150
 	push 4
 	push 3
 	mov eax, esi
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 0AAh
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+8]
-	call sub_4054E0
+	call drawAlignedText
 	mov ax, [edi+10h]
 	cmp ax, 2
 	jnz loc_41C082
 	mov eax, 1Fh
 
 loc_41BCA4:
-	call sub_41B710
+	call getText
 	push eax
 	push aS_0 ; "%s"
 	lea eax, [esp+8]
@@ -34364,14 +34382,14 @@ loc_41BCA4:
 	sar eax, 10h
 	push 3
 	add eax, 0B4h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 0ABh
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+8]
-	call sub_4054E0
+	call drawAlignedText
 
 loc_41BCF2:
 	mov ecx, [esp+0DCh]
@@ -34383,15 +34401,15 @@ loc_41BCF2:
 	cmp cx, 0Ah
 	jl loc_41BB9F
 	mov eax, [esp+0C8h]
-	call sub_40FA90
-	mov eax, dword [dword_4D4D24]
+	call drawMenuItems
+	mov eax, dword [menuDrawBuffer]
 	mov edx, [esp+0B8h]
 	xor ecx, ecx
 	mov eax, [eax+20h]
 	xor ebx, ebx
 	call sub_426B70
 	mov eax, 12h
-	call sub_4274F0
+	call drawTurningTitle
 	cmp dword [dword_4D2310], 0
 	jz loc_41BD66
 	mov eax, dword [dword_4D4C7C]
@@ -34400,10 +34418,10 @@ loc_41BCF2:
 	call sub_4267C0
 
 loc_41BD66:
-	call sub_4976B8
+	call showRenderBuffer
 	mov eax, [esp+0C8h]
-	call sub_423CA0
-	call sub_405960
+	call selectMenuItemUnderMouse
+	call pollMenuKey
 	mov esi, eax
 	test ax, ax
 	jz loc_41B9E1
@@ -34429,15 +34447,15 @@ loc_41BDE6:
 	mov edx, 7Fh
 	xor eax, eax
 	mov ecx, 1
-	call sub_4423F0
+	call playMenuSound
 	xor ebx, ebx
 	xor eax, eax
 	mov [esp+0D0h], ecx
-	call sub_403550
+	call updateNarration
 	xor edx, edx
 	mov eax, 12h
 	xor ecx, ecx
-	call sub_4274F0
+	call drawTurningTitle
 
 loc_41BE15:
 	mov eax, [esp+0C8h]
@@ -34463,16 +34481,16 @@ loc_41BE2E:
 	jnz loc_41BE7C
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 
 loc_41BE7C:
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 	xor ecx, ecx
 	xor ebx, ebx
 	xor edx, edx
 	mov eax, 12h
-	call sub_4274F0
+	call drawTurningTitle
 
 loc_41BE93:
 	mov eax, [esp+0C8h]
@@ -34497,16 +34515,16 @@ loc_41BE93:
 loc_41BEE7:
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 
 loc_41BEF3:
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 
 loc_41BEFA:
 	mov eax, [esp+0C8h]
 	movsx edx, si
-	call sub_410414
+	call handleMenuKey
 	mov [esp+0CCh], eax
 	jmp loc_41B9E1
 
@@ -34515,15 +34533,15 @@ loc_41BF15:
 	jmp loc_41B957
 
 loc_41BF24:
-	mov edx, dword [dword_4D5A28]
-	mov eax, dword [dword_51221C]
+	mov edx, dword [menuMusicVolume]
+	mov eax, dword [trackFileNumber]
 	call sub_476750
 	mov dword [dword_4D21AC], 1
 	jmp loc_41B9D2
 
 loc_41BF43:
 	mov eax, 0AEh
-	call sub_41B710
+	call getText
 	push eax
 	mov eax, [esp+0D6h]
 	sar eax, 10h
@@ -34547,10 +34565,10 @@ loc_41BF89:
 	push 3
 	mov ecx, 12h
 	mov ebx, 1ACh
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, ebp
-	call sub_4054E0
+	call drawAlignedText
 	mov eax, [ebp+8]
 	sar eax, 10h
 	call sub_41A420
@@ -34564,12 +34582,12 @@ loc_41BF89:
 	push 3
 	mov eax, 0A9h
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	sub eax, 19h
 	mov ebx, 1ACh
 	movsx edx, ax
 	lea eax, [esp+8]
-	call sub_4054E0
+	call drawAlignedText
 	mov edx, esp
 	mov eax, [ebp+0Ch]
 	call sub_41B150
@@ -34578,17 +34596,17 @@ loc_41BF89:
 	push 3
 	mov eax, 0AAh
 	mov ebx, 1ACh
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+8]
-	call sub_4054E0
+	call drawAlignedText
 	mov dx, [ebp+10h]
 	cmp dx, 2
 	jnz loc_41C06E
 	mov eax, 1Fh
 
 loc_41C02D:
-	call sub_41B710
+	call getText
 	push eax
 	push aS_0 ; "%s"
 	lea eax, [esp+8]
@@ -34600,10 +34618,10 @@ loc_41C02D:
 	push 3
 	mov ecx, 12h
 	mov ebx, 1ACh
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+8]
-	call sub_4054E0
+	call drawAlignedText
 	jmp loc_41BB88
 
 loc_41C06E:
@@ -34669,26 +34687,26 @@ loc_41C120:
 
 loc_41C124:
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 	xor ecx, ecx
 	xor ebx, ebx
 	xor edx, edx
 	mov eax, 12h
-	call sub_4274F0
+	call drawTurningTitle
 	xor ebx, ebx
 	mov dword [dword_4D2098], ebx
 	mov dword [dword_4D21AC], ebx
-	call sub_428A20
+	call beginMenuFrame
 	mov eax, 0FF000000h
-	call sub_48266C
-	call sub_482740
-	call sub_4824BC
+	call rgbToPixel
+	call fillClipRectangle
+	call deselectDrawBuffer
 	call unknown_libname_4 ; Watcom v9-*1.5 32bit NT runtime
 	mov eax, 0FF000000h
-	call sub_48266C
-	call sub_482740
-	call sub_4824BC
-	call sub_4762E0
+	call rgbToPixel
+	call fillClipRectangle
+	call deselectDrawBuffer
+	call fadeOutMusic
 	call sub_47D410
 	mov eax, [esp+0CCh]
 	add esp, 0F4h
@@ -34702,7 +34720,7 @@ loc_41C124:
 
 loc_41C199:
 	mov eax, ebp
-	call sub_4848FC
+	call freeMemory
 	jmp loc_41C124
 ;sub_41B8D0 endp
 
@@ -34766,7 +34784,7 @@ loc_41C26C:
 	mov [ebp+0], eax
 	mov eax, ebp
 	mov dword [dword_4D2098], edi
-	call sub_410E80
+	call openMenu
 	push edi
 	mov eax, ecx
 	mov edx, aRec6_0 ; "rec6"
@@ -34797,7 +34815,7 @@ loc_41C2E2:
 	mov [ebp+0], eax
 	mov eax, ebp
 	mov dword [dword_4D2098], ebx
-	call sub_410E80
+	call openMenu
 	push ebx
 	mov eax, ecx
 	mov edx, aRec6_0 ; "rec6"
@@ -34808,12 +34826,12 @@ loc_41C2E2:
 	call sub_428140
 	mov edx, aSldr ; "sldr"
 	mov eax, dword [dword_4D40B8]
-	call sub_482EB4
+	call findShape
 	mov edx, aBack_2 ; "back"
 	mov esi, eax
 	mov eax, dword [dword_4D40B8]
 	xor ecx, ecx
-	call sub_482EB4
+	call findShape
 	mov edi, eax
 	mov eax, [esp+1B4h]
 	mov [esp+1C0h], ecx
@@ -34833,11 +34851,11 @@ loc_41C3A5:
 	mov eax, esi
 	xor edx, edx
 	mov ebx, 1
-	call sub_428250
+	call uploadMenuLayer
 	mov edx, 1
 	mov eax, edi
 	xor ecx, ecx
-	call sub_428250
+	call uploadMenuLayer
 	xor eax, eax
 	mov edx, 0E6h
 	call sub_427450
@@ -34847,7 +34865,7 @@ loc_41C3A5:
 	mov dword [dword_4D2310], esi
 
 loc_41C3DF:
-	call sub_4833C7
+	call getTicksSinceLastCall
 	mov edi, [esp+1ACh]
 	mov edx, 1
 	mov ebx, [esp+1C0h]
@@ -34871,7 +34889,7 @@ loc_41C3DF:
 	add esp, 0Ch
 	lea eax, [esp+19Ch]
 	xor edi, edi
-	call sub_403480
+	call startNarration
 	call sub_486F28
 	mov [esp+1CCh], edi
 
@@ -34880,15 +34898,15 @@ loc_41C459:
 	jz loc_41C7AE
 
 loc_41C462:
-	call sub_403550
-	call sub_428A20
+	call updateNarration
+	call beginMenuFrame
 	mov edx, 400h
 	mov eax, aBack_2 ; "back"
 	mov esi, [esp+1C6h]
 	xor ecx, ecx
 	xor ebx, ebx
 	sar esi, 10h
-	call sub_405B30
+	call drawMenuShape
 	imul edx, esi, 18h
 	xor eax, eax
 	mov al, byte [byte_512DFB]
@@ -34898,12 +34916,12 @@ loc_41C462:
 	xor ebx, ebx
 	mov edx, 400h
 	mov eax, [esp+eax]
-	call sub_405B30
+	call drawMenuShape
 	mov edx, 1000h
 	mov eax, aSldr ; "sldr"
 	xor ecx, ecx
 	xor ebx, ebx
-	call sub_405B30
+	call drawMenuShape
 	push 2
 	mov ecx, 12h
 	mov ebx, 3Fh
@@ -34911,8 +34929,8 @@ loc_41C462:
 	push 4
 	sar eax, 10h
 	mov edx, 268h
-	call sub_41B710
-	call sub_4054E0
+	call getText
+	call drawAlignedText
 	mov dl, byte [byte_512DFA]
 	shl esi, 2
 	test dl, dl
@@ -34962,7 +34980,7 @@ loc_41C552:
 
 loc_41C558:
 	lea edi, [esp+110h]
-	call sub_41B710
+	call getText
 	mov esi, eax
 	push edi
 	sub ecx, ecx
@@ -34996,17 +35014,17 @@ loc_41C599:
 	push 4
 	mov edx, 268h
 	lea eax, [esp+118h]
-	call sub_4054E0
+	call drawAlignedText
 	mov eax, ebp
-	call sub_40FA90
-	mov eax, dword [dword_4D4D24]
+	call drawMenuItems
+	mov eax, dword [menuDrawBuffer]
 	mov edx, [esp+1ACh]
 	xor ecx, ecx
 	mov eax, [eax+20h]
 	xor ebx, ebx
 	call sub_426B70
 	mov eax, 12h
-	call sub_4274F0
+	call drawTurningTitle
 	cmp dword [dword_4D2310], 0
 	jz loc_41C5FD
 	mov eax, dword [dword_4D4C7C]
@@ -35015,19 +35033,19 @@ loc_41C599:
 	call sub_4267C0
 
 loc_41C5FD:
-	call sub_4976B8
+	call showRenderBuffer
 
 loc_41C609:
 	mov eax, ebp
-	call sub_423CA0
-	call sub_405960
+	call selectMenuItemUnderMouse
+	call pollMenuKey
 	mov esi, eax
 	test ax, ax
 	jz loc_41C732
-	mov edx, dword [dword_5637F4]
+	mov edx, dword [tickCount]
 	cmp edx, [esp+1A8h]
 	jle loc_41C732
-	mov edx, dword [dword_5637F4]
+	mov edx, dword [tickCount]
 	add edx, 0Fh
 	mov [esp+1A8h], edx
 	cmp word [ebp+0Ah], 0
@@ -35038,7 +35056,7 @@ loc_41C609:
 	mov ebx, [esp+1C8h]
 	xor eax, eax
 	dec ebx
-	call sub_4423F0
+	call playMenuSound
 	mov [esp+1C8h], bx
 	test bx, bx
 	jl loc_41C825
@@ -35053,7 +35071,7 @@ loc_41C675:
 	mov dword [dword_4D1FFC], ebx
 	xor ebx, ebx
 	mov [esp+1CCh], edi
-	call sub_4274F0
+	call drawTurningTitle
 
 loc_41C6A3:
 	cmp word [ebp+0Ah], 0
@@ -35066,7 +35084,7 @@ loc_41C6B5:
 	jnz loc_41C6C8
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 
 loc_41C6C8:
 	mov edx, [esp+1C6h]
@@ -35087,15 +35105,15 @@ loc_41C6C8:
 	xor ecx, ecx
 	xor edx, edx
 	mov dword [dword_4D1FFC], edi
-	call sub_4274F0
+	call drawTurningTitle
 
 loc_41C71A:
 	movsx edx, si
 	mov eax, ebp
-	call sub_410414
+	call handleMenuKey
 	mov [esp+1B0h], eax
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 
 loc_41C732:
 	cmp dword [esp+1B0h], 0
@@ -35108,15 +35126,15 @@ loc_41C740:
 	mov byte [byte_512DB0], al
 	xor eax, eax
 	xor ebx, ebx
-	call sub_403550
+	call updateNarration
 	xor eax, eax
 	mov dword [dword_4D1FFC], ebp
-	call sub_403550
+	call updateNarration
 	xor eax, eax
 	xor edx, edx
 	mov dword [dword_4D2098], eax
 	mov eax, 12h
-	call sub_4274F0
+	call drawTurningTitle
 	mov eax, [esp+1B0h]
 	add esp, 1D0h
 	pop ebp
@@ -35240,7 +35258,7 @@ loc_41C8E7:
 	shl edx, 5
 	mov dword [dword_4DB1D8], esi
 	mov dword [dword_4DB1DC], edi
-	call sub_484498
+	call allocateMemory
 	mov dl, byte [byte_512DAF]
 	mov ebp, eax
 	test dl, dl
@@ -35272,7 +35290,7 @@ loc_41C93C:
 	xor edx, edx
 	mov eax, [esp+0C4h]
 	mov dword [dword_4D2098], edx
-	call sub_410E80
+	call openMenu
 	push edx
 	mov eax, ebx
 	call sub_419FD0
@@ -35287,7 +35305,7 @@ loc_41C9B0:
 	jnz loc_41CEF9
 
 loc_41C9BF:
-	call sub_4833C7
+	call getTicksSinceLastCall
 	mov ecx, [esp+0C8h]
 	xor edx, edx
 	add ecx, eax
@@ -35313,28 +35331,28 @@ loc_41C9F1:
 	and byte [eax+8], 0FEh
 
 loc_41CA0F:
-	call sub_428A20
+	call beginMenuFrame
 	call sub_40EB20
 	mov eax, [esp+0C4h]
 	mov edx, 400h
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [eax+4]
-	call sub_405B30
+	call drawMenuShape
 	xor eax, eax
 	mov edx, 400h
 	mov al, byte [byte_512DFB]
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [esp+eax*4+0A0h]
-	call sub_405B30
+	call drawMenuShape
 	cmp byte [byte_512DFB], 5
 	jnz loc_41CF4F
 	mov eax, [esp+0DEh]
 	sar eax, 10h
 	push eax
 	mov eax, 0AEh
-	call sub_41B710
+	call getText
 	push eax
 	push aSD_1 ; "%s %d"
 
@@ -35346,16 +35364,16 @@ loc_41CA75:
 	push 2
 	push 4
 	mov eax, 0AEh
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 0AEh
-	call sub_41B670
+	call getTextX
 	sub eax, 14h
 	mov ecx, 12h
 	movsx edx, ax
 	lea eax, [esp+58h]
 	mov edi, [esp+0E8h]
-	call sub_4054E0
+	call drawAlignedText
 	cmp di, 2
 	jnz loc_41CF6F
 	mov dword [esp+0CCh], 1
@@ -35363,11 +35381,11 @@ loc_41CA75:
 loc_41CACD:
 	mov eax, 0A7h
 	mov ebx, 1ACh
-	call sub_41B670
+	call getTextX
 	xor ecx, ecx
 	movsx edx, ax
 	mov eax, 0B3h
-	call sub_405580
+	call drawMenuText
 	cmp word [esp+0D4h], 0
 	jnz loc_41CF95
 
@@ -35382,15 +35400,15 @@ loc_41CB11:
 	sar edi, 10h
 	lea esi, [edi+0B4h]
 	mov eax, esi
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 0A7h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, [esp+0E6h]
 	xor ecx, ecx
 	sar eax, 10h
-	call sub_405580
+	call drawMenuText
 	add edi, [esp+0CCh]
 	imul edi, 14h
 	add edi, ebp
@@ -35399,14 +35417,14 @@ loc_41CB11:
 	push 4
 	push 3
 	mov eax, esi
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 0A8h
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, edi
-	call sub_4054E0
+	call drawAlignedText
 	mov eax, [edi+8]
 	sar eax, 10h
 	call sub_41A420
@@ -35419,36 +35437,36 @@ loc_41CB11:
 	push 4
 	push 3
 	mov eax, esi
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 0A9h
-	call sub_41B670
+	call getTextX
 	sub eax, 19h
 	mov ecx, 12h
 	movsx edx, ax
 	lea eax, [esp+58h]
-	call sub_4054E0
+	call drawAlignedText
 	lea edx, [esp+50h]
 	mov eax, [edi+0Ch]
 	call sub_41B150
 	push 4
 	push 3
 	mov eax, esi
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 0AAh
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+58h]
-	call sub_4054E0
+	call drawAlignedText
 	mov ax, [edi+10h]
 	cmp ax, 2
 	jnz loc_41D090
 	mov eax, 1Fh
 
 loc_41CC18:
-	call sub_41B710
+	call getText
 	push eax
 	push aS_0 ; "%s"
 	lea eax, [esp+58h]
@@ -35460,14 +35478,14 @@ loc_41CC18:
 	sar eax, 10h
 	push 3
 	add eax, 0B4h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 0ABh
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+58h]
-	call sub_4054E0
+	call drawAlignedText
 
 loc_41CC66:
 	mov ecx, [esp+0ECh]
@@ -35479,15 +35497,15 @@ loc_41CC66:
 	cmp cx, 0Ah
 	jl loc_41CB11
 	mov eax, [esp+0C4h]
-	call sub_40FA90
-	mov eax, dword [dword_4D4D24]
+	call drawMenuItems
+	mov eax, dword [menuDrawBuffer]
 	mov edx, [esp+0C0h]
 	xor ecx, ecx
 	mov eax, [eax+20h]
 	xor ebx, ebx
 	call sub_426B70
 	mov eax, 12h
-	call sub_4274F0
+	call drawTurningTitle
 	cmp dword [dword_4D2310], 0
 	jz loc_41CCDA
 	mov eax, dword [dword_4D4C7C]
@@ -35496,10 +35514,10 @@ loc_41CC66:
 	call sub_4267C0
 
 loc_41CCDA:
-	call sub_4976B8
+	call showRenderBuffer
 	mov eax, [esp+0C4h]
-	call sub_423CA0
-	call sub_405960
+	call selectMenuItemUnderMouse
+	call pollMenuKey
 	mov esi, eax
 	test ax, ax
 	jz loc_41C93C
@@ -35525,15 +35543,15 @@ loc_41CD5A:
 	mov edx, 7Fh
 	xor eax, eax
 	mov ecx, 1
-	call sub_4423F0
+	call playMenuSound
 	xor ebx, ebx
 	xor eax, eax
 	mov [esp+0D8h], ecx
-	call sub_403550
+	call updateNarration
 	xor edx, edx
 	mov eax, 12h
 	xor ecx, ecx
-	call sub_4274F0
+	call drawTurningTitle
 
 loc_41CD89:
 	mov eax, [esp+0C4h]
@@ -35559,16 +35577,16 @@ loc_41CDA2:
 	jnz loc_41CDF0
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 
 loc_41CDF0:
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 	xor ecx, ecx
 	xor ebx, ebx
 	xor edx, edx
 	mov eax, 12h
-	call sub_4274F0
+	call drawTurningTitle
 
 loc_41CE07:
 	mov eax, [esp+0C4h]
@@ -35593,16 +35611,16 @@ loc_41CE07:
 loc_41CE5B:
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 
 loc_41CE67:
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 
 loc_41CE6E:
 	mov eax, [esp+0C4h]
 	movsx edx, si
-	call sub_410414
+	call handleMenuKey
 	mov [esp+0BCh], eax
 	mov eax, [esp+0C4h]
 	cmp word [eax+0Ah], 2
@@ -35619,7 +35637,7 @@ loc_41CE6E:
 	cmp ax, bx
 	jz loc_41D12E
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 	jmp loc_41C93C
 
 loc_41CED7:
@@ -35660,7 +35678,7 @@ loc_41CF3C:
 
 loc_41CF4F:
 	mov eax, 0AEh
-	call sub_41B710
+	call getText
 	push eax
 	mov eax, [esp+0E2h]
 	sar eax, 10h
@@ -35684,10 +35702,10 @@ loc_41CF95:
 	push 3
 	mov ecx, 12h
 	mov ebx, 1ACh
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	mov eax, ebp
-	call sub_4054E0
+	call drawAlignedText
 	mov eax, [ebp+8]
 	sar eax, 10h
 	call sub_41A420
@@ -35701,12 +35719,12 @@ loc_41CF95:
 	push 3
 	mov eax, 0A9h
 	mov ecx, 12h
-	call sub_41B670
+	call getTextX
 	sub eax, 19h
 	mov ebx, 1ACh
 	movsx edx, ax
 	lea eax, [esp+58h]
-	call sub_4054E0
+	call drawAlignedText
 	lea edx, [esp+50h]
 	mov eax, [ebp+0Ch]
 	call sub_41B150
@@ -35715,17 +35733,17 @@ loc_41CF95:
 	push 3
 	mov eax, 0AAh
 	mov ebx, 1ACh
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+58h]
-	call sub_4054E0
+	call drawAlignedText
 	mov bx, [ebp+10h]
 	cmp bx, 2
 	jnz loc_41D07C
 	mov eax, 1Fh
 
 loc_41D03B:
-	call sub_41B710
+	call getText
 	push eax
 	push aS_0 ; "%s"
 	lea eax, [esp+58h]
@@ -35737,10 +35755,10 @@ loc_41D03B:
 	push 3
 	mov ecx, 12h
 	mov ebx, 1ACh
-	call sub_41B670
+	call getTextX
 	movsx edx, ax
 	lea eax, [esp+58h]
-	call sub_4054E0
+	call drawAlignedText
 	jmp loc_41CAFA
 
 loc_41D07C:
@@ -35806,7 +35824,7 @@ loc_41D12E:
 	sar eax, 10h
 	call fetchTrackRecords
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 	jmp loc_41C93C
 
 loc_41D14E:
@@ -35828,20 +35846,20 @@ loc_41D179:
 
 loc_41D187:
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 	test ebp, ebp
 	jnz loc_41D1CA
 
 loc_41D197:
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 	xor ebp, ebp
 	xor ecx, ecx
 	xor ebx, ebx
 	xor edx, edx
 	mov eax, 12h
 	mov dword [dword_4D2098], ebp
-	call sub_4274F0
+	call drawTurningTitle
 	mov eax, [esp+0BCh]
 	add esp, 0F4h
 	pop ebp
@@ -35854,7 +35872,7 @@ loc_41D197:
 
 loc_41D1CA:
 	mov eax, ebp
-	call sub_4848FC
+	call freeMemory
 	jmp loc_41D197
 ;sub_41C850 endp
 
@@ -36012,7 +36030,7 @@ loc_41DE37:
 	mov edx, 14h
 	mov ecx, eax
 	mov eax, ebx
-	call sub_48A01C
+	call clearMemory
 	mov word [ebx], 2
 	cmp ecx, 0FFFFFFFFh
 	jnz loc_41DED4
@@ -36031,7 +36049,7 @@ loc_41DE8F:
 	mov eax, [ecx+0Ch]
 	add edx, 4
 	mov eax, [eax]
-	call sub_48A980
+	call copyMemory
 
 loc_41DEA0:
 	test ebp, ebp
@@ -36111,7 +36129,7 @@ loc_41DF4C:
 	cmp edx, 0FFFFFFFFh
 	jnz loc_41DF87
 	mov eax, ebx
-	call sub_4848FC
+	call freeMemory
 	mov eax, 1
 	pop edx
 	pop ebx
@@ -36125,9 +36143,9 @@ loc_41DF63:
 
 loc_41DF6E:
 	xor eax, eax
-	call sub_483EB0
+	call runPeriodicTasks
 	mov eax, 1
-	call sub_489B9C
+	call sleepMilliseconds
 	cmp byte [ebx+43h], 0
 	jnz loc_41DF6E
 	jmp loc_41DF4C
@@ -36138,7 +36156,7 @@ loc_41DF87:
 	call closesocket_wrap
 	pop ecx
 	mov eax, ebx
-	call sub_4848FC
+	call freeMemory
 	mov eax, 1
 	pop edx
 	pop ebx
@@ -36160,11 +36178,11 @@ sub_41DFA0: ;SUBROUTINE
 	mov dword [dword_4DB1DC], ebx
 	mov ebx, 300h
 	mov edx, 44h
-	call sub_484498
+	call allocateMemory
 	mov edx, 44h
 	mov ebx, eax
 	mov esi, eax
-	call sub_48A01C
+	call clearMemory
 	mov eax, ecx
 	mov dword [ebx+1Ch], 0FFFFFFFFh
 	call sub_41EBB0
@@ -36212,9 +36230,9 @@ loc_41E046:
 	cmp ah, [esi+42h]
 	jnz loc_41E062
 	mov eax, ecx
-	call sub_483EB0
+	call runPeriodicTasks
 	mov eax, edi
-	call sub_489B9C
+	call sleepMilliseconds
 	jmp loc_41E046
 
 loc_41E062:
@@ -36390,7 +36408,7 @@ sub_41E1B0: ;SUBROUTINE
 	mov dword [ebx+4], 0
 	mov eax, dword_564270
 	mov edx, ebx
-	call sub_48BA80
+	call addToListHead
 	pop ecx
 
 loc_41E1EC:
@@ -36402,7 +36420,7 @@ loc_41E1EC:
 	mov eax, [esi+10h]
 	cmp dword [eax], 0
 	jz loc_41E210
-	call sub_4848FC
+	call freeMemory
 	mov dword [esi+10h], 0
 
 loc_41E210:
@@ -36450,22 +36468,22 @@ loc_41E24C:
 	push aSendpacketPack ; "sendpacket - PACKET TOO LONG, MAXIMUM S"...
 	mov dword [dword_4DB1D8], edx
 	mov dword [dword_4DB1DC], ebx
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 8
 	jmp loc_41E23B
 
 loc_41E278:
 	mov eax, dword [dword_4DB6A0]
 	mov ebx, 2
-	call sub_489F48
+	call enterCriticalSection
 	lea edi, [esi+0Ch]
 	mov edx, ecx
 	mov eax, edi
-	call sub_48C054
+	call writeBigEndian
 	lea edx, [esi+0Eh]
 	mov ebx, ecx
 	mov eax, ebp
-	call sub_48A980
+	call copyMemory
 	push 0 ; flags
 	add ecx, 2
 	xor eax, eax
@@ -36491,7 +36509,7 @@ loc_41E278:
 loc_41E2DC:
 	mov eax, dword [dword_4DB6A0]
 	mov word [esi+6], 0
-	call sub_489F60
+	call leaveCriticalSection
 	xor eax, eax
 	add esp, 4
 	pop ebp
@@ -36512,7 +36530,7 @@ loc_41E2F6:
 
 loc_41E30C:
 	mov eax, dword [dword_4DB6A0]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, 1
 	add esp, 4
 	pop ebp
@@ -36540,7 +36558,7 @@ sub_41E330: ;SUBROUTINE
 loc_41E353:
 	cmp dword [dword_4DB6A0], 0
 	jnz loc_41E366
-	call sub_489EF8
+	call createCriticalSection
 	mov dword [dword_4DB6A0], eax
 
 loc_41E366:
@@ -36583,7 +36601,7 @@ loc_41E3D9:
 	cmp dword [edi+1Ch], 0FFFFFFFFh
 	jnz loc_41E453
 	mov eax, ecx
-	call sub_483EB0
+	call runPeriodicTasks
 	test eax, eax
 	jl loc_41E453
 	mov eax, esi
@@ -36594,7 +36612,7 @@ loc_41E3D9:
 	mov eax, ebx
 	sar edx, 1Fh
 	idiv dword [dword_4DABCC]
-	call sub_489B9C
+	call sleepMilliseconds
 	jmp loc_41E3D9
 
 loc_41E40B:
@@ -36605,7 +36623,7 @@ loc_41E40B:
 	mov dword [dword_4DB1DC], ebx
 	mov ebx, dword [dword_4DABE8]
 	mov dword [dword_4DB1D8], ecx
-	call sub_484498
+	call allocateMemory
 	mov [esp], eax
 	jmp loc_41E353
 
@@ -36641,7 +36659,7 @@ loc_41E471:
 	cmp dword [eax], 0
 	jz loc_41E5B0
 	mov [esi+10h], edx
-	call sub_4848FC
+	call freeMemory
 
 loc_41E490:
 	mov eax, [esi+4]
@@ -36710,7 +36728,7 @@ loc_41E522:
 	cmp eax, [esp+10h]
 	jnb loc_41E55C
 	xor eax, eax
-	call sub_483EB0
+	call runPeriodicTasks
 	test eax, eax
 	jl loc_41E543
 	mov eax, esi
@@ -36743,7 +36761,7 @@ loc_41E57B:
 	mov ecx, dword [dword_4DABCC]
 	sar edx, 1Fh
 	idiv ecx
-	call sub_489B9C
+	call sleepMilliseconds
 	jmp loc_41E556
 
 loc_41E594:
@@ -36759,7 +36777,7 @@ loc_41E5B0:
 	jz loc_41E490
 	mov eax, dword_56428C
 	mov edx, esi
-	call sub_48BA80
+	call addToListHead
 	mov eax, [esi+4]
 	add esp, 14h
 	pop ebp
@@ -36845,9 +36863,9 @@ loc_41E6A5:
 	mov eax, dword_56428C
 	call sub_48BFFC
 	mov eax, dword [dword_4DB6A0]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword [dword_4DB6A0]
-	call sub_489F60
+	call leaveCriticalSection
 	xor eax, eax
 	mov [esp+424h], eax
 	lea eax, [esp+424h]
@@ -36985,7 +37003,7 @@ loc_41E856:
 	jmp loc_41E606
 
 loc_41E85D:
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	mov edx, [esp]
 	cmp eax, [edx+34h]
 	jg loc_41E62E
@@ -36993,18 +37011,18 @@ loc_41E85D:
 
 loc_41E873:
 	mov eax, 1
-	call sub_489B9C
+	call sleepMilliseconds
 	jmp loc_41E67B
 
 loc_41E882:
 	lea edx, [eax+20h]
 	mov ebx, [esp+42Ch]
 	lea eax, [esp+414h]
-	call sub_48A980
+	call copyMemory
 	mov eax, [esp]
 	mov eax, [eax+1Ch]
 	call sub_41EB50
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	mov ebx, dword [dword_4DABCC]
 	shl ebx, 2
 	mov edx, [esp]
@@ -37049,7 +37067,7 @@ loc_41E919:
 	mov edx, ebx
 	call dword [ebx+18h]
 	mov eax, dword_564270
-	call sub_48BA80
+	call addToListHead
 	pop edx
 	pop ecx
 	pop ebx
@@ -37073,7 +37091,7 @@ sub_41E940: ;SUBROUTINE
 
 loc_41E957:
 	mov eax, dword [dword_4DB6A0]
-	call sub_489F48
+	call enterCriticalSection
 	xor eax, eax
 	push esi ; flags
 	mov ax, [ebx+6]
@@ -37096,7 +37114,7 @@ loc_41E957:
 
 loc_41E99B:
 	mov eax, dword [dword_4DB6A0]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, esi
 	pop esi
 	pop ecx
@@ -37109,7 +37127,7 @@ loc_41E9AB:
 	add [ebx+8], eax
 	sub [ebx+6], ax
 	mov eax, dword [dword_4DB6A0]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, esi
 	pop esi
 	pop ecx
@@ -37127,7 +37145,7 @@ sub_41E9D0: ;SUBROUTINE
 	mov esi, edx
 	mov eax, dword [dword_4DB6A0]
 	mov ebp, [edx+10h]
-	call sub_489F48
+	call enterCriticalSection
 	push 2 ; flags
 	push 2 ; len
 	lea eax, [esp+8]
@@ -37149,7 +37167,7 @@ loc_41EA13:
 
 loc_41EA18:
 	mov eax, dword [dword_4DB6A0]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, edi
 	add esp, 404h
 	pop ebp
@@ -37345,7 +37363,7 @@ loc_41EBD0:
 loc_41EBDA:
 	mov edx, 10h
 	mov eax, esp
-	call sub_48A01C
+	call clearMemory
 	xor eax, eax
 	mov ax, si
 	mov edx, 2
@@ -37428,24 +37446,24 @@ loc_41ECA7:
 	push 0
 	xor edx, edx
 	mov eax, aClosepktconn ; "ClosePktConn"
-	call sub_48B724
+	call logPacket
 	jmp loc_41EC5B
 
 loc_41ECC1:
 	mov eax, 1
-	call sub_483410
+	call waitTicks
 	jmp loc_41EC81
 
 loc_41ECCD:
 	mov eax, 3
-	call sub_483410
+	call waitTicks
 	mov eax, edi
 	call dword [ebp+4]
 
 loc_41ECDC:
 	mov eax, dword_564270
 	mov edx, edi
-	call sub_48BA80
+	call addToListHead
 
 loc_41ECE8:
 	mov eax, dword_564270
@@ -37468,25 +37486,25 @@ loc_41ED01:
 	cmp dword [edi+4], 0
 	jz loc_41ECE8
 	push aClosepacketcon ; "closepacketconnection - DID NOT FIND AC"...
-	call sub_48EC20
+	call printDebugText
 	add esp, 4
 	jmp loc_41ECE8
 
 loc_41ED16:
 	lea eax, [esi+38h]
-	call sub_48BA6C
+	call destroyLinkedList
 	lea eax, [esi+54h]
-	call sub_48BA6C
+	call destroyLinkedList
 	lea eax, [esi+78h]
-	call sub_48BA6C
+	call destroyLinkedList
 	lea eax, [esi+94h]
-	call sub_48BA6C
+	call destroyLinkedList
 	mov eax, [esi+14h]
-	call sub_489F74
+	call deleteCriticalSection
 	cmp byte [esi+0Ch], 0
 	jz loc_41ED55
 	mov eax, esi
-	call sub_4848FC
+	call freeMemory
 	mov dword [edi+10h], 0
 
 loc_41ED55:
@@ -37526,7 +37544,7 @@ loc_41ED85:
 	push ebx
 	xor edx, edx
 	mov eax, aConntimeout ; "conntimeout"
-	call sub_48B724
+	call logPacket
 
 loc_41EDAD:
 	mov eax, edi
@@ -37548,7 +37566,7 @@ loc_41EDBB:
 	push 1
 	xor ebx, ebx
 	mov eax, aFailedconn ; "failedconn"
-	call sub_48B724
+	call logPacket
 
 loc_41EDDD:
 	mov eax, esi
@@ -37572,7 +37590,7 @@ loc_41EDEF:
 	push 0
 	xor edx, edx
 	mov eax, aProcessconn ; "processconn"
-	call sub_48B724
+	call logPacket
 	jmp loc_41ED85
 
 loc_41EE0C:
@@ -37630,7 +37648,7 @@ loc_41EE70:
 loc_41EE77:
 	mov esi, [eax+10h]
 	lea eax, [esi+38h]
-	call sub_48BAFC
+	call takeListHead
 	mov ebp, [esi+8]
 	mov edi, eax
 	cmp ecx, ebp
@@ -37640,7 +37658,7 @@ loc_41EE77:
 	push aSendpacketTooM ; "sendpacket - TOO MUCH DATA TO FIT INTO "...
 	mov dword [dword_4DB1D8], eax
 	mov dword [dword_4DB1DC], ebx
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 
 loc_41EEAD:
@@ -37655,7 +37673,7 @@ loc_41EEAD:
 	push 1
 	xor edx, edx
 	mov eax, aNobuffers ; "nobuffers"
-	call sub_48B724
+	call logPacket
 	xor eax, eax
 	pop ebp
 	pop edi
@@ -37673,7 +37691,7 @@ loc_41EED7:
 	call sub_41FD00
 	lea eax, [esi+54h]
 	mov edx, edi
-	call sub_48BBA4
+	call insertSortedInList
 	cmp dword [esi+30h], 0
 	jnz loc_41EF1D
 	mov eax, aCNfs2seFron_15 ; "c:\\nfs2se\\frontend\\pc\\eacpkt.c"
@@ -37681,7 +37699,7 @@ loc_41EED7:
 	push aSendpacketSorr ; "sendpacket - SORRY, TOO MANY PACKETS HA"...
 	mov dword [dword_4DB1D8], eax
 	mov dword [dword_4DB1DC], edx
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 
 loc_41EF1D:
@@ -37715,7 +37733,7 @@ sub_41EF30: ;SUBROUTINE
 	push aOpenpacketconn ; "openpacketconnection - MAXIMUM SUPPORTE"...
 	mov dword [dword_4DB1D8], edi
 	mov dword [dword_4DB1DC], ebp
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 8
 
 loc_41EF8B:
@@ -37728,7 +37746,7 @@ loc_41EF8B:
 	push aOpenpacketco_0 ; "openpacketconnection - CALLED WITH AN A"...
 	mov dword [dword_4DB1D8], ebx
 	mov dword [dword_4DB1DC], edi
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 
 loc_41EFB8:
@@ -37745,7 +37763,7 @@ loc_41EFB8:
 	mov dword [dword_4DB1DC], edi
 
 loc_41EFEA:
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 
 loc_41EFF2:
@@ -37803,7 +37821,7 @@ loc_41F047:
 	mov edx, eax
 	mov eax, aPktbuf ; "PKTBUF"
 	mov [esp+0Ch], ecx
-	call sub_484498
+	call allocateMemory
 	mov edi, eax
 
 loc_41F0AD:
@@ -37830,7 +37848,7 @@ loc_41F0AD:
 	inc eax
 	mov dword [dword_4D4BC4], eax
 	mov dword [edi+10h], 0
-	call sub_489EF8
+	call createCriticalSection
 	mov dword [edi+30h], 1
 	mov dword [edi+34h], 0
 	xor ebx, ebx
@@ -37838,21 +37856,21 @@ loc_41F0AD:
 	lea eax, [edi+38h]
 	xor edx, edx
 	mov [esp], eax
-	call sub_48BA2C
+	call initLinkedList
 	lea eax, [edi+54h]
 	mov edx, sub_41F740
 	mov ebx, edi
-	call sub_48BA2C
+	call initLinkedList
 	mov edx, sub_41F740
 	lea eax, [edi+78h]
 	mov dword [edi+70h], 1
 	mov ebx, edi
 	mov dword [edi+74h], 1
-	call sub_48BA2C
+	call initLinkedList
 	lea eax, [edi+94h]
 	mov edx, sub_41F740
 	mov ebx, edi
-	call sub_48BA2C
+	call initLinkedList
 	mov eax, [esp+14h]
 	add eax, 15h
 	and al, 0FCh
@@ -37872,7 +37890,7 @@ loc_41F17E:
 	add ecx, eax
 	mov eax, ebx
 	mov dword [edx+8], 0
-	call sub_48BA80
+	call addToListHead
 	jmp loc_41F17E
 
 loc_41F1B5:
@@ -37893,7 +37911,7 @@ loc_41F1C2:
 	push aOpenpacketco_2 ; "openpacketconnection - PACKETSIZE IS GR"...
 	mov dword [dword_4DB1D8], edx
 	mov dword [dword_4DB1DC], ebx
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 	jmp loc_41EF8B
 
@@ -37951,7 +37969,7 @@ loc_41F272:
 	mov [edx+4], eax
 	mov eax, [esp+20h]
 	mov dword [edx+8], 0
-	call sub_48BBA4
+	call insertSortedInList
 	jmp loc_41F272
 
 loc_41F2A8:
@@ -37968,7 +37986,7 @@ loc_41F2A8:
 	push aPacketlayer_ti ; "packetlayer_timeout - MUST BE NONZERO\n"
 	mov dword [dword_4DB1D8], ecx
 	mov dword [dword_4DB1DC], ebx
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 
 loc_41F2E9:
@@ -37981,7 +37999,7 @@ loc_41F2E9:
 	mov dword [esi+4], 3B9ACA00h
 	mov eax, dword_56428C
 	mov edx, esi
-	call sub_48BA80
+	call addToListHead
 	cmp dword [dword_4DBAB8], 1
 	jge loc_41F420
 
@@ -38015,7 +38033,7 @@ loc_41F340:
 	push ebp
 	mov edx, ebp
 	mov eax, aConnAborted ; "conn aborted"
-	call sub_48B724
+	call logPacket
 
 loc_41F368:
 	cmp ebp, [esi+4]
@@ -38049,7 +38067,7 @@ loc_41F390:
 	push ebp
 	xor edx, edx
 	mov eax, aConnInactive ; "conn inactive"
-	call sub_48B724
+	call logPacket
 
 loc_41F3B7:
 	mov dword [esi+4], 0
@@ -38076,7 +38094,7 @@ loc_41F3C7:
 	push ecx
 	xor edx, edx
 	mov eax, aOpenpktconnSuc ; "OpenPktConn Success"
-	call sub_48B724
+	call logPacket
 
 loc_41F40A:
 	test edi, edi
@@ -38098,7 +38116,7 @@ loc_41F420:
 	push 0
 	xor edx, edx
 	mov eax, aOpenpktconn ; "OpenPktConn"
-	call sub_48B724
+	call logPacket
 	jmp loc_41F31E
 
 loc_41F43D:
@@ -38120,7 +38138,7 @@ loc_41F454:
 	push 0
 	xor edx, edx
 	mov eax, aConnectFailed ; "connect failed"
-	call sub_48B724
+	call logPacket
 	jmp loc_41F3C7
 
 loc_41F47C:
@@ -38134,7 +38152,7 @@ loc_41F47C:
 	push 0
 	xor edx, edx
 	mov eax, aOpenpktconnFai ; "OpenPktConn Failed"
-	call sub_48B724
+	call logPacket
 
 loc_41F49D:
 	mov eax, dword_56428C
@@ -38147,7 +38165,7 @@ loc_41F49D:
 	test ebp, ebp
 	jz loc_41F4CB
 	mov eax, edi
-	call sub_4848FC
+	call freeMemory
 	mov dword [esi+10h], 0
 
 loc_41F4CB:
@@ -38217,7 +38235,7 @@ loc_41F558:
 	push 0
 	mov cl, [esi+0Dh]
 	mov eax, aRecv ; "recv"
-	call sub_48B724
+	call logPacket
 
 loc_41F57E:
 	mov eax, [ebp-4]
@@ -38229,7 +38247,7 @@ loc_41F57E:
 	test eax, eax
 	jz loc_41F68B
 	mov eax, [edi+6Ch]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, [edi+74h]
 	lea edx, [eax+1]
 	mov [edi+74h], edx
@@ -38237,10 +38255,10 @@ loc_41F57E:
 	inc dword [edi+70h]
 	mov eax, [edi+6Ch]
 	mov edx, esi
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, [ebp-8]
 	mov dword [esi+8], 0
-	call sub_48BBA4
+	call insertSortedInList
 	mov eax, [ebp-0Ch]
 	mov edx, [edi+70h]
 	call sub_48BF0C
@@ -38284,7 +38302,7 @@ loc_41F61B:
 	mov eax, aGrbg ; "grbg"
 
 loc_41F642:
-	call sub_48B724
+	call logPacket
 
 loc_41F647:
 	lea eax, [edi+78h]
@@ -38312,7 +38330,7 @@ loc_41F662:
 	push 0
 	xor edx, edx
 	mov eax, aRecvnotify ; "recvnotify"
-	call sub_48B724
+	call logPacket
 	jmp loc_41F506
 
 loc_41F67F:
@@ -38330,12 +38348,12 @@ loc_41F68B:
 	push 1
 	xor ebx, ebx
 	mov eax, aDeny ; "deny"
-	call sub_48B724
+	call logPacket
 
 loc_41F6AB:
 	mov eax, [ebp-14h]
 	mov edx, esi
-	call sub_48BBA4
+	call insertSortedInList
 	jmp loc_41F5D7
 
 loc_41F6BA:
@@ -38479,7 +38497,7 @@ loc_41F7D4:
 	mov edx, [edi+1Ch]
 	mov ebx, esi
 	lea eax, [edx+ebp]
-	call sub_48A980
+	call copyMemory
 	mov [edi+24h], esi
 
 loc_41F7F2:
@@ -38627,7 +38645,7 @@ loc_41F8F4:
 	push 1
 	xor edx, edx
 	mov eax, aCloseconnmsg ; "closeconnmsg"
-	call sub_48B724
+	call logPacket
 
 loc_41F92A:
 	mov eax, edi
@@ -38651,10 +38669,10 @@ loc_41F936:
 	lea edx, [eax+0Ch]
 	mov ebx, ecx
 	mov eax, ebp
-	call sub_48A980
+	call copyMemory
 	mov edx, [esp+0Ch]
 	lea eax, [edi+94h]
-	call sub_48BBA4
+	call insertSortedInList
 	mov eax, [esp+4]
 	inc dword [eax]
 	cmp dword [dword_4DBAB8], 3
@@ -38669,7 +38687,7 @@ loc_41F936:
 	lea edx, [eax+4]
 	mov cl, [eax+0Dh]
 	mov eax, aQdat ; "qdat"
-	call sub_48B724
+	call logPacket
 	jmp loc_41F866
 
 loc_41F9B7:
@@ -38727,7 +38745,7 @@ sub_41FA00: ;SUBROUTINE
 	push 1
 	xor edx, edx
 	mov eax, aShutdownconn ; "shutdownconn"
-	call sub_48B724
+	call logPacket
 
 loc_41FA28:
 	mov eax, dword_56428C
@@ -38747,7 +38765,7 @@ loc_41FA28:
 	push 1
 	xor edx, edx
 	mov eax, aDisconnect ; "disconnect"
-	call sub_48B724
+	call logPacket
 
 loc_41FA5D:
 	mov dword [esi+4], 0
@@ -38758,7 +38776,7 @@ loc_41FA5D:
 	mov edx, esi
 	call dword [esi+18h]
 	mov eax, dword_564270
-	call sub_48BA80
+	call addToListHead
 	cmp dword [dword_4DBAB8], 2
 	jge loc_41FA8C
 
@@ -38779,7 +38797,7 @@ loc_41FA8C:
 	push 1
 	xor edx, edx
 	mov eax, aConnclosed ; "connclosed"
-	call sub_48B724
+	call logPacket
 	jmp loc_41FA86
 
 loc_41FAA6:
@@ -38792,7 +38810,7 @@ loc_41FAA6:
 	push 1
 	xor edx, edx
 	mov eax, aDupShutdown ; "dup shutdown"
-	call sub_48B724
+	call logPacket
 	pop edi
 	pop esi
 	pop edx
@@ -38842,7 +38860,7 @@ loc_41FB1D:
 	push 1
 	xor ebx, ebx
 	mov eax, aNakr ; "nakr"
-	call sub_48B724
+	call logPacket
 	mov dword [edi+8], 0
 	add esp, 4
 	pop edi
@@ -38900,7 +38918,7 @@ loc_41FBA1:
 	push 0
 	xor ebx, ebx
 	mov eax, aAckr ; "ackr"
-	call sub_48B724
+	call logPacket
 	jmp loc_41FB87
 
 loc_41FBBD:
@@ -38914,17 +38932,17 @@ loc_41FBBD:
 	push 0
 	xor ebx, ebx
 	mov eax, aAckQ ; "ack?"
-	call sub_48B724
+	call logPacket
 	jmp loc_41FB87
 
 loc_41FBE2:
 	mov eax, ecx
-	call sub_48BAFC
+	call takeListHead
 	test eax, eax
 	jz loc_41FB99
 	mov edx, eax
 	mov eax, ebx
-	call sub_48BA80
+	call addToListHead
 	jmp loc_41FB8D
 ;sub_41FB50 endp
 
@@ -38960,7 +38978,7 @@ loc_41FC1F:
 	push 1
 	xor ebx, ebx
 	mov eax, aNakt ; "NAKt"
-	call sub_48B724
+	call logPacket
 	pop ecx
 
 loc_41FC44:
@@ -39083,7 +39101,7 @@ sub_41FD00: ;SUBROUTINE
 	mov eax, aHold ; "hold"
 
 loc_41FD59:
-	call sub_48B724
+	call logPacket
 
 loc_41FD5E:
 	cmp dword [ebp-10h], 0
@@ -39140,7 +39158,7 @@ loc_41FD7C:
 	mov eax, aRsnd ; "rsnd"
 
 loc_41FDE6:
-	call sub_48B724
+	call logPacket
 
 loc_41FDEB:
 	mov dword [ebp-10h], 1
@@ -39206,13 +39224,13 @@ sub_41FE70: ;SUBROUTINE
 	mov edi, ebx
 	lea ebp, [eax+12h]
 	mov eax, [edx+6Ch]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, [edx+30h]
 	lea ebx, [eax+1]
 	mov [edx+30h], ebx
 	mov [esi+4], eax
 	mov eax, [edx+6Ch]
-	call sub_489F60
+	call leaveCriticalSection
 	mov dword [esi+8], 0FFFFFFFFh
 	mov ebx, ecx
 	mov dl, [esi+4]
@@ -39222,7 +39240,7 @@ sub_41FE70: ;SUBROUTINE
 	mov [esi+0Eh], dl
 	mov edx, ebp
 	mov [esi+0Dh], cl
-	call sub_48A980
+	call copyMemory
 	pop ebp
 	pop edi
 	pop esi
@@ -39270,7 +39288,7 @@ loc_41FEFE:
 	push 0
 	lea edx, [esp+0Ch]
 	mov eax, aAckt ; "ACKt"
-	call sub_48B724
+	call logPacket
 	pop ebx
 	mov al, [esp]
 	and al, 7Fh
@@ -39398,7 +39416,7 @@ loc_420FFD:
 	mov [esp], ah
 	xor eax, eax
 	mov [esp+2], cx
-	call sub_464070
+	call sendToPlayers
 
 loc_421027:
 	mov ecx, 1
@@ -39551,7 +39569,7 @@ loc_421229:
 	jz loc_42125E
 	cmp dword [esp+18h], 0
 	jz loc_42130F
-	cmp word word_513448[edi*2], 0
+	cmp word playerDropState[edi*2], 0
 	jz loc_4212BB
 
 loc_42125E:
@@ -39704,7 +39722,7 @@ loc_4213B5:
 	mov ecx, 0Eh
 	movsx ebx, ax
 	mov eax, esi
-	call sub_4054E0
+	call drawAlignedText
 	jmp loc_421363
 
 loc_4213EB:
@@ -39716,7 +39734,7 @@ loc_4213EB:
 	mov ebx, dword word_4D4C22[ebx]
 	push 3
 	sar ebx, 10h
-	call sub_4054E0
+	call drawAlignedText
 	jmp loc_421363
 ;sub_4211E0 endp
 
@@ -39791,7 +39809,7 @@ sub_4214D0: ;SUBROUTINE
 	mov edi, edx
 	mov ebp, ebx
 	mov [esp], edx
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jz loc_421534
 	cmp byte [byte_51345F], 1
 	jnz loc_421534
@@ -39820,7 +39838,7 @@ loc_421523:
 	mov ebx, ebp
 	mov edx, edi
 	mov eax, dword dword_513080[esi]
-	call sub_464070
+	call sendToPlayers
 	jmp loc_42151D
 
 loc_421534:
@@ -39887,7 +39905,7 @@ loc_4215D0:
 	push aUnknownErrorAc ; "Unknown Error acquiring device %d\n"
 	mov dword [dword_4DB1D8], ecx
 	mov dword [dword_4DB1DC], ebx
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 8
 	xor eax, eax
 	pop ebx
@@ -42620,7 +42638,7 @@ loc_4230E6:
 	add eax, 18h
 	mov edx, ebp
 	add eax, edi
-	call sub_48A980
+	call copyMemory
 	cmp ecx, esi
 	jl loc_42312E
 
@@ -42646,7 +42664,7 @@ loc_42312E:
 	add eax, esi
 	sub ebx, ecx
 	add eax, 18h
-	call sub_48A980
+	call copyMemory
 	mov eax, dword [dword_4D4C6C]
 	add esp, 0Ch
 	pop ebp
@@ -43040,12 +43058,12 @@ loc_4234D6:
 
 loc_4234F3:
 	mov eax, ecx
-	call sub_4848FC
+	call freeMemory
 	jmp loc_4234D6
 
 loc_4234FC:
 	mov eax, ebx
-	call sub_4848FC
+	call freeMemory
 	xor esi, esi
 	mov dword [dword_4D4C68], esi
 	mov dword [dword_4D4C6C], esi
@@ -43085,7 +43103,7 @@ loc_42354D:
 	mov dword [dword_4DB1D8], ebx
 	mov ebx, 20h
 	mov dword [dword_4DB1DC], ebp
-	call sub_484498
+	call allocateMemory
 	mov dword [dword_4D4C68], eax
 	test eax, eax
 	jnz loc_4235A7
@@ -43095,18 +43113,18 @@ loc_42354D:
 	push aOutOfMemoryReq ; "Out of Memory, requested (%d)\n"
 	mov dword [dword_4DB1D8], eax
 	mov dword [dword_4DB1DC], edx
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 8
 
 loc_4235A7:
 	mov edx, 10C8h
 	mov eax, dword [dword_4D4C68]
 	mov ebx, 20h
-	call sub_48A01C
+	call clearMemory
 	mov edx, dword [dword_4D4C68]
 	mov eax, ecx
 	add edx, 8
-	call sub_48A980
+	call copyMemory
 	mov eax, dword [dword_4D4C68]
 	mov ebx, aCNfs2seFron_12 ; "c:\\nfs2se\\frontend\\pc\\editor.c"
 	mov edx, 180h
@@ -43117,7 +43135,7 @@ loc_4235A7:
 	mov ebx, 20h
 	mov eax, aEdittext ; "edittext"
 	mov dword [dword_4DB1DC], esi
-	call sub_484498
+	call allocateMemory
 	mov dword [dword_4D4C6C], eax
 	test eax, eax
 	jz loc_423661
@@ -43125,7 +43143,7 @@ loc_4235A7:
 loc_423608:
 	mov edx, 180h
 	mov eax, dword [dword_4D4C6C]
-	call sub_48A01C
+	call clearMemory
 	mov eax, dword [dword_4D4C6C]
 	mov edx, [ecx+4]
 	mov [eax], edx
@@ -43144,7 +43162,7 @@ loc_423632:
 	push aEditorAlreadyO ; "Editor already open - "
 	mov dword [dword_4DB1D8], ebx
 	mov dword [dword_4DB1DC], esi
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 	jmp loc_423535
 
@@ -43159,7 +43177,7 @@ loc_423661:
 	push aOutOfMemoryReq ; "Out of Memory, requested (%d)\n"
 	mov dword [dword_4DB1D8], edi
 	mov dword [dword_4DB1DC], ebp
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 8
 	jmp loc_423608
 ;sub_423520 endp
@@ -43209,7 +43227,7 @@ loc_4236E5:
 	call sub_4879AE
 	mov eax, 2F8h
 	mov edx, word_512F86
-	call sub_402CD0
+	call showMessageBox
 	mov eax, ecx
 	call strcmp_
 	test eax, eax
@@ -43252,7 +43270,7 @@ sub_423750: ;SUBROUTINE
 	sub esp, 0A74h
 	mov eax, 2EAh
 	mov edx, esp
-	call sub_41B710
+	call getText
 	mov ebx, eax
 	mov eax, a_num ; "*.num"
 	call sub_4099A0
@@ -43474,7 +43492,7 @@ sub_4239B0: ;SUBROUTINE
 	push edi
 	mov edi, edx
 	xor edx, edx
-	call sub_486F40
+	call loadFile
 	mov edx, eax
 	test eax, eax
 	jnz loc_4239C2
@@ -43501,7 +43519,7 @@ loc_4239C6:
 loc_4239DE:
 	pop edi
 	mov eax, edx
-	call sub_4848FC
+	call freeMemory
 	pop esi
 	pop edi
 	ret
@@ -43533,7 +43551,7 @@ sub_4239F0: ;SUBROUTINE
 
 loc_423A15:
 	mov eax, 2F3h
-	call sub_402CD0
+	call showMessageBox
 	pop edi
 	pop esi
 	pop ecx
@@ -43575,18 +43593,18 @@ loc_423BCC:
 
 loc_423BE4:
 	push 2
-	call sub_497680
-	call sub_49769C
-	mov eax, dword [dword_4D4D24]
-	call sub_4825A8
-	mov eax, dword [dword_4D4D24]
+	call selectRenderBuffer
+	call clearRenderBuffer
+	mov eax, dword [menuDrawBuffer]
+	call selectDrawBuffer
+	mov eax, dword [menuDrawBuffer]
 	mov eax, [eax+20h]
 	call sub_426B70
 	mov eax, dword [dword_4D4C7C]
 	mov edx, dword [dword_4D4C80]
 	sub eax, 7
 	call sub_4267C0
-	call sub_4976B8
+	call showRenderBuffer
 	jmp loc_423BCC
 ;sub_423B90 endp
 
@@ -43607,7 +43625,7 @@ loc_423C4F:
 	push esi
 	mov eax, ebx
 	xor esi, esi
-	call sub_482DA0
+	call freeDrawBuffer
 	mov dword [dword_4E8AF8], esi
 	pop esi
 
@@ -43625,14 +43643,14 @@ loc_423C6A:
 loc_423C7A:
 	mov eax, edx
 	xor ecx, ecx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4D4C78], ecx
 	jmp loc_423C4F
 
 loc_423C8B:
 	mov eax, edi
 	xor ebp, ebp
-	call sub_482DA0
+	call freeDrawBuffer
 	mov dword [dword_4E8AFC], ebp
 	pop ebp
 	pop edi
@@ -43642,7 +43660,8 @@ loc_423C8B:
 	ret
 ;sub_423C40 endp
 
-sub_423CA0: ;SUBROUTINE
+;Selects the menu item under the mouse pointer, or none (64h) when there is none, eax = menu, returns 1 when the selection changed
+selectMenuItemUnderMouse: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -43713,7 +43732,7 @@ loc_423D39:
 loc_423D4A:
 	mov edx, 2Dh
 	mov eax, 1
-	call sub_4423F0
+	call playMenuSound
 	mov ax, word (dword_4E89B6+2)[ecx*2]
 	mov ecx, 1
 	mov [ebp+0Ah], ax
@@ -43749,7 +43768,7 @@ loc_423D91:
 	pop ecx
 	pop ebx
 	ret
-;sub_423CA0 endp
+;selectMenuItemUnderMouse endp
 
 sub_423DC0: ;SUBROUTINE
 	push esi
@@ -43818,12 +43837,12 @@ loc_423E21:
 loc_423E34:
 	mov eax, [edx]
 	sar eax, 10h
-	call sub_41B670
+	call getTextX
 	add eax, 3
 	mov dword [dword_4D4C7C], eax
 	mov eax, [edx]
 	sar eax, 10h
-	call sub_41B650
+	call getTextY
 	add eax, 0Dh
 	mov bl, [edx+9]
 	mov dword [dword_4D4C80], eax
@@ -43860,7 +43879,7 @@ sub_423EA0: ;SUBROUTINE
 loc_423EBB:
 	mov edx, aPtr0 ; "ptr0"
 	mov eax, dword [dword_4D4C78]
-	call sub_482EB4
+	call findShape
 	mov edx, ebp
 	mov ecx, eax
 	call sub_426890
@@ -43874,7 +43893,7 @@ loc_423EBB:
 	test ebx, ebx
 	jz loc_423EF2
 	mov eax, ebx
-	call sub_482DA0
+	call freeDrawBuffer
 
 loc_423EF2:
 	lea edx, [ecx+0Ah]
@@ -43886,7 +43905,7 @@ loc_423EF2:
 	test esi, esi
 	jz loc_423F15
 	mov eax, esi
-	call sub_482DA0
+	call freeDrawBuffer
 
 loc_423F15:
 	lea edx, [ecx+0Ah]
@@ -43898,7 +43917,7 @@ loc_423F15:
 	xor edx, edx
 	mov eax, dword [dword_4E8AF8]
 	xor edi, edi
-	call sub_4825A8
+	call selectDrawBuffer
 	mov [esp+100h], edi
 	mov eax, [ebp+0Ch]
 	mov word [word_4E8C06], dx
@@ -43921,7 +43940,7 @@ loc_423F55:
 	jnz loc_423F4C
 
 loc_423F6E:
-	call sub_4824BC
+	call deselectDrawBuffer
 	mov eax, ebp
 	mov edi, sub_4242E0
 	call sub_423E10
@@ -43944,7 +43963,7 @@ loc_423F92:
 	add esp, 0Ch
 	mov edx, 20h
 	mov eax, dword_4E8B0C
-	call sub_486F40
+	call loadFile
 	mov dword [dword_4D4C78], eax
 	jmp loc_423EBB
 
@@ -43958,7 +43977,7 @@ loc_423FC4:
 	add edx, 4
 	mov word (dword_4E89B6+2)[eax*2], cx
 	mov eax, dword [dword_4D40B8]
-	call sub_482EB4
+	call findShape
 	mov ecx, eax
 	cmp ebp, off_4D3CFC
 	jnz loc_424230
@@ -44001,7 +44020,7 @@ loc_424072:
 	mov eax, [edx]
 	sar eax, 10h
 	mov edi, esp
-	call sub_41B710
+	call getText
 	mov esi, eax
 	push edi
 
@@ -44021,7 +44040,7 @@ loc_4240B8:
 	pop edi
 	mov eax, [edx]
 	sar eax, 10h
-	call sub_41B650
+	call getTextY
 	mov ecx, dword [byte_4E8C04]
 	sar ecx, 10h
 	mov word (dword_4E8AA6+2)[ecx*2], ax
@@ -44048,13 +44067,13 @@ loc_4240B8:
 loc_42411F:
 	mov eax, [edx]
 	sar eax, 10h
-	call sub_41B670
+	call getTextX
 	mov ecx, dword [byte_4E8C04]
 	sar ecx, 10h
 	add eax, 0Ch
 	mov word (dword_4E8A06+2)[ecx*2], ax
 	mov eax, esp
-	call sub_482424
+	call getTextWidth
 	mov cx, word (dword_4E8A06+2)[ecx*2]
 	sub ecx, eax
 	mov eax, dword [byte_4E8C04]
@@ -44106,12 +44125,12 @@ loc_4241E6:
 	jz loc_42411F
 	mov eax, [edx]
 	sar eax, 10h
-	call sub_41B670
+	call getTextX
 	mov ecx, dword [byte_4E8C04]
 	sar ecx, 10h
 	mov word (dword_4E8A56+2)[ecx*2], ax
 	mov eax, esp
-	call sub_482424
+	call getTextWidth
 	mov cx, word (dword_4E8A56+2)[ecx*2]
 	add ecx, eax
 	mov eax, dword [byte_4E8C04]
@@ -44261,7 +44280,7 @@ loc_424344:
 	mov ebp, eax
 	mov eax, esi
 	call sub_493BB4
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	mov dword [dword_4EB570], eax
 
 loc_4243B6:
@@ -44270,7 +44289,7 @@ loc_4243B6:
 	mov esi, eax
 	test eax, eax
 	jnz loc_4243DD
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	mov ebx, dword [dword_4EB570]
 	mov edx, eax
 	mov eax, dword [dword_4DABCC]
@@ -44289,7 +44308,7 @@ loc_4243E5:
 	push aShowdctNoDctCh ; "SHOWDCT: No DCT chunks found!\n"
 	mov dword [dword_4DB1D8], eax
 	mov dword [dword_4DB1DC], edx
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 
 loc_424407:
@@ -44317,24 +44336,24 @@ loc_424407:
 	mov eax, 0Fh
 	call sub_495854
 	mov ecx, eax
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	mov dword [dword_4EB570], eax
 	xor ebx, ebx
 
 loc_42447A:
 	mov eax, ecx
-	call sub_486040
+	call isSoundStopped
 	test eax, eax
 	jnz loc_424598
 	mov eax, dword [dword_4EB55C]
 	cmp ebx, eax
 	jnz loc_424598
-	call sub_483EB0
+	call runPeriodicTasks
 	call sub_4958A0
 	cmp eax, dword [dword_4EB580]
 	jle loc_4244B7
 	mov dword [dword_4EB580], eax
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	mov dword [dword_4EB570], eax
 
 loc_4244B7:
@@ -44373,7 +44392,7 @@ loc_4244FC:
 
 loc_424514:
 	call sub_424DE0
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	mov edx, dword [dword_4EB570]
 	sub eax, edx
 	mov edx, eax
@@ -44392,7 +44411,7 @@ loc_42454B:
 	push aMovieFileNotFo ; "MOVIE FILE NOT FOUND"
 	mov dword [dword_4DB1D8], edx
 	mov dword [dword_4DB1DC], ecx
-	call sub_4840F0
+	call abortWithMessage
 	mov eax, 1
 	add esp, 4
 	add esp, 0FCh
@@ -44418,7 +44437,7 @@ loc_424598:
 loc_42459D:
 	xor eax, eax
 	call sub_4833E7
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	mov dword [dword_4EB570], eax
 	cmp esi, 0FFFFFFFFh
 	jz loc_424675
@@ -44455,7 +44474,7 @@ loc_4245EA:
 	sar edx, 1Fh
 	idiv ecx
 	call sub_4833E7
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	mov dword [dword_4EB570], eax
 	mov eax, esi
 	mov edx, esi
@@ -44470,7 +44489,7 @@ loc_4245EA:
 
 loc_42463C:
 	call sub_424DE0
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	mov edx, dword [dword_4EB570]
 	sub eax, edx
 	mov edx, eax
@@ -44571,16 +44590,16 @@ sub_424710: ;SUBROUTINE
 	push ebp
 	sub esp, 24h
 	mov eax, dword [dword_4EB54C]
-	call sub_4825A8
+	call selectDrawBuffer
 	push 2
-	call sub_497680
-	call sub_49769C
+	call selectRenderBuffer
+	call clearRenderBuffer
 	push dword [dword_4EB56C] ;Height
 	push dword [dword_4EB578] ;Width
 	push dword [dword_4EB574] ;Decoded frame
 	call movie_frame_draw_wrap
 	add esp, 0Ch
-	call sub_4976B8
+	call showRenderBuffer
 	add esp, 24h
 	pop ebp
 	pop edi
@@ -44595,14 +44614,14 @@ sub_424890: ;SUBROUTINE
 	push ecx
 	push edx
 	mov eax, dword [dword_4EB574]
-	call sub_4848FC
+	call freeMemory
 	mov eax, dword [dword_4EB57C]
-	call sub_4848FC
+	call freeMemory
 	push 0
-	call sub_4976C8
+	call getGraphicsStatus
 	call sub_4975B0
 	mov eax, dword [dword_4EB54C]
-	call sub_482DA0
+	call freeDrawBuffer
 	pop edx
 	pop ecx
 	ret
@@ -44713,7 +44732,7 @@ sub_424970: ;SUBROUTINE
 	mov dword [dword_4DB1D8], edx
 	mov edx, esi
 	mov dword [dword_4DB1DC], ecx
-	call sub_484498
+	call allocateMemory
 	mov edx, 80h
 	mov ebx, dword [dword_4DABE8]
 	mov dword [dword_4EB574], eax
@@ -44722,16 +44741,16 @@ sub_424970: ;SUBROUTINE
 	mov dword [dword_4DB1D8], eax
 	mov edx, esi
 	mov eax, aShowdct ; "SHOWDCT"
-	call sub_484498
+	call allocateMemory
 	mov ebx, 10h
 	mov edx, 40h
 	mov ecx, dword [dword_4DABE8]
 	mov dword [dword_4EB57C], eax
 	mov eax, edx
-	call sub_492820
+	call createDrawBuffer
 	push 0
 	mov dword [dword_4EB54C], eax
-	call sub_4976C8
+	call getGraphicsStatus
 	call sub_4975B0
 	mov edx, [esp+4]
 	add edx, 3Fh
@@ -44975,7 +44994,7 @@ loc_424DD1:
 ;sub_424970 endp
 
 sub_424DE0: ;SUBROUTINE
-	call sub_405960
+	call pollMenuKey
 	test eax, eax
 	jz locret_424E05
 	cmp eax, 4800h
@@ -45025,7 +45044,7 @@ sub_424E60: ;SUBROUTINE
 	mov [esp+54h], edx
 	cmp ecx, 1
 	jl loc_424F08
-	mov ax, word [dword_51220C]
+	mov ax, word [localRacer]
 
 loc_424E8A:
 	cwde
@@ -45086,9 +45105,9 @@ loc_424F0F:
 	mov [esp+70h], eax
 	test eax, eax
 	jz loc_424EFC
-	mov eax, dword [dword_51221C]
+	mov eax, dword [trackFileNumber]
 	mov edx, esp
-	call sub_41A3A0
+	call getTrackIndex
 	movsx esi, ax
 	lea ecx, [esp+58h]
 	mov eax, esi
@@ -45114,7 +45133,7 @@ loc_424F0F:
 	mov eax, [esp+50h]
 	call sub_487958
 	mov eax, [esp+50h]
-	call sub_487950
+	call closeFile
 	mov eax, dword [dword_5121F8+2]
 	sar eax, 10h
 	call sub_41A000
@@ -45149,7 +45168,7 @@ loc_424F0F:
 	mov eax, [eax+21Ch]
 	mov ax, [eax]
 	mov [ebp+0], ax
-	mov ax, word [dword_5121FC]
+	mov ax, word [lapCount]
 	mov [ebp+2], ax
 	mov eax, [esp+78h]
 	mov ebx, esp
@@ -45201,21 +45220,21 @@ loc_424F0F:
 	test ax, ax
 	jnz loc_4250DF
 	mov eax, 2F3h
-	call sub_402CD0
+	call showMessageBox
 
 loc_4250DF:
 	mov ebx, [esp+64h]
 	test ebx, ebx
 	jz loc_4250EE
 	mov eax, ebx
-	call sub_4848FC
+	call freeMemory
 
 loc_4250EE:
 	mov esi, [esp+70h]
 	test esi, esi
 	jz loc_4250FD
 	mov eax, esi
-	call sub_4848FC
+	call freeMemory
 
 loc_4250FD:
 	mov eax, 1
@@ -45303,19 +45322,19 @@ loc_4251C7:
 	mov eax, 0FFFFFF50h
 	mov ecx, 126h
 	mov ebx, 5
-	call sub_48266C
+	call rgbToPixel
 	push eax
 	mov edx, 8Fh
 	mov eax, 0F1h
-	call sub_488620
+	call fillRectangle
 	mov eax, 0FFFFFF50h
 	mov ecx, 5
 	mov ebx, 180h
-	call sub_48266C
+	call rgbToPixel
 	push eax
 	mov edx, 1B0h
 	mov eax, 0F3h
-	call sub_488620
+	call fillRectangle
 	mov ah, byte [byte_512DFB]
 	cmp ah, 2
 	jnz loc_425415
@@ -45328,7 +45347,7 @@ loc_42527A:
 	mov eax, [esp+0DEh]
 	sar eax, 10h
 	add eax, 0C4h
-	call sub_41B710
+	call getText
 	push eax
 	push aS_5 ; "%s"
 	lea eax, [esp+5Ch]
@@ -45390,7 +45409,7 @@ loc_4252CD:
 loc_425320:
 	call sub_4053A0
 	mov eax, 0CEh
-	call sub_41B710
+	call getText
 	push eax
 	lea eax, [esp+8]
 	push eax
@@ -45402,9 +45421,9 @@ loc_425320:
 	push 3
 	mov edx, 0F3h
 	lea eax, [esp+0Ch]
-	call sub_4054E0
+	call drawAlignedText
 	mov eax, 0CDh
-	call sub_41B710
+	call getText
 	push eax
 	lea eax, [esp+8]
 	push eax
@@ -45416,11 +45435,11 @@ loc_425320:
 	push 4
 	mov edx, 273h
 	lea eax, [esp+0Ch]
-	call sub_4054E0
+	call drawAlignedText
 	mov eax, [esp+0DEh]
 	sar eax, 10h
 	add eax, 0C8h
-	call sub_41B710
+	call getText
 	push eax
 	push aS_5 ; "%s"
 	lea eax, [esp+0Ch]
@@ -45431,12 +45450,12 @@ loc_425320:
 	push 3
 	mov eax, 0CCh
 	mov ecx, 12h
-	call sub_41B650
+	call getTextY
 	add eax, 19h
 	mov edx, 0F3h
 	movsx ebx, ax
 	lea eax, [esp+0Ch]
-	call sub_4054E0
+	call drawAlignedText
 
 loc_4253DD:
 	mov eax, [esp+0CAh]
@@ -45467,7 +45486,7 @@ loc_425436:
 	mov eax, [esp+0DEh]
 	sar eax, 10h
 	add eax, 0C4h
-	call sub_41B710
+	call getText
 	push eax
 	push aS_5 ; "%s"
 	lea eax, [esp+0Ch]
@@ -45502,7 +45521,7 @@ loc_425479:
 	mov eax, aPrhdumi ; "prhdumi"
 	lea edx, 0[ecx*4]
 	mov dword [dword_4DB1DC], esi
-	call sub_484498
+	call allocateMemory
 	mov ebx, 20h
 	mov esi, eax
 	mov eax, 2D5h
@@ -45510,7 +45529,7 @@ loc_425479:
 	mov dword [dword_4DB1DC], eax
 	mov eax, aPrhfdumi ; "prhfdumi"
 	mov dword [dword_4DB1D8], edi
-	call sub_484498
+	call allocateMemory
 	mov ebx, 2D6h
 	mov [esp+0B8h], eax
 	lea edx, [ecx+ecx]
@@ -45518,7 +45537,7 @@ loc_425479:
 	mov dword [dword_4DB1DC], ebx
 	mov ebx, 20h
 	mov dword [dword_4DB1D8], edi
-	call sub_484498
+	call allocateMemory
 	mov edi, eax
 	cmp word [esp+0E0h], 3 ; switch 4 cases
 	jbe loc_42557B
@@ -45665,14 +45684,14 @@ loc_425722:
 	push 1
 	mov edx, 0ECh
 	lea eax, [esp+5Ch]
-	call sub_4054E0
+	call drawAlignedText
 	push 4
 	mov ecx, 12h
 	mov ebx, 86h
 	push 1
 	mov edx, 0ECh
 	lea eax, [esp+0Ch]
-	call sub_4054E0
+	call drawAlignedText
 	mov eax, [esp]
 	mov edx, [esp+0BCh]
 	sub edx, eax
@@ -45734,7 +45753,7 @@ loc_425777:
 	mov ebx, [esp+0B0h]
 	mov eax, aDot ; "dot "
 	sub ebx, 3
-	call sub_405B30
+	call drawMenuShape
 	inc word [esp+0DCh]
 	jmp loc_425777
 
@@ -46040,17 +46059,17 @@ loc_425BB0:
 loc_425CA8:
 	mov eax, edi
 	mov edx, [esp+0B8h]
-	call sub_4848FC
+	call freeMemory
 	test edx, edx
 	jz loc_425CC1
 	mov eax, edx
-	call sub_4848FC
+	call freeMemory
 
 loc_425CC1:
 	test esi, esi
 	jz loc_425CCC
 	mov eax, esi
-	call sub_4848FC
+	call freeMemory
 
 loc_425CCC:
 	mov edx, 1
@@ -46098,14 +46117,14 @@ loc_425D26:
 	mov dword [dword_4DB1D8], ebx
 	xor ebx, ebx
 	mov dword [dword_4DB1DC], ebp
-	call sub_484498
+	call allocateMemory
 	mov ebx, [esp+58h]
 	mov ebp, eax
 	mov edx, eax
 	mov eax, [esp+50h]
 	call sub_487958
 	mov eax, [esp+50h]
-	call sub_487950
+	call closeFile
 	mov eax, [esp+6Ah]
 	sar eax, 10h
 	call sub_41A000
@@ -46134,7 +46153,7 @@ loc_425D26:
 	rep movsb
 	pop edi
 	mov eax, ebp
-	call sub_4848FC
+	call freeMemory
 	add esp, 5Ch
 	pop ebp
 	pop edi
@@ -46197,7 +46216,7 @@ loc_425E4F:
 	xor ebx, ebx
 	mov dword [dword_4DB1DC], ecx
 	lea ecx, 0[esi*8]
-	call sub_484498
+	call allocateMemory
 	sub ecx, esi
 	mov ebp, eax
 	shl ecx, 5
@@ -46227,7 +46246,7 @@ loc_425E4F:
 	test ax, ax
 	jnz loc_425EDF
 	mov eax, 2F3h
-	call sub_402CD0
+	call showMessageBox
 
 loc_425EDF:
 	mov ebx, [esp+238Ch]
@@ -46325,7 +46344,7 @@ loc_425F07:
 
 loc_425F73:
 	mov eax, ebx
-	call sub_4848FC
+	call freeMemory
 	mov eax, 1
 	add esp, 2394h
 	pop ebp
@@ -46352,7 +46371,7 @@ sub_425F90: ;SUBROUTINE
 	rep movsd
 	cmp bx, 14h
 	jl loc_426001
-	cmp dword [dword_512228], 1
+	cmp dword [trackBackwards], 1
 	jnz loc_425FE6
 	movsx edx, bx
 	push a_ssf_0 ; ".ssf"
@@ -46388,7 +46407,7 @@ loc_425FE6:
 	jmp loc_425FD2
 
 loc_426001:
-	cmp dword [dword_512228], 1
+	cmp dword [trackBackwards], 1
 	jnz loc_426018
 	movsx edx, bx
 	push a_stf_0 ; ".stf"
@@ -46503,7 +46522,7 @@ loc_426154:
 	mov [ebp+0], eax
 	mov eax, ebp
 	mov dword [dword_4D2098], ebx
-	call sub_410E80
+	call openMenu
 	push ebx
 	mov eax, ecx
 	mov edx, aRec6_1 ; "rec6"
@@ -46520,8 +46539,8 @@ loc_4261B0:
 	xor eax, eax
 	mov ebx, [esp+92h]
 	mov al, byte [byte_512DBA]
-	mov si, word [dword_512228]
-	mov dword [dword_512228], eax
+	mov si, word [trackBackwards]
+	mov dword [trackBackwards], eax
 	mov eax, [esp+8Ah]
 	mov edx, [esp+70h]
 	sar eax, 10h
@@ -46532,26 +46551,26 @@ loc_4261B0:
 	call sub_425CE0
 	movsx eax, si
 	xor esi, esi
-	mov dword [dword_512228], eax
+	mov dword [trackBackwards], eax
 	mov [esp+80h], esi
 
 loc_426209:
-	call sub_4833C7
+	call getTicksSinceLastCall
 	mov esi, [esp+74h]
 	mov edx, 400h
 	xor ecx, ecx
 	xor ebx, ebx
 	add esi, eax
-	call sub_428A20
+	call beginMenuFrame
 	mov eax, [ebp+4]
-	call sub_405B30
+	call drawMenuShape
 	xor eax, eax
 	mov edx, 400h
 	mov al, byte [byte_512DFB]
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [esp+eax*4+50h]
-	call sub_405B30
+	call drawMenuShape
 	mov dl, byte [byte_512DFB]
 	mov [esp+74h], esi
 	cmp dl, 5
@@ -46559,13 +46578,13 @@ loc_426209:
 	cmp byte [byte_512DBA], 1
 	jnz loc_42653D
 	mov eax, 0Dh
-	call sub_41B710
+	call getText
 	push eax
 	mov eax, [esp+8Eh]
 	sar eax, 10h
 	push eax
 	mov eax, 2B8h
-	call sub_41B710
+	call getText
 	push eax
 	push aSDS_0 ; "%s %d (%s)"
 
@@ -46579,15 +46598,15 @@ loc_426296:
 	push 2
 	push 1
 	mov eax, 2B8h
-	call sub_41B650
+	call getTextY
 	movsx ebx, ax
 	mov eax, 2B8h
-	call sub_41B670
+	call getTextX
 	add eax, 1Eh
 	mov ecx, 18h
 	movsx edx, ax
 	lea eax, [esp+8]
-	call sub_4054E0
+	call drawAlignedText
 	mov eax, [esp+86h]
 	sar eax, 10h
 	call sub_41A420
@@ -46600,16 +46619,16 @@ loc_426296:
 	push 2
 	push 1
 	mov eax, 0CCh
-	call sub_41B650
+	call getTextY
 	add eax, 19h
 	movsx ebx, ax
 	mov eax, 2B8h
-	call sub_41B670
+	call getTextX
 	add eax, 1Eh
 	mov ecx, 18h
 	movsx edx, ax
 	lea eax, [esp+8]
-	call sub_4054E0
+	call drawAlignedText
 	mov ecx, [esp+82h]
 	mov ebx, [esp+92h]
 	mov edx, edi
@@ -46618,15 +46637,15 @@ loc_426296:
 	sar ebx, 10h
 	call sub_425130
 	mov eax, ebp
-	call sub_40FA90
-	mov eax, dword [dword_4D4D24]
+	call drawMenuItems
+	mov eax, dword [menuDrawBuffer]
 	mov edx, esi
 	xor ecx, ecx
 	mov eax, [eax+20h]
 	xor ebx, ebx
 	call sub_426B70
 	mov eax, 12h
-	call sub_4274F0
+	call drawTurningTitle
 	cmp dword [dword_4D2310], 0
 	jz loc_42637C
 	mov eax, dword [dword_4D4C7C]
@@ -46635,10 +46654,10 @@ loc_426296:
 	call sub_4267C0
 
 loc_42637C:
-	call sub_4976B8
+	call showRenderBuffer
 	mov eax, ebp
-	call sub_423CA0
-	call sub_405960
+	call selectMenuItemUnderMouse
+	call pollMenuKey
 	mov esi, eax
 	test ax, ax
 	jz loc_426154
@@ -46663,15 +46682,15 @@ loc_4263EF:
 	mov edx, 7Fh
 	xor eax, eax
 	mov ecx, 1
-	call sub_4423F0
+	call playMenuSound
 	xor ebx, ebx
 	xor eax, eax
 	mov [esp+7Ch], ecx
-	call sub_403550
+	call updateNarration
 	xor edx, edx
 	mov eax, 12h
 	xor ecx, ecx
-	call sub_4274F0
+	call drawTurningTitle
 
 loc_42641B:
 	mov ax, [ebp+0Ah]
@@ -46694,9 +46713,9 @@ loc_42641B:
 loc_426466:
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 
 loc_426479:
 	cmp word [ebp+0Ah], 2
@@ -46714,9 +46733,9 @@ loc_426479:
 loc_4264B5:
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 
 loc_4264C8:
 	mov bx, [ebp+0Ah]
@@ -46733,14 +46752,14 @@ loc_4264C8:
 loc_4264FA:
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_4423F0
+	call playMenuSound
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 
 loc_42650D:
 	movsx edx, si
 	mov eax, ebp
-	call sub_410414
+	call handleMenuKey
 	mov [esp+6Ch], eax
 	jmp loc_426154
 
@@ -46764,7 +46783,7 @@ loc_42653D:
 	sar eax, 10h
 	push eax
 	mov eax, 2B8h
-	call sub_41B710
+	call getText
 	push eax
 	push aSD_2 ; "%s %d"
 	lea eax, [esp+0Ch]
@@ -46777,10 +46796,10 @@ loc_42656A:
 	cmp byte [byte_512DBA], 1
 	jnz loc_42659E
 	mov eax, 0Dh
-	call sub_41B710
+	call getText
 	push eax
 	mov eax, 2B8h
-	call sub_41B710
+	call getText
 	push eax
 	mov eax, [esp+92h]
 	sar eax, 10h
@@ -46790,7 +46809,7 @@ loc_42656A:
 
 loc_42659E:
 	mov eax, 2B8h
-	call sub_41B710
+	call getText
 	push eax
 	mov eax, [esp+8Eh]
 	sar eax, 10h
@@ -46917,7 +46936,7 @@ loc_42675B:
 	jz loc_426732
 	movsx edx, si
 	mov eax, ebp
-	call sub_410414
+	call handleMenuKey
 	mov [esp+6Ch], eax
 	jmp loc_426154
 
@@ -46925,16 +46944,16 @@ loc_426774:
 	test edi, edi
 	jz loc_42677F
 	mov eax, edi
-	call sub_4848FC
+	call freeMemory
 
 loc_42677F:
 	xor eax, eax
-	call sub_403550
+	call updateNarration
 	xor ecx, ecx
 	xor ebx, ebx
 	xor edx, edx
 	mov eax, 12h
-	call sub_4274F0
+	call drawTurningTitle
 	xor ecx, ecx
 	mov eax, [esp+6Ch]
 	mov dword [dword_4D2098], ecx
@@ -47049,21 +47068,21 @@ loc_4268A1:
 	mov edx, esi
 	xor ecx, ecx
 	mov eax, esi
-	call sub_492820
+	call createDrawBuffer
 	mov esi, eax
-	call sub_4825A8
-	cmp byte [byte_4DB25C], 8
+	call selectDrawBuffer
+	cmp byte [drawBitsPerPixel], 8
 	jnz loc_426949
 	mov eax, 0FFh
 
 loc_4268F8:
-	call sub_482740
+	call fillClipRectangle
 	mov eax, edi
 	xor ebx, ebx
 	xor edx, edx
 	mov ecx, 1
 	call sub_483460
-	call sub_4824BC
+	call deselectDrawBuffer
 	mov edx, 6Dh
 	mov eax, [esi+20h]
 	xor ebx, ebx
@@ -47076,9 +47095,9 @@ loc_4268F8:
 	push edi
 	call sub_49755C
 	mov eax, ebx
-	call sub_4848FC
+	call freeMemory
 	mov eax, esi
-	call sub_482DA0
+	call freeDrawBuffer
 	pop ebx
 	pop esi
 	pop edi
@@ -47189,10 +47208,10 @@ sub_426A60: ;SUBROUTINE
 	mov ebp, eax
 	xor ecx, ecx
 	mov eax, edx
-	call sub_492820
+	call createDrawBuffer
 	mov ecx, 20h
 	mov esi, eax
-	call sub_4825A8
+	call selectDrawBuffer
 	xor ebx, ebx
 	push 20h
 	xor edx, edx
@@ -47240,7 +47259,7 @@ sub_426A60: ;SUBROUTINE
 	push 1
 	call sub_497D6C
 	mov eax, esi
-	call sub_482DA0
+	call freeDrawBuffer
 	add esp, 0Ch
 	pop ebp
 	pop edi
@@ -47494,15 +47513,15 @@ sub_426F10: ;SUBROUTINE
 	mov edx, 100h
 	xor ecx, ecx
 	mov eax, edx
-	call sub_492820
+	call createDrawBuffer
 	mov dword [dword_4EC4A8], eax
-	call sub_4825A8
-	cmp byte [byte_4DB25C], 8
+	call selectDrawBuffer
+	cmp byte [drawBitsPerPixel], 8
 	jnz loc_4270F7
 	mov eax, 0FFh
 
 loc_426F4B:
-	call sub_482740
+	call fillClipRectangle
 	mov esi, dword [dword_5134B8]
 	push esi
 	xor edx, edx
@@ -47516,15 +47535,15 @@ loc_426F4B:
 	add esp, 0Ch
 	mov edx, 20h
 	mov eax, esp
-	call sub_486F40
+	call loadFile
 	mov esi, eax
 	call sub_487060
 	xor eax, eax
-	call sub_48266C
+	call rgbToPixel
 	mov edx, eax
 	mov eax, 0FFFFFFh
 	mov ecx, 41h
-	call sub_48266C
+	call rgbToPixel
 	call sub_486560
 	xor dl, dl
 	mov ebx, 0E0h
@@ -47559,7 +47578,7 @@ loc_426FB8:
 	add edx, eax
 	mov eax, esi
 	mov dword [dword_4EC0B4], edx
-	call sub_4848FC
+	call freeMemory
 	mov ecx, dword [dword_5134B8]
 	push ecx
 	push aSswiss18_ffn_0 ; "%sswiss18.ffn"
@@ -47569,16 +47588,16 @@ loc_426FB8:
 	add esp, 0Ch
 	mov edx, 20h
 	mov eax, esp
-	call sub_486F40
+	call loadFile
 	mov esi, eax
 	call sub_487060
 	xor eax, eax
 	xor bh, bh
-	call sub_48266C
+	call rgbToPixel
 	mov edx, eax
 	mov eax, 0FFFFFFh
 	mov ecx, 20h
-	call sub_48266C
+	call rgbToPixel
 	call sub_486560
 	mov [esp+1], bh
 	xor ebx, ebx
@@ -47595,7 +47614,7 @@ loc_42706F:
 	mov dword [dword_4EC0B4], edi
 	cmp ecx, 100h
 	jl loc_42706F
-	call sub_4824BC
+	call deselectDrawBuffer
 	mov ecx, 1
 	mov eax, dword [dword_4EC4A8]
 	mov edx, 6Dh
@@ -47611,11 +47630,11 @@ loc_42706F:
 	push ebp
 	call sub_49755C
 	mov eax, dword [dword_4EC0AC]
-	call sub_4848FC
+	call freeMemory
 	mov eax, dword [dword_4EC4A8]
-	call sub_482DA0
+	call freeDrawBuffer
 	mov eax, esi
-	call sub_4848FC
+	call freeMemory
 	add esp, 100h
 	pop ebp
 	pop edi
@@ -47639,7 +47658,7 @@ sub_427100: ;SUBROUTINE
 	mov edi, eax
 	mov esi, edx
 	mov edx, 1
-	call sub_4823E0
+	call getTextWidthOfLength
 	mov byte byte_4EC3AC[esi], al
 	xor eax, eax
 	mov edx, dword [dword_4EC0B4]
@@ -47673,17 +47692,17 @@ sub_427100: ;SUBROUTINE
 	push edx
 	call sub_49755C
 	mov eax, dword [dword_4EC0AC]
-	call sub_4848FC
+	call freeMemory
 	mov ecx, dword [dword_4EC4AC]
 	inc ecx
-	mov ah, byte [byte_4DB25C]
+	mov ah, byte [drawBitsPerPixel]
 	mov dword [dword_4EC4AC], ecx
 	cmp ah, 8
 	jnz loc_427206
 	mov eax, 0FFh
 
 loc_4271BF:
-	call sub_482740
+	call fillClipRectangle
 
 loc_4271C4:
 	mov al, byte [dword_4EC4AC]
@@ -47723,8 +47742,8 @@ sub_427210: ;SUBROUTINE
 
 loc_427222:
 	push 2
-	call sub_497680
-	call sub_49769C
+	call selectRenderBuffer
+	call clearRenderBuffer
 	push esi
 	push ebp
 	mov ebx, 20h
@@ -47742,7 +47761,7 @@ loc_427222:
 	mov eax, edi
 	sub esi, 0Ah
 	call sub_427C70
-	call sub_4976B8
+	call showRenderBuffer
 	cmp esi, 14h
 	jge loc_427222
 	pop ebp
@@ -47774,8 +47793,8 @@ sub_427280: ;SUBROUTINE
 
 loc_4272A4:
 	push 2
-	call sub_497680
-	call sub_49769C
+	call selectRenderBuffer
+	call clearRenderBuffer
 	push esi
 	mov ebx, [esp+8]
 	push ebx
@@ -47799,7 +47818,7 @@ loc_4272A4:
 	call sub_4276F0
 
 loc_4272F3:
-	call sub_4976B8
+	call showRenderBuffer
 	mov ecx, [esp+8]
 	sub esi, 0Ah
 	cmp esi, ecx
@@ -47828,8 +47847,8 @@ sub_427320: ;SUBROUTINE
 
 loc_42733A:
 	push 2
-	call sub_497680
-	call sub_49769C
+	call selectRenderBuffer
+	call clearRenderBuffer
 	push esi
 	mov edx, [esp+4]
 	push edx
@@ -47854,7 +47873,7 @@ loc_42733A:
 
 loc_42738A:
 	add esi, 0Ah
-	call sub_4976B8
+	call showRenderBuffer
 	cmp esi, 0FFh
 	jle loc_42733A
 
@@ -47875,7 +47894,7 @@ sub_4273B0: ;SUBROUTINE
 	push ebp
 	mov edi, eax
 	mov eax, 1Fh
-	call sub_486550
+	call isKeyDown
 	test eax, eax
 	jz loc_427408
 	mov ebp, 20h
@@ -47883,8 +47902,8 @@ sub_4273B0: ;SUBROUTINE
 
 loc_4273CD:
 	push 2
-	call sub_497680
-	call sub_49769C
+	call selectRenderBuffer
+	call clearRenderBuffer
 	xor ebx, ebx
 	push 0FFFFFFFFh
 	mov ecx, ebp
@@ -47892,7 +47911,7 @@ loc_4273CD:
 	mov eax, edi
 	call sub_427B30
 	sub esi, 0Ch
-	call sub_4976B8
+	call showRenderBuffer
 	cmp esi, 0FFFFFEBBh
 	jg loc_4273CD
 	pop ebp
@@ -47910,15 +47929,15 @@ loc_427408:
 loc_42740F:
 	push 2
 	mov ebx, ebp
-	call sub_497680
-	call sub_49769C
+	call selectRenderBuffer
+	call clearRenderBuffer
 	push 0FFFFFFFFh
 	mov ecx, esi
 	mov edx, ebp
 	mov eax, edi
 	call sub_427B30
 	dec esi
-	call sub_4976B8
+	call showRenderBuffer
 	test esi, esi
 	jge loc_42740F
 	pop ebp
@@ -47942,7 +47961,7 @@ sub_427450: ;SUBROUTINE
 	push 4
 	call setDrawState
 	mov eax, 1Fh
-	call sub_486550
+	call isKeyDown
 	test eax, eax
 	jz loc_4274B1
 	mov esi, 0FFFFFEC8h
@@ -47951,15 +47970,15 @@ sub_427450: ;SUBROUTINE
 loc_427477:
 	push 2
 	mov ebx, ebp
-	call sub_497680
-	call sub_49769C
+	call selectRenderBuffer
+	call clearRenderBuffer
 	push 0FFFFFFFFh
 	mov ecx, 20h
 	mov edx, esi
 	mov eax, edi
 	call sub_427B30
 	add esi, 0Ch
-	call sub_4976B8
+	call showRenderBuffer
 	test esi, esi
 	jle loc_427477
 	pop ebp
@@ -47977,15 +47996,15 @@ loc_4274B1:
 loc_4274B5:
 	push 2
 	mov ebx, ebp
-	call sub_497680
-	call sub_49769C
+	call selectRenderBuffer
+	call clearRenderBuffer
 	push 0FFFFFFFFh
 	mov ecx, esi
 	mov edx, ebp
 	mov eax, edi
 	call sub_427B30
 	inc esi
-	call sub_4976B8
+	call showRenderBuffer
 	cmp esi, 20h
 	jle loc_4274B5
 	pop ebp
@@ -47997,7 +48016,8 @@ loc_4274B5:
 	ret
 ;sub_427450 endp
 
-sub_4274F0: ;SUBROUTINE
+;Draws the title of an information screen and turns it once around its vertical axis, 40 ticks after the first call, eax = phase step, edx = timer, ebx = x, ecx = y, returns 1 until the turn is over
+drawTurningTitle: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -48030,7 +48050,7 @@ loc_42752D:
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	mov edx, eax
@@ -48155,7 +48175,7 @@ loc_4276E3:
 	pop edi
 	pop esi
 	ret
-;sub_4274F0 endp
+;drawTurningTitle endp
 
 sub_4276F0: ;SUBROUTINE
 	push ebx
@@ -48336,7 +48356,7 @@ loc_42792D:
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	mov edx, eax
@@ -48785,19 +48805,19 @@ sub_427ED0: ;SUBROUTINE
 	xor ecx, ecx
 	mov edx, ebx
 	mov eax, ebx
-	call sub_492820
+	call createDrawBuffer
 	mov ebx, 20h
 	mov edx, 0A0h
 	mov [esp+28h], eax
 	xor ecx, ecx
 	mov eax, 180h
-	call sub_492820
+	call createDrawBuffer
 	mov [esp+4], eax
-	call sub_4825A8
+	call selectDrawBuffer
 	xor ebx, ebx
 	xor eax, eax
 	xor edx, edx
-	call sub_482740
+	call fillClipRectangle
 	mov eax, [esp]
 	mov ecx, 14h
 	call sub_40CD70
@@ -48836,7 +48856,7 @@ loc_427F48:
 	call sub_49755C
 	mov eax, ebx
 	mov edx, [esp+24h]
-	call sub_4848FC
+	call freeMemory
 	cmp esi, edx
 	jnz loc_427F48
 	mov ebx, [esp+14h]
@@ -48853,19 +48873,19 @@ loc_427F48:
 	mov eax, [esp+4]
 	mov ebx, 10h
 	mov edx, 0A0h
-	call sub_482DA0
+	call freeDrawBuffer
 	mov eax, [esp+28h]
 	xor ecx, ecx
-	call sub_482DA0
+	call freeDrawBuffer
 	mov eax, 180h
 	xor ebp, ebp
-	call sub_492820
+	call createDrawBuffer
 	mov [esp+4], eax
-	call sub_4825A8
+	call selectDrawBuffer
 	xor ebx, ebx
 	xor eax, eax
 	xor edx, edx
-	call sub_482740
+	call fillClipRectangle
 	mov eax, [esp]
 	mov [esp+1Ch], ebp
 	call sub_40CD70
@@ -48915,7 +48935,7 @@ loc_42802E:
 	cmp ebx, 0Ah
 	jl loc_428019
 	mov eax, [esp+4]
-	call sub_482DA0
+	call freeDrawBuffer
 	add esp, 2Ch
 	pop ebp
 	pop edi
@@ -48938,12 +48958,12 @@ sub_4280B0: ;SUBROUTINE
 	mov edx, 100h
 	xor ecx, ecx
 	mov eax, edx
-	call sub_492820
+	call createDrawBuffer
 	mov edi, eax
-	call sub_4825A8
+	call selectDrawBuffer
 	xor eax, eax
 	mov edx, [esp]
-	call sub_482740
+	call fillClipRectangle
 	test edx, edx
 	jnz loc_42812A
 	mov ebx, [esp+14h]
@@ -48952,7 +48972,7 @@ sub_4280B0: ;SUBROUTINE
 	call sub_486C60
 
 loc_4280F2:
-	call sub_4824BC
+	call deselectDrawBuffer
 	mov edx, 0C8h
 	mov eax, [edi+20h]
 	call sub_4283A0
@@ -48964,7 +48984,7 @@ loc_4280F2:
 	push ecx
 	call sub_49755C
 	mov eax, edi
-	call sub_482DA0
+	call freeDrawBuffer
 	add esp, 4
 	pop ebp
 	pop edi
@@ -48987,17 +49007,17 @@ sub_428140: ;SUBROUTINE
 	mov edx, 100h
 	xor ecx, ecx
 	mov eax, edx
-	call sub_492820
+	call createDrawBuffer
 	mov ecx, [esp+10h]
 	mov edx, 1900h
 	mov esi, eax
-	call sub_4825A8
+	call selectDrawBuffer
 	xor eax, eax
 	mov ebx, edi
-	call sub_482740
+	call fillClipRectangle
 	mov eax, ebp
-	call sub_405B30
-	call sub_4824BC
+	call drawMenuShape
+	call deselectDrawBuffer
 	mov edx, 0C8h
 	mov eax, [esi+20h]
 	call sub_4283A0
@@ -49009,7 +49029,7 @@ sub_428140: ;SUBROUTINE
 	push edx
 	call sub_49755C
 	mov eax, esi
-	call sub_482DA0
+	call freeDrawBuffer
 	pop ebp
 	pop edi
 	pop esi
@@ -49038,18 +49058,18 @@ loc_4281D7:
 	mov edx, 80h
 	xor ecx, ecx
 	mov eax, edx
-	call sub_492820
+	call createDrawBuffer
 	mov ebx, [esp+4]
 	mov edx, 2500h
 	mov esi, eax
-	call sub_4825A8
+	call selectDrawBuffer
 	xor eax, eax
 	xor ecx, ecx
-	call sub_482740
+	call fillClipRectangle
 	sub ebx, 1FEh
 	mov eax, ebp
-	call sub_405B30
-	call sub_4824BC
+	call drawMenuShape
+	call deselectDrawBuffer
 	mov eax, [esi+20h]
 	call sub_428440
 	mov eax, [esi+20h]
@@ -49060,7 +49080,7 @@ loc_4281D7:
 	push ecx
 	call sub_49755C
 	mov eax, esi
-	call sub_482DA0
+	call freeDrawBuffer
 	pop esi
 	add esp, 4
 	pop ebp
@@ -49068,7 +49088,8 @@ loc_4281D7:
 	ret 4
 ;sub_4281B0 endp
 
-sub_428250: ;SUBROUTINE
+;Uploads a 640x480 shape to the 20x15 texture tiles of a menu layer unless it is there, eax = shape, edx = layer 0 or 1
+uploadMenuLayer: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -49093,20 +49114,20 @@ loc_42827D:
 	mov eax, 280h
 	xor ecx, ecx
 	mov dword dword_4EB584[edi*4], esi
-	call sub_492820
+	call createDrawBuffer
 	mov [esp+8], eax
-	call sub_4825A8
-	cmp byte [byte_4DB25C], 8
+	call selectDrawBuffer
+	cmp byte [drawBitsPerPixel], 8
 	jnz loc_428395
 	mov eax, 0FFh
 
 loc_4282B7:
-	call sub_482740
+	call fillClipRectangle
 	mov eax, esi
 	call sub_483470
-	call sub_4824BC
+	call deselectDrawBuffer
 	mov eax, [esp+8]
-	call sub_4825A8
+	call selectDrawBuffer
 	lea eax, 0[edi*4]
 	add eax, edi
 	xor esi, esi
@@ -49164,7 +49185,7 @@ loc_428314:
 	cmp ebp, 14h
 	jl loc_4282FB
 	mov eax, [esp+8]
-	call sub_482DA0
+	call freeDrawBuffer
 	pop ebx
 	pop ecx
 
@@ -49178,7 +49199,7 @@ loc_42838E:
 loc_428395:
 	xor eax, eax
 	jmp loc_4282B7
-;sub_428250 endp
+;uploadMenuLayer endp
 
 sub_4283A0: ;SUBROUTINE
 	push ebx
@@ -49479,27 +49500,27 @@ sub_4286B0: ;SUBROUTINE
 	push ecx
 	push edx
 	sub esp, 4
-	call sub_4287C0
+	call clearMenuBackBuffer
 	mov eax, 0FF000000h
-	call sub_48266C
-	call sub_482740
-	call sub_4976B8
+	call rgbToPixel
+	call fillClipRectangle
+	call showRenderBuffer
 	call sub_4289F0
 	finit
 	wait
 	fstcw word [dword_4EC4C4]
 	wait
 	mov eax, dword [dword_4EC4C4]
-	mov dword [dword_4EC4C0], eax
+	mov dword [savedFpuControlWord], eax
 	and eax, 0FFFFFCFFh
 	mov dword [dword_4EC4C4], eax
 	fldcw word [dword_4EC4C4]
 	wait
-	call sub_4287C0
+	call clearMenuBackBuffer
 	mov eax, 0FF000000h
-	call sub_48266C
-	call sub_482740
-	mov eax, dword [dword_4D4D20]
+	call rgbToPixel
+	call fillClipRectangle
+	mov eax, dword [screenBrightness]
 	mov [esp], eax
 	mov edx, [esp]
 	push edx
@@ -49514,15 +49535,15 @@ sub_4286B0: ;SUBROUTINE
 sub_428730: ;SUBROUTINE
 	push ecx
 	push edx
-	call sub_4287C0
-	call sub_4976B8
-	call sub_4287C0
+	call clearMenuBackBuffer
+	call showRenderBuffer
+	call clearMenuBackBuffer
 	mov eax, 0FF000000h
-	call sub_48266C
-	call sub_482740
+	call rgbToPixel
+	call fillClipRectangle
 	finit
 	wait
-	fldcw word [dword_4EC4C0]
+	fldcw word [savedFpuControlWord]
 	wait
 	pop edx
 	pop ecx
@@ -49532,12 +49553,12 @@ sub_428730: ;SUBROUTINE
 sub_428770: ;SUBROUTINE
 	push ecx
 	push edx
-	mov eax, dword [dword_4D4D24]
+	mov eax, dword [menuDrawBuffer]
 	mov eax, [eax+20h]
 	call sub_426B70
 	cmp dword [dword_4D2310], 0
 	jnz loc_428797
-	call sub_4976B8
+	call showRenderBuffer
 	pop edx
 	pop ecx
 	ret
@@ -49547,63 +49568,66 @@ loc_428797:
 	mov edx, dword [dword_4D4C80]
 	sub eax, 7
 	call sub_4267C0
-	call sub_4976B8
+	call showRenderBuffer
 	pop edx
 	pop ecx
 	ret
 ;sub_428770 endp
 
-sub_4287C0: ;SUBROUTINE
+;Makes the bitmap of the menu the target of 2D drawing and clears the back buffer
+clearMenuBackBuffer: ;SUBROUTINE
 	push ecx
 	push edx
-	mov eax, dword [dword_4D4D24]
-	call sub_4825A8
+	mov eax, dword [menuDrawBuffer]
+	call selectDrawBuffer
 	push 0
-	call sub_4976C8
+	call getGraphicsStatus
 	push 2
-	call sub_497680
-	call sub_49769C
+	call selectRenderBuffer
+	call clearRenderBuffer
 	pop edx
 	pop ecx
 	ret
-;sub_4287C0 endp
+;clearMenuBackBuffer endp
 
-sub_4287F0: ;SUBROUTINE
+;Frees the two canvases of the menus and restores the FPU control word
+closeMenuGraphics: ;SUBROUTINE
 	push edx
 	finit
 	wait
-	fldcw word [dword_4EC4C0]
+	fldcw word [savedFpuControlWord]
 	wait
 	xor edx, edx
 	mov eax, dword [dword_4D4D28]
-	mov dword [dword_4D4D1C], edx
-	call sub_482DA0
-	mov eax, dword [dword_4D4D24]
-	call sub_482DA0
+	mov dword [menuGraphicsOpen], edx
+	call freeDrawBuffer
+	mov eax, dword [menuDrawBuffer]
+	call freeDrawBuffer
 	mov dword [dword_4D4D28], edx
-	mov dword [dword_4D4D24], edx
+	mov dword [menuDrawBuffer], edx
 	pop edx
 	ret
-;sub_4287F0 endp
+;closeMenuGraphics endp
 
-sub_428830: ;SUBROUTINE
+;Creates the canvases of the menus and sets the FPU to single precision, eax = 1 to reset the textures, edx = 1 to clear the buffers
+openMenuGraphics: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ebx, edx
-	mov dword [dword_4D4D1C], 1
+	mov dword [menuGraphicsOpen], 1
 	test eax, eax
 	jnz loc_4288F0
 
 loc_428846:
 	push 2
-	call sub_497680
+	call selectRenderBuffer
 	test ebx, ebx
 	jz loc_428858
-	call sub_49769C
+	call clearRenderBuffer
 
 loc_428858:
 	push 1
-	call sub_497680
+	call selectRenderBuffer
 	test ebx, ebx
 	jnz loc_4288FA
 
@@ -49612,28 +49636,28 @@ loc_428868:
 	mov ebx, 10h
 	mov edx, 1E0h
 	mov eax, 280h
-	call sub_492820
+	call createDrawBuffer
 	mov ecx, 20h
-	mov dword [dword_4D4D24], eax
-	call sub_4825A8
+	mov dword [menuDrawBuffer], eax
+	call selectDrawBuffer
 	mov eax, 0FF000000h
 	mov ebx, 10h
-	call sub_48266C
-	call sub_482740
+	call rgbToPixel
+	call fillClipRectangle
 	mov edx, ecx
 	mov eax, ecx
-	call sub_492820
+	call createDrawBuffer
 	mov dword [dword_4D4D28], eax
-	call sub_4825A8
+	call selectDrawBuffer
 	mov eax, 0FF000000h
-	call sub_48266C
-	call sub_482740
+	call rgbToPixel
+	call fillClipRectangle
 	finit
 	wait
 	fstcw word [dword_4EC4C4]
 	wait
 	mov eax, dword [dword_4EC4C4]
-	mov dword [dword_4EC4C0], eax
+	mov dword [savedFpuControlWord], eax
 	and eax, 0FFFFFCFFh
 	mov dword [dword_4EC4C4], eax
 	fldcw word [dword_4EC4C4]
@@ -49647,25 +49671,26 @@ loc_4288F0:
 	jmp loc_428846
 
 loc_4288FA:
-	call sub_49769C
+	call clearRenderBuffer
 	jmp loc_428868
-;sub_428830 endp
+;openMenuGraphics endp
 
-sub_428910: ;SUBROUTINE
+;Changes the brightness by 0.1 and sends it to the graphics card. eax = not 0: darker, 0: brighter. Wraps around between 1.0 and 2.3
+stepBrightness: ;SUBROUTINE
 	push ecx
 	push edx
 	sub esp, 4
 	test eax, eax
 	jz loc_42895A
-	fld dword [dword_4D4D20]
+	fld dword [screenBrightness]
 	fadd dword [flt_4C9E74]
-	fstp dword [dword_4D4D20]
-	cmp dword [dword_4D4D20], 3F800000h
+	fstp dword [screenBrightness]
+	cmp dword [screenBrightness], 3F800000h
 	jge loc_428941
-	mov dword [dword_4D4D20], 40133333h
+	mov dword [screenBrightness], 40133333h
 
 loc_428941:
-	mov eax, dword [dword_4D4D20]
+	mov eax, dword [screenBrightness]
 	mov [esp], eax
 	mov edx, [esp]
 	push edx
@@ -49677,32 +49702,32 @@ loc_428941:
 	ret
 
 loc_42895A:
-	fld dword [dword_4D4D20]
+	fld dword [screenBrightness]
 	fadd dword [flt_4C9E6C]
-	fst dword [dword_4D4D20]
+	fst dword [screenBrightness]
 	fcomp dword [flt_4C9E70]
 	fnstsw ax
 	sahf
 	jbe loc_428941
-	mov dword [dword_4D4D20], 3F800000h
+	mov dword [screenBrightness], 3F800000h
 	jmp loc_428941
-;sub_428910 endp
+;stepBrightness endp
 
 sub_428990: ;SUBROUTINE
 	push ecx
 	push edx
 	sub esp, 4
-	fld dword [dword_4D4D20]
+	fld dword [screenBrightness]
 	fcomp dword [flt_4C9E50]
 	fnstsw ax
 	sahf
 	ja loc_4289D5
-	cmp dword [dword_4D4D20], 3F800000h
+	cmp dword [screenBrightness], 3F800000h
 	jge loc_4289BC
-	mov dword [dword_4D4D20], 3F800000h
+	mov dword [screenBrightness], 3F800000h
 
 loc_4289BC:
-	mov eax, dword [dword_4D4D20]
+	mov eax, dword [screenBrightness]
 	mov [esp], eax
 	mov edx, [esp]
 	push edx
@@ -49714,7 +49739,7 @@ loc_4289BC:
 	ret
 
 loc_4289D5:
-	mov dword [dword_4D4D20], 40133333h
+	mov dword [screenBrightness], 40133333h
 	jmp loc_4289BC
 ;sub_428990 endp
 
@@ -49736,11 +49761,12 @@ sub_4289F0: ;SUBROUTINE
 	ret
 ;sub_4289F0 endp
 
-sub_428A20: ;SUBROUTINE
-	cmp dword [dword_4D4D1C], 0
-	jnz sub_4287C0
+;Starts an empty picture of the menu, if the graphics of the menu are open
+beginMenuFrame: ;SUBROUTINE
+	cmp dword [menuGraphicsOpen], 0
+	jnz clearMenuBackBuffer
 	ret
-;sub_428A20 endp
+;beginMenuFrame endp
 
 sub_428A30: ;SUBROUTINE
 	push ebx
@@ -49804,7 +49830,7 @@ loc_428AA3:
 	ret
 
 loc_428AAE:
-	call sub_489EF8
+	call createCriticalSection
 	mov dword [dword_4DB6A0], eax
 	jmp loc_428A87
 
@@ -49843,7 +49869,7 @@ sub_428B40: ;SUBROUTINE
 
 sub_428C40: ;SUBROUTINE
 	xor eax, eax
-	jmp sub_483EB0
+	jmp runPeriodicTasks
 ;sub_428C40 endp
 
 sub_428C60: ;SUBROUTINE
@@ -49891,14 +49917,14 @@ loc_428CE0:
 	test ecx, ecx
 	jz loc_428CF1
 	mov eax, ecx
-	call sub_49B24C
+	call releaseRowTable
 
 loc_428CF1:
 	mov ebx, dword [dword_4DB2A8]
 	test ebx, ebx
 	jz loc_428D02
 	mov eax, ebx
-	call sub_49B24C
+	call releaseRowTable
 
 loc_428D02:
 	xor esi, esi
@@ -49908,13 +49934,13 @@ loc_428D02:
 	test ebp, ebp
 	jz loc_428D21
 	mov eax, ebp
-	call sub_49B24C
+	call releaseRowTable
 
 loc_428D21:
 	mov eax, dword [dword_4DB2E0]
 	test eax, eax
 	jz loc_428D2F
-	call sub_49B24C
+	call releaseRowTable
 
 loc_428D2F:
 	xor edx, edx
@@ -49924,7 +49950,7 @@ loc_428D2F:
 	test ebx, ebx
 	jz loc_428D54
 	mov eax, ebx
-	call sub_482DA0
+	call freeDrawBuffer
 	mov dword [dword_4DABD4], edx
 
 loc_428D54:
@@ -49949,7 +49975,7 @@ loc_428D7F:
 	push aInitgraphicsIn ; "initgraphics - INITMEMMAN REQUIRED BEFO"...
 	mov dword [dword_4DB1D8], edi
 	mov dword [dword_4DB1DC], ebp
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 	jmp loc_428C73
 
@@ -50003,7 +50029,7 @@ sub_428E20: ;SUBROUTINE
 loc_428E2A:
 	push ecx
 	xor eax, eax
-	call sub_49AE1C
+	call lockDrawBuffer
 	mov eax, 1
 	xor ecx, ecx
 	call sub_428A30
@@ -50013,34 +50039,36 @@ loc_428E2A:
 	ret
 ;sub_428E20 endp
 
-sub_428E50: ;SUBROUTINE
+;Opens the clip window to the whole screen and swaps the buffers. Only used while the game is paused
+showPauseFrame: ;SUBROUTINE
 	push ecx
 	push edx
 	push 1E0h
 	push 280h
 	push 0
 	push 0
-	call sub_497714
-	call sub_4976B8
+	call setClipWindow
+	call showRenderBuffer
 	pop edx
 	pop ecx
 	ret
-;sub_428E50 endp
+;showPauseFrame endp
 
-sub_428E80: ;SUBROUTINE
+;Sets the drawing origin to the corner of the screen, waits for the graphics card and selects the back buffer
+beginFullScreenDrawing: ;SUBROUTINE
 	push ecx
 	push edx
 	xor edx, edx
 	push edx
 	mov dword [dword_4EC638], edx
 	mov dword [dword_4EC63C], edx
-	call sub_4976C8
+	call getGraphicsStatus
 	push 2
-	call sub_497680
+	call selectRenderBuffer
 	pop edx
 	pop ecx
 	ret
-;sub_428E80 endp
+;beginFullScreenDrawing endp
 
 sub_428EB0: ;SUBROUTINE
 	mov dword [dword_4EC648], 1
@@ -50111,26 +50139,27 @@ swapPreviousFrameAndClear: ;SUBROUTINE
 	mov ebx, edx
 	call sub_42A2A0
 	push 2
-	call sub_497680
+	call selectRenderBuffer
 	test esi, esi
 	jnz loc_428FFB
 
 loc_428FDC:
 	push 2
-	call sub_497680
+	call selectRenderBuffer
 	call sub_42D820
-	call sub_49769C
+	call clearRenderBuffer
 	pop esi
 	pop ecx
 	pop ebx
 	ret
 
 loc_428FFB:
-	call sub_4976B8
+	call showRenderBuffer
 	jmp loc_428FDC
 ;swapPreviousFrameAndClear endp
 
-sub_429010: ;SUBROUTINE
+;Draws the polygon list of a view: fog, drawing origin, clip window, list, start lights. eax = view, stack = first and last entry of the list
+drawViewPolygons: ;SUBROUTINE
 	push ecx
 	push edx
 	push esi
@@ -50147,7 +50176,7 @@ loc_429020:
 	mov eax, esi
 
 loc_42902D:
-	call sub_429170
+	call setFogForCameraPlace
 
 loc_429032:
 	mov edi, [edx]
@@ -50159,14 +50188,14 @@ loc_429032:
 
 loc_429047:
 	mov eax, edx
-	call sub_42A010
+	call setViewClipWindow
 	mov esi, [edx]
 	cmp esi, 1
 	jnz loc_42912F
 	mov eax, esi
 
 loc_42905B:
-	mov ecx, dword [dword_51222C]
+	mov ecx, dword [trackMirrored]
 	xor eax, ecx
 	mov dword [dword_4D4E88], eax
 	mov eax, [esp+14h]
@@ -50175,7 +50204,7 @@ loc_42905B:
 	jnz loc_42908C
 	cmp dword [inPauseMenu], 0
 	jnz loc_42908C
-	cmp dword [dword_5222D0], 0
+	cmp dword [pauseMenuShown], 0
 	jz loc_429136
 
 loc_42908C:
@@ -50199,7 +50228,7 @@ loc_42909E:
 	jnz loc_42911E
 	cmp dword [playMode], 1
 	jnz loc_429103
-	cmp dword [dword_511FE0], 0
+	cmp dword [mapShown], 0
 	jz loc_4290D4
 	mov eax, [edx+4]
 	test eax, eax
@@ -50242,14 +50271,14 @@ loc_429136:
 	call hud_start_lights_begin_wrap
 	add esp, 8
 	mov eax, [edx+4]
-	call sub_47B930
+	call drawStartLights
 	call hud_start_lights_end_wrap
 	pop edi
 	pop esi
 	pop edx
 	pop ecx
 	ret 8
-;sub_429010 endp
+;drawViewPolygons endp
 
 off_429150: dd loc_42918D
 	dd loc_429FD1 ; jump table for switch statement
@@ -50260,7 +50289,8 @@ off_429150: dd loc_42918D
 	dd loc_429FD1
 	dd loc_4291CB
 
-sub_429170: ;SUBROUTINE
+;Sets colour and density of the fog for the place on the track where the camera is, for tunnels and the like. eax = not 0: rear view mirror
+setFogForCameraPlace: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -50288,7 +50318,7 @@ loc_4291AD:
 
 loc_4291BA:
 	mov eax, 13h
-	call sub_42CEB0
+	call setFogDensity
 
 loc_4291C4:
 	pop ebp
@@ -50357,7 +50387,7 @@ loc_429282:
 	cmp edx, 6D6h
 	jge loc_429328
 	mov eax, 1
-	call sub_42CEB0
+	call setFogDensity
 	pop ebp
 	pop edi
 	pop esi
@@ -50368,7 +50398,7 @@ loc_429282:
 
 loc_4292B1:
 	mov eax, 9
-	call sub_42CEB0
+	call setFogDensity
 	pop ebp
 	pop edi
 	pop esi
@@ -50379,7 +50409,7 @@ loc_4292B1:
 
 loc_4292C2:
 	mov eax, 8
-	call sub_42CEB0
+	call setFogDensity
 	pop ebp
 	pop edi
 	pop esi
@@ -50390,7 +50420,7 @@ loc_4292C2:
 
 loc_4292D3:
 	mov eax, 7
-	call sub_42CEB0
+	call setFogDensity
 	pop ebp
 	pop edi
 	pop esi
@@ -50401,7 +50431,7 @@ loc_4292D3:
 
 loc_4292E4:
 	mov eax, 6
-	call sub_42CEB0
+	call setFogDensity
 	pop ebp
 	pop edi
 	pop esi
@@ -50412,7 +50442,7 @@ loc_4292E4:
 
 loc_4292F5:
 	mov eax, 4
-	call sub_42CEB0
+	call setFogDensity
 	pop ebp
 	pop edi
 	pop esi
@@ -50423,7 +50453,7 @@ loc_4292F5:
 
 loc_429306:
 	mov eax, 3
-	call sub_42CEB0
+	call setFogDensity
 	pop ebp
 	pop edi
 	pop esi
@@ -50434,7 +50464,7 @@ loc_429306:
 
 loc_429317:
 	mov eax, 2
-	call sub_42CEB0
+	call setFogDensity
 	pop ebp
 	pop edi
 	pop esi
@@ -50445,7 +50475,7 @@ loc_429317:
 
 loc_429328:
 	xor eax, eax
-	call sub_42CEB0
+	call setFogDensity
 	pop ebp
 	pop edi
 	pop esi
@@ -50620,11 +50650,11 @@ loc_429530:
 
 loc_42954B:
 	xor edx, edx
-	call sub_42CF00
+	call setFog
 	test ecx, ecx
 	jz loc_4291C4
 	mov eax, 13h
-	call sub_42CEB0
+	call setFogDensity
 	pop ebp
 	pop edi
 	pop esi
@@ -51089,7 +51119,7 @@ loc_429B97:
 	jge loc_429FBE
 	mov eax, 0FF838283h
 	xor edx, edx
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51101,7 +51131,7 @@ loc_429B97:
 loc_429BC8:
 	mov edx, 0Eh
 	mov eax, 0FF828490h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51113,7 +51143,7 @@ loc_429BC8:
 loc_429BDE:
 	mov edx, 0Dh
 	mov eax, 0FF82848Fh
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51125,7 +51155,7 @@ loc_429BDE:
 loc_429BF4:
 	mov edx, 0Ch
 	mov eax, 0FF82848Eh
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51137,7 +51167,7 @@ loc_429BF4:
 loc_429C0A:
 	mov edx, 0Bh
 	mov eax, 0FF82848Dh
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51149,7 +51179,7 @@ loc_429C0A:
 loc_429C20:
 	mov edx, 0Ah
 	mov eax, 0FF82848Ch
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51161,7 +51191,7 @@ loc_429C20:
 loc_429C36:
 	mov edx, 9
 	mov eax, 0FF82848Bh
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51173,7 +51203,7 @@ loc_429C36:
 loc_429C4C:
 	mov edx, 8
 	mov eax, 0FF82848Ah
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51185,7 +51215,7 @@ loc_429C4C:
 loc_429C62:
 	mov edx, 7
 	mov eax, 0FF828489h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51197,7 +51227,7 @@ loc_429C62:
 loc_429C78:
 	mov edx, 6
 	mov eax, 0FF828488h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51209,7 +51239,7 @@ loc_429C78:
 loc_429C8E:
 	mov edx, 4
 	mov eax, 0FF828487h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51221,7 +51251,7 @@ loc_429C8E:
 loc_429CA4:
 	mov edx, 3
 	mov eax, 0FF828486h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51233,7 +51263,7 @@ loc_429CA4:
 loc_429CBA:
 	mov edx, 2
 	mov eax, 0FF828485h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51245,7 +51275,7 @@ loc_429CBA:
 loc_429CD0:
 	mov edx, 1
 	mov eax, 0FF828484h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51257,7 +51287,7 @@ loc_429CD0:
 loc_429CE6:
 	mov edx, 0Ah
 	mov eax, 0FFA82906h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51269,7 +51299,7 @@ loc_429CE6:
 loc_429CFC:
 	mov edx, 0Ah
 	mov eax, 0FF982506h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51281,7 +51311,7 @@ loc_429CFC:
 loc_429D12:
 	mov edx, 0Ah
 	mov eax, 0FF882106h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51293,7 +51323,7 @@ loc_429D12:
 loc_429D28:
 	mov edx, 0Ah
 	mov eax, 0FF781D06h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51305,7 +51335,7 @@ loc_429D28:
 loc_429D3E:
 	mov edx, 0Ah
 	mov eax, 0FF681906h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51317,7 +51347,7 @@ loc_429D3E:
 loc_429D54:
 	mov edx, 0Ah
 	mov eax, 0FF581506h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51329,7 +51359,7 @@ loc_429D54:
 loc_429D6A:
 	mov edx, 0Ah
 	mov eax, 0FF481106h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51341,7 +51371,7 @@ loc_429D6A:
 loc_429D80:
 	mov edx, 0Ah
 	mov eax, 0FF380D06h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51353,7 +51383,7 @@ loc_429D80:
 loc_429D96:
 	mov edx, 0Ah
 	mov eax, 0FF280906h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51365,7 +51395,7 @@ loc_429D96:
 loc_429DAC:
 	mov edx, 0Ah
 	mov eax, 0FF180506h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51377,7 +51407,7 @@ loc_429DAC:
 loc_429DC2:
 	mov edx, 0Bh
 	mov eax, 0FF030303h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51389,7 +51419,7 @@ loc_429DC2:
 loc_429DD8:
 	mov edx, 0Ah
 	mov eax, 0FF030303h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51401,7 +51431,7 @@ loc_429DD8:
 loc_429DEE:
 	mov edx, 9
 	mov eax, 0FF030303h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51413,7 +51443,7 @@ loc_429DEE:
 loc_429E04:
 	mov edx, 8
 	mov eax, 0FF030303h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51425,7 +51455,7 @@ loc_429E04:
 loc_429E1A:
 	mov edx, 7
 	mov eax, 0FF030303h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51437,7 +51467,7 @@ loc_429E1A:
 loc_429E30:
 	mov edx, 6
 	mov eax, 0FF030303h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51449,7 +51479,7 @@ loc_429E30:
 loc_429E46:
 	mov edx, 5
 	mov eax, 0FF030303h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51461,7 +51491,7 @@ loc_429E46:
 loc_429E5C:
 	mov edx, 4
 	mov eax, 0FF030303h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51473,7 +51503,7 @@ loc_429E5C:
 loc_429E72:
 	mov edx, 3
 	mov eax, 0FF030303h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51485,7 +51515,7 @@ loc_429E72:
 loc_429E88:
 	mov edx, 2
 	mov eax, 0FF030303h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51497,7 +51527,7 @@ loc_429E88:
 loc_429E9E:
 	mov edx, 1
 	mov eax, 0FF030303h
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51509,7 +51539,7 @@ loc_429E9E:
 loc_429EB4:
 	mov eax, 0FF030303h
 	xor edx, edx
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51521,7 +51551,7 @@ loc_429EB4:
 loc_429EC7:
 	mov eax, 0FF070707h
 	xor edx, edx
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51533,7 +51563,7 @@ loc_429EC7:
 loc_429EDA:
 	mov eax, 0FF131313h
 	xor edx, edx
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51545,7 +51575,7 @@ loc_429EDA:
 loc_429EED:
 	mov eax, 0FF1F1F1Fh
 	xor edx, edx
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51557,7 +51587,7 @@ loc_429EED:
 loc_429F00:
 	mov eax, 0FF2B2B2Bh
 	xor edx, edx
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51569,7 +51599,7 @@ loc_429F00:
 loc_429F13:
 	mov eax, 0FF373737h
 	xor edx, edx
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51581,7 +51611,7 @@ loc_429F13:
 loc_429F26:
 	mov eax, 0FF434343h
 	xor edx, edx
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51593,7 +51623,7 @@ loc_429F26:
 loc_429F39:
 	mov eax, 0FF4F4F4Fh
 	xor edx, edx
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51605,7 +51635,7 @@ loc_429F39:
 loc_429F4C:
 	mov eax, 0FF5B5B5Bh
 	xor edx, edx
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51617,7 +51647,7 @@ loc_429F4C:
 loc_429F5F:
 	mov eax, 0FF676767h
 	xor edx, edx
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51629,7 +51659,7 @@ loc_429F5F:
 loc_429F72:
 	mov eax, 0FF737373h
 	xor edx, edx
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51641,7 +51671,7 @@ loc_429F72:
 loc_429F85:
 	mov eax, 0FF7F7F7Fh
 	xor edx, edx
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51653,7 +51683,7 @@ loc_429F85:
 loc_429F98:
 	mov eax, 0FF818081h
 	xor edx, edx
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51665,7 +51695,7 @@ loc_429F98:
 loc_429FAB:
 	mov eax, 0FF828182h
 	xor edx, edx
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51677,7 +51707,7 @@ loc_429FAB:
 loc_429FBE:
 	mov eax, 0FF848284h
 	xor edx, edx
-	call sub_42CF00
+	call setFog
 	pop ebp
 	pop edi
 	pop esi
@@ -51690,7 +51720,7 @@ loc_429FD1:
 	test ecx, ecx ; jumptable 00429186 default case
 	jnz loc_4291BA
 	xor eax, eax
-	call sub_42CEB0
+	call setFogDensity
 	pop ebp
 	pop edi
 	pop esi
@@ -51698,22 +51728,24 @@ loc_429FD1:
 	pop ecx
 	pop ebx
 	ret
-;sub_429170 endp
+;setFogForCameraPlace endp
 
-sub_429FF0: ;SUBROUTINE
+;Sets the clip window to the whole 640x480 screen
+openFullClipWindow: ;SUBROUTINE
 	push ecx
 	push edx
 	push 1E0h
 	push 280h
 	push 0
 	push 0
-	call sub_497714
+	call setClipWindow
 	pop edx
 	pop ecx
 	ret
-;sub_429FF0 endp
+;openFullClipWindow endp
 
-sub_42A010: ;SUBROUTINE
+;Sets the clip window to the rectangle of a view, or to the windscreen of the dashboard. eax = view
+setViewClipWindow: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -51721,7 +51753,7 @@ sub_42A010: ;SUBROUTINE
 	push ebp
 	mov edx, eax
 	xor eax, eax
-	call sub_44B660
+	call getCameraMode
 	test eax, eax
 	jnz loc_42A02B
 	cmp dword [edx], 0
@@ -51776,7 +51808,7 @@ loc_42A092:
 	mov eax, dword [dword_4EC638]
 	add eax, ecx
 	push eax
-	call sub_497714
+	call setClipWindow
 	pop ebp
 	pop esi
 	pop edx
@@ -51830,7 +51862,7 @@ loc_42A141:
 	mov edx, dword [dword_4EC658]
 	add edx, ecx
 	jmp loc_42A070
-;sub_42A010 endp
+;setViewClipWindow endp
 
 sub_42A170: ;SUBROUTINE
 	push ebx
@@ -51908,7 +51940,8 @@ sub_42A210: ;SUBROUTINE
 	ret 0Ch
 ;sub_42A210 endp
 
-sub_42A270: ;SUBROUTINE
+;Reads the screen rectangle of a player's view, eax = player, edx, ebx, ecx, stack = where x, y, width, height go
+getViewRectangle: ;SUBROUTINE
 	push esi
 	shl eax, 5
 	add eax, word_4EC588
@@ -51926,7 +51959,7 @@ sub_42A270: ;SUBROUTINE
 	mov [edx], eax
 	pop esi
 	ret 4
-;sub_42A270 endp
+;getViewRectangle endp
 
 sub_42A2A0: ;SUBROUTINE
 	push ebx
@@ -51990,9 +52023,10 @@ sub_42A370: ;SUBROUTINE
 
 ;	Attributes: thunk
 
-sub_42A380: ;SUBROUTINE
-	jmp sub_438110
-;sub_42A380 endp
+;Only jumps to toggleWeather
+toggleWeatherFromInput: ;SUBROUTINE
+	jmp toggleWeather
+;toggleWeatherFromInput endp
 
 sub_42A390: ;SUBROUTINE
 	xor eax, eax
@@ -52021,7 +52055,7 @@ loc_42A3D8:
 	add esp, 14h
 	mov edx, [ebx+4]
 	mov eax, ebx
-	call dword dword_4EC500[edx*4]
+	call dword drawListRoutines[edx*4]
 	call hud_node_end_wrap
 	mov ebx, [ebx]
 	test ebx, ebx
@@ -52072,7 +52106,7 @@ sub_42A5B0: ;SUBROUTINE
 loc_42A5C8:
 	mov edx, 0Ch
 	mov eax, esp
-	call sub_46FEA0
+	call allocDrawMemory
 	test eax, eax
 	jnz loc_42A60B
 
@@ -52091,7 +52125,7 @@ loc_42A5E6:
 loc_42A5F0:
 	mov edx, 0Ch
 	lea eax, [esp+4]
-	call sub_46FEA0
+	call allocDrawMemory
 	test eax, eax
 	jnz loc_42A638
 	add esp, 8
@@ -52110,7 +52144,7 @@ loc_42A60B:
 	mov [edx+8], al
 	mov edx, [esp]
 	mov eax, dword dword_4EC5F8[ebx]
-	call sub_471390
+	call addToDepthSlot
 	jmp loc_42A5D8
 
 loc_42A631:
@@ -52124,8 +52158,8 @@ loc_42A638:
 	mov byte [eax+8], 1
 	mov eax, ecx
 	mov edx, [esp+4]
-	call sub_4713C0
-	call sub_471390
+	call getDepthSlot
+	call addToDepthSlot
 	add esp, 8
 	pop edi
 	pop esi
@@ -52258,7 +52292,7 @@ sub_42A710: ;SUBROUTINE
 	push edx
 	add eax, ebx
 	push eax
-	call sub_497714
+	call setClipWindow
 	pop edx
 	pop ecx
 	pop ebx
@@ -52277,8 +52311,8 @@ loc_42A75B:
 	push edx
 	sar eax, 10h
 	push eax
-	call sub_497714
-	call sub_49769C
+	call setClipWindow
+	call clearRenderBuffer
 	pop edx
 	pop ecx
 	pop ebx
@@ -52300,7 +52334,7 @@ loc_42A787:
 	mov eax, dword [dword_4EC638]
 	add eax, ebx
 	push eax
-	call sub_497714
+	call setClipWindow
 	pop edx
 	pop ecx
 	pop ebx
@@ -55729,7 +55763,7 @@ loc_42CD90:
 	push 3C03126Fh
 	call sub_42CF30
 	xor eax, eax
-	call sub_42CEB0
+	call setFogDensity
 	pop edx
 	pop ecx
 	pop ebx
@@ -55742,7 +55776,7 @@ loc_42CDB4:
 	push 3B449BA6h
 	call sub_42CF30
 	xor eax, eax
-	call sub_42CEB0
+	call setFogDensity
 	pop edx
 	pop ecx
 	pop ebx
@@ -55755,7 +55789,7 @@ loc_42CDD8:
 	push 3B03126Fh
 	call sub_42CF30
 	xor eax, eax
-	call sub_42CEB0
+	call setFogDensity
 	pop edx
 	pop ecx
 	pop ebx
@@ -55768,7 +55802,7 @@ loc_42CDFC:
 	push 3B03126Fh
 	call sub_42CF30
 	xor eax, eax
-	call sub_42CEB0
+	call setFogDensity
 	pop edx
 	pop ecx
 	pop ebx
@@ -55781,7 +55815,7 @@ loc_42CE20:
 	push 3B03126Fh
 	call sub_42CF30
 	xor eax, eax
-	call sub_42CEB0
+	call setFogDensity
 	pop edx
 	pop ecx
 	pop ebx
@@ -55794,7 +55828,7 @@ loc_42CE44:
 	push 3B449BA6h
 	call sub_42CF30
 	xor eax, eax
-	call sub_42CEB0
+	call setFogDensity
 	pop edx
 	pop ecx
 	pop ebx
@@ -55807,7 +55841,7 @@ loc_42CE68:
 	push 3BA3D70Ah
 	call sub_42CF30
 	xor eax, eax
-	call sub_42CEB0
+	call setFogDensity
 	pop edx
 	pop ecx
 	pop ebx
@@ -55820,14 +55854,15 @@ loc_42CE8C:
 	push 3B449BA6h
 	call sub_42CF30
 	xor eax, eax
-	call sub_42CEB0
+	call setFogDensity
 	pop edx
 	pop ecx
 	pop ebx
 	ret
 ;sub_42CD64 endp
 
-sub_42CEB0: ;SUBROUTINE
+;Selects one of the 20 fog tables, the last one always at night. eax = 0 (thinnest) to 19
+setFogDensity: ;SUBROUTINE
 	cmp byte [byte_nightMode], 0
 	jz loc_42CEA8
 	mov eax, 13h
@@ -55866,13 +55901,14 @@ loc_42CEDB:
 	pop ecx
 	pop edx
 	ret
-;sub_42CEB0 endp
+;setFogDensity endp
 
-sub_42CF00: ;SUBROUTINE
+;eax = colour as ARGB, edx = density 0 to 19
+setFog: ;SUBROUTINE
 	call sub_42CF10
 	mov eax, edx
-	jmp sub_42CEB0
-;sub_42CF00 endp
+	jmp setFogDensity
+;setFog endp
 
 sub_42CF10: ;SUBROUTINE
 	cmp byte [byte_nightMode], 0
@@ -55945,7 +55981,7 @@ sub_42CFB0: ;SUBROUTINE
 	sub esp, 80h
 	cmp dword [dword_4EF3E8], 0
 	jz loc_42D6B9
-	cmp dword [dword_51221C], 7
+	cmp dword [trackFileNumber], 7
 	jnz loc_42D6C6
 	mov edx, 1
 
@@ -56014,7 +56050,7 @@ loc_42D099:
 loc_42D0A4:
 	mov edx, 0E4h
 	lea eax, [esp+30h]
-	call sub_46FD30
+	call addToDrawList
 	test eax, eax
 	jz loc_42D640
 	mov edi, [esp+30h]
@@ -56631,7 +56667,7 @@ sub_42D820: ;SUBROUTINE
 	sub esp, 18h
 	test byte [byte_512219], 2
 	jz loc_42D84C
-	mov edx, dword [dword_51221C]
+	mov edx, dword [trackFileNumber]
 	test edx, edx
 	jz loc_42D84C
 	cmp edx, 8
@@ -56810,7 +56846,7 @@ sub_42DA20: ;SUBROUTINE
 	mov byte [byte_4EFC43], dl
 	mov byte [byte_4EFC45], dl
 	mov byte [byte_4EFC48], ah
-	mov eax, dword [dword_51221C]
+	mov eax, dword [trackFileNumber]
 	mov byte [byte_4EFC46], dl
 	mov byte [byte_4EFC47], dl
 	mov al, byte byte_4EFC40[eax]
@@ -56825,8 +56861,8 @@ sub_42DA20: ;SUBROUTINE
 	add esp, 0Ch
 	xor edx, edx
 	mov eax, esp
-	call sub_486F40
-	mov ecx, dword [dword_51221C]
+	call loadFile
+	mov ecx, dword [trackFileNumber]
 	push ecx
 	push aCldD ; "CLD%d"
 	mov esi, eax
@@ -56838,11 +56874,11 @@ sub_42DA20: ;SUBROUTINE
 	add esp, 0Ch
 	mov ecx, dword_4EFC24
 	mov eax, esi
-	call sub_4352C0
+	call loadTexture
 	mov eax, esi
 	call sub_438140
 	mov eax, esi
-	call sub_4848FC
+	call freeMemory
 	call sub_42D930
 	add esp, 120h
 	pop esi
@@ -56852,7 +56888,8 @@ sub_42DA20: ;SUBROUTINE
 	ret
 ;sub_42DA20 endp
 
-sub_42DAF0: ;SUBROUTINE
+;Makes the drawing list of sky, earth, clouds and pictures of the horizon. eax = view, esi = where to store first and last entry
+buildHorizonList: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -56862,7 +56899,7 @@ sub_42DAF0: ;SUBROUTINE
 	mov [esp+414h], esi
 	mov edi, eax
 	mov edx, 107AEh
-	mov ecx, dword [dword_51221C]
+	mov ecx, dword [trackFileNumber]
 	mov [esp+410h], edx
 	test ecx, ecx
 	jz loc_42DC5F
@@ -56888,7 +56925,7 @@ loc_42DB3F:
 loc_42DB58:
 	mov edx, 40h
 	lea eax, [esp+418h]
-	call sub_46FD30
+	call addToDrawList
 	test eax, eax
 	jz loc_42DC30
 	mov eax, dword [dword_5127B0]
@@ -56963,7 +57000,7 @@ loc_42DC66:
 	mov edx, 40h
 	mov ecx, eax
 	lea eax, [esp+418h]
-	call sub_46FD30
+	call addToDrawList
 	test eax, eax
 	jz loc_42DC30
 	mov eax, dword [dword_5127B0]
@@ -57008,7 +57045,7 @@ loc_42DD37:
 	jnz loc_42DC30
 	mov edx, 0CCh
 	lea eax, [esp+41Ch]
-	call sub_46FEA0
+	call allocDrawMemory
 	test eax, eax
 	jz loc_42DC30
 	mov ecx, [esp+41Ch]
@@ -57018,7 +57055,7 @@ loc_42DD37:
 	call sub_45B840
 	mov edx, 0CCh
 	lea eax, [esp+408h]
-	call sub_46FEA0
+	call allocDrawMemory
 	test eax, eax
 	jz loc_42DC30
 	mov ecx, [esp+408h]
@@ -57092,7 +57129,7 @@ loc_42DEA7:
 	jz loc_42DF40
 	mov edx, 40h
 	lea eax, [esp+418h]
-	call sub_46FD30
+	call addToDrawList
 	test eax, eax
 	jz loc_42DF40
 	cmp esi, dword [dword_4EEBDC]
@@ -57148,7 +57185,7 @@ loc_42DF64:
 	jz loc_42DFE2
 	lea eax, [esp+418h]
 	mov edx, esi
-	call sub_46FD30
+	call addToDrawList
 	test eax, eax
 	jz loc_42DFE2
 	mov eax, [esp+420h]
@@ -57198,7 +57235,7 @@ loc_42E01A:
 	jz loc_42E14D
 	mov edx, 68h ;48 more bytes for horizon_node_wrap
 	lea eax, [esp+40Ch]
-	call sub_46FD30
+	call addToDrawList
 	test eax, eax
 	jz loc_42E14D
 	push 0
@@ -57345,14 +57382,14 @@ loc_42E22D:
 	mov edi, [esp+40Ch]
 	lea esi, [esp+ebp+220h]
 	jmp loc_42E148
-;sub_42DAF0 endp
+;buildHorizonList endp
 
 sub_42E280: ;SUBROUTINE
 	push ebx
 	push edx
 	push edi
 	mov edx, eax
-	cmp dword [dword_51221C], 4
+	cmp dword [trackFileNumber], 4
 	jnz loc_42E2D9
 	mov ebx, dword [dword_5117C4]
 	cmp ebx, 447h
@@ -57414,7 +57451,7 @@ sub_42E300: ;SUBROUTINE
 	lea esi, [eax+18h]
 	lea eax, 0[edx*8]
 	add edx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl edx, 2
 	mov edi, esp
 	add eax, edx
@@ -57484,7 +57521,7 @@ sub_42E3B0: ;SUBROUTINE
 	lea esi, [eax+18h]
 	lea eax, 0[edx*8]
 	add edx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl edx, 2
 	mov edi, esp
 	add eax, edx
@@ -57552,7 +57589,7 @@ sub_42E460: ;SUBROUTINE
 	mov ecx, esi
 	mov edx, 10h
 	lea eax, [esp+8]
-	call sub_46FD30
+	call addToDrawList
 	test eax, eax
 	jz loc_42E4A5
 	mov eax, [esp+8]
@@ -57567,7 +57604,7 @@ sub_42E460: ;SUBROUTINE
 loc_42E4A5:
 	mov esi, esp
 	mov edi, ecx
-	call sub_46FCF0
+	call endDrawList
 	mov esi, esp
 	movsd
 	movsd
@@ -57582,10 +57619,10 @@ loc_42E4A5:
 sub_42E4C0: ;SUBROUTINE
 	push edx
 	sub esp, 4
-	call sub_46FD80
+	call beginDrawList
 	mov edx, 10h
 	mov eax, esp
-	call sub_46FD30
+	call addToDrawList
 	test eax, eax
 	jnz loc_42E4DE
 	add esp, 4
@@ -57635,7 +57672,7 @@ loc_42E54A:
 	mov ebx, dword_5127B4
 	mov edx, dword_5127B0
 	mov eax, [eax+4]
-	call sub_42A270
+	call getViewRectangle
 	mov eax, dword [dword_5127B4]
 	add dword [byte_5127BC], eax
 	pop ecx
@@ -57714,10 +57751,11 @@ loc_42E632:
 	jmp loc_42E5A4
 ;sub_42E580 endp
 
-sub_42E650: ;SUBROUTINE
+;Switches sky and horizon on or off
+toggleHorizon: ;SUBROUTINE
 	xor byte [dword_4EEBE8], 1
 	ret
-;sub_42E650 endp
+;toggleHorizon endp
 
 sub_42E660: ;SUBROUTINE
 	push ebx
@@ -57726,7 +57764,7 @@ sub_42E660: ;SUBROUTINE
 	sub esp, 44h
 	mov esi, eax
 	mov ebx, edx
-	push dword [dword_51221C] ;Track file
+	push dword [trackFileNumber] ;Track file
 	push dword_4D5268 ;Place of the view on the screen
 	push projectionScaleX ;Scale and middle of the projection
 	push dword [dword_4EEBE4] ;Distance for flat projection
@@ -57767,14 +57805,16 @@ loc_42E69B:
 	ret
 ;sub_42E660 endp
 
-sub_42E6C0: ;SUBROUTINE
+;Frees the points of the horizon
+freeHorizonPoints: ;SUBROUTINE
 	mov eax, dword [dword_5127AC]
-	call sub_4848FC
+	call freeMemory
 	mov eax, dword [dword_5127B8]
-	jmp sub_4848FC
-;sub_42E6C0 endp
+	jmp freeMemory
+;freeHorizonPoints endp
 
-sub_42E6E0: ;SUBROUTINE
+;Allocates the points of the horizon and fills them
+createHorizonPoints: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -57789,7 +57829,7 @@ sub_42E6E0: ;SUBROUTINE
 	mov edx, 180h
 	mov eax, aGrngcoordtop ; "gRngCoordTop"
 	mov dword [dword_4DB1DC], ecx
-	call sub_484498
+	call allocateMemory
 	mov ebx, aCNfs2seGame3_1 ; "c:\\nfs2se\\game\\3rash\\hrzsku.c"
 	mov edx, 180h
 	mov dword [dword_5127AC], eax
@@ -57797,7 +57837,7 @@ sub_42E6E0: ;SUBROUTINE
 	mov dword [dword_4DB1D8], ebx
 	xor ebx, ebx
 	mov dword [dword_4DB1DC], esi
-	call sub_484498
+	call allocateMemory
 	mov dword [dword_5127B8], eax
 	call sub_42E750
 	pop esi
@@ -57805,7 +57845,7 @@ sub_42E6E0: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_42E6E0 endp
+;createHorizonPoints endp
 
 sub_42E750: ;SUBROUTINE
 	push ecx
@@ -57960,7 +58000,7 @@ sub_42E910: ;SUBROUTINE
 	mov eax, byte_4DB2F4
 	mov dl, byte [eax+31h]
 	mov byte [byte_nightMode], dl
-	mov edx, dword [dword_51221C]
+	mov edx, dword [trackFileNumber]
 	push edx
 	mov ecx, dword [dword_513480]
 	push ecx
@@ -57971,93 +58011,93 @@ sub_42E910: ;SUBROUTINE
 	add esp, 10h
 	xor edx, edx
 	mov eax, esp
-	call sub_486F40
+	call loadFile
 	mov ecx, eax
 	mov [esp+100h], eax
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov [esp+120h], eax
 	fild dword [esp+120h]
 	lea eax, [esp+100h]
 	fstp dword [flt_4D5260]
-	call sub_470EC0
+	call readNextNumber
 	mov [esp+120h], eax
 	fild dword [esp+120h]
 	lea eax, [esp+100h]
 	fstp dword [flt_4D5264]
-	call sub_470EC0
+	call readNextNumber
 	mov dword [dword_4EEB40], eax
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov dword [dword_4EEBDC], eax
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov dword [dword_4EEBEC], eax
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov dword [dword_4EEB44], eax
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov dword [dword_4EEBE4], eax
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov dword [dword_4EEBF0], eax
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov dword [dword_4EEB94], eax
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov edi, eax
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov ebp, eax
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov esi, eax
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov byte [byte_4EEBF6], al
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov byte [byte_4EEBF5], al
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov byte [byte_4EEBF4], al
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov byte [byte_4EEBFA], al
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov byte [byte_4EEBF9], al
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov byte [byte_4EEBF8], al
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov byte [byte_4EF3F2], al
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov byte [byte_4EF3F1], al
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov byte [byte_4EF3F0], al
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov [esp+110h], eax
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov [esp+104h], eax
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov [esp+108h], eax
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov ebx, eax
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov [esp+10Ch], eax
 	lea eax, [esp+100h]
-	call sub_470EC0
+	call readNextNumber
 	mov [esp+120h], eax
 	cmp byte [byte_nightMode], 0
 	jz loc_42E93D
@@ -58081,7 +58121,7 @@ sub_42E910: ;SUBROUTINE
 
 loc_42E93D:
 	mov eax, ecx
-	call sub_4848FC
+	call freeMemory
 	call sub_42DA20
 	mov edx, dword [dword_4EEB44]
 	shl edx, 10h
@@ -58224,7 +58264,7 @@ sub_42ED30: ;SUBROUTINE
 	push ecx
 	push edx
 	sub esp, 0Ch
-	mov ecx, dword [dword_512234]
+	mov ecx, dword [languageNumber]
 	push ecx
 	mov edx, 100h
 	push aPazD ; "paz%d"
@@ -58236,7 +58276,7 @@ sub_42ED30: ;SUBROUTINE
 	add esp, 0Ch
 	mov edx, esp
 	mov eax, dword [dword_512AAC]
-	call sub_4352C0
+	call loadTexture
 	xor ebx, ebx
 	add esp, 0Ch
 	pop edx
@@ -58258,7 +58298,8 @@ off_42ED98: dd loc_42F64A
 	dd loc_42F75E
 	dd loc_42F7AA
 
-sub_42EDB0: ;SUBROUTINE
+;Draws the pause menu or the question after it, and the players in network play
+drawPauseMenu: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -58268,12 +58309,12 @@ sub_42EDB0: ;SUBROUTINE
 	sub esp, 0Ch
 	mov ecx, 7FFFFFFFh
 	mov edx, dword_4EFC74
-	mov ebx, dword [dword_512AB4]
+	mov ebx, dword [pauseMenuPage]
 	mov dword [dword_4EFC70], ecx
 	mov dword [dword_4EFC6C], edx
 	test ebx, ebx
 	jnz loc_42F055
-	call sub_42F9F0
+	call drawPauseMenuSliders
 	mov edx, 4Dh
 
 loc_42EDE7:
@@ -58344,7 +58385,7 @@ loc_42EDE7:
 	mov eax, dword_4EFC90
 	mov dword [dword_4EFCB4], edx
 	call sub_42A980
-	mov ebp, dword [dword_512AB4]
+	mov ebp, dword [pauseMenuPage]
 	cmp ebp, 1
 	jnz loc_42F064
 
@@ -58367,7 +58408,7 @@ loc_42EF54:
 
 loc_42EFA4:
 	call sub_42ABF0
-	cmp dword [dword_512AA8], 0
+	cmp dword [pauseMenuItem], 0
 	jz loc_42F395
 	mov ebp, 0C3h
 	mov eax, 0E6h
@@ -58446,7 +58487,7 @@ loc_42F08F:
 loc_42F0C4:
 	cmp edx, 1
 	jnz loc_42F41C
-	cmp dword [dword_512ABC], 0
+	cmp dword [pauseMenuNoRestart], 0
 	jz loc_42F41C
 	mov dword [dword_4EFC54], 86h
 	mov dword [dword_4EFC5C], 9Bh
@@ -58634,11 +58675,11 @@ loc_42F395:
 loc_42F41C:
 	cmp edx, 2
 	jnz loc_42F42A
-	cmp dword [dword_512AB8], 0
+	cmp dword [pauseMenuNoMusic], 0
 	jnz loc_42F48A
 
 loc_42F42A:
-	mov eax, dword [dword_512AA8]
+	mov eax, dword [pauseMenuItem]
 	cmp edx, eax
 	jnz loc_42F63B
 	cmp eax, 5
@@ -58913,9 +58954,10 @@ loc_42F806:
 	pop ecx
 	pop ebx
 	ret
-;sub_42EDB0 endp
+;drawPauseMenu endp
 
-sub_42F9F0: ;SUBROUTINE
+;Draws background, title and volume bars of the first page of the pause menu
+drawPauseMenuSliders: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -58989,7 +59031,7 @@ loc_42FA4F:
 	mov eax, dword_4EFC4C
 	mov dword [dword_4EFC54], ebp
 	call sub_42ABF0
-	mov eax, dword [dword_512AA0]
+	mov eax, dword [pauseMenuMusicSlider]
 	add eax, 163h
 	mov dword [dword_4EFC98], eax
 	lea eax, [ecx+0A6h]
@@ -59014,7 +59056,7 @@ loc_42FA4F:
 	mov eax, dword_4EFC90
 	mov dword [dword_4EFCB4], ebx
 	call sub_42A980
-	mov eax, dword [dword_512AA4]
+	mov eax, dword [pauseMenuSoundSlider]
 	mov edi, 1E5h
 	add eax, 163h
 	mov dword [dword_4EFCA0], edi
@@ -59037,7 +59079,7 @@ loc_42FA4F:
 	mov dword [dword_4EFCAC], ebx
 	mov dword [dword_4EFCB4], ebx
 	mov dword [dword_4EFC98], eax
-	mov eax, dword [dword_512AA0]
+	mov eax, dword [pauseMenuMusicSlider]
 	mov esi, 163h
 	add eax, 163h
 	mov bl, 0FFh
@@ -59052,7 +59094,7 @@ loc_42FA4F:
 	mov eax, dword_4EFC90
 	mov byte [byte_4EFCBA], bl
 	call sub_42A980
-	mov eax, dword [dword_512AA4]
+	mov eax, dword [pauseMenuSoundSlider]
 	mov dword [dword_4EFC98], esi
 	mov dword [dword_4EFC9C], edx
 	mov dword [dword_4EFCA4], edx
@@ -59071,7 +59113,7 @@ loc_42FA4F:
 	pop ecx
 	pop ebx
 	ret
-;sub_42F9F0 endp
+;drawPauseMenuSliders endp
 
 sub_42FCB0: ;SUBROUTINE
 	push ebx
@@ -59094,7 +59136,7 @@ sub_42FCB0: ;SUBROUTINE
 	push edx
 	mov dword [dword_4EFCB0], edx
 	mov dword [dword_4EFCB4], ebp
-	call sub_497714
+	call setClipWindow
 	mov ah, 3Fh
 	mov dl, 10h
 	mov byte [byte_4EFCB8], ah
@@ -59140,8 +59182,8 @@ sub_430200: ;SUBROUTINE
 	mov edx, 280h
 	mov dword [dword_51304C], eax
 	mov dword [dword_4DAB84], ebx
-	mov dword [dword_4DAB7C], edx
-	mov dword [dword_4DAB80], ecx
+	mov dword [screenWidth], edx
+	mov dword [screenHeight], ecx
 	call sub_49D020
 	mov edx, sub_430760
 	mov eax, 1
@@ -59166,7 +59208,7 @@ sub_430200: ;SUBROUTINE
 	call sub_430780
 	mov edx, 2000h
 	mov eax, 14h
-	call sub_48550C
+	call startAsyncReader
 	call sub_422530
 	call sub_408730
 	call sub_476DC0
@@ -59182,10 +59224,10 @@ sub_430200: ;SUBROUTINE
 	call sub_478040
 	mov edx, ebp
 	mov eax, ebp
-	call sub_428830
+	call openMenuGraphics
 	push edi
 	call grChromakeyMode
-	call sub_49769C
+	call clearRenderBuffer
 	push 2
 	push 0Ah
 	call setDrawState
@@ -59261,7 +59303,7 @@ loc_4307CA:
 	ret
 
 loc_4307D3:
-	mov dword [dword_4D4D20], ecx
+	mov dword [screenBrightness], ecx
 	add esp, 104h
 	pop edx
 	pop ecx
@@ -59274,7 +59316,7 @@ sub_4307F0: ;SUBROUTINE
 	sub esp, 104h
 	mov edx, dword [dword_5134C8]
 	push edx
-	mov eax, dword [dword_4D4D20]
+	mov eax, dword [screenBrightness]
 	push aSplatcfg_dat ; "%splatcfg.dat"
 	mov [esp+108h], eax
 	lea eax, [esp+8]
@@ -59291,20 +59333,22 @@ sub_4307F0: ;SUBROUTINE
 	ret
 ;sub_4307F0 endp
 
-sub_430840: ;SUBROUTINE
+;Puts the pause menu picture ("paz") into the texture it shares with the HUD
+loadPauseMenuTexture: ;SUBROUTINE
 	mov eax, 1
-	jmp sub_435500
-;sub_430840 endp
+	jmp uploadSharedPicture
+;loadPauseMenuTexture endp
 
-sub_430850: ;SUBROUTINE
+;Puts the HUD picture ("tpg") back into the texture it shares with the pause menu
+loadHudTexture: ;SUBROUTINE
 	xor eax, eax
-	jmp sub_435500
-;sub_430850 endp
+	jmp uploadSharedPicture
+;loadHudTexture endp
 
 ;	Attributes: thunk
 
 sub_430860: ;SUBROUTINE
-	jmp sub_4848FC
+	jmp freeMemory
 ;sub_430860 endp
 
 sub_430870: ;SUBROUTINE
@@ -59313,7 +59357,7 @@ sub_430870: ;SUBROUTINE
 	push edx
 	mov dword [eax], 1000000h ;Dynamic rendering buffer. Was 4 MB: the whole track needs more than 4 MB a frame
 	push 1000000h
-	call malloc_wrap ;The game's own allocator (sub_484498) gave no memory here, so the buffer started at address 0 and ran into the game's data after 4 MB
+	call malloc_wrap ;The game's own allocator (allocateMemory) gave no memory here, so the buffer started at address 0 and ran into the game's data after 4 MB
 	add esp, 4
 	pop edx
 	pop ecx
@@ -62731,7 +62775,8 @@ off_433BF0: dd loc_433C8D
 	dd loc_434004
 	dd loc_43408C
 
-sub_433C14: ;SUBROUTINE
+;Adds the polygon of one particle (smoke, sparks, dirt, loose bits, snow) to the drawing list, eax = camera view, edx = particle
+drawParticle: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -62741,7 +62786,7 @@ sub_433C14: ;SUBROUTINE
 	mov esi, edx
 	mov edx, 11Ch
 	mov eax, esp
-	call sub_46FE70
+	call hasDrawMemory
 	test eax, eax
 	jz loc_433C56
 	mov ah, [esi]
@@ -62781,7 +62826,7 @@ loc_433C5E:
 loc_433C6D:
 	mov edx, 11Ch
 	mov eax, esp
-	call sub_46FEA0
+	call allocDrawMemory
 	mov al, [esi]
 	dec al
 	cmp al, 8
@@ -63180,7 +63225,7 @@ loc_434114:
 	pop ecx
 	pop ebx
 	ret
-;sub_433C14 endp
+;drawParticle endp
 
 sub_4341A0: ;SUBROUTINE
 	push esi
@@ -63806,7 +63851,7 @@ loc_434922:
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	mov edx, ebp
@@ -63823,7 +63868,7 @@ loc_434922:
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	mov edx, ebp
@@ -63843,7 +63888,7 @@ loc_434922:
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	mov edx, ebp
@@ -63860,7 +63905,7 @@ loc_434922:
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	mov edx, ebp
@@ -64004,7 +64049,7 @@ loc_434B8F:
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	mov edx, ebp
@@ -64021,7 +64066,7 @@ loc_434B8F:
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	mov edx, ebp
@@ -64040,7 +64085,7 @@ loc_434B8F:
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	mov edx, ebp
@@ -64057,7 +64102,7 @@ loc_434B8F:
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	mov edx, ebp
@@ -64196,7 +64241,7 @@ sub_434DD0: ;SUBROUTINE
 	mov eax, aGr ; "gr"
 	mov edx, dword [dword_4F2280]
 	call sub_434EA0
-	cmp dword [dword_51221C], 8
+	cmp dword [trackFileNumber], 8
 	jnz loc_434E7C
 	mov ecx, 8
 	mov ebx, dword_4F1EDC
@@ -64251,7 +64296,7 @@ loc_434EE0:
 	mov ecx, esi
 	mov eax, edi
 	xor ebx, ebx
-	call sub_4352C0
+	call loadTexture
 	mov ecx, [esp+0Ch]
 	inc ebp
 	add esi, 1Ch
@@ -64312,7 +64357,7 @@ loc_434F75:
 	mov [esp+100h], eax
 	mov eax, dword [dword_500D28]
 	add ebp, 4
-	call sub_4352C0
+	call loadTexture
 	mov eax, [esp+100h]
 	mov edx, 1
 	mov dword dword_500CEC[ebp], esi
@@ -64325,7 +64370,7 @@ loc_434F75:
 	mov edx, aShad ; "shad"
 	mov ebx, dword [dword_500D20]
 	mov eax, dword [dword_500D28]
-	call sub_4352C0
+	call loadTexture
 	mov ecx, dword_500E0C
 	mov edx, aSkd0 ; "skd0"
 	mov ebx, dword [dword_500D20]
@@ -64333,7 +64378,7 @@ loc_434F75:
 	mov dword [dword_500F40], ecx
 	mov ecx, dword_500E28
 	mov esi, dword_500E44
-	call sub_4352C0
+	call loadTexture
 	mov ebx, dword_500E28
 	mov ecx, dword_500E44
 	mov edx, aSkd1 ; "skd1"
@@ -64341,19 +64386,19 @@ loc_434F75:
 	mov dword [dword_500D10], ebx
 	mov ebx, dword [dword_500D20]
 	mov edi, dword_500E60
-	call sub_4352C0
+	call loadTexture
 	mov ecx, dword_500E60
 	mov edx, aSkd2 ; "skd2"
 	mov ebx, dword [dword_500D20]
 	mov eax, dword [dword_500D28]
 	mov dword [dword_500D14], esi
-	call sub_4352C0
+	call loadTexture
 	mov ecx, dword_500E7C
 	mov edx, aSkd3 ; "skd3"
 	mov ebx, dword [dword_500D20]
 	mov eax, dword [dword_500D28]
 	mov dword [dword_500D18], edi
-	call sub_4352C0
+	call loadTexture
 	mov eax, 1
 	mov ebp, dword_500E7C
 	mov dword [dword_4D52E0], eax
@@ -64367,7 +64412,7 @@ loc_434F75:
 loc_4350A5:
 	mov ebx, dword [dword_500D20]
 	mov eax, dword [dword_500D28]
-	call sub_4352C0
+	call loadTexture
 	mov ecx, dword_500E98
 	xor edx, edx
 	mov dword [dword_500F5C], ecx
@@ -64605,7 +64650,8 @@ sub_4352A0: ;SUBROUTINE
 	ret
 ;sub_4352A0 endp
 
-sub_4352C0: ;SUBROUTINE
+;Makes a texture of a picture, eax = picture archive or 0, edx = name (the picture itself when eax is 0), ecx = texture record of 1Ch bytes to fill
+loadTexture: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -64672,7 +64718,7 @@ loc_435364:
 	ret
 
 loc_43537A:
-	call sub_482EB4
+	call findShape
 	mov ebx, eax
 	jmp loc_4352D5
 
@@ -64691,7 +64737,7 @@ loc_43538F:
 	pop edi
 	pop esi
 	ret
-;sub_4352C0 endp
+;loadTexture endp
 
 sub_4353B0: ;SUBROUTINE
 	push ebx
@@ -64714,7 +64760,7 @@ sub_4353B0: ;SUBROUTINE
 	mov dword [dword_4DB1D8], edx
 	mov edx, esi
 	mov dword [dword_4DB1DC], ecx
-	call sub_484498
+	call allocateMemory
 	mov ecx, eax
 	mov ebx, ebp
 	mov edx, edi
@@ -64749,7 +64795,7 @@ loc_435416:
 	push ebx
 	call sub_49755C
 	mov eax, esi
-	call sub_4848FC
+	call freeMemory
 	mov eax, ebx
 	pop ebp
 	pop edi
@@ -64803,7 +64849,7 @@ sub_435470: ;SUBROUTINE
 loc_43548B:
 	mov eax, edx
 	xor ecx, ecx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4D52E4], ecx
 	mov ebx, dword [dword_4D52E8]
 	test ebx, ebx
@@ -64817,7 +64863,7 @@ loc_4354A8:
 	push esi
 	mov eax, ebx
 	xor esi, esi
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4D52E8], esi
 	pop esi
 	pop edx
@@ -64848,7 +64894,7 @@ loc_4354D2:
 	test ecx, ecx
 	jnz loc_4354F3
 	mov eax, ecx
-	call sub_435500
+	call uploadSharedPicture
 
 loc_4354F3:
 	mov eax, dword [dword_4D52EC]
@@ -64859,7 +64905,8 @@ loc_4354F3:
 	ret
 ;sub_4354C0 endp
 
-sub_435500: ;SUBROUTINE
+;Uploads one picture into the texture shared by HUD and pause menu, eax = 0 HUD or 1 pause menu
+uploadSharedPicture: ;SUBROUTINE
 	cmp eax, 2
 	jle loc_435506
 	ret
@@ -64877,7 +64924,7 @@ loc_435506:
 	pop ecx
 	pop edx
 	ret
-;sub_435500 endp
+;uploadSharedPicture endp
 
 sub_435530: ;SUBROUTINE
 	push ebx
@@ -64892,7 +64939,7 @@ sub_435530: ;SUBROUTINE
 	mov dword [dword_4DB1D8], edx
 	mov edx, 20014h
 	mov dword [dword_4DB1DC], ecx
-	call sub_484498
+	call allocateMemory
 	mov ebx, aCNfs2seGame3_0 ; "c:\\nfs2se\\game\\3rash\\Texture.c"
 	mov edx, 20014h
 	mov dword [dword_4D52E4], eax
@@ -64900,7 +64947,7 @@ sub_435530: ;SUBROUTINE
 	mov dword [dword_4DB1D8], ebx
 	xor ebx, ebx
 	mov dword [dword_4DB1DC], esi
-	call sub_484498
+	call allocateMemory
 	push 0
 	push 0
 	push 3
@@ -64942,7 +64989,8 @@ off_435C40: dd loc_435CC9
 	dd loc_435D41
 	dd loc_435D57
 
-sub_435C50: ;SUBROUTINE
+;Moves and draws rain, snow, insects or light streaks and the drops on the lens for a view, eax = camera view, esi = receives first and last polygon
+drawWeather: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -64950,32 +64998,32 @@ sub_435C50: ;SUBROUTINE
 	sub esp, 8
 	mov ebx, esi
 	mov esi, eax
-	call sub_46FD80
+	call beginDrawList
 	mov edx, [esi]
 	xor edi, edi
 	test edx, edx
 	jnz loc_435D0F
-	mov ecx, dword [dword_50A8A4]
+	mov ecx, dword [weatherKind]
 	test ecx, ecx
 	jz loc_435D0F
-	cmp dword [dword_4D52FC], 0
+	cmp dword [weatherOn], 0
 	jz loc_435D13
 	cmp ecx, 3
 	jz loc_435D21
 
 loc_435C90:
 	mov eax, [esi+4]
-	call sub_44B2C0
+	call getCameraCar
 	mov eax, [eax+14h]
-	call sub_437B70
-	call sub_437C20
+	call getDropCountAtTrackPosition
+	call fadeRainOverTime
 	mov ecx, eax
 	mov edx, eax
 	mov eax, esi
 	call moveWeather
 	mov eax, esi
-	call sub_480830
-	mov eax, dword [dword_50A8A4]
+	call setWeatherProjection
+	mov eax, dword [weatherKind]
 	dec eax
 	cmp eax, 3 ; switch 4 cases
 	ja loc_435CF1 ; jumptable 00435CC2 default case
@@ -64983,28 +65031,28 @@ loc_435C90:
 
 loc_435CC9:
 	mov eax, [esi+4] ; jumptable 00435CC2 case 0
-	call sub_437AA0
+	call resetDropTailsOnCameraChange
 	test ecx, ecx
 	jz loc_435CE0
 	mov edx, ecx
 	mov eax, esi
-	call sub_435D70
+	call drawRain
 	mov edi, eax
 
 loc_435CE0:
 	mov eax, esi
-	call sub_4371E0
+	call drawLensSplats
 	mov eax, edi
 	mov edx, [esi+4]
-	call sub_437B20
+	call setRainVolume
 
 loc_435CF1:
 	mov eax, esi ; jumptable 00435CC2 default case
 	mov esi, esp
-	call sub_480730
+	call setViewProjection
 
 loc_435CFA:
-	call sub_46FCF0
+	call endDrawList
 	mov esi, esp
 	mov edi, ebx
 	movsd
@@ -65028,7 +65076,7 @@ loc_435D13:
 	jmp loc_435CFA
 
 loc_435D21:
-	call sub_437CD0
+	call moveInsectZone
 	jmp loc_435C90
 
 loc_435D2B:
@@ -65036,11 +65084,11 @@ loc_435D2B:
 	jz loc_435D38
 	mov edx, ecx
 	mov eax, esi
-	call sub_436730
+	call drawSnowflakes
 
 loc_435D38:
 	mov eax, esi
-	call sub_4371E0
+	call drawLensSplats
 	jmp loc_435CF1 ; jumptable 00435CC2 default case
 
 loc_435D41:
@@ -65048,25 +65096,26 @@ loc_435D41:
 	jz loc_435D4E
 	mov edx, ecx
 	mov eax, esi
-	call sub_436BA0
+	call drawInsects
 
 loc_435D4E:
 	mov eax, esi
-	call sub_4371E0
+	call drawLensSplats
 	jmp loc_435CF1 ; jumptable 00435CC2 default case
 
 loc_435D57:
 	mov eax, [esi+4] ; jumptable 00435CC2 case 3
-	call sub_437AA0
+	call resetDropTailsOnCameraChange
 	test ecx, ecx
 	jz loc_435CF1 ; jumptable 00435CC2 default case
 	mov edx, ecx
 	mov eax, esi
-	call sub_436280
+	call drawLightStreaks
 	jmp loc_435CF1 ; jumptable 00435CC2 default case
-;sub_435C50 endp
+;drawWeather endp
 
-sub_435D70: ;SUBROUTINE
+;Draws rain drops as streaks between their last two places on the screen, eax = camera view, edx = number of drops, returns how many were not hidden
+drawRain: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -65332,7 +65381,7 @@ loc_4360BE:
 	mov edx, 0FFFFFFFFh
 	mov eax, [esp+94h]
 	mov ebx, [esp+9Ch]
-	call sub_444B40
+	call playRainSound
 	mov edx, [esp+98h]
 	mov eax, [esp+94h]
 	call respawnRainDrops
@@ -65375,7 +65424,7 @@ loc_43615C:
 loc_rain_tail_kept:
 	mov edx, 38h
 	lea eax, [esp+0A0h]
-	call sub_46FD30
+	call addToDrawList
 	test eax, eax
 	jz loc_435E22
 	mov eax, [esp+0A0h]
@@ -65432,9 +65481,10 @@ loc_43625F:
 	movsd
 	movsd
 	jmp loc_43615C
-;sub_435D70 endp
+;drawRain endp
 
-sub_436280: ;SUBROUTINE
+;Draws the light streaks of Monolithic Studios, fainter and thinner than rain and stretched only by the movement of the view, eax = camera view, edx = count
+drawLightStreaks: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -65706,7 +65756,7 @@ loc_4365FD:
 	lea eax, [esp+84h]
 	mov ecx, edx
 	mov edx, 38h
-	call sub_46FD30
+	call addToDrawList
 	test eax, eax
 	jz loc_43653C
 	mov eax, [esp+84h]
@@ -65774,9 +65824,10 @@ loc_4366FF:
 loc_43671C:
 	mov ebx, edx
 	jmp loc_4365FD
-;sub_436280 endp
+;drawLightStreaks endp
 
-sub_436730: ;SUBROUTINE
+;Draws snowflakes as small squares, eax = camera view, edx = count
+drawSnowflakes: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -66019,7 +66070,7 @@ loc_436A1D:
 	jnz loc_4367AE
 	mov edx, 38h
 	lea eax, [esp+98h]
-	call sub_46FD30
+	call addToDrawList
 	test eax, eax
 	jz loc_4367D9
 	mov eax, [esp+98h]
@@ -66095,9 +66146,10 @@ loc_436B5A:
 	mov eax, [esp+88h]
 	call respawnRainDrops
 	jmp loc_4367AE
-;sub_436730 endp
+;drawSnowflakes endp
 
-sub_436BA0: ;SUBROUTINE
+;Draws the insects in the air, every other one mirrored in turn so that the wings beat, eax = camera view, edx = count
+drawInsects: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -66365,7 +66417,7 @@ loc_436EDF:
 	jnz loc_436C35
 	mov edx, 38h
 	lea eax, [esp+7Ch]
-	call sub_46FD30
+	call addToDrawList
 	test eax, eax
 	jz loc_436C60
 	mov eax, [esp+7Ch]
@@ -66460,7 +66512,7 @@ loc_437022:
 	call respawnRainDrops
 	mov edx, 5
 	mov eax, [esp+8Ch]
-	call sub_444B40
+	call playRainSound
 	jmp loc_436C35
 
 loc_437071:
@@ -66508,7 +66560,7 @@ loc_43707F:
 	mov eax, [esp+7Ch]
 	sub [eax+20h], edx
 	jmp loc_436FBD
-;sub_436BA0 endp
+;drawInsects endp
 
 sub_4370F0: ;SUBROUTINE
 	push ecx
@@ -66594,7 +66646,8 @@ loc_drop_again:
 	ret
 ;respawnRainDrops endp
 
-sub_4371E0: ;SUBROUTINE
+;Draws the drops, flakes or insects that hit the lens and have not faded yet, eax = camera view
+drawLensSplats: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -66652,7 +66705,7 @@ loc_437254:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv esi
-	mov edi, dword [dword_50A8A4]
+	mov edi, dword [weatherKind]
 	mov [esp+34h], eax
 	cmp edi, 1
 	jnz loc_43728B
@@ -66707,7 +66760,7 @@ loc_43728B:
 	lea eax, [esp+28h]
 	mov [esp+1Ch], edx
 	mov edx, 38h
-	call sub_46FD30
+	call addToDrawList
 	test eax, eax
 	jz loc_43724A
 	mov eax, [esp+28h]
@@ -66750,7 +66803,7 @@ loc_43728B:
 	add edx, 30h
 	call sub_433AE0
 	jmp loc_437234
-;sub_4371E0 endp
+;drawLensSplats endp
 
 drawLensDrops: ;SUBROUTINE
 	push ebx
@@ -67048,7 +67101,7 @@ loc_4376C4:
 	call sub_449830
 	test eax, eax
 	jz loc_437869
-	cmp dword [dword_50A8A4], 3
+	cmp dword [weatherKind], 3
 	jge loc_437869
 	mov eax, 1
 
@@ -67101,7 +67154,7 @@ loc_437756:
 	mov edi, dword [dword_50A8EC]
 	mov edx, dword dword_501288[ecx]
 	add edx, edi
-	mov eax, dword [dword_50A8A4]
+	mov eax, dword [weatherKind]
 	mov dword dword_501288[ecx], edx
 	cmp eax, 2
 	jnz loc_437870
@@ -67172,7 +67225,7 @@ loc_437869:
 	jmp loc_4376E3
 
 loc_437870:
-	cmp dword [dword_50A8A4], 3
+	cmp dword [weatherKind], 3
 	jnz loc_4377D7
 	cmp ebx, ebp
 	jge loc_4377D7
@@ -67345,7 +67398,8 @@ loc_437A7D:
 	jmp loc_4379BB
 ;moveWeather endp
 
-sub_437AA0: ;SUBROUTINE
+;Forgets the last screen places of the drops when the camera of the player changed, eax = player
+resetDropTailsOnCameraChange: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -67353,13 +67407,13 @@ sub_437AA0: ;SUBROUTINE
 	push edi
 	push ebp
 	mov ecx, eax
-	call sub_44B660
+	call getCameraMode
 	mov esi, eax
 	cmp eax, 3
 	jg loc_437AC9
 	cmp eax, 1
 	jl loc_437AC9
-	cmp dword dword_5128C8[ecx*4], 0
+	cmp dword lookingBack[ecx*4], 0
 	jz loc_437AC9
 	and esi, 0FF000000h
 
@@ -67396,9 +67450,10 @@ loc_437B08:
 	pop ecx
 	pop ebx
 	ret
-;sub_437AA0 endp
+;resetDropTailsOnCameraChange endp
 
-sub_437B20: ;SUBROUTINE
+;Stores the share of drawn rain drops in percent for the rain sound, eax = drops drawn, edx = player
+setRainVolume: ;SUBROUTINE
 	push ecx
 	push esi
 	mov ecx, edx
@@ -67429,9 +67484,10 @@ loc_437B57:
 	pop esi
 	pop ecx
 	ret
-;sub_437B20 endp
+;setRainVolume endp
 
-sub_437B70: ;SUBROUTINE
+;Number of drops at a place on the track, less at the ends of the weather zone, eax = track position
+getDropCountAtTrackPosition: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -67461,10 +67517,10 @@ loc_437BB0:
 	jle loc_437BC8
 	cmp eax, edx
 	jge loc_437BBE
-	add eax, dword [dword_5118A0]
+	add eax, dword [trackPointCount]
 
 loc_437BBE:
-	mov ebp, dword [dword_5118A0]
+	mov ebp, dword [trackPointCount]
 	add ebx, ebp
 	add edx, ebp
 
@@ -67519,9 +67575,10 @@ loc_437C12:
 	sub edx, eax
 	mov eax, dword [dword_50A8AC]
 	jmp loc_437BEC
-;sub_437B70 endp
+;getDropCountAtTrackPosition endp
 
-sub_437C20: ;SUBROUTINE
+;Lowers the number of drops while the rain stops, pauses and returns, eax = number of drops, returns the new number
+fadeRainOverTime: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -67529,7 +67586,7 @@ sub_437C20: ;SUBROUTINE
 	push edi
 	push ebp
 	mov ecx, eax
-	mov edx, dword [dword_51221C]
+	mov edx, dword [trackFileNumber]
 	lea eax, 0[edx*4]
 	sub eax, edx
 	mov ebp, dword [dword_50A8C0]
@@ -67603,9 +67660,10 @@ loc_437CB5:
 	pop ecx
 	pop ebx
 	ret
-;sub_437C20 endp
+;fadeRainOverTime endp
 
-sub_437CD0: ;SUBROUTINE
+;Shifts the zone of insects back and forth along the track, up to 200 track points
+moveInsectZone: ;SUBROUTINE
 	test byte [stepCounter], 1
 	jnz loc_437CDA
 	ret
@@ -67629,7 +67687,7 @@ loc_437CDA:
 	mov dword [dword_50A8BC], eax
 	pop edx
 	ret
-;sub_437CD0 endp
+;moveInsectZone endp
 
 sub_437D10: ;SUBROUTINE
 	push ebx
@@ -67639,24 +67697,24 @@ sub_437D10: ;SUBROUTINE
 	push edi
 	push ebp
 	mov edx, 5Ch
-	mov eax, dword_50A8A4
-	call sub_48A01C
+	mov eax, weatherKind
+	call clearMemory
 	mov edx, 9600h
 	mov eax, dword_501280
-	call sub_48A01C
+	call clearMemory
 	mov edx, 320h
 	mov eax, dword_500F60
-	call sub_48A01C
+	call clearMemory
 	xor edx, edx
 	mov dword [dword_4D52F4], edx
 	mov dword [dword_4D52F8], edx
-	mov edx, dword [dword_51221C]
+	mov edx, dword [trackFileNumber]
 	lea eax, 0[edx*4]
 	sub eax, edx
 	shl eax, 3
 	xor edx, edx
 	mov dl, byte byte_4D5404[eax]
-	mov dword [dword_50A8A4], edx
+	mov dword [weatherKind], edx
 	test edx, edx
 	jnz loc_437D7F
 
@@ -67674,7 +67732,7 @@ loc_437D7F:
 	mov word [dword_50A8B4], dx
 	mov dx, word word_4D5408[eax]
 	mov word [dword_50A8B4+2], dx
-	mov edx, dword [dword_50A8A4]
+	mov edx, dword [weatherKind]
 	lea ecx, 0[edx*4]
 	mov ebx, 64h
 	sub ecx, edx
@@ -67722,7 +67780,7 @@ loc_437D7F:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ebx
-	mov dword [dword_4D52FC], 1
+	mov dword [weatherOn], 1
 	mov edx, dword dword_4D531C[ecx]
 	mov esi, eax
 	shl edx, 10h
@@ -67735,7 +67793,7 @@ loc_437D7F:
 	mov ecx, eax
 	mov eax, esi
 	xor edi, edi
-	call sub_49D2C0
+	call getSineCosine
 	mov edx, dword [dword_50A8E4]
 	mov eax, ecx
 	mov dword [dword_50A8E8], edi
@@ -67757,7 +67815,7 @@ loc_437D7F:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov edx, dword [dword_50A8A4]
+	mov edx, dword [weatherKind]
 	lea ecx, 0[edx*4]
 	mov ebx, 64h
 	sub ecx, edx
@@ -67805,7 +67863,7 @@ loc_437D7F:
 	mov dword [dword_50A8D4], eax
 	mov edx, eax
 	mov eax, dword [dword_50A8C8]
-	mov ebx, dword [dword_50A8A4]
+	mov ebx, dword [weatherKind]
 	shl eax, 10h
 	neg edx
 	mov dword [dword_50A8D8], eax
@@ -67910,22 +67968,23 @@ loc_4380E7:
 	ret
 ;sub_437D10 endp
 
-sub_438110: ;SUBROUTINE
-	cmp dword [dword_50A8A4], 0
+;Turns rain, snow and the like on or off (key F1), if the track has weather
+toggleWeather: ;SUBROUTINE
+	cmp dword [weatherKind], 0
 	jz locret_43812C
-	cmp dword [dword_4D52FC], 0
+	cmp dword [weatherOn], 0
 	jnz loc_43812D
 	mov eax, 1
-	mov dword [dword_4D52FC], eax
+	mov dword [weatherOn], eax
 
 locret_43812C:
 	ret
 
 loc_43812D:
 	xor eax, eax
-	mov dword [dword_4D52FC], eax
+	mov dword [weatherOn], eax
 	ret
-;sub_438110 endp
+;toggleWeather endp
 
 sub_438140: ;SUBROUTINE
 	push edx
@@ -67933,7 +67992,7 @@ sub_438140: ;SUBROUTINE
 	push edi
 	sub esp, 40h
 	mov esi, eax
-	mov edx, dword [dword_51221C]
+	mov edx, dword [trackFileNumber]
 	lea eax, 0[edx*4]
 	sub eax, edx
 	movzx edi, byte byte_4D5404[eax*8]
@@ -67958,7 +68017,7 @@ loc_43816A:
 	add esp, 0Ch
 	xor ebx, ebx
 	mov eax, esi
-	call sub_4352C0
+	call loadTexture
 	push edi
 	push aSplD ; "SPL%d"
 	lea eax, [esp+10h]
@@ -67969,7 +68028,7 @@ loc_43816A:
 	add esp, 0Ch
 	xor ebx, ebx
 	mov eax, esi
-	call sub_4352C0
+	call loadTexture
 	pop ebx
 	pop ecx
 	add esp, 40h
@@ -68088,11 +68147,11 @@ loc_4384B7:
 	jz loc_438555
 	cmp dword [ecx+280h], 2
 	jnz loc_438555
-	mov edi, dword [dword_512228]
+	mov edi, dword [trackBackwards]
 	mov edx, [ecx+14h]
 	test edi, edi
 	jz loc_438581
-	mov eax, dword [dword_5118A0]
+	mov eax, dword [trackPointCount]
 	sub eax, 3Ch
 	cmp edx, eax
 	jge loc_43857D
@@ -68108,7 +68167,7 @@ loc_438505:
 	lea ecx, [eax+ebp]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	shl eax, 2
 	add eax, edx
 	xor edx, edx
@@ -68129,7 +68188,7 @@ loc_438550:
 	mov eax, 1
 
 loc_438555:
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_438560
 	neg eax
 
@@ -68205,7 +68264,7 @@ loc_4385E7:
 
 sub_4385F0: ;SUBROUTINE
 	push edx
-	cmp dword [dword_51221C], 0Ah
+	cmp dword [trackFileNumber], 0Ah
 	jl loc_438601
 
 loc_4385FA:
@@ -68272,7 +68331,7 @@ loc_43869C:
 	mov edx, dword racerCars[ecx]
 	mov eax, [edi+14h]
 	mov edx, [edx+14h]
-	call sub_43D400
+	call getSignedTrackDistance
 	test eax, eax
 	jle loc_4386DE
 
@@ -68365,7 +68424,7 @@ loc_43872D:
 	sub edx, 0A0000h
 	cmp eax, edx
 	jge loc_438797
-	cmp dword [dword_51221C], 0
+	cmp dword [trackFileNumber], 0
 	jnz loc_438797
 	mov esi, 0F333h
 
@@ -68403,7 +68462,7 @@ loc_4387D5:
 
 loc_4387E0:
 	mov ecx, dword [dword_512200]
-	mov edx, dword [dword_51221C]
+	mov edx, dword [trackFileNumber]
 	shl ecx, 2
 	mov edx, dword dword_4D57B0[ecx+edx*8]
 	imul edx
@@ -68429,7 +68488,7 @@ sub_438810: ;SUBROUTINE
 	push ebp
 	sub esp, 4
 	mov ebx, eax
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_43891A
 	mov eax, 0FFFFFFFFh
 
@@ -68542,7 +68601,7 @@ sub_438940: ;SUBROUTINE
 	push edi
 	mov ecx, eax
 	mov ebx, edx
-	mov edx, dword [dword_5121FC]
+	mov edx, dword [lapCount]
 	cmp edx, 2
 	jnz loc_438988
 	xor edx, edx
@@ -68626,7 +68685,7 @@ sub_4389F0: ;SUBROUTINE
 	push edi
 	push ebp
 	mov ecx, eax
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_438AEA
 	mov eax, 0FFFFFFFFh
 
@@ -68798,7 +68857,7 @@ sub_438BB0: ;SUBROUTINE
 	jnz loc_438C3A
 	test byte [esi+1F4h], 8
 	jz loc_438D1F
-	mov ebp, dword [dword_512228]
+	mov ebp, dword [trackBackwards]
 	mov eax, dword [dword_50AB58]
 	test ebp, ebp
 	jz loc_438C41
@@ -68821,7 +68880,7 @@ loc_438C0B:
 	mov eax, 1
 
 loc_438C23:
-	xor eax, dword [dword_512228]
+	xor eax, dword [trackBackwards]
 	jz loc_438C65
 
 loc_438C2B:
@@ -68944,7 +69003,7 @@ loc_438D1F:
 
 loc_438D50:
 	mov [esi+398h], eax
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_438C3A
 	neg dword [esi+398h]
 	pop ebp
@@ -69009,7 +69068,7 @@ sub_438E10: ;SUBROUTINE
 	push edi
 	mov ecx, eax
 	mov edi, edx
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_438ED6
 	mov esi, 0FFFFFFFFh
 
@@ -69019,7 +69078,7 @@ loc_438E2A:
 	jz loc_438ED1
 	mov edx, [ebx+14h]
 	mov eax, [ecx+14h]
-	call sub_43D400
+	call getSignedTrackDistance
 	mov edx, eax
 	imul edx, esi
 	mov eax, [ebx+39Ch]
@@ -69043,7 +69102,7 @@ loc_438E71:
 	mov ebx, 1
 
 loc_438E83:
-	xor ebx, dword [dword_512228]
+	xor ebx, dword [trackBackwards]
 	jz loc_438F52
 	cmp edx, 64h
 	jge loc_438F47
@@ -69060,7 +69119,7 @@ loc_438EB3:
 	test byte [ecx+3A9h], 10h
 	jz loc_438F77
 	mov eax, 1
-	xor eax, dword [dword_512228]
+	xor eax, dword [trackBackwards]
 	jnz loc_438F86
 
 loc_438ED1:
@@ -69133,7 +69192,7 @@ loc_438F66:
 
 loc_438F77:
 	xor eax, eax
-	xor eax, dword [dword_512228]
+	xor eax, dword [trackBackwards]
 	jnz loc_438F86
 	pop edi
 	pop esi
@@ -69155,7 +69214,7 @@ sub_438FA0: ;SUBROUTINE
 	push ecx
 	push esi
 	mov ecx, eax
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_438FE2
 	mov ebx, 0FFFFFFFFh
 
@@ -69166,7 +69225,7 @@ loc_438FB3:
 	push edx
 	mov edx, [esi+14h]
 	mov eax, [ecx+14h]
-	call sub_43D400
+	call getSignedTrackDistance
 	imul eax, ebx
 	cmp eax, 4Bh
 	jle loc_438FF5
@@ -69256,7 +69315,7 @@ loc_439065:
 sub_439080: ;SUBROUTINE
 	push edx
 	mov eax, [eax+3B0h]
-	mov edx, dword [dword_512228]
+	mov edx, dword [trackBackwards]
 	mov eax, [eax+39Ch]
 	test edx, edx
 	jz loc_439099
@@ -69341,12 +69400,12 @@ sub_4390F0: ;SUBROUTINE
 	mov eax, dword [allCars]
 	cmp byte [eax+2DCh], 0
 	jz loc_4391BF
-	mov ecx, dword [dword_5118A0]
+	mov ecx, dword [trackPointCount]
 	mov edi, [eax+14h]
 	sub ecx, 3
 	cmp ecx, edi
 	jge loc_4391BF
-	cmp edi, dword [dword_5118A0]
+	cmp edi, dword [trackPointCount]
 	jge loc_4391BF
 	mov eax, dword [racerCars]
 	mov dword [esi+53Ch], 0C350h
@@ -69511,7 +69570,7 @@ sub_439370: ;SUBROUTINE
 	push edx
 	test byte [eax+1F4h], 8
 	jz loc_4393F5
-	mov ecx, dword [dword_512228]
+	mov ecx, dword [trackBackwards]
 	mov edx, [eax+148h]
 	test ecx, ecx
 	jz loc_4393CD
@@ -69540,13 +69599,13 @@ loc_4393B4:
 	ret
 
 loc_4393C5:
-	add eax, dword [dword_5118A0]
+	add eax, dword [trackPointCount]
 	jmp loc_439397
 
 loc_4393CD:
 	push ebx
 	mov eax, [eax+14h]
-	mov ebx, dword [dword_5118A0]
+	mov ebx, dword [trackPointCount]
 	inc eax
 	cmp eax, ebx
 	jl loc_4393DE
@@ -69580,8 +69639,8 @@ sub_439400: ;SUBROUTINE
 	push edi
 	push ebp
 	sub esp, 34h
-	mov ecx, dword [dword_5118A0]
-	mov ebp, dword [dword_5118A4]
+	mov ecx, dword [trackPointCount]
+	mov ebp, dword [trackPoints]
 	mov ebx, eax
 	lea edi, [esp+0Ch]
 	mov esi, dword_4383B4
@@ -69607,11 +69666,11 @@ sub_439400: ;SUBROUTINE
 	test ah, 10h
 	jnz loc_439727
 	mov eax, 1
-	mov ebp, dword [dword_5118A4]
-	mov ecx, dword [dword_5118A0]
+	mov ebp, dword [trackPoints]
+	mov ecx, dword [trackPointCount]
 
 loc_439480:
-	xor eax, dword [dword_512228]
+	xor eax, dword [trackBackwards]
 	jz loc_43973A
 	mov eax, 1
 
@@ -69821,8 +69880,8 @@ loc_4396FF:
 	jl loc_43963A
 
 loc_439711:
-	mov dword [dword_5118A4], ebp
-	mov dword [dword_5118A0], ecx
+	mov dword [trackPoints], ebp
+	mov dword [trackPointCount], ecx
 	add esp, 34h
 	pop ebp
 	pop edi
@@ -69833,8 +69892,8 @@ loc_439711:
 	ret
 
 loc_439727:
-	mov ebp, dword [dword_5118A4]
-	mov ecx, dword [dword_5118A0]
+	mov ebp, dword [trackPoints]
+	mov ecx, dword [trackPointCount]
 	xor eax, eax
 	jmp loc_439480
 
@@ -69973,7 +70032,7 @@ loc_4398BF:
 	mov eax, esi
 	lea ebx, 0[esi*8]
 	add ebx, esi
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	shl ebx, 2
 	add edx, ebx
 	xor eax, esi
@@ -69994,7 +70053,7 @@ loc_4398F7:
 	shl eax, 2
 	cmp edi, 7
 	jge loc_439BE1
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	add eax, edx
 	xor edx, edx
 	mov dl, [eax+20h]
@@ -70013,7 +70072,7 @@ loc_439937:
 loc_43993D:
 	lea eax, 0[esi*8]
 	lea edx, [esi+eax]
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl edx, 2
 	mov ax, [edx+eax+1Ch]
 	and eax, 0FFFFh
@@ -70028,7 +70087,7 @@ loc_43993D:
 loc_439974:
 	lea edx, 0[esi*8]
 	add edx, esi
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl edx, 2
 	mov ax, [edx+eax+1Ah]
 	and eax, 0FFFFh
@@ -70059,7 +70118,7 @@ loc_4399D0:
 	mov eax, 1
 
 loc_4399EB:
-	xor eax, dword [dword_512228]
+	xor eax, dword [trackBackwards]
 	jz loc_439C4E
 	mov edx, [ecx+394h]
 	mov eax, [ecx+3A4h]
@@ -70088,12 +70147,12 @@ loc_439A22:
 loc_439A2D:
 	mov edx, esi
 	mov eax, [ebx+14h]
-	call sub_43D400
+	call getSignedTrackDistance
 	test eax, eax
 	jle loc_439B10
 	mov edx, esi
 	mov eax, [ebx+14h]
-	call sub_43D400
+	call getSignedTrackDistance
 
 loc_439A49:
 	cmp eax, 5
@@ -70118,7 +70177,7 @@ loc_439A49:
 	mov [esp], eax
 	lea eax, 0[edx*8]
 	add edx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl edx, 2
 	movzx edi, byte [edx+eax+21h]
 	mov edx, [esp]
@@ -70162,7 +70221,7 @@ loc_439ADC:
 loc_439B10:
 	mov edx, esi
 	mov eax, [ebx+14h]
-	call sub_43D400
+	call getSignedTrackDistance
 	neg eax
 	jmp loc_439A49
 
@@ -70174,7 +70233,7 @@ loc_439B21:
 	mov [esp], eax
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	shl eax, 2
 	add eax, edx
 	xor edx, edx
@@ -70239,7 +70298,7 @@ loc_439B96:
 	jmp loc_43993D
 
 loc_439BE1:
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov al, [edx+eax+21h]
 	and eax, 0FFh
 	lea edx, [edi-7]
@@ -70298,7 +70357,7 @@ sub_439C70: ;SUBROUTINE
 	push ebp
 	sub esp, 8
 	mov esi, eax
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_439E51
 	mov ecx, 0FFFFFFFFh
 
@@ -70330,7 +70389,7 @@ loc_439CB8:
 	jnz loc_439DA0
 	mov edx, [esi+14h]
 	mov eax, [eax+14h]
-	call sub_43D400
+	call getSignedTrackDistance
 	mov ebx, [ebx+110h]
 	add ebx, [esi+110h]
 	mov edx, [esi+39Ch]
@@ -70390,7 +70449,7 @@ loc_439DA0:
 	mov eax, 1
 
 loc_439DB2:
-	xor eax, dword [dword_512228]
+	xor eax, dword [trackBackwards]
 	jz loc_439F4A
 	cmp edi, [esi+398h]
 	jge loc_439DCC
@@ -70422,7 +70481,7 @@ loc_439E0B:
 	mov eax, 1
 
 loc_439E24:
-	xor eax, dword [dword_512228]
+	xor eax, dword [trackBackwards]
 	jz loc_439F9C
 	mov eax, [esi+398h]
 	cmp eax, 40000h
@@ -70674,7 +70733,7 @@ loc_43A056:
 	mov eax, 1
 
 loc_43A08D:
-	xor eax, dword [dword_512228]
+	xor eax, dword [trackBackwards]
 	jz loc_43A0C4
 	cmp dword [dword_50AC94], 1
 	jnz loc_43A0C4
@@ -70705,7 +70764,7 @@ loc_43A0C4:
 	mov eax, 1
 
 loc_43A0D2:
-	xor eax, dword [dword_512228]
+	xor eax, dword [trackBackwards]
 	jz loc_43A0E3
 	cmp dword [dword_50AC94], 0FFFFFFFFh
 	jz loc_43A09E
@@ -70927,7 +70986,7 @@ sub_43A310: ;SUBROUTINE
 	push edi
 	push ebp
 	sub esp, 10h
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov bl, [eax+1F4h]
 	mov ecx, [eax+14h]
 	test bl, 8
@@ -71166,7 +71225,7 @@ loc_43A5E3:
 	add ecx, 7
 	cmp eax, ecx
 	jg loc_43A7B3
-	mov dword [dword_5118A4], edx
+	mov dword [trackPoints], edx
 	add esp, 10h
 	pop ebp
 	pop edi
@@ -71299,7 +71358,7 @@ loc_43A797:
 
 loc_43A7B3:
 	sub dword [dword_50AC14], 3E80000h
-	mov dword [dword_5118A4], edx
+	mov dword [trackPoints], edx
 	add esp, 10h
 	pop ebp
 	pop edi
@@ -71342,14 +71401,14 @@ loc_43A80C:
 	mov edx, 1
 
 loc_43A81E:
-	xor edx, dword [dword_512228]
+	xor edx, dword [trackBackwards]
 	jz loc_43A9CF
 
 loc_43A82A:
 	test eax, eax
 	jl loc_43A9D6
 	mov edx, [ecx+14h]
-	mov ebx, dword [dword_5118A0]
+	mov ebx, dword [trackPointCount]
 	add eax, edx
 	cmp eax, ebx
 	jl loc_43A843
@@ -71359,7 +71418,7 @@ loc_43A843:
 	mov esi, eax
 	shl eax, 3
 	add eax, esi
-	mov ebx, dword [dword_5118A4]
+	mov ebx, dword [trackPoints]
 	shl eax, 2
 	add eax, ebx
 	xor ebx, ebx
@@ -71377,7 +71436,7 @@ loc_43A876:
 	mov ebx, [ecx+14h]
 	lea eax, 0[ebx*8]
 	add ebx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl ebx, 2
 	add eax, ebx
 	xor ebx, ebx
@@ -71399,7 +71458,7 @@ loc_43A876:
 loc_43A8BD:
 	lea eax, 0[esi*8]
 	lea ebx, [esi+eax]
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl ebx, 2
 	add eax, ebx
 	xor ebx, ebx
@@ -71416,7 +71475,7 @@ loc_43A8F1:
 	mov ebx, [ecx+14h]
 	lea eax, 0[ebx*8]
 	add eax, ebx
-	mov ebx, dword [dword_5118A4]
+	mov ebx, dword [trackPoints]
 	shl eax, 2
 	add eax, ebx
 	xor ebx, ebx
@@ -71438,7 +71497,7 @@ loc_43A8F1:
 loc_43A939:
 	lea eax, 0[esi*8]
 	add eax, esi
-	mov ebx, dword [dword_5118A4]
+	mov ebx, dword [trackPoints]
 	shl eax, 2
 	add eax, ebx
 	xor ebx, ebx
@@ -71456,7 +71515,7 @@ loc_43A96E:
 	mov ecx, [ecx+14h]
 	lea eax, 0[ecx*8]
 	add ecx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl ecx, 2
 	add eax, ecx
 	xor ecx, ecx
@@ -71503,7 +71562,7 @@ loc_43A9D6:
 	add eax, [ecx+14h]
 	test eax, eax
 	jge loc_43A843
-	add eax, dword [dword_5118A0]
+	add eax, dword [trackPointCount]
 	jmp loc_43A843
 
 loc_43A9EC:
@@ -71563,7 +71622,7 @@ sub_43AA50: ;SUBROUTINE
 	mov eax, 1
 
 loc_43AA79:
-	xor eax, dword [dword_512228]
+	xor eax, dword [trackBackwards]
 	jz loc_43AAB0
 	cmp dword [dword_50AC94], 1
 	jnz loc_43AAB0
@@ -71594,7 +71653,7 @@ loc_43AAB0:
 	mov eax, 1
 
 loc_43AABE:
-	xor eax, dword [dword_512228]
+	xor eax, dword [trackBackwards]
 	jz loc_43AACF
 	cmp dword [dword_50AC94], 0FFFFFFFFh
 	jz loc_43AA8A
@@ -71634,7 +71693,7 @@ sub_43AB10: ;SUBROUTINE
 	push ebp
 	sub esp, 44h
 	mov ebx, eax
-	mov edx, dword [dword_512228]
+	mov edx, dword [trackBackwards]
 	xor edi, edi
 	test edx, edx
 	jz loc_43ABE5
@@ -71710,7 +71769,7 @@ loc_43ABEF:
 	jnz loc_43ABB4
 	mov edx, [ebx+14h]
 	mov eax, [esi+14h]
-	call sub_43D400
+	call getSignedTrackDistance
 	mov edx, eax
 	imul edx, ebp
 	test edx, edx
@@ -71943,7 +72002,7 @@ loc_43AEF3:
 	jz loc_43ABDB
 	mov edx, [edx+14h]
 	mov eax, [ebx+14h]
-	call sub_43D400
+	call getSignedTrackDistance
 	imul eax, ebp
 	cmp eax, 3
 	jge loc_43ABDB
@@ -71986,7 +72045,7 @@ loc_43AF9A:
 	jnz loc_43AECE
 	mov edx, [ebx+14h]
 	mov eax, [esi+14h]
-	call sub_43D400
+	call getSignedTrackDistance
 	mov edx, eax
 	imul edx, ebp
 	test edx, edx
@@ -72146,7 +72205,7 @@ loc_43B188:
 	mov eax, 1
 
 loc_43B1DC:
-	xor eax, dword [dword_512228]
+	xor eax, dword [trackBackwards]
 	jz loc_43B284
 	mov dword [esp+4], 1
 
@@ -72219,7 +72278,7 @@ loc_43B29B:
 	jnz loc_43B248
 	mov edx, [esi+14h]
 	mov eax, [ecx+14h]
-	call sub_43D400
+	call getSignedTrackDistance
 	imul eax, [esp+4]
 	cmp eax, 0FFFFFFFFh
 	jl loc_43B390
@@ -72306,7 +72365,7 @@ sub_43B3A0: ;SUBROUTINE
 	mov eax, 1
 
 loc_43B3C3:
-	xor eax, dword [dword_512228]
+	xor eax, dword [trackBackwards]
 	jz loc_43B4E7
 	mov eax, 1
 
@@ -72324,7 +72383,7 @@ loc_43B3EB:
 	mov edx, [esi+14h]
 	mov eax, [edi+14h]
 	mov ebx, [esp]
-	call sub_43D400
+	call getSignedTrackDistance
 	imul ebx, eax
 	test ebx, ebx
 	jl loc_43B4BD
@@ -72347,7 +72406,7 @@ loc_43B418:
 	mov edx, 1
 
 loc_43B449:
-	xor edx, dword [dword_512228]
+	xor edx, dword [trackBackwards]
 	jz loc_43B508
 	cmp eax, ecx
 	jge loc_43B501
@@ -72448,7 +72507,7 @@ sub_43B520: ;SUBROUTINE
 	push ebp
 	sub esp, 4
 	mov ebx, eax
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_43B58D
 	mov ebp, 0FFFFFFFFh
 
@@ -72503,7 +72562,7 @@ loc_43B594:
 	jnz loc_43B576
 	mov edx, [ebx+14h]
 	mov eax, [ecx+14h]
-	call sub_43D400
+	call getSignedTrackDistance
 	imul eax, ebp
 	cmp eax, 2
 	jg loc_43B576
@@ -72601,14 +72660,14 @@ sub_43B690: ;SUBROUTINE
 	push ebp
 	mov esi, eax
 	mov eax, edx
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_43B712
 	mov ecx, 0FFFFFFFFh
 
 loc_43B6A6:
 	mov edx, [esi+14h]
 	mov eax, [eax+14h]
-	call sub_43D400
+	call getSignedTrackDistance
 	imul eax, ecx
 	test eax, eax
 	jle loc_43B75F
@@ -72683,7 +72742,7 @@ sub_43B770: ;SUBROUTINE
 	sub esp, 8
 	mov ecx, eax
 	mov esi, edx
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_43B899
 	mov edi, 0FFFFFFFFh
 
@@ -72701,7 +72760,7 @@ loc_43B78D:
 	mov ebp, [esi+14h]
 	mov eax, [ecx+14h]
 	mov edx, ebp
-	call sub_43D400
+	call getSignedTrackDistance
 	imul eax, edi
 	cmp eax, 0FFFFFFFFh
 	jl loc_43B8A3
@@ -72728,7 +72787,7 @@ loc_43B7EC:
 	jl loc_43B891
 	lea edi, 0[ebp*8]
 	add edi, ebp
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl edi, 2
 	add eax, edi
 	movzx edi, byte [eax+1Fh]
@@ -72796,7 +72855,7 @@ sub_43B8D0: ;SUBROUTINE
 	mov ecx, [edx+14h]
 	lea eax, 0[ecx*8]
 	add eax, ecx
-	mov ecx, dword [dword_5118A4]
+	mov ecx, dword [trackPoints]
 	shl eax, 2
 	add eax, ecx
 	xor ecx, ecx
@@ -72854,7 +72913,7 @@ sub_43B970: ;SUBROUTINE
 	mov si, [eax+6]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	shl eax, 2
 	add eax, edx
 	xor edx, edx
@@ -72885,7 +72944,7 @@ loc_43B9E0:
 	mov ecx, 32h
 
 loc_43B9EE:
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_43B9FA
 	sub ecx, 1Ah
 
@@ -72936,7 +72995,7 @@ sub_43BA20: ;SUBROUTINE
 loc_43BA44:
 	test byte [eax+3A9h], 10h
 	jnz loc_43BC01
-	mov ecx, dword [dword_512228]
+	mov ecx, dword [trackBackwards]
 	test ecx, ecx
 	jz loc_43BB32
 	xor ecx, ecx
@@ -73086,7 +73145,7 @@ loc_43BBF0:
 	jmp loc_43BB34
 
 loc_43BC01:
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_43BCC6
 	xor ecx, ecx
 	mov edi, 8000h
@@ -73228,7 +73287,7 @@ sub_43BD80: ;SUBROUTINE
 	push edx
 	push ebp
 	mov ecx, eax
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_43BE02
 	mov ebx, 0FFFFFFFFh
 
@@ -73252,7 +73311,7 @@ loc_43BD98:
 	jl loc_43BE09
 	push edi
 	mov edi, [ecx+14h]
-	mov ebp, dword [dword_5118A0]
+	mov ebp, dword [trackPointCount]
 	add edx, edi
 	cmp edx, ebp
 	jl loc_43BDDE
@@ -73287,7 +73346,7 @@ loc_43BE09:
 	add edx, [ecx+14h]
 	test edx, edx
 	jge loc_43BDDF
-	add edx, dword [dword_5118A0]
+	add edx, dword [trackPointCount]
 	jmp loc_43BDDF
 
 loc_43BE18:
@@ -73407,7 +73466,7 @@ loc_43BF25:
 loc_43BF4A:
 	mov edx, [ebx+14h]
 	mov eax, [esi+14h]
-	call sub_43D400
+	call getSignedTrackDistance
 	push eax
 	mov eax, [ebx+1E8h]
 	push eax
@@ -73419,7 +73478,7 @@ loc_43BF4A:
 	jz loc_43BEF8
 	mov edx, [ebx+14h]
 	mov eax, [esi+14h]
-	call sub_43D400
+	call getSignedTrackDistance
 	mov [esp+4], ebx
 	cmp eax, 64h
 	jle loc_43BF04
@@ -73462,7 +73521,7 @@ loc_43BFED:
 loc_43BFFD:
 	mov edx, [ebx+14h]
 	mov eax, [esi+14h]
-	call sub_43D400
+	call getSignedTrackDistance
 	push eax
 	mov eax, [ebx+1E8h]
 	push eax
@@ -73474,7 +73533,7 @@ loc_43BFFD:
 	jz loc_43BFED
 	mov edx, [ebx+14h]
 	mov eax, [esi+14h]
-	call sub_43D400
+	call getSignedTrackDistance
 	mov [esp+4], ebx
 	cmp eax, 0FFFFFF9Ch
 	jge loc_43BF04
@@ -73721,7 +73780,7 @@ sub_43C230: ;SUBROUTINE
 	mov eax, 1
 
 loc_43C25C:
-	xor eax, dword [dword_512228]
+	xor eax, dword [trackBackwards]
 	jz loc_43C41D
 	cmp dword [dword_50AC94], 1
 	jnz loc_43C41D
@@ -73730,7 +73789,7 @@ loc_43C275:
 	mov edx, [ebp+14h]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov ecx, dword [dword_5118A4]
+	mov ecx, dword [trackPoints]
 	shl eax, 2
 	mov ebx, dword [dword_4D6A80]
 	add ecx, eax
@@ -73782,7 +73841,7 @@ loc_43C2E1:
 
 loc_43C33B:
 	mov ebx, esp
-	mov eax, dword [dword_512228]
+	mov eax, dword [trackBackwards]
 	mov edx, [ebp+14h]
 	xor ecx, eax
 	mov eax, ebp
@@ -73854,7 +73913,7 @@ loc_43C41D:
 	mov eax, 1
 
 loc_43C42F:
-	xor eax, dword [dword_512228]
+	xor eax, dword [trackBackwards]
 	jz loc_43C444
 	cmp dword [dword_50AC94], 0FFFFFFFFh
 	jz loc_43C275
@@ -73863,7 +73922,7 @@ loc_43C444:
 	mov edx, [ebp+14h]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov ecx, dword [dword_5118A4]
+	mov ecx, dword [trackPoints]
 	shl eax, 2
 	mov edi, dword [dword_4D6A80]
 	add ecx, eax
@@ -73937,7 +73996,7 @@ sub_43C4D0: ;SUBROUTINE
 	mov byte [ecx+8Dh], 0
 	inc eax
 	mov [ecx+3C4h], eax
-	mov esi, dword [dword_5118A4]
+	mov esi, dword [trackPoints]
 	lea edi, [ecx+9Ch]
 	lea esi, [esi+0B4h]
 	movsd
@@ -73995,7 +74054,7 @@ sub_43C5D0: ;SUBROUTINE
 	mov edx, [eax+39Ch]
 	cmp edx, 40000h
 	jl loc_43C602
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_43C63B
 	cmp edx, 0FFFC0000h
 	jle loc_43C63B
@@ -74025,7 +74084,7 @@ loc_43C64F:
 	mov eax, [esp+14h]
 	test byte [eax+3A9h], 8
 	jnz loc_43C7BF
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_43C7B5
 
 loc_43C66D:
@@ -74097,7 +74156,7 @@ loc_43C71A:
 	shl eax, 2
 	sub eax, edx
 	shr eax, 10h
-	mov edx, dword [dword_512228]
+	mov edx, dword [trackBackwards]
 	add eax, 32h
 	test edx, edx
 	jz loc_43C775
@@ -74113,7 +74172,7 @@ loc_43C775:
 	mov edx, [esp+14h]
 	mov edx, [edx+3B0h]
 	mov ebp, [edx+14h]
-	mov edx, dword [dword_5118A0]
+	mov edx, dword [trackPointCount]
 	add eax, ebp
 	cmp eax, edx
 	jl loc_43C79D
@@ -74140,7 +74199,7 @@ loc_43C7B5:
 	jmp loc_43C672
 
 loc_43C7BF:
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_43C66D
 	mov eax, 0FFFFFFFFh
 	jmp loc_43C672
@@ -74155,14 +74214,14 @@ loc_43C7D6:
 	add eax, esi
 	test esi, esi
 	jl loc_43C831
-	mov esi, dword [dword_5118A0]
+	mov esi, dword [trackPointCount]
 	cmp eax, esi
 	jl loc_43C801
 	sub eax, esi
 
 loc_43C801:
 	imul eax, 24h
-	mov esi, dword [dword_5118A4]
+	mov esi, dword [trackPoints]
 	mov edi, esp
 	add esi, eax
 	mov edx, ebx
@@ -74180,7 +74239,7 @@ loc_43C801:
 loc_43C831:
 	test eax, eax
 	jge loc_43C801
-	add eax, dword [dword_5118A0]
+	add eax, dword [trackPointCount]
 	jmp loc_43C801
 
 loc_43C83D:
@@ -74189,7 +74248,7 @@ loc_43C83D:
 	add eax, [edx+14h]
 	test eax, eax
 	jge loc_43C79D
-	add eax, dword [dword_5118A0]
+	add eax, dword [trackPointCount]
 	mov edx, [esp+14h]
 	mov [edx+14h], eax
 	add esp, 18h
@@ -74218,7 +74277,7 @@ sub_43C870: ;SUBROUTINE
 	neg edx
 	mov [ecx+39Ch], edx
 	mov [ecx+398h], edx
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jnz loc_43C906
 	pop edx
 	pop ecx
@@ -74237,7 +74296,7 @@ loc_43C8B4:
 	test dh, 8
 	jz loc_43C8F4
 	mov dword [ecx+39Ch], 0
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jnz loc_43C906
 	pop edx
 	pop ecx
@@ -74245,7 +74304,7 @@ loc_43C8B4:
 
 loc_43C8F4:
 	mov [ecx+39Ch], eax
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jnz loc_43C906
 	pop edx
 	pop ecx
@@ -74449,12 +74508,12 @@ sub_43CB60: ;SUBROUTINE
 	mov eax, edx
 	mov edx, [esp+0E4h]
 	mov ebx, 1Ch
-	call sub_475F00
+	call readUdffNumber
 	mov [edx+3B4h], eax
 	add edx, 3D0h
 	mov eax, [esp+0E0h]
 	mov ebp, [esp+0E4h]
-	call sub_475F00
+	call readUdffNumber
 	mov [edx-14h], eax
 	mov eax, [esp+0E0h]
 	xor edi, edi
@@ -74510,33 +74569,33 @@ loc_43CC20:
 	call sub_475E70
 	mov eax, [esp+0E0h]
 	mov edx, [esp+0E4h]
-	call sub_475F00
+	call readUdffNumber
 	mov [edx+550h], eax
 	mov eax, [esp+0E0h]
 	mov ebx, 0E0h
-	call sub_475F00
+	call readUdffNumber
 	mov [edx+554h], eax
 	mov edx, esp
 	mov eax, [esp+0E0h]
 	call sub_475E70
 	mov eax, [esp+0E0h]
-	call sub_475F00
+	call readUdffNumber
 	mov eax, [esp+0E0h]
-	call sub_475F00
+	call readUdffNumber
 
 loc_43CCA4:
 	mov eax, [esp+0E0h]
 	mov edx, [esp+0E4h]
-	call sub_475F00
+	call readUdffNumber
 	mov [edx+4E8h], eax
 	mov eax, [esp+0E0h]
-	call sub_475F00
+	call readUdffNumber
 	mov [edx+4F0h], eax
 	mov eax, [esp+0E0h]
-	call sub_475F00
+	call readUdffNumber
 	mov [edx+4F4h], eax
 	mov eax, [esp+0E0h]
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, [edx+4F0h]
 	sub ebx, [edx+4F4h]
 	shl ebx, 10h
@@ -74552,11 +74611,11 @@ loc_43CCA4:
 	mov edx, [esp+0E4h]
 	mov [edx+4F8h], eax
 	mov eax, [esp+0E0h]
-	call sub_475F00
+	call readUdffNumber
 	mov [edx+560h], eax
 	mov eax, [esp+0E0h]
 	add edx, 408h
-	call sub_475F00
+	call readUdffNumber
 	mov [edx+15Ch], eax
 	mov eax, [esp+0E4h]
 	call sub_440370
@@ -74575,18 +74634,18 @@ loc_43CD60:
 	call sub_475E70
 	mov eax, [esp+0E0h]
 	mov ebx, 0E0h
-	call sub_475F00
+	call readUdffNumber
 	mov eax, [esp+0E0h]
 	mov edx, esi
-	call sub_475F00
+	call readUdffNumber
 	mov eax, [esp+0E0h]
 	call sub_475E70
 	mov eax, [esp+0E0h]
 	mov edx, [esp+0E4h]
-	call sub_475F00
+	call readUdffNumber
 	mov [edx+550h], eax
 	mov eax, [esp+0E0h]
-	call sub_475F00
+	call readUdffNumber
 	mov [edx+554h], eax
 	jmp loc_43CCA4
 ;sub_43CB60 endp
@@ -74642,7 +74701,7 @@ loc_43CED9:
 	movsd
 	movsd
 	call sub_43C4D0
-	mov ecx, dword [dword_512228]
+	mov ecx, dword [trackBackwards]
 	mov eax, ebp
 	call sub_4624B0
 	pop ebx
@@ -74689,26 +74748,26 @@ sub_43CF70: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, eax
-	call sub_475F00
+	call readUdffNumber
 	mov dword [dword_50AB58], eax
 	mov eax, ecx
-	call sub_475F00
+	call readUdffNumber
 	mov dword [dword_50AB5C], eax
 	mov eax, ecx
 	xor edx, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword [dword_50AB60], eax
 
 loc_43CF98:
 	mov eax, ecx
 	add edx, 4
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_50AB60[edx], eax
 	cmp edx, 10h
 	jnz loc_43CF98
 	mov eax, ecx
 	mov edx, 471Ch
-	call sub_475F00
+	call readUdffNumber
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -74719,7 +74778,7 @@ loc_43CF98:
 loc_43CFCA:
 	mov eax, ecx
 	add edx, 4
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_50AB74[edx], eax
 	cmp edx, 10h
 	jnz loc_43CFCA
@@ -74734,28 +74793,28 @@ sub_43CFF0: ;SUBROUTINE
 	push edx
 	push ebp
 	mov edx, eax
-	call sub_475F00
+	call readUdffNumber
 	mov dword [dword_50AC98], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ecx, dword [dword_512204]
 	mov dword [dword_50AC9C], eax
 	test ecx, ecx
 	jz loc_43D0D3
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword [dword_50ACA0], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword [dword_50ACA4], eax
 
 loc_43D040:
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	xor ebx, ebx
 	mov dword [dword_50ACA8], eax
 	mov ebp, dword_50ACD8
@@ -74765,38 +74824,38 @@ loc_43D053:
 
 loc_43D058:
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov [ecx], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov [ecx+4], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov [ecx+8], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov [ecx+0Ch], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov [ecx+10h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov [ecx+14h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov [ecx+18h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov [ecx+1Ch], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov [ecx+20h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov [ecx+24h], eax
 	mov eax, edx
 	inc ebx
-	call sub_475F00
+	call readUdffNumber
 	mov [ecx+28h], eax
 	cmp ebx, 2
 	jge loc_43D0FE
@@ -74807,15 +74866,15 @@ loc_43D058:
 
 loc_43D0D3:
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword [dword_50ACA0], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword [dword_50ACA4], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	jmp loc_43D040
 
 loc_43D0FE:
@@ -74837,7 +74896,7 @@ sub_43D110: ;SUBROUTINE
 	mov ebx, 120h
 	mov edx, esp
 	call sub_475E70
-	mov edx, dword [dword_5121FC]
+	mov edx, dword [lapCount]
 	cmp edx, 2
 	jnz loc_43D2A1
 	xor ebx, ebx
@@ -75019,7 +75078,7 @@ sub_43D310: ;SUBROUTINE
 	shl eax, 2
 	test ebx, ebx
 	jl loc_43D37F
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov ecx, 7
 	mov dl, [edx+eax+21h]
 	and edx, 0FFh
@@ -75057,7 +75116,7 @@ loc_43D37C:
 	ret
 
 loc_43D37F:
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	add eax, edx
 	xor edx, edx
 	mov dl, [eax+20h]
@@ -75106,11 +75165,12 @@ loc_43D3E1:
 	ret
 ;sub_43D3B0 endp
 
-sub_43D400: ;SUBROUTINE
+;Shortest distance along the closed track from position edx to position eax, positive when eax is ahead
+getSignedTrackDistance: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
-	mov ecx, dword [dword_5118A0]
+	mov ecx, dword [trackPointCount]
 	mov esi, eax
 	mov ebx, edx
 	mov edx, ecx
@@ -75131,7 +75191,7 @@ loc_43D426:
 	jl loc_43D438
 
 loc_43D42A:
-	mov dword [dword_5118A0], ecx
+	mov dword [trackPointCount], ecx
 	pop esi
 	pop ecx
 	pop ebx
@@ -75146,12 +75206,12 @@ loc_43D438:
 	cmp eax, edx
 	jge loc_43D42A
 	add eax, ecx
-	mov dword [dword_5118A0], ecx
+	mov dword [trackPointCount], ecx
 	pop esi
 	pop ecx
 	pop ebx
 	ret
-;sub_43D400 endp
+;getSignedTrackDistance endp
 
 sub_43D450: ;SUBROUTINE
 	push ebx
@@ -75241,7 +75301,7 @@ sub_43D550: ;SUBROUTINE
 	push ecx
 	push edx
 	push edi
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_43D635
 	mov edx, [eax+1E8h]
 	add edx, edx
@@ -75251,7 +75311,7 @@ sub_43D550: ;SUBROUTINE
 	jl loc_43D61B
 	mov ecx, [eax+14h]
 	sub ecx, edx
-	mov ebx, dword [dword_5118A0]
+	mov ebx, dword [trackPointCount]
 	mov edx, ecx
 	cmp ecx, ebx
 	jl loc_43D588
@@ -75313,7 +75373,7 @@ loc_43D61B:
 	mov edx, ecx
 	test ecx, ecx
 	jge loc_43D588
-	add edx, dword [dword_5118A0]
+	add edx, dword [trackPointCount]
 	jmp loc_43D588
 
 loc_43D635:
@@ -75323,7 +75383,7 @@ loc_43D635:
 	jl loc_43D659
 	push esi
 	mov esi, [eax+14h]
-	mov edi, dword [dword_5118A0]
+	mov edi, dword [trackPointCount]
 	add edx, esi
 	cmp edx, edi
 	jl loc_43D653
@@ -75337,7 +75397,7 @@ loc_43D659:
 	add edx, [eax+14h]
 	test edx, edx
 	jge loc_43D588
-	add edx, dword [dword_5118A0]
+	add edx, dword [trackPointCount]
 	jmp loc_43D588
 
 loc_43D66F:
@@ -75463,7 +75523,7 @@ loc_43D78A:
 
 sub_43D7A0: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_51221C]
+	mov edx, dword [trackFileNumber]
 	cmp edx, 9
 	jge loc_43D7C2
 	lea eax, 0[edx*4]
@@ -75482,7 +75542,7 @@ loc_43D7C2:
 
 sub_43D7D0: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_51221C]
+	mov edx, dword [trackFileNumber]
 	cmp edx, 9
 	jge loc_43D7F2
 	lea eax, 0[edx*4]
@@ -75501,7 +75561,7 @@ loc_43D7F2:
 
 sub_43D800: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_51221C]
+	mov edx, dword [trackFileNumber]
 	cmp edx, 9
 	jge loc_43D822
 	lea eax, 0[edx*4]
@@ -75520,7 +75580,7 @@ loc_43D822:
 
 sub_43D830: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_51221C]
+	mov edx, dword [trackFileNumber]
 	cmp edx, 9
 	jge loc_43D852
 	lea eax, 0[edx*4]
@@ -75539,10 +75599,10 @@ loc_43D852:
 
 sub_43D860: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_51221C]
+	mov edx, dword [trackFileNumber]
 	cmp edx, 9
 	jl loc_43D887
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	mov al, [eax+43h]
 	and eax, 0FFh
 	sar eax, 4
@@ -75569,7 +75629,7 @@ loc_43D89D:
 
 sub_43D8B0: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_51221C]
+	mov edx, dword [trackFileNumber]
 	cmp edx, 9
 	jge loc_43D8D2
 	lea eax, 0[edx*4]
@@ -75588,7 +75648,7 @@ loc_43D8D2:
 
 sub_43D8E0: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_51221C]
+	mov edx, dword [trackFileNumber]
 	cmp edx, 9
 	jge loc_43D902
 	lea eax, 0[edx*4]
@@ -75967,7 +76027,7 @@ sub_43DCE0: ;SUBROUTINE
 	mov ebx, [eax+14h]
 	lea edx, 0[ebx*8]
 	add edx, ebx
-	mov ebx, dword [dword_5118A4]
+	mov ebx, dword [trackPoints]
 	shl edx, 2
 	add edx, ebx
 	xor ebx, ebx
@@ -76035,7 +76095,7 @@ loc_43DD93:
 	mov edx, [ecx+14h]
 	lea eax, 0[edx*8]
 	add edx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl edx, 2
 	mov eax, [edx+eax+0Ah]
 	sar eax, 18h
@@ -76217,7 +76277,7 @@ sub_43DF70: ;SUBROUTINE
 	mov eax, 1
 
 loc_43DF97:
-	xor eax, dword [dword_512228]
+	xor eax, dword [trackBackwards]
 	jz loc_43E31B
 	mov eax, 0FFFFFFFFh
 
@@ -76267,7 +76327,7 @@ loc_43E022:
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	lea ecx, [eax+10000h]
@@ -76726,7 +76786,7 @@ sub_43E4F0: ;SUBROUTINE
 	mov eax, 1
 
 loc_43E50D:
-	xor eax, dword [dword_512228]
+	xor eax, dword [trackBackwards]
 	jz loc_43E833
 	mov esi, 0FFFFFFFFh
 
@@ -77167,10 +77227,10 @@ sub_43E9B0: ;SUBROUTINE
 	sub ebx, eax
 	lea eax, [ecx+0C4h]
 	mov [ecx+2ACh], ebx
-	call sub_49D890
+	call transposeMatrix
 	lea edx, [esp+24h]
 	lea eax, [ecx+118h]
-	call sub_49D890
+	call transposeMatrix
 	mov edx, [esp]
 	mov eax, [ecx+2A4h]
 	imul edx
@@ -77494,7 +77554,7 @@ sub_43EE10: ;SUBROUTINE
 	mov eax, 1
 
 loc_43EE2D:
-	xor eax, dword [dword_512228]
+	xor eax, dword [trackBackwards]
 	jz loc_43F0C9
 	mov eax, 0FFFFFFFFh
 
@@ -77734,30 +77794,30 @@ sub_43F120: ;SUBROUTINE
 	push esi
 	push edi
 	mov ecx, eax
-	mov edx, dword [dword_512228]
+	mov edx, dword [trackBackwards]
 	mov eax, [eax+14h]
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_43F1F5
 	mov edx, 0FFFFFFFDh
 
 loc_43F144:
-	mov esi, dword [dword_5118A0]
+	mov esi, dword [trackPointCount]
 	add edx, eax
 	cmp edx, esi
 	jl loc_43F209
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_43F1FF
 	mov edx, 0FFFFFFFDh
 
 loc_43F166:
-	mov ebx, dword [dword_5118A0]
+	mov ebx, dword [trackPointCount]
 	add edx, eax
 	sub edx, ebx
 
 loc_43F170:
 	lea edi, 0[eax*8]
 	add edi, eax
-	mov ebx, dword [dword_5118A4]
+	mov ebx, dword [trackPoints]
 	shl edi, 2
 	lea eax, [ebx+edi]
 	mov esi, edx
@@ -77776,7 +77836,7 @@ loc_43F170:
 	shr eax, 10h
 	adc eax, edx
 	mov ebx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	mov edx, [edi+eax+11h]
 	mov eax, [esi+eax+0Eh]
 	sar edx, 18h
@@ -77793,7 +77853,7 @@ loc_43F170:
 	mov eax, 1
 
 loc_43F1E3:
-	xor eax, dword [dword_512228]
+	xor eax, dword [trackBackwards]
 	jz loc_43F229
 	mov eax, ebx
 	neg eax
@@ -77813,7 +77873,7 @@ loc_43F1FF:
 	jmp loc_43F166
 
 loc_43F209:
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_43F21E
 	mov edx, 0FFFFFFFDh
 
@@ -77901,7 +77961,7 @@ loc_43F2C9:
 	mov edx, 1
 
 loc_43F2DB:
-	xor edx, dword [dword_512228]
+	xor edx, dword [trackBackwards]
 	jz loc_43F2E5
 	neg eax
 
@@ -77909,7 +77969,7 @@ loc_43F2E5:
 	test eax, eax
 	jl loc_43F3E5
 	mov ebp, [ecx+14h]
-	mov edx, dword [dword_5118A0]
+	mov edx, dword [trackPointCount]
 	add eax, ebp
 	cmp eax, edx
 	jl loc_43F2FE
@@ -77919,7 +77979,7 @@ loc_43F2FE:
 	mov edx, eax
 	shl eax, 3
 	add eax, edx
-	mov esi, dword [dword_5118A4]
+	mov esi, dword [trackPoints]
 	shl eax, 2
 	lea edi, [esp+1Ch]
 	add esi, eax
@@ -78003,7 +78063,7 @@ loc_43F3E5:
 	add eax, [ecx+14h]
 	test eax, eax
 	jge loc_43F2FE
-	add eax, dword [dword_5118A0]
+	add eax, dword [trackPointCount]
 	jmp loc_43F2FE
 ;sub_43F240 endp
 
@@ -78030,7 +78090,7 @@ loc_43F432:
 	jz loc_43F4C8
 	mov edx, [ebx+14h]
 	mov eax, [ecx+14h]
-	call sub_43D400
+	call getSignedTrackDistance
 	mov edx, eax
 	test eax, eax
 	jle loc_43F4D0
@@ -78111,7 +78171,7 @@ loc_43F505:
 	xor ebx, ebx
 
 loc_43F512:
-	mov ebp, dword [dword_5118A0]
+	mov ebp, dword [trackPointCount]
 	add edx, ebx
 	cmp edx, ebp
 	jl loc_43F520
@@ -78120,7 +78180,7 @@ loc_43F512:
 loc_43F520:
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	shl eax, 2
 	add eax, edx
 	mov edx, [eax+0Fh]
@@ -78173,7 +78233,7 @@ loc_43F5AB:
 	add edx, ebx
 	test edx, edx
 	jge loc_43F520
-	add edx, dword [dword_5118A0]
+	add edx, dword [trackPointCount]
 	jmp loc_43F520
 ;sub_43F4E0 endp
 
@@ -78501,7 +78561,7 @@ loc_43F90A:
 	mov edx, 1
 
 loc_43F97F:
-	mov ebx, dword [dword_512228]
+	mov ebx, dword [trackBackwards]
 	mov eax, ecx
 	xor edx, ebx
 	call sub_4627F0
@@ -78565,7 +78625,7 @@ sub_43F9E0: ;SUBROUTINE
 	mov eax, 1
 
 loc_43FA13:
-	xor eax, dword [dword_512228]
+	xor eax, dword [trackBackwards]
 	jz loc_43FAC9
 	mov edx, [ecx+39Ch]
 	cmp edx, [ecx+398h]
@@ -78699,7 +78759,7 @@ sub_43FB80: ;SUBROUTINE
 	push edi
 	push ebp
 	mov ecx, eax
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_43FBAD
 	mov eax, 0FFFFFFFFh
 
@@ -79365,7 +79425,7 @@ sub_440270: ;SUBROUTINE
 	push ecx
 	mov ecx, edx
 	mov edx, ebx
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_4402D4
 	test byte [eax+1F4h], 8
 	jz loc_4402B6
@@ -79503,7 +79563,7 @@ loc_4403FD:
 	push ecx
 	mov eax, edx
 	xor ecx, ecx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4D5794], ecx
 	pop ecx
 	pop edx
@@ -79523,7 +79583,7 @@ loc_4403DD:
 	push ecx
 	mov eax, edx
 	xor ecx, ecx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4D5798], ecx
 	pop ecx
 	pop edx
@@ -79548,7 +79608,7 @@ sub_440450: ;SUBROUTINE
 	push ecx
 	push edx
 	push esi
-	mov ebx, dword [dword_5118A0]
+	mov ebx, dword [trackPointCount]
 	mov esi, dword [dword_4D5794]
 	xor ecx, ecx
 	test ebx, ebx
@@ -79570,7 +79630,7 @@ loc_440466:
 
 loc_440480:
 	mov dword [dword_4D5794], esi
-	mov dword [dword_5118A0], ebx
+	mov dword [trackPointCount], ebx
 	pop esi
 	pop edx
 	pop ecx
@@ -79582,7 +79642,7 @@ sub_4404A0: ;SUBROUTINE
 	push ecx
 	push edx
 	push esi
-	mov ecx, dword [dword_5118A0]
+	mov ecx, dword [trackPointCount]
 	mov esi, dword [dword_4D5798]
 	xor eax, eax
 	test ecx, ecx
@@ -79597,7 +79657,7 @@ loc_4404B7:
 
 loc_4404C0:
 	mov dword [dword_4D5798], esi
-	mov dword [dword_5118A0], ecx
+	mov dword [trackPointCount], ecx
 	pop esi
 	pop edx
 	pop ecx
@@ -79639,7 +79699,7 @@ loc_440516:
 	lea eax, [ebp+7Eh]
 	call sub_463830
 	lea eax, [ebp+7Eh]
-	mov edx, dword [dword_512228]
+	mov edx, dword [trackBackwards]
 	push eax
 	test edx, edx
 	jz loc_44063A
@@ -79647,7 +79707,7 @@ loc_440516:
 
 loc_440536:
 	push eax
-	mov ecx, dword [dword_51221C]
+	mov ecx, dword [trackFileNumber]
 	push ecx
 	mov ebx, dword [dword_51348C]
 	push ebx
@@ -79681,7 +79741,7 @@ loc_440588:
 	lea eax, [ebp+7Eh]
 	call sub_463830
 	lea eax, [ebp+7Eh]
-	mov esi, dword [dword_512228]
+	mov esi, dword [trackBackwards]
 	push eax
 	test esi, esi
 	jz loc_440644
@@ -79689,7 +79749,7 @@ loc_440588:
 
 loc_4405A8:
 	push eax
-	mov edi, dword [dword_51221C]
+	mov edi, dword [trackFileNumber]
 	push edi
 	mov eax, dword [dword_51348C]
 	push eax
@@ -79722,7 +79782,7 @@ loc_4405F1:
 	mov edx, 16Dh
 	push aErrorCannotOpe ; "ERROR: cannot open %s"
 	mov dword [dword_4DB1DC], edx
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 8
 
 loc_440620:
@@ -79747,7 +79807,7 @@ loc_440644:
 
 loc_44064E:
 	mov edx, aCNfs2seGameCom ; "c:\\nfs2se\\game\\common\\aispeeds.c"
-	mov eax, dword [dword_5118A0]
+	mov eax, dword [trackPointCount]
 	mov dword [dword_4DB1D8], edx
 	mov edx, eax
 	sar edx, 1Fh
@@ -79759,7 +79819,7 @@ loc_44064E:
 	xor ebx, ebx
 	mov eax, aSpeedsBuffer ; "Speeds Buffer"
 	mov dword [dword_4DB1DC], ecx
-	call sub_484498
+	call allocateMemory
 	mov dword [dword_4D5794], eax
 	call sub_440450
 	jmp loc_4405DA
@@ -79768,11 +79828,11 @@ loc_440692:
 	mov ebx, aCNfs2seGameCom ; "c:\\nfs2se\\game\\common\\aispeeds.c"
 	mov esi, 133h
 	mov eax, aSpdLine ; "Spd Line"
-	mov edx, dword [dword_5118A0]
+	mov edx, dword [trackPointCount]
 	mov dword [dword_4DB1D8], ebx
 	xor ebx, ebx
 	mov dword [dword_4DB1DC], esi
-	call sub_484498
+	call allocateMemory
 	mov dword [dword_4D5798], eax
 	call sub_4404A0
 	jmp loc_4405F1
@@ -79785,7 +79845,7 @@ loc_4406C9:
 	push aErrorCannotOpe ; "ERROR: cannot open %s"
 	mov dword [dword_4DB1D8], ebx
 	mov dword [dword_4DB1DC], esi
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 8
 	lea esp, [ebp+86h]
 	pop ebp
@@ -79903,12 +79963,13 @@ loc_440888:
 	jmp loc_440866
 ;sub_440850 endp
 
-sub_440890: ;SUBROUTINE
+;Returns 1 when the animation slot is in use, eax = slot
+isAnimationPlaying: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	shl eax, 2
 	sub eax, edx
-	cmp dword dword_50AE14[eax*8], 0
+	cmp dword animationSlots[eax*8], 0
 	jnz loc_4408A6
 	xor eax, eax
 	pop edx
@@ -79918,16 +79979,17 @@ loc_4408A6:
 	mov eax, 1
 	pop edx
 	ret
-;sub_440890 endp
+;isAnimationPlaying endp
 
-sub_4408B0: ;SUBROUTINE
+;Works out the pose of a running animation at the current physics step and frees the slot at its end, eax = slot, edx = position out, ebx = matrix out, returns 1 or 0, or -1 when the slot is free
+getAnimationPose: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
 	push ebp
 	mov edi, eax
 	mov esi, ebx
-	call sub_440890
+	call isAnimationPlaying
 	cmp eax, 1
 	jz loc_4408CC
 	mov eax, 0FFFFFFFFh
@@ -79946,7 +80008,7 @@ loc_4408CC:
 	push esi
 	mov ecx, dword dword_50AE18[edi]
 	mov ebp, dword dword_50AE20[edi]
-	mov eax, dword dword_50AE14[edi]
+	mov eax, dword animationSlots[edi]
 	sub ebx, ecx
 	mov ecx, edx
 	mov edx, ebp
@@ -79989,14 +80051,14 @@ loc_44094E:
 	mov eax, 0FFFFFFFFh
 	xor edx, edx
 	mov dword dword_50AE18[edi], eax
-	mov dword dword_50AE14[edi], edx
+	mov dword animationSlots[edi], edx
 	xor eax, eax
 	pop ebp
 	pop edi
 	pop esi
 	pop ecx
 	ret
-;sub_4408B0 endp
+;getAnimationPose endp
 
 sub_440970: ;SUBROUTINE
 	push esi
@@ -80004,8 +80066,8 @@ sub_440970: ;SUBROUTINE
 	mov esi, [esp+0Ch]
 	mov [esp], ebx
 	push esi
-	mov ebx, dword [dword_5637F4]
-	mov eax, dword dword_50B114[eax*4]
+	mov ebx, dword [tickCount]
+	mov eax, dword animationFiles[eax*4]
 	call sub_4409F0
 	test byte [esp], 1
 	jnz loc_4409A0
@@ -80083,7 +80145,7 @@ sub_440A40: ;SUBROUTINE
 	lea ecx, 0[edx*8]
 	mov edx, dword [stepCounter]
 	mov edi, dword dword_50AE18[ecx]
-	mov ecx, dword dword_50AE14[ecx]
+	mov ecx, dword animationSlots[ecx]
 	sub edx, edi
 	mov di, [ecx+6]
 	cmp di, 1
@@ -80231,13 +80293,14 @@ loc_440B0C:
 	ret 4
 ;sub_440AB0 endp
 
-sub_440BC0: ;SUBROUTINE
+;Frees an animation slot, eax = slot, returns 1, or -1 when it was free already
+stopAnimation: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	shl eax, 2
 	sub eax, edx
 	shl eax, 3
-	cmp dword dword_50AE14[eax], 0
+	cmp dword animationSlots[eax], 0
 	jnz loc_440BDB
 	mov eax, 0FFFFFFFFh
 	pop edx
@@ -80250,13 +80313,13 @@ loc_440BDB:
 	xor ecx, ecx
 	mov dword dword_50AE18[eax], ebx
 	mov dword dword_50AE1C[eax], ecx
-	mov dword dword_50AE14[eax], ecx
+	mov dword animationSlots[eax], ecx
 	mov eax, 1
 	pop ebx
 	pop ecx
 	pop edx
 	ret
-;sub_440BC0 endp
+;stopAnimation endp
 
 sub_440C00: ;SUBROUTINE
 	push esi
@@ -80271,12 +80334,13 @@ sub_440C00: ;SUBROUTINE
 	ret
 ;sub_440C00 endp
 
-sub_440C30: ;SUBROUTINE
+;Starts one of the recorded movements (.can files) in a free slot, eax = number of the animation, returns the slot or -1
+startAnimation: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	mov ecx, eax
-	call sub_440CB0
+	call findFreeAnimationSlot
 	mov edx, eax
 	cmp eax, 0FFFFFFFFh
 	jz loc_440C6A
@@ -80286,8 +80350,8 @@ sub_440C30: ;SUBROUTINE
 	sub eax, edx
 	lea ebx, 0[ecx*4]
 	shl eax, 3
-	mov ecx, dword dword_50B114[ebx]
-	mov dword dword_50AE14[eax], ecx
+	mov ecx, dword animationFiles[ebx]
+	mov dword animationSlots[eax], ecx
 	test ecx, ecx
 	jnz loc_440C6E
 
@@ -80318,12 +80382,13 @@ loc_440C6E:
 	pop ecx
 	pop ebx
 	ret
-;sub_440C30 endp
+;startAnimation endp
 
-sub_440CB0: ;SUBROUTINE
+;Returns the first free one of the 32 animation slots, or -1
+findFreeAnimationSlot: ;SUBROUTINE
 	push ecx
 	push edx
-	mov ecx, dword [dword_50AE14]
+	mov ecx, dword [animationSlots]
 	xor eax, eax
 	xor edx, edx
 	test ecx, ecx
@@ -80334,7 +80399,7 @@ loc_440CC0:
 	inc edx
 	cmp eax, 300h
 	jge loc_440CD4
-	cmp dword dword_50AE14[eax], 0
+	cmp dword animationSlots[eax], 0
 	jnz loc_440CC0
 
 loc_440CD4:
@@ -80350,16 +80415,17 @@ loc_440CE1:
 	pop edx
 	pop ecx
 	ret
-;sub_440CB0 endp
+;findFreeAnimationSlot endp
 
-sub_440CF0: ;SUBROUTINE
+;Frees the loaded .can animation files
+freeAnimations: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	xor edx, edx
 
 loc_440CF5:
-	mov ecx, dword dword_50B114[edx]
+	mov ecx, dword animationFiles[edx]
 	test ecx, ecx
 	jnz loc_440D0B
 	add edx, 4
@@ -80373,8 +80439,8 @@ loc_440CF5:
 loc_440D0B:
 	mov eax, ecx
 	xor ebx, ebx
-	call sub_4848FC
-	mov dword dword_50B114[edx], ebx
+	call freeMemory
+	mov dword animationFiles[edx], ebx
 	add edx, 4
 	cmp edx, 1Ch
 	jnz loc_440CF5
@@ -80382,16 +80448,17 @@ loc_440D0B:
 	pop ecx
 	pop ebx
 	ret
-;sub_440CF0 endp
+;freeAnimations endp
 
-sub_440D30: ;SUBROUTINE
+;Loads up to 7 .can animation files, eax = start of the file names, returns how many were loaded
+loadAnimations: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	push esi
 	sub esp, 100h
 	mov esi, eax
-	call sub_440DC0
+	call clearAnimationSlots
 	xor ecx, ecx
 
 loc_440D43:
@@ -80427,11 +80494,11 @@ loc_440D83:
 	mov eax, esp
 	xor edx, edx
 	inc ecx
-	call sub_486F40
+	call loadFile
 	push ecx
 	push esi
 	push aS02d_can ; "%s%02d.can"
-	mov dword dword_50B114[ebx], eax
+	mov dword animationFiles[ebx], eax
 	lea eax, [esp+0Ch]
 	push eax
 	add ebx, 4
@@ -80446,9 +80513,10 @@ loc_440D83:
 	pop ecx
 	pop ebx
 	ret
-;sub_440D30 endp
+;loadAnimations endp
 
-sub_440DC0: ;SUBROUTINE
+;Marks all 32 animation slots as free
+clearAnimationSlots: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, 0FFFFFFFFh
@@ -80465,7 +80533,7 @@ loc_440DC9:
 	pop edx
 	pop ecx
 	ret
-;sub_440DC0 endp
+;clearAnimationSlots endp
 
 sub_440DF0: ;SUBROUTINE
 	push ecx
@@ -80668,7 +80736,7 @@ sub_440FA0: ;SUBROUTINE
 	mov esi, eax
 	shl esi, 4
 	sub esi, eax
-	add esi, dword_50B130
+	add esi, soundListeners
 	cmp ebx, [esi+0Ch]
 	jnz loc_44103A
 	add esi, 0Ch
@@ -80788,7 +80856,8 @@ loc_441072:
 	jmp loc_441022
 ;sub_440FA0 endp
 
-sub_4410A0: ;SUBROUTINE
+;Finds the nearest and second nearest other car within 75 m for the engine sounds, every 8 physics steps, eax = player, edx = listener position, ebx = receives the own car, ecx and stack = receive the two others, each kept in the sound record it had
+findCarsToHear: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -80801,12 +80870,12 @@ sub_4410A0: ;SUBROUTINE
 	mov edx, eax
 	shl eax, 4
 	sub eax, edx
-	mov edx, dword_50B130
+	mov edx, soundListeners
 	add edx, eax
 	mov [esp], edx
 	mov eax, esi
 	mov ebx, [esp]
-	call sub_44B660
+	call getCameraMode
 	mov edx, dword [stepCounter]
 	sub edx, [ebx+4]
 	mov ecx, eax
@@ -80872,7 +80941,7 @@ loc_441164:
 	mov edx, [esp+20h]
 	add eax, 30h
 	mov edx, [edx]
-	call sub_441C30
+	call assignCarSound
 
 loc_441197:
 	mov eax, [esp+20h]
@@ -81004,7 +81073,7 @@ loc_441292:
 	mov edx, eax
 	mov eax, [esp]
 	add eax, 54h
-	call sub_441C30
+	call assignCarSound
 
 loc_4412BB:
 	mov edx, [esp+20h]
@@ -81027,7 +81096,7 @@ loc_4412D6:
 	mov edx, eax
 	mov eax, [esp]
 	add eax, 30h
-	call sub_441C30
+	call assignCarSound
 
 loc_4412EE:
 	mov edx, [esp]
@@ -81039,15 +81108,16 @@ loc_4412EE:
 	mov edx, [esp+20h]
 	add eax, 54h
 	mov edx, [edx]
-	call sub_441C30
+	call assignCarSound
 	add esp, 10h
 	pop ebp
 	pop edi
 	pop esi
 	ret 4
-;sub_4410A0 endp
+;findCarsToHear endp
 
-sub_441320: ;SUBROUTINE
+;Plays engine, contact sounds and horn of another car: eax = listener (camera number), edx = its engine channel (4 or 5), ebx = place and matrix of the listener, ecx = car
+playOtherCarSounds: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -81084,7 +81154,7 @@ loc_44133C:
 	mov ecx, eax
 	shl eax, 4
 	sub eax, ecx
-	add eax, dword_50B130
+	add eax, soundListeners
 	cmp edi, 4
 	jnz loc_441569
 	add eax, 30h
@@ -81246,7 +81316,7 @@ loc_441533:
 	mov eax, 10h
 
 loc_44154F:
-	call sub_4447D0
+	call stopSoundChannel
 
 loc_441554:
 	dec edx
@@ -81324,7 +81394,7 @@ loc_4415FF:
 	jnz loc_441336
 	mov eax, 13h
 	xor esi, esi
-	call sub_4447D0
+	call stopSoundChannel
 	mov dword [dword_50B228], esi
 	mov esp, ebp
 	pop ebp
@@ -81344,7 +81414,7 @@ loc_441626:
 	test ebx, ebx
 	jnz loc_4415E8
 	mov eax, 13h
-	call sub_4447D0
+	call stopSoundChannel
 	mov edi, dword [dword_50B224]
 	dec edi
 	mov dword [dword_50B224], edi
@@ -81377,7 +81447,7 @@ loc_441680:
 	pop edi
 	pop esi
 	ret
-;sub_441320 endp
+;playOtherCarSounds endp
 
 sub_4416B0: ;SUBROUTINE
 	push esi
@@ -81463,7 +81533,8 @@ loc_44176B:
 	jmp loc_441713
 ;sub_4416B0 endp
 
-sub_441780: ;SUBROUTINE
+;Plays engine, surroundings, contact sounds, horn and wrong way warning of the player's car: eax = listener (camera number), edx = place and matrix of the listener, ebx = car
+playPlayerCarSounds: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -81505,7 +81576,7 @@ loc_441803:
 	mov ecx, eax
 	shl eax, 4
 	sub eax, ecx
-	add eax, dword_50B130
+	add eax, soundListeners
 	add eax, 0Ch
 	mov [esp+14h], eax
 	mov eax, edx
@@ -81571,7 +81642,7 @@ loc_4418E4:
 	cmp edi, 0FFFFFFFFh
 	jle loc_441B0D
 	mov eax, edi
-	call sub_4447D0
+	call stopSoundChannel
 
 loc_4418F4:
 	dec ebp
@@ -81623,7 +81694,7 @@ loc_441982:
 	mov edx, [ebx+14h]
 	lea eax, 0[edx*8]
 	add edx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl edx, 2
 	mov edx, [edx+eax+0Ch]
 	sar edx, 18h
@@ -81636,7 +81707,7 @@ loc_441982:
 	mov ecx, eax
 	lea eax, 0[edx*8]
 	add edx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl edx, 2
 	mov edx, [edx+eax+0Dh]
 	sar edx, 18h
@@ -81649,7 +81720,7 @@ loc_441982:
 	add ecx, eax
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov edx, [edx+eax*4+0Eh]
 	sar edx, 18h
 	mov eax, [ebx+0E4h]
@@ -81657,7 +81728,7 @@ loc_441982:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov ebx, dword [dword_512228]
+	mov ebx, dword [trackBackwards]
 	add eax, ecx
 	test ebx, ebx
 	jnz loc_441A15
@@ -81665,7 +81736,7 @@ loc_441982:
 	jl loc_441A22
 
 loc_441A15:
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_441A7A
 	test eax, eax
 	jle loc_441A7A
@@ -81712,7 +81783,7 @@ loc_441AB2:
 	cmp ebp, 0FFFFFFFFh
 	jle loc_441ACD
 	mov eax, ebp
-	call sub_4447D0
+	call stopSoundChannel
 
 loc_441ACD:
 	dec edx
@@ -81796,7 +81867,7 @@ loc_441B91:
 	pop esi
 	pop ecx
 	ret
-;sub_441780 endp
+;playPlayerCarSounds endp
 
 sub_441BD0: ;SUBROUTINE
 	push esi
@@ -81807,7 +81878,7 @@ sub_441BD0: ;SUBROUTINE
 	mov edx, dword [dword_50B228]
 	test edx, edx
 	jnz loc_441C21
-	mov eax, dword_50B130
+	mov eax, soundListeners
 
 loc_441BE6:
 	cmp esi, [eax+30h]
@@ -81838,7 +81909,8 @@ loc_441C21:
 	ret
 ;sub_441BD0 endp
 
-sub_441C30: ;SUBROUTINE
+;Stops the sound of a car sound record and gives the record to another car, eax = record, edx = car
+assignCarSound: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -81858,14 +81930,14 @@ sub_441C30: ;SUBROUTINE
 	mov dword [dword_50B220], edi
 	mov dword [dword_50B224], ebx
 	mov dword [dword_50B228], edi
-	call sub_4447D0
+	call stopSoundChannel
 
 loc_441C72:
 	mov edi, [ecx+1Ch]
 	cmp edi, 0FFFFFFFFh
 	jg loc_441C86
 	mov eax, ecx
-	call sub_441D90
+	call resetCarSound
 	pop edi
 	pop esi
 	pop ecx
@@ -81874,13 +81946,13 @@ loc_441C72:
 
 loc_441C86:
 	mov eax, edi
-	call sub_4447D0
+	call stopSoundChannel
 	cmp dword [ecx+1Ch], 4
 	jnz loc_441CA9
 	mov eax, 10h
-	call sub_4447D0
+	call stopSoundChannel
 	mov eax, ecx
-	call sub_441D90
+	call resetCarSound
 	pop edi
 	pop esi
 	pop ecx
@@ -81889,17 +81961,18 @@ loc_441C86:
 
 loc_441CA9:
 	mov eax, 11h
-	call sub_4447D0
+	call stopSoundChannel
 	mov eax, ecx
-	call sub_441D90
+	call resetCarSound
 	pop edi
 	pop esi
 	pop ecx
 	pop ebx
 	ret
-;sub_441C30 endp
+;assignCarSound endp
 
-sub_441CC0: ;SUBROUTINE
+;Forgets which cars are heard by both listeners and the horn that is sounding
+resetCarSoundSources: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -81907,7 +81980,7 @@ sub_441CC0: ;SUBROUTINE
 	push edi
 	push ebp
 	sub esp, 4
-	mov ecx, dword_50B130
+	mov ecx, soundListeners
 	mov ah, 4
 	xor edx, edx
 	xor ebx, ebx
@@ -81919,7 +81992,7 @@ sub_441CC0: ;SUBROUTINE
 	lea ebp, [ecx+54h]
 	mov [esp], edx
 	lea edi, [ecx+30h]
-	mov byte [byte_4D5A0C], ah
+	mov byte [startCountdown], ah
 	lea esi, [ecx+0Ch]
 
 loc_441D04:
@@ -81927,19 +82000,19 @@ loc_441D04:
 	mov dword [ecx], 0FFFFFFFFh
 	xor edx, edx
 	mov dword [ecx+4], 0
-	call sub_441D90
+	call resetCarSound
 	mov eax, edi
 	xor edx, edx
-	call sub_441D90
+	call resetCarSound
 	mov eax, ebp
 	xor edx, edx
-	call sub_441D90
+	call resetCarSound
 	cmp dword [playMode], 1
 	jle loc_441D77
 	test ebx, ebx
 	jnz loc_441D52
 	mov edx, dword [racerCount]
-	mov eax, dword [dword_51220C]
+	mov eax, dword [localRacer]
 	cmp eax, edx
 	jge loc_441D52
 	mov eax, dword racerCars[eax*4]
@@ -81973,9 +82046,10 @@ loc_441D77:
 	mov eax, [esp]
 	mov eax, dword racerCars[eax]
 	jmp loc_441D4F
-;sub_441CC0 endp
+;resetCarSoundSources endp
 
-sub_441D90: ;SUBROUTINE
+;Resets a car sound record, eax = record, edx = car or 0
+resetCarSound: ;SUBROUTINE
 	mov dword [eax+4], 0FFFFFFFFh
 	mov dword [eax+8], 0FFFFFFFFh
 	mov dword [eax+10h], 0
@@ -81985,9 +82059,10 @@ sub_441D90: ;SUBROUTINE
 	mov dword [eax+1Ch], 0FFFFFFFFh
 	mov [eax], edx
 	ret
-;sub_441D90 endp
+;resetCarSound endp
 
-sub_441DD0: ;SUBROUTINE
+;Every second physics step: finds the listeners and plays the sounds of the cars near them
+updateCarSounds: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -82000,27 +82075,27 @@ sub_441DD0: ;SUBROUTINE
 	xor ebx, ebx
 	xor eax, eax
 	lea ecx, [esp+60h]
-	call sub_44B710
+	call placeListener
 	lea edx, [esp+64h]
 	lea ebx, [esp+68h]
 	push edx
 	xor eax, eax
 	lea edx, [esp+4]
-	call sub_4410A0
+	call findCarsToHear
 	mov ebx, [esp+68h]
 	mov edx, esp
 	xor eax, eax
-	call sub_441780
+	call playPlayerCarSounds
 	mov ecx, [esp+60h]
 	mov ebx, esp
 	mov edx, 4
 	xor eax, eax
-	call sub_441320
+	call playOtherCarSounds
 	mov ecx, [esp+64h]
 	mov ebx, esp
 	mov edx, 5
 	xor eax, eax
-	call sub_441320
+	call playOtherCarSounds
 	add esp, 6Ch
 	pop edx
 	pop ecx
@@ -82032,32 +82107,32 @@ loc_441E47:
 	xor ebx, ebx
 	xor eax, eax
 	lea ecx, [esp+60h]
-	call sub_44B710
+	call placeListener
 	lea edx, [esp+64h]
 	lea ebx, [esp+68h]
 	push edx
 	xor eax, eax
 	lea edx, [esp+4]
-	call sub_4410A0
+	call findCarsToHear
 	mov ebx, [esp+68h]
 	mov edx, esp
 	xor eax, eax
-	call sub_441780
+	call playPlayerCarSounds
 	mov edx, esp
 	mov eax, 1
 	xor ebx, ebx
 	lea ecx, [esp+60h]
-	call sub_44B710
+	call placeListener
 	lea edx, [esp+64h]
 	lea ebx, [esp+68h]
 	push edx
 	mov eax, 1
 	lea edx, [esp+4]
-	call sub_4410A0
+	call findCarsToHear
 	mov ebx, [esp+68h]
 	mov edx, esp
 	mov eax, 1
-	call sub_441780
+	call playPlayerCarSounds
 	add esp, 6Ch
 	pop edx
 	pop ecx
@@ -82071,27 +82146,27 @@ loc_441EB7:
 	push edx
 	xor eax, eax
 	mov edx, dword_5222E4
-	call sub_4410A0
+	call findCarsToHear
 	mov ebx, [esp+68h]
 	mov edx, dword_5222E4
 	xor eax, eax
-	call sub_441780
+	call playPlayerCarSounds
 	mov ecx, [esp+60h]
 	mov ebx, dword_5222E4
 	mov edx, 4
 	xor eax, eax
-	call sub_441320
+	call playOtherCarSounds
 	mov ecx, [esp+64h]
 	mov ebx, dword_5222E4
 	mov edx, 5
 	xor eax, eax
-	call sub_441320
+	call playOtherCarSounds
 	add esp, 6Ch
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_441DD0 endp
+;updateCarSounds endp
 
 off_441F20: dd aMacf1
 	dd aFerf50 ; "ferf50"
@@ -82154,84 +82229,87 @@ off_441FD4: dd aWmacf1
 	dd aWbonus ; "wbonus"
 	dd aWbonus ; "wbonus"
 
-sub_442010: ;SUBROUTINE
+;Turns the sound effects off and on during a race
+toggleSoundEffects: ;SUBROUTINE
 	push edx
-	cmp byte [byte_4D5A19], 0
+	cmp byte [raceSoundEffectsOn], 0
 	jz loc_442036
 	xor edx, edx
-	mov eax, dword [dword_4D5A30]
-	mov dword [dword_4D5A30], edx
+	mov eax, dword [soundEffectsVolume]
+	mov dword [soundEffectsVolume], edx
 	xor dh, dh
-	mov dword [dword_4D5A34], eax
-	mov byte [byte_4D5A19], dh
+	mov dword [savedSoundEffectsVolume], eax
+	mov byte [raceSoundEffectsOn], dh
 	pop edx
 	ret
 
 loc_442036:
-	mov eax, dword [dword_4D5A34]
+	mov eax, dword [savedSoundEffectsVolume]
 	mov dl, 1
-	mov dword [dword_4D5A30], eax
-	mov byte [byte_4D5A19], dl
+	mov dword [soundEffectsVolume], eax
+	mov byte [raceSoundEffectsOn], dl
 	pop edx
 	ret
-;sub_442010 endp
+;toggleSoundEffects endp
 
-sub_442050: ;SUBROUTINE
+;Turns the music off and on during a race
+toggleMusic: ;SUBROUTINE
 	push edx
-	cmp byte [byte_4D5A18], 0
+	cmp byte [raceMusicOn], 0
 	jz loc_44206B
 	xor eax, eax
 	xor dh, dh
-	call sub_489800
-	mov byte [byte_4D5A18], dh
+	call setStreamVolume
+	mov byte [raceMusicOn], dh
 	pop edx
 	ret
 
 loc_44206B:
-	mov eax, dword [dword_4D5A2C]
+	mov eax, dword [raceMusicVolume]
 	mov dl, 1
-	call sub_489800
-	mov byte [byte_4D5A18], dl
+	call setStreamVolume
+	mov byte [raceMusicOn], dl
 	pop edx
 	ret
-;sub_442050 endp
+;toggleMusic endp
 
-sub_442080: ;SUBROUTINE
+;Stops the sound channels of other cars, horns, contacts and track, before a replay starts again
+stopRaceSoundChannels: ;SUBROUTINE
 	mov eax, 4
-	call sub_4447D0
+	call stopSoundChannel
 	mov eax, 5
-	call sub_4447D0
+	call stopSoundChannel
 	mov eax, 6
-	call sub_4447D0
+	call stopSoundChannel
 	mov eax, 7
-	call sub_4447D0
+	call stopSoundChannel
 	mov eax, 8
-	call sub_4447D0
+	call stopSoundChannel
 	mov eax, 9
-	call sub_4447D0
+	call stopSoundChannel
 	mov eax, 0Ch
-	call sub_4447D0
+	call stopSoundChannel
 	mov eax, 0Dh
-	call sub_4447D0
+	call stopSoundChannel
 	mov eax, 0Eh
-	call sub_4447D0
+	call stopSoundChannel
 	mov eax, 0Fh
-	call sub_4447D0
+	call stopSoundChannel
 	mov eax, 10h
-	call sub_4447D0
+	call stopSoundChannel
 	mov eax, 11h
-	call sub_4447D0
+	call stopSoundChannel
 	mov eax, 12h
-	call sub_4447D0
+	call stopSoundChannel
 	mov eax, 13h
-	call sub_4447D0
+	call stopSoundChannel
 	mov eax, 15h
-	call sub_4447D0
+	call stopSoundChannel
 	mov eax, 16h
-	call sub_4447D0
+	call stopSoundChannel
 	mov eax, 17h
-	jmp sub_4447D0
-;sub_442080 endp
+	jmp stopSoundChannel
+;stopRaceSoundChannels endp
 
 sub_442130: ;SUBROUTINE
 	push ebx
@@ -82252,18 +82330,19 @@ sub_442130: ;SUBROUTINE
 	ret
 ;sub_442130 endp
 
-sub_442160: ;SUBROUTINE
+;Stops music and all sounds, then sets the sound state back to the start of a race
+restartRaceSounds: ;SUBROUTINE
 	push edx
 	xor eax, eax
-	call sub_49DAB0
-	call sub_4762E0
-	call sub_49DB20
+	call setMasterVolume
+	call fadeOutMusic
+	call stopAllSounds
 	xor edx, edx
 
 loc_442174:
 	mov eax, edx
 	inc edx
-	call sub_49DAB0
+	call setMasterVolume
 	cmp edx, 80h
 	jl loc_442174
 	cmp byte [byte_4D5A48], 0
@@ -82279,20 +82358,21 @@ loc_442194:
 	call sub_446390
 	pop edx
 	ret
-;sub_442160 endp
+;restartRaceSounds endp
 
-sub_4421B0: ;SUBROUTINE
+;Stops music, all sounds and the tunnel echo, and leaves the master volume at full
+silenceRace: ;SUBROUTINE
 	push edx
 	xor eax, eax
-	call sub_49DAB0
-	call sub_4762E0
-	call sub_49DB20
+	call setMasterVolume
+	call fadeOutMusic
+	call stopAllSounds
 	xor edx, edx
 
 loc_4421C4:
 	mov eax, edx
 	inc edx
-	call sub_49DAB0
+	call setMasterVolume
 	cmp edx, 80h
 	jl loc_4421C4
 	cmp byte [byte_4D5A48], 0
@@ -82306,37 +82386,39 @@ loc_4421DF:
 	call sub_49DBA8
 	pop edx
 	ret
-;sub_4421B0 endp
+;silenceRace endp
 
 sub_4421F0: ;SUBROUTINE
 	push edx
 	mov eax, 7Fh
-	call sub_49DAB0
+	call setMasterVolume
 	xor eax, eax
-	call sub_489800
+	call setStreamVolume
 	mov eax, 64h
-	mov edx, dword [dword_4D5A28]
-	call sub_4864A0
+	mov edx, dword [menuMusicVolume]
+	call fadeStreamVolume
 	pop edx
 	ret
 ;sub_4421F0 endp
 
-sub_442220: ;SUBROUTINE
+;Sets the master volume to full and the music back to its race volume
+unmuteSounds: ;SUBROUTINE
 	mov eax, 7Fh
-	call sub_49DAB0
-	cmp byte [byte_4D5A18], 0
+	call setMasterVolume
+	cmp byte [raceMusicOn], 0
 	jnz loc_442234
 	ret
 
 loc_442234:
-	mov eax, dword [dword_4D5A2C]
-	jmp sub_489800
-;sub_442220 endp
+	mov eax, dword [raceMusicVolume]
+	jmp setStreamVolume
+;unmuteSounds endp
 
-sub_442240: ;SUBROUTINE
+;Sets the master volume to 0, for the pause menu and a paused replay
+muteSounds: ;SUBROUTINE
 	xor eax, eax
-	jmp sub_49DAB0
-;sub_442240 endp
+	jmp setMasterVolume
+;muteSounds endp
 
 sub_442250: ;SUBROUTINE
 	cmp dword [dword_4D96B0], 0
@@ -82360,14 +82442,15 @@ loc_442268:
 	ret
 ;sub_442250 endp
 
-sub_442280: ;SUBROUTINE
+;Starts a sound: eax = bank, edx = number in the bank, ebx = pan 0..7Fh, ecx = volume 0..7Fh, stack = pitch (40h is normal). Returns its handle. Only speech and the countdown play at full volume, others at half
+playSound: ;SUBROUTINE
 	push esi
 	sub esp, 14h
 	mov [esp+10h], eax
 	mov esi, edx
 	mov edx, ecx
 	mov eax, esp
-	call sub_485380
+	call initSoundOptions
 	mov al, [esp+10h]
 	mov ecx, dword [dword_50B440]
 	mov [esp+4], al
@@ -82379,7 +82462,7 @@ sub_442280: ;SUBROUTINE
 	jnz loc_442305
 
 loc_4422B4:
-	imul edx, dword [dword_4D5A30]
+	imul edx, dword [soundEffectsVolume]
 	mov esi, 7Fh
 	mov eax, edx
 	sar edx, 1Fh
@@ -82401,7 +82484,7 @@ loc_4422C7:
 
 loc_4422F1:
 	mov eax, esp
-	call sub_4853C0
+	call playBankSound
 	inc dword [dword_4D5A40]
 	add esp, 14h
 	pop esi
@@ -82412,7 +82495,7 @@ loc_442305:
 	jz loc_4422B4
 	cmp eax, dword [dword_50B464]
 	jz loc_4422B4
-	imul edx, dword [dword_4D5A30]
+	imul edx, dword [soundEffectsVolume]
 	mov esi, 7Fh
 	mov eax, edx
 	sar edx, 1Fh
@@ -82427,7 +82510,7 @@ loc_442331:
 	jmp loc_4422F1
 
 loc_44233A:
-	cmp dword [dword_51222C], 0
+	cmp dword [trackMirrored], 0
 	jz loc_44234C
 	mov eax, 7Fh
 	sub eax, ebx
@@ -82445,7 +82528,7 @@ loc_44235C:
 	jz loc_442385
 	mov [esp+7], bl
 	mov eax, esp
-	call sub_4853C0
+	call playBankSound
 	inc dword [dword_4D5A40]
 	add esp, 14h
 	pop esi
@@ -82460,12 +82543,12 @@ loc_44237D:
 loc_442385:
 	mov byte [esp+7], 40h
 	mov eax, esp
-	call sub_4853C0
+	call playBankSound
 	inc dword [dword_4D5A40]
 	add esp, 14h
 	pop esi
 	ret 4
-;sub_442280 endp
+;playSound endp
 
 sub_4423A0: ;SUBROUTINE
 	push ebx
@@ -82478,7 +82561,7 @@ sub_4423A0: ;SUBROUTINE
 	mov edx, 5
 	mov eax, dword [dword_50B428]
 	xor ebx, ebx
-	call sub_442280
+	call playSound
 	pop edx
 	pop ecx
 	pop ebx
@@ -82490,14 +82573,15 @@ loc_4423C8:
 	mov ebx, 40h
 	mov edx, 5
 	mov eax, dword [dword_50B428]
-	call sub_442280
+	call playSound
 	pop edx
 	pop ecx
 	pop ebx
 	ret
 ;sub_4423A0 endp
 
-sub_4423F0: ;SUBROUTINE
+;Plays a sound of the menu bank in the middle: eax = number, edx = volume 0..7Fh
+playMenuSound: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -82509,7 +82593,7 @@ sub_4423F0: ;SUBROUTINE
 	mov edx, eax
 	xor ebx, ebx
 	mov eax, esi
-	call sub_442280
+	call playSound
 	pop esi
 	pop ecx
 	pop ebx
@@ -82521,12 +82605,12 @@ loc_442415:
 	mov esi, dword [dword_50B410]
 	mov edx, eax
 	mov eax, esi
-	call sub_442280
+	call playSound
 	pop esi
 	pop ecx
 	pop ebx
 	ret
-;sub_4423F0 endp
+;playMenuSound endp
 
 sub_442430: ;SUBROUTINE
 	cmp dword [dword_4D5A1C], 0
@@ -82536,14 +82620,14 @@ sub_442430: ;SUBROUTINE
 	cmp dword [playMode], 1
 	jnz loc_442451
 	mov eax, 0Dh
-	jmp sub_4447D0
+	jmp stopSoundChannel
 
 locret_442450:
 	ret
 
 loc_442451:
 	mov eax, 0Ch
-	jmp sub_4447D0
+	jmp stopSoundChannel
 ;sub_442430 endp
 
 sub_442460: ;SUBROUTINE
@@ -82648,7 +82732,7 @@ loc_44253D:
 
 loc_442546:
 	mov eax, esi
-	call sub_4447D0
+	call stopSoundChannel
 	jmp loc_44253D
 
 loc_44254F:
@@ -82803,7 +82887,7 @@ loc_4426B0:
 
 loc_4426B7:
 	mov eax, esi
-	call sub_4447D0
+	call stopSoundChannel
 	pop ebp
 	pop edi
 	pop esi
@@ -82902,7 +82986,7 @@ loc_4427BE:
 	mov eax, [esi+14h]
 	lea ecx, 0[eax*8]
 	add ecx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl ecx, 2
 	add eax, ecx
 	xor edx, edx
@@ -82977,7 +83061,7 @@ loc_442891:
 	mov [ebp-28h], eax
 
 loc_4428B1:
-	mov edx, dword [dword_51221C] ; jumptable 0044288A default case
+	mov edx, dword [trackFileNumber] ; jumptable 0044288A default case
 	test edx, edx
 	jnz loc_443887
 
@@ -83019,7 +83103,7 @@ loc_442913:
 	push 40h
 	mov edx, 4
 	mov eax, dword [dword_50B470]
-	call sub_442280
+	call playSound
 	mov edx, [ebp-40h]
 	mov dword dword_50B31C[edx], eax
 	mov eax, [ebp-14h]
@@ -83033,7 +83117,7 @@ loc_442966:
 	mov eax, [ebp-14h]
 	xor edx, edx
 	mov eax, dword dword_50B31C[eax*4]
-	call sub_48999C
+	call setSoundVolume
 
 loc_442977:
 	mov eax, [esi+1E8h]
@@ -83041,7 +83125,7 @@ loc_442977:
 	jnz loc_4429ED
 	cmp dword [ebp-3Ch], 0
 	jz loc_4429ED
-	cmp dword [dword_51221C], 7
+	cmp dword [trackFileNumber], 7
 	jnz loc_4429ED
 	mov ecx, 64h
 	xor edx, edx
@@ -83070,7 +83154,7 @@ loc_4429D5:
 	mov eax, dword [dword_50B44C]
 	mov ecx, edx
 	mov edx, 3
-	call sub_442280
+	call playSound
 
 loc_4429ED:
 	mov ecx, [esi+228h]
@@ -83078,7 +83162,7 @@ loc_4429ED:
 	jl loc_4439BE
 	cmp ecx, 6E0h
 	jg loc_4439BE
-	cmp dword [dword_51221C], 7
+	cmp dword [trackFileNumber], 7
 	jnz loc_4439BE
 	mov eax, [esi+1E8h]
 	cmp byte byte_50B314[eax], 0
@@ -83126,7 +83210,7 @@ loc_442AB9:
 	jl loc_443A3C
 	cmp edx, 47Eh
 	jg loc_443A3C
-	cmp dword [dword_51221C], 2
+	cmp dword [trackFileNumber], 2
 	jnz loc_443A3C
 	mov eax, [esi+1E8h]
 	cmp byte byte_50B314[eax], 0
@@ -83174,7 +83258,7 @@ loc_442B82:
 	jl loc_443AB8
 	cmp ebx, 2EEh
 	jg loc_443AB8
-	cmp dword [dword_51221C], 4
+	cmp dword [trackFileNumber], 4
 	jnz loc_443AB8
 	mov eax, [esi+1E8h]
 	cmp byte byte_50B314[eax], 0
@@ -83220,7 +83304,7 @@ loc_442C4B:
 	mov eax, [esi+1E8h]
 	cmp byte byte_50B314[eax], 0
 	jz loc_442CA5
-	mov edx, dword [dword_51221C]
+	mov edx, dword [trackFileNumber]
 	cmp edx, 2
 	jnz loc_443B0E
 
@@ -83234,7 +83318,7 @@ loc_442C6E:
 	mov eax, [ebp-10h]
 	xor edx, edx
 	mov eax, dword dword_50B234[eax*8]
-	call sub_48999C
+	call setSoundVolume
 	mov eax, [esi+1E8h]
 	xor ecx, ecx
 	mov dword dword_50B2F4[eax*4], ecx
@@ -83248,7 +83332,7 @@ loc_442CA5:
 	mov [ebp-6Ch], eax
 
 loc_442CBB:
-	cmp dword [dword_51221C], 7
+	cmp dword [trackFileNumber], 7
 	jnz loc_443D46
 	mov ebx, [esi+228h]
 	cmp ebx, 596h
@@ -83289,7 +83373,7 @@ loc_442D43:
 	mov ebx, [ebp-48h]
 
 loc_442D4D:
-	call sub_442280
+	call playSound
 
 loc_442D52:
 	mov eax, [ebp-6Ch]
@@ -83301,7 +83385,7 @@ loc_442D5C:
 	jle loc_442E67
 	cmp eax, 3D4h
 	jge loc_442E67
-	cmp dword [dword_51221C], 3
+	cmp dword [trackFileNumber], 3
 	jnz loc_442E67
 	mov ecx, 1F40h
 	xor edx, edx
@@ -83336,7 +83420,7 @@ loc_442DCF:
 	mov ebx, [ebp-50h]
 
 loc_442DF2:
-	call sub_442280
+	call playSound
 
 loc_442DF7:
 	mov ecx, 0C8h
@@ -83349,7 +83433,7 @@ loc_442DF7:
 	jz loc_443DFB
 	cmp dword [esi+288h], 0
 	jnz loc_443DD5
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_443DBE
 
 loc_442E34:
@@ -83373,10 +83457,10 @@ loc_442E56:
 loc_442E58:
 	mov edx, 4
 	mov eax, dword [dword_50B44C]
-	call sub_442280
+	call playSound
 
 loc_442E67:
-	cmp dword [dword_51221C], 3
+	cmp dword [trackFileNumber], 3
 	jnz loc_442EE0
 	mov eax, [esi+228h]
 	cmp eax, 3D4h
@@ -83411,10 +83495,10 @@ loc_442ECD:
 	mov edx, 3
 
 loc_442EDB:
-	call sub_442280
+	call playSound
 
 loc_442EE0:
-	cmp dword [dword_51221C], 4
+	cmp dword [trackFileNumber], 4
 	jnz loc_442F74
 	mov eax, [esi+228h]
 	cmp eax, 244h
@@ -83456,10 +83540,10 @@ loc_442F67:
 	mov eax, dword [dword_50B44C]
 
 loc_442F6F:
-	call sub_442280
+	call playSound
 
 loc_442F74:
-	cmp dword [dword_51221C], 4
+	cmp dword [trackFileNumber], 4
 	jnz loc_443007
 	mov eax, [esi+228h]
 	test eax, eax
@@ -83478,7 +83562,7 @@ loc_442F9A:
 	jz loc_443F90
 	cmp dword [esi+288h], 0
 	jnz loc_443F6F
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_443F58
 
 loc_442FD4:
@@ -83502,10 +83586,10 @@ loc_442FF6:
 loc_442FF8:
 	mov edx, 3
 	mov eax, dword [dword_50B44C]
-	call sub_442280
+	call playSound
 
 loc_443007:
-	cmp dword [dword_51221C], 4
+	cmp dword [trackFileNumber], 4
 	jnz loc_4430AE
 	mov ebx, [esi+228h]
 	cmp ebx, 523h
@@ -83547,13 +83631,13 @@ loc_44308F:
 	push eax
 	mov edx, 5
 	mov eax, dword [dword_50B44C]
-	call sub_442280
+	call playSound
 
 loc_4430AE:
 	mov eax, [esi+1E8h]
 	cmp byte byte_50B38C[eax], 3
 	jnz loc_44313B
-	cmp dword [dword_51221C], 8
+	cmp dword [trackFileNumber], 8
 	jnz loc_44313B
 	mov ecx, 64h
 	xor edx, edx
@@ -83591,13 +83675,13 @@ loc_44312C:
 	mov ebx, [ebp-64h]
 
 loc_443136:
-	call sub_442280
+	call playSound
 
 loc_44313B:
 	mov eax, [esi+1E8h]
 	cmp byte byte_50B38C[eax], 4
 	jnz loc_4431A6
-	cmp dword [dword_51221C], 8
+	cmp dword [trackFileNumber], 8
 	jnz loc_4431A6
 	mov ecx, 64h
 	xor edx, edx
@@ -83626,13 +83710,13 @@ loc_443196:
 
 loc_44319F:
 	xor edx, edx
-	call sub_442280
+	call playSound
 
 loc_4431A6:
 	mov eax, [esi+1E8h]
 	cmp byte byte_50B38C[eax], 5
 	jnz loc_443223
-	cmp dword [dword_51221C], 8
+	cmp dword [trackFileNumber], 8
 	jnz loc_443223
 	cmp dword [esi+228h], 5AAh
 	jge loc_443223
@@ -83663,10 +83747,10 @@ loc_443210:
 	mov edx, 3
 
 loc_44321E:
-	call sub_442280
+	call playSound
 
 loc_443223:
-	cmp dword [dword_51221C], 0
+	cmp dword [trackFileNumber], 0
 	jnz loc_4432BD
 	mov edx, [esi+228h]
 	cmp edx, 4CEh
@@ -83683,7 +83767,7 @@ loc_443223:
 	jz loc_44419D
 	cmp dword [esi+288h], 0
 	jnz loc_444177
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_444160
 
 loc_443284:
@@ -83709,10 +83793,10 @@ loc_4432A8:
 	and eax, 1
 	lea edx, [eax+2]
 	mov eax, dword [dword_50B44C]
-	call sub_442280
+	call playSound
 
 loc_4432BD:
-	cmp dword [dword_51221C], 0
+	cmp dword [trackFileNumber], 0
 	jnz loc_443345
 	mov ebx, [esi+228h]
 	cmp ebx, 235h
@@ -83751,10 +83835,10 @@ loc_443326:
 	mov eax, [ebp-70h]
 
 loc_443340:
-	call sub_442280
+	call playSound
 
 loc_443345:
-	cmp dword [dword_51221C], 6
+	cmp dword [trackFileNumber], 6
 	jnz loc_4433DB
 	mov ebx, [esi+228h]
 	cmp ebx, 17Ch
@@ -83771,7 +83855,7 @@ loc_443345:
 	jz loc_4442A6
 	cmp dword [esi+288h], 0
 	jnz loc_444285
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_44426E
 
 loc_4433A6:
@@ -83796,10 +83880,10 @@ loc_4433CA:
 loc_4433CC:
 	mov edx, 1
 	mov eax, dword [dword_50B44C]
-	call sub_442280
+	call playSound
 
 loc_4433DB:
-	cmp dword [dword_51221C], 6
+	cmp dword [trackFileNumber], 6
 	jnz loc_443471
 	mov edx, [esi+228h]
 	cmp edx, 488h
@@ -83816,7 +83900,7 @@ loc_4433DB:
 	jz loc_444349
 	cmp dword [esi+288h], 0
 	jnz loc_444328
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_444311
 
 loc_44343C:
@@ -83841,7 +83925,7 @@ loc_443460:
 loc_443462:
 	mov edx, 1
 	mov eax, dword [dword_50B44C]
-	call sub_442280
+	call playSound
 
 loc_443471:
 	cmp dword [ebp-1Ch], 4
@@ -83958,7 +84042,7 @@ loc_4435BA:
 	cmp dword [esi+1E8h], 0
 	jz loc_4443FB
 	mov edx, [ebp-2Ch]
-	imul edx, dword [dword_4D5A30]
+	imul edx, dword [soundEffectsVolume]
 	mov ecx, 7Fh
 	mov eax, edx
 	sar edx, 1Fh
@@ -83970,7 +84054,7 @@ loc_4435BA:
 	sar edx, 1
 	add edx, eax
 	mov eax, dword [dword_50B28C]
-	call sub_48999C
+	call setSoundVolume
 	mov edx, [ebp-28h]
 	mov eax, dword [dword_50B28C]
 	call sub_49E0F4
@@ -83978,7 +84062,7 @@ loc_4435BA:
 	mov edx, edi
 	call sub_49E200
 	mov edx, [ebp-34h]
-	imul edx, dword [dword_4D5A30]
+	imul edx, dword [soundEffectsVolume]
 	mov ecx, 7Fh
 	mov eax, edx
 	sar edx, 1Fh
@@ -83990,7 +84074,7 @@ loc_4435BA:
 	sar edx, cl
 	add edx, eax
 	mov eax, dword [dword_50B23C]
-	call sub_48999C
+	call setSoundVolume
 	mov edx, [ebp-18h]
 	mov eax, dword [dword_50B23C]
 	call sub_49E0F4
@@ -83998,7 +84082,7 @@ loc_4435BA:
 	mov edx, edi
 	call sub_49E200
 	mov edx, [ebp-30h]
-	imul edx, dword [dword_4D5A30]
+	imul edx, dword [soundEffectsVolume]
 	mov ecx, 7Fh
 	mov eax, edx
 	sar edx, 1Fh
@@ -84010,7 +84094,7 @@ loc_4435BA:
 	sar edx, cl
 	add edx, eax
 	mov eax, dword [dword_50B24C]
-	call sub_48999C
+	call setSoundVolume
 	mov edx, [ebp-18h]
 	mov eax, dword [dword_50B24C]
 	call sub_49E0F4
@@ -84100,7 +84184,7 @@ loc_443771:
 	mov edx, [ebp-0Ch]
 	mov [ebp-28h], ecx
 	add edx, eax
-	mov eax, dword [dword_51221C]
+	mov eax, dword [trackFileNumber]
 	mov [ebp-0Ch], edx
 	cmp eax, 4
 	jnz loc_4428B1 ; jumptable 0044288A default case
@@ -84145,7 +84229,7 @@ loc_4437EF:
 loc_443806:
 	mov edx, 1Dh
 	mov eax, dword [dword_50B428]
-	call sub_442280
+	call playSound
 	jmp loc_4428B1 ; jumptable 0044288A default case
 
 loc_44381A:
@@ -84180,7 +84264,7 @@ loc_443837:
 	mov ebx, edi
 	mov edx, 1Dh
 	mov eax, dword [dword_50B428]
-	call sub_442280
+	call playSound
 	jmp loc_4428B1 ; jumptable 0044288A default case
 
 loc_443862:
@@ -84193,7 +84277,7 @@ loc_44386E:
 	mov ebx, 40h
 	mov edx, 1Dh
 	mov eax, dword [dword_50B428]
-	call sub_442280
+	call playSound
 	jmp loc_4428B1 ; jumptable 0044288A default case
 
 loc_443887:
@@ -84232,7 +84316,7 @@ loc_4438D1:
 	mov edx, [ebp-14h]
 	cmp byte byte_50B314[edx], 0
 	jz loc_44295C
-	mov edx, dword [dword_4D5A30]
+	mov edx, dword [soundEffectsVolume]
 	imul edx, eax
 	mov ebx, 64h
 	mov eax, edx
@@ -84241,21 +84325,21 @@ loc_4438D1:
 	mov ecx, dword dword_50B31C[ecx]
 	mov edx, eax
 	mov eax, ecx
-	call sub_48999C
+	call setSoundVolume
 	jmp loc_44295C
 
 loc_44391D:
 	mov ebx, 0FFFFFFFFh
 	mov eax, dword dword_50B31C[edx]
 	mov edx, 5
-	call sub_486080
+	call fadeSoundVolume
 	mov eax, ecx
 	xor cl, cl
 	mov byte byte_50B314[eax], cl
 	jmp loc_44295C
 
 loc_443941:
-	cmp byte [byte_4D5A19], 0
+	cmp byte [raceSoundEffectsOn], 0
 	jz loc_442966
 	jmp loc_442977
 
@@ -84303,13 +84387,13 @@ loc_4439BE:
 	jge loc_443A07
 
 loc_4439CC:
-	cmp dword [dword_51221C], 7
+	cmp dword [trackFileNumber], 7
 	jnz loc_442AB9
 	mov eax, [esi+1E8h]
 	cmp byte byte_50B314[eax], 0
 	jz loc_442AB9
 	mov eax, [ebp-10h]
-	call sub_4447D0
+	call stopSoundChannel
 	mov eax, [esi+1E8h]
 	xor dl, dl
 	mov byte byte_50B314[eax], dl
@@ -84340,13 +84424,13 @@ loc_443A3C:
 	jge loc_443A84
 
 loc_443A49:
-	cmp dword [dword_51221C], 2
+	cmp dword [trackFileNumber], 2
 	jnz loc_442B82
 	mov eax, [esi+1E8h]
 	cmp byte byte_50B314[eax], 0
 	jz loc_442B82
 	mov eax, [ebp-10h]
-	call sub_4447D0
+	call stopSoundChannel
 	mov eax, [esi+1E8h]
 	xor dl, dl
 	mov byte byte_50B314[eax], dl
@@ -84377,13 +84461,13 @@ loc_443AB8:
 	jge loc_443B01
 
 loc_443AC6:
-	cmp dword [dword_51221C], 4
+	cmp dword [trackFileNumber], 4
 	jnz loc_442C4B
 	mov eax, [esi+1E8h]
 	cmp byte byte_50B314[eax], 0
 	jz loc_442C4B
 	mov eax, [ebp-10h]
-	call sub_4447D0
+	call stopSoundChannel
 	mov eax, [esi+1E8h]
 	xor dl, dl
 	mov byte byte_50B314[eax], dl
@@ -84622,13 +84706,13 @@ loc_443DB4:
 	jmp loc_443D8F
 
 loc_443DBE:
-	cmp dword [dword_51222C], 0
+	cmp dword [trackMirrored], 0
 	jnz loc_442E34
 	mov ebx, 0C002h
 	jmp loc_442E39
 
 loc_443DD5:
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_443DE8
 
 loc_443DDE:
@@ -84636,7 +84720,7 @@ loc_443DDE:
 	jmp loc_442E39
 
 loc_443DE8:
-	cmp dword [dword_51222C], 0
+	cmp dword [trackMirrored], 0
 	jnz loc_443DDE
 	mov ebx, 3FFEh
 	jmp loc_442E39
@@ -84644,7 +84728,7 @@ loc_443DE8:
 loc_443DFB:
 	cmp dword [esi+288h], 0
 	jnz loc_443E45
-	mov eax, dword [dword_512228]
+	mov eax, dword [trackBackwards]
 	test eax, eax
 	jz loc_443E3A
 
@@ -84668,12 +84752,12 @@ loc_443E14:
 	jmp loc_442E56
 
 loc_443E3A:
-	cmp dword [dword_51222C], 0
+	cmp dword [trackMirrored], 0
 	jnz loc_443E0D
 	jmp loc_443E12
 
 loc_443E45:
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_443E52
 
 loc_443E4E:
@@ -84681,7 +84765,7 @@ loc_443E4E:
 	jmp loc_443E14
 
 loc_443E52:
-	cmp dword [dword_51222C], 0
+	cmp dword [trackMirrored], 0
 	jnz loc_443E4E
 	mov ebx, 7Fh
 	jmp loc_443E14
@@ -84774,13 +84858,13 @@ loc_443F43:
 	jmp loc_443007
 
 loc_443F58:
-	cmp dword [dword_51222C], 0
+	cmp dword [trackMirrored], 0
 	jnz loc_442FD4
 	mov ebx, 0C002h
 	jmp loc_442FD9
 
 loc_443F6F:
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_443F82
 
 loc_443F78:
@@ -84788,14 +84872,14 @@ loc_443F78:
 	jmp loc_442FD9
 
 loc_443F82:
-	cmp dword [dword_51222C], 0
+	cmp dword [trackMirrored], 0
 	jnz loc_443F78
 	jmp loc_442FD4
 
 loc_443F90:
 	cmp dword [esi+288h], 0
 	jnz loc_443FDA
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_443FCF
 
 loc_443FA2:
@@ -84816,13 +84900,13 @@ loc_443FA7:
 	jmp loc_442FF6
 
 loc_443FCF:
-	mov eax, dword [dword_51222C]
+	mov eax, dword [trackMirrored]
 	test eax, eax
 	jnz loc_443FA2
 	jmp loc_443FA7
 
 loc_443FDA:
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_443FE7
 
 loc_443FE3:
@@ -84830,7 +84914,7 @@ loc_443FE3:
 	jmp loc_443FA7
 
 loc_443FE7:
-	cmp dword [dword_51222C], 0
+	cmp dword [trackMirrored], 0
 	jnz loc_443FE3
 	jmp loc_443FA2
 
@@ -84970,13 +85054,13 @@ loc_444147:
 	jmp loc_44321E
 
 loc_444160:
-	cmp dword [dword_51222C], 0
+	cmp dword [trackMirrored], 0
 	jnz loc_443284
 	mov ebx, 0C002h
 	jmp loc_443289
 
 loc_444177:
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_44418A
 
 loc_444180:
@@ -84984,7 +85068,7 @@ loc_444180:
 	jmp loc_443289
 
 loc_44418A:
-	cmp dword [dword_51222C], 0
+	cmp dword [trackMirrored], 0
 	jnz loc_444180
 	mov ebx, 3FFEh
 	jmp loc_443289
@@ -84992,7 +85076,7 @@ loc_44418A:
 loc_44419D:
 	cmp dword [esi+288h], 0
 	jnz loc_4441E6
-	mov ebx, dword [dword_512228]
+	mov ebx, dword [trackBackwards]
 	test ebx, ebx
 	jz loc_4441DB
 
@@ -85013,12 +85097,12 @@ loc_4441B5:
 	jmp loc_4432A6
 
 loc_4441DB:
-	cmp dword [dword_51222C], 0
+	cmp dword [trackMirrored], 0
 	jnz loc_4441B0
 	jmp loc_4441B5
 
 loc_4441E6:
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_4441F5
 
 loc_4441EF:
@@ -85027,7 +85111,7 @@ loc_4441EF:
 	jmp loc_4441B5
 
 loc_4441F5:
-	cmp dword [dword_51222C], 0
+	cmp dword [trackMirrored], 0
 	jnz loc_4441EF
 	mov eax, 7Fh
 	mov ebx, eax
@@ -85070,13 +85154,13 @@ loc_444250:
 	jmp loc_443340
 
 loc_44426E:
-	cmp dword [dword_51222C], 0
+	cmp dword [trackMirrored], 0
 	jnz loc_4433A6
 	mov eax, 0C002h
 	jmp loc_4433AB
 
 loc_444285:
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_444298
 
 loc_44428E:
@@ -85084,14 +85168,14 @@ loc_44428E:
 	jmp loc_4433AB
 
 loc_444298:
-	cmp dword [dword_51222C], 0
+	cmp dword [trackMirrored], 0
 	jnz loc_44428E
 	jmp loc_4433A6
 
 loc_4442A6:
 	cmp dword [esi+288h], 0
 	jnz loc_4442F0
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_4442E3
 
 loc_4442B8:
@@ -85111,13 +85195,13 @@ loc_4442BD:
 	jmp loc_4433CA
 
 loc_4442E3:
-	cmp dword [dword_51222C], 0
+	cmp dword [trackMirrored], 0
 	jnz loc_4442B8
 	xor ebx, ebx
 	jmp loc_4442BD
 
 loc_4442F0:
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_4442FF
 
 loc_4442F9:
@@ -85126,20 +85210,20 @@ loc_4442F9:
 	jmp loc_4442BD
 
 loc_4442FF:
-	cmp dword [dword_51222C], 0
+	cmp dword [trackMirrored], 0
 	jnz loc_4442F9
 	mov eax, 7Fh
 	mov ebx, eax
 	jmp loc_4442BD
 
 loc_444311:
-	cmp dword [dword_51222C], 0
+	cmp dword [trackMirrored], 0
 	jnz loc_44343C
 	mov eax, 3FFEh
 	jmp loc_443441
 
 loc_444328:
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_44433B
 
 loc_444331:
@@ -85147,14 +85231,14 @@ loc_444331:
 	jmp loc_443441
 
 loc_44433B:
-	cmp dword [dword_51222C], 0
+	cmp dword [trackMirrored], 0
 	jnz loc_444331
 	jmp loc_44343C
 
 loc_444349:
 	cmp dword [esi+288h], 0
 	jnz loc_444395
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_444385
 
 loc_44435B:
@@ -85175,13 +85259,13 @@ loc_44435D:
 	jmp loc_443460
 
 loc_444385:
-	cmp dword [dword_51222C], 0
+	cmp dword [trackMirrored], 0
 	jnz loc_44435B
 	mov eax, 7Fh
 	jmp loc_44435D
 
 loc_444395:
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_4443A5
 
 loc_44439E:
@@ -85189,7 +85273,7 @@ loc_44439E:
 	jmp loc_44435D
 
 loc_4443A5:
-	cmp dword [dword_51222C], 0
+	cmp dword [trackMirrored], 0
 	jnz loc_44439E
 	jmp loc_44435B
 
@@ -85226,7 +85310,7 @@ loc_4443F1:
 
 loc_4443FB:
 	mov edx, [ebp-2Ch]
-	imul edx, dword [dword_4D5A30]
+	imul edx, dword [soundEffectsVolume]
 	mov ecx, 7Fh
 	mov eax, edx
 	sar edx, 1Fh
@@ -85238,7 +85322,7 @@ loc_4443FB:
 	sar edx, 1
 	add edx, eax
 	mov eax, dword [dword_50B284]
-	call sub_48999C
+	call setSoundVolume
 	mov edx, [ebp-28h]
 	mov eax, dword [dword_50B284]
 	call sub_49E0F4
@@ -85246,7 +85330,7 @@ loc_4443FB:
 	mov edx, edi
 	call sub_49E200
 	mov edx, [ebp-34h]
-	imul edx, dword [dword_4D5A30]
+	imul edx, dword [soundEffectsVolume]
 	mov ecx, 7Fh
 	mov eax, edx
 	sar edx, 1Fh
@@ -85258,7 +85342,7 @@ loc_4443FB:
 	sar edx, 1
 	add edx, eax
 	mov eax, dword [dword_50B234]
-	call sub_48999C
+	call setSoundVolume
 	mov edx, [ebp-18h]
 	mov eax, dword [dword_50B234]
 	call sub_49E0F4
@@ -85266,7 +85350,7 @@ loc_4443FB:
 	mov edx, edi
 	call sub_49E200
 	mov edx, [ebp-30h]
-	imul edx, dword [dword_4D5A30]
+	imul edx, dword [soundEffectsVolume]
 	mov ecx, 7Fh
 	mov eax, edx
 	sar edx, 1Fh
@@ -85278,7 +85362,7 @@ loc_4443FB:
 	sar edx, cl
 	add edx, eax
 	mov eax, dword [dword_50B244]
-	call sub_48999C
+	call setSoundVolume
 	mov edx, [ebp-18h]
 	mov eax, dword [dword_50B244]
 	call sub_49E0F4
@@ -85354,7 +85438,7 @@ loc_444562:
 	jz loc_4445AE
 	cmp esi, 3
 	jle loc_4445AE
-	call sub_489840
+	call stopSound
 	dec dword [dword_4D5A40]
 
 loc_4445AE:
@@ -85363,7 +85447,7 @@ loc_4445AE:
 	mov ecx, edx
 	mov ebx, edi
 	mov edx, ebp
-	call sub_442280
+	call playSound
 	mov dword dword_50B234[esi*8], eax
 	mov dword dword_50B238[esi*8], ebp
 	add esp, 4
@@ -85421,7 +85505,7 @@ loc_44465A:
 	mov ecx, edx
 	mov ebx, edi
 	mov edx, ebp
-	call sub_442280
+	call playSound
 	mov ebx, dword [dword_4D5A40]
 	mov dword dword_50B234[esi*8], eax
 	dec ebx
@@ -85434,7 +85518,7 @@ loc_44465A:
 	ret 4
 
 loc_44468F:
-	imul edx, dword [dword_4D5A30]
+	imul edx, dword [soundEffectsVolume]
 	mov ebp, 7Fh
 	mov eax, edx
 	sar edx, 1Fh
@@ -85443,7 +85527,7 @@ loc_44468F:
 	mov dword [dword_50B47C], eax
 	sar edx, 1
 	mov eax, dword dword_50B234[ecx]
-	call sub_48999C
+	call setSoundVolume
 	mov edx, ebx
 	mov eax, dword dword_50B234[ecx]
 	call sub_49E0F4
@@ -85473,7 +85557,7 @@ loc_4446EE:
 	ret 4
 
 loc_444704:
-	cmp dword [dword_51222C], 0
+	cmp dword [trackMirrored], 0
 	jz loc_444713
 	mov eax, ebp
 	sub eax, edi
@@ -85561,7 +85645,8 @@ loc_4447B9:
 	ret 8
 ;sub_444770 endp
 
-sub_4447D0: ;SUBROUTINE
+;Fades out the sound of a channel quickly: eax = channel
+stopSoundChannel: ;SUBROUTINE
 	push ebx
 	push ecx
 	push ebp
@@ -85587,7 +85672,7 @@ loc_4447F7:
 	mov eax, ebx
 	mov ebx, 0FFFFFFFFh
 	mov esi, 0FFFFFFFFh
-	call sub_486080
+	call fadeSoundVolume
 	mov ebp, dword [dword_4D5A40]
 	mov dword dword_50B234[ecx], esi
 	dec ebp
@@ -85599,7 +85684,7 @@ loc_4447F7:
 	pop ecx
 	pop ebx
 	ret
-;sub_4447D0 endp
+;stopSoundChannel endp
 
 sub_444830: ;SUBROUTINE
 	push esi
@@ -85782,7 +85867,7 @@ loc_4449B7:
 
 loc_4449F3:
 	xor eax, eax
-	call sub_44B660
+	call getCameraMode
 	test eax, eax
 	jnz loc_44494A
 	jmp loc_444998
@@ -85790,7 +85875,7 @@ loc_4449F3:
 loc_444A04:
 	cmp edx, 4
 	jz loc_444AA9
-	cmp dword [dword_51221C], 7
+	cmp dword [trackFileNumber], 7
 	jnz loc_444AEF
 	cmp byte [ebp-8], 0Ah
 	jnz loc_444AEF
@@ -85879,7 +85964,7 @@ loc_444B0C:
 
 loc_444B16:
 	mov eax, edi
-	call sub_4447D0
+	call stopSoundChannel
 	mov esp, ebp
 	pop ebp
 	pop edi
@@ -85892,7 +85977,8 @@ loc_444B25:
 	jmp loc_44492B
 ;sub_444830 endp
 
-sub_444B40: ;SUBROUTINE
+;Plays a sound of the rain bank, eax = player, edx = number of the sound or negative
+playRainSound: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -85924,7 +86010,7 @@ loc_444B73:
 	mov ebx, eax
 	mov edx, esi
 	mov eax, edi
-	call sub_442280
+	call playSound
 	pop edi
 	pop esi
 	pop ecx
@@ -85974,7 +86060,7 @@ loc_444BE4:
 	call gameRandom
 	and eax, 7Fh
 	jmp loc_444B73
-;sub_444B40 endp
+;playRainSound endp
 
 sub_444BF0: ;SUBROUTINE
 	mov eax, 2Ch
@@ -86058,7 +86144,7 @@ loc_444CA2:
 	jnz loc_444F0C
 
 loc_444CAB:
-	cmp dword [dword_51221C], 8
+	cmp dword [trackFileNumber], 8
 	jnz loc_444F27
 	mov eax, 4
 
@@ -86371,7 +86457,7 @@ loc_444FE2:
 	xor ecx, ecx
 	xor edx, edx
 	mov ebp, 1
-	call sub_442280
+	call playSound
 	xor edi, edi
 	push 40h
 	mov edx, 1
@@ -86380,7 +86466,7 @@ loc_444FE2:
 	xor ecx, ecx
 	mov eax, dword [dword_50B410]
 	mov dword [dword_50B238], edi
-	call sub_442280
+	call playSound
 	push 40h
 	mov dword [dword_50B244], eax
 	mov ebx, esi
@@ -86388,7 +86474,7 @@ loc_444FE2:
 	xor edx, edx
 	mov eax, dword [dword_50B428]
 	mov dword [dword_50B248], ebp
-	call sub_442280
+	call playSound
 	mov dword [dword_50B284], eax
 	mov dword [dword_50B288], edi
 
@@ -86406,7 +86492,7 @@ loc_445071:
 	mov eax, dword [dword_50B41C]
 	xor ecx, ecx
 	xor edx, edx
-	call sub_442280
+	call playSound
 	mov edi, dword [dword_4D96B0]
 	xor esi, esi
 	mov dword [dword_50B23C], eax
@@ -86420,7 +86506,7 @@ loc_4450A1:
 	mov edx, 1
 	mov eax, dword [dword_50B41C]
 	xor ecx, ecx
-	call sub_442280
+	call playSound
 	mov ebp, 1
 	mov dword [dword_50B24C], eax
 	mov eax, dword [dword_4D96B0]
@@ -86434,7 +86520,7 @@ loc_4450D2:
 	mov eax, dword [dword_50B428]
 	xor ecx, ecx
 	xor edx, edx
-	call sub_442280
+	call playSound
 	xor edx, edx
 	mov dword [dword_50B28C], eax
 	mov dword [dword_50B290], edx
@@ -86548,7 +86634,7 @@ sub_4451C0: ;SUBROUTINE
 	cmp edx, 0Fh
 	jle loc_445605
 	mov edi, esp
-	mov esi, dword [dword_5134A4]
+	mov esi, dword [soundEffectsPath]
 	push edi
 
 loc_44523B:
@@ -86601,7 +86687,7 @@ loc_445285:
 	cmp edx, 0Fh
 	jle loc_44568A
 	mov edi, esp
-	mov esi, dword [dword_5134A4]
+	mov esi, dword [soundEffectsPath]
 	push edi
 
 loc_4452A7:
@@ -86651,7 +86737,7 @@ loc_4452F1:
 	mov eax, esp
 	call sub_4760F0
 	mov edi, esp
-	mov esi, dword [dword_5134A4]
+	mov esi, dword [soundEffectsPath]
 	push edi
 
 loc_445307:
@@ -86695,7 +86781,7 @@ loc_44534D:
 	mov eax, esp
 	mov edi, esp
 	call sub_4760F0
-	mov esi, dword [dword_5134A4]
+	mov esi, dword [soundEffectsPath]
 	push edi
 
 loc_44535E:
@@ -86712,7 +86798,7 @@ loc_44535E:
 
 loc_445376:
 	pop edi
-	mov eax, dword [dword_512234]
+	mov eax, dword [languageNumber]
 	cmp eax, 5 ; switch 6 cases
 	ja loc_4453B1 ; jumptable 00445381 default case
 	jmp off_445160[eax*4] ; switch jump
@@ -86749,7 +86835,7 @@ loc_4453B1:
 	mov eax, esp
 	mov edi, esp
 	call sub_4760F0
-	mov esi, dword [dword_5134A4]
+	mov esi, dword [soundEffectsPath]
 	push edi
 
 loc_4453C6:
@@ -86766,7 +86852,7 @@ loc_4453C6:
 
 loc_4453DE:
 	pop edi
-	mov eax, dword [dword_512234]
+	mov eax, dword [languageNumber]
 	cmp eax, 5 ; switch 6 cases
 	ja loc_445419 ; jumptable 004453E9 default case
 	jmp off_445178[eax*4] ; switch jump
@@ -86802,9 +86888,9 @@ loc_445419:
 	mov edx, 4 ; jumptable 004453E9 default case
 	mov eax, esp
 	call sub_4760F0
-	mov ebx, dword [dword_51221C]
+	mov ebx, dword [trackFileNumber]
 	push ebx
-	mov esi, dword [dword_5134A4]
+	mov esi, dword [soundEffectsPath]
 	push esi
 	push aStramb02d ; "%stramb%02d"
 	lea eax, [esp+0Ch]
@@ -86814,13 +86900,13 @@ loc_445419:
 	mov edx, 5
 	mov eax, esp
 	call sub_4760F0
-	mov edx, dword [dword_51220C]
+	mov edx, dword [localRacer]
 	shl edx, 6
 	mov edx, dword dword_512270[edx]
 	cmp edx, 0Fh
 	jge loc_4454CF
 	mov edi, esp
-	mov esi, dword [dword_5134A4]
+	mov esi, dword [soundEffectsPath]
 	push edi
 
 loc_44546E:
@@ -86837,7 +86923,7 @@ loc_44546E:
 
 loc_445486:
 	pop edi
-	mov eax, dword [dword_512234]
+	mov eax, dword [languageNumber]
 	cmp eax, 5 ; switch 6 cases
 	ja loc_4454C3 ; jumptable 00445491 default case
 	jmp off_445190[eax*4] ; switch jump
@@ -86881,7 +86967,7 @@ loc_4454CF:
 	cmp edx, 0Fh
 	jge loc_44554D
 	mov edi, esp
-	mov esi, dword [dword_5134A4]
+	mov esi, dword [soundEffectsPath]
 	push edi
 
 loc_4454EC:
@@ -86898,7 +86984,7 @@ loc_4454EC:
 
 loc_445504:
 	pop edi
-	mov eax, dword [dword_512234]
+	mov eax, dword [languageNumber]
 	cmp eax, 5 ; switch 6 cases
 	ja loc_445541 ; jumptable 0044550F default case
 	jmp off_4451A8[eax*4] ; switch jump
@@ -86937,7 +87023,7 @@ loc_445541:
 
 loc_44554D:
 	mov edi, esp
-	mov esi, dword [dword_5134A4]
+	mov esi, dword [soundEffectsPath]
 	push edi
 
 loc_445556:
@@ -87026,7 +87112,7 @@ loc_4455FB:
 
 loc_445605:
 	mov edi, esp
-	mov esi, dword [dword_5134A4]
+	mov esi, dword [soundEffectsPath]
 	push edi
 
 loc_44560E:
@@ -87085,7 +87171,7 @@ loc_445680:
 
 loc_44568A:
 	mov edi, esp
-	mov esi, dword [dword_5134A4]
+	mov esi, dword [soundEffectsPath]
 	push edi
 
 loc_445693:
@@ -87107,13 +87193,13 @@ loc_4456AB:
 	jmp loc_4452D0
 
 loc_4456BA:
-	mov edx, dword [dword_51220C]
+	mov edx, dword [localRacer]
 	shl edx, 6
 	mov edx, dword dword_512270[edx]
 	cmp edx, 0Fh
 	jle loc_4457D6
 	mov edi, esp
-	mov esi, dword [dword_5134A4]
+	mov esi, dword [soundEffectsPath]
 	push edi
 
 loc_4456DB:
@@ -87162,7 +87248,7 @@ loc_445726:
 	mov eax, esp
 	xor edx, edx
 	call sub_4760F0
-	cmp dword [dword_51220C], 0
+	cmp dword [localRacer], 0
 	jnz loc_445848
 	mov eax, 1
 
@@ -87175,7 +87261,7 @@ loc_445741:
 
 loc_445751:
 	mov edi, esp
-	mov esi, dword [dword_5134A4]
+	mov esi, dword [soundEffectsPath]
 	push edi
 
 loc_44575A:
@@ -87234,7 +87320,7 @@ loc_4457CC:
 
 loc_4457D6:
 	mov edi, esp
-	mov esi, dword [dword_5134A4]
+	mov esi, dword [soundEffectsPath]
 	push edi
 
 loc_4457DF:
@@ -87562,7 +87648,7 @@ sub_445A60: ;SUBROUTINE
 	push edi
 	sub esp, 64h
 	mov edi, esp
-	mov esi, dword [dword_5134A4]
+	mov esi, dword [soundEffectsPath]
 	push edi
 
 loc_445A70:
@@ -87659,7 +87745,7 @@ loc_445B4B:
 	mov byte byte_50B38C[eax], dl
 	cmp ecx, 1
 	jz loc_445ED3
-	mov eax, dword [dword_51220C]
+	mov eax, dword [localRacer]
 
 loc_445B6D:
 	shl eax, 6
@@ -87673,7 +87759,7 @@ loc_445B6D:
 	mov ecx, [esi+1F8h]
 	cmp edx, ecx
 	jz loc_445EEA
-	cmp ecx, dword [dword_5121FC]
+	cmp ecx, dword [lapCount]
 	jnz loc_445EEA
 	cmp eax, 0Fh
 	jge loc_445EEA
@@ -87708,10 +87794,10 @@ loc_445BF7:
 	mov ecx, [ebp-8]
 	mov edx, [ebp-0Ch]
 	mov eax, dword dword_50B410[eax*4]
-	call sub_442280
+	call playSound
 
 loc_445C24:
-	mov eax, dword [dword_5121FC]
+	mov eax, dword [lapCount]
 	mov edx, [esi+1F8h]
 	dec eax
 	cmp eax, edx
@@ -87735,7 +87821,7 @@ loc_445C24:
 loc_445C6F:
 	mov eax, dword [dword_50B440]
 	xor edx, edx
-	call sub_442280
+	call playSound
 
 loc_445C7B:
 	xor ebx, ebx
@@ -87743,7 +87829,7 @@ loc_445C7B:
 	cmp byte byte_50B35C[ebx], 0
 	jz loc_445CA1
 	mov eax, dword dword_50B394[ebx*4]
-	call sub_486040
+	call isSoundStopped
 	test eax, eax
 	jz loc_445CA1
 	xor ch, ch
@@ -87766,7 +87852,7 @@ loc_445CA1:
 loc_445CCE:
 	mov eax, dword [dword_50B440]
 	xor edx, edx
-	call sub_442280
+	call playSound
 	xor eax, eax
 	mov al, [ebp-4]
 	xor bl, bl
@@ -87802,7 +87888,7 @@ loc_445D40:
 	jz loc_445EC3
 	cmp byte [byte_512ECC], 0
 	jnz loc_445EC3
-	cmp dword [dword_4D5A2C], 0
+	cmp dword [raceMusicVolume], 0
 	jz loc_445EC3
 	cmp byte [byte_4D96A4], 0
 	jnz loc_445EC3
@@ -87814,7 +87900,7 @@ loc_445D40:
 	jz loc_445EC3
 
 loc_445D93:
-	mov eax, dword [dword_5121FC]
+	mov eax, dword [lapCount]
 	mov edx, [esi+1F8h]
 	dec eax
 	cmp eax, edx
@@ -87837,7 +87923,7 @@ loc_445DA9:
 	jmp off_445AD0[eax*4] ; switch jump
 
 loc_445DD5:
-	cmp dword [dword_5121FC], 2 ; jumptable 00445DCE case 0
+	cmp dword [lapCount], 2 ; jumptable 00445DCE case 0
 	jnz loc_4460A8 ; jumptable 004460FA case 0
 
 loc_445DE2:
@@ -87854,7 +87940,7 @@ loc_445DE4:
 	jle loc_44617B
 
 loc_445DFF:
-	mov ecx, dword [dword_51221C]
+	mov ecx, dword [trackFileNumber]
 	lea edx, [eax+eax]
 	cmp ecx, 5
 	jnz loc_446182
@@ -87893,7 +87979,7 @@ loc_445E33:
 loc_445E6F:
 	mov eax, esi
 	call sub_449700
-	mov edi, dword [dword_51221C]
+	mov edi, dword [trackFileNumber]
 	mov bl, al
 	cmp edi, 7
 	jnz loc_4461DB
@@ -87901,7 +87987,7 @@ loc_445E6F:
 	jnz loc_4461DB
 	cmp dword [esi+288h], 0
 	jnz loc_4461C5
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jnz loc_4461C5
 
 loc_445EAE:
@@ -87963,7 +88049,7 @@ loc_445F2E:
 loc_445F45:
 	mov edx, 2
 	mov eax, dword [dword_50B440]
-	call sub_442280
+	call playSound
 	xor ecx, ecx
 	mov cl, [ebp-4]
 	mov edx, dword [stepCounter]
@@ -88014,7 +88100,7 @@ loc_445F9D:
 loc_445FF5:
 	mov edx, 1
 	mov eax, dword [dword_50B440]
-	call sub_442280
+	call playSound
 	xor edx, edx
 	mov dl, [ebp-4]
 	mov ebx, dword [stepCounter]
@@ -88049,13 +88135,13 @@ loc_44605A:
 loc_446064:
 	cmp edx, 5
 	jle loc_446076
-	cmp dword [dword_5121FC], 8
+	cmp dword [lapCount], 8
 	jz loc_445DA7
 
 loc_446076:
 	cmp dword [esi+1F8h], 0
 	jnz loc_44608F
-	cmp dword [dword_5121FC], 2
+	cmp dword [lapCount], 2
 	jz loc_44608F
 
 loc_446088:
@@ -88065,7 +88151,7 @@ loc_446088:
 loc_44608F:
 	cmp dword [esi+1F8h], 1
 	jnz loc_4460A1
-	cmp dword [dword_5121FC], 8
+	cmp dword [lapCount], 8
 	jz loc_446088
 
 loc_4460A1:
@@ -88077,19 +88163,19 @@ loc_4460A8:
 	jmp loc_445DE4 ; jumptable 00445DCE default case
 
 loc_4460AF:
-	cmp dword [dword_5121FC], 2 ; jumptable 00445DCE case 1
+	cmp dword [lapCount], 2 ; jumptable 00445DCE case 1
 	jnz loc_445DE2 ; jumptable 004460FA cases 4-6
 	mov bl, 64h
 	jmp loc_445DE4 ; jumptable 00445DCE default case
 
 loc_4460C3:
-	cmp dword [dword_5121FC], 4 ; jumptable 00445DCE case 2
+	cmp dword [lapCount], 4 ; jumptable 00445DCE case 2
 	jnz loc_445DE2 ; jumptable 004460FA cases 4-6
 	mov bl, 64h
 	jmp loc_445DE4 ; jumptable 00445DCE default case
 
 loc_4460D7:
-	cmp dword [dword_5121FC], 4 ; jumptable 00445DCE case 3
+	cmp dword [lapCount], 4 ; jumptable 00445DCE case 3
 	jnz loc_445DE2 ; jumptable 004460FA cases 4-6
 
 loc_4460E4:
@@ -88103,13 +88189,13 @@ loc_4460EB:
 	jmp off_445AF0[eax*4] ; switch jump
 
 loc_446101:
-	cmp dword [dword_5121FC], 2 ; jumptable 004460FA case 1
+	cmp dword [lapCount], 2 ; jumptable 004460FA case 1
 	jz loc_445DE2 ; jumptable 004460FA cases 4-6
 	xor bl, bl
 	jmp loc_445DE4 ; jumptable 00445DCE default case
 
 loc_446115:
-	cmp dword [dword_5121FC], 4 ; jumptable 004460FA case 2
+	cmp dword [lapCount], 4 ; jumptable 004460FA case 2
 	jz loc_445DE2 ; jumptable 004460FA cases 4-6
 
 loc_446122:
@@ -88117,7 +88203,7 @@ loc_446122:
 	jmp loc_445DE4 ; jumptable 00445DCE default case
 
 loc_446129:
-	cmp dword [dword_5121FC], 4 ; jumptable 004460FA case 3
+	cmp dword [lapCount], 4 ; jumptable 004460FA case 3
 	jnz loc_446122
 
 loc_446132:
@@ -88170,13 +88256,13 @@ loc_44619E:
 loc_4461C5:
 	cmp dword [esi+288h], 0
 	jz loc_4461DB
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jnz loc_445EAE
 
 loc_4461DB:
 	cmp dword [esi+288h], 0
 	jnz loc_44624E
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jnz loc_44624E
 
 loc_4461ED:
@@ -88226,13 +88312,13 @@ loc_446234:
 loc_44624E:
 	cmp dword [esi+288h], 0
 	jz loc_446260
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jnz loc_4461ED
 
 loc_446260:
 	cmp dword [esi+288h], 0
 	jz loc_4462CA
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jnz loc_4462CA
 
 loc_446272:
@@ -88277,7 +88363,7 @@ loc_4462B1:
 loc_4462CA:
 	cmp dword [esi+288h], 0
 	jnz loc_445EC3
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jnz loc_446272
 	mov esp, ebp
 	pop ebp
@@ -88306,7 +88392,8 @@ loc_4462E9:
 	ret
 ;sub_445B10 endp
 
-sub_446310: ;SUBROUTINE
+;Fades the master volume out, stops all sounds and music and frees the sound banks
+shutDownRaceSounds: ;SUBROUTINE
 	push edx
 	mov edx, 7Fh
 
@@ -88319,7 +88406,7 @@ loc_446318:
 	jl loc_446318
 	mov eax, edx
 	dec edx
-	call sub_49DAB0
+	call setMasterVolume
 	test edx, edx
 	jge loc_446316
 	cmp dword [dword_4D5A1C], 0
@@ -88330,20 +88417,20 @@ loc_446335:
 	jnz loc_446379
 
 loc_44633E:
-	call sub_4762E0
+	call fadeOutMusic
 	mov eax, 7Fh
-	call sub_49DAB0
-	mov eax, dword [dword_4D5A34]
-	mov dword [dword_4D5A30], eax
+	call setMasterVolume
+	mov eax, dword [savedSoundEffectsVolume]
+	mov dword [soundEffectsVolume], eax
 	mov eax, dword [dword_4D5A3C]
 	mov dword [dword_4D5A20], eax
 	pop edx
 	ret
 
 loc_446363:
-	call sub_49DB20
+	call stopAllSounds
 	mov eax, 0FFFFFFFFh
-	call sub_486404
+	call removeSoundBank
 	call sub_476210
 	jmp loc_446335
 
@@ -88352,7 +88439,7 @@ loc_446379:
 	xor eax, eax
 	call sub_49DBA8
 	jmp loc_44633E
-;sub_446310 endp
+;shutDownRaceSounds endp
 
 sub_446390: ;SUBROUTINE
 	push ebx
@@ -88393,15 +88480,15 @@ loc_4463BA:
 	mov byte [byte_4D5A05], dh
 	mov al, 1
 	mov byte [byte_4D5A48], dh
-	mov byte [byte_4D5A18], al
-	mov byte [byte_4D5A19], al
+	mov byte [raceMusicOn], al
+	mov byte [raceSoundEffectsOn], al
 	pop edx
 	pop ecx
 	pop ebx
 	ret
 
 loc_446429:
-	mov byte [byte_4D5A0C], 4
+	mov byte [startCountdown], 4
 	call sub_445140
 	call sub_444FB0
 	jmp loc_4463AF
@@ -88432,7 +88519,7 @@ loc_446462:
 	push aNfs2_loadfilea ; "Nfs2_loadfileadr mem error: %s\n"
 	mov dword [dword_4DB1D8], edx
 	mov dword [dword_4DB1DC], esi
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 8
 	pop esi
 	mov edx, ebx
@@ -88468,7 +88555,7 @@ transformTurnedModel: ;SUBROUTINE
 	lea ebx, [esp+24h]
 	lea eax, [esp+30h]
 	mov edx, ecx
-	call sub_480720
+	call rotateVector
 	mov ebx, esp
 	mov edx, ecx
 	mov eax, edi
@@ -88510,7 +88597,7 @@ transformModel: ;SUBROUTINE
 	mov [esp+8], ebx
 	mov edx, esi
 	lea ebx, [esp+0Ch]
-	call sub_480720
+	call rotateVector
 	mov ebx, [esp+28h]
 	lea edx, [esp+0Ch]
 	push ebx
@@ -88556,15 +88643,15 @@ sub_4466C0: ;SUBROUTINE
 	mov ecx, ebx
 	mov edx, 4000h
 	mov eax, ebx
-	call sub_49E720
+	call makeRotationX
 	mov edx, edi
 	lea eax, [esp+24h]
 	neg edx
-	call sub_49E780
+	call makeRotationY
 	mov eax, esp
 	mov edx, esi
 	lea ebx, [esp+48h]
-	call sub_49E780
+	call makeRotationY
 	lea eax, [esp+24h]
 	mov edx, ecx
 	call multiplyMatrices
@@ -88604,10 +88691,10 @@ sub_446720: ;SUBROUTINE
 	adc eax, edx
 	lea edx, [edi+eax]
 	lea eax, [esp+24h]
-	call sub_49E780
+	call makeRotationY
 	mov eax, esp
 	mov edx, ebx
-	call sub_49E780
+	call makeRotationY
 	lea ebx, [esp+48h]
 	lea eax, [esp+24h]
 	mov edx, ecx
@@ -88711,7 +88798,7 @@ loc_446839:
 	mov eax, 2
 
 loc_44688F:
-	call sub_440C30
+	call startAnimation
 	mov [esp], eax
 	mov dx, [edx+0Eh]
 	and edx, 0FFFFh
@@ -89338,7 +89425,7 @@ loc_446FA7:
 	call sub_446D50
 	mov eax, dword [dword_5117E0]
 	xor ecx, ecx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_5117E0], ecx
 	pop ebx
 	pop ecx
@@ -89351,8 +89438,8 @@ loc_446FA7:
 sub_447040: ;SUBROUTINE
 	push ebx
 	push edx
-	mov eax, dword [dword_51221C]
-	mov edx, dword [dword_51222C]
+	mov eax, dword [trackFileNumber]
+	mov edx, dword [trackMirrored]
 	mov dword [dword_5117B0], eax
 	test edx, edx
 	jz loc_447089
@@ -89472,7 +89559,7 @@ loc_447166:
 	mov ecx, ebp
 	mov edx, eax
 	xor eax, eax
-	call sub_4352C0
+	call loadTexture
 	add ebp, 1Ch
 	inc edi
 	jmp loc_447120
@@ -89519,7 +89606,7 @@ loc_4471E0:
 	push aMallocReturned ; "malloc returned NULL: size:%d\n"
 	mov dword [dword_4DB1D8], ebx
 	mov dword [dword_4DB1DC], esi
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 8
 	pop esi
 	mov eax, ecx
@@ -89566,7 +89653,7 @@ loc_44724D:
 	call sub_442250
 	mov ebx, eax
 	mov eax, 23h
-	call sub_486550
+	call isKeyDown
 	cmp word [edi+0Eh], 1
 	jnz loc_4472DE
 	mov edx, dword [drawnFrameCounter]
@@ -89875,7 +89962,7 @@ loc_44762C:
 	mov dx, [edi+6]
 	imul edx, 24h
 	lea eax, [esp+64h]
-	call sub_46FE70
+	call hasDrawMemory
 	test eax, eax
 	jz loc_447474
 	xor edx, edx
@@ -89910,11 +89997,11 @@ loc_44769F:
 	jz loc_4476C5
 	lea ebx, [esp+24h]
 	lea edx, [esp+54h]
-	call sub_4408B0
+	call getAnimationPose
 	test eax, eax
 	jnz loc_4476E7
 	movsx eax, byte [ecx]
-	call sub_440BC0
+	call stopAnimation
 	mov byte [ecx], 0FEh
 	jmp loc_447474
 
@@ -90015,7 +90102,7 @@ loc_4477E6:
 loc_447804:
 	imul edx, eax, 24h
 	lea eax, [esp+64h]
-	call sub_46FEA0
+	call allocDrawMemory
 	mov ebx, [esp+60h]
 	test ebx, ebx
 	jnz loc_44783D
@@ -90026,7 +90113,7 @@ loc_447804:
 loc_447825:
 	mov edx, 24h
 	lea eax, [esp+60h]
-	call sub_46FE70
+	call hasDrawMemory
 	sub dword [esp+60h], 24h
 	jmp loc_44767D
 
@@ -90150,7 +90237,7 @@ loc_4479A3:
 	mov eax, [esp+15Ch]
 	mov eax, 23h
 	xor ebp, ebp
-	call sub_486550
+	call isKeyDown
 	mov dword [dword_4D5C2C], ebp
 	add esp, 164h
 	pop ebp
@@ -90292,7 +90379,7 @@ loc_447BE3:
 	mov dx, [eax+0Ch]
 	imul edx, 24h
 	lea eax, [esp+104h]
-	call sub_46FE70
+	call hasDrawMemory
 	test eax, eax
 	jz loc_447A03
 	mov eax, [esp+10Ch]
@@ -90330,7 +90417,7 @@ loc_447BE3:
 	call transformModel
 	mov edx, 24h
 	lea eax, [esp+100h]
-	call sub_46FE70
+	call hasDrawMemory
 	mov edx, [esp+14Ch]
 	mov eax, dword [dword_51180C]
 	mov ecx, [esp+138h]
@@ -90348,7 +90435,7 @@ loc_447BE3:
 	jz loc_447DC6
 	imul edx, eax, 24h
 	lea eax, [esp+100h]
-	call sub_46FEA0
+	call allocDrawMemory
 	cmp dword [esp+0D0h], 0
 	jnz loc_447FBC
 	mov eax, [esp+100h]
@@ -90357,7 +90444,7 @@ loc_447BE3:
 loc_447DAD:
 	mov edx, 24h
 	lea eax, [esp+0D0h]
-	call sub_46FE70
+	call hasDrawMemory
 	sub dword [esp+0D0h], 24h
 
 loc_447DC6:
@@ -90376,7 +90463,7 @@ loc_447DC6:
 	mov edx, 24h
 	call sub_480A00
 	lea eax, [esp+100h]
-	call sub_46FE70
+	call hasDrawMemory
 	imul edx, esi, 118h
 	mov eax, dword [dword_51180C]
 	add eax, edx
@@ -90393,7 +90480,7 @@ loc_447DC6:
 	jz loc_447E92
 	imul edx, eax, 24h
 	lea eax, [esp+100h]
-	call sub_46FEA0
+	call allocDrawMemory
 	mov ecx, [esp+0D4h]
 	test ecx, ecx
 	jnz loc_447FD1
@@ -90403,7 +90490,7 @@ loc_447DC6:
 loc_447E79:
 	mov edx, 24h
 	lea eax, [esp+0D4h]
-	call sub_46FE70
+	call hasDrawMemory
 	sub dword [esp+0D4h], 24h
 
 loc_447E92:
@@ -90522,14 +90609,15 @@ loc_447FDF:
 loc_44802F:
 	lea esi, [esp+0F8h]
 	mov edi, edx
-	call sub_46FE50
+	call makeEmptyDrawList
 	lea esi, [esp+0F8h]
 	movsd
 	movsd
 	jmp loc_4479A3
 ;listTrackPolygons endp
 
-sub_448050: ;SUBROUTINE
+;Plays the sounds of sound objects on the visible chunks, or stops their channel when there is none: eax = view
+playTrackSounds: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -90551,7 +90639,7 @@ loc_44805D:
 
 loc_448064:
 	mov edx, [eax+4]
-	call sub_448AD0
+	call locateViewOnTrack
 	mov edx, dword [dword_5117AC]
 	mov edx, [edx+8Ch]
 	lea eax, 0[edx*8]
@@ -90581,7 +90669,7 @@ loc_4480AC:
 	cmp dword [edi+4], 0
 	jnz loc_448106
 	mov eax, 0Eh
-	call sub_4447D0
+	call stopSoundChannel
 	pop ebp
 	pop edi
 	pop esi
@@ -90611,7 +90699,7 @@ loc_4480CE:
 
 loc_448106:
 	mov eax, 15h
-	call sub_4447D0
+	call stopSoundChannel
 	pop ebp
 	pop edi
 	pop esi
@@ -90619,7 +90707,7 @@ loc_448106:
 	pop ecx
 	pop ebx
 	ret
-;sub_448050 endp
+;playTrackSounds endp
 
 drawTrack: ;SUBROUTINE
 	push ebx
@@ -90630,10 +90718,10 @@ drawTrack: ;SUBROUTINE
 	push ebp
 	sub esp, 20h
 	mov ecx, eax
-	call sub_45BFE0
+	call clearRoadMarkings
 	mov edx, esp
 	mov eax, ecx
-	call sub_4481A0
+	call collectTrackPolygons
 	push 0
 	push 0
 	mov edx, [esp+0Ch]
@@ -90673,7 +90761,8 @@ drawTrack: ;SUBROUTINE
 	ret
 ;drawTrack endp
 
-sub_4481A0: ;SUBROUTINE
+;Places the camera of a view on the track, chooses the chunks to draw and lists their polygons: eax = view, edx = resulting polygon lists
+collectTrackPolygons: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -90689,10 +90778,10 @@ sub_4481A0: ;SUBROUTINE
 	mov eax, ecx
 
 loc_4481BB:
-	call sub_448AD0
+	call locateViewOnTrack
 
 loc_4481C0:
-	cmp dword [dword_51221C], 3
+	cmp dword [trackFileNumber], 3
 	jnz loc_4481E8
 	mov eax, dword [dword_5117AC]
 	mov esi, [eax+88h]
@@ -90743,9 +90832,10 @@ loc_448230:
 	xor ebp, ebp
 	mov dword [dword_5117BC], ebp
 	jmp loc_4481E8
-;sub_4481A0 endp
+;collectTrackPolygons endp
 
-sub_448240: ;SUBROUTINE
+;Loads track chunks that were wanted and are not loaded yet, then clears the wanted marks
+loadNeededChunks: ;SUBROUTINE
 	call sub_448B80
 	cmp dword [dword_5117B8], 0FFFFFFFFh
 	jle sub_448B50
@@ -90753,7 +90843,7 @@ sub_448240: ;SUBROUTINE
 	jz sub_448B50
 	call sub_448BD0
 	jmp sub_448B50
-;sub_448240 endp
+;loadNeededChunks endp
 
 addModelPolygons: ;SUBROUTINE
 	push esi
@@ -91050,7 +91140,7 @@ loc_4485A0:
 	mov al, [ecx+1]
 	add eax, [esp+24h]
 	imul eax, 24h
-	mov ecx, dword [dword_5118A4]
+	mov ecx, dword [trackPoints]
 	mov ebx, [esp+10h]
 	add ecx, eax
 	xor eax, eax
@@ -91145,7 +91235,7 @@ loc_4486EF:
 	mov al, [ecx+1]
 	add eax, [esp+24h]
 	imul eax, 24h
-	mov ecx, dword [dword_5118A4]
+	mov ecx, dword [trackPoints]
 	mov ebx, [esp+10h]
 	add ecx, eax
 	xor eax, eax
@@ -91409,7 +91499,8 @@ loc_448AAA:
 	ret 8
 ;transformRoadMarkings endp
 
-sub_448AD0: ;SUBROUTINE
+;Selects the chunk record of a camera and finds the track position and chunk it is on: eax = view, edx = camera number
+locateViewOnTrack: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ecx, eax
@@ -91445,7 +91536,7 @@ loc_448B1C:
 	pop ecx
 	pop ebx
 	ret
-;sub_448AD0 endp
+;locateViewOnTrack endp
 
 sub_448B50: ;SUBROUTINE
 	push ebx
@@ -91778,13 +91869,13 @@ sub_4490A0: ;SUBROUTINE
 	test ecx, ecx
 	jz loc_4490BC
 	mov eax, ecx
-	call sub_4848FC
+	call freeMemory
 
 loc_4490BC:
 	mov eax, dword [dword_51180C]
 	call sub_49E448
 	mov eax, dword [dword_5117A8]
-	call sub_4848FC
+	call freeMemory
 	mov eax, dword [dword_511804]
 	call sub_47FA50
 	call sub_4752D0
@@ -91792,7 +91883,7 @@ loc_4490BC:
 	mov ebx, dword [dword_5117A4]
 	test ebx, ebx
 	jnz loc_449106
-	call sub_440CF0
+	call freeAnimations
 	mov eax, dword [dword_5117E8]
 	call sub_49E448
 	pop edx
@@ -91803,7 +91894,7 @@ loc_4490BC:
 loc_449106:
 	mov eax, ebx
 	call sub_49E448
-	call sub_440CF0
+	call freeAnimations
 	mov eax, dword [dword_5117E8]
 	call sub_49E448
 	pop edx
@@ -91825,7 +91916,7 @@ sub_449120: ;SUBROUTINE
 	mov dword [dword_5117C0], ecx
 	mov dword [dword_5117B8], ebx
 	call sub_446980
-	mov edi, dword [dword_51221C]
+	mov edi, dword [trackFileNumber]
 	mov dword [dword_5117BC], edx
 	cmp edi, 2
 	jnz loc_449165
@@ -91835,7 +91926,7 @@ loc_449165:
 	mov eax, dword_4CBFB8
 	mov edx, 320h
 	call sub_449610
-	call sub_440D30
+	call loadAnimations
 	mov eax, dword_5117D8
 	call sub_447180
 	call sub_446D10
@@ -91950,7 +92041,7 @@ loc_449292:
 	sub ebx, edi
 	call sub_487960
 	mov eax, [esp+68h]
-	call sub_487950
+	call closeFile
 	mov eax, esi
 	call sub_49E448
 	lea eax, [esp+4]
@@ -92036,17 +92127,17 @@ loc_449438:
 	mov eax, aBwdistfront ; "BWDistFront"
 	mov dword [dword_4DB1D8], edx
 	mov dword [dword_4DB1DC], ebx
-	mov edx, dword [dword_5118A0]
+	mov edx, dword [trackPointCount]
 	xor ebx, ebx
 	shl edx, 3
 	mov dword [dword_5117A8], ecx
-	call sub_484498
+	call allocateMemory
 	mov ecx, eax
 	xor eax, eax
 	pop ebx
 
 loc_44946F:
-	mov edx, dword [dword_5118A0]
+	mov edx, dword [trackPointCount]
 	add edx, edx
 	cmp eax, edx
 	jge loc_44942F
@@ -92066,7 +92157,7 @@ sub_449490: ;SUBROUTINE
 	lea esi, [eax+18h]
 	lea eax, 0[edx*8]
 	add edx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl edx, 2
 	mov edi, esp
 	add eax, edx
@@ -92126,7 +92217,8 @@ loc_44952B:
 	ret
 ;sub_449490 endp
 
-sub_449540: ;SUBROUTINE
+;Marks all track chunks as not loaded and loads the ones at the start line
+resetTrackChunks: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -92166,12 +92258,12 @@ loc_44958A:
 	call sub_449070
 	mov eax, 8
 	call sub_449070
-	call sub_440DC0
+	call clearAnimationSlots
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_449540 endp
+;resetTrackChunks endp
 
 sub_4495E0: ;SUBROUTINE
 	push ebx
@@ -92277,7 +92369,7 @@ sub_4496C0: ;SUBROUTINE
 	sub edx, eax
 	mov eax, esp
 	shl edx, 4
-	call sub_46FEA0
+	call allocDrawMemory
 	mov edx, dword [dword_4D5C2C]
 	add edx, ecx
 	mov eax, [esp]
@@ -92328,7 +92420,7 @@ loc_44974F:
 	test eax, eax
 	jl loc_449811
 	mov edi, [ecx+14h]
-	mov ebp, dword [dword_5118A0]
+	mov ebp, dword [trackPointCount]
 	add eax, edi
 	cmp eax, ebp
 	jl loc_449768
@@ -92338,7 +92430,7 @@ loc_449768:
 	mov edx, eax
 	lea eax, 0[edx*8]
 	lea ecx, [edx+eax]
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl ecx, 2
 	mov ax, [ecx+eax+16h]
 	mov ebx, dword [dword_51180C]
@@ -92386,7 +92478,7 @@ loc_4497E6:
 
 loc_4497F9:
 	jnz loc_44974F
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jnz loc_44974D
 	jmp loc_44974F
 
@@ -92394,7 +92486,7 @@ loc_449811:
 	add eax, [ecx+14h]
 	test eax, eax
 	jge loc_449768
-	add eax, dword [dword_5118A0]
+	add eax, dword [trackPointCount]
 	jmp loc_449768
 
 loc_449827:
@@ -92420,7 +92512,7 @@ sub_449830: ;SUBROUTINE
 	mov ebx, dword [dword_5117C4]
 	lea esi, 0[ebx*8]
 	add esi, ebx
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl esi, 2
 	mov edx, [esi+eax+0Ch]
 	sar edx, 18h
@@ -92430,7 +92522,7 @@ sub_449830: ;SUBROUTINE
 	shr eax, 10h
 	adc eax, edx
 	mov edi, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	mov edx, [esi+eax+0Dh]
 	sar edx, 18h
 	mov eax, [ecx+30h]
@@ -92438,7 +92530,7 @@ sub_449830: ;SUBROUTINE
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	add edi, eax
 	mov edx, [edx+esi+0Eh]
 	mov eax, [ecx+34h]
@@ -92448,7 +92540,7 @@ sub_449830: ;SUBROUTINE
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov edx, dword [dword_512228]
+	mov edx, dword [trackBackwards]
 	add eax, edi
 	test edx, edx
 	jnz loc_4498AF
@@ -92456,7 +92548,7 @@ sub_449830: ;SUBROUTINE
 	jl loc_4498C0
 
 loc_4498AF:
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_449931
 	test eax, eax
 	jle loc_449931
@@ -92468,13 +92560,13 @@ loc_4498C0:
 	jl loc_44994A
 
 loc_4498CF:
-	mov ebx, dword [dword_51221C]
+	mov ebx, dword [trackFileNumber]
 	mov edx, eax
 	test ebx, ebx
 	jnz loc_4498FB
 	shl eax, 3
 	lea ebx, [edx+eax]
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl ebx, 2
 	add eax, ebx
 	xor ebx, ebx
@@ -92487,7 +92579,7 @@ loc_4498CF:
 loc_4498FB:
 	lea eax, 0[edx*8]
 	add edx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl edx, 2
 	add eax, edx
 	xor edx, edx
@@ -92512,7 +92604,7 @@ loc_449931:
 	test ebp, ebp
 	jnz loc_4498C0
 	mov eax, 2
-	mov edi, dword [dword_5118A0]
+	mov edi, dword [trackPointCount]
 	add eax, ebx
 	cmp eax, edi
 	jl loc_4498CF
@@ -92520,7 +92612,7 @@ loc_449931:
 	jmp loc_4498CF
 
 loc_44994A:
-	add eax, dword [dword_5118A0]
+	add eax, dword [trackPointCount]
 	jmp loc_4498CF
 
 loc_449955:
@@ -92535,7 +92627,7 @@ loc_449955:
 	mov ebx, edx
 	shl ebx, 3
 	add ebx, edx
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl ebx, 2
 	mov edx, [ecx+8]
 	sub edx, [ebx+eax]
@@ -92556,7 +92648,7 @@ loc_449955:
 	shr eax, 10h
 	adc eax, edx
 	mov ecx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	mov edx, [ebx+eax+10h]
 	mov eax, [esp+4]
 	sar edx, 18h
@@ -92565,7 +92657,7 @@ loc_449955:
 	shr eax, 10h
 	adc eax, edx
 	add ecx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	mov edx, [ebx+eax+11h]
 	mov eax, [esp+8]
 	sar edx, 18h
@@ -92605,7 +92697,7 @@ loc_449A02:
 sub_449A20: ;SUBROUTINE
 	push ecx
 	push edx
-	call sub_44B2C0
+	call getCameraCar
 	mov ecx, [eax+288h]
 	mov edx, [eax+14h]
 	test ecx, ecx
@@ -92621,7 +92713,7 @@ loc_449A3F:
 loc_449A41:
 	lea eax, 0[edx*8]
 	add edx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl edx, 2
 	add eax, edx
 	xor edx, edx
@@ -92644,7 +92736,7 @@ loc_449A6D:
 loc_449A75:
 	push ebx
 	mov eax, 8
-	mov ebx, dword [dword_5118A0]
+	mov ebx, dword [trackPointCount]
 	add eax, edx
 	cmp eax, ebx
 	jl loc_449A89
@@ -92656,7 +92748,7 @@ loc_449A89:
 	jmp loc_449A41
 
 loc_449A8E:
-	add eax, dword [dword_5118A0]
+	add eax, dword [trackPointCount]
 	jmp loc_449A3F
 
 loc_449A96:
@@ -92671,7 +92763,7 @@ sub_449AA0: ;SUBROUTINE
 	mov edx, [eax+14h]
 	lea eax, 0[edx*8]
 	add edx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl edx, 2
 	add eax, edx
 	xor edx, edx
@@ -92740,7 +92832,7 @@ sub_449B10: ;SUBROUTINE
 	test eax, eax
 	jl loc_449C9F
 	mov ebx, [ecx+0Ch]
-	mov esi, dword [dword_5118A0]
+	mov esi, dword [trackPointCount]
 	add eax, ebx
 	cmp eax, esi
 	jl loc_449B46
@@ -92757,7 +92849,7 @@ loc_449B46:
 	lea eax, [ecx+edx]
 	test edx, edx
 	jl loc_449CB5
-	mov edi, dword [dword_5118A0]
+	mov edi, dword [trackPointCount]
 	cmp eax, edi
 	jl loc_449B70
 	sub eax, edi
@@ -92766,7 +92858,7 @@ loc_449B70:
 	mov ebx, eax
 	lea ecx, 0[eax*8]
 	add ecx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl ecx, 2
 	add eax, ecx
 	mov edi, esp
@@ -92791,7 +92883,7 @@ loc_449B70:
 	shr eax, 10h
 	adc eax, edx
 	add esi, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	mov [esp], esi
 	mov edx, [ecx+eax+10h]
 	movzx edi, byte [ecx+eax+21h]
@@ -92808,7 +92900,7 @@ loc_449B70:
 	shr eax, 10h
 	adc eax, edx
 	add edi, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	mov [esp+4], edi
 	mov edx, [ecx+eax+11h]
 	movzx esi, byte [ecx+eax+21h]
@@ -92828,7 +92920,7 @@ loc_449B70:
 loc_449C32:
 	lea eax, 0[ebx*8]
 	lea edx, [ebx+eax]
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl edx, 2
 	add eax, edx
 	mov edx, [eax+9]
@@ -92871,13 +92963,13 @@ loc_449C9F:
 	add eax, [ecx+0Ch]
 	test eax, eax
 	jge loc_449B46
-	add eax, dword [dword_5118A0]
+	add eax, dword [trackPointCount]
 	jmp loc_449B46
 
 loc_449CB5:
 	test eax, eax
 	jge loc_449B70
-	add eax, dword [dword_5118A0]
+	add eax, dword [trackPointCount]
 	jmp loc_449B70
 
 loc_449CC8:
@@ -92897,7 +92989,7 @@ loc_449CC8:
 	shr eax, 10h
 	adc eax, edx
 	sub edi, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	mov [esp], edi
 	mov edx, [ecx+eax+10h]
 	movzx esi, byte [ecx+eax+1Fh]
@@ -92915,7 +93007,7 @@ loc_449CC8:
 	adc eax, edx
 	mov edx, [esp+4]
 	sub edx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	add ecx, eax
 	xor eax, eax
 	mov al, [ecx+1Fh]
@@ -93353,7 +93445,7 @@ loc_44A20F:
 	jz loc_44A22F
 	mov ecx, [ebp+0Ch]
 	inc ecx
-	mov ebx, dword [dword_5118A0]
+	mov ebx, dword [trackPointCount]
 	mov [ebp+0Ch], ecx
 	cmp ecx, ebx
 	jl loc_44A20F
@@ -93388,7 +93480,7 @@ loc_44A271:
 	jz loc_44A658
 	mov esi, [ebp+0Ch]
 	inc esi
-	mov edi, dword [dword_5118A0]
+	mov edi, dword [trackPointCount]
 	mov [ebp+0Ch], esi
 	cmp esi, edi
 	jl loc_44A271
@@ -93683,7 +93775,7 @@ loc_44A60C:
 	mov [ebp+0Ch], edi
 	test edi, edi
 	jge loc_44A60C
-	mov edx, dword [dword_5118A0]
+	mov edx, dword [trackPointCount]
 	dec edx
 	mov [ebp+0Ch], edx
 	jmp loc_44A60C
@@ -93704,7 +93796,7 @@ loc_44A63A:
 	mov [ebp+0Ch], edx
 	test edx, edx
 	jge loc_44A63A
-	mov edx, dword [dword_5118A0]
+	mov edx, dword [trackPointCount]
 	dec edx
 	mov [ebp+0Ch], edx
 	jmp loc_44A63A
@@ -93807,7 +93899,7 @@ loc_44A780:
 	mov edx, eax
 	shl eax, 3
 	add edx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl edx, 2
 	add eax, edx
 	mov edx, [esp+90h]
@@ -93823,7 +93915,7 @@ loc_44A7BE:
 	mov edx, eax
 	shl eax, 3
 	add edx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl edx, 2
 	add eax, edx
 	mov edx, [esp+90h]
@@ -93879,7 +93971,7 @@ loc_44A865:
 	lea eax, 0[edx*8]
 	mov ecx, [esp+90h]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov edi, [ecx]
 	mov eax, [edx+eax*4]
 	sub eax, edi
@@ -93936,7 +94028,7 @@ sub_44A930: ;SUBROUTINE
 	mov edx, [eax+0Ch]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov ax, [edx+eax*4+16h]
 	and eax, 0FFFFh
 	mov [ecx+74h], eax
@@ -93960,7 +94052,7 @@ loc_44A978:
 	mov ecx, [edx+0Ch]
 	lea eax, 0[ecx*8]
 	add eax, ecx
-	mov ecx, dword [dword_5118A4]
+	mov ecx, dword [trackPoints]
 	mov ax, [ecx+eax*4+16h]
 	and eax, 0FFFFh
 	mov ecx, eax
@@ -94376,7 +94468,7 @@ sub_44ADA0: ;SUBROUTINE
 	mov ecx, [eax+0Ch]
 	lea eax, 0[ecx*8]
 	add ecx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl ecx, 2
 	mov ax, [ecx+eax+16h]
 	and eax, 0FFFFh
@@ -94415,8 +94507,8 @@ sub_44AE10: ;SUBROUTINE
 	sub esp, 20h
 	mov ebx, eax
 	mov [esp+0Ch], edx
-	mov eax, dword [dword_5118A0]
-	mov edi, dword [dword_5118A4]
+	mov eax, dword [trackPointCount]
+	mov edi, dword [trackPoints]
 	dec eax
 	mov ecx, [edx+0Ch]
 	mov [esp+14h], eax
@@ -94561,7 +94653,7 @@ sub_44AF60: ;SUBROUTINE
 	mov edx, [ecx+0Ch]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	shl eax, 2
 	add eax, edx
 	mov edx, ebx
@@ -94573,7 +94665,7 @@ loc_44AF94:
 	mov eax, [ecx+0Ch]
 	lea ebx, 0[eax*8]
 	add ebx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	mov ax, [eax+ebx*4+16h]
 	and eax, 0FFFFh
 	mov edx, [ecx+0Ch]
@@ -94593,7 +94685,7 @@ loc_44AFCB:
 	mov edx, [ecx+0Ch]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	shl eax, 2
 	add eax, edx
 	mov edx, ebx
@@ -94628,7 +94720,7 @@ sub_44B010: ;SUBROUTINE
 	mov [esp], edx
 	mov ebp, 0FFFFFFFFh
 	mov edi, 7FFFFFFFh
-	mov eax, dword [dword_5118A0]
+	mov eax, dword [trackPointCount]
 	xor ecx, ecx
 	mov [esp+4], eax
 	test eax, eax
@@ -94636,7 +94728,7 @@ sub_44B010: ;SUBROUTINE
 	xor ebx, ebx
 
 loc_44B038:
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	mov edx, esi
 	add eax, ebx
 	call sub_4495E0
@@ -94669,10 +94761,10 @@ sub_44B080: ;SUBROUTINE
 	mov dword [dword_511898], eax
 	lea edx, [eax+8]
 	mov dword [dword_51189C], edx
-	mov dword [dword_5118A4], edx
+	mov dword [trackPoints], edx
 	mov ax, [eax+6]
 	and eax, 0FFFFh
-	mov dword [dword_5118A0], eax
+	mov dword [trackPointCount], eax
 	mov eax, 1
 	pop edx
 	ret
@@ -94744,7 +94836,8 @@ sub_44B240: ;SUBROUTINE
 	ret
 ;sub_44B240 endp
 
-sub_44B280: ;SUBROUTINE
+;Sets the sideways part of the up direction of a camera: eax = camera number, edx = 16.16 value
+setCameraTilt: ;SUBROUTINE
 	push ecx
 	mov ecx, edx
 	and eax, 1
@@ -94755,9 +94848,10 @@ sub_44B280: ;SUBROUTINE
 	mov dword dword_4D5CC4[eax], ecx
 	pop ecx
 	ret
-;sub_44B280 endp
+;setCameraTilt endp
 
-sub_44B2A0: ;SUBROUTINE
+;Returns the car a camera looks at: eax = camera number
+getCameraTargetCar: ;SUBROUTINE
 	push edx
 	and eax, 1
 	mov edx, eax
@@ -94767,9 +94861,10 @@ sub_44B2A0: ;SUBROUTINE
 	mov eax, dword cameraTargetCar[eax]
 	pop edx
 	ret
-;sub_44B2A0 endp
+;getCameraTargetCar endp
 
-sub_44B2C0: ;SUBROUTINE
+;Returns the car a camera belongs to: eax = camera number
+getCameraCar: ;SUBROUTINE
 	push edx
 	and eax, 1
 	mov edx, eax
@@ -94779,9 +94874,10 @@ sub_44B2C0: ;SUBROUTINE
 	mov eax, dword cameraCar[eax]
 	pop edx
 	ret
-;sub_44B2C0 endp
+;getCameraCar endp
 
-sub_44B2E0: ;SUBROUTINE
+;Switches to the next camera mode, skipping the cockpit where it is not available: eax = camera number
+selectNextCamera: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -94905,7 +95001,7 @@ loc_44B43F:
 	cmp byte cameraMode[eax], 0
 	jnz loc_44B452
 	mov eax, edx
-	call sub_44B2E0
+	call selectNextCamera
 
 loc_44B452:
 	mov eax, edx
@@ -94918,7 +95014,7 @@ loc_44B452:
 	test eax, eax
 	jnz loc_44B475
 	mov eax, edx
-	call sub_44B2E0
+	call selectNextCamera
 
 loc_44B475:
 loc_44B48F:
@@ -94930,7 +95026,7 @@ loc_44B4B4:
 	cmp byte cameraMode[eax], 6
 	jnz loc_44B4CE
 	mov eax, edx
-	call sub_44D460
+	call startCameraAlongTrack
 
 loc_44B4CE:
 	mov eax, edx
@@ -95008,9 +95104,10 @@ loc_44B58F:
 	pop ecx
 	pop ebx
 	ret
-;sub_44B2E0 endp
+;selectNextCamera endp
 
-sub_44B5B0: ;SUBROUTINE
+;Sets the mode of a camera: eax = camera number, dl = mode
+setCameraMode: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -95035,7 +95132,7 @@ sub_44B5B0: ;SUBROUTINE
 	test dl, dl
 	jnz loc_44B5F7
 	mov eax, ecx
-	call sub_44B2E0
+	call selectNextCamera
 
 loc_44B5F7:
 	mov eax, ecx
@@ -95048,7 +95145,7 @@ loc_44B5F7:
 	test eax, eax
 	jnz loc_44B61A
 	mov eax, ecx
-	call sub_44B2E0
+	call selectNextCamera
 
 loc_44B61A:
 	mov eax, ecx
@@ -95075,11 +95172,12 @@ loc_44B638:
 
 loc_44B651:
 	mov eax, ecx
-	call sub_44B2E0
+	call selectNextCamera
 	jmp loc_44B638
-;sub_44B5B0 endp
+;setCameraMode endp
 
-sub_44B660: ;SUBROUTINE
+;Returns the mode of a camera, or 9 while looking back from the cockpit, after a crash and in the pause menu: eax = camera number
+getCameraMode: ;SUBROUTINE
 	push ebx
 	push edx
 	mov edx, eax
@@ -95094,7 +95192,7 @@ sub_44B660: ;SUBROUTINE
 	shl edx, 4
 	cmp byte cameraMode[edx], 0
 	jnz loc_44B692
-	cmp dword dword_5128C8[eax*4], 0
+	cmp dword lookingBack[eax*4], 0
 	jnz loc_44B69B
 
 loc_44B692:
@@ -95121,16 +95219,17 @@ loc_44B6A3:
 	pop edx
 	pop ebx
 	ret
-;sub_44B660 endp
+;getCameraMode endp
 
 off_44B6D0: dd loc_44B701
 	dd loc_44B701 ; jump table for switch statement
 	dd loc_44B701
 	dd loc_44B701
 
-sub_44B6E0: ;SUBROUTINE
+;Returns 1 when the camera mode may show the rear-view mirror (modes 0 to 3, not looking back): eax = camera number
+isMirrorAllowed: ;SUBROUTINE
 	and eax, 1
-	cmp dword dword_5128C8[eax*4], 0
+	cmp dword lookingBack[eax*4], 0
 	jz loc_44B6F0
 
 loc_44B6ED:
@@ -95138,7 +95237,7 @@ loc_44B6ED:
 	ret
 
 loc_44B6F0:
-	call sub_44B660
+	call getCameraMode
 	cmp eax, 3 ; switch 4 cases
 	ja loc_44B6ED ; jumptable 0044B6FA default case
 	jmp off_44B6D0[eax*4] ; switch jump
@@ -95146,9 +95245,10 @@ loc_44B6F0:
 loc_44B701:
 	mov eax, 1 ; jumptable 0044B6FA cases 0-3
 	ret
-;sub_44B6E0 endp
+;isMirrorAllowed endp
 
-sub_44B710: ;SUBROUTINE
+;Works out place and matrix of a camera for hearing: eax = camera number, edx = result, ebx = 1 to look back from the car
+placeListener: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -95219,7 +95319,7 @@ loc_44B7C2:
 	lea ecx, [ebp+3Ch]
 	lea eax, [ebp+0Ch]
 	mov edx, ecx
-	call sub_49D890
+	call transposeMatrix
 	mov eax, [ebp+0]
 	mov [esp], eax
 	neg eax
@@ -95237,7 +95337,7 @@ loc_44B7C2:
 	mov eax, esp
 	mov [esp+8], ebx
 	lea ebx, [ebp+30h]
-	call sub_480720
+	call rotateVector
 	add esp, 10h
 	pop ebp
 	pop edi
@@ -95256,9 +95356,10 @@ loc_44B81A:
 	mov eax, ecx
 	call sub_44EE20
 	jmp loc_44B7C2
-;sub_44B710 endp
+;placeListener endp
 
-sub_44B830: ;SUBROUTINE
+;Works out place and matrix of a camera for drawing, with tilt and the mirrored track: eax = camera number, edx = result, ebx = 1 for the mirror view
+placeViewCamera: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -95327,14 +95428,14 @@ loc_44B8D6:
 	call sub_44EE20
 
 loc_44B8EB:
-	cmp dword [dword_51222C], 0
+	cmp dword [trackMirrored], 0
 	jnz loc_44B981
 
 loc_44B8F8:
 	lea ecx, [ebp+3Ch]
 	lea eax, [ebp+0Ch]
 	mov edx, ecx
-	call sub_49D890
+	call transposeMatrix
 	mov eax, [ebp+0]
 	mov edi, eax
 	mov [esp+48h], eax
@@ -95352,7 +95453,7 @@ loc_44B8F8:
 	lea eax, [esp+48h]
 	mov [esp+50h], edx
 	mov edx, ecx
-	call sub_480720
+	call rotateVector
 	add esp, 58h
 	pop ebp
 	pop edi
@@ -95397,7 +95498,7 @@ loc_44B981:
 	lea edi, [ebp+0Ch]
 	rep movsd
 	jmp loc_44B8F8
-;sub_44B830 endp
+;placeViewCamera endp
 
 aimCameraAtTargetCar: ;SUBROUTINE
 	push ebx
@@ -95443,7 +95544,7 @@ aimCameraAtTargetCar: ;SUBROUTINE
 	mov eax, [eax+0A4h]
 	sub eax, edi
 	mov [ecx+8], eax
-	cmp dword [dword_540D94], 2
+	cmp dword [replayState], 2
 	jnz loc_44BA4F
 	mov eax, dword dword_4D5CC4[esi]
 	mov [esp], eax
@@ -95645,7 +95746,7 @@ loc_44BC27:
 	lea ebx, [esp+10h]
 	mov eax, edx
 	lea edx, [esp+0Ch]
-	call sub_49EA20
+	call lookUpSineCosine
 	mov esi, [ebp+0]
 	mov edx, [esp+10h]
 	mov eax, esi
@@ -95855,7 +95956,7 @@ loc_44BE2B:
 	mov edx, [ecx+0Ch]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov eax, [edx+eax*4+9]
 	sar eax, 18h
 	shl eax, 9
@@ -95865,7 +95966,7 @@ loc_44BE4C:
 	mov edx, [ecx+0Ch]
 	lea eax, 0[edx*8]
 	add edx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl edx, 2
 	mov eax, [edx+eax+0Ah]
 	sar eax, 18h
@@ -95876,7 +95977,7 @@ loc_44BE6F:
 	mov edx, [ecx+0Ch]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov eax, [edx+eax*4+0Bh]
 	sar eax, 18h
 	shl eax, 9
@@ -95966,7 +96067,7 @@ keepCameraInsideWalls: ;SUBROUTINE
 	shl eax, 2
 	mov [esp+74h], eax
 	mov edx, [esp+74h]
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	add eax, edx
 	xor edx, edx
 	mov dx, [eax+1Ch]
@@ -96044,7 +96145,7 @@ keepCameraInsideWalls: ;SUBROUTINE
 	cmp eax, 60000h
 	jg loc_44C45B
 	mov edx, [esp+74h]
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	add eax, edx
 	test byte [eax+1Eh], 0Fh
 	jz loc_44C3FF
@@ -96162,10 +96263,10 @@ keepCameraInsideWalls: ;SUBROUTINE
 	sub ecx, eax
 	lea eax, [esp+24h]
 	mov [esp+2Ch], ecx
-	call sub_49D890
+	call transposeMatrix
 	mov edx, esp
 	lea eax, [esp+60h]
-	call sub_480720
+	call rotateVector
 	mov eax, [esp+8Ch]
 	cmp eax, 38000h
 	jge loc_44C295
@@ -96258,11 +96359,11 @@ loc_44C381:
 	lea edx, [esp+24h]
 	lea eax, [esp+60h]
 	mov ebx, edi
-	call sub_480720
+	call rotateVector
 	mov edx, [esp+7Ch]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	shl eax, 2
 	add eax, edx
 	mov ebp, [edi]
@@ -96313,7 +96414,7 @@ loc_44C3FF:
 	shl eax, 2
 	mov [esp+70h], eax
 	mov edx, [esp+70h]
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	add eax, edx
 	xor edx, edx
 	mov dl, [eax+1Eh]
@@ -96457,11 +96558,11 @@ loc_44C46C:
 	mov edx, esp
 	lea eax, [esp+24h]
 	lea ebx, [esp+48h]
-	call sub_49D890
+	call transposeMatrix
 	mov edx, esp
 	lea eax, [esp+60h]
 	mov ecx, [esp+88h]
-	call sub_480720
+	call rotateVector
 	cmp ecx, 38000h
 	jge loc_44C618
 	mov eax, [esp+48h]
@@ -96552,11 +96653,11 @@ loc_44C6FB:
 	lea edx, [esp+24h]
 	lea eax, [esp+60h]
 	mov ebx, edi
-	call sub_480720
+	call rotateVector
 	mov edx, [esp+7Ch]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	shl eax, 2
 	add eax, edx
 	mov ecx, [edi]
@@ -96623,11 +96724,11 @@ loc_44C7CE:
 	add esi, ecx
 	mov eax, esp
 	shl esi, 4
-	call sub_49E7E0
+	call makeRotationZ
 	mov edx, dword dword_4D5CC0[esi]
 	lea eax, [esp+24h]
 	add edx, ebx
-	call sub_49E720
+	call makeRotationX
 	lea ebx, [esp+48h]
 	lea edx, [esp+24h]
 	mov eax, esp
@@ -96657,7 +96758,8 @@ loc_44C82C:
 	jmp loc_44C7B7
 ;tiltCameraInCar endp
 
-sub_44C840: ;SUBROUTINE
+;Sets every camera to the start of a race and fills the order in which modes follow each other
+initCameras: ;SUBROUTINE
 	push edx
 	push esi
 	push edi
@@ -96744,7 +96846,7 @@ loc_44C8C7:
 	jnz loc_44CA7E
 	cmp dword [playMode], 4
 	jz loc_44CA7E
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jnz loc_44CA7E
 	mov dword dword_4D5D50[eax], esi
 
@@ -96813,11 +96915,11 @@ loc_44CA6C:
 	jmp loc_44C85B
 
 loc_44CA73:
-	mov esi, dword [dword_51220C]
+	mov esi, dword [localRacer]
 	jmp loc_44C8C7
 
 loc_44CA7E:
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_44CA96
 	mov dword dword_4D5D50[eax], 5
 	jmp loc_44C98E
@@ -96835,7 +96937,7 @@ loc_44CAA5:
 loc_44CAB6:
 	mov byte [esp+8Bh], 8
 	jmp loc_44CA0B
-;sub_44C840 endp
+;initCameras endp
 
 off_44CAD0: dd loc_44CC17
 	dd loc_44CC17 ; jump table for switch statement
@@ -96885,22 +96987,22 @@ loc_44CB1B:
 loc_44CB6F:
 	mov edx, 0Ch
 	mov eax, ecx
-	call sub_44B5B0
+	call setCameraMode
 	mov edi, dword dword_4D5D54[ebx]
 	cmp edi, 0FFFFFFFFh
 	jz loc_44CB8D
 	mov eax, edi
-	call sub_440BC0
+	call stopAnimation
 
 loc_44CB8D:
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_44CBD9
 	mov edx, 6
 	mov eax, edx
 	mov dword dword_4D5D50[ebx], edx
 
 loc_44CBA3:
-	call sub_440C30
+	call startAnimation
 	mov dword dword_4D5D54[ebx], eax
 
 loc_44CBAE:
@@ -96930,7 +97032,7 @@ loc_44CBD9:
 	jmp loc_44CBA3
 
 loc_44CBE6:
-	cmp dword [dword_5222D0], 0
+	cmp dword [pauseMenuShown], 0
 	jnz loc_44CC20
 	cmp dword [inPauseMenu], 0
 	jnz loc_44CC20
@@ -96954,7 +97056,7 @@ loc_44CC20:
 
 loc_44CC29:
 	mov eax, ecx
-	call sub_44DF40
+	call updateCameraCarReset
 	jmp loc_44CBBE ; jumptable 0044CC10 cases 9,10
 
 loc_44CC32:
@@ -96984,12 +97086,12 @@ loc_44CC5F:
 
 loc_44CC6B:
 	mov eax, ecx ; jumptable 0044CC10 case 7
-	call sub_44D5B0
+	call updateCameraBesideCar
 	jmp loc_44CBBE ; jumptable 0044CC10 cases 9,10
 
 loc_44CC77:
 	mov eax, ecx ; jumptable 0044CC10 case 8
-	call sub_44D520
+	call updateCameraAbove
 	jmp loc_44CBBE ; jumptable 0044CC10 cases 9,10
 
 loc_44CC83:
@@ -97073,7 +97175,7 @@ loc_44CCE8:
 	mov edx, [edi+8]
 	shl esi, 2
 	add edx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	mov [esp+8], edx
 	mov edx, [esp]
 	sub edx, [esi+eax]
@@ -97119,7 +97221,7 @@ loc_44CCE8:
 	shr eax, 10h
 	adc eax, edx
 	add eax, ecx
-	mov ecx, dword [dword_5118A4]
+	mov ecx, dword [trackPoints]
 	add ecx, esi
 	xor esi, esi
 	mov si, [ecx+1Ah]
@@ -97179,7 +97281,7 @@ updateCameraAlongTrack: ;SUBROUTINE
 	mov esi, dword_44B174
 	shl eax, 4
 	rep movsd
-	mov edx, dword [dword_540F2C]
+	mov edx, dword [replayPaused]
 	mov esi, dword cameraCar[eax]
 	xor edi, edi
 	test edx, edx
@@ -97204,7 +97306,7 @@ loc_44CEBD:
 	xor edx, ebp
 	mov dword dword_4D5E94[eax], edx
 	mov eax, dword dword_4D5E9C[eax]
-	mov ecx, dword [dword_5118A0]
+	mov ecx, dword [trackPointCount]
 	inc eax
 	cmp eax, ecx
 	jl loc_44CEF7
@@ -97248,7 +97350,7 @@ loc_44CF48:
 	cmp ecx, 30000h
 	jge loc_44D2F4
 	mov eax, [esi+14h]
-	mov ecx, dword [dword_5118A0]
+	mov ecx, dword [trackPointCount]
 	add eax, 3
 	cmp eax, ecx
 	jl loc_44CF79
@@ -97274,7 +97376,7 @@ loc_44CF98:
 
 loc_44CFB3:
 	mov eax, dword dword_4D5E9C[ebx*4]
-	mov ecx, dword [dword_5118A0]
+	mov ecx, dword [trackPointCount]
 	inc eax
 	cmp eax, ecx
 	jl loc_44D37D
@@ -97285,7 +97387,7 @@ loc_44CFCD:
 	mov edx, dword dword_4D5E9C[ebx*4]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	shl eax, 2
 	mov [esp+4Ch], edx
 	lea ecx, [edx+eax]
@@ -97362,7 +97464,7 @@ loc_44D0C2:
 	mov edx, [esi+14h]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov ax, [edx+eax*4+1Ch]
 	mov ecx, eax
 	and ecx, 0FFFFh
@@ -97374,7 +97476,7 @@ loc_44D103:
 	lea eax, 0[edx*8]
 	mov edi, ebx
 	add edx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl edx, 2
 	shl edi, 4
 	mov edx, [edx+eax+0Fh]
@@ -97391,7 +97493,7 @@ loc_44D103:
 	mov edx, [esi+14h]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov edx, [edx+eax*4+10h]
 	sar edx, 18h
 	mov eax, ecx
@@ -97404,7 +97506,7 @@ loc_44D103:
 	mov edx, [esi+14h]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov edx, [edx+eax*4+11h]
 	sar edx, 18h
 	mov eax, ecx
@@ -97541,7 +97643,7 @@ loc_44D2F4:
 	cmp ecx, 0F0000h
 	jge loc_44D317
 	mov eax, [esi+14h]
-	mov ebp, dword [dword_5118A0]
+	mov ebp, dword [trackPointCount]
 	add eax, 5
 	cmp eax, ebp
 	jl loc_44CF79
@@ -97550,7 +97652,7 @@ loc_44D2F4:
 
 loc_44D317:
 	mov eax, [esi+14h]
-	mov edx, dword [dword_5118A0]
+	mov edx, dword [trackPointCount]
 	add eax, 7
 	cmp eax, edx
 	jl loc_44CF79
@@ -97564,7 +97666,7 @@ loc_44D332:
 	sub eax, 3
 	test eax, eax
 	jge loc_44CF79
-	add eax, dword [dword_5118A0]
+	add eax, dword [trackPointCount]
 	jmp loc_44CF79
 
 loc_44D353:
@@ -97572,12 +97674,12 @@ loc_44D353:
 	sub eax, 5
 	test eax, eax
 	jge loc_44CF79
-	add eax, dword [dword_5118A0]
+	add eax, dword [trackPointCount]
 	jmp loc_44CF79
 
 loc_44D36C:
 	mov eax, ebx
-	call sub_470050
+	call cutToReplayCamera
 	add esp, 58h
 	pop ebp
 	pop edi
@@ -97595,7 +97697,7 @@ loc_44D384:
 	mov edx, [esi+14h]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov ax, [edx+eax*4+18h]
 	and eax, 0FFFFh
 	call sub_44DEF0
@@ -97607,7 +97709,7 @@ loc_44D3B2:
 	mov edx, [esi+14h]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov ax, [edx+eax*4+1Ah]
 	mov ecx, eax
 	and ecx, 0FFFFh
@@ -97667,7 +97769,8 @@ loc_44D448:
 	jmp loc_44D260
 ;updateCameraAlongTrack endp
 
-sub_44D460: ;SUBROUTINE
+;Chooses by the speed of the car how far ahead on the track the camera of mode 6 starts: eax = camera number
+startCameraAlongTrack: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -97675,7 +97778,7 @@ sub_44D460: ;SUBROUTINE
 	push edi
 	push ebp
 	sub esp, 20h
-	mov ebp, dword [dword_5118A0]
+	mov ebp, dword [trackPointCount]
 	mov ebx, eax
 	mov ecx, 8
 	mov edi, esp
@@ -97719,7 +97822,7 @@ loc_44D4D2:
 	mov dword dword_4D5E9C[ebx*4], eax
 	xor ecx, ecx
 	mov dword dword_4D5E94[ebx*4], ecx
-	mov dword [dword_5118A0], ebp
+	mov dword [trackPointCount], ebp
 	add esp, 20h
 	pop ebp
 	pop edi
@@ -97752,9 +97855,10 @@ loc_44D514:
 	cmp eax, ebp
 	jge loc_44D4D0
 	jmp loc_44D4D2
-;sub_44D460 endp
+;startCameraAlongTrack endp
 
-sub_44D520: ;SUBROUTINE
+;Mode 8: camera 15 m above the car: eax = camera number
+updateCameraAbove: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -97798,9 +97902,10 @@ sub_44D520: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_44D520 endp
+;updateCameraAbove endp
 
-sub_44D5B0: ;SUBROUTINE
+;Mode 7: camera beside and behind the car, turning with it: eax = camera number
+updateCameraBesideCar: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -97863,7 +97968,7 @@ loc_44D672:
 	mov edx, dword dword_4D5D7C[ecx]
 	test edx, edx
 	jg loc_44D736
-	cmp dword dword_5128C8[eax*4], 0
+	cmp dword lookingBack[eax*4], 0
 	jz loc_44D698
 	neg dword [esp+14h]
 
@@ -97876,7 +97981,7 @@ loc_44D698:
 	mov edx, dword cameraCar[ecx]
 	lea eax, [esp+0Ch]
 	add edx, 0C4h
-	call sub_480720
+	call rotateVector
 	mov eax, dword cameraCar[ecx]
 	mov esi, [esp]
 	mov eax, [eax+9Ch]
@@ -97924,7 +98029,7 @@ loc_44D736:
 	pop ecx
 	pop ebx
 	ret
-;sub_44D5B0 endp
+;updateCameraBesideCar endp
 
 updateCameraAfterFinish: ;SUBROUTINE
 	push ebx
@@ -98013,7 +98118,7 @@ loc_44D816:
 	lea esi, dword cameraMatrix[edx]
 	mov eax, ebp
 	rep movsd
-	call sub_44B2E0
+	call selectNextCamera
 	add esp, 30h
 	pop ebp
 	pop edi
@@ -98092,14 +98197,14 @@ loc_44D906:
 	mov ebx, esp
 	mov eax, edx
 	lea edx, [esp+24h]
-	call sub_4408B0
+	call getAnimationPose
 	mov eax, dword dword_4D5D54[ecx]
-	call sub_440890
+	call isAnimationPlaying
 	test eax, eax
 	jnz loc_44D880
 	mov eax, dword dword_4D5D54[ecx]
 	mov ebx, 0FFFFFFFFh
-	call sub_440BC0
+	call stopAnimation
 	mov edi, dword [playMode]
 	mov dword dword_4D5D54[ecx], ebx
 	cmp edi, 1
@@ -98170,7 +98275,7 @@ loc_44D9D7:
 	lea esi, dword cameraMatrix[esi]
 	mov eax, ebp
 	rep movsd
-	call sub_44B2E0
+	call selectNextCamera
 	add esp, 30h
 	pop ebp
 	pop edi
@@ -98220,7 +98325,7 @@ loc_44DA54:
 	cmp dword dword_4D5D54[esi], 0FFFFFFFFh
 	jnz loc_44DA78
 	mov eax, dword dword_4D5D50[esi]
-	call sub_440C30
+	call startAnimation
 	mov dword dword_4D5D54[esi], eax
 
 loc_44DA78:
@@ -98231,9 +98336,9 @@ loc_44DA78:
 	shl esi, 4
 	lea edx, [esp+6Ch]
 	mov eax, dword dword_4D5D54[esi]
-	call sub_4408B0
+	call getAnimationPose
 	mov eax, dword dword_4D5D54[esi]
-	call sub_440890
+	call isAnimationPlaying
 	test eax, eax
 	jz loc_44DBE1
 	push ecx
@@ -98306,14 +98411,14 @@ loc_44DAFB:
 
 loc_44DB9E:
 	mov eax, dword dword_4D5D50[esi]
-	call sub_440C30
+	call startAnimation
 	mov dword dword_4D5D54[esi], eax
 	cmp eax, 0FFFFFFFFh
 	jnz loc_44DBD2
 	mov edi, dword [dword_511FF0]
 	mov edx, edi
 	mov eax, ebp
-	call sub_44B5B0
+	call setCameraMode
 	add esp, 84h
 	pop ebp
 	pop edi
@@ -98329,12 +98434,12 @@ loc_44DBD2:
 loc_44DBE1:
 	mov eax, dword dword_4D5D54[esi]
 	mov ebx, 0FFFFFFFFh
-	call sub_440BC0
+	call stopAnimation
 	mov dword dword_4D5D54[esi], ebx
 	mov esi, dword [dword_511FF0]
 	mov edx, esi
 	mov eax, ebp
-	call sub_44B5B0
+	call setCameraMode
 	add esp, 84h
 	pop ebp
 	pop edi
@@ -98373,7 +98478,7 @@ updateCameraTrackside: ;SUBROUTINE
 	mov ecx, dword cameraCar[eax]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov ebx, 1
 	add ecx, 8
 	mov ax, [edx+eax*4+18h]
@@ -98408,7 +98513,7 @@ loc_44DCAE:
 	add eax, ebp
 	cmp dword dword_5227C0[eax*4], 0
 	jz loc_44DCEF
-	cmp dword [dword_540D94], 2
+	cmp dword [replayState], 2
 	jz loc_44DEC0
 
 loc_44DCEF:
@@ -98459,7 +98564,7 @@ loc_44DD72:
 	push eax
 	lea edx, [esp+14h]
 	mov eax, ebp
-	call sub_42A270
+	call getViewRectangle
 	push 0
 	push 0
 	push 0
@@ -98468,7 +98573,7 @@ loc_44DD72:
 	push 5Ah
 	mov edx, [esp+24h]
 	mov eax, [esp+20h]
-	call sub_4808D0
+	call setProjection
 	mov eax, ebp
 	shl eax, 4
 	add eax, ebp
@@ -98539,7 +98644,7 @@ loc_44DE8B:
 	mov edx, [ecx+0Ch]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov ax, [edx+eax*4+18h]
 	and eax, 0FFFFh
 	call sub_44DEF0
@@ -98553,7 +98658,7 @@ loc_44DEB9:
 
 loc_44DEC0:
 	mov eax, ebp
-	call sub_470050
+	call cutToReplayCamera
 	add esp, 24h
 	pop ebp
 	pop edi
@@ -98618,7 +98723,8 @@ loc_44DF2C:
 	ret
 ;sub_44DEF0 endp
 
-sub_44DF40: ;SUBROUTINE
+;Circles around the car for 30h steps after it was put back on the road: eax = camera number
+updateCameraCarReset: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -98654,7 +98760,7 @@ loc_44DF95:
 	shl ecx, 4
 	lea ebx, [esp+1Ch]
 	mov eax, dword dword_4D5D60[ecx]
-	call sub_49EA20
+	call lookUpSineCosine
 	mov edx, [esp+1Ch]
 	imul edx, esi
 	mov eax, 60000h
@@ -98676,7 +98782,7 @@ loc_44DF95:
 	lea ebx, [esp+0Ch]
 	mov eax, esp
 	add edx, 0C4h
-	call sub_480720
+	call rotateVector
 	mov eax, dword cameraCar[ecx]
 	mov esi, [esp+0Ch]
 	mov eax, [eax+9Ch]
@@ -98718,7 +98824,7 @@ loc_44DF95:
 loc_44E091:
 	mov esi, 0FFFFFFFFh
 	jmp loc_44DF95
-;sub_44DF40 endp
+;updateCameraCarReset endp
 
 updateCameraPauseOrbit: ;SUBROUTINE
 	push ebx
@@ -98755,7 +98861,7 @@ loc_44E0EF:
 	shl esi, 4
 	lea edx, [esp+18h]
 	mov eax, dword dword_4D5D60[esi]
-	call sub_49EA20
+	call lookUpSineCosine
 	mov edx, [esp+1Ch]
 	mov eax, 60000h
 	imul edx
@@ -98783,7 +98889,7 @@ loc_44E0EF:
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	lea ebx, [esp+0Ch]
@@ -98792,7 +98898,7 @@ loc_44E0EF:
 	mov [esp+4], eax
 	add edx, 0C4h
 	mov eax, esp
-	call sub_480720
+	call rotateVector
 	mov eax, dword cameraCar[esi]
 	mov edi, [esp+0Ch]
 	mov eax, [eax+9Ch]
@@ -98848,7 +98954,7 @@ updateCameraOrbit: ;SUBROUTINE
 	add edx, eax
 	shl edx, 4
 	mov ecx, dword cameraCar[edx]
-	cmp dword [dword_540F2C], 0
+	cmp dword [replayPaused], 0
 	jz loc_44E25F
 	cmp dword [dword_5227A8], 0
 	jz loc_44E462
@@ -98925,7 +99031,7 @@ loc_44E35A:
 	shl esi, 4
 	lea edx, [esp+18h]
 	mov eax, dword dword_4D5D60[esi]
-	call sub_49EA20
+	call lookUpSineCosine
 	mov edx, [esp+1Ch]
 	mov eax, 60000h
 	imul edx
@@ -98953,7 +99059,7 @@ loc_44E35A:
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	mov ebx, esp
@@ -98962,7 +99068,7 @@ loc_44E35A:
 	mov [esp+10h], eax
 	add edx, 0C4h
 	lea eax, [esp+0Ch]
-	call sub_480720
+	call rotateVector
 	mov eax, dword cameraCar[esi]
 	mov ebp, [esp]
 	mov eax, [eax+9Ch]
@@ -99027,7 +99133,7 @@ updateCameraChase: ;SUBROUTINE
 	lea edi, [esp+0Ch]
 	mov esi, dword_44B110
 	shl eax, 4
-	mov ebx, dword [dword_540F2C]
+	mov ebx, dword [replayPaused]
 	add eax, ebp
 	mov [esp+24h], edx
 	shl eax, 4
@@ -99145,7 +99251,7 @@ loc_44E613:
 	shl ecx, 4
 	mov [esp+14h], edi
 	add ecx, ebp
-	mov eax, dword dword_5128C8[ebp*4]
+	mov eax, dword lookingBack[ebp*4]
 	shl ecx, 4
 	test eax, eax
 	jnz loc_44E7A0
@@ -99154,7 +99260,7 @@ loc_44E613:
 	lea eax, [esp+0Ch]
 	add edx, 0C4h
 	mov edi, esp
-	call sub_480720
+	call rotateVector
 	lea esi, dword cameraOffset[ecx]
 	mov edx, dword dword_4D5D70[ecx]
 	movsd
@@ -99293,7 +99399,7 @@ loc_44E7A0:
 	neg edi
 	add edx, 0C4h
 	mov [esp+14h], edi
-	call sub_480720
+	call rotateVector
 	mov eax, dword cameraCar[ecx]
 	mov ebp, [esp+18h]
 	mov eax, [eax+9Ch]
@@ -99332,7 +99438,7 @@ updateCameraNearChase: ;SUBROUTINE
 	lea edi, [esp+0Ch]
 	mov esi, dword_44B104
 	shl eax, 4
-	mov ebx, dword [dword_540F2C]
+	mov ebx, dword [replayPaused]
 	add eax, ebp
 	mov [esp+24h], edx
 	shl eax, 4
@@ -99422,7 +99528,7 @@ loc_44E968:
 	mov ecx, ebp
 	shl ecx, 4
 	add ecx, ebp
-	mov edi, dword dword_5128C8[ebp*4]
+	mov edi, dword lookingBack[ebp*4]
 	shl ecx, 4
 	test edi, edi
 	jnz loc_44EAAA
@@ -99431,7 +99537,7 @@ loc_44E968:
 	lea eax, [esp+0Ch]
 	add edx, 0C4h
 	mov edi, esp
-	call sub_480720
+	call rotateVector
 	lea esi, dword cameraOffset[ecx]
 	mov eax, dword dword_4D5D70[ecx]
 	movsd
@@ -99535,7 +99641,7 @@ loc_44EAAA:
 	add edx, 0C4h
 	mov [esp+14h], ebx
 	lea ebx, [esp+18h]
-	call sub_480720
+	call rotateVector
 	mov eax, dword cameraCar[ecx]
 	mov esi, [esp+18h]
 	mov eax, [eax+9Ch]
@@ -99595,7 +99701,7 @@ loc_44EB25:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov edx, dword dword_5128C8[ebp*4]
+	mov edx, dword lookingBack[ebp*4]
 	mov [esp+4], eax
 	test edx, edx
 	jz loc_44EB6C
@@ -99610,7 +99716,7 @@ loc_44EB6C:
 	mov edx, dword cameraCar[esi]
 	mov eax, esp
 	add edx, 0C4h
-	call sub_480720
+	call rotateVector
 	mov eax, dword cameraCar[esi]
 	mov ebx, [esp+0Ch]
 	mov eax, [eax+9Ch]
@@ -99625,7 +99731,7 @@ loc_44EB6C:
 	mov edx, [esp+14h]
 	mov eax, [eax+0A4h]
 	add eax, edx
-	mov ecx, dword dword_5128C8[ebp*4]
+	mov ecx, dword lookingBack[ebp*4]
 	mov dword dword_4D5C8C[esi], eax
 	test ecx, ecx
 	jnz loc_44EC3C
@@ -99691,7 +99797,7 @@ updateCameraCrashRecovery: ;SUBROUTINE
 	shl ecx, 4
 	mov esi, dword_44B0E0
 	add ecx, eax
-	mov edx, dword [dword_512228]
+	mov edx, dword [trackBackwards]
 	shl ecx, 4
 	movsd
 	movsd
@@ -99713,7 +99819,7 @@ loc_44EC8D:
 	mov eax, esp
 	add edx, 118h
 	lea edi, [esp+0Ch]
-	call sub_480720
+	call rotateVector
 	lea esi, dword cameraOffset[ecx]
 	movsd
 	movsd
@@ -99871,7 +99977,8 @@ sub_44EE20: ;SUBROUTINE
 	ret
 ;sub_44EE20 endp
 
-sub_44EEC0: ;SUBROUTINE
+;eax = view, edx = stage: 0 places the camera and sets the projection, 1 swaps the zoom of the trackside camera for a normal projection, 2 puts the projection of the view back
+setUpView: ;SUBROUTINE
 	cmp edx, 1
 	jnb loc_44EECE
 	test edx, edx
@@ -99889,7 +99996,7 @@ loc_44EECE:
 loc_44EEE0:
 	push edx
 	mov edx, eax
-	call sub_480730
+	call setViewProjection
 	mov edx, [edx+4]
 	mov eax, edx
 	shl eax, 4
@@ -99962,7 +100069,7 @@ loc_44EF81:
 	mov ecx, dword [dword_4DAC20]
 	mov eax, edx
 	mov dword [dword_5118BC], ecx
-	call sub_480730
+	call setViewProjection
 	mov edx, [edx+4]
 	mov eax, edx
 	shl eax, 4
@@ -99982,14 +100089,14 @@ loc_44F010:
 	lea edx, [eax+8]
 	mov ebx, [eax]
 	mov eax, [eax+4]
-	call sub_44B830
+	call placeViewCamera
 	mov eax, ecx
-	call sub_480730
+	call setViewProjection
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_44EEC0 endp
+;setUpView endp
 
 dword_44F050: times 8 dd 0
 
@@ -100037,7 +100144,7 @@ loc_44F0C4:
 	jl loc_44F092
 
 loc_44F0D7:
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_44F130
 	mov esi, dword [allCarCount]
 	xor ecx, ecx
@@ -100369,7 +100476,7 @@ sub_44F430: ;SUBROUTINE
 	cmp edx, ecx
 	jz loc_44F466
 	push esi
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jnz loc_44F49B
 	cmp ecx, 1F4h
 	jle loc_44F46A
@@ -100508,7 +100615,7 @@ loc_44F5E1:
 	call sub_44FCB0
 	mov eax, dword allCars[ecx]
 	xor edi, edi
-	call sub_4848FC
+	call freeMemory
 	mov ebp, dword dword_511B88[ecx]
 	mov dword allCars[ecx], edi
 	test ebp, ebp
@@ -100552,7 +100659,7 @@ sub_44F670: ;SUBROUTINE
 	push edx
 	mov eax, dword [dword_4D5EF0]
 	xor edx, edx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4D5EF0], edx
 	pop edx
 	ret
@@ -100570,7 +100677,7 @@ sub_44F690: ;SUBROUTINE
 	add esp, 0Ch
 	xor edx, edx
 	mov eax, esp
-	call sub_486F40
+	call loadFile
 	mov dword [dword_4D5EF0], eax
 	add esp, 0FCh
 	pop edx
@@ -100942,78 +101049,78 @@ sub_44FAA0: ;SUBROUTINE
 
 loc_44FADE:
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_511D48[ebx], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_511D4C[ebx], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_511D50[ebx], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_511D54[ebx], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_511D58[ebx], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_511D5C[ebx], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_511D60[ebx], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_511D64[ebx], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_511D68[ebx], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_511D6C[ebx], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_511D70[ebx], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_511D74[ebx], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_511D78[ebx], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_511D7C[ebx], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_511D80[ebx], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_511D84[ebx], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_511D88[ebx], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_511D8C[ebx], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_511D90[ebx], eax
 	mov eax, edx
 	mov ecx, ebx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_511D94[ebx], eax
 	mov eax, edx
 	lea esi, [ebx+10h]
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_511D98[ebx], eax
 
 loc_44FBF4:
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_511D9C[ecx], eax
 	mov eax, edx
 	add ecx, 4
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_511DA8[ecx], eax
 	cmp ecx, esi
 	jnz loc_44FBF4
@@ -101091,7 +101198,7 @@ sub_44FCB0: ;SUBROUTINE
 
 loc_44FCC6:
 	mov eax, edx
-	call sub_4848FC
+	call freeMemory
 	mov dword [ecx+2ECh], 0
 	mov eax, ecx
 	call sub_46DFB0
@@ -101198,7 +101305,7 @@ loc_44FDD9:
 	mov dword [dword_4DB1DC], ebx
 	mov edx, 1DCh
 	xor ebx, ebx
-	call sub_484498
+	call allocateMemory
 	mov edx, ebp
 	mov [ecx+2ECh], eax
 	mov eax, ecx
@@ -101209,7 +101316,7 @@ loc_44FDD9:
 	call sub_46BE00
 
 loc_44FE52:
-	mov dword [ecx+370h], sub_4703D0
+	mov dword [ecx+370h], recordOrReplayInput
 	mov dword [ecx+374h], sub_4588D0
 	mov dword [ecx+378h], sub_474AF0
 	mov dword [ecx+37Ch], sub_4679E0
@@ -101340,7 +101447,7 @@ loc_450043:
 	mov [esp+8], edi
 
 loc_450068:
-	mov edx, dword [dword_512228]
+	mov edx, dword [trackBackwards]
 	mov dword [esi+1F8h], 0
 	test edx, edx
 	jz loc_450403
@@ -101478,7 +101585,7 @@ loc_4503DE:
 	call sub_450440
 	mov ebx, esp
 	mov edx, [esp+0Ch]
-	mov ecx, dword [dword_512228]
+	mov ecx, dword [trackBackwards]
 	mov eax, esi
 	call sub_4624B0
 	jmp loc_450068
@@ -101521,7 +101628,7 @@ sub_450440: ;SUBROUTINE
 	mov ecx, edx
 	mov esi, ebx
 	mov edi, [eax+1E8h]
-	mov edx, dword [dword_512228]
+	mov edx, dword [trackBackwards]
 	mov edi, dword dword_512670[edi*4]
 	test edx, edx
 	jnz loc_450526
@@ -101531,7 +101638,7 @@ sub_450440: ;SUBROUTINE
 loc_45046C:
 	add eax, 2
 	mov [ecx], eax
-	mov ebp, dword [dword_512228]
+	mov ebp, dword [trackBackwards]
 	and edi, 1
 	test ebp, ebp
 	jz loc_45048B
@@ -101546,7 +101653,7 @@ loc_45048B:
 	mov edx, [ecx]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov ebx, dword [dword_5118A4]
+	mov ebx, dword [trackPoints]
 	shl eax, 2
 	add ebx, eax
 	mov al, [ebx+1Fh]
@@ -101578,7 +101685,7 @@ loc_4504E2:
 	mov edx, [ecx]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov dl, [edx+eax*4+21h]
 	and edx, 0FFh
 	shl edx, 0Fh
@@ -101616,7 +101723,7 @@ loc_45054C:
 	mov edx, [ecx]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov dl, [edx+eax*4+21h]
 	and edx, 0FFh
 	shl edx, 0Fh
@@ -101634,7 +101741,7 @@ loc_450579:
 	mov edx, [ecx]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	shl eax, 2
 	add eax, edx
 	xor edx, edx
@@ -101650,7 +101757,7 @@ loc_4505A9:
 	mov edx, [ecx]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov al, [edx+eax*4+20h]
 	mov edx, eax
 	and edx, 0FFh
@@ -102090,7 +102197,7 @@ loc_45092D:
 loc_450B08:
 	lea edx, [esp+8]
 	lea eax, [ecx+0C4h]
-	call sub_49D890
+	call transposeMatrix
 	mov edx, [esp+8]
 	mov eax, [ecx+2BCh]
 	imul edx
@@ -102356,11 +102463,11 @@ sub_450DF0: ;SUBROUTINE
 	ret
 
 loc_450E04:
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_450E33
 	push esi
 	push ecx
-	mov cx, word [dword_5118A0]
+	mov cx, word [trackPointCount]
 	mov bx, [eax+1F8h]
 	imul ebx, ecx
 	mov si, [eax+14h]
@@ -102375,7 +102482,7 @@ loc_450E04:
 	ret
 
 loc_450E33:
-	mov bx, word [dword_5118A0]
+	mov bx, word [trackPointCount]
 	imul bx, [eax+1F8h]
 	mov dx, [eax+14h]
 	add ebx, edx
@@ -102761,7 +102868,7 @@ loc_4512B4:
 loc_4512C6:
 	test eax, eax
 	jnz loc_4512DC
-	mov eax, dword [dword_51220C]
+	mov eax, dword [localRacer]
 	cmp esi, dword racerCars[eax*4]
 	jnz loc_4511D7
 
@@ -102906,7 +103013,7 @@ loc_451487:
 loc_45148B:
 	test eax, eax
 	jnz loc_4514A1
-	mov eax, dword [dword_51220C]
+	mov eax, dword [localRacer]
 	cmp esi, dword racerCars[eax*4]
 	jnz loc_451233
 
@@ -103904,7 +104011,7 @@ sub_452170: ;SUBROUTINE
 	mov ebp, eax
 	mov edi, esp
 	mov esi, (dword_44F050+0Ch)
-	mov edx, dword [dword_512228]
+	mov edx, dword [trackBackwards]
 	movsd
 	movsd
 	movsd
@@ -103944,7 +104051,7 @@ loc_4521F4:
 	lea eax, [ecx+edx]
 	test edx, edx
 	jl loc_4523A4
-	mov ecx, dword [dword_5118A0]
+	mov ecx, dword [trackPointCount]
 	cmp eax, ecx
 	jl loc_45222C
 	sub eax, ecx
@@ -103957,7 +104064,7 @@ loc_45222C:
 	shl eax, 2
 	mov [esp+0Ch], eax
 	mov edx, [esp+0Ch]
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	add eax, edx
 	xor edx, edx
 	mov dl, [eax+1Fh]
@@ -103981,7 +104088,7 @@ loc_45222C:
 	sub eax, edx
 	sar eax, 1
 	mov ebx, esp
-	mov ecx, dword [dword_512228]
+	mov ecx, dword [trackBackwards]
 	mov [esp], eax
 	mov edx, esi
 	mov eax, ebp
@@ -103997,7 +104104,7 @@ loc_4522A1:
 
 loc_4522AF:
 	mov edx, [esp+10h]
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	add eax, edx
 	xor ecx, ecx
 	xor ebx, ebx
@@ -104020,14 +104127,14 @@ loc_4522AF:
 
 loc_4522F4:
 	mov ebx, esp
-	mov ecx, dword [dword_512228]
+	mov ecx, dword [trackBackwards]
 	mov edx, edi
 	mov eax, ebp
 	inc esi
 	call sub_4624B0
 	cmp esi, 14h
 	jle loc_4522A1
-	mov ecx, dword [dword_512228]
+	mov ecx, dword [trackBackwards]
 	mov edx, edi
 	xor ebx, ebx
 	mov eax, ebp
@@ -104077,7 +104184,7 @@ loc_45239A:
 loc_4523A4:
 	test eax, eax
 	jge loc_45222C
-	add eax, dword [dword_5118A0]
+	add eax, dword [trackPointCount]
 	jmp loc_45222C
 
 loc_4523B7:
@@ -104104,7 +104211,7 @@ sub_4523F0: ;SUBROUTINE
 	mov [esp+1Ch], edx
 	mov edi, esp
 	mov esi, dword_44F050
-	mov edx, dword [dword_512228]
+	mov edx, dword [trackBackwards]
 	movsd
 	movsd
 	movsd
@@ -104146,7 +104253,7 @@ loc_452455:
 	lea eax, [ecx+edx]
 	test edx, edx
 	jl loc_45286A
-	mov edx, dword [dword_5118A0]
+	mov edx, dword [trackPointCount]
 	cmp eax, edx
 	jl loc_452498
 	sub eax, edx
@@ -104162,7 +104269,7 @@ loc_452498:
 	shl eax, 2
 	mov [esp+1Ch], eax
 	mov edx, [esp+1Ch]
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	add eax, edx
 	xor edx, edx
 	mov dl, [eax+1Fh]
@@ -104186,7 +104293,7 @@ loc_452498:
 	sub eax, edx
 	sar eax, 1
 	lea ebx, [esp+4]
-	mov ecx, dword [dword_512228]
+	mov ecx, dword [trackBackwards]
 	mov [esp+4], eax
 	mov edx, edi
 	mov eax, ebp
@@ -104202,7 +104309,7 @@ loc_45251E:
 
 loc_45252C:
 	mov edx, [esp+2Ch]
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	add eax, edx
 	xor ecx, ecx
 	mov cl, [eax+1Fh]
@@ -104226,14 +104333,14 @@ loc_45252C:
 
 loc_452574:
 	lea ebx, [esp+4]
-	mov ecx, dword [dword_512228]
+	mov ecx, dword [trackBackwards]
 	mov edx, esi
 	mov eax, ebp
 	inc edi
 	call sub_4624B0
 	cmp edi, 14h
 	jle loc_45251E
-	mov ecx, dword [dword_512228]
+	mov ecx, dword [trackBackwards]
 	mov edx, esi
 	xor ebx, ebx
 	mov eax, ebp
@@ -104276,7 +104383,7 @@ loc_4525DB:
 	test eax, eax
 	jl loc_452A5D
 	mov edx, [ebp+14h]
-	mov ecx, dword [dword_5118A0]
+	mov ecx, dword [trackPointCount]
 	add eax, edx
 	cmp eax, ecx
 	jl loc_45261C
@@ -104286,7 +104393,7 @@ loc_45261C:
 	mov edx, eax
 	lea eax, 0[edx*8]
 	add edx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl edx, 2
 	add eax, edx
 	mov edx, [eax+0Ch]
@@ -104468,7 +104575,7 @@ loc_4527A3:
 loc_45286A:
 	test eax, eax
 	jge loc_452498
-	add eax, dword [dword_5118A0]
+	add eax, dword [trackPointCount]
 	jmp loc_452498
 
 loc_45287D:
@@ -104496,7 +104603,7 @@ loc_452892:
 	sar eax, 1
 	imul eax, ebx
 	add esi, eax
-	mov ecx, dword [dword_5118A0]
+	mov ecx, dword [trackPointCount]
 	mov edx, esi
 	mov eax, esi
 	sar edx, 1Fh
@@ -104518,7 +104625,7 @@ loc_4528DB:
 	shl eax, 2
 	cmp ecx, ebx
 	jnz loc_4529C3
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	add eax, edx
 	xor edx, edx
 	mov dl, [eax+1Fh]
@@ -104541,7 +104648,7 @@ loc_4528DB:
 
 loc_45294E:
 	lea ebx, [esp+4]
-	mov ecx, dword [dword_512228]
+	mov ecx, dword [trackBackwards]
 	mov edx, esi
 	mov eax, ebp
 	call sub_4624B0
@@ -104558,7 +104665,7 @@ loc_45296E:
 loc_45297C:
 	mov eax, [esp+30h]
 	mov ebx, [esp+4]
-	mov ecx, dword [dword_512228]
+	mov ecx, dword [trackBackwards]
 	add ebx, eax
 	mov edx, esi
 	mov [esp+4], ebx
@@ -104569,7 +104676,7 @@ loc_45297C:
 	cmp edi, 1Eh
 	jle loc_45296E
 	lea ebx, [esp+4]
-	mov ecx, dword [dword_512228]
+	mov ecx, dword [trackBackwards]
 	mov edx, esi
 	xor edi, edi
 	mov eax, ebp
@@ -104581,7 +104688,7 @@ loc_4529BC:
 	jmp loc_4528DB
 
 loc_4529C3:
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	xor ecx, ecx
 	mov cl, [edx+eax+21h]
 	mov al, [edx+eax+1Fh]
@@ -104627,7 +104734,7 @@ loc_452A5D:
 	add eax, [ebp+14h]
 	test eax, eax
 	jge loc_45261C
-	add eax, dword [dword_5118A0]
+	add eax, dword [trackPointCount]
 	jmp loc_45261C
 
 loc_452A73:
@@ -104965,7 +105072,7 @@ sub_452F50: ;SUBROUTINE
 	sar eax, 6
 	mov edx, eax
 	lea eax, [esp+0Ch]
-	call sub_462020
+	call makeTurnMatrix
 	test eax, eax
 	jnz loc_452FBD
 
@@ -104992,7 +105099,7 @@ loc_452FBD:
 
 loc_452FE5:
 	lea eax, [esi+0C4h]
-	call sub_49EBC8
+	call orthonormalizeMatrix
 	mov byte [esi+8Fh], 10h
 	mov dword [esi+98h], 0
 	add esp, 28h
@@ -105081,7 +105188,7 @@ sub_4530C0: ;SUBROUTINE
 	mov edx, [ebp+14h]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	shl eax, 2
 	add eax, edx
 	xor edx, edx
@@ -105107,7 +105214,7 @@ loc_453140:
 	mov edx, [ebp+14h]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	shl eax, 2
 	add eax, edx
 	xor edx, edx
@@ -105157,7 +105264,7 @@ loc_4531AB:
 	mov edx, [ebp+14h]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	shl eax, 2
 	add edx, eax
 	xor eax, eax
@@ -105389,7 +105496,7 @@ loc_4534A9:
 	mov edx, [esp+0Ch]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov eax, [edx+eax*4+9]
 	sar eax, 18h
 	shl eax, 9
@@ -105399,7 +105506,7 @@ loc_4534CB:
 	mov edx, [esp+0Ch]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov eax, [edx+eax*4+0Ah]
 	sar eax, 18h
 	shl eax, 9
@@ -105409,7 +105516,7 @@ loc_4534ED:
 	mov edx, [esp+0Ch]
 	lea eax, 0[edx*8]
 	add edx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl edx, 2
 	mov ecx, [edx+eax+0Bh]
 	sar ecx, 18h
@@ -105704,19 +105811,19 @@ loc_45381D:
 	inc esi
 	mov edx, dword [inputThreadEvent]
 	mov dword [tick32Hz], esi
-	call sub_489E20
+	call signalEvent
 	pop esi
 	pop edx
 	ret
 ;timerTick endp
 
 inputThread: ;SUBROUTINE
-	call sub_489E0C
+	call createEvent
 	mov dword [inputThreadEvent], eax
 
 loc_45384A:
 	mov eax, dword [inputThreadEvent]
-	call sub_489E5C
+	call waitForEvent
 	call sub_45BB50
 	call sub_45BAD0
 	jmp loc_45384A
@@ -106275,13 +106382,14 @@ loc_453F17:
 	ret
 ;sub_453D30 endp
 
-sub_453F20: ;SUBROUTINE
+;Empties the list of cars to test against each other, at the start of a physics step
+clearCollisionCars: ;SUBROUTINE
 	push edx
 	xor edx, edx
 	mov dword [dword_4D62C4], edx
 	pop edx
 	ret
-;sub_453F20 endp
+;clearCollisionCars endp
 
 sub_453F30: ;SUBROUTINE
 	push ebx
@@ -106371,7 +106479,7 @@ loc_453FE9:
 	jz loc_454068
 
 loc_453FFB:
-	mov edx, dword [dword_51221C]
+	mov edx, dword [trackFileNumber]
 	cmp edx, 6
 	jnz loc_45407F
 
@@ -112375,7 +112483,7 @@ loc_45865D:
 	push ecx
 	mov eax, edx
 	xor ecx, ecx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4D69BC], ecx
 	pop ecx
 	pop edx
@@ -112487,7 +112595,7 @@ sub_4587B0: ;SUBROUTINE
 	jnz loc_4587CC
 	mov eax, ecx
 	xor ecx, ecx
-	call sub_487950
+	call closeFile
 	mov dword [dword_511FD0], ecx
 	pop ecx
 	ret
@@ -112495,7 +112603,7 @@ sub_4587B0: ;SUBROUTINE
 loc_4587CC:
 	mov eax, ecx
 	xor ecx, ecx
-	call sub_487950
+	call closeFile
 	mov dword [dword_511FD0], ecx
 	pop ecx
 	ret
@@ -112511,7 +112619,7 @@ sub_458800: ;SUBROUTINE
 	cmp dword [dword_511FD0], 0
 	jz loc_458829
 	push aCol_opencolfil ; "Col_OpenColFile: ERROR: collection file"...
-	call sub_48EC20
+	call printDebugText
 	add esp, 4
 	mov eax, dword [dword_511FD0]
 	call sub_4587B0
@@ -112530,13 +112638,13 @@ loc_458829:
 	jnz loc_45887D
 	push eax
 	push aCol_opencolf_0 ; "Col_OpenColFile: ERROR: rc:%d\n"
-	call sub_48EC20
+	call printDebugText
 	add esp, 8
 
 loc_458861:
 	mov eax, dword [dword_511FD0]
 	xor ebx, ebx
-	call sub_487950
+	call closeFile
 	mov dword [dword_511FD0], ebx
 	xor eax, eax
 	add esp, 8
@@ -112565,13 +112673,13 @@ loc_45887D:
 
 loc_4588AB:
 	push aCol_opencolf_1 ; "Col_OpenColFile: ERROR: #2"
-	call sub_48EC20
+	call printDebugText
 	add esp, 4
 	jmp loc_458861
 
 loc_4588BA:
 	push aCol_opencolf_2 ; "Col_OpenColFile: ERROR: #3"
-	call sub_48EC20
+	call printDebugText
 	add esp, 4
 	jmp loc_458861
 ;sub_458800 endp
@@ -112686,7 +112794,8 @@ sub_4589F0: ;SUBROUTINE
 	ret
 ;sub_4589F0 endp
 
-sub_458A10: ;SUBROUTINE
+;esi = result list: all parts of the HUD except the map
+buildHud: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -112697,7 +112806,7 @@ sub_458A10: ;SUBROUTINE
 	mov esi, esp
 	call sub_477620
 	lea esi, [esp+8]
-	call sub_47ADC0
+	call buildHudMessage
 	mov ecx, [esp+0Ch]
 	push ecx
 	mov ebx, [esp+0Ch]
@@ -112707,15 +112816,15 @@ sub_458A10: ;SUBROUTINE
 	mov edi, [esp+0Ch]
 	push edi
 	lea esi, [esp+10h]
-	call sub_46FDA0
-	cmp dword [dword_511FD4], 0
+	call joinDrawLists
+	cmp dword [hudSplitScreen], 0
 	jnz loc_458ACA
 
 loc_458A54:
-	cmp dword [dword_540D94], 2
+	cmp dword [replayState], 2
 	jl loc_458A83
 	lea esi, [esp+8]
-	call sub_479510
+	call buildReplayControls
 	mov ebp, [esp+0Ch]
 	push ebp
 	mov eax, [esp+0Ch]
@@ -112725,17 +112834,17 @@ loc_458A54:
 	mov ebx, [esp+0Ch]
 	push ebx
 	lea esi, [esp+10h]
-	call sub_46FDA0
+	call joinDrawLists
 
 loc_458A83:
 	xor eax, eax
-	call sub_4593E0
-	cmp dword [dword_511FD4], 0
+	call updateWrongWaySign
+	cmp dword [hudSplitScreen], 0
 	jnz loc_458AF5
 
 loc_458A93:
 	lea esi, [esp+8]
-	call sub_47B7D0
+	call buildInstrumentPanel
 	mov edi, [esp+0Ch]
 	push edi
 	mov ebp, [esp+0Ch]
@@ -112746,7 +112855,7 @@ loc_458A93:
 	push ecx
 	lea esi, [esp+10h]
 	mov edi, edx
-	call sub_46FDA0
+	call joinDrawLists
 	mov esi, esp
 	movsd
 	movsd
@@ -112771,16 +112880,17 @@ loc_458ACA:
 	mov esi, [esp+0Ch]
 	push esi
 	lea esi, [esp+10h]
-	call sub_46FDA0
+	call joinDrawLists
 	jmp loc_458A54
 
 loc_458AF5:
 	mov eax, 1
-	call sub_4593E0
+	call updateWrongWaySign
 	jmp loc_458A93
-;sub_458A10 endp
+;buildHud endp
 
-sub_458B10: ;SUBROUTINE
+;eax = player, esi = result list: the map, empty when it is switched off
+buildMap: ;SUBROUTINE
 	push ecx
 	push edx
 	push edi
@@ -112788,10 +112898,10 @@ sub_458B10: ;SUBROUTINE
 	sub esp, 20h
 	mov ecx, esi
 	mov edx, eax
-	cmp dword dword_511FE0[eax*4], 0
+	cmp dword mapShown[eax*4], 0
 	jnz loc_458B3C
 	mov esi, esp
-	call sub_46FE50
+	call makeEmptyDrawList
 	mov esi, esp
 	mov edi, ecx
 	movsd
@@ -112807,13 +112917,13 @@ sub_458B10: ;SUBROUTINE
 loc_458B3C:
 	push ebx
 	lea esi, [esp+0Ch]
-	call sub_47A180
+	call buildMapPanel
 	lea esi, [esp+14h]
 	mov eax, edx
-	call sub_4798E0
+	call buildMapTrack
 	lea esi, [esp+1Ch]
 	mov eax, edx
-	call sub_479DD0
+	call buildMapCars
 	mov esi, [esp+18h]
 	push esi
 	mov edi, [esp+18h]
@@ -112823,7 +112933,7 @@ loc_458B3C:
 	mov eax, [esp+18h]
 	push eax
 	lea esi, [esp+1Ch]
-	call sub_46FDA0
+	call joinDrawLists
 	mov edx, [esp+20h]
 	push edx
 	mov ebx, [esp+20h]
@@ -112834,7 +112944,7 @@ loc_458B3C:
 	push edi
 	lea esi, [esp+1Ch]
 	lea edi, [esp+14h]
-	call sub_46FDA0
+	call joinDrawLists
 	lea esi, [esp+0Ch]
 	movsd
 	movsd
@@ -112850,7 +112960,7 @@ loc_458B3C:
 	pop edx
 	pop ecx
 	ret
-;sub_458B10 endp
+;buildMap endp
 
 sub_458BC0: ;SUBROUTINE
 	push ebx
@@ -112861,23 +112971,23 @@ sub_458BC0: ;SUBROUTINE
 	sub esp, 110h
 	mov ebp, esi
 	lea esi, [esp+108h]
-	call sub_46FE50
+	call makeEmptyDrawList
 	xor ecx, ecx
 	xor edi, edi
 
 loc_458BDD:
-	cmp dword [dword_511FD4], 0
+	cmp dword [hudSplitScreen], 0
 	jz loc_458C0F
 	mov eax, 2
 
 loc_458BEB:
 	cmp ecx, eax
 	jge loc_45902E
-	cmp dword dword_512010[edi], 0
+	cmp dword instrumentsShown[edi], 0
 	jnz loc_458C16
 
 loc_458BFC:
-	cmp dword [dword_511FD4], 0
+	cmp dword [hudSplitScreen], 0
 	jnz loc_45901B
 	inc ecx
 	add edi, 4
@@ -112905,7 +113015,7 @@ loc_458C16:
 	mov ebx, [esp+114h]
 	push ebx
 	lea esi, [esp+118h]
-	call sub_46FDA0
+	call joinDrawLists
 	mov edx, ecx
 	mov eax, 0Ch
 	mov ebx, 7
@@ -112921,7 +113031,7 @@ loc_458C16:
 	mov ebx, [esp+114h]
 	push ebx
 	lea esi, [esp+118h]
-	call sub_46FDA0
+	call joinDrawLists
 	cmp dword [dword_51200C], 0
 	jz loc_458FD3
 	test byte [stepCounter], 10h
@@ -112942,7 +113052,7 @@ loc_458CD7:
 	mov edx, [esp+114h]
 	push edx
 	lea esi, [esp+118h]
-	call sub_46FDA0
+	call joinDrawLists
 	mov eax, 0Bh
 	mov ebx, 8
 	lea esi, [esp+100h]
@@ -112958,7 +113068,7 @@ loc_458CD7:
 	mov edx, [esp+114h]
 	push edx
 	lea esi, [esp+118h]
-	call sub_46FDA0
+	call joinDrawLists
 	mov ebx, dword [dword_512048]
 	push ebx
 	mov esi, dword [dword_512044]
@@ -112982,7 +113092,7 @@ loc_458CD7:
 	mov esi, [esp+114h]
 	push esi
 	lea esi, [esp+118h]
-	call sub_46FDA0
+	call joinDrawLists
 	mov eax, dword [dword_512038]
 	push eax
 	push aD_1 ; "%d"
@@ -113004,7 +113114,7 @@ loc_458CD7:
 	mov eax, [esp+114h]
 	push eax
 	lea esi, [esp+118h]
-	call sub_46FDA0
+	call joinDrawLists
 	mov edx, dword [dword_51203C]
 	mov eax, dword [dword_512004]
 	imul edx
@@ -113036,7 +113146,7 @@ loc_458CD7:
 	mov eax, [esp+114h]
 	push eax
 	lea esi, [esp+118h]
-	call sub_46FDA0
+	call joinDrawLists
 	lea esi, [esp+100h]
 	mov ebx, dword [dword_512034]
 	mov edx, dword [dword_512030]
@@ -113053,7 +113163,7 @@ loc_458CD7:
 	push eax
 	lea esi, [esp+118h]
 	mov ebx, 0Ch
-	call sub_46FDA0
+	call joinDrawLists
 	mov eax, 0Dh
 	lea esi, [esp+100h]
 	call sub_459970
@@ -113067,7 +113177,7 @@ loc_458CD7:
 	mov eax, [esp+114h]
 	push eax
 	lea esi, [esp+118h]
-	call sub_46FDA0
+	call joinDrawLists
 	cmp dword [dword_51204C], 0
 	jz loc_458F78
 	cmp dword [dword_512008], 0
@@ -113091,7 +113201,7 @@ loc_458F2A:
 	mov ebx, [esp+114h]
 	push ebx
 	lea esi, [esp+118h]
-	call sub_46FDA0
+	call joinDrawLists
 
 loc_458F78:
 	mov esi, dword [dword_511FEC]
@@ -113112,7 +113222,7 @@ loc_458F78:
 	mov esi, [esp+114h]
 	push esi
 	lea esi, [esp+118h]
-	call sub_46FDA0
+	call joinDrawLists
 	jmp loc_458BFC
 
 loc_458FD3:
@@ -113214,7 +113324,7 @@ loc_459074:
 	sar eax, 6
 	push eax
 	push ecx
-	mov eax, dword [dword_512234]
+	mov eax, dword [languageNumber]
 	push edi
 	mov edx, dword off_4D69E0[eax*4]
 	push edx
@@ -113243,7 +113353,7 @@ sub_459100: ;SUBROUTINE
 	push esi
 	push ebp
 	mov edx, eax
-	call sub_44B2A0
+	call getCameraTargetCar
 	mov ecx, dword [playMode]
 	mov esi, eax
 	cmp ecx, 1
@@ -113251,8 +113361,8 @@ sub_459100: ;SUBROUTINE
 	mov eax, ecx
 
 loc_45911E:
-	mov dword [dword_511FD4], eax
-	mov eax, dword_512010
+	mov dword [hudSplitScreen], eax
+	mov eax, instrumentsShown
 	test eax, eax
 	jz loc_45925D
 	push edi
@@ -113260,7 +113370,7 @@ loc_45911E:
 	mov eax, [esi+230h]
 	inc eax
 	mov dword [dword_512028], eax
-	mov eax, dword [dword_5121FC]
+	mov eax, dword [lapCount]
 	mov ebx, dword [dword_512028]
 	mov dword [dword_51202C], eax
 	cmp ebx, 1
@@ -113295,12 +113405,12 @@ loc_4591C1:
 	call sub_474E30
 	mov dword [dword_512048], eax
 	mov eax, esi
-	call sub_474E60
-	mov ebp, dword [dword_511FD4]
+	call getCarPosition
+	mov ebp, dword [hudSplitScreen]
 	mov dword [dword_512044], eax
 	test ebp, ebp
 	jnz loc_4591F9
-	cmp dword dword_5128C8[edx*4], 0
+	cmp dword lookingBack[edx*4], 0
 	jnz loc_4593BB
 
 loc_4591EF:
@@ -113358,7 +113468,7 @@ loc_459269:
 loc_459287:
 	mov eax, [esi+230h]
 	mov eax, [esi+eax*4+234h]
-	mov edi, dword [dword_540D94]
+	mov edi, dword [replayState]
 	mov dword [dword_512024], eax
 	cmp edi, 2
 	jge loc_4592BA
@@ -113388,7 +113498,7 @@ loc_4592F3:
 	jz loc_45918F
 	xor eax, eax
 	mov dword [dword_512070], eax
-	call sub_47CD30
+	call clearHudCache
 	jmp loc_45918F
 
 loc_459311:
@@ -113406,7 +113516,7 @@ loc_45931E:
 	test ecx, ecx
 	jz loc_45918F
 	mov dword [dword_512070], eax
-	call sub_47CD30
+	call clearHudCache
 	jmp loc_45918F
 
 loc_459354:
@@ -113414,7 +113524,7 @@ loc_459354:
 	mov ecx, 1
 	mov dword [dword_51204C], eax
 	mov dword [dword_512008], ecx
-	call sub_47CD30
+	call clearHudCache
 	jmp loc_45918F
 
 loc_459373:
@@ -113425,7 +113535,7 @@ loc_459373:
 	cmp dword [dword_512070], 0
 	jnz loc_45918F
 	mov dword [dword_512070], 1
-	call sub_47CD30
+	call clearHudCache
 	jmp loc_45918F
 
 loc_4593AE:
@@ -113449,17 +113559,18 @@ loc_4593D6:
 	jmp loc_45923F
 ;sub_459100 endp
 
-sub_4593E0: ;SUBROUTINE
+;Sets wrongWayState from the wrong way counter of the watched car and redraws the HUD when it changed. eax = player
+updateWrongWaySign: ;SUBROUTINE
 	push ecx
 	push edx
 	mov edx, eax
-	call sub_44B2A0
+	call getCameraTargetCar
 	mov ecx, [eax+288h]
 	cmp ecx, 40h
 	jge loc_459404
 	xor eax, eax
 	shl edx, 2
-	cmp eax, dword dword_51201C[edx]
+	cmp eax, dword wrongWayState[edx]
 	jnz loc_459432
 	pop edx
 	pop ecx
@@ -113470,7 +113581,7 @@ loc_459404:
 	jge loc_45941F
 	mov eax, 1
 	shl edx, 2
-	cmp eax, dword dword_51201C[edx]
+	cmp eax, dword wrongWayState[edx]
 	jnz loc_459432
 	pop edx
 	pop ecx
@@ -113479,29 +113590,30 @@ loc_459404:
 loc_45941F:
 	mov eax, 2
 	shl edx, 2
-	cmp eax, dword dword_51201C[edx]
+	cmp eax, dword wrongWayState[edx]
 	jnz loc_459432
 	pop edx
 	pop ecx
 	ret
 
 loc_459432:
-	mov dword dword_51201C[edx], eax
-	call sub_47CD30
+	mov dword wrongWayState[edx], eax
+	call clearHudCache
 	pop edx
 	pop ecx
 	ret
-;sub_4593E0 endp
+;updateWrongWaySign endp
 
-sub_459440: ;SUBROUTINE
-	cmp dword [dword_511FD4], 0
+;Switches the rear view mirror (F7), not in split screen, and only when dword_512214 is 0
+toggleMirror: ;SUBROUTINE
+	cmp dword [hudSplitScreen], 0
 	jnz locret_45946A
 	cmp dword [dword_512214], 0
 	jnz locret_45946A
-	cmp dword [dword_512054], 0
+	cmp dword [mirrorShown], 0
 	jnz loc_45946B
 	mov eax, 1
-	mov dword [dword_512054], eax
+	mov dword [mirrorShown], eax
 	jmp sub_47C3E0
 
 locret_45946A:
@@ -113509,21 +113621,22 @@ locret_45946A:
 
 loc_45946B:
 	xor eax, eax
-	mov dword [dword_512054], eax
+	mov dword [mirrorShown], eax
 	jmp sub_47C3E0
-;sub_459440 endp
+;toggleMirror endp
 
-sub_459480: ;SUBROUTINE
+;Next choice of HUD parts (F5, player 2: F6): all, all without the map, none. eax = player
+cycleHudParts: ;SUBROUTINE
 	push esi
 	push ebp
 	shl eax, 2
-	cmp dword dword_512010[eax], 0
+	cmp dword instrumentsShown[eax], 0
 	jz loc_4594B0
-	mov esi, dword dword_511FE0[eax]
+	mov esi, dword mapShown[eax]
 	test esi, esi
 	jz loc_4594A8
 	xor ebp, ebp
-	mov dword dword_511FE0[eax], ebp
+	mov dword mapShown[eax], ebp
 
 loc_4594A0:
 	call sub_47C3E0
@@ -113532,20 +113645,20 @@ loc_4594A0:
 	ret
 
 loc_4594A8:
-	mov dword dword_512010[eax], esi
+	mov dword instrumentsShown[eax], esi
 	jmp loc_4594A0
 
 loc_4594B0:
 	push ecx
 	mov ecx, 1
-	mov dword dword_511FE0[eax], ecx
-	mov dword dword_512010[eax], ecx
+	mov dword mapShown[eax], ecx
+	mov dword instrumentsShown[eax], ecx
 	pop ecx
 	call sub_47C3E0
 	pop ebp
 	pop esi
 	ret
-;sub_459480 endp
+;cycleHudParts endp
 
 sub_4594D0: ;SUBROUTINE
 	cmp dword [dword_51205C], 0
@@ -113568,7 +113681,7 @@ sub_4594E0: ;SUBROUTINE
 
 loc_459957:
 	mov eax, edx
-	call sub_4848FC
+	call freeMemory
 	xor ecx, ecx
 	mov dword [dword_4D69DC], ecx
 	pop edx
@@ -113576,10 +113689,11 @@ loc_459957:
 	ret
 ;sub_4594E0 endp
 
-sub_4594F0: ;SUBROUTINE
+;Marks everything on the HUD as not drawn yet
+resetHudDrawing: ;SUBROUTINE
 	call sub_477730
-	jmp sub_47CD30
-;sub_4594F0 endp
+	jmp clearHudCache
+;resetHudDrawing endp
 
 sub_459500: ;SUBROUTINE
 	push ebx
@@ -113613,8 +113727,8 @@ loc_459539:
 	mov dword [dword_4DB1D8], ebx
 	mov dword [dword_4DB1DC], esi
 	xor ebx, ebx
-	mov esi, dword_511FD4
-	call sub_484498
+	mov esi, hudSplitScreen
+	call allocateMemory
 	mov edi, eax
 	mov ebp, eax
 	push edi
@@ -113641,7 +113755,7 @@ loc_459539:
 	test ebp, ebp
 	jz loc_45952C
 	mov eax, ebp
-	call sub_4848FC
+	call freeMemory
 	add esp, 0FCh
 	pop ebp
 	pop edi
@@ -113702,7 +113816,7 @@ sub_4595F0: ;SUBROUTINE
 	mov [esp+1A0h], esi
 
 loc_45966F:
-	mov eax, dword [dword_51220C]
+	mov eax, dword [localRacer]
 	shl eax, 6
 	mov ecx, dword dword_512270[eax]
 	cmp ecx, 0Ch
@@ -113718,7 +113832,7 @@ loc_45968C:
 loc_45969D:
 	mov edi, 0FFFFFFFFh
 	mov ebp, dword [dword_512238]
-	mov dword [dword_511FD4], eax
+	mov dword [hudSplitScreen], eax
 	mov dword [dword_511FF4], edi
 	test ebp, ebp
 	jnz loc_459890
@@ -113742,39 +113856,39 @@ loc_4596F8:
 	jz loc_4598BB
 	cmp dword [dword_512214], 0
 	jnz loc_4598AE
-	mov dword [dword_512054], ebp
+	mov dword [mirrorShown], ebp
 	lea eax, [ebp-1]
 	mov dword [dword_4D69C0], eax
 
 loc_459721:
-	cmp dword [dword_511FD4], 0
+	cmp dword [hudSplitScreen], 0
 	jz loc_45973C
 	xor eax, eax
 	mov ebp, 0FFFFFFFFh
-	mov dword [dword_512054], eax
+	mov dword [mirrorShown], eax
 	mov dword [dword_51205C], ebp
 
 loc_45973C:
 	cmp word [esp+1A0h], 1
 	jnz loc_4598FA
 	mov eax, [esp+138h]
-	mov dword [dword_512010], eax
+	mov dword [instrumentsShown], eax
 	mov eax, [esp+13Ch]
 	mov dword [dword_512014], eax
 
 loc_459763:
-	cmp dword [dword_511FD4], 0
+	cmp dword [hudSplitScreen], 0
 	jz loc_459910
 	xor edi, edi
 	mov dword [dword_511FE4], edi
-	mov dword [dword_511FE0], edi
+	mov dword [mapShown], edi
 
 loc_45977E:
 	xor eax, eax
-	mov ebx, dword [dword_540D94]
+	mov ebx, dword [replayState]
 	mov dword [dword_512020], eax
 	mov dword [dword_512018], eax
-	mov dword [dword_51201C], eax
+	mov dword [wrongWayState], eax
 	cmp ebx, 2
 	jge loc_45979F
 	mov eax, dword [dword_51223C]
@@ -113782,7 +113896,7 @@ loc_45977E:
 loc_45979F:
 	mov dword [dword_51204C], eax
 	xor edi, edi
-	mov eax, dword [dword_512234]
+	mov eax, dword [languageNumber]
 	mov dword [dword_511FEC], edi
 	call sub_459990
 	mov eax, dword [dword_51205C]
@@ -113803,7 +113917,7 @@ loc_4597D2:
 	jz loc_4597F6
 	mov eax, edi
 	xor ecx, ecx
-	call sub_487950
+	call closeFile
 	mov [esp+1A0h], ecx
 	jmp loc_45966F
 
@@ -113818,7 +113932,7 @@ loc_4597F6:
 	mov edx, ebp
 	xor ebx, ebx
 	mov ecx, 98h
-	call sub_484498
+	call allocateMemory
 	mov ebx, [esp+19Ch]
 	mov ebp, eax
 	mov edx, eax
@@ -113827,7 +113941,7 @@ loc_4597F6:
 	call sub_487958
 	mov eax, [esp+198h]
 	mov esi, ebp
-	call sub_487950
+	call closeFile
 	push edi
 	mov eax, ecx
 	shr ecx, 2
@@ -113839,7 +113953,7 @@ loc_4597F6:
 	test ebp, ebp
 	jz loc_45966F
 	mov eax, ebp
-	call sub_4848FC
+	call freeMemory
 	jmp loc_45966F
 
 loc_45987A:
@@ -113862,41 +113976,41 @@ loc_45989F:
 
 loc_4598AE:
 	xor esi, esi
-	mov dword [dword_512054], esi
+	mov dword [mirrorShown], esi
 	jmp loc_459721
 
 loc_4598BB:
 	cmp word [esp+1A0h], 1
 	jnz loc_4598D7
 	mov eax, [esp+17Ch]
-	mov dword [dword_512054], eax
+	mov dword [mirrorShown], eax
 	jmp loc_459721
 
 loc_4598D7:
 	cmp dword [dword_512214], 0
 	jnz loc_4598EF
-	mov dword [dword_512054], 1
+	mov dword [mirrorShown], 1
 	jmp loc_459721
 
 loc_4598EF:
-	mov dword [dword_512054], ebp
+	mov dword [mirrorShown], ebp
 	jmp loc_459721
 
 loc_4598FA:
 	mov edx, 1
 	mov dword [dword_512014], edx
-	mov dword [dword_512010], edx
+	mov dword [instrumentsShown], edx
 	jmp loc_459763
 
 loc_459910:
 	cmp word [esp+1A0h], 1
 	jnz loc_45992C
 	mov eax, [esp+108h]
-	mov dword [dword_511FE0], eax
+	mov dword [mapShown], eax
 	jmp loc_45977E
 
 loc_45992C:
-	mov dword [dword_511FE0], 1
+	mov dword [mapShown], 1
 	jmp loc_45977E
 ;sub_4595F0 endp
 
@@ -113938,7 +114052,7 @@ loc_4599AD:
 	add esp, 10h
 	xor edx, edx
 	mov eax, esp
-	call sub_486F40
+	call loadFile
 	mov dword [dword_4D69DC], eax
 	add esp, 0FCh
 	pop esi
@@ -113949,7 +114063,7 @@ loc_4599AD:
 
 loc_4599E7:
 	mov eax, ecx
-	call sub_4848FC
+	call freeMemory
 	jmp loc_4599AD
 ;sub_459990 endp
 
@@ -113958,13 +114072,13 @@ sub_4599F0: ;SUBROUTINE
 	push ecx
 	push ebp
 	mov ebx, eax
-	mov ecx, dword [dword_4D6A60]
+	mov ecx, dword [openFiles]
 	not ebx
 	test ecx, ecx
 	jz loc_459A18
 	test ebx, ebx
 	jl loc_459A18
-	cmp ebx, dword [dword_4D6A5C]
+	cmp ebx, dword [openFileLimit]
 	jge loc_459A18
 	shl ebx, 5
 	lea eax, [ecx+ebx]
@@ -113983,24 +114097,24 @@ loc_459A1E:
 	mov esi, [eax+0Ah]
 	sar esi, 10h
 	mov eax, dword dword_512160[esi*4]
-	call sub_489F48
+	call enterCriticalSection
 	push 0 ; dwMoveMethod
 	push 0 ; lpDistanceToMoveHigh
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	push edx ; lDistanceToMove
 	mov ebp, [ebx+eax]
 	push ebp ; hFile
 	call SetFilePointer_wrap
-	mov edx, dword [dword_4D6A60]
+	mov edx, dword [openFiles]
 	mov [edx+ebx+18h], eax
 	mov eax, [edx+ebx]
 	push eax ; hFile
 	call SetEndOfFile_wrap
 	mov edx, eax
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	mov word [ebx+eax+0Eh], 0
 	mov eax, dword dword_512160[esi*4]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, edx
 	pop esi
 	pop ebp
@@ -114009,7 +114123,8 @@ loc_459A1E:
 	ret
 ;sub_4599F0 endp
 
-sub_459A80: ;SUBROUTINE
+;Lets the thread that copies a file into memory run freely (edx = 1) or stop after every 32 blocks (0). eax = file, returns the earlier setting
+setMirrorReadAhead: ;SUBROUTINE
 	cmp eax, dword [dword_4D6A64]
 	jnz loc_459ABA
 	push ecx
@@ -114028,7 +114143,7 @@ loc_459AA2:
 loc_459AA6:
 	mov edx, dword [dword_5121F4]
 	mov eax, dword_5121E0
-	call sub_489E20
+	call signalEvent
 	mov eax, ecx
 	pop ecx
 	ret
@@ -114036,20 +114151,20 @@ loc_459AA6:
 loc_459ABA:
 	xor eax, eax
 	ret
-;sub_459A80 endp
+;setMirrorReadAhead endp
 
 sub_459AC0: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_4D6A60]
+	mov edx, dword [openFiles]
 	not eax
 	test edx, edx
 	jz loc_459AF5
 	test eax, eax
 	jl loc_459AF5
-	cmp eax, dword [dword_4D6A5C]
+	cmp eax, dword [openFileLimit]
 	jge loc_459AF5
 	mov edx, eax
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	shl edx, 5
 	add eax, edx
 	cmp dword [eax], 0FFFFFFFFh
@@ -114068,13 +114183,13 @@ loc_459AF5:
 
 sub_459B00: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_4D6A60]
+	mov edx, dword [openFiles]
 	not eax
 	test edx, edx
 	jz loc_459B23
 	test eax, eax
 	jl loc_459B23
-	cmp eax, dword [dword_4D6A5C]
+	cmp eax, dword [openFileLimit]
 	jge loc_459B23
 	shl eax, 5
 	add eax, edx
@@ -114090,7 +114205,7 @@ loc_459B27:
 	mov eax, [eax+0Ah]
 	sar eax, 10h
 	mov eax, dword dword_512160[eax*4]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, 1
 	pop edx
 	ret
@@ -114098,13 +114213,13 @@ loc_459B27:
 
 sub_459B40: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_4D6A60]
+	mov edx, dword [openFiles]
 	not eax
 	test edx, edx
 	jz loc_459B63
 	test eax, eax
 	jl loc_459B63
-	cmp eax, dword [dword_4D6A5C]
+	cmp eax, dword [openFileLimit]
 	jge loc_459B63
 	shl eax, 5
 	add eax, edx
@@ -114120,12 +114235,13 @@ loc_459B67:
 	mov eax, [eax+0Ah]
 	sar eax, 10h
 	mov eax, dword dword_512160[eax*4]
-	call sub_489F48
+	call enterCriticalSection
 	pop edx
 	ret
 ;sub_459B40 endp
 
-sub_459B80: ;SUBROUTINE
+;Closes a file, mapped or not, and frees its record, eax = handle, result 1 when it was open
+closeFileHandle: ;SUBROUTINE
 	push ebx
 	push edx
 	push esi
@@ -114133,13 +114249,13 @@ sub_459B80: ;SUBROUTINE
 	push ebp
 	mov ebp, eax
 	mov esi, eax
-	mov edx, dword [dword_4D6A60]
+	mov edx, dword [openFiles]
 	not esi
 	test edx, edx
 	jz loc_459BAE
 	test esi, esi
 	jl loc_459BAE
-	cmp esi, dword [dword_4D6A5C]
+	cmp esi, dword [openFileLimit]
 	jge loc_459BAE
 	mov edi, esi
 	shl edi, 5
@@ -114161,15 +114277,15 @@ loc_459BB6:
 	mov ebx, [ebx+0Ah]
 	sar ebx, 10h
 	mov eax, dword dword_512160[ebx*4]
-	call sub_489F48
-	mov eax, dword [dword_4D6A60]
+	call enterCriticalSection
+	mov eax, dword [openFiles]
 	add eax, edi
 	cmp dword [eax+10h], 0
 	jz loc_459BF2
 	mov ecx, [eax+14h]
 	push ecx ; lpBaseAddress
 	call UnmapViewOfFile_wrap
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	mov edx, [edi+eax+10h]
 	push edx ; hObject
 	call CloseHandle_wrap
@@ -114183,40 +114299,40 @@ loc_459BF2:
 	jz loc_459C58
 	mov edx, dword [dword_5121F4]
 	mov eax, dword_5121E0
-	call sub_489E20
+	call signalEvent
 	mov eax, dword dword_512160[ebx*4]
-	call sub_489F60
+	call leaveCriticalSection
 	cmp dword [dword_5121F4], 0
 	jz loc_459C4C
 	mov edx, 1
 
 loc_459C39:
 	mov eax, edx
-	call sub_489B9C
+	call sleepMilliseconds
 	cmp dword [dword_5121F4], 0
 	jnz loc_459C39
 
 loc_459C4C:
 	mov eax, dword dword_512160[ebx*4]
-	call sub_489F48
+	call enterCriticalSection
 
 loc_459C58:
 	mov eax, dword [dword_4D6A70]
 	xor edi, edi
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4D6A74], edi
 	mov dword [dword_4D6A70], edi
 	mov dword [dword_4D6A64], edi
 
 loc_459C76:
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	shl esi, 5
 	mov edx, [esi+eax]
 	push edx ; hObject
 	call CloseHandle_wrap
 	mov eax, dword dword_512160[ebx*4]
-	call sub_489F60
-	mov eax, dword [dword_4D6A60]
+	call leaveCriticalSection
+	mov eax, dword [openFiles]
 	mov dword [esi+eax], 0FFFFFFFFh
 	mov eax, 1
 	pop ecx
@@ -114226,7 +114342,7 @@ loc_459C76:
 	pop edx
 	pop ebx
 	ret
-;sub_459B80 endp
+;closeFileHandle endp
 
 sub_459CB0: ;SUBROUTINE
 	push ebx
@@ -114235,13 +114351,13 @@ sub_459CB0: ;SUBROUTINE
 	push edi
 	push ebp
 	mov ebx, eax
-	mov edx, dword [dword_4D6A60]
+	mov edx, dword [openFiles]
 	not ebx
 	test edx, edx
 	jz loc_459CFC
 	test ebx, ebx
 	jl loc_459CFC
-	cmp ebx, dword [dword_4D6A5C]
+	cmp ebx, dword [openFileLimit]
 	jge loc_459CFC
 	mov esi, ebx
 	shl esi, 5
@@ -114256,7 +114372,7 @@ sub_459CB0: ;SUBROUTINE
 
 loc_459CE6:
 	mov eax, ebx
-	mov edx, dword [dword_4D6A60]
+	mov edx, dword [openFiles]
 	shl eax, 5
 	mov eax, [edx+eax+18h]
 	pop ecx
@@ -114280,32 +114396,33 @@ loc_459D00:
 	push edi ; hFile
 	call SetFilePointer_wrap
 	mov edx, eax
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	mov [esi+eax+18h], edx
 	mov ecx, [esi+eax+18h]
 	mov word [esi+eax+0Eh], 0
 	cmp ecx, 0FFFFFFFFh
 	jnz loc_459CE6
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	mov [esi+eax+18h], ebp
 	jmp loc_459CE6
 ;sub_459CB0 endp
 
-sub_459D60: ;SUBROUTINE
+;Sets the position in a file, eax = handle, edx = offset from the start
+seekFile: ;SUBROUTINE
 	push ebx
 	push ecx
 	push ebp
 	mov ebx, eax
-	mov ecx, dword [dword_4D6A60]
+	mov ecx, dword [openFiles]
 	not ebx
 	test ecx, ecx
 	jz loc_459D8E
 	test ebx, ebx
 	jl loc_459D8E
-	cmp ebx, dword [dword_4D6A5C]
+	cmp ebx, dword [openFileLimit]
 	jge loc_459D8E
 	mov ecx, ebx
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	shl ecx, 5
 	add eax, ecx
 	cmp dword [eax], 0FFFFFFFFh
@@ -114324,8 +114441,8 @@ loc_459D94:
 	mov esi, [eax+0Ah]
 	sar esi, 10h
 	mov eax, dword dword_512160[esi*4]
-	call sub_489F48
-	mov eax, dword [dword_4D6A60]
+	call enterCriticalSection
+	mov eax, dword [openFiles]
 	add ecx, eax
 	mov eax, [ecx+8]
 	mov [ecx+18h], edx
@@ -114341,7 +114458,7 @@ loc_459D94:
 
 loc_459DCB:
 	mov edx, ebx
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	shl edx, 5
 	add edx, eax
 	mov eax, [edx+18h]
@@ -114351,7 +114468,7 @@ loc_459DCB:
 	mov [edx+18h], ecx
 
 loc_459DE4:
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	shl ebx, 5
 	add eax, ebx
 	mov edx, [eax+10h]
@@ -114365,14 +114482,14 @@ loc_459DE4:
 	push edi ; hFile
 	call SetFilePointer_wrap
 	mov edx, eax
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	mov word [ebx+eax+0Eh], 0
 	mov edi, 1
 	mov [ebx+eax+18h], edx
 
 loc_459E1C:
 	mov eax, dword dword_512160[esi*4]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, edi
 	pop esi
 	pop edi
@@ -114386,7 +114503,7 @@ loc_459E30:
 	jge loc_459DE4
 	mov dword [edx+18h], 0
 	jmp loc_459DE4
-;sub_459D60 endp
+;seekFile endp
 
 sub_459E40: ;SUBROUTINE
 	push ecx
@@ -114397,7 +114514,7 @@ sub_459E40: ;SUBROUTINE
 	mov ecx, eax
 	mov edi, edx
 	mov esi, ebx
-	mov ebx, dword [dword_4D6A60]
+	mov ebx, dword [openFiles]
 	mov edx, eax
 	xor ebp, ebp
 	not edx
@@ -114405,7 +114522,7 @@ sub_459E40: ;SUBROUTINE
 	jz loc_459E7D
 	test edx, edx
 	jl loc_459E7D
-	cmp edx, dword [dword_4D6A5C]
+	cmp edx, dword [openFileLimit]
 	jge loc_459E7D
 	mov eax, edx
 	shl eax, 5
@@ -114430,8 +114547,8 @@ loc_459E87:
 	mov [esp+8], eax
 	mov eax, dword dword_512160[eax*4]
 	mov ebx, [esp+4]
-	call sub_489F48
-	mov eax, dword [dword_4D6A60]
+	call enterCriticalSection
+	mov eax, dword [openFiles]
 	add eax, ebx
 	mov ebx, [eax+18h]
 	cmp ebx, [eax+1Ch]
@@ -114441,7 +114558,7 @@ loc_459E87:
 
 loc_459EB6:
 	mov eax, edx
-	mov ebx, dword [dword_4D6A60]
+	mov ebx, dword [openFiles]
 	shl eax, 5
 	add ebx, eax
 	mov eax, [ebx+8]
@@ -114457,12 +114574,12 @@ loc_459ED3:
 	push aWritewinfileCa ; "writewinfile - CANNOT WRITE TO MEMORY M"...
 	mov dword [dword_4DB1D8], ecx
 	mov dword [dword_4DB1DC], eax
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 
 loc_459EFD:
 	mov ecx, edx
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	shl ecx, 5
 	add eax, ecx
 	cmp dword [eax+10h], 0
@@ -114479,7 +114596,7 @@ loc_459F1B:
 
 loc_459F29:
 	mov edx, [esp+10h]
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	push 0 ; dwMoveMethod
 	add eax, edx
 	push 0 ; lpDistanceToMoveHigh
@@ -114490,7 +114607,7 @@ loc_459F29:
 	call SetFilePointer_wrap
 	mov ecx, [esp+10h]
 	mov edx, eax
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	add eax, ecx
 	push 0 ; lpOverlapped
 	mov [eax+18h], edx
@@ -114505,7 +114622,7 @@ loc_459F29:
 	test eax, eax
 	jz loc_45A05E
 	mov ecx, [esp+10h]
-	mov edx, dword [dword_4D6A60]
+	mov edx, dword [openFiles]
 	add edx, ecx
 	mov eax, [esp]
 	add [edx+18h], eax
@@ -114518,7 +114635,7 @@ loc_459F29:
 
 loc_459F9A:
 	mov edx, [esp+0Ch]
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	add eax, edx
 	mov edx, [eax+18h]
 	cmp edx, [eax+1Ch]
@@ -114531,7 +114648,7 @@ loc_459FB0:
 	test eax, eax
 	jz loc_459F1B
 	xor eax, eax
-	call sub_483EB0
+	call runPeriodicTasks
 	jmp loc_459F1B
 
 loc_459FCB:
@@ -114549,21 +114666,21 @@ loc_459FD5:
 
 loc_459FE6:
 	mov ecx, edx
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	shl ecx, 5
 	mov edx, [ecx+eax+14h]
 	mov ebx, [ecx+eax+18h]
 	mov eax, edi
 	add edx, ebx
 	mov ebx, esi
-	call sub_48A980
-	mov eax, dword [dword_4D6A60]
+	call copyMemory
+	mov eax, dword [openFiles]
 	add [ecx+eax+18h], esi
 
 loc_45A00C:
 	mov eax, [esp+8]
 	mov eax, dword dword_512160[eax*4]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, ebp
 	add esp, 14h
 	pop ebp
@@ -114578,7 +114695,7 @@ loc_45A026:
 
 loc_45A05E:
 	mov eax, 1
-	call sub_489B9C
+	call sleepMilliseconds
 	jmp loc_459FB0
 ;sub_459E40 endp
 
@@ -114593,16 +114710,16 @@ sub_45A070: ;SUBROUTINE
 	xor edx, edx
 	mov [esp+10h], edx
 	mov edx, eax
-	mov ebx, dword [dword_4D6A60]
+	mov ebx, dword [openFiles]
 	not edx
 	test ebx, ebx
 	jz loc_45A0AF
 	test edx, edx
 	jl loc_45A0AF
-	cmp edx, dword [dword_4D6A5C]
+	cmp edx, dword [openFileLimit]
 	jge loc_45A0AF
 	mov ebx, edx
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	shl ebx, 5
 	add eax, ebx
 	cmp dword [eax], 0FFFFFFFFh
@@ -114622,8 +114739,8 @@ loc_45A0B8:
 	sar eax, 10h
 	mov [esp+8], eax
 	mov eax, dword dword_512160[eax*4]
-	call sub_489F48
-	mov eax, dword [dword_4D6A60]
+	call enterCriticalSection
+	mov eax, dword [openFiles]
 	add eax, ebx
 	mov ebx, [eax+18h]
 	mov esi, [eax+1Ch]
@@ -114633,7 +114750,7 @@ loc_45A0B8:
 
 loc_45A0E3:
 	mov ebx, edx
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	shl ebx, 5
 	add eax, ebx
 	mov ebx, [eax+18h]
@@ -114646,7 +114763,7 @@ loc_45A0E3:
 
 loc_45A100:
 	mov eax, edx
-	mov ebp, dword [dword_4D6A60]
+	mov ebp, dword [openFiles]
 	shl eax, 5
 	add ebp, eax
 	mov esi, [ebp+8]
@@ -114656,7 +114773,7 @@ loc_45A100:
 
 loc_45A11A:
 	mov esi, edx
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	shl esi, 5
 	add eax, esi
 	cmp dword [eax+10h], 0
@@ -114666,14 +114783,14 @@ loc_45A11A:
 	mov ebx, edi
 	add eax, edx
 	mov edx, [esp+18h]
-	call sub_48A980
-	mov eax, dword [dword_4D6A60]
+	call copyMemory
+	mov eax, dword [openFiles]
 	add [esi+eax+18h], edi
 
 loc_45A148:
 	mov eax, [esp+8]
 	mov eax, dword dword_512160[eax*4]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, [esp+14h]
 	pop esi
 	add esp, 18h
@@ -114710,7 +114827,7 @@ loc_45A18D:
 loc_45A197:
 	cmp dword [esp+0Ch], 0
 	jz loc_45A385
-	mov ecx, dword [dword_4D6A60]
+	mov ecx, dword [openFiles]
 	mov edx, [ecx+esi+18h]
 	mov ebx, [ecx+esi+8]
 	mov eax, edx
@@ -114726,7 +114843,7 @@ loc_45A197:
 	push aReadwinfileNon ; "readwinfile - NONALIGNED READ ON BLOCK "...
 	mov dword [dword_4DB1D8], ecx
 	mov dword [dword_4DB1DC], eax
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 
 loc_45A1E8:
@@ -114740,7 +114857,7 @@ loc_45A1E8:
 	mov edx, [esp+10h]
 	test [eax+ebx*4], edx
 	jz loc_45A311
-	mov edx, dword [dword_4D6A60]
+	mov edx, dword [openFiles]
 	add edx, esi
 	mov eax, [edx+18h]
 	mov ebx, [edx+1Ch]
@@ -114760,18 +114877,18 @@ loc_45A23C:
 	mov [esp+4], eax
 
 loc_45A240:
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	mov edx, dword [dword_4D6A70]
 	mov eax, [esi+eax+18h]
 	mov ebx, [esp+4]
 	add eax, edx
 	mov edx, [esp+18h]
-	call sub_48A980
+	call copyMemory
 
 loc_45A25E:
 	test ecx, ecx
 	jz loc_45A411
-	mov edx, dword [dword_4D6A60]
+	mov edx, dword [openFiles]
 	add edx, esi
 	mov eax, [esp+4]
 	add [edx+18h], eax
@@ -114800,7 +114917,7 @@ loc_45A2A8:
 	test eax, eax
 	jz loc_45A18D
 	xor eax, eax
-	call sub_483EB0
+	call runPeriodicTasks
 	jmp loc_45A18D
 
 loc_45A2C3:
@@ -114819,7 +114936,7 @@ loc_45A2E0:
 	push aReadwinfileMir ; "readwinfile - MIRROR DATA MISSING FOR M"...
 	mov dword [dword_4DB1D8], ebx
 	mov dword [dword_4DB1DC], esi
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 	jmp loc_45A188
 
@@ -114828,7 +114945,7 @@ loc_45A308:
 	jmp loc_45A240
 
 loc_45A311:
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	add eax, esi
 	cmp word [eax+0Eh], 0
 	jz loc_45A33D
@@ -114839,14 +114956,14 @@ loc_45A311:
 	mov edx, [eax]
 	push edx ; hFile
 	call SetFilePointer_wrap
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	mov word [esi+eax+0Eh], 0
 
 loc_45A33D:
 	push 0 ; lpOverlapped
 	lea eax, [esp+8]
 	push eax ; lpNumberOfBytesRead
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	mov ecx, [esi+eax+8]
 	mov edx, dword [dword_4D6A70]
 	push ecx ; nNumberOfBytesToRead
@@ -114865,7 +114982,7 @@ loc_45A33D:
 	jmp loc_45A240
 
 loc_45A385:
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	add eax, esi
 	cmp word [eax+0Eh], 0
 	jz loc_45A3B1
@@ -114876,7 +114993,7 @@ loc_45A385:
 	mov ecx, [eax]
 	push ecx ; hFile
 	call SetFilePointer_wrap
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	mov word [esi+eax+0Eh], 0
 
 loc_45A3B1:
@@ -114885,7 +115002,7 @@ loc_45A3B1:
 	push eax ; lpNumberOfBytesRead
 	push ebp ; nNumberOfBytesToRead
 	mov ebx, [esp+24h]
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	push ebx ; lpBuffer
 	mov edx, [esi+eax]
 	push edx ; hFile
@@ -114899,7 +115016,7 @@ loc_45A3D5:
 
 loc_45A411:
 	mov eax, 1
-	call sub_489B9C
+	call sleepMilliseconds
 	jmp loc_45A2A8
 ;sub_45A070 endp
 
@@ -114911,13 +115028,13 @@ sub_45A420: ;SUBROUTINE
 	mov esi, edx
 	mov ebp, 1
 	mov edx, eax
-	mov edi, dword [dword_4D6A60]
+	mov edi, dword [openFiles]
 	not edx
 	test edi, edi
 	jz loc_45A45B
 	test edx, edx
 	jl loc_45A45B
-	cmp edx, dword [dword_4D6A5C]
+	cmp edx, dword [openFileLimit]
 	jge loc_45A45B
 	mov eax, edx
 	shl eax, 5
@@ -114940,11 +115057,11 @@ loc_45A466:
 	sar eax, 10h
 	mov [esp+18h], eax
 	mov eax, dword dword_512160[eax*4]
-	call sub_489F48
+	call enterCriticalSection
 	test esi, esi
 	jz loc_45A490
 	mov edi, [esp+14h]
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	add eax, edi
 	mov eax, [eax+4]
 	mov [esi], eax
@@ -114953,7 +115070,7 @@ loc_45A490:
 	test ebx, ebx
 	jz loc_45A4A5
 	mov eax, edx
-	mov esi, dword [dword_4D6A60]
+	mov esi, dword [openFiles]
 	shl eax, 5
 	mov eax, [esi+eax+8]
 	mov [ebx], eax
@@ -114961,7 +115078,7 @@ loc_45A490:
 loc_45A4A5:
 	test ecx, ecx
 	jz loc_45A4B7
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	shl edx, 5
 	mov eax, [edx+eax+1Ch]
 	mov [ecx], eax
@@ -114994,7 +115111,7 @@ loc_45A4E0:
 loc_45A51E:
 	mov eax, [esp+18h]
 	mov eax, dword dword_512160[eax*4]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, ebp
 	add esp, 1Ch
 	pop ebp
@@ -115014,7 +115131,7 @@ sub_45A560: ;SUBROUTINE
 	mov [esp+118h], ecx
 	mov ebx, 80h
 	xor edx, edx
-	mov esi, dword [dword_4D6A60]
+	mov esi, dword [openFiles]
 	mov [esp+128h], edx
 	mov [esp+12Ch], edx
 	mov [esp+114h], edx
@@ -115035,12 +115152,12 @@ loc_45A5AF:
 	cmp ecx, 104h
 	ja loc_45A8F7
 	mov eax, dword [dword_4D6A58]
-	call sub_489F48
-	mov edi, dword [dword_4D6A5C]
+	call enterCriticalSection
+	mov edi, dword [openFileLimit]
 	xor esi, esi
 	test edi, edi
 	jle loc_45A5F8
-	mov edx, dword [dword_4D6A60]
+	mov edx, dword [openFiles]
 	mov ecx, edi
 	xor eax, eax
 	shl ecx, 5
@@ -115054,17 +115171,17 @@ loc_45A5EA:
 	jl loc_45A5EA
 
 loc_45A5F8:
-	cmp esi, dword [dword_4D6A5C]
+	cmp esi, dword [openFileLimit]
 	jge loc_45A612
 	mov eax, esi
-	mov edx, dword [dword_4D6A60]
+	mov edx, dword [openFiles]
 	shl eax, 5
 	mov dword [edx+eax], 0
 
 loc_45A612:
 	mov eax, dword [dword_4D6A58]
-	call sub_489F60
-	cmp esi, dword [dword_4D6A5C]
+	call leaveCriticalSection
+	cmp esi, dword [openFileLimit]
 	jz loc_45A8E6
 	test byte [esp+130h], 1
 	jz loc_45A903
@@ -115117,24 +115234,24 @@ loc_45A6B8:
 
 loc_45A6D9:
 	mov ecx, esi
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	shl ecx, 5
 	mov edx, [esp+130h]
 	mov [ecx+eax+4], edx
 	mov eax, 41h
-	mov edx, dword [dword_4D6A60]
+	mov edx, dword [openFiles]
 	add ecx, edx
 	lea edi, [eax-41h]
 	mov [ecx+0Ch], di
 	lea edx, 0[edi*4]
 	cmp dword dword_512160[edx], 0
 	jnz loc_45A721
-	call sub_489EF8
+	call createCriticalSection
 	mov dword dword_512160[edx], eax
 
 loc_45A721:
 	mov eax, dword dword_512160[edi*4]
-	call sub_489F48
+	call enterCriticalSection
 	mov dword [esp+108h], 800h
 	push 0 ; hTemplateFile
 	push ebx ; dwFlagsAndAttributes
@@ -115148,7 +115265,7 @@ loc_45A721:
 	push ebp ; lpFileName
 	call CreateFileA_wrap
 	mov ecx, esi
-	mov edx, dword [dword_4D6A60]
+	mov edx, dword [openFiles]
 	shl ecx, 5
 	add ecx, edx
 	mov [ecx], eax
@@ -115163,7 +115280,7 @@ loc_45A7BA:
 
 loc_45A7BD:
 	mov ebx, esi
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	shl ebx, 5
 	mov dword [ebx+eax+10h], 0
 	mov dword [ebx+eax+14h], 0
@@ -115173,7 +115290,7 @@ loc_45A7BD:
 	push ecx ; hFile
 	mov word [ebx+eax+0Eh], 0
 	call GetFileSize_wrap
-	mov edx, dword [dword_4D6A60]
+	mov edx, dword [openFiles]
 	mov [edx+ebx+1Ch], eax
 	mov dl, [esp+131h]
 	test dl, 8
@@ -115188,7 +115305,7 @@ loc_45A7BD:
 	push aOpenwinfileCan ; "openwinfile - CANNOT MIRROR MAPPED FILE"...
 	mov dword [dword_4DB1D8], eax
 	mov dword [dword_4DB1DC], ecx
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 
 loc_45A845:
@@ -115203,7 +115320,7 @@ loc_45A85F:
 	push 0 ; lpName
 	push 0 ; dwMaximumSizeLow
 	push 0 ; dwMaximumSizeHigh
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	mov ebx, esi
 	push edx ; flProtect
 	shl ebx, 5
@@ -115212,7 +115329,7 @@ loc_45A85F:
 	push edx ; hFile
 	call CreateFileMappingA_wrap
 	mov edx, eax
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	add eax, ebx
 	mov ecx, edx
 	mov [eax+10h], edx
@@ -115225,12 +115342,12 @@ loc_45A85F:
 	push ebp ; dwDesiredAccess
 	push ecx ; hFileMappingObject
 	call MapViewOfFile_wrap
-	mov edx, dword [dword_4D6A60]
+	mov edx, dword [openFiles]
 	mov [edx+ebx+14h], eax
 
 loc_45A8AA:
 	mov eax, esi
-	mov edx, dword [dword_4D6A60]
+	mov edx, dword [openFiles]
 	shl eax, 5
 	add eax, edx
 	cmp dword [eax+14h], 0
@@ -115247,7 +115364,7 @@ loc_45A8C1:
 
 loc_45A8DA:
 	mov eax, dword dword_512160[edi*4]
-	call sub_489F60
+	call leaveCriticalSection
 
 loc_45A8E6:
 	mov eax, [esp+114h]
@@ -115338,12 +115455,12 @@ loc_45A9A9:
 	push aOpenwinfileC_0 ; "openwinfile - CANNOT MEMORY MIRROR FILE"...
 	mov dword [dword_4DB1D8], ebp
 	mov dword [dword_4DB1DC], eax
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 
 loc_45A9EB:
 	mov edx, esi
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	shl edx, 5
 	cmp dword [edx+eax+8], 0
 	jnz loc_45AA1F
@@ -115352,12 +115469,12 @@ loc_45A9EB:
 	push aOpenwinfileMus ; "openwinfile - MUST SPECIFY BLOCK SIZE F"...
 	mov dword [dword_4DB1D8], ebx
 	mov dword [dword_4DB1DC], ebp
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 
 loc_45AA1F:
 	mov eax, esi
-	mov ecx, dword [dword_4D6A60]
+	mov ecx, dword [openFiles]
 	shl eax, 5
 	add ecx, eax
 	mov [esp+120h], eax
@@ -115391,8 +115508,8 @@ loc_45AA1F:
 	mov dword [dword_4DB1D8], eax
 	mov eax, aMirror ; "mirror"
 	mov ecx, [esp+120h]
-	call sub_484498
-	mov edx, dword [dword_4D6A60]
+	call allocateMemory
+	mov edx, dword [openFiles]
 	add edx, ecx
 	mov dword [dword_4D6A70], eax
 	mov edx, [edx+8]
@@ -115413,7 +115530,7 @@ loc_45AA1F:
 	mov edx, eax
 	mov eax, ecx
 	not ebx
-	call sub_48A01C
+	call clearMemory
 	push dword_5121E0
 	mov ecx, 0FFFFFFFFh
 	mov eax, sub_45B0E0
@@ -115425,9 +115542,9 @@ loc_45AA1F:
 	jmp loc_45A8C1
 
 loc_45AB23:
-	call sub_4848FC
+	call freeMemory
 	mov ecx, [esp+120h]
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	add eax, ecx
 	mov cl, [eax+5]
 	mov dword [dword_4D6A74], ebp
@@ -115438,7 +115555,7 @@ loc_45AB23:
 
 loc_45AB50:
 	mov edx, esi
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	shl edx, 5
 	and byte [edx+eax+5], 0E7h
 	jmp loc_45A8C1
@@ -115448,7 +115565,7 @@ sub_45ABA0: ;SUBROUTINE
 	push ecx
 	push edx
 	push ebp
-	cmp dword [dword_4D6A60], 0
+	cmp dword [openFiles], 0
 	jnz loc_45ABB0
 	pop ebp
 	pop edx
@@ -115459,34 +115576,34 @@ loc_45ABB0:
 	push esi
 	push ebx
 	mov eax, dword [dword_4D6A58]
-	call sub_489F48
-	mov ecx, dword [dword_4D6A5C]
+	call enterCriticalSection
+	mov ecx, dword [openFileLimit]
 	xor edx, edx
 	test ecx, ecx
 	jle loc_45ABEC
 	xor ecx, ecx
 
 loc_45ABCA:
-	mov eax, dword [dword_4D6A60]
+	mov eax, dword [openFiles]
 	cmp dword [ecx+eax], 0FFFFFFFFh
 	jz loc_45ABDE
 	mov eax, edx
 	not eax
-	call sub_459B80
+	call closeFileHandle
 
 loc_45ABDE:
-	mov ebx, dword [dword_4D6A5C]
+	mov ebx, dword [openFileLimit]
 	inc edx
 	add ecx, 20h
 	cmp edx, ebx
 	jl loc_45ABCA
 
 loc_45ABEC:
-	mov eax, dword [dword_4D6A60]
-	call sub_4848FC
+	mov eax, dword [openFiles]
+	call freeMemory
 	xor esi, esi
 	xor edx, edx
-	mov dword [dword_4D6A60], esi
+	mov dword [openFiles], esi
 	xor ecx, ecx
 	pop ebx
 	pop esi
@@ -115496,7 +115613,7 @@ loc_45AC04:
 	cmp ecx, ebp
 	jz loc_45AC1B
 	mov eax, ebp
-	call sub_489F74
+	call deleteCriticalSection
 	mov dword dword_512160[edx], ecx
 
 loc_45AC1B:
@@ -115504,9 +115621,9 @@ loc_45AC1B:
 	cmp edx, 80h
 	jnz loc_45AC04
 	mov eax, dword [dword_4D6A58]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, dword [dword_4D6A58]
-	call sub_489F74
+	call deleteCriticalSection
 	xor eax, eax
 	mov dword [dword_4D6A58], eax
 	pop ebp
@@ -115526,13 +115643,13 @@ sub_45AC50: ;SUBROUTINE
 	jz loc_45ACCC
 
 loc_45AC60:
-	cmp dword [dword_4D6A60], 0
+	cmp dword [openFiles], 0
 	jz loc_45AC6E
 	call sub_45ABA0
 
 loc_45AC6E:
 	mov eax, dword [dword_4D6A58]
-	call sub_489F48
+	call enterCriticalSection
 	test ecx, ecx
 	jnz loc_45AC81
 	mov ecx, 40h
@@ -115547,13 +115664,13 @@ loc_45AC81:
 	mov eax, aFilehandles ; "filehandles"
 	mov edx, esi
 	mov dword [dword_4DB1DC], edi
-	call sub_484498
-	mov dword [dword_4D6A60], eax
-	mov dword [dword_4D6A5C], ecx
+	call allocateMemory
+	mov dword [openFiles], eax
+	mov dword [openFileLimit], ecx
 	test eax, eax
 	jnz loc_45ACD8
 	mov eax, dword [dword_4D6A58]
-	call sub_489F60
+	call leaveCriticalSection
 	pop edi
 	pop esi
 	pop edx
@@ -115562,7 +115679,7 @@ loc_45AC81:
 	ret
 
 loc_45ACCC:
-	call sub_489EF8
+	call createCriticalSection
 	mov dword [dword_4D6A58], eax
 	jmp loc_45AC60
 
@@ -115572,9 +115689,9 @@ loc_45ACD8:
 	call sub_48A026
 	mov edx, 80h
 	mov eax, dword_512160
-	call sub_48A01C
+	call clearMemory
 	mov eax, dword [dword_4D6A58]
-	call sub_489F60
+	call leaveCriticalSection
 	pop edi
 	pop esi
 	pop edx
@@ -115602,10 +115719,10 @@ sub_45B0E0: ;SUBROUTINE
 	push edi
 	push ebp
 	sub esp, 14h
-	call sub_489E0C
+	call createEvent
 	mov ecx, dword [dword_4D6A64]
 	not ecx
-	mov ebx, dword [dword_4D6A60]
+	mov ebx, dword [openFiles]
 	shl ecx, 5
 	mov [esp+8], eax
 	add ebx, ecx
@@ -115616,7 +115733,7 @@ loc_45B10D:
 	mov eax, [ebx+0Ah]
 	sar eax, 10h
 	mov eax, dword dword_512160[eax*4]
-	call sub_489F48
+	call enterCriticalSection
 	cmp esi, [ebx+1Ch]
 	jle loc_45B126
 	xor esi, esi
@@ -115690,11 +115807,11 @@ loc_45B1D3:
 	mov eax, [ebx+0Ah]
 	sar eax, 10h
 	mov eax, dword dword_512160[eax*4]
-	call sub_489F60
+	call leaveCriticalSection
 	cmp dword [dword_4D6A68], 0
 	jnz loc_45B1FB
 	mov eax, dword [dword_5121F4]
-	call sub_489E5C
+	call waitForEvent
 	mov esi, [ebx+18h]
 
 loc_45B1FB:
@@ -115898,7 +116015,7 @@ loc_45B3D8:
 
 loc_45B3DD:
 	mov eax, edi
-	call sub_4848FC
+	call freeMemory
 	mov edi, dword [dword_512260]
 	xor esi, esi
 	test edi, edi
@@ -116057,14 +116174,15 @@ loc_45B548:
 dword_45B560: times 3 dd 0
 dword_45B56C: times 5 dd 0
 
-sub_45B580: ;SUBROUTINE
+;Lists the sky and horizon of a view. eax = view, esi = resulting list
+listHorizon: ;SUBROUTINE
 	push edx
 	push edi
 	sub esp, 8
 	mov edx, esi
 	mov esi, esp
 	mov edi, edx
-	call sub_42DAF0
+	call buildHorizonList
 	mov esi, esp
 	movsd
 	movsd
@@ -116073,7 +116191,7 @@ sub_45B580: ;SUBROUTINE
 	pop edi
 	pop edx
 	ret
-;sub_45B580 endp
+;listHorizon endp
 
 sub_45B5A0: ;SUBROUTINE
 	push esi
@@ -116177,13 +116295,13 @@ loc_45B61E:
 ;	Attributes: thunk
 
 sub_45B670: ;SUBROUTINE
-	jmp sub_42E6C0
+	jmp freeHorizonPoints
 ;sub_45B670 endp
 
 ;	Attributes: thunk
 
 sub_45B680: ;SUBROUTINE
-	jmp sub_42E6E0
+	jmp createHorizonPoints
 ;sub_45B680 endp
 
 sub_45B690: ;SUBROUTINE
@@ -116412,33 +116530,35 @@ loc_45B8E0:
 	ret 4
 ;sub_45B890 endp
 
-sub_45B8F0: ;SUBROUTINE
+;Tells whether control 0 of the current input packet is set, which ends the race
+isQuitRacePressed: ;SUBROUTINE
 	mov eax, dword [inputPacketsUsed]
 	and eax, 1Fh
-	mov eax, dword dword_512848[eax*4]
+	mov eax, dword actionHistory[eax*4]
 	and eax, 1
 	ret
-;sub_45B8F0 endp
+;isQuitRacePressed endp
 
-sub_45B910: ;SUBROUTINE
+;1 when an action is newly pressed or held long enough to count again. eax = number of the action, edx = physics steps to hold
+isActionRepeated: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
-	mov esi, dword [dword_512A40]
+	mov esi, dword [actionRepeatCount]
 	mov ecx, dword [inputPacketsUsed]
 	and ecx, 1Fh
 	lea ebx, 0[ecx*4]
 	mov cl, al
 	mov eax, 1
 	shl eax, cl
-	test dword dword_512848[ebx], eax
+	test dword actionHistory[ebx], eax
 	jz loc_45B970
 	mov eax, dword [inputPacketsUsed]
 	lea ecx, [eax-1]
 	and eax, 1Fh
 	and ecx, 1Fh
-	mov eax, dword dword_512848[eax*4]
-	cmp eax, dword dword_512848[ecx*4]
+	mov eax, dword actionHistory[eax*4]
+	cmp eax, dword actionHistory[ecx*4]
 	jnz loc_45B95F
 	mov eax, esi
 	inc esi
@@ -116448,7 +116568,7 @@ sub_45B910: ;SUBROUTINE
 loc_45B95F:
 	mov eax, 1
 	xor esi, esi
-	mov dword [dword_512A40], esi
+	mov dword [actionRepeatCount], esi
 	pop esi
 	pop ecx
 	pop ebx
@@ -116456,14 +116576,15 @@ loc_45B95F:
 
 loc_45B970:
 	xor eax, eax
-	mov dword [dword_512A40], esi
+	mov dword [actionRepeatCount], esi
 	pop esi
 	pop ecx
 	pop ebx
 	ret
-;sub_45B910 endp
+;isActionRepeated endp
 
-sub_45B980: ;SUBROUTINE
+;1 when an action is pressed in the input of this physics step. eax = number of the action, edx = not 0: only when newly pressed
+isActionPressed: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -116476,11 +116597,11 @@ sub_45B980: ;SUBROUTINE
 	lea eax, 0[esi*4]
 	test ebx, ebx
 	jz loc_45B9C9
-	mov ebx, dword dword_512848[eax]
+	mov ebx, dword actionHistory[eax]
 	mov eax, dword [inputPacketsUsed]
 	dec eax
 	and eax, 1Fh
-	mov eax, dword dword_512848[eax*4]
+	mov eax, dword actionHistory[eax*4]
 	and edx, ebx
 	not eax
 	test edx, eax
@@ -116492,7 +116613,7 @@ sub_45B980: ;SUBROUTINE
 	ret
 
 loc_45B9C9:
-	test dword dword_512848[eax], edx
+	test dword actionHistory[eax], edx
 	jz loc_45B9DA
 	mov eax, 1
 	pop esi
@@ -116506,9 +116627,10 @@ loc_45B9DA:
 	pop ecx
 	pop ebx
 	ret
-;sub_45B980 endp
+;isActionPressed endp
 
-sub_45B9E0: ;SUBROUTINE
+;As isActionPressed, for the second set of 32 controls. eax = control, edx = 1: only a new press
+isExtraControlPressed: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -116551,7 +116673,7 @@ loc_45BA3A:
 	pop ecx
 	pop ebx
 	ret
-;sub_45B9E0 endp
+;isExtraControlPressed endp
 
 sub_45BA40: ;SUBROUTINE
 	mov ah, byte [byte_512A3B]
@@ -116636,7 +116758,7 @@ sub_45BAD0: ;SUBROUTINE
 	jle loc_45BAF9
 	cmp dword [inPauseMenu], 0
 	jnz loc_45BAED
-	cmp dword [dword_540F2C], 0
+	cmp dword [replayPaused], 0
 	jz loc_45BAF0
 
 loc_45BAED:
@@ -116659,7 +116781,7 @@ loc_45BAF9:
 	test ebx, ebx
 	jnz loc_45BB42
 	mov edx, dword_512A30
-	mov eax, dword [dword_51220C]
+	mov eax, dword [localRacer]
 	call sub_473A14
 	pop edx
 	pop ebx
@@ -116801,7 +116923,7 @@ loc_45BC60:
 	inc eax
 	and eax, 1Fh
 	xor ebx, ebx
-	mov dword dword_512848[eax*4], edx
+	mov dword actionHistory[eax*4], edx
 	xor edi, edi
 
 loc_45BC7D:
@@ -116888,7 +117010,8 @@ loc_45BD30:
 	ret
 ;sub_45BD00 endp
 
-sub_45BD70: ;SUBROUTINE
+;Puts the lists of road markings into the depth slots and empties the table of lists
+sortRoadMarkings: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -116914,7 +117037,7 @@ loc_45BD89:
 	mov dword [dword_512A98], edx
 	call sortPolygonsByDepth
 	jmp loc_45BD73
-;sub_45BD70 endp
+;sortRoadMarkings endp
 
 addRoadMarkings: ;SUBROUTINE
 	push ebx
@@ -116927,7 +117050,7 @@ addRoadMarkings: ;SUBROUTINE
 	mov ebx, edx
 	mov edx, 16440h
 	lea eax, [esp+54h]
-	call sub_46FE70
+	call hasDrawMemory
 	test eax, eax
 	jz loc_45BFC8
 	mov ecx, sub_45D960
@@ -116965,10 +117088,10 @@ loc_45BE1E:
 	jle loc_45BF15
 	cmp dword [ebp+0], 4
 	jle loc_45BED2
-	mov ecx, dword [dword_5222D8]
+	mov ecx, dword [drawMemoryNext]
 	lea eax, [ecx+24h]
 	mov edi, dword [dword_512A9C]
-	mov dword [dword_5222D8], eax
+	mov dword [drawMemoryNext], eax
 	test edi, edi
 	jnz loc_45BEC9
 	mov dword [dword_512A9C], ecx
@@ -117002,10 +117125,10 @@ loc_45BEC9:
 	jmp loc_45BE76
 
 loc_45BED2:
-	mov ecx, dword [dword_5222D8]
+	mov ecx, dword [drawMemoryNext]
 	lea eax, [ecx+24h]
 	mov ebx, dword [dword_512A9C]
-	mov dword [dword_5222D8], eax
+	mov dword [drawMemoryNext], eax
 	test ebx, ebx
 	jnz loc_45BF0C
 	mov dword [dword_512A9C], ecx
@@ -117106,13 +117229,14 @@ loc_45BFC8:
 	ret
 ;addRoadMarkings endp
 
-sub_45BFE0: ;SUBROUTINE
+;Empties the table of road marking lists before the track is drawn
+clearRoadMarkings: ;SUBROUTINE
 	push edx
 	xor edx, edx
 	mov dword [dword_512A98], edx
 	pop edx
 	ret
-;sub_45BFE0 endp
+;clearRoadMarkings endp
 
 sub_45BFF0: ;SUBROUTINE
 	push esi
@@ -117125,14 +117249,14 @@ sub_45BFF0: ;SUBROUTINE
 	mov eax, [eax+8]
 	and eax, 6
 	or eax, edx
-	mov ebp, dword [dword_5222D8]
+	mov ebp, dword [drawMemoryNext]
 	mov ecx, dword dword_4D6DC0[eax*4]
 	lea eax, [ebp+0F0h]
-	mov dword [dword_5222D8], eax
+	mov dword [drawMemoryNext], eax
 	mov ebx, eax
 	add eax, 24h
 	mov edx, dword [dword_512A9C]
-	mov dword [dword_5222D8], eax
+	mov dword [drawMemoryNext], eax
 	test edx, edx
 	jz loc_45C8D0
 	mov eax, dword [dword_512A94]
@@ -117159,9 +117283,9 @@ loc_45C03D:
 	mov eax, [esp+64h]
 	mov eax, [eax+18h]
 	mov [ebx+18h], eax
-	mov ebx, dword [dword_5222D8]
+	mov ebx, dword [drawMemoryNext]
 	lea eax, [ebx+24h]
-	mov dword [dword_5222D8], eax
+	mov dword [drawMemoryNext], eax
 	mov eax, dword [dword_512A9C]
 	mov ecx, dword dword_4D6DC8[ecx*4]
 	test eax, eax
@@ -117851,14 +117975,14 @@ sub_45C8F0: ;SUBROUTINE
 	mov eax, [eax+8]
 	and eax, 6
 	or eax, edx
-	mov ebp, dword [dword_5222D8]
+	mov ebp, dword [drawMemoryNext]
 	mov ecx, dword dword_4D6DC0[eax*4]
 	lea eax, [ebp+0F0h]
-	mov dword [dword_5222D8], eax
+	mov dword [drawMemoryNext], eax
 	mov ebx, eax
 	add eax, 24h
 	mov edx, dword [dword_512A9C]
-	mov dword [dword_5222D8], eax
+	mov dword [drawMemoryNext], eax
 	test edx, edx
 	jz loc_45D1EB
 	mov eax, dword [dword_512A94]
@@ -117882,9 +118006,9 @@ loc_45C93D:
 	mov [ebx+14h], eax
 	mov eax, [edi+18h]
 	mov [ebx+18h], eax
-	mov ebx, dword [dword_5222D8]
+	mov ebx, dword [drawMemoryNext]
 	lea eax, [ebx+24h]
-	mov dword [dword_5222D8], eax
+	mov dword [drawMemoryNext], eax
 	mov eax, dword [dword_512A9C]
 	mov ecx, dword dword_4D6DC8[ecx*4]
 	test eax, eax
@@ -118581,14 +118705,14 @@ sub_45D210: ;SUBROUTINE
 	mov eax, [eax+8]
 	and eax, 6
 	or eax, edx
-	mov ebp, dword [dword_5222D8]
+	mov ebp, dword [drawMemoryNext]
 	mov ecx, dword dword_4D6DC0[eax*4]
 	lea eax, [ebp+0C0h]
-	mov dword [dword_5222D8], eax
+	mov dword [drawMemoryNext], eax
 	mov ebx, eax
 	add eax, 24h
 	mov edx, dword [dword_512A9C]
-	mov dword [dword_5222D8], eax
+	mov dword [drawMemoryNext], eax
 	test edx, edx
 	jz loc_45D940
 	mov eax, dword [dword_512A94]
@@ -118612,9 +118736,9 @@ loc_45D25D:
 	mov [ebx+14h], eax
 	mov eax, [esi+18h]
 	mov [ebx+18h], eax
-	mov ebx, dword [dword_5222D8]
+	mov ebx, dword [drawMemoryNext]
 	lea eax, [ebx+24h]
-	mov dword [dword_5222D8], eax
+	mov dword [drawMemoryNext], eax
 	mov eax, dword [dword_512A9C]
 	mov ecx, dword dword_4D6DC8[ecx*4]
 	test eax, eax
@@ -119177,14 +119301,14 @@ sub_45D960: ;SUBROUTINE
 	mov eax, [eax+8]
 	and eax, 6
 	or eax, edx
-	mov ebp, dword [dword_5222D8]
+	mov ebp, dword [drawMemoryNext]
 	mov ecx, dword dword_4D6DC0[eax*4]
 	lea eax, [ebp+0C0h]
-	mov dword [dword_5222D8], eax
+	mov dword [drawMemoryNext], eax
 	mov ebx, eax
 	add eax, 24h
 	mov edx, dword [dword_512A9C]
-	mov dword [dword_5222D8], eax
+	mov dword [drawMemoryNext], eax
 	test edx, edx
 	jz loc_45E036
 	mov eax, dword [dword_512A94]
@@ -119753,14 +119877,14 @@ sub_45E050: ;SUBROUTINE
 	mov eax, [eax+8]
 	and eax, 6
 	or eax, edx
-	mov ebp, dword [dword_5222D8]
+	mov ebp, dword [drawMemoryNext]
 	mov ecx, dword dword_4D6DC0[eax*4]
 	lea eax, [ebp+0C0h]
-	mov dword [dword_5222D8], eax
+	mov dword [drawMemoryNext], eax
 	mov ebx, eax
 	add eax, 24h
 	mov edx, dword [dword_512A9C]
-	mov dword [dword_5222D8], eax
+	mov dword [drawMemoryNext], eax
 	test edx, edx
 	jz loc_45E6F6
 	mov eax, dword [dword_512A94]
@@ -121334,7 +121458,7 @@ sub_45EF70: ;SUBROUTINE
 	mov dword [dword_4DB1D8], edx
 	mov dword [dword_4DB1DC], ecx
 	mov edx, 10000h
-	call sub_484498
+	call allocateMemory
 	mov esi, eax
 	lea edx, [eax+4]
 	mov dword [eax], 0
@@ -121348,27 +121472,28 @@ sub_45EF70: ;SUBROUTINE
 	ret
 ;sub_45EF70 endp
 
-sub_45F980: ;SUBROUTINE
+;Sets up the pause menu when the game is paused: first page, slider positions, items that cannot be chosen
+resetPauseMenu: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	push esi
 	push edi
 	mov dword [dword_512AC0], 1
-	mov edx, dword [dword_4D5A2C]
+	mov edx, dword [raceMusicVolume]
 	mov eax, edx
 	xor ecx, ecx
 	shl eax, 6
-	mov dword [dword_512AB4], ecx
+	mov dword [pauseMenuPage], ecx
 	add edx, eax
-	mov dword [dword_512AA8], ecx
+	mov dword [pauseMenuItem], ecx
 	add edx, edx
 	mov ecx, 7Fh
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
-	mov edx, dword [dword_4D5A30]
-	mov dword [dword_512AA0], eax
+	mov edx, dword [soundEffectsVolume]
+	mov dword [pauseMenuMusicSlider], eax
 	mov eax, edx
 	shl eax, 6
 	add edx, eax
@@ -121377,7 +121502,7 @@ sub_45F980: ;SUBROUTINE
 	sar edx, 1Fh
 	idiv ecx
 	mov esi, dword [dword_5121F8]
-	mov dword [dword_512AA4], eax
+	mov dword [pauseMenuSoundSlider], eax
 	test esi, esi
 	jnz loc_45FA39
 	mov edi, dword [playMode]
@@ -121388,7 +121513,7 @@ loc_45F9EC:
 	xor edx, edx
 
 loc_45F9EE:
-	cmp dword [dword_540D94], 2
+	cmp dword [replayState], 2
 	jnz loc_45F9F9
 	xor edx, edx
 
@@ -121400,11 +121525,11 @@ loc_45F9F9:
 	mov eax, 1
 
 loc_45FA0B:
-	mov dword [dword_512AB0], eax
+	mov dword [pauseMenuNoExit], eax
 	cmp byte [byte_512ECC], 0
 	jnz loc_45FA44
-	mov dword [dword_512AB8], ecx
-	mov dword [dword_512ABC], edx
+	mov dword [pauseMenuNoMusic], ecx
+	mov dword [pauseMenuNoRestart], edx
 	pop edi
 	pop esi
 	pop edx
@@ -121415,7 +121540,7 @@ loc_45FA0B:
 loc_45FA2B:
 	cmp edi, 1
 	jz loc_45F9EC
-	cmp dword [dword_51220C], 0
+	cmp dword [localRacer], 0
 	jz loc_45F9EC
 
 loc_45FA39:
@@ -121429,48 +121554,50 @@ loc_45FA40:
 loc_45FA44:
 	xor esi, esi
 	mov ecx, 1
-	mov dword [dword_512AA0], esi
-	mov dword [dword_512AB8], ecx
-	mov dword [dword_512ABC], edx
+	mov dword [pauseMenuMusicSlider], esi
+	mov dword [pauseMenuNoMusic], ecx
+	mov dword [pauseMenuNoRestart], edx
 	pop edi
 	pop esi
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_45F980 endp
+;resetPauseMenu endp
 
 ;	Attributes: thunk
 
-sub_45FA70: ;SUBROUTINE
+;Draws the pause menu in the middle 4:3 part of the window
+drawPauseMenuOverlay: ;SUBROUTINE
 	call pause_menu_begin_wrap
-	call sub_42EDB0
+	call drawPauseMenu
 	call pause_menu_end_wrap
 	ret
-;sub_45FA70 endp
+;drawPauseMenuOverlay endp
 
-sub_45FA80: ;SUBROUTINE
+;Handles the keys of the pause menu. Returns 0: stays open, 1: continue, 2: restart, 3: leave the race, 4: exit the game
+updatePauseMenu: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	push esi
 	push ebp
-	mov eax, dword [dword_512AB4]
+	mov eax, dword [pauseMenuPage]
 	cmp eax, 1
 	jnb loc_45FAF8
 	test eax, eax
 	jz loc_45FC56
 
 loc_45FA97:
-	cmp byte [byte_4D76B4], 0
+	cmp byte [raceMusicPlaying], 0
 	jnz loc_45FF41
-	mov eax, dword [dword_4D5A2C]
+	mov eax, dword [raceMusicVolume]
 	test eax, eax
 	jz loc_45FF41
 	mov edx, eax
-	mov eax, dword [dword_51221C]
+	mov eax, dword [trackFileNumber]
 	call sub_4764B0
-	cmp dword [dword_51221C], 0
+	cmp dword [trackFileNumber], 0
 	jz loc_45FAE9
 	cmp byte [byte_4D96A4], 0
 	jnz loc_45FAE9
@@ -121483,7 +121610,7 @@ loc_45FA97:
 	call sub_49DF64
 
 loc_45FAE9:
-	mov byte [byte_4D76B4], 1
+	mov byte [raceMusicPlaying], 1
 
 loc_45FAF0:
 	xor eax, eax
@@ -121500,7 +121627,7 @@ loc_45FAF8:
 	jnz loc_45FA97
 	mov edx, 1
 	mov eax, 6
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jz loc_45FBCA
 	mov eax, 1
@@ -121514,7 +121641,7 @@ loc_45FAF8:
 loc_45FB21:
 	mov edx, 1
 	mov eax, 6
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jz loc_45FB3F
 	mov eax, 1
@@ -121528,34 +121655,34 @@ loc_45FB21:
 loc_45FB3F:
 	mov edx, 0Ch
 	mov eax, 4
-	call sub_45B910
+	call isActionRepeated
 	test eax, eax
 	jz loc_45FB5E
-	xor byte [dword_512AA8], 1
+	xor byte [pauseMenuItem], 1
 	jmp loc_45FA97
 
 loc_45FB5E:
 	mov edx, 0Ch
 	mov eax, 3
-	call sub_45B910
+	call isActionRepeated
 	test eax, eax
 	jz loc_45FB7D
-	xor byte [dword_512AA8], 1
+	xor byte [pauseMenuItem], 1
 	jmp loc_45FA97
 
 loc_45FB7D:
 	mov edx, 1
 	mov eax, 5
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jz loc_45FA97
-	cmp dword [dword_512AA8], 0
+	cmp dword [pauseMenuItem], 0
 	jz loc_45FBBF
 	mov edx, 4
 	xor eax, eax
 	mov ebp, 1
-	mov dword [dword_512AB4], eax
-	mov dword [dword_512AA8], edx
+	mov dword [pauseMenuPage], eax
+	mov dword [pauseMenuItem], edx
 	mov dword [dword_512AC0], ebp
 	jmp loc_45FA97
 
@@ -121571,34 +121698,34 @@ loc_45FBBF:
 loc_45FBCA:
 	mov edx, 0Ch
 	mov eax, 4
-	call sub_45B910
+	call isActionRepeated
 	test eax, eax
 	jz loc_45FBE9
-	xor byte [dword_512AA8], 1
+	xor byte [pauseMenuItem], 1
 	jmp loc_45FA97
 
 loc_45FBE9:
 	mov edx, 0Ch
 	mov eax, 3
-	call sub_45B910
+	call isActionRepeated
 	test eax, eax
 	jz loc_45FC08
-	xor byte [dword_512AA8], 1
+	xor byte [pauseMenuItem], 1
 	jmp loc_45FA97
 
 loc_45FC08:
 	mov edx, 1
 	mov eax, 5
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jz loc_45FA97
-	cmp dword [dword_512AA8], 0
+	cmp dword [pauseMenuItem], 0
 	jz loc_45FC4B
 	mov esi, 5
 	xor ebx, ebx
 	mov ecx, 1
-	mov dword [dword_512AB4], ebx
-	mov dword [dword_512AA8], esi
+	mov dword [pauseMenuPage], ebx
+	mov dword [pauseMenuItem], esi
 	mov dword [dword_512AC0], ecx
 	jmp loc_45FA97
 
@@ -121614,7 +121741,7 @@ loc_45FC4B:
 loc_45FC56:
 	mov edx, 1
 	mov eax, 6
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jz loc_45FC74
 
@@ -121630,74 +121757,74 @@ loc_45FC69:
 loc_45FC74:
 	mov edx, 0Ch
 	mov eax, 1
-	call sub_45B910
+	call isActionRepeated
 	test eax, eax
 	jz loc_45FCDD
-	mov edx, dword [dword_512AB0]
+	mov edx, dword [pauseMenuNoExit]
 	lea ecx, 0[edx*4]
 	sub ecx, edx
-	mov edx, dword [dword_512AB8]
+	mov edx, dword [pauseMenuNoMusic]
 	lea eax, 0[edx*4]
 	sub eax, edx
 	shl ecx, 3
 	shl eax, 2
-	mov edx, dword [dword_512ABC]
+	mov edx, dword [pauseMenuNoRestart]
 	add ecx, eax
 	lea eax, 0[edx*4]
 	sub eax, edx
 	add eax, eax
-	mov ebp, dword [dword_512AA8]
+	mov ebp, dword [pauseMenuItem]
 	add eax, ecx
 	add eax, ebp
-	mov al, byte byte_4D7650[eax]
+	mov al, byte pauseMenuItemAbove[eax]
 	and eax, 0FFh
-	mov dword [dword_512AA8], eax
+	mov dword [pauseMenuItem], eax
 	jmp loc_45FA97
 
 loc_45FCDD:
 	mov edx, 0Ch
 	mov eax, 2
-	call sub_45B910
+	call isActionRepeated
 	test eax, eax
 	jz loc_45FD48
 	push edi
-	mov edx, dword [dword_512AB0]
+	mov edx, dword [pauseMenuNoExit]
 	lea ecx, 0[edx*4]
 	sub ecx, edx
-	mov edx, dword [dword_512AB8]
+	mov edx, dword [pauseMenuNoMusic]
 	lea eax, 0[edx*4]
 	sub eax, edx
 	shl ecx, 3
 	shl eax, 2
-	mov edx, dword [dword_512ABC]
+	mov edx, dword [pauseMenuNoRestart]
 	add ecx, eax
 	lea eax, 0[edx*4]
 	sub eax, edx
 	add eax, eax
-	mov edi, dword [dword_512AA8]
+	mov edi, dword [pauseMenuItem]
 	add eax, ecx
 	add eax, edi
-	mov al, byte byte_4D7680[eax]
+	mov al, byte pauseMenuItemBelow[eax]
 	and eax, 0FFh
-	mov dword [dword_512AA8], eax
+	mov dword [pauseMenuItem], eax
 	pop edi
 	jmp loc_45FA97
 
 loc_45FD48:
 	mov eax, 3
 	xor edx, edx
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jz loc_45FE02
-	mov edx, dword [dword_512AA8]
+	mov edx, dword [pauseMenuItem]
 	cmp edx, 2
 	jnz loc_45FDAF
 
 loc_45FD67:
-	mov ecx, dword [dword_512AA8]
+	mov ecx, dword [pauseMenuItem]
 	sub ecx, 2
 	jnz loc_45FDBD
-	mov esi, dword [dword_4D5A2C]
+	mov esi, dword [raceMusicVolume]
 	test esi, esi
 	jle loc_45FD88
 	lea eax, [esi-3]
@@ -121705,10 +121832,10 @@ loc_45FD67:
 	jle loc_45FDB9
 
 loc_45FD83:
-	mov dword [dword_4D5A2C], eax
+	mov dword [raceMusicVolume], eax
 
 loc_45FD88:
-	mov edx, dword [dword_4D5A2C]
+	mov edx, dword [raceMusicVolume]
 	mov eax, edx
 	shl eax, 6
 	add edx, eax
@@ -121717,7 +121844,7 @@ loc_45FD88:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ebx
-	mov dword dword_512AA0[ecx*4], eax
+	mov dword pauseMenuMusicSlider[ecx*4], eax
 	jmp loc_45FA97
 
 loc_45FDAF:
@@ -121730,7 +121857,7 @@ loc_45FDB9:
 	jmp loc_45FD83
 
 loc_45FDBD:
-	mov ebx, dword [dword_4D5A30]
+	mov ebx, dword [soundEffectsVolume]
 	test ebx, ebx
 	jle loc_45FDD3
 	lea eax, [ebx-3]
@@ -121738,11 +121865,11 @@ loc_45FDBD:
 	jle loc_45FDFE
 
 loc_45FDCE:
-	mov dword [dword_4D5A30], eax
+	mov dword [soundEffectsVolume], eax
 
 loc_45FDD3:
-	mov eax, dword [dword_4D5A30]
-	mov dword [dword_4D5A34], eax
+	mov eax, dword [soundEffectsVolume]
+	mov dword [savedSoundEffectsVolume], eax
 	mov edx, eax
 	shl eax, 6
 	add edx, eax
@@ -121751,7 +121878,7 @@ loc_45FDD3:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ebx
-	mov dword dword_512AA0[ecx*4], eax
+	mov dword pauseMenuMusicSlider[ecx*4], eax
 	jmp loc_45FA97
 
 loc_45FDFE:
@@ -121761,18 +121888,18 @@ loc_45FDFE:
 loc_45FE02:
 	mov eax, 4
 	xor edx, edx
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jz loc_45FEC1
-	mov esi, dword [dword_512AA8]
+	mov esi, dword [pauseMenuItem]
 	cmp esi, 2
 	jnz loc_45FE6F
 
 loc_45FE21:
-	mov ecx, dword [dword_512AA8]
+	mov ecx, dword [pauseMenuItem]
 	sub ecx, 2
 	jnz loc_45FE79
-	mov eax, dword [dword_4D5A2C]
+	mov eax, dword [raceMusicVolume]
 	cmp eax, 7Fh
 	jge loc_45FE48
 	add eax, 3
@@ -121781,10 +121908,10 @@ loc_45FE21:
 	mov eax, 7Fh
 
 loc_45FE43:
-	mov dword [dword_4D5A2C], eax
+	mov dword [raceMusicVolume], eax
 
 loc_45FE48:
-	mov edx, dword [dword_4D5A2C]
+	mov edx, dword [raceMusicVolume]
 	mov eax, edx
 	shl eax, 6
 	add edx, eax
@@ -121793,7 +121920,7 @@ loc_45FE48:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ebx
-	mov dword dword_512AA0[ecx*4], eax
+	mov dword pauseMenuMusicSlider[ecx*4], eax
 	jmp loc_45FA97
 
 loc_45FE6F:
@@ -121802,7 +121929,7 @@ loc_45FE6F:
 	jmp loc_45FA97
 
 loc_45FE79:
-	mov ebp, dword [dword_4D5A30]
+	mov ebp, dword [soundEffectsVolume]
 	cmp ebp, 7Fh
 	jge loc_45FE96
 	lea eax, [ebp+3]
@@ -121811,11 +121938,11 @@ loc_45FE79:
 	mov eax, 7Fh
 
 loc_45FE91:
-	mov dword [dword_4D5A30], eax
+	mov dword [soundEffectsVolume], eax
 
 loc_45FE96:
-	mov eax, dword [dword_4D5A30]
-	mov dword [dword_4D5A34], eax
+	mov eax, dword [soundEffectsVolume]
+	mov dword [savedSoundEffectsVolume], eax
 	mov edx, eax
 	shl eax, 6
 	add edx, eax
@@ -121824,27 +121951,27 @@ loc_45FE96:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ebx
-	mov dword dword_512AA0[ecx*4], eax
+	mov dword pauseMenuMusicSlider[ecx*4], eax
 	jmp loc_45FA97
 
 loc_45FEC1:
 	mov edx, 1
 	mov eax, 5
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jz loc_45FA97
-	mov ecx, dword [dword_512AA8]
+	mov ecx, dword [pauseMenuItem]
 	test ecx, ecx
 	jz loc_45FC69
 	cmp ecx, 1
 	jz loc_45FF13
 	cmp ecx, 4
 	jnz loc_45FF1E
-	cmp dword [dword_540D94], 2
+	cmp dword [replayState], 2
 	jge loc_45FBBF
 	mov ecx, 1
-	mov dword [dword_512AB4], ecx
-	mov dword [dword_512AA8], ecx
+	mov dword [pauseMenuPage], ecx
+	mov dword [pauseMenuItem], ecx
 	jmp loc_45FA97
 
 loc_45FF13:
@@ -121861,18 +121988,18 @@ loc_45FF1E:
 	jnz loc_45FA97
 	mov eax, 2
 	mov ebp, 1
-	mov dword [dword_512AB4], eax
-	mov dword [dword_512AA8], ebp
+	mov dword [pauseMenuPage], eax
+	mov dword [pauseMenuItem], ebp
 	jmp loc_45FA97
 
 loc_45FF41:
-	cmp byte [byte_4D76B4], 0
+	cmp byte [raceMusicPlaying], 0
 	jz loc_45FAF0
-	cmp dword [dword_4D5A2C], 0
+	cmp dword [raceMusicVolume], 0
 	jnz loc_45FAF0
 	xor ch, ch
-	call sub_4762E0
-	mov byte [byte_4D76B4], ch
+	call fadeOutMusic
+	mov byte [raceMusicPlaying], ch
 	xor eax, eax
 	pop ebp
 	pop esi
@@ -121880,7 +122007,7 @@ loc_45FF41:
 	pop ecx
 	pop ebx
 	ret
-;sub_45FA80 endp
+;updatePauseMenu endp
 
 dword_45FF70: times 4 dd 0
 
@@ -121895,7 +122022,7 @@ sub_45FF80: ;SUBROUTINE
 	mov ebx, [eax+14h]
 	lea eax, 0[ebx*8]
 	add eax, ebx
-	mov esi, dword [dword_5118A4]
+	mov esi, dword [trackPoints]
 	shl eax, 2
 	lea edi, [esp+0Ch]
 	add esi, eax
@@ -122650,7 +122777,7 @@ loc_4608B7:
 sub_460930: ;SUBROUTINE
 	push ecx
 	push edx
-	mov ecx, dword [dword_51221C]
+	mov ecx, dword [trackFileNumber]
 	mov edx, 10000h
 	cmp ecx, 7
 	jnz loc_460955
@@ -122679,7 +122806,7 @@ sub_460960: ;SUBROUTINE
 	mov edx, [eax+14h]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov ebx, dword [dword_5118A4]
+	mov ebx, dword [trackPoints]
 	shl eax, 2
 	add eax, ebx
 	xor ebx, ebx
@@ -122708,7 +122835,7 @@ loc_46099C:
 	neg edi
 	mov [esp], ebx
 	mov [esp+4], esi
-	mov ebx, dword [dword_51221C]
+	mov ebx, dword [trackFileNumber]
 	mov [esp+8], edi
 	cmp ebx, 4
 	jnz loc_460A14
@@ -123412,7 +123539,7 @@ sub_4610D0: ;SUBROUTINE
 	mov [esp+0C4h], ecx
 	test dx, dx
 	jnz loc_461141
-	cmp dword [dword_51221C], 0
+	cmp dword [trackFileNumber], 0
 	jnz loc_4612B8
 	test byte [eax+1F4h], 40h
 	jz loc_4612B8
@@ -123588,7 +123715,7 @@ loc_4613C2:
 	mov edx, [esp+0Ch]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov esi, dword [dword_5118A4]
+	mov esi, dword [trackPoints]
 	shl eax, 2
 	add esi, eax
 	jmp loc_46130A
@@ -123606,7 +123733,7 @@ sub_4613E0: ;SUBROUTINE
 	mov edx, [eax+14h]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	shl eax, 2
 	add eax, edx
 	mov edx, [eax+0Fh]
@@ -124501,7 +124628,7 @@ loc_461E9A:
 	sar eax, 5
 	mov edx, eax
 	lea eax, [esp+0Ch]
-	call sub_462020
+	call makeTurnMatrix
 	test eax, eax
 	jz loc_461E92
 	lea eax, [esi+0C4h]
@@ -124518,7 +124645,7 @@ loc_461E9A:
 
 loc_461F23:
 	lea eax, [esi+0C4h]
-	call sub_49EBC8
+	call orthonormalizeMatrix
 	mov byte [esi+8Fh], 20h
 	mov dword [esi+98h], 0
 	add esp, 28h
@@ -124575,7 +124702,7 @@ loc_461F6A:
 	sar eax, 6
 	mov edx, eax
 	lea eax, [esp+0Ch]
-	call sub_462020
+	call makeTurnMatrix
 	test eax, eax
 	jz loc_461F62
 	lea eax, [esi+0C4h]
@@ -124592,7 +124719,7 @@ loc_461F6A:
 
 loc_461FF3:
 	lea eax, [esi+0C4h]
-	call sub_49EBC8
+	call orthonormalizeMatrix
 	mov byte [esi+8Fh], 10h
 	mov dword [esi+98h], 0
 	add esp, 28h
@@ -124603,7 +124730,8 @@ loc_461FF3:
 	ret
 ;turnPlayerCar endp
 
-sub_462020: ;SUBROUTINE
+;Makes the matrix of a turn about x, y and z. eax = matrix, edx/ebx/ecx = angles, stack: flag set when the sum of turns is over the limit, limit, the sum. Returns 0 when the turn is too small to count
+makeTurnMatrix: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -124646,7 +124774,7 @@ loc_462066:
 
 loc_46209B:
 	lea eax, [esp+6Ch]
-	call sub_49E780
+	call makeRotationY
 	cmp edi, 13h
 	jle loc_4620AE
 	mov ebx, 1
@@ -124657,7 +124785,7 @@ loc_4620AE:
 	lea eax, [esp+48h]
 	mov edx, esi
 	lea ebx, [esp+24h]
-	call sub_49E720
+	call makeRotationX
 	lea edx, [esp+6Ch]
 	lea eax, [esp+48h]
 	call multiplyMatrices
@@ -124669,7 +124797,7 @@ loc_4620D9:
 	mov eax, esp
 	mov edx, ebp
 	mov ebx, [esp+94h]
-	call sub_49E7E0
+	call makeRotationZ
 	mov edx, esp
 	lea eax, [esp+24h]
 	call multiplyMatrices
@@ -124728,7 +124856,7 @@ loc_46214B:
 	pop edi
 	pop esi
 	ret 0Ch
-;sub_462020 endp
+;makeTurnMatrix endp
 
 moveCar: ;SUBROUTINE
 	push ecx
@@ -124794,7 +124922,7 @@ sub_462200: ;SUBROUTINE
 	mov edx, 1DCh
 	mov [esp+8], eax
 	mov eax, esi
-	call sub_48A01C
+	call clearMemory
 	mov dword [esi+18h], 0
 	mov dword [esi+24h], 0
 	mov byte [esi+8Ch], 0
@@ -124953,7 +125081,7 @@ sub_4624B0: ;SUBROUTINE
 	shl eax, 2
 	mov [esp+34h], eax
 	mov edx, [esp+34h]
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	add eax, edx
 	mov [esi+6], di
 	mov edx, [eax+0Fh]
@@ -125002,7 +125130,7 @@ sub_4624B0: ;SUBROUTINE
 	mov edx, esp
 	call sub_45E760
 	mov eax, ebp
-	call sub_49D890
+	call transposeMatrix
 	mov edx, [esp]
 	mov eax, [ebx]
 	imul edx
@@ -125069,7 +125197,7 @@ sub_4624B0: ;SUBROUTINE
 	adc eax, edx
 	mov ebx, [esp+34h]
 	add ebp, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	add eax, ebx
 	mov ebx, [esp+24h]
 	mov edx, [eax]
@@ -125094,7 +125222,7 @@ sub_4624B0: ;SUBROUTINE
 	mov eax, esi
 	mov ebp, [esp+34h]
 	call sub_462730
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	add eax, ebp
 	lea ebx, [esi+13Ch]
 	mov eax, [eax+4]
@@ -125327,7 +125455,7 @@ sub_462950: ;SUBROUTINE
 	mov ecx, eax
 	cmp dword [racerCount], 2
 	jg loc_462BD6
-	mov edx, dword [dword_51220C]
+	mov edx, dword [localRacer]
 	mov edx, dword racerCars[edx*4]
 	mov eax, [eax+9Ch]
 	sub eax, [edx+9Ch]
@@ -125335,7 +125463,7 @@ sub_462950: ;SUBROUTINE
 	jle loc_462ADC
 
 loc_462987:
-	mov ebx, dword [dword_51220C]
+	mov ebx, dword [localRacer]
 	mov ebx, dword racerCars[ebx*4]
 	mov edx, eax
 	mov eax, [ecx+0A4h]
@@ -125351,17 +125479,17 @@ loc_4629AA:
 loc_4629B5:
 	add eax, edx
 	mov [ecx+88h], eax
-	mov eax, dword [dword_51220C]
+	mov eax, dword [localRacer]
 	mov edx, dword racerCars[eax*4]
 	mov edx, [edx+14h]
 	mov eax, [ecx+14h]
-	call sub_462F70
+	call getTrackDistance
 	mov edi, dword [racerCount]
 	mov ebx, eax
 	cmp edi, 2
 	jnz loc_462A7D
 	mov eax, 1
-	sub eax, dword [dword_51220C]
+	sub eax, dword [localRacer]
 	mov edx, dword racerCars[eax*4]
 	mov eax, [ecx+9Ch]
 	sub eax, [edx+9Ch]
@@ -125370,7 +125498,7 @@ loc_4629B5:
 
 loc_462A0B:
 	push esi
-	mov edi, dword [dword_51220C]
+	mov edi, dword [localRacer]
 	mov edx, eax
 	mov eax, 1
 	sub eax, edi
@@ -125393,14 +125521,14 @@ loc_462A41:
 	mov eax, edx
 
 loc_462A4F:
-	mov esi, dword [dword_51220C]
+	mov esi, dword [localRacer]
 	mov [ecx+88h], eax
 	mov eax, 1
 	sub eax, esi
 	mov edx, dword racerCars[eax*4]
 	mov edx, [edx+14h]
 	mov eax, [ecx+14h]
-	call sub_462F70
+	call getTrackDistance
 	cmp eax, ebx
 	jle loc_462B08
 
@@ -125848,7 +125976,8 @@ loc_462F5B:
 	jmp loc_462F03
 ;sub_462EF0 endp
 
-sub_462F70: ;SUBROUTINE
+;Returns the number of track positions between two, the shorter way round: eax, edx = track positions
+getTrackDistance: ;SUBROUTINE
 	push ebx
 	push ecx
 	cmp eax, edx
@@ -125858,7 +125987,7 @@ sub_462F70: ;SUBROUTINE
 	mov eax, ecx
 
 loc_462F7C:
-	mov ebx, dword [dword_5118A0]
+	mov ebx, dword [trackPointCount]
 	mov ecx, edx
 	sub ebx, edx
 	sub ecx, eax
@@ -125874,7 +126003,7 @@ loc_462F91:
 	pop ecx
 	pop ebx
 	ret
-;sub_462F70 endp
+;getTrackDistance endp
 
 sub_462FA0: ;SUBROUTINE
 	push ecx
@@ -125896,7 +126025,7 @@ loc_462FCA:
 	mov edx, [ecx+14h]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	shl eax, 2
 	add eax, edx
 
@@ -126048,7 +126177,7 @@ loc_46319F:
 	mov edx, [ecx+14h]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov eax, [edx+eax*4+9]
 	sar eax, 18h
 	shl eax, 9
@@ -126058,7 +126187,7 @@ loc_4631C0:
 	mov edx, [ecx+14h]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov eax, [edx+eax*4+0Ah]
 	sar eax, 18h
 	shl eax, 9
@@ -126068,7 +126197,7 @@ loc_4631E1:
 	mov edx, [ecx+14h]
 	lea eax, 0[edx*8]
 	add edx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl edx, 2
 	mov eax, [edx+eax+0Bh]
 	sar eax, 18h
@@ -126079,7 +126208,7 @@ loc_463204:
 	mov edx, [ecx+14h]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov eax, [edx+eax*4+0Ch]
 	sar eax, 18h
 	shl eax, 9
@@ -126089,7 +126218,7 @@ loc_463225:
 	mov edx, [ecx+14h]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov eax, [edx+eax*4+0Dh]
 	sar eax, 18h
 	shl eax, 9
@@ -126099,7 +126228,7 @@ loc_463246:
 	mov edx, [ecx+14h]
 	lea eax, 0[edx*8]
 	add edx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl edx, 2
 	mov eax, [edx+eax+0Eh]
 	sar eax, 18h
@@ -126110,7 +126239,7 @@ loc_463269:
 	mov edx, [ecx+14h]
 	lea eax, 0[edx*8]
 	add edx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl edx, 2
 	add eax, edx
 	mov edx, [eax+0Fh]
@@ -126159,7 +126288,7 @@ sub_463310: ;SUBROUTINE
 	push esi
 	push edi
 	mov edx, eax
-	mov ecx, dword [dword_5118A0]
+	mov ecx, dword [trackPointCount]
 	inc eax
 	cmp eax, ecx
 	jl loc_463324
@@ -126169,14 +126298,14 @@ loc_463324:
 	mov ecx, eax
 	shl eax, 3
 	add eax, ecx
-	mov ecx, dword [dword_5118A4]
+	mov ecx, dword [trackPoints]
 	shl eax, 2
 	lea esi, [ecx+eax]
 	lea eax, 0[edx*8]
 	add eax, edx
 	shl eax, 2
 	add ecx, eax
-	mov edi, dword [dword_5118A0]
+	mov edi, dword [trackPointCount]
 	mov ebx, [esi]
 	mov esi, [ecx]
 	lea eax, [edx+1]
@@ -126189,7 +126318,7 @@ loc_46335A:
 	mov ecx, eax
 	shl eax, 3
 	add eax, ecx
-	mov ecx, dword [dword_5118A4]
+	mov ecx, dword [trackPoints]
 	shl eax, 2
 	lea esi, [ecx+eax]
 	lea eax, 0[edx*8]
@@ -126260,38 +126389,38 @@ loc_46344B:
 	call sub_463680
 ;	cmp dword_4D76B0, 0
 ;	jnz loc_463444 ;To sypie program przy utracie połączenia przy ładowaniu trasy
-	call sub_4287F0
+	call closeMenuGraphics
 
 loc_463478:
-	mov eax, dword [dword_540F20]
+	mov eax, dword [raceWanted]
 	test eax, eax
 	jz loc_46350A
 	xor ecx, ecx
-	mov dword [dword_540F20], ecx
-	call sub_470AF0
-	call sub_4726E0
-	call sub_449540
-	call sub_44C840
-	call sub_441CC0
-	mov ebx, dword [dword_4D5A2C]
+	mov dword [raceWanted], ecx
+	call resetReplay
+	call resetRaceState
+	call resetTrackChunks
+	call initCameras
+	call resetCarSoundSources
+	mov ebx, dword [raceMusicVolume]
 	test ebx, ebx
 	jz loc_463500
-	mov eax, dword [dword_51221C]
+	mov eax, dword [trackFileNumber]
 	mov edx, ebx
 	call sub_4764B0
-	mov byte [byte_4D76B4], 1
+	mov byte [raceMusicPlaying], 1
 
 loc_4634C3:
 	xor eax, eax
-	call sub_483EB0
+	call runPeriodicTasks
 	cmp dword [playMode], 1
 	jle loc_4634F1
 	mov edx, 13h
 	mov eax, 1400h
-	call sub_463930
+	call waitForAllPlayers
 	mov edx, 14h
 	mov eax, 0A00h
-	call sub_463930
+	call waitForAllPlayers
 
 loc_4634F1:
 	call sub_473B80
@@ -126300,7 +126429,7 @@ loc_4634F1:
 
 loc_463500:
 	xor ah, ah
-	mov byte [byte_4D76B4], ah
+	mov byte [raceMusicPlaying], ah
 	jmp loc_4634C3
 
 loc_46350A:
@@ -126309,10 +126438,10 @@ loc_46350A:
 	call setDrawState
 	mov edx, 1
 	mov eax, edx
-	call sub_428830
-	call sub_446310
-	call sub_4762E0
-	call sub_4635D0
+	call openMenuGraphics
+	call shutDownRaceSounds
+	call fadeOutMusic
+	call unloadRace
 	call sub_476250
 	mov eax, 12Ch
 	call sub_4769A0
@@ -126343,13 +126472,13 @@ loc_463570:
 
 loc_46358C:
 	push 2
-	call sub_497680
+	call selectRenderBuffer
 	push ebp
 	push 4
 	call setDrawState
-	call sub_49769C
-	call sub_4976B8
-	call sub_48561C
+	call clearRenderBuffer
+	call showRenderBuffer
+	call stopAsyncReader
 	call sub_476C40
 	call sub_4301B0
 	pop ebp
@@ -126358,7 +126487,8 @@ loc_46358C:
 	ret
 ;main_ endp
 
-sub_4635D0: ;SUBROUTINE
+;Copies the cars to the results, saves the replay and frees the data of the race
+unloadRace: ;SUBROUTINE
 	push ecx
 	push edx
 	push esi
@@ -126402,13 +126532,13 @@ loc_463627:
 	mov dword [dword_4DB1DC], ebx
 	mov ebx, 20h
 	mov dword [dword_4DB1D8], ecx
-	call sub_484498
+	call allocateMemory
 	mov dword [dword_4D5EF8], eax
 	pop ebx
 	jmp loc_4635E2
 
 loc_46365A:
-	call sub_470AC0
+	call finishReplay
 	call sub_453780
 	call sub_472620
 	call sub_45B670
@@ -126418,13 +126548,13 @@ loc_46365A:
 	pop edx
 	pop ecx
 	ret
-;sub_4635D0 endp
+;unloadRace endp
 
 sub_463680: ;SUBROUTINE
 	push ecx
 	push edx
 	call sub_45B380
-	call sub_470BE0
+	call setUpReplay
 	call sub_463850
 	xor eax, eax
 	call sub_47D5E0
@@ -126449,7 +126579,7 @@ loc_4636BE:
 ;	jz loc_4636FE
 ;	cmp ecx, 1
 ;	jz loc_4636FE
-;	cmp word_51345A, 0
+;	cmp connectionLost, 0
 ;	jnz loc_46379B
 
 ; loc_4636FE:
@@ -126464,7 +126594,7 @@ loc_4636BE:
 	call sub_4451C0
 	call sub_46F710
 	mov eax, dword [dword_500D28]
-	call sub_4848FC
+	call freeMemory
 	call sub_47CB90
 	mov eax, 4
 	call sub_47D4C0
@@ -126508,7 +126638,7 @@ sub_4637B0: ;SUBROUTINE
 	add esp, 0Ch
 	xor edx, edx
 	mov eax, esp
-	call sub_486F40
+	call loadFile
 	mov dword [dword_500D28], eax
 	mov dword [dword_51206C], eax
 	mov dword [dword_55E3BC], eax
@@ -126521,13 +126651,14 @@ sub_4637B0: ;SUBROUTINE
 	ret
 ;sub_4637B0 endp
 
-sub_463810: ;SUBROUTINE
-	call sub_470AF0
-	call sub_4726E0
-	call sub_449540
-	call sub_44C840
-	jmp sub_441CC0
-;sub_463810 endp
+;Puts everything back to the start of the race to play the replay again
+resetRaceForReplay: ;SUBROUTINE
+	call resetReplay
+	call resetRaceState
+	call resetTrackChunks
+	call initCameras
+	jmp resetCarSoundSources
+;resetRaceForReplay endp
 
 sub_463830: ;SUBROUTINE
 	push ebx
@@ -126583,32 +126714,33 @@ loc_46387F:
 	ret
 ;sub_463850 endp
 
-sub_463890: ;SUBROUTINE
+;Jumps to sub_4301B0
+quitGame: ;SUBROUTINE
 	jmp sub_4301B0
-;sub_463890 endp
+;quitGame endp
 
 sub_4638A0: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jnz loc_4638C0
 	cmp word [edx+2], 17h
 	jnz loc_463903
-	cmp word [word_51345A], 0
+	cmp word [connectionLost], 0
 	jz loc_4638EC
 	pop ecx
 	ret
 
 loc_4638C0:
 	mov eax, dword [dword_4D770C]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, ecx
-	call sub_463E00
+	call findPlayerOfConnection
 	movsx ecx, ax
 	mov ax, [edx+2]
 	mov word (dword_513436+2)[ecx*2], ax
 	mov eax, dword [dword_4D770C]
-	call sub_489F60
+	call leaveCriticalSection
 	pop ecx
 	ret
 
@@ -126616,23 +126748,24 @@ loc_4638EC:
 	push edi
 	mov edi, 1
 	mov word [word_51345C], di
-	mov word [word_51345A], di
+	mov word [connectionLost], di
 	pop edi
 	pop ecx
 	ret
 
 loc_463903:
 	mov eax, dword [dword_4D770C]
-	call sub_489F48
+	call enterCriticalSection
 	mov ax, [edx+2]
 	mov word [dword_513428+2], ax
 	mov eax, dword [dword_4D770C]
-	call sub_489F60
+	call leaveCriticalSection
 	pop ecx
 	ret
 ;sub_4638A0 endp
 
-sub_463930: ;SUBROUTINE
+;eax = time limit in timer ticks, 0 = none, dl = number of the meeting point: network play only, waits until every player has reached it
+waitForAllPlayers: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -126643,7 +126776,7 @@ sub_463930: ;SUBROUTINE
 	mov [esp+8], dl
 	cmp byte [byte_51345E], 0
 	jz loc_4639C5
-	cmp word [word_51345A], 0
+	cmp word [connectionLost], 0
 	jnz loc_4639C5
 	test ecx, ecx
 	jnz loc_4639CE
@@ -126651,7 +126784,7 @@ sub_463930: ;SUBROUTINE
 loc_463959:
 	movsx ax, byte [esp+8]
 	mov dl, 3
-	mov bx, word [word_513458]
+	mov bx, word [isNetworkHost]
 	mov [esp+2], ax
 	mov [esp], dl
 	test bx, bx
@@ -126666,7 +126799,7 @@ loc_463977:
 	cmp eax, edx
 	jnz loc_463AFC
 	mov eax, dword [dword_4D770C]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword [dword_513428]
 	sar eax, 10h
 	cmp eax, edx
@@ -126678,9 +126811,9 @@ loc_4639AD:
 	mov ebx, 4
 	mov eax, dword [dword_4D770C]
 	mov edx, esp
-	call sub_489F60
+	call leaveCriticalSection
 	xor eax, eax
-	call sub_464070
+	call sendToPlayers
 
 loc_4639C5:
 	add esp, 0Ch
@@ -126692,7 +126825,7 @@ loc_4639C5:
 	ret
 
 loc_4639CE:
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	add ecx, eax
 	jmp loc_463959
 
@@ -126701,7 +126834,7 @@ loc_4639D7:
 	mov edx, esp
 	xor eax, eax
 	mov ebp, 4
-	call sub_464070
+	call sendToPlayers
 	mov edx, 1
 	mov edi, 2
 	mov [esp+4], edx
@@ -126715,7 +126848,7 @@ loc_4639F8:
 	mov eax, dword dword_513080[ebp]
 	cmp dword [eax+4], 0
 	jz loc_463A78
-	cmp word word_513448[edi], 0
+	cmp word playerDropState[edi], 0
 	jnz loc_463A78
 	mov ebx, edi
 	mov esi, ebp
@@ -126731,7 +126864,7 @@ loc_463A22:
 loc_463A36:
 	mov eax, dword [dword_4D770C]
 	mov edx, [esp+5]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword dword_513436[edi]
 	sar edx, 18h
 	sar eax, 10h
@@ -126742,7 +126875,7 @@ loc_463A36:
 
 loc_463A5D:
 	mov eax, dword [dword_4D770C]
-	call sub_489F60
+	call leaveCriticalSection
 
 loc_463A67:
 	mov ebx, [esp+4]
@@ -126759,8 +126892,8 @@ loc_463A78:
 
 loc_463A83:
 	xor eax, eax
-	call sub_483EB0
-	cmp word [word_51345A], 0
+	call runPeriodicTasks
+	cmp word [connectionLost], 0
 	jnz loc_463AAB
 	mov eax, dword dword_513080[esi]
 	cmp dword [eax+4], 0
@@ -126783,7 +126916,7 @@ loc_463AAB:
 loc_463ABD:
 	test ecx, ecx
 	jz loc_463A22
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	cmp eax, ecx
 	jle loc_463A22
 	xor edx, edx
@@ -126793,26 +126926,26 @@ loc_463ABD:
 	mov edx, esp
 	mov [esp+2], bx
 	mov ebx, 4
-	call sub_464070
+	call sendToPlayers
 	jmp loc_463A36
 
 loc_463AFC:
 	mov eax, ebx
-	call sub_483EB0
-	cmp bx, word [word_51345A]
+	call runPeriodicTasks
+	cmp bx, word [connectionLost]
 	jnz loc_463B4E
 	cmp ebx, dword [dword_5130A4]
 	jz loc_463B4E
 	test ecx, ecx
 	jz loc_463977
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	cmp eax, ecx
 	jle loc_463977
 	mov edi, 1
 	xor edx, edx
 	mov word [word_51345C], di
 	mov word [dword_513428+2], dx
-	mov word [word_51345A], di
+	mov word [connectionLost], di
 	add esp, 0Ch
 	pop ebp
 	pop edi
@@ -126826,7 +126959,7 @@ loc_463B4E:
 	xor esi, esi
 	mov word [word_51345C], bx
 	mov word [dword_513428+2], si
-	mov word [word_51345A], bx
+	mov word [connectionLost], bx
 	add esp, 0Ch
 	pop ebp
 	pop edi
@@ -126834,7 +126967,7 @@ loc_463B4E:
 	pop ecx
 	pop ebx
 	ret
-;sub_463930 endp
+;waitForAllPlayers endp
 
 sub_463B80: ;SUBROUTINE
 	cmp word [word_513424], 0
@@ -126845,11 +126978,11 @@ sub_463B80: ;SUBROUTINE
 loc_463B8D:
 	push ebx
 	mov eax, dword [dword_4D7708]
-	call sub_489F48
+	call enterCriticalSection
 	xor ebx, ebx
 	mov eax, dword [dword_4D7708]
 	mov word [word_513424], bx
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, 1
 	pop ebx
 	ret
@@ -126895,12 +127028,12 @@ loc_463BD0:
 
 loc_463C1F:
 	mov eax, dword [dword_4D7708]
-	call sub_489F48
+	call enterCriticalSection
 	jmp loc_463BCE
 
 loc_463C2B:
 	mov eax, dword [dword_4D7708]
-	call sub_489F60
+	call leaveCriticalSection
 	mov dword [byte_513420], 1
 	pop edi
 	pop esi
@@ -126941,7 +127074,7 @@ loc_463C9D:
 	mov ecx, dword_5130A0
 	xor edi, edi
 	mov edx, 2
-	mov word [word_513448], di
+	mov word [playerDropState], di
 	mov word [dword_51340C+2], di
 
 loc_463CC5:
@@ -126949,7 +127082,7 @@ loc_463CC5:
 	xor ebx, ebx
 	mov eax, ecx
 	mov word word_513446[edx], bx
-	call sub_463E00
+	call findPlayerOfConnection
 	add ecx, 68h
 	mov word dword_51340C[edx], ax
 	cmp edx, 10h
@@ -126970,7 +127103,7 @@ loc_463CC5:
 	mov edi, 1
 	mov eax, dword [dword_4D7708]
 	mov ecx, 4
-	call sub_489F48
+	call enterCriticalSection
 	mov [esp+60h], edi
 	mov edi, 60h
 
@@ -126981,7 +127114,7 @@ loc_463D29:
 	cmp eax, ebp
 	jg loc_463D95
 	mov eax, dword [dword_4D7708]
-	call sub_489F60
+	call leaveCriticalSection
 	add esp, 64h
 	pop ebp
 	pop edi
@@ -127026,7 +127159,7 @@ loc_463D95:
 	mov ebx, edi
 	mov [esp+4Ch], ax
 	mov eax, dword dword_513080[ecx]
-	call sub_464070
+	call sendToPlayers
 	lea eax, [ebp+1]
 	add ecx, 4
 	mov [esp+60h], eax
@@ -127068,7 +127201,8 @@ loc_463DED:
 	ret
 ;sub_463DC0 endp
 
-sub_463E00: ;SUBROUTINE
+;eax = connection: returns the player number or -1
+findPlayerOfConnection: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -127099,14 +127233,14 @@ loc_463E2E:
 	pop ecx
 	pop ebx
 	ret
-;sub_463E00 endp
+;findPlayerOfConnection endp
 
 sub_463E40: ;SUBROUTINE
 	xor eax, eax
-	call sub_483EB0
+	call runPeriodicTasks
 	call sub_48A2B4
 	xor eax, eax
-	call sub_483EB0
+	call runPeriodicTasks
 	call sub_47E2B0
 	call sub_421420
 	call sub_40EA70
@@ -127117,7 +127251,7 @@ sub_463E40: ;SUBROUTINE
 sub_463E70: ;SUBROUTINE
 	push edx
 	xor eax, eax
-	call sub_483EB0
+	call runPeriodicTasks
 	xor eax, eax
 	call sub_463F10
 	mov edx, eax
@@ -127165,7 +127299,7 @@ loc_463EB8:
 	mov eax, dword_5130A0
 	mov dword [dword_4DABE8], edx
 	mov edx, 320h
-	call sub_48A01C
+	call clearMemory
 	pop edx
 	pop ecx
 	pop ebx
@@ -127173,11 +127307,11 @@ loc_463EB8:
 ;sub_463EA0 endp
 
 sub_463F10: ;SUBROUTINE
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jz loc_463F30
 	cmp byte [byte_51345E], 3
 	jnz loc_463F30
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	cmp eax, dword [dword_4DA1BC]
 	jg loc_463F39
 
@@ -127198,20 +127332,20 @@ sub_463F50: ;SUBROUTINE
 	mov word [word_513424], 1
 	cmp byte [byte_51345E], 3
 	jnz loc_463F6C
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jnz loc_463F84
 
 loc_463F6C:
 	push ecx
 	mov ecx, 1
 	mov word [word_51345C], cx
-	mov word [word_51345A], cx
+	mov word [connectionLost], cx
 	pop ecx
 	xor eax, eax
 	ret
 
 loc_463F84:
-	call sub_463E00
+	call findPlayerOfConnection
 	cwde
 	call sub_47E470
 	xor eax, eax
@@ -127222,7 +127356,7 @@ sub_463FA0: ;SUBROUTINE
 	push ecx
 	push esi
 	mov ecx, ebx
-	mov si, word [word_51345A]
+	mov si, word [connectionLost]
 	mov bl, [edx]
 	test si, si
 	jnz loc_463FCC
@@ -127248,7 +127382,7 @@ loc_463FD4:
 	push aBugUnknownPktI ; "BUG: unknown pkt index <%d>"
 	mov dword [dword_4DB1D8], edx
 	mov dword [dword_4DB1DC], ecx
-	call sub_4840F0
+	call abortWithMessage
 	mov eax, 1
 	add esp, 8
 	pop esi
@@ -127269,10 +127403,10 @@ sub_464030: ;SUBROUTINE
 	push edx
 	mov edx, 1
 	xor ecx, ecx
-	mov word [word_513458], dx
+	mov word [isNetworkHost], dx
 	mov word [dword_513408+2], dx
 	xor dl, dl
-	mov word [word_51345A], cx
+	mov word [connectionLost], cx
 	mov byte [byte_51345E], dl
 	test eax, eax
 	jnz loc_46405D
@@ -127287,7 +127421,8 @@ loc_46405D:
 	ret
 ;sub_464030 endp
 
-sub_464070: ;SUBROUTINE
+;eax = connection, 0 = all, edx = data, ebx = size: sends a network message
+sendToPlayers: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -127296,9 +127431,9 @@ sub_464070: ;SUBROUTINE
 	mov ebp, eax
 	mov esi, edx
 	mov edi, ebx
-	cmp word [word_51345A], 0
+	cmp word [connectionLost], 0
 	jnz loc_46409A
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jnz loc_4640A2
 
 loc_464091:
@@ -127331,7 +127466,7 @@ loc_4640A2:
 	mov ecx, 0Ah
 
 loc_4640D3:
-	cmp word [word_51345A], 0
+	cmp word [connectionLost], 0
 	jz loc_4641AB
 
 loc_4640E1:
@@ -127339,7 +127474,7 @@ loc_4640E1:
 	jz loc_4641E3
 	mov edx, 1
 	mov word [word_51345C], dx
-	mov word [word_51345A], dx
+	mov word [connectionLost], dx
 	jmp loc_46409A
 
 loc_464103:
@@ -127360,13 +127495,13 @@ loc_464127:
 	mov ecx, 0Ah
 
 loc_464135:
-	cmp word [word_51345A], 0
+	cmp word [connectionLost], 0
 	jz loc_464182
 
 loc_46413F:
 	mov edx, 1
 	mov word [word_51345C], dx
-	mov word [word_51345A], dx
+	mov word [connectionLost], dx
 	add esp, 4
 	pop ebp
 	pop edi
@@ -127393,7 +127528,7 @@ loc_46416C:
 
 loc_464182:
 	mov eax, ecx
-	call sub_489B9C
+	call sleepMilliseconds
 	mov ebx, edi
 	mov edx, esi
 	mov eax, dword_5130A0
@@ -127413,7 +127548,7 @@ loc_46419B:
 
 loc_4641AB:
 	mov eax, ecx
-	call sub_489B9C
+	call sleepMilliseconds
 	mov ebx, edi
 	mov edx, esi
 	mov eax, ebp
@@ -127429,7 +127564,7 @@ loc_4641AB:
 
 loc_4641E3:
 	mov eax, ebp
-	call sub_463E00
+	call findPlayerOfConnection
 	cwde
 	call sub_47E470
 	add esp, 4
@@ -127474,7 +127609,7 @@ loc_46423D:
 	sar eax, 10h
 	imul eax, 68h
 	add eax, dword_5130A0
-	call sub_463E00
+	call findPlayerOfConnection
 	cwde
 	call sub_47E470
 
@@ -127493,10 +127628,10 @@ loc_464278:
 	jmp loc_46423D
 
 loc_464285:
-	cmp word [word_51345A], 0
+	cmp word [connectionLost], 0
 	jnz loc_46423D
 	mov eax, ecx
-	call sub_489B9C
+	call sleepMilliseconds
 	mov eax, dword_5130A0
 	mov ebx, edi
 	add eax, edx
@@ -127509,9 +127644,9 @@ loc_464285:
 loc_4642AC:
 	mov edx, 1
 	mov word [word_51345C], dx
-	mov word [word_51345A], dx
+	mov word [connectionLost], dx
 	jmp loc_464264
-;sub_464070 endp
+;sendToPlayers endp
 
 sub_4642F0: ;SUBROUTINE
 	push eax
@@ -127536,7 +127671,7 @@ sub_4642F0: ;SUBROUTINE
 	mov eax, aPathGamedataAudioPc
 	mov dword [dword_5134A0], eax
 	mov eax, aPathGamedataAudioSfxPc
-	mov dword [dword_5134A4], eax
+	mov dword [soundEffectsPath], eax
 	mov eax, aPathFedataArt
 	mov dword [dword_5134B4], eax
 	mov eax, aPathFedataText
@@ -127689,7 +127824,7 @@ loc_464513:
 
 loc_464517:
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, dword [dword_513508]
 	add ecx, 4
 	add ebx, esi
@@ -127701,7 +127836,7 @@ loc_464517:
 
 loc_464535:
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, dword [dword_513508]
 	add ecx, 4
 	add ebx, esi
@@ -127709,59 +127844,59 @@ loc_464535:
 	cmp ecx, 54h
 	jnz loc_464535
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ecx, dword [dword_513508]
 	mov [ecx+esi+0ACh], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ecx, dword [dword_513508]
 	mov [ecx+esi+0B0h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ecx, dword [dword_513508]
 	mov [ecx+esi+0B4h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ecx, dword [dword_513508]
 	mov [ecx+esi+0B8h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ecx, dword [dword_513508]
 	mov [ecx+esi+0BCh], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ecx, dword [dword_513508]
 	mov [ecx+esi+0C0h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ecx, dword [dword_513508]
 	mov [ecx+esi+0C4h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ecx, dword [dword_513508]
 	mov [ecx+esi+0C8h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ecx, dword [dword_513508]
 	mov [ecx+esi+0CCh], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ecx, dword [dword_513508]
 	mov [ecx+esi+0D0h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ecx, dword [dword_513508]
 	mov [ecx+esi+0D4h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ecx, dword [dword_513508]
 	mov [ecx+esi+0D8h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ecx, dword [dword_513508]
 	mov [ecx+esi+0DCh], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ecx, dword [dword_513508]
 	mov [ecx+esi+0E0h], eax
 	mov esi, [esp+28h]
@@ -127903,7 +128038,7 @@ sub_464740: ;SUBROUTINE
 	add ebx, eax
 	lea eax, [ecx+0C4h]
 	mov [esp+38h], ebx
-	call sub_49D890
+	call transposeMatrix
 	mov edx, [esp+0Ch]
 	mov eax, [esp+30h]
 	mov ebx, [esp+3Ah]
@@ -128256,7 +128391,7 @@ loc_4649D6:
 	mov [esp+38h], ebx
 	mov edx, esp
 	lea eax, [ecx+188h]
-	call sub_49D890
+	call transposeMatrix
 	mov edx, [esp]
 	mov eax, [esp+30h]
 	imul edx
@@ -128331,7 +128466,7 @@ loc_464D4B:
 	push aErrorAiSpeedFi ; "ERROR: AI SPEED file not loaded"
 	mov dword [dword_4DB1D8], ebp
 	mov dword [dword_4DB1DC], eax
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 	jmp loc_4649BF
 
@@ -128784,7 +128919,7 @@ loc_4652E4:
 	mov [esp+2Ch], eax
 	lea eax, [ecx+188h]
 	mov [ecx+2A4h], edi
-	call sub_49D890
+	call transposeMatrix
 	mov edx, 1
 	mov eax, ecx
 	call sub_453670
@@ -129917,7 +130052,7 @@ sub_465F60: ;SUBROUTINE
 	mov eax, 1
 
 loc_465F81:
-	xor eax, dword [dword_512228]
+	xor eax, dword [trackBackwards]
 	jnz loc_46617C
 	mov eax, 1
 
@@ -129960,14 +130095,14 @@ loc_465FEC:
 	jl loc_4661E2
 	cmp dword [esp+4], 0
 	jz loc_46618A
-	mov ebp, dword [dword_5118A0]
+	mov ebp, dword [trackPointCount]
 	lea eax, [esi+1]
 	cmp eax, ebp
 	jl loc_46601F
 	sub eax, ebp
 
 loc_46601F:
-	mov ebx, dword [dword_5118A0]
+	mov ebx, dword [trackPointCount]
 	mov edx, eax
 	lea eax, [esi+2]
 	cmp eax, ebx
@@ -129979,7 +130114,7 @@ loc_466030:
 	lea eax, 0[edx*8]
 	add eax, edx
 	shl eax, 2
-	mov ebx, dword [dword_5118A4]
+	mov ebx, dword [trackPoints]
 	mov [esp], eax
 	lea edx, [eax+ebx]
 	lea eax, 0[esi*8]
@@ -129998,7 +130133,7 @@ loc_466030:
 	mov ebp, eax
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov esi, dword [dword_5118A4]
+	mov esi, dword [trackPoints]
 	shl eax, 2
 	lea edx, [esi+eax]
 	add esi, [esp]
@@ -130119,7 +130254,7 @@ loc_46618A:
 	jmp loc_466030
 
 loc_46619F:
-	add eax, dword [dword_5118A0]
+	add eax, dword [trackPointCount]
 	mov edx, eax
 	lea eax, [esi-2]
 	test eax, eax
@@ -130127,7 +130262,7 @@ loc_46619F:
 	jmp loc_466030
 
 loc_4661B3:
-	add eax, dword [dword_5118A0]
+	add eax, dword [trackPointCount]
 	jmp loc_466030
 
 loc_4661BE:
@@ -130172,7 +130307,7 @@ sub_466200: ;SUBROUTINE
 	shl eax, 2
 	cmp ecx, 1
 	jnz loc_466247
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	add eax, edx
 	xor edx, edx
 	mov dl, [eax+21h]
@@ -130192,7 +130327,7 @@ sub_466200: ;SUBROUTINE
 	ret
 
 loc_466247:
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	add eax, edx
 	xor edx, edx
 	mov dl, [eax+20h]
@@ -132219,13 +132354,13 @@ loc_467997:
 	jmp loc_467956
 
 loc_46799B:
-	add eax, dword [dword_5118A0]
+	add eax, dword [trackPointCount]
 	jmp loc_467974
 
 loc_4679A3:
 	push ebx
 	mov eax, [edx+14h]
-	mov ebx, dword [dword_5118A0]
+	mov ebx, dword [trackPointCount]
 	add eax, 0Fh
 	cmp eax, ebx
 	jl loc_4679B6
@@ -133118,7 +133253,7 @@ loc_468500:
 loc_468518:
 	lea edx, [esp+60h]
 	lea eax, [esi+188h]
-	call sub_49D890
+	call transposeMatrix
 	mov eax, esi
 	xor edx, edx
 	call sub_453670
@@ -135473,7 +135608,7 @@ sub_469E40: ;SUBROUTINE
 loc_469E5B:
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov ebx, [edx+eax*4+0Ch]
 	mov esi, [edx+eax*4+0Dh]
 	mov eax, [edx+eax*4+0Eh]
@@ -135609,7 +135744,7 @@ loc_469F81:
 	ret
 
 loc_469FF4:
-	mov ebp, dword [dword_5118A0]
+	mov ebp, dword [trackPointCount]
 	add ebp, eax
 	jmp loc_469E5B
 
@@ -136273,7 +136408,7 @@ loc_46A814:
 	jnb loc_46A980
 	cmp dword [playMode], 2
 	jl loc_46A862
-	mov ecx, dword [dword_51220C]
+	mov ecx, dword [localRacer]
 	cmp ecx, [esi+1E8h]
 	jnz loc_46A87A
 
@@ -136383,7 +136518,7 @@ loc_46A980:
 	jbe loc_46A8A1
 	cmp dword [playMode], 2
 	jl loc_46A9F8
-	mov ebp, dword [dword_51220C]
+	mov ebp, dword [localRacer]
 	cmp ebp, [esi+1E8h]
 	jz loc_46A9F8
 
@@ -136436,7 +136571,7 @@ loc_46AA18:
 loc_46AA21:
 	cmp dword [playMode], 2
 	jl loc_46AA38
-	mov ebx, dword [dword_51220C]
+	mov ebx, dword [localRacer]
 	cmp ebx, [esi+1E8h]
 	jnz loc_46AA50
 
@@ -136664,7 +136799,7 @@ loc_46AC8B:
 	mov [ecx+2DBh], al
 	cmp esi, 2
 	jl loc_46ADAA
-	mov edi, dword [dword_51220C]
+	mov edi, dword [localRacer]
 	cmp edi, [ecx+1E8h]
 	jz loc_46ADAA
 
@@ -136724,7 +136859,7 @@ loc_46AD3D:
 	cmp edx, 2
 	jl loc_46AEBF
 	mov eax, [ecx+1E8h]
-	cmp eax, dword [dword_51220C]
+	cmp eax, dword [localRacer]
 	jnz loc_46ACFF
 
 loc_46ADAA:
@@ -136771,7 +136906,7 @@ loc_46ADDD:
 	mov [ecx+2DBh], al
 	cmp dword [playMode], 2
 	jl loc_46AE3C
-	mov edx, dword [dword_51220C]
+	mov edx, dword [localRacer]
 	cmp edx, [ecx+1E8h]
 	jnz loc_46ACFF
 
@@ -136811,7 +136946,7 @@ loc_46AE5E:
 	mov [ecx+2DBh], al
 	cmp edi, 2
 	jl loc_46AEBF
-	mov ebp, dword [dword_51220C]
+	mov ebp, dword [localRacer]
 	cmp ebp, [ecx+1E8h]
 	jnz loc_46ACFF
 
@@ -136850,7 +136985,7 @@ sub_46AEF0: ;SUBROUTINE
 	mov edx, eax
 	shl eax, 3
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	shl eax, 2
 	add edx, eax
 	mov [esp+44h], edx
@@ -137064,7 +137199,7 @@ loc_46B199:
 	mov eax, [esp+60h]
 	lea ebx, 0[eax*8]
 	add ebx, eax
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	shl ebx, 2
 	add edx, ebx
 	xor eax, eax
@@ -137091,7 +137226,7 @@ loc_46B1F3:
 	mov edx, [esp+60h]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	shl eax, 2
 	add eax, edx
 	xor edx, edx
@@ -137174,7 +137309,7 @@ loc_46B30C:
 	jz loc_46B5F8
 	cmp dword [ecx+0BCh], 2CA3D7h
 	jle loc_46B5F8
-	mov edx, dword [dword_51221C]
+	mov edx, dword [trackFileNumber]
 	mov eax, [ecx+14h]
 	cmp edx, 6
 	jnz loc_46B61F
@@ -137492,7 +137627,7 @@ loc_46B705:
 	mov edx, [esp+60h]
 	lea ebx, 0[edx*8]
 	add ebx, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	shl ebx, 2
 	add edx, ebx
 	mov ebx, [edx+0Ch]
@@ -137893,7 +138028,7 @@ loc_46BB33:
 loc_46BB88:
 	mov edx, esp
 	mov eax, ebx
-	call sub_49D890
+	call transposeMatrix
 	mov edx, [esp]
 	mov eax, [esp+24h]
 	imul edx
@@ -138430,15 +138565,15 @@ sub_46C210: ;SUBROUTINE
 	push esi
 	mov ecx, eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, [ecx+2ECh]
 	mov [ebx], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, [ecx+2ECh]
 	mov [ebx+4], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, [ecx+2ECh]
 	mov [ebx+8], eax
 	xor ebx, ebx
@@ -138446,7 +138581,7 @@ sub_46C210: ;SUBROUTINE
 loc_46C246:
 	mov eax, edx
 	add ebx, 4
-	call sub_475F00
+	call readUdffNumber
 	mov esi, [ecx+2ECh]
 	mov [esi+ebx+8], eax
 	cmp ebx, 20h
@@ -138456,7 +138591,7 @@ loc_46C246:
 loc_46C261:
 	mov eax, edx
 	add ebx, 4
-	call sub_475F00
+	call readUdffNumber
 	mov esi, [ecx+2ECh]
 	mov [esi+ebx+28h], eax
 	cmp ebx, 20h
@@ -138466,29 +138601,29 @@ loc_46C261:
 loc_46C27C:
 	mov eax, edx
 	add ebx, 4
-	call sub_475F00
+	call readUdffNumber
 	mov esi, [ecx+2ECh]
 	mov [esi+ebx+48h], eax
 	cmp ebx, 0A4h
 	jnz loc_46C27C
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, [ecx+2ECh]
 	mov [ebx+0F0h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, [ecx+2ECh]
 	mov [ebx+0F4h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, [ecx+2ECh]
 	mov [ebx+0F8h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, [ecx+2ECh]
 	mov [ebx+0FCh], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, [ecx+2ECh]
 	mov [ebx+100h], eax
 	xor ebx, ebx
@@ -138532,67 +138667,67 @@ loc_46C34D:
 	cmp ebx, 8
 	jl loc_46C34D
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, [ecx+2ECh]
 	mov [ebx+124h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, [ecx+2ECh]
 	mov [ebx+128h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, [ecx+2ECh]
 	mov [ebx+12Ch], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, [ecx+2ECh]
 	mov [ebx+130h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, [ecx+2ECh]
 	mov [ebx+134h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, [ecx+2ECh]
 	mov [ebx+138h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, [ecx+2ECh]
 	mov [ebx+13Ch], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, [ecx+2ECh]
 	mov [ebx+144h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, [ecx+2ECh]
 	mov [ebx+140h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, [ecx+2ECh]
 	mov [ebx+148h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, [ecx+2ECh]
 	mov [ebx+14Ch], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, [ecx+2ECh]
 	mov [ebx+150h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, [ecx+2ECh]
 	mov [ebx+154h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, [ecx+2ECh]
 	mov [ebx+158h], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov ebx, [ecx+2ECh]
 	mov [ebx+15Ch], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov edx, [ecx+2ECh]
 	mov [edx+160h], eax
 	pop esi
@@ -138833,7 +138968,8 @@ sub_46C590: ;SUBROUTINE
 	ret 0Ch
 ;sub_46C590 endp
 
-sub_46C710: ;SUBROUTINE
+;Draws all visible cars of a view and their shadows. eax = view
+drawCars: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -138842,17 +138978,17 @@ sub_46C710: ;SUBROUTINE
 	push ebp
 	sub esp, 8
 	mov edi, eax
-	mov eax, dword [dword_51220C]
+	mov eax, dword [localRacer]
 	xor edx, edx
 	mov eax, dword racerCars[eax*4]
 	mov dword [dword_4D9548], edx
-	call sub_46EA10
+	call getGroundLight
 	mov word [word_4D9530], ax
 	mov eax, edi
-	call sub_46C820
+	call selectVisibleCars
 	mov eax, dword [dword_5222E0]
 	xor esi, esi
-	call sub_44B660
+	call getCameraMode
 	mov ecx, dword [allCarCount]
 	mov [esp], eax
 	test ecx, ecx
@@ -138890,7 +139026,7 @@ loc_46C795:
 	mov ecx, [esp+4]
 	mov eax, dword [dword_5222E0]
 	mov ecx, dword allCars[ecx]
-	call sub_44B2C0
+	call getCameraCar
 	cmp eax, ecx
 	jnz loc_46C7C2
 	mov ebx, [esp]
@@ -138923,11 +139059,12 @@ loc_46C807:
 	mov ebx, esi
 	mov edx, edi
 	mov eax, ecx
-	call sub_46CDD0
+	call drawCar
 	jmp loc_46C769
-;sub_46C710 endp
+;drawCars endp
 
-sub_46C820: ;SUBROUTINE
+;Works out which cars are in the view and how detailed each is, for about 1400 polygons at most. eax = view
+selectVisibleCars: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -138949,7 +139086,7 @@ sub_46C820: ;SUBROUTINE
 	mov [esp+14h], ebx
 	mov eax, [ecx+4]
 	mov edx, 190000h
-	call sub_44B660
+	call getCameraMode
 	mov [esp+0Ch], edx
 	cmp eax, 5
 	jz loc_46C977
@@ -138988,15 +139125,15 @@ loc_46C8D0:
 	cmp edx, 1
 	jnz loc_46C984
 	mov eax, dword [dword_5222E0]
-	call sub_44B2C0
+	call getCameraCar
 	mov edx, [eax+14h]
 
 loc_46C8F2:
 	mov eax, [esi+14h]
-	call sub_462F70
+	call getTrackDistance
 	cmp dword [playMode], 1
 	jl loc_46C924
-	mov edx, dword [dword_51221C]
+	mov edx, dword [trackFileNumber]
 	cmp edx, 3
 	jnz loc_46C998
 
@@ -139043,7 +139180,7 @@ loc_46C977:
 	jmp loc_46C87B
 
 loc_46C984:
-	mov eax, dword [dword_51220C]
+	mov eax, dword [localRacer]
 	mov edx, dword racerCars[eax*4]
 	mov edx, [edx+14h]
 	jmp loc_46C8F2
@@ -139309,7 +139446,7 @@ loc_46CBE9:
 	pop ecx
 	pop ebx
 	ret
-;sub_46C820 endp
+;selectVisibleCars endp
 
 sub_46CC50: ;SUBROUTINE
 	push ecx
@@ -139467,7 +139604,8 @@ loc_46CC50_max_done:
 	ret
 ;sub_46CC50 endp
 
-sub_46CDD0: ;SUBROUTINE
+;Places the parts of a car, lists its polygons and puts them into the depth slots. eax = car, edx = view, ebx = index of the car
+drawCar: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -139494,7 +139632,7 @@ loc_46CE14:
 	jz loc_46D254
 	lea eax, [esp+30h]
 	mov edx, ebx
-	call sub_49E780
+	call makeRotationY
 	lea eax, [esp+30h]
 	mov ebx, [ecx+568h]
 	lea edx, [ebp+0C4h]
@@ -139606,7 +139744,7 @@ loc_46CFA3:
 	call sub_4755C0
 	mov ecx, eax
 	mov eax, ebp
-	call sub_46EA10
+	call getGroundLight
 	cwde
 	call sub_4802B0
 	call sub_475350
@@ -139646,7 +139784,7 @@ loc_46D02D:
 	mov dword [dword_4D9280], edx
 	mov dword [dword_4D9288], edx
 	mov dword [dword_4D9538], edx
-	call sub_46FE50
+	call makeEmptyDrawList
 	lea edx, [esp+78h]
 	mov eax, [ebp+edi*4+568h]
 	call sub_475300
@@ -139669,7 +139807,7 @@ loc_46D092:
 	mov edx, [esp+8Ch]
 	push edx
 	lea esi, [esp+88h]
-	call sub_46FDA0
+	call joinDrawLists
 	mov ebx, [esp+7Ch]
 	push ebx
 	mov esi, [esp+7Ch]
@@ -139683,7 +139821,7 @@ loc_46D092:
 	mov eax, [esp+74h]
 	push eax
 	lea esi, [esp+88h]
-	call sub_46FDA0
+	call joinDrawLists
 	mov edx, [esp+7Ch]
 	push edx
 	mov ebx, [esp+7Ch]
@@ -139698,7 +139836,7 @@ loc_46D092:
 	push edi
 	lea esi, [esp+88h]
 	mov edx, 0FF00h
-	call sub_46FDA0
+	call joinDrawLists
 	mov eax, 0Bh
 	lea esi, [esp+60h]
 	call sub_46D350
@@ -139712,7 +139850,7 @@ loc_46D092:
 	push esi
 	lea esi, [esp+88h]
 	mov edx, 2
-	call sub_46FDA0
+	call joinDrawLists
 	mov eax, 8
 	lea esi, [esp+90h]
 	call sub_46D350
@@ -139725,7 +139863,7 @@ loc_46D092:
 	mov ebx, [esp+84h]
 	push ebx
 	lea esi, [esp+88h]
-	call sub_46FDA0
+	call joinDrawLists
 	test ecx, ecx
 	jz loc_46D1C8
 	cmp dword [ebp+17Ch], 0
@@ -139815,9 +139953,9 @@ loc_46D29C:
 	mov ebx, [esp+94h]
 	push ebx
 	lea esi, [esp+88h]
-	call sub_46FDA0
+	call joinDrawLists
 	jmp loc_46D1C8
-;sub_46CDD0 endp
+;drawCar endp
 
 sub_46D2E0: ;SUBROUTINE
 	push ecx
@@ -139863,7 +140001,7 @@ sub_46D350: ;SUBROUTINE
 	mov esi, edx
 	mov edx, 10h
 	lea eax, [esp+8]
-	call sub_46FEA0
+	call allocDrawMemory
 	test eax, eax
 	jz loc_46D3AB
 	mov eax, [esp+8]
@@ -139890,7 +140028,7 @@ sub_46D350: ;SUBROUTINE
 
 loc_46D3AB:
 	mov esi, esp
-	call sub_46FE50
+	call makeEmptyDrawList
 	mov esi, esp
 	mov edi, ecx
 	movsd
@@ -140846,7 +140984,7 @@ loc_46E079:
 	cmp ecx, esi
 	jz loc_46E0A2
 	mov eax, esi
-	call sub_4848FC
+	call freeMemory
 	mov eax, dword dword_513528[edx]
 	mov [eax+88h], ecx
 
@@ -140855,7 +140993,7 @@ loc_46E0A2:
 	cmp ecx, edi
 	jz loc_46E0B9
 	mov eax, edi
-	call sub_4848FC
+	call freeMemory
 	mov dword dword_513528[edx], ecx
 
 loc_46E0B9:
@@ -141220,7 +141358,7 @@ loc_46E42C:
 	mov dword [dword_4DB1DC], ebx
 	xor ebx, ebx
 	mov dword [dword_4DB1D8], ecx
-	call sub_484498
+	call allocateMemory
 	mov esi, [esp+0FCh]
 	mov ebx, [esp+100h]
 	mov ecx, dword [dword_4D5EF0]
@@ -141228,7 +141366,7 @@ loc_46E42C:
 	add ecx, esi
 	mov edx, eax
 	mov eax, ecx
-	call sub_48A980
+	call copyMemory
 	jmp loc_46E2D8
 
 loc_46E4A5:
@@ -141283,7 +141421,7 @@ sub_46E4F0: ;SUBROUTINE
 
 loc_46E540:
 	mov eax, dword [dword_5222E0]
-	call sub_44B660
+	call getCameraMode
 	cmp eax, 7
 	jnz loc_46E576
 	cmp dword [ecx+2E4h], 0
@@ -141316,7 +141454,7 @@ loc_46E58A:
 	imul edx, [ecx+2E4h]
 	lea eax, [esi+20h]
 	xor ebx, ebx
-	call sub_49E780
+	call makeRotationY
 	mov edx, ecx
 	mov eax, esi
 	call sub_46E610
@@ -141552,11 +141690,11 @@ loc_46E829:
 	mov edx, eax
 	mov [ecx+668h], eax
 	mov eax, esp
-	call sub_49E7E0
+	call makeRotationZ
 	lea eax, [esp+24h]
 	mov edx, [ecx+664h]
 	lea ebx, [esi+20h]
-	call sub_49E720
+	call makeRotationX
 	lea edx, [esp+24h]
 	mov eax, esp
 	call multiplyMatrices
@@ -141714,7 +141852,8 @@ loc_46E9EF:
 	jmp loc_46E917
 ;sub_46E7A0 endp
 
-sub_46EA10: ;SUBROUTINE
+;Returns the light word of the ground polygon under a car (+2 of its record), 0FFFFh when there is none. eax = car
+getGroundLight: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -141757,7 +141896,7 @@ loc_46EA42:
 	pop ecx
 	pop ebx
 	ret
-;sub_46EA10 endp
+;getGroundLight endp
 
 sub_46EA80: ;SUBROUTINE
 	push ebx
@@ -141776,7 +141915,7 @@ sub_46EA80: ;SUBROUTINE
 loc_46EAA9:
 	add eax, 20h
 	mov edx, [edx+660h]
-	call sub_49E720
+	call makeRotationX
 	pop ebp
 	pop edi
 	pop ebx
@@ -141792,7 +141931,7 @@ loc_46EABB:
 	pop esi
 	add eax, 20h
 	mov edx, [edx+660h]
-	call sub_49E720
+	call makeRotationX
 	pop ebp
 	pop edi
 	pop ebx
@@ -141848,7 +141987,7 @@ loc_46EB4F:
 	mov [ecx+660h], ebp
 
 loc_body_part_turn:
-	call sub_49E7E0
+	call makeRotationZ
 	pop ebp
 	pop edi
 	pop esi
@@ -141908,7 +142047,7 @@ loc_46EBD0:
 loc_46EBF5:
 	lea eax, [ecx+20h]
 	mov edx, [edx+660h]
-	call sub_49E720
+	call makeRotationX
 	pop edi
 	pop ecx
 	pop ebx
@@ -141919,7 +142058,7 @@ loc_46EC07:
 	mov [edx+660h], ebx
 	lea eax, [ecx+20h]
 	mov edx, [edx+660h]
-	call sub_49E720
+	call makeRotationX
 	pop edi
 	pop ecx
 	pop ebx
@@ -141958,7 +142097,7 @@ loc_46EC5B:
 loc_46EC80:
 	lea eax, [ecx+20h]
 	mov edx, [edx+660h]
-	call sub_49E720
+	call makeRotationX
 	pop ebp
 	pop esi
 	pop ecx
@@ -141970,7 +142109,7 @@ loc_46EC93:
 	mov [edx+660h], eax
 	lea eax, [ecx+20h]
 	mov edx, [edx+660h]
-	call sub_49E720
+	call makeRotationX
 	pop ebp
 	pop esi
 	pop ecx
@@ -141978,11 +142117,12 @@ loc_46EC93:
 	ret
 ;sub_46EC30 endp
 
-sub_46ECC0: ;SUBROUTINE
+;Movement routine of car parts that do not move: gives the part a matrix without a turn. eax = part
+straightenCarPart: ;SUBROUTINE
 	add eax, 20h
 	xor edx, edx
-	jmp sub_49E720
-;sub_46ECC0 endp
+	jmp makeRotationX
+;straightenCarPart endp
 
 sub_46ECD0: ;SUBROUTINE
 	push ebx
@@ -142873,7 +143013,7 @@ sub_46F660: ;SUBROUTINE
 	mov dword [dword_4EC510], ebp
 	mov dword [dword_4EC514], ebp
 	mov dword [dword_4EC558], ebp
-	mov dword [dword_4EC500], edx
+	mov dword [drawListRoutines], edx
 	mov dword [dword_4EC548], ebx
 	mov dword [dword_4EC554], edi
 	mov dword [dword_4EC54C], eax
@@ -142928,12 +143068,12 @@ sub_46F660: ;SUBROUTINE
 
 sub_46F670: ;SUBROUTINE
 	push edx
-	mov eax, dword [dword_5222D4]
+	mov eax, dword [drawMemory]
 	xor edx, edx
 	push eax
 	call free_wrap ;Allocated with malloc_wrap in sub_430870
 	add esp, 4
-	mov dword [dword_5222D4], edx
+	mov dword [drawMemory], edx
 	call sub_47F150
 	call sub_434F10
 	call sub_47F2A0
@@ -142948,7 +143088,7 @@ sub_46F6C0: ;SUBROUTINE
 	push edx
 	xor edx, edx
 	call sub_434F20
-	mov dword [dword_5222D0], edx
+	mov dword [pauseMenuShown], edx
 	call sub_46FEE0
 	pop edx
 	ret
@@ -142966,7 +143106,7 @@ sub_46F710: ;SUBROUTINE
 	call sub_428F60
 	call sub_434F30
 	call sub_474280
-	call sub_47F2C0
+	call resetSkidMarks
 	call sub_475B50
 	call sub_4595F0
 	mov eax, 3
@@ -142982,7 +143122,7 @@ sub_46F760: ;SUBROUTINE
 	push edx
 	mov edx, 1
 	xor eax, eax
-	call sub_45B9E0
+	call isExtraControlPressed
 	test eax, eax
 	jz loc_46F78D
 	mov edx, dword [dword_4D9550]
@@ -143009,8 +143149,8 @@ drawFrame: ;SUBROUTINE
 	sub esp, 0Ch
 	mov esi, eax
 	call any_aspect_frame_wrap
-	mov eax, dword [dword_5222D0]
-	call sub_46F930
+	mov eax, dword [pauseMenuShown]
+	call beginFrame
 	cmp dword [playMode], 1
 	jz loc_46F89A
 	push 0
@@ -143020,7 +143160,7 @@ drawFrame: ;SUBROUTINE
 	xor eax, eax
 	call drawView
 	call sub_cockpit_prepare
-	cmp dword [dword_5222D0], 0
+	cmp dword [pauseMenuShown], 0
 	jnz loc_46F841
 	cmp dword [dword_4D9550], 0
 	jnz loc_46F81D
@@ -143031,10 +143171,10 @@ drawFrame: ;SUBROUTINE
 	jmp loc_cockpit_mirror_draw
 
 loc_cockpit_hud_mirror_check:
-	cmp dword [dword_512054], 0
+	cmp dword [mirrorShown], 0
 	jz loc_46F81D
 	xor eax, eax
-	call sub_44B6E0
+	call isMirrorAllowed
 	test eax, eax
 	jz loc_46F81D
 	jmp loc_mirror_render
@@ -143104,24 +143244,24 @@ loc_46F83C:
 loc_46F841:
 	test esi, esi
 	jz loc_46F87A
-	cmp dword [dword_5222D0], 0
+	cmp dword [pauseMenuShown], 0
 	jnz loc_46F867
-	mov dword [dword_5222D0], 1
-	call sub_430840
-	call sub_45F980
+	mov dword [pauseMenuShown], 1
+	call loadPauseMenuTexture
+	call resetPauseMenu
 
 loc_46F867:
-	call sub_428E80
-	cmp dword [dword_4D966C], 0
+	call beginFullScreenDrawing
+	cmp dword [pauseMenuHidden], 0
 	jnz loc_46F87A
-	call sub_45FA70
+	call drawPauseMenuOverlay
 
 loc_46F87A:
-	call sub_429FF0
+	call openFullClipWindow
 	call countDrawnFrame
 	test esi, esi
 	jnz loc_46F900
-	cmp dword [dword_5222D0], 0
+	cmp dword [pauseMenuShown], 0
 	jnz loc_46F907
 
 loc_46F891:
@@ -143155,7 +143295,7 @@ loc_46F89A:
 	xor ebx, ebx
 	xor eax, eax
 	call drawView
-	mov eax, dword [dword_5222D0]
+	mov eax, dword [pauseMenuShown]
 	test eax, eax
 	jnz loc_46F841
 	push eax
@@ -143178,15 +143318,15 @@ loc_46F89A:
 	jmp loc_46F83C
 
 loc_46F900:
-	call sub_428E50
+	call showPauseFrame
 	jmp loc_46F891
 
 loc_46F907:
 	push edi
 	xor edi, edi
-	mov dword [dword_5222D0], edi
+	mov dword [pauseMenuShown], edi
 	call sub_428EB0
-	call sub_430850
+	call loadHudTexture
 	pop edi
 	call any_aspect_frame_end_wrap
 	add esp, 0Ch
@@ -143198,11 +143338,12 @@ loc_46F907:
 	ret
 ;drawFrame endp
 
-sub_46F930: ;SUBROUTINE
+;Moves the particles on, shows the frame before and clears the buffer. eax = 1 while the pause menu is open
+beginFrame: ;SUBROUTINE
 	push ecx
 	push edx
 	mov edx, eax
-	call sub_448240
+	call loadNeededChunks
 	call updateParticles
 	test edx, edx
 	jnz loc_46F95A
@@ -143229,7 +143370,7 @@ loc_46F95E:
 	pop edx
 	pop ecx
 	ret
-;sub_46F930 endp
+;beginFrame endp
 
 off_46F970: dd loc_46F9CC
 	dd loc_46F9CC ; jump table for switch statement
@@ -143242,37 +143383,37 @@ drawView: ;SUBROUTINE
 	sub esp, 10h
 	mov esi, eax
 	mov edi, edx
-	mov eax, dword [dword_5222D4]
+	mov eax, dword [drawMemory]
 	mov dword [currentView], esi
 	mov dword [dword_5222E0], edx
 	mov dword [dword_522344], ebx
-	mov dword [dword_5222D8], eax
+	mov dword [drawMemoryNext], eax
 	mov eax, [esp+1Ch]
 	xor edx, edx
 	mov dword [dword_52234C], eax
 	mov eax, currentView
 	mov dword [dword_522348], ecx
-	call sub_44EEC0
+	call setUpView
 	cmp esi, 3 ; switch 4 cases
 	ja loc_46F9DD ; jumptable 0046F9C5 default case
 	jmp off_46F970[esi*4] ; switch jump
 
 loc_46F9CC:
 	mov eax, currentView ; jumptable 0046F9C5 cases 0,1
-	call sub_448050
+	call playTrackSounds
 	mov eax, esi
 	call drawWorldView
 
 loc_46F9DD:
 	mov edx, 2 ; jumptable 0046F9C5 default case
 	mov eax, currentView
-	call sub_44EEC0
-	mov edx, dword [dword_5222C0]
+	call setUpView
+	mov edx, dword [viewListLast]
 	push edx
-	mov ecx, dword [dword_5222BC]
+	mov ecx, dword [viewListFirst]
 	push ecx
 	mov eax, currentView
-	call sub_429010
+	call drawViewPolygons
 	add esp, 10h
 	pop edi
 	pop esi
@@ -143281,8 +143422,8 @@ loc_46F9DD:
 loc_46FA0C:
 	mov eax, currentView ; jumptable 0046F9C5 case 2
 	mov esi, esp
-	mov edi, dword_5222BC
-	call sub_458A10
+	mov edi, viewListFirst
+	call buildHud
 	mov esi, esp
 	movsd
 	movsd
@@ -143291,9 +143432,9 @@ loc_46FA0C:
 loc_46FA23:
 	lea esi, [esp+8] ; jumptable 0046F9C5 case 3
 	mov eax, edi
-	call sub_458B10
+	call buildMap
 	lea esi, [esp+8]
-	mov edi, dword_5222BC
+	mov edi, viewListFirst
 	movsd
 	movsd
 	jmp loc_46F9DD ; jumptable 0046F9C5 default case
@@ -143308,88 +143449,88 @@ drawWorldView: ;SUBROUTINE
 	push ebp
 	sub esp, 48h
 	mov ecx, eax
-	call sub_4713D0
+	call clearDepthSlots
 	mov eax, currentView
 	call sub_42A5B0
 	mov eax, currentView
 	mov esi, esp
 	call drawTrack
 	xor eax, eax
-	mov edi, dword_5222BC
-	call sub_46FC20
+	mov edi, viewListFirst
+	call takeSortedPolygons
 	mov esi, esp
 	mov eax, currentView
 	movsd
 	movsd
-	call sub_45BD70
-	mov eax, dword_5222BC
+	call sortRoadMarkings
+	mov eax, viewListFirst
 	lea esi, [esp+8]
-	mov edi, dword_5222BC
-	call sub_46FC20
+	mov edi, viewListFirst
+	call takeSortedPolygons
 	lea esi, [esp+8]
 	mov eax, currentView
 	movsd
 	movsd
-	call sub_47F310
-	mov eax, dword_5222BC
+	call drawSkidMarks
+	mov eax, viewListFirst
 	lea esi, [esp+10h]
-	mov edi, dword_5222BC
-	call sub_46FC20
+	mov edi, viewListFirst
+	call takeSortedPolygons
 	lea esi, [esp+10h]
 	mov eax, currentView
 	movsd
 	movsd
-	call sub_46C710
-	mov eax, dword_5222BC
+	call drawCars
+	mov eax, viewListFirst
 	lea esi, [esp+18h]
-	mov edi, dword_5222BC
-	call sub_46FC20
+	mov edi, viewListFirst
+	call takeSortedPolygons
 	lea esi, [esp+18h]
 	mov eax, currentView
 	movsd
 	movsd
-	call sub_4742A0
-	mov eax, dword_5222BC
+	call drawParticles
+	mov eax, viewListFirst
 	lea esi, [esp+20h]
-	mov edi, dword_5222BC
-	call sub_46FBC0
+	mov edi, viewListFirst
+	call appendSortedPolygons
 	lea esi, [esp+20h]
 	movsd
 	movsd
 	mov eax, currentView
 	lea esi, [esp+28h]
-	call sub_435C50
+	call drawWeather
 	mov edx, [esp+2Ch]
 	push edx
 	mov ebx, [esp+2Ch]
 	push ebx
-	mov esi, dword [dword_5222C0]
+	mov esi, dword [viewListLast]
 	push esi
-	mov edi, dword [dword_5222BC]
+	mov edi, dword [viewListFirst]
 	push edi
 	lea esi, [esp+40h]
-	call sub_46FDA0
+	call joinDrawLists
 	lea esi, [esp+30h]
-	mov edi, dword_5222BC
+	mov edi, viewListFirst
 	mov edx, 1
 	mov eax, currentView
 	movsd
 	movsd
-	call sub_44EEC0
-	mov ebp, dword [dword_5222C0]
+	call setUpView
+	mov ebp, dword [viewListLast]
 	push ebp
-	mov eax, dword [dword_5222BC]
+	mov eax, dword [viewListFirst]
 	push eax
 	lea esi, [esp+40h]
 	mov eax, currentView
-	call sub_45B580
+	call listHorizon
 	mov edx, [esp+44h]
 	push edx
 	mov ebx, [esp+44h]
 	push ebx
 	lea esi, [esp+50h]
-	mov edi, dword_5222BC
-	call sub_46FDA0
+	mov edi, viewListFirst
+	call joinDrawLists
 	lea esi, [esp+40h]
 	movsd
 	movsd
@@ -143420,7 +143561,7 @@ loc_cockpit_old_mirror_rect:
 	mov eax, 1E6h
 
 loc_cockpit_mirror_rect_ready:
-	call sub_46FC70
+	call addMirrorClipWindow
 	add esp, 48h
 	pop ebp
 	pop edi
@@ -143431,7 +143572,8 @@ loc_cockpit_mirror_rect_ready:
 	ret
 ;drawWorldView endp
 
-sub_46FBC0: ;SUBROUTINE
+;Joins the polygons of the depth slots, far to near, to the end of a list. eax = list or 0, esi = resulting list
+appendSortedPolygons: ;SUBROUTINE
 	push ecx
 	push edx
 	push edi
@@ -143440,7 +143582,7 @@ sub_46FBC0: ;SUBROUTINE
 	mov edx, esi
 	mov ecx, eax
 	mov esi, esp
-	call sub_470FE0
+	call joinDepthSlots
 	test ecx, ecx
 	jnz loc_46FBE6
 	mov esi, esp
@@ -143466,7 +143608,7 @@ loc_46FBE6:
 	mov ebp, [ecx]
 	push ebp
 	lea esi, [esp+14h]
-	call sub_46FDA0
+	call joinDrawLists
 	pop ebx
 	mov esi, esp
 	mov edi, edx
@@ -143479,9 +143621,10 @@ loc_46FBE6:
 	pop edx
 	pop ecx
 	ret
-;sub_46FBC0 endp
+;appendSortedPolygons endp
 
-sub_46FC20: ;SUBROUTINE
+;As appendSortedPolygons, then empties the depth slots
+takeSortedPolygons: ;SUBROUTINE
 	push ecx
 	push edx
 	push edi
@@ -143490,14 +143633,14 @@ sub_46FC20: ;SUBROUTINE
 	mov edx, esi
 	mov ecx, eax
 	mov esi, esp
-	call sub_470FE0
+	call joinDepthSlots
 	test ecx, ecx
 	jnz loc_46FC4B
 
 loc_46FC36:
 	mov esi, esp
 	mov edi, edx
-	call sub_4713D0
+	call clearDepthSlots
 	movsd
 	movsd
 	mov eax, edx
@@ -143519,12 +143662,13 @@ loc_46FC4B:
 	mov ebp, [ecx]
 	push ebp
 	lea esi, [esp+14h]
-	call sub_46FDA0
+	call joinDrawLists
 	pop ebx
 	jmp loc_46FC36
-;sub_46FC20 endp
+;takeSortedPolygons endp
 
-sub_46FC70: ;SUBROUTINE
+;Puts an order at the front of the view list that limits drawing to the mirror and clears it. eax = left, edx = top, ebx = width, ecx = height
+addMirrorClipWindow: ;SUBROUTINE
 	push esi
 	push edi
 	sub esp, 4
@@ -143532,7 +143676,7 @@ sub_46FC70: ;SUBROUTINE
 	mov esi, edx
 	mov edx, 14h
 	mov eax, esp
-	call sub_46FE70
+	call hasDrawMemory
 	test eax, eax
 	jnz loc_46FC8F
 	add esp, 4
@@ -143543,9 +143687,9 @@ sub_46FC70: ;SUBROUTINE
 loc_46FC8F:
 	mov edx, 14h
 	mov eax, esp
-	call sub_46FEA0
+	call allocDrawMemory
 	mov eax, [esp]
-	mov edx, dword [dword_5222BC]
+	mov edx, dword [viewListFirst]
 	mov [eax], edx
 	mov eax, [esp]
 	mov dword [eax+4], 18h
@@ -143562,21 +143706,22 @@ loc_46FC8F:
 	add esi, ecx
 	mov [eax+10h], si
 	mov eax, [esp]
-	mov dword [dword_5222BC], eax
+	mov dword [viewListFirst], eax
 	add esp, 4
 	pop edi
 	pop esi
 	ret
-;sub_46FC70 endp
+;addMirrorClipWindow endp
 
-sub_46FCF0: ;SUBROUTINE
+;Closes the list made with addToDrawList. esi = resulting list
+endDrawList: ;SUBROUTINE
 	push edx
 	push edi
 	sub esp, 8
 	mov eax, esi
-	mov edx, dword [dword_5222CC]
+	mov edx, dword [openDrawListFirst]
 	mov [esp], edx
-	mov edx, dword [dword_5222C8]
+	mov edx, dword [openDrawListLast]
 	mov [esp+4], edx
 	test edx, edx
 	jnz loc_46FD1A
@@ -143599,21 +143744,22 @@ loc_46FD1A:
 	pop edi
 	pop edx
 	ret
-;sub_46FCF0 endp
+;endDrawList endp
 
-sub_46FD30: ;SUBROUTINE
+;Allocates an entry and adds it to the open list. eax = place for the address, edx = bytes, returns 0 when memory is full
+addToDrawList: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
-	call sub_46FEA0
+	call allocDrawMemory
 	test eax, eax
 	jz loc_46FD5A
-	cmp dword [dword_5222CC], 0
+	cmp dword [openDrawListFirst], 0
 	jz loc_46FD5C
-	mov eax, dword [dword_5222C8]
+	mov eax, dword [openDrawListLast]
 	mov edx, [ecx]
 	mov [eax], edx
 	mov eax, [ecx]
-	mov dword [dword_5222C8], eax
+	mov dword [openDrawListLast], eax
 	mov eax, 1
 
 loc_46FD5A:
@@ -143622,24 +143768,26 @@ loc_46FD5A:
 
 loc_46FD5C:
 	mov eax, [ecx]
-	mov dword [dword_5222CC], eax
+	mov dword [openDrawListFirst], eax
 	mov eax, [ecx]
-	mov dword [dword_5222C8], eax
+	mov dword [openDrawListLast], eax
 	mov eax, 1
 	pop ecx
 	ret
-;sub_46FD30 endp
+;addToDrawList endp
 
-sub_46FD80: ;SUBROUTINE
+;Starts an empty list for addToDrawList
+beginDrawList: ;SUBROUTINE
 	push edx
 	xor edx, edx
-	mov dword [dword_5222C8], edx
-	mov dword [dword_5222CC], edx
+	mov dword [openDrawListLast], edx
+	mov dword [openDrawListFirst], edx
 	pop edx
 	ret
-;sub_46FD80 endp
+;beginDrawList endp
 
-sub_46FDA0: ;SUBROUTINE
+;Joins two drawing lists, each may be empty. Stack: first and last entry of both lists, esi = resulting list
+joinDrawLists: ;SUBROUTINE
 	push ebx
 	push edx
 	push edi
@@ -143693,7 +143841,7 @@ loc_46FDD8:
 	pop edx
 	pop ebx
 	ret 10h
-;sub_46FDA0 endp
+;joinDrawLists endp
 
 sub_46FE10: ;SUBROUTINE
 	push edx
@@ -143727,7 +143875,8 @@ loc_46FE30:
 	ret
 ;sub_46FE10 endp
 
-sub_46FE50: ;SUBROUTINE
+;Makes an empty drawing list. esi = resulting list (first and last entry)
+makeEmptyDrawList: ;SUBROUTINE
 	push edx
 	push edi
 	sub esp, 8
@@ -143743,15 +143892,16 @@ sub_46FE50: ;SUBROUTINE
 	pop edi
 	pop edx
 	ret
-;sub_46FE50 endp
+;makeEmptyDrawList endp
 
-sub_46FE70: ;SUBROUTINE
+;Tells whether the drawing memory of the frame has room left and stores its free end at [eax], the size in edx is not looked at
+hasDrawMemory: ;SUBROUTINE
 	push ecx
-	mov edx, dword [dword_5222D8]
+	mov edx, dword [drawMemoryNext]
 	mov [eax], edx
 	mov eax, edx
-	mov edx, dword [dword_5222D4]
-	mov ecx, dword [dword_5222C4]
+	mov edx, dword [drawMemory]
+	mov ecx, dword [drawMemorySize]
 	sub eax, edx
 	cmp eax, ecx
 	jle loc_46FE91
@@ -143763,43 +143913,44 @@ loc_46FE91:
 	mov eax, 1
 	pop ecx
 	ret
-;sub_46FE70 endp
+;hasDrawMemory endp
 
-sub_46FEA0: ;SUBROUTINE
+;Takes edx bytes from the drawing memory of the frame, address to [eax]. Returns 0 when it is full
+allocDrawMemory: ;SUBROUTINE
 	push ebx
 	push ecx
-	mov ebx, dword [dword_5222D8]
+	mov ebx, dword [drawMemoryNext]
 	mov [eax], ebx
 	add ebx, edx
-	mov edx, dword [dword_5222D4]
+	mov edx, dword [drawMemory]
 	mov eax, ebx
-	mov ecx, dword [dword_5222C4]
+	mov ecx, dword [drawMemorySize]
 	sub eax, edx
 	cmp eax, ecx
 	jle loc_46FECB
 	xor eax, eax
-	mov dword [dword_5222D8], ebx
+	mov dword [drawMemoryNext], ebx
 	pop ecx
 	pop ebx
 	ret
 
 loc_46FECB:
 	mov eax, 1
-	mov dword [dword_5222D8], ebx
+	mov dword [drawMemoryNext], ebx
 	pop ecx
 	pop ebx
 	ret
-;sub_46FEA0 endp
+;allocDrawMemory endp
 
 sub_46FEE0: ;SUBROUTINE
 	push edx
-	mov eax, dword_5222C4
+	mov eax, drawMemorySize
 	call sub_430870
-	mov edx, dword [dword_5222C4]
-	mov dword [dword_5222D4], eax
+	mov edx, dword [drawMemorySize]
+	mov dword [drawMemory], eax
 	sub edx, 64h
-	mov dword [dword_5222D8], eax
-	mov dword [dword_5222C4], edx
+	mov dword [drawMemoryNext], eax
+	mov dword [drawMemorySize], edx
 	pop edx
 	ret
 ;sub_46FEE0 endp
@@ -143904,7 +144055,7 @@ loc_470025:
 
 loc_470038:
 	mov eax, ecx
-	call sub_470050
+	call cutToReplayCamera
 	pop ebp
 	pop edi
 	pop esi
@@ -143914,13 +144065,14 @@ loc_470038:
 	ret
 ;sub_46FF10 endp
 
-sub_470050: ;SUBROUTINE
+;Sets the camera from the order of the automatic replay cameras. eax = player
+cutToReplayCamera: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	push esi
 	mov ecx, eax
-	cmp dword [dword_540D94], 2
+	cmp dword [replayState], 2
 	jnz loc_470087
 	call rand_
 	mov edx, eax
@@ -143938,7 +144090,7 @@ loc_470080:
 	mov eax, ecx
 
 loc_470082:
-	call sub_44B280
+	call setCameraTilt
 
 loc_470087:
 	lea ebx, 0[ecx*4]
@@ -143947,7 +144099,7 @@ loc_470087:
 	mov edx, dword dword_5227BC[ebx]
 	mov eax, ecx
 	mov edx, dword dword_4D9584[edx*4]
-	call sub_44B5B0
+	call setCameraMode
 	mov eax, dword dword_5227BC[ebx]
 	cmp dword dword_4D9584[eax*4], 6
 	jz loc_4700EA
@@ -143978,30 +144130,31 @@ loc_4700E4:
 
 loc_4700EA:
 	mov eax, ecx
-	call sub_44D460
+	call startCameraAlongTrack
 	jmp loc_4700B7
-;sub_470050 endp
+;cutToReplayCamera endp
 
 off_470100: dd loc_47028B
 	dd loc_4702A6 ; jump table for switch statement
 	dd loc_470304
 	dd loc_470319
 
-sub_470110: ;SUBROUTINE
+;Handles the buttons on screen in a replay: pause, speed, exit and camera
+handleReplayControls: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	push esi
 	push edi
 	push ebp
-	mov eax, dword [dword_52279C]
-	mov edx, dword dword_4D9560[eax*4]
+	mov eax, dword [replayCameraChoice]
+	mov edx, dword replayCameraModes[eax*4]
 	mov esi, 1
 	cmp edx, 5
 	jnz loc_47013F
 	cmp byte [cameraMode], 7
 	jnz loc_47013F
-	mov dword [dword_52279C], 4
+	mov dword [replayCameraChoice], 4
 
 loc_47013F:
 	cmp dword [playMode], 1
@@ -144014,7 +144167,7 @@ loc_47014D:
 	jle loc_4701B2
 	cmp dword [dword_5227A8], 0
 	jz loc_4701B2
-	mov dword [dword_52279C], edi
+	mov dword [replayCameraChoice], edi
 	xor ecx, ecx
 	test esi, esi
 	jle loc_4701B2
@@ -144025,16 +144178,16 @@ loc_47016E:
 	xor edx, edx
 	mov dword dword_5227B0[ebx], eax
 	mov eax, ecx
-	call sub_44B280
-	mov edx, dword [dword_52279C]
+	call setCameraTilt
+	mov edx, dword [replayCameraChoice]
 	mov eax, ecx
-	mov edx, dword dword_4D9560[edx*4]
-	call sub_44B5B0
-	mov edx, dword [dword_52279C]
-	cmp dword dword_4D9560[edx*4], 6
+	mov edx, dword replayCameraModes[edx*4]
+	call setCameraMode
+	mov edx, dword [replayCameraChoice]
+	cmp dword replayCameraModes[edx*4], 6
 	jnz loc_4701AA
 	mov eax, ecx
-	call sub_44D460
+	call startCameraAlongTrack
 
 loc_4701AA:
 	inc ecx
@@ -144054,7 +144207,7 @@ loc_4701C6:
 	mov dword [dword_5227A4], esi
 
 loc_4701CC:
-	cmp dword [dword_540F2C], 0 ; jumptable 00470284 default case
+	cmp dword [replayPaused], 0 ; jumptable 00470284 default case
 	jnz loc_4703B8
 	pop ebp
 	pop edi
@@ -144067,15 +144220,15 @@ loc_4701CC:
 loc_4701E0:
 	mov edx, 1
 	mov eax, 3
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jz loc_47021A
-	mov ecx, dword [dword_5227A0]
+	mov ecx, dword [replayButton]
 	test ecx, ecx
 	jle loc_4701CC ; jumptable 00470284 default case
 	lea ebx, [ecx-1]
-	mov dword [dword_5227A0], ebx
-	cmp dword [dword_540F2C], 0
+	mov dword [replayButton], ebx
+	cmp dword [replayPaused], 0
 	jnz loc_4703B8
 	pop ebp
 	pop edi
@@ -144088,15 +144241,15 @@ loc_4701E0:
 loc_47021A:
 	mov edx, 1
 	mov eax, 4
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jz loc_470254
-	mov eax, dword [dword_5227A0]
+	mov eax, dword [replayButton]
 	cmp eax, 3
 	jge loc_4701CC ; jumptable 00470284 default case
 	lea edx, [eax+1]
-	mov dword [dword_5227A0], edx
-	cmp dword [dword_540F2C], 0
+	mov dword [replayButton], edx
+	cmp dword [replayPaused], 0
 	jnz loc_4703B8
 	pop ebp
 	pop edi
@@ -144109,18 +144262,18 @@ loc_47021A:
 loc_470254:
 	mov edx, 1
 	mov eax, 5
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jz loc_4701CC ; jumptable 00470284 default case
 	mov dword [dword_5227A4], 8
-	mov edx, dword [dword_5227A0]
+	mov edx, dword [replayButton]
 	cmp edx, 3 ; switch 4 cases
 	ja loc_4701CC ; jumptable 00470284 default case
 	jmp off_470100[edx*4] ; switch jump
 
 loc_47028B:
-	xor byte [dword_522790], 1 ; jumptable 00470284 case 0
-	cmp dword [dword_540F2C], 0
+	xor byte [replayPauseButton], 1 ; jumptable 00470284 case 0
+	cmp dword [replayPaused], 0
 	jnz loc_4703B8
 	pop ebp
 	pop edi
@@ -144131,7 +144284,7 @@ loc_47028B:
 	ret
 
 loc_4702A6:
-	mov edx, dword [dword_522794] ; jumptable 00470284 case 1
+	mov edx, dword [replaySpeed] ; jumptable 00470284 case 1
 	mov ebp, dword [playMode]
 	inc edx
 	cmp ebp, 1
@@ -144140,8 +144293,8 @@ loc_4702A6:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
-	mov dword [dword_522794], edx
-	cmp dword [dword_540F2C], 0
+	mov dword [replaySpeed], edx
+	cmp dword [replayPaused], 0
 	jnz loc_4703B8
 	pop ebp
 	pop edi
@@ -144156,8 +144309,8 @@ loc_4702DE:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
-	mov dword [dword_522794], edx
-	cmp dword [dword_540F2C], 0
+	mov dword [replaySpeed], edx
+	cmp dword [replayPaused], 0
 	jnz loc_4703B8
 	pop ebp
 	pop edi
@@ -144170,20 +144323,20 @@ loc_4702DE:
 loc_470304:
 	mov edi, 1 ; jumptable 00470284 case 2
 	mov esi, 18h
-	mov dword [dword_522798], edi
+	mov dword [replayExitButton], edi
 	jmp loc_4701C6
 
 loc_470319:
 	mov ecx, 1 ; jumptable 00470284 case 3
-	mov edx, dword [dword_52279C]
+	mov edx, dword [replayCameraChoice]
 	mov dword [dword_5227A8], ecx
 	add edx, ecx
 	mov ecx, 8
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
-	mov dword [dword_52279C], edx
-	mov ebx, dword dword_4D9560[edx*4]
+	mov dword [replayCameraChoice], edx
+	mov ebx, dword replayCameraModes[edx*4]
 	mov dword [dword_5227AC], edx
 	cmp ebx, 0Ah
 	jnz loc_4701CC ; jumptable 00470284 default case
@@ -144197,19 +144350,19 @@ loc_470365:
 	add ecx, 14h
 	mov edx, dword [stepCounter]
 	xor ebp, ebp
-	mov dword dword_52279C[ecx], edi
+	mov dword replayCameraChoice[ecx], edi
 	mov eax, ebx
 	mov dword dword_5227A4[ecx], ebp
 	sub edx, 200h
 	mov dword dword_5227A8[ecx], ebp
 	add ebx, edi
-	mov dword dword_5227A0[ecx], edx
+	mov dword replayButton[ecx], edx
 	mov edx, dword dword_4D9584[ebp*4]
 	mov dword dword_5227AC[ecx], ebp
-	call sub_44B5B0
+	call setCameraMode
 	cmp ebx, esi
 	jl loc_470365
-	cmp dword [dword_540F2C], 0
+	cmp dword [replayPaused], 0
 	jnz loc_4703B8
 	pop ebp
 	pop edi
@@ -144228,11 +144381,12 @@ loc_4703B8:
 	pop ecx
 	pop ebx
 	ret
-;sub_470110 endp
+;handleReplayControls endp
 
-sub_4703D0: ;SUBROUTINE
+;eax = car: records the input of its player, or replaces it with the recorded one
+recordOrReplayInput: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_540D94]
+	mov edx, dword [replayState]
 	test edx, edx
 	jz loc_4703E0
 	cmp edx, 1
@@ -144240,18 +144394,19 @@ sub_4703D0: ;SUBROUTINE
 
 loc_4703E0:
 	mov eax, [eax+1ECh]
-	call sub_470670
+	call recordInput
 	pop edx
 	ret
 
 loc_4703ED:
 	mov eax, [eax+1ECh]
-	call sub_4704E0
+	call replayInput
 	pop edx
 	ret
-;sub_4703D0 endp
+;recordOrReplayInput endp
 
-sub_470400: ;SUBROUTINE
+;Reads replay.rpy
+loadReplay: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -144271,7 +144426,7 @@ sub_470400: ;SUBROUTINE
 	mov ecx, [esp+58h]
 	test ecx, ecx
 	jnz loc_470446
-	mov dword [dword_540D94], ecx
+	mov dword [replayState], ecx
 	add esp, 5Ch
 	pop edx
 	pop ecx
@@ -144280,19 +144435,20 @@ sub_470400: ;SUBROUTINE
 
 loc_470446:
 	mov ebx, [esp+54h]
-	mov edx, dword_5227D8
+	mov edx, replayFile
 	mov eax, ecx
 	call sub_487958
 	mov eax, [esp+58h]
-	call sub_487950
+	call closeFile
 	add esp, 5Ch
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_470400 endp
+;loadReplay endp
 
-sub_470470: ;SUBROUTINE
+;Writes the race settings and the recorded input to replay.rpy
+saveReplay: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -144303,23 +144459,23 @@ sub_470470: ;SUBROUTINE
 	lea eax, [esp+4]
 	push eax
 	call sprintf_
-	mov edx, dword [dword_540D94]
+	mov edx, dword [replayState]
 	add esp, 8
 	test edx, edx
 	jnz loc_47049E
 	mov eax, dword [stepCounter]
-	mov dword [dword_4D955C], eax
+	mov dword [replayLength], eax
 
 loc_47049E:
 	mov ecx, 16Ch
-	mov edi, dword_5227D8
+	mov edi, replayFile
 	mov esi, dword_5121F8
 	mov ebx, 1E5B4h
-	mov edx, dword_5227D8
+	mov edx, replayFile
 	rep movsd
-	mov eax, dword [dword_4D955C]
+	mov eax, dword [replayLength]
 	mov ecx, 2
-	mov dword [dword_522D88], eax
+	mov dword [replayFileLength], eax
 	mov eax, esp
 	mov dword [dword_5227F4], ecx
 	call sub_4875B0
@@ -144330,9 +144486,10 @@ loc_47049E:
 	pop ecx
 	pop ebx
 	ret
-;sub_470470 endp
+;saveReplay endp
 
-sub_4704E0: ;SUBROUTINE
+;Gives the input of the next step from the replay. eax = player
+replayInput: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -144340,21 +144497,21 @@ sub_4704E0: ;SUBROUTINE
 	push ebp
 	sub esp, 80h
 	mov edx, eax
-	cmp dword dword_522370[eax*4], 0
+	cmp dword replayBlockPosition[eax*4], 0
 	jnz loc_470592
-	mov eax, dword [dword_540D90]
-	cmp byte byte_522D8C[eax], 0
+	mov eax, dword [replayReadPosition]
+	cmp byte replayData[eax], 0
 	jnz loc_470571
-	mov dword [dword_540D94], 4
+	mov dword [replayState], 4
 
 loc_470513:
-	mov ebp, dword dword_522370[edx*4]
+	mov ebp, dword replayBlockPosition[edx*4]
 	inc ebp
 	mov eax, dword [playMode]
-	mov dword dword_522370[edx*4], ebp
+	mov dword replayBlockPosition[edx*4], ebp
 	cmp eax, 2
 	jl loc_470615
-	cmp edx, dword [dword_51220C]
+	cmp edx, dword [localRacer]
 	jnz loc_470615
 
 loc_47053C:
@@ -144369,7 +144526,7 @@ loc_470550:
 
 loc_470555:
 	shl edx, 2
-	cmp dword dword_522370[edx], 20h
+	cmp dword replayBlockPosition[edx], 20h
 	jz loc_470657
 	add esp, 80h
 	pop ebp
@@ -144382,7 +144539,7 @@ loc_470555:
 loc_470571:
 	push edi
 	lea esi, [esp+4]
-	call sub_470730
+	call unpackReplayBlock
 	mov esi, edx
 	shl esi, 7
 	mov ecx, 20h
@@ -144392,11 +144549,11 @@ loc_470571:
 	pop edi
 
 loc_470592:
-	mov ebx, dword [dword_540D94]
+	mov ebx, dword [replayState]
 	cmp ebx, 2
 	jnz loc_4705ED
 	mov ecx, edx
-	mov eax, dword dword_522370[edx*4]
+	mov eax, dword replayBlockPosition[edx*4]
 	shl ecx, 7
 	mov bl, byte byte_522390[ecx+eax]
 	sub bl, 40h
@@ -144439,7 +144596,7 @@ loc_470615:
 
 loc_470657:
 	xor esi, esi
-	mov dword dword_522370[edx], esi
+	mov dword replayBlockPosition[edx], esi
 	add esp, 80h
 	pop ebp
 	pop esi
@@ -144447,9 +144604,10 @@ loc_470657:
 	pop ecx
 	pop ebx
 	ret
-;sub_4704E0 endp
+;replayInput endp
 
-sub_470670: ;SUBROUTINE
+;Stores the input of one step in the replay. eax = player
+recordInput: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -144466,7 +144624,7 @@ sub_470670: ;SUBROUTINE
 	lea ecx, 0[ebx*4]
 	mov esi, ebx
 	shl esi, 7
-	mov ebx, dword dword_522370[ecx]
+	mov ebx, dword replayBlockPosition[ecx]
 	xor edx, edx
 	add eax, 40h
 	mov dl, byte [byte_512A39]
@@ -144487,7 +144645,7 @@ sub_470670: ;SUBROUTINE
 	lea edx, [ebx+1]
 	mov byte byte_5223D0[esi+ebx], al
 	mov al, byte [byte_512A3B]
-	mov dword dword_522370[ecx], edx
+	mov dword replayBlockPosition[ecx], edx
 	mov byte byte_5223F0[esi+ebx], al
 	cmp edx, 20h
 	jz loc_470704
@@ -144502,31 +144660,32 @@ loc_470704:
 	sub esp, 80h
 	xor edi, edi
 	lea esi, byte byte_522390[esi]
-	mov dword dword_522370[ecx], edi
+	mov dword replayBlockPosition[ecx], edi
 	mov ecx, edx
 	mov edi, esp
 	rep movsd
-	call sub_4708F0
+	call packReplayBlock
 	pop edi
 	pop esi
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_470670 endp
+;recordInput endp
 
-sub_470730: ;SUBROUTINE
+;esi = destination: unpacks the next 32 steps of input
+unpackReplayBlock: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	push edi
 	sub esp, 0A4h
 	mov edx, esi
-	mov esi, dword [dword_540D90]
+	mov esi, dword [replayReadPosition]
 	xor ecx, ecx
 	lea edi, [esp+80h]
-	mov cl, byte byte_522D8C[esi]
-	add esi, byte_522D8C
+	mov cl, byte replayData[esi]
+	add esi, replayData
 	push edi
 	mov eax, ecx
 	shr ecx, 2
@@ -144538,7 +144697,7 @@ sub_470730: ;SUBROUTINE
 	lea eax, [esp+80h]
 	mov ecx, 20h
 	mov edi, esp
-	call sub_470C50
+	call unpackRunLengths
 	mov esi, eax
 	push edi
 	mov eax, ecx
@@ -144549,16 +144708,16 @@ sub_470730: ;SUBROUTINE
 	rep movsb
 	pop edi
 	xor eax, eax
-	mov ecx, dword [dword_540D90]
+	mov ecx, dword [replayReadPosition]
 	mov al, [esp+80h]
-	mov esi, byte_522D8C
+	mov esi, replayData
 	add ecx, eax
 	lea edi, [esp+80h]
-	mov dword [dword_540D90], ecx
+	mov dword [replayReadPosition], ecx
 	mov eax, ecx
 	xor ecx, ecx
 	add esi, eax
-	mov cl, byte byte_522D8C[eax]
+	mov cl, byte replayData[eax]
 	push edi
 	mov eax, ecx
 	shr ecx, 2
@@ -144570,7 +144729,7 @@ sub_470730: ;SUBROUTINE
 	lea eax, [esp+80h]
 	mov ecx, 20h
 	lea edi, [esp+20h]
-	call sub_470C50
+	call unpackRunLengths
 	mov esi, eax
 	push edi
 	mov eax, ecx
@@ -144581,15 +144740,15 @@ sub_470730: ;SUBROUTINE
 	rep movsb
 	pop edi
 	xor eax, eax
-	mov ebx, dword [dword_540D90]
+	mov ebx, dword [replayReadPosition]
 	mov al, [esp+80h]
-	mov esi, byte_522D8C
+	mov esi, replayData
 	add ebx, eax
 	xor ecx, ecx
 	lea edi, [esp+80h]
-	mov cl, byte byte_522D8C[ebx]
+	mov cl, byte replayData[ebx]
 	add esi, ebx
-	mov dword [dword_540D90], ebx
+	mov dword [replayReadPosition], ebx
 	push edi
 	mov eax, ecx
 	shr ecx, 2
@@ -144601,7 +144760,7 @@ sub_470730: ;SUBROUTINE
 	lea eax, [esp+80h]
 	mov ecx, 20h
 	lea edi, [esp+40h]
-	call sub_470C50
+	call unpackRunLengths
 	mov esi, eax
 	push edi
 	mov eax, ecx
@@ -144612,14 +144771,14 @@ sub_470730: ;SUBROUTINE
 	rep movsb
 	pop edi
 	xor eax, eax
-	mov esi, dword [dword_540D90]
+	mov esi, dword [replayReadPosition]
 	mov al, [esp+80h]
 	add esi, eax
 	xor ecx, ecx
-	mov dword [dword_540D90], esi
+	mov dword [replayReadPosition], esi
 	mov eax, esi
-	mov cl, byte byte_522D8C[esi]
-	mov esi, byte_522D8C
+	mov cl, byte replayData[esi]
+	mov esi, replayData
 	lea edi, [esp+80h]
 	add esi, eax
 	push edi
@@ -144633,7 +144792,7 @@ sub_470730: ;SUBROUTINE
 	lea eax, [esp+80h]
 	mov ecx, 20h
 	lea edi, [esp+60h]
-	call sub_470C50
+	call unpackRunLengths
 	mov esi, eax
 	push edi
 	mov eax, ecx
@@ -144644,12 +144803,12 @@ sub_470730: ;SUBROUTINE
 	rep movsb
 	pop edi
 	xor eax, eax
-	mov edi, dword [dword_540D90]
+	mov edi, dword [replayReadPosition]
 	mov al, [esp+80h]
 	mov ecx, 20h
 	add edi, eax
 	mov esi, esp
-	mov dword [dword_540D90], edi
+	mov dword [replayReadPosition], edi
 	mov edi, edx
 	rep movsd
 	mov eax, edx
@@ -144659,20 +144818,21 @@ sub_470730: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_470730 endp
+;unpackReplayBlock endp
 
-sub_4708F0: ;SUBROUTINE
+;stack = 32 steps of input (128 bytes): packs them behind the recorded data, or stops recording when it is full
+packReplayBlock: ;SUBROUTINE
 	push edi
 	push ebp
 	sub esp, 24h
-	mov eax, dword [dword_540D8C]
+	mov eax, dword [replayWritePosition]
 	add eax, 80h
 	cmp eax, 1E000h
 	jl loc_470923
 	mov eax, dword [stepCounter]
 	mov edi, 1
-	mov dword [dword_4D955C], eax
-	mov dword [dword_540D94], edi
+	mov dword [replayLength], eax
+	mov dword [replayState], edi
 	add esp, 24h
 	pop ebp
 	pop edi
@@ -144686,7 +144846,7 @@ loc_470923:
 	lea eax, [esp+40h]
 	mov ecx, 21h
 	lea edi, [esp+10h]
-	call sub_470CC0
+	call packRunLengths
 	mov esi, eax
 	push edi
 	mov eax, ecx
@@ -144696,10 +144856,10 @@ loc_470923:
 	and cl, 3
 	rep movsb
 	pop edi
-	mov edi, byte_522D8C
+	mov edi, replayData
 	lea esi, [esp+10h]
 	xor ecx, ecx
-	mov edx, dword [dword_540D8C]
+	mov edx, dword [replayWritePosition]
 	mov cl, [esp+10h]
 	add edi, edx
 	push edi
@@ -144711,13 +144871,13 @@ loc_470923:
 	rep movsb
 	pop edi
 	xor eax, eax
-	mov ecx, dword [dword_540D8C]
+	mov ecx, dword [replayWritePosition]
 	mov al, [esp+10h]
 	lea edi, [esp+10h]
 	add ecx, eax
 	lea eax, [esp+60h]
-	mov dword [dword_540D8C], ecx
-	call sub_470CC0
+	mov dword [replayWritePosition], ecx
+	call packRunLengths
 	mov ecx, 21h
 	mov esi, eax
 	push edi
@@ -144728,10 +144888,10 @@ loc_470923:
 	and cl, 3
 	rep movsb
 	pop edi
-	mov edi, byte_522D8C
+	mov edi, replayData
 	lea esi, [esp+10h]
 	xor ecx, ecx
-	mov ebx, dword [dword_540D8C]
+	mov ebx, dword [replayWritePosition]
 	mov cl, [esp+10h]
 	add edi, ebx
 	push edi
@@ -144744,13 +144904,13 @@ loc_470923:
 	pop edi
 	mov ecx, 21h
 	xor eax, eax
-	mov esi, dword [dword_540D8C]
+	mov esi, dword [replayWritePosition]
 	mov al, [esp+10h]
 	lea edi, [esp+10h]
 	add esi, eax
 	lea eax, [esp+80h]
-	mov dword [dword_540D8C], esi
-	call sub_470CC0
+	mov dword [replayWritePosition], esi
+	call packRunLengths
 	mov esi, eax
 	push edi
 	mov eax, ecx
@@ -144760,10 +144920,10 @@ loc_470923:
 	and cl, 3
 	rep movsb
 	pop edi
-	mov edi, byte_522D8C
+	mov edi, replayData
 	lea esi, [esp+10h]
 	xor ecx, ecx
-	mov ebp, dword [dword_540D8C]
+	mov ebp, dword [replayWritePosition]
 	mov cl, [esp+10h]
 	add edi, ebp
 	push edi
@@ -144776,13 +144936,13 @@ loc_470923:
 	pop edi
 	mov ecx, 21h
 	xor eax, eax
-	mov edx, dword [dword_540D8C]
+	mov edx, dword [replayWritePosition]
 	mov al, [esp+10h]
 	lea edi, [esp+10h]
 	add edx, eax
 	lea eax, [esp+0A0h]
-	mov dword [dword_540D8C], edx
-	call sub_470CC0
+	mov dword [replayWritePosition], edx
+	call packRunLengths
 	mov esi, eax
 	push edi
 	mov eax, ecx
@@ -144792,10 +144952,10 @@ loc_470923:
 	and cl, 3
 	rep movsb
 	pop edi
-	mov edi, byte_522D8C
+	mov edi, replayData
 	lea esi, [esp+10h]
 	xor ecx, ecx
-	mov ebx, dword [dword_540D8C]
+	mov ebx, dword [replayWritePosition]
 	mov cl, [esp+10h]
 	add edi, ebx
 	push edi
@@ -144807,10 +144967,10 @@ loc_470923:
 	rep movsb
 	pop edi
 	xor eax, eax
-	mov esi, dword [dword_540D8C]
+	mov esi, dword [replayWritePosition]
 	mov al, [esp+10h]
 	add esi, eax
-	mov dword [dword_540D8C], esi
+	mov dword [replayWritePosition], esi
 	pop ebx
 	pop ecx
 	pop edx
@@ -144819,14 +144979,15 @@ loc_470923:
 	pop ebp
 	pop edi
 	ret 80h
-;sub_4708F0 endp
+;packReplayBlock endp
 
-sub_470AC0: ;SUBROUTINE
-	cmp dword [dword_540D94], 1
+;Saves the replay when the race was recorded
+finishReplay: ;SUBROUTINE
+	cmp dword [replayState], 1
 	jle loc_470ADC
 
 loc_470AC9:
-	cmp dword [dword_540D94], 1
+	cmp dword [replayState], 1
 	jle locret_470ADB
 	cmp dword [playMode], 2
 	jge loc_470AE3
@@ -144835,7 +144996,7 @@ locret_470ADB:
 	ret
 
 loc_470ADC:
-	call sub_470470
+	call saveReplay
 	jmp loc_470AC9
 
 loc_470AE3:
@@ -144844,13 +145005,14 @@ loc_470AE3:
 	mov dword [playMode], esi
 	pop esi
 	ret
-;sub_470AC0 endp
+;finishReplay endp
 
-sub_470AF0: ;SUBROUTINE
+;Starts recording or playback of the replay from its beginning and clears the replay controls
+resetReplay: ;SUBROUTINE
 	push edx
 	push esi
 	push ebp
-	mov edx, dword [dword_540D94]
+	mov edx, dword [replayState]
 	push ecx
 	push ebx
 	test edx, edx
@@ -144862,12 +145024,12 @@ loc_470AFF:
 loc_470B01:
 	inc eax
 	xor bl, bl
-	mov byte (dword_522D88+3)[eax], bl
+	mov byte (replayFileLength+3)[eax], bl
 	cmp eax, 1E000h
 	jl loc_470B01
 	xor ebp, ebp
-	mov dword [dword_540D90], ebp
-	mov dword [dword_540D8C], ebp
+	mov dword [replayReadPosition], ebp
+	mov dword [replayWritePosition], ebp
 
 loc_470B1F:
 	xor eax, eax
@@ -144876,11 +145038,11 @@ loc_470B1F:
 
 loc_470B28:
 	add eax, 14h
-	mov dword dword_5227A0[eax], ecx
+	mov dword replayButton[eax], ecx
 	mov dword dword_5227A4[eax], ecx
 	mov dword dword_5227A8[eax], ecx
 	mov dword dword_5227AC[eax], ecx
-	mov dword dword_52279C[eax], ebx
+	mov dword replayCameraChoice[eax], ebx
 	cmp eax, 28h
 	jnz loc_470B28
 	xor eax, eax
@@ -144893,7 +145055,7 @@ loc_470B52:
 	mov dword dword_52236C[eax], esi
 	cmp eax, 20h
 	jnz loc_470B52
-	mov dword [dword_540D94], edx
+	mov dword [replayState], edx
 	pop ebp
 	pop esi
 	pop edx
@@ -144905,15 +145067,15 @@ loc_470B6C:
 	cmp edx, 2
 	jl loc_470B1F
 	xor ecx, ecx
-	mov dword [dword_522790], ecx
-	mov dword [dword_522798], ecx
-	mov dword [dword_5227A0], ecx
+	mov dword [replayPauseButton], ecx
+	mov dword [replayExitButton], ecx
+	mov dword [replayButton], ecx
 	mov dword [dword_5227A4], ecx
 	mov dword [dword_5227A8], ecx
-	mov dword [dword_540D90], ecx
+	mov dword [replayReadPosition], ecx
 	cmp edx, 4
 	jnz loc_470BBD
-	cmp dword [dword_52279C], 0
+	cmp dword [replayCameraChoice], 0
 	jz loc_470BB9
 	mov eax, 1
 
@@ -144928,15 +145090,16 @@ loc_470BB9:
 loc_470BBD:
 	mov ebx, 2
 	mov dword [dword_5227AC], ecx
-	mov dword [dword_52279C], ecx
-	mov dword [dword_522794], ebx
+	mov dword [replayCameraChoice], ecx
+	mov dword [replaySpeed], ebx
 	jmp loc_470B1F
-;sub_470AF0 endp
+;resetReplay endp
 
-sub_470BE0: ;SUBROUTINE
+;Chooses recording or playback for the race and loads the replay with its race settings
+setUpReplay: ;SUBROUTINE
 	sub esp, 2Ch
 	mov eax, dword [dword_512214]
-	mov dword [dword_540D94], eax
+	mov dword [replayState], eax
 	cmp eax, 2
 	jz loc_470BF6
 	add esp, 2Ch
@@ -144948,29 +145111,30 @@ loc_470BF6:
 	push ecx
 	mov ecx, 0Bh
 	lea edi, [esp+0Ch]
-	mov esi, dword_512234
+	mov esi, languageNumber
 	rep movsd
 	mov ecx, 16Ch
 	mov edi, dword_5121F8
-	mov esi, dword_5227D8
-	call sub_470400
+	mov esi, replayFile
+	call loadReplay
 	rep movsd
 	mov ecx, 0Bh
 	lea esi, [esp+0Ch]
-	mov edi, dword_512234
+	mov edi, languageNumber
 	rep movsd
-	mov eax, dword [dword_522D88]
+	mov eax, dword [replayFileLength]
 	xor ecx, ecx
-	mov dword [dword_4D955C], eax
-	mov dword [dword_540D90], ecx
+	mov dword [replayLength], eax
+	mov dword [replayReadPosition], ecx
 	pop ecx
 	pop esi
 	pop edi
 	add esp, 2Ch
 	ret
-;sub_470BE0 endp
+;setUpReplay endp
 
-sub_470C50: ;SUBROUTINE
+;eax = packed data: returns the unpacked data
+unpackRunLengths: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -145028,9 +145192,10 @@ loc_470CA8:
 	inc edx
 	mov byte (dword_52234C+3)[eax], cl
 	jmp loc_470C94
-;sub_470C50 endp
+;unpackRunLengths endp
 
-sub_470CC0: ;SUBROUTINE
+;eax = 32 bytes: returns them packed, runs of 3 and more as 0FFh, count, value
+packRunLengths: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -145060,9 +145225,9 @@ loc_470CE4:
 	jl loc_470D1D
 	add eax, 3
 	mov dh, 0FFh
-	mov byte (dword_540D94+3)[eax], bl
-	mov byte (dword_540D94+2)[eax], dl
-	mov byte (dword_540D94+1)[eax], dh
+	mov byte (replayState+3)[eax], bl
+	mov byte (replayState+2)[eax], dl
+	mov byte (replayState+1)[eax], dh
 
 loc_470D00:
 	cmp ecx, 20h
@@ -145086,11 +145251,11 @@ loc_470D1D:
 loc_470D23:
 	inc eax
 	inc esi
-	mov byte (dword_540D94+3)[eax], bl
+	mov byte (replayState+3)[eax], bl
 	cmp esi, edx
 	jl loc_470D23
 	jmp loc_470D00
-;sub_470CC0 endp
+;packRunLengths endp
 
 sub_470D40: ;SUBROUTINE
 	push ebx
@@ -145212,7 +145377,8 @@ loc_470D95:
 	ret
 ;sub_470D40 endp
 
-sub_470E70: ;SUBROUTINE
+;eax, edx = points, ebx = limit: 1 when they are closer on the ground plane (larger of dx, dz plus a quarter of the other, height is ignored)
+isWithinDistance: ;SUBROUTINE
 	push ecx
 	push esi
 	mov esi, eax
@@ -145265,9 +145431,10 @@ loc_470EBA:
 	pop esi
 	pop ecx
 	ret
-;sub_470E70 endp
+;isWithinDistance endp
 
-sub_470EC0: ;SUBROUTINE
+;eax = pointer to a text pointer: skips comments between slashes, returns the next whole number of the text and moves the pointer behind it
+readNextNumber: ;SUBROUTINE
 	push ecx
 	push edx
 	push esi
@@ -145323,7 +145490,7 @@ loc_470F0B:
 	pop edx
 	pop ecx
 	ret
-;sub_470EC0 endp
+;readNextNumber endp
 
 sub_470F30: ;SUBROUTINE
 	cmp al, 30h
@@ -145347,10 +145514,10 @@ loc_470F43:
 ;sub_470F30 endp
 
 sub_470F50: ;SUBROUTINE
-	mov eax, dword [dword_540EFC]
-	call sub_4848FC
-	mov eax, dword [dword_540F00]
-	jmp sub_4848FC
+	mov eax, dword [depthSlotFirst]
+	call freeMemory
+	mov eax, dword [depthSlotLast]
+	jmp freeMemory
 ;sub_470F50 endp
 
 sub_470F70: ;SUBROUTINE
@@ -145366,16 +145533,16 @@ sub_470F70: ;SUBROUTINE
 	mov dword [dword_4DB1D8], edx
 	mov edx, 1360h
 	mov dword [dword_4DB1DC], ecx
-	call sub_484498
+	call allocateMemory
 	mov ebx, aCNfs2seGameC_6 ; "c:\\nfs2se\\game\\common\\risk.c"
 	mov edx, 1360h
-	mov dword [dword_540EFC], eax
+	mov dword [depthSlotFirst], eax
 	mov eax, aTailZSortingBu ; "Tail z sorting buffers"
 	mov dword [dword_4DB1D8], ebx
 	xor ebx, ebx
 	mov dword [dword_4DB1DC], esi
-	call sub_484498
-	mov dword [dword_540F00], eax
+	call allocateMemory
+	mov dword [depthSlotLast], eax
 	pop esi
 	pop edx
 	pop ecx
@@ -145383,14 +145550,15 @@ sub_470F70: ;SUBROUTINE
 	ret
 ;sub_470F70 endp
 
-sub_470FE0: ;SUBROUTINE
+;esi = result list: links the polygons of all depth slots into one list, farthest first
+joinDepthSlots: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	push edi
 	push ebp
 	sub esp, 0Ch
-	mov ebp, dword [dword_540EFC]
+	mov ebp, dword [depthSlotFirst]
 	mov [esp+8], esi
 	xor ecx, ecx
 	xor eax, eax
@@ -145412,7 +145580,7 @@ loc_471000:
 	movsd
 	movsd
 	mov eax, [esp+8]
-	mov dword [dword_540EFC], ebp
+	mov dword [depthSlotFirst], ebp
 	add esp, 0Ch
 	pop ebp
 	pop edi
@@ -145422,7 +145590,7 @@ loc_471000:
 	ret
 
 loc_47102C:
-	mov edx, dword [dword_540F00]
+	mov edx, dword [depthSlotLast]
 	add edx, eax
 	mov esi, [edx]
 	mov [esi], ebx
@@ -145434,7 +145602,7 @@ loc_47103E:
 	mov edx, ebp
 	mov ebx, [edx+eax]
 	jmp loc_471000
-;sub_470FE0 endp
+;joinDepthSlots endp
 
 sub_471050: ;SUBROUTINE
 	push esi
@@ -145492,7 +145660,7 @@ loc_4710AE:
 	mov eax, 4D7h ;Polygons deeper than 620 m were left out: they share the last depth slot, the depth test orders them
 
 loc_depth_slot_0:
-	mov edx, dword [dword_540EFC]
+	mov edx, dword [depthSlotFirst]
 	lea ecx, 0[eax*4]
 	add edx, ecx
 	mov eax, [edx]
@@ -145514,7 +145682,7 @@ loc_47111A:
 loc_471146:
 	mov eax, [esp+18h]
 	mov [edx], eax
-	mov eax, dword [dword_540F00]
+	mov eax, dword [depthSlotLast]
 	add ecx, eax
 	mov eax, [esp+1Ch]
 	mov [ecx], eax
@@ -145585,7 +145753,7 @@ loc_4711CC:
 
 loc_depth_slot_1:
 	lea edx, 0[eax*4]
-	mov eax, dword [dword_540EFC]
+	mov eax, dword [depthSlotFirst]
 	add eax, edx
 	mov ecx, [eax]
 	test ecx, ecx
@@ -145604,7 +145772,7 @@ loc_471233:
 loc_47125F:
 	mov [edi], ecx
 	mov [eax], edi
-	mov eax, dword [dword_540F00]
+	mov eax, dword [depthSlotLast]
 	mov [edx+eax], edi
 	jmp loc_471233
 
@@ -145703,7 +145871,7 @@ loc_47130D:
 
 loc_depth_slot_2:
 	lea ecx, 0[edx*4]
-	mov edx, dword [dword_540EFC]
+	mov edx, dword [depthSlotFirst]
 	add edx, ecx
 	mov esi, [edx]
 	test esi, esi
@@ -145715,16 +145883,17 @@ loc_depth_slot_2:
 loc_471379:
 	mov [eax], esi
 	mov [edx], eax
-	mov edx, dword [dword_540F00]
+	mov edx, dword [depthSlotLast]
 	mov [ecx+edx], eax
 	jmp loc_4712E9
 ;sortPolygonsByDepth endp
 
-sub_471390: ;SUBROUTINE
+;eax = depth slot, edx = polygon: puts the polygon at the front of the slot
+addToDepthSlot: ;SUBROUTINE
 	push ebx
 	push ecx
 	lea ecx, 0[eax*4]
-	mov eax, dword [dword_540EFC]
+	mov eax, dword [depthSlotFirst]
 	add eax, ecx
 	mov ebx, [eax]
 	test ebx, ebx
@@ -145738,29 +145907,32 @@ sub_471390: ;SUBROUTINE
 loc_4713AD:
 	mov [edx], ebx
 	mov [eax], edx
-	mov eax, dword [dword_540F00]
+	mov eax, dword [depthSlotLast]
 	mov [ecx+eax], edx
 	pop ecx
 	pop ebx
 	ret
-;sub_471390 endp
+;addToDepthSlot endp
 
-sub_4713C0: ;SUBROUTINE
+;eax = depth in 16.16 m: returns the depth slot, slots are 0.5 m deep and begin 10 m behind the camera
+getDepthSlot: ;SUBROUTINE
 	add eax, 0A0000h
 	sar eax, 0Fh
 	ret
-;sub_4713C0 endp
+;getDepthSlot endp
 
-sub_4713D0: ;SUBROUTINE
+;Empties all depth slots
+clearDepthSlots: ;SUBROUTINE
 	push edx
 	mov edx, 1360h
-	mov eax, dword [dword_540EFC]
-	call sub_48A01C
+	mov eax, dword [depthSlotFirst]
+	call clearMemory
 	pop edx
 	ret
-;sub_4713D0 endp
+;clearDepthSlots endp
 
-sub_4713F0: ;SUBROUTINE
+;eax = schedule: calls every routine on it with its argument, in order of priority
+runSchedule: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -145802,7 +145974,7 @@ loc_471417:
 	pop ecx
 	pop ebx
 	ret
-;sub_4713F0 endp
+;runSchedule endp
 
 sub_471430: ;SUBROUTINE
 	push ecx
@@ -145971,7 +146143,7 @@ loc_471576:
 ;	Attributes: thunk
 
 sub_4715B0: ;SUBROUTINE
-	jmp sub_4848FC
+	jmp freeMemory
 ;sub_4715B0 endp
 
 sub_4715C0: ;SUBROUTINE
@@ -145986,7 +146158,7 @@ sub_4715C0: ;SUBROUTINE
 	xor ebx, ebx
 	add edx, 18h
 	mov dword [dword_4DB1DC], ecx
-	call sub_484498
+	call allocateMemory
 	mov dword [eax+4], 0
 	mov [eax], esi
 	mov ecx, eax
@@ -146093,7 +146265,7 @@ raceLoop: ;SUBROUTINE
 	sub esp, 4
 	xor eax, eax
 	mov esi, dword [tick64Hz]
-	call sub_483EB0
+	call runPeriodicTasks
 	xor ecx, ecx
 	mov edx, dword [tick64Hz]
 	add esi, 2710h
@@ -146103,7 +146275,7 @@ raceLoop: ;SUBROUTINE
 	xor ebx, ebx
 	xor edx, edx
 	mov dword [inputPacketsUsed], eax
-	call sub_4824BC
+	call deselectDrawBuffer
 	xor eax, eax
 	call sub_422060
 	cmp dword [raceOver], 0
@@ -146117,13 +146289,13 @@ loc_471BDD:
 ;	test eax, eax
 ;	jz asdzq1
 ;	mov eax, inputThreadEvent
-;	call sub_489E5C
+;	call waitForEvent
 
 ;	call sub_45BB50
 ;	call sub_45BAD0
 ;	asdzq1:
 	xor eax, eax
-	call sub_483EB0
+	call runPeriodicTasks
 	mov eax, dword [inputTickCounter]
 	add eax, eax
 	mov dword [stepTarget], eax
@@ -146163,7 +146335,7 @@ loc_471C3E:
 loc_471C58:
 	cmp dword [inPauseMenu], 0
 	jnz loc_47210B
-	cmp dword [dword_540F2C], 0
+	cmp dword [replayPaused], 0
 	jnz loc_47210B
 	cmp dword [raceOver], 0
 	jnz loc_47210B
@@ -146181,7 +146353,7 @@ loc_471C9D:
 	cmp edx, dword [stepsRun]
 	jl loc_471CBA
 	mov eax, ebx
-	call sub_472170
+	call checkForPause
 	test eax, eax
 	jz loc_472038
 
@@ -146205,12 +146377,12 @@ loc_471CCD:
 	jnz loc_471CED
 	cmp dword [dword_512214], 1
 	jg loc_471CED
-	cmp dword [dword_51220C], 0
+	cmp dword [localRacer], 0
 	jnz loc_471CED
-	call sub_47E570
+	call dropDeadPlayers
 
 loc_471CED:
-	call sub_45B8F0
+	call isQuitRacePressed
 	test eax, eax
 	jz loc_472115
 
@@ -146224,7 +146396,7 @@ loc_471CFA:
 loc_471D14:
 	mov eax, 1
 	mov edi, 1
-	call sub_4748F0
+	call closeRaceResults
 	mov dword [raceOver], edi
 
 loc_471D29:
@@ -146253,23 +146425,23 @@ loc_471D5E:
 	call sub_46F760
 
 loc_471D6B:
-	cmp ebp, dword [dword_540D94]
+	cmp ebp, dword [replayState]
 	jnz loc_471DBA
 	mov edx, dword [inPauseMenu]
 	cmp ebx, edx
 	jnz loc_471DBA
-	call sub_470110
+	call handleReplayControls
 	cmp dword [dword_5227A4], 4
 	jnz loc_471DBA
-	mov eax, dword [dword_522798]
+	mov eax, dword [replayExitButton]
 	mov dword [dword_5227A4], edx
 	mov dword [raceOver], eax
 	cmp edx, eax
 	jz loc_471F5B
-	cmp edx, dword [dword_540F2C]
+	cmp edx, dword [replayPaused]
 	jz loc_471F5B
-	mov dword [dword_540F2C], edx
-	call sub_4421B0
+	mov dword [replayPaused], edx
+	call silenceRace
 
 loc_471DBA:
 	mov edx, dword [raceOver]
@@ -146277,76 +146449,76 @@ loc_471DBA:
 	jnz loc_471DD5
 	cmp edx, dword [inPauseMenu]
 	jz loc_471F90
-	call sub_472220
+	call handlePauseMenu
 
 loc_471DD5:
 	cmp ebx, dword [inPauseMenu]
 	jnz loc_471FB5
 	mov eax, 0Bh
 	mov edx, edi
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jz loc_471E20
-	call sub_42A380
+	call toggleWeatherFromInput
 
 loc_471E20:
 	mov eax, 0Eh
 	mov edx, edi
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jz loc_471E35
-	call sub_42E650
+	call toggleHorizon
 
 loc_471E35:
 	mov eax, 12h
 	mov edx, edi
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jz loc_471E4C
 	mov eax, ebx
-	call sub_459480
+	call cycleHudParts
 
 loc_471E4C:
 	mov eax, 13h
 	mov edx, edi
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jz loc_471E63
 	mov eax, edi
-	call sub_459480
+	call cycleHudParts
 
 loc_471E63:
 	mov eax, 11h
 	mov edx, edi
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jz loc_471E78
-	call sub_459440
+	call toggleMirror
 
 loc_471E78:
 	mov eax, 16h
 	mov edx, edi
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jz loc_471E8D
-	call sub_442050
+	call toggleMusic
 
 loc_471E8D:
 	mov eax, 15h
 	mov edx, edi
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jz loc_471EA2
-	call sub_442010
+	call toggleSoundEffects
 
 loc_471EA2:
 	mov eax, 9
 	mov edx, edi
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jz loc_471ECB
 	mov eax, 36h
-	call sub_486550
+	call isKeyDown
 	test eax, eax
 	jz loc_471F9C
 
@@ -146354,40 +146526,40 @@ loc_471EC4:
 	mov eax, edi
 
 loc_471EC6:
-	call sub_428910
+	call stepBrightness
 
 loc_471ECB:
 	mov eax, ebx
-	call sub_477C40
+	call isNextCameraPressed
 	test eax, eax
 	jz loc_471EE5
-	cmp ebp, dword [dword_540D94]
+	cmp ebp, dword [replayState]
 	jle loc_471EE5
 	mov eax, ebx
-	call sub_44B2E0
+	call selectNextCamera
 
 loc_471EE5:
 	mov eax, dword [playMode]
 	cmp edi, eax
 	jnz loc_471F06
-	call sub_477C40
+	call isNextCameraPressed
 	test eax, eax
 	jz loc_471F06
-	cmp ebp, dword [dword_540D94]
+	cmp ebp, dword [replayState]
 	jle loc_471F06
 	mov eax, edi
-	call sub_44B2E0
+	call selectNextCamera
 
 loc_471F06:
 	mov eax, 17h
 	mov edx, ebx
-	call sub_45B980
-	mov dword [dword_5128C8], eax
+	call isActionPressed
+	mov dword [lookingBack], eax
 	cmp edi, dword [playMode]
 	jnz loc_471F30
 	mov eax, 19h
 	mov edx, ebx
-	call sub_45B980
+	call isActionPressed
 	mov dword [dword_5128CC], eax
 
 loc_471F30:
@@ -146397,35 +146569,35 @@ loc_471F30:
 loc_471F3C:
 	mov eax, 8
 	mov edx, edi
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jnz loc_472019
 	inc dword [inputPacketsUsed]
 	jmp loc_471C3E
 
 loc_471F5B:
-	mov edx, dword [dword_522790]
-	cmp edx, dword [dword_540F2C]
+	mov edx, dword [replayPauseButton]
+	cmp edx, dword [replayPaused]
 	jz loc_471DBA
-	mov dword [dword_540F2C], edx
+	mov dword [replayPaused], edx
 	cmp ebx, edx
 	jz loc_471F86
 	call updateCameras
-	call sub_442240
+	call muteSounds
 	jmp loc_471DBA
 
 loc_471F86:
-	call sub_442220
+	call unmuteSounds
 	jmp loc_471DBA
 
 loc_471F90:
 	mov eax, edi
-	call sub_472170
+	call checkForPause
 	jmp loc_471DD5
 
 loc_471F9C:
 	mov eax, 2Ah
-	call sub_486550
+	call isKeyDown
 	test eax, eax
 	jnz loc_471EC4
 	mov eax, ebx
@@ -146434,11 +146606,11 @@ loc_471F9C:
 loc_471FB5:
 	mov eax, 9
 	mov edx, edi
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jz loc_471FDA
 	mov eax, 36h
-	call sub_486550
+	call isKeyDown
 	test eax, eax
 	jz loc_471FF0
 
@@ -146446,17 +146618,17 @@ loc_471FD3:
 	mov eax, edi
 
 loc_471FD5:
-	call sub_428910
+	call stepBrightness
 
 loc_471FDA:
 	cmp edi, dword [playMode]
 	jl loc_471F30
-	call sub_472350
+	call handlePauseViewKeys
 	jmp loc_471F30
 
 loc_471FF0:
 	mov eax, 2Ah
-	call sub_486550
+	call isKeyDown
 	test eax, eax
 	jnz loc_471FD3
 	mov eax, ebx
@@ -146490,14 +146662,14 @@ loc_472038:
 	test ebp, eax
 	jnz loc_472048
 	sar eax, 1
-	call sub_473830
+	call takeStepInputs
 
 loc_472048:
-	mov edx, dword [dword_540D94]
+	mov edx, dword [replayState]
 	mov dword [dword_4D965C], ebx
 	cmp edi, edx
 	jnz loc_4720D9
-	cmp ebx, dword [dword_522794]
+	cmp ebx, dword [replaySpeed]
 	jnz loc_472091
 	mov eax, dword [stepsRun]
 	mov edx, eax
@@ -146514,7 +146686,7 @@ loc_47207C:
 	jmp loc_471C9D
 
 loc_472091:
-	cmp ebp, dword [dword_522794]
+	cmp ebp, dword [replaySpeed]
 	jnz loc_4720A9
 	mov eax, dword [stepsRun]
 	mov edx, eax
@@ -146524,7 +146696,7 @@ loc_472091:
 	jz loc_47207C
 
 loc_4720A9:
-	mov eax, dword [dword_522794]
+	mov eax, dword [replaySpeed]
 	cmp edi, eax
 	jz loc_47207C
 	cmp eax, 3
@@ -146542,12 +146714,12 @@ loc_4720C3:
 loc_4720D9:
 	cmp edx, 4
 	jnz loc_47207C
-	call sub_442080
-	call sub_463810
+	call stopRaceSoundChannels
+	call resetRaceForReplay
 	mov edx, 2
 	mov ebx, 1
 	xor edi, edi
-	mov dword [dword_540D94], edx
+	mov dword [replayState], edx
 	mov dword [skipDraw], ebx
 	mov dword [inputTickCounter], edi
 	jmp loc_471CCD
@@ -146557,9 +146729,9 @@ loc_47210B:
 	jmp loc_471CBA
 
 loc_472115:
-	cmp word [word_51345A], 0
+	cmp word [connectionLost], 0
 	jnz loc_471CFA
-	cmp dword [dword_540D94], 3
+	cmp dword [replayState], 3
 	jnz loc_47213C
 	cmp dword [stepCounter], 240h
 	jg loc_471CFA
@@ -146583,11 +146755,12 @@ loc_47214E:
 	ret
 ;raceLoop endp
 
-sub_472170: ;SUBROUTINE
+;eax = 1 to look at the pause keys: opens the pause menu and returns 1 when a player asked for it (in network play once all players have agreed)
+checkForPause: ;SUBROUTINE
 	push ecx
 	push edx
 	push ebp
-	cmp dword [dword_540F20], 0
+	cmp dword [raceWanted], 0
 	jnz loc_4721CB
 	mov ecx, dword [stepCounter]
 	cmp ecx, 20h
@@ -146602,15 +146775,15 @@ loc_472198:
 	jz loc_4721BE
 	mov edx, 1
 	mov eax, 6
-	call sub_45B980
+	call isActionPressed
 	mov edx, 1
 	mov ecx, eax
 	mov eax, 7
-	call sub_45B980
+	call isActionPressed
 	or eax, ecx
 
 loc_4721BE:
-	call sub_473260
+	call agreeOnPause
 	test eax, eax
 	jnz loc_4721D1
 	pop ebp
@@ -146628,19 +146801,19 @@ loc_4721CB:
 loc_4721D1:
 	xor edx, edx
 	xor eax, eax
-	call sub_428830
+	call openMenuGraphics
 	cmp dword [playMode], 2
 	jl loc_472211
 	mov eax, dword [tick32Hz]
 	add eax, 20h
 
 loc_4721EB:
-	mov dword [dword_540F40], eax
+	mov dword [pauseMenuReadyTick], eax
 	mov ebp, 1
-	call sub_442240
+	call muteSounds
 	mov dword [dword_4D967C], ebp
 	mov dword [inPauseMenu], ebp
-	call sub_4792A0
+	call pauseForceFeedback
 	mov eax, ebp
 	pop ebp
 	pop edx
@@ -146651,16 +146824,17 @@ loc_472211:
 	mov eax, dword [tick32Hz]
 	add eax, 10h
 	jmp loc_4721EB
-;sub_472170 endp
+;checkForPause endp
 
-sub_472220: ;SUBROUTINE
+;Runs one turn of the pause menu and carries out the choice: go on, restart, leave the race or leave the program
+handlePauseMenu: ;SUBROUTINE
 	push ecx
 	push edx
 	push esi
 	mov edx, dword [tick32Hz]
-	cmp edx, dword [dword_540F40]
+	cmp edx, dword [pauseMenuReadyTick]
 	jl loc_47223B
-	mov ecx, dword [dword_4D966C]
+	mov ecx, dword [pauseMenuHidden]
 	test ecx, ecx
 	jz loc_47223F
 
@@ -146671,8 +146845,8 @@ loc_47223B:
 	ret
 
 loc_47223F:
-	call sub_45FA80
-	call sub_472EE0
+	call updatePauseMenu
+	call agreeOnPauseChoice
 	cmp eax, 1
 	jz loc_4722B4
 	cmp eax, 2
@@ -146681,35 +146855,35 @@ loc_47223F:
 	jz loc_472312
 	cmp eax, 4
 	jnz loc_47223B
-	call sub_4421B0
+	call silenceRace
 	push 2
-	call sub_497680
+	call selectRenderBuffer
 	push 0
 	push 4
 	call setDrawState
-	call sub_49769C
-	call sub_4976B8
-	call sub_479260
-	call sub_446310
-	call sub_4762E0
-	call sub_4635D0
-	call sub_48561C
-	call sub_463890
+	call clearRenderBuffer
+	call showRenderBuffer
+	call stopForceFeedback
+	call shutDownRaceSounds
+	call fadeOutMusic
+	call unloadRace
+	call stopAsyncReader
+	call quitGame
 	jmp ExitProcess1
 
 loc_4722B4:
-	call sub_4287F0
-	call sub_4594F0
-	cmp dword [dword_540F2C], 0
+	call closeMenuGraphics
+	call resetHudDrawing
+	cmp dword [replayPaused], 0
 	jnz loc_4722CC
-	call sub_442220
+	call unmuteSounds
 
 loc_4722CC:
 	push ebx
 	xor ebx, ebx
 	mov dword [dword_4D967C], ebx
 	mov dword [inPauseMenu], ebx
-	call sub_479280
+	call resumeForceFeedback
 	pop ebx
 	pop esi
 	pop edx
@@ -146717,62 +146891,63 @@ loc_4722CC:
 	ret
 
 loc_4722E5:
-	call sub_4287F0
-	call sub_4594F0
-	call sub_442160
+	call closeMenuGraphics
+	call resetHudDrawing
+	call restartRaceSounds
 	mov eax, 1
 	mov dword [inPauseMenu], ecx
 	mov dword [raceOver], eax
-	mov dword [dword_540F20], eax
-	call sub_479260
+	mov dword [raceWanted], eax
+	call stopForceFeedback
 	pop esi
 	pop edx
 	pop ecx
 	ret
 
 loc_472312:
-	call sub_4287F0
-	call sub_4594F0
-	call sub_4421B0
+	call closeMenuGraphics
+	call resetHudDrawing
+	call silenceRace
 	mov esi, 1
 	mov dword [inPauseMenu], ecx
-	mov dword [dword_540F20], ecx
+	mov dword [raceWanted], ecx
 	mov dword [raceOver], esi
-	call sub_479260
+	call stopForceFeedback
 	mov eax, esi
-	call sub_4748F0
+	call closeRaceResults
 	pop esi
 	pop edx
 	pop ecx
 	ret
-;sub_472220 endp
+;handlePauseMenu endp
 
-sub_472350: ;SUBROUTINE
+;Keys of the pause without network: hide the menu, turn the camera around the car by hand or by itself
+handlePauseViewKeys: ;SUBROUTINE
 	push edx
-	cmp dword [dword_4D966C], 0
+	cmp dword [pauseMenuHidden], 0
 	jnz loc_4723F2
 
 loc_47235E:
-	cmp dword [dword_4D966C], 0
+	cmp dword [pauseMenuHidden], 0
 	jnz loc_472391
 	mov edx, 1
 	mov eax, 0Bh
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jz loc_472391
-	cmp dword [dword_4D966C], 0
+	cmp dword [pauseMenuHidden], 0
 	jnz loc_47242B
 
 loc_472387:
 	mov eax, 1
 
 loc_47238C:
-	mov dword [dword_4D966C], eax
+	mov dword [pauseMenuHidden], eax
 
 loc_472391:
 	mov edx, 1
 	mov eax, 0Dh
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jz loc_4723CD
 	cmp dword [dword_4D5EAC], 0
@@ -146789,7 +146964,7 @@ loc_4723B6:
 loc_4723CD:
 	mov eax, 0Ah
 	xor edx, edx
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jz loc_472442
 	push ebx
@@ -146805,19 +146980,19 @@ loc_4723F0:
 loc_4723F2:
 	mov edx, 1
 	mov eax, 6
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jz loc_472413
 
 loc_472405:
-	cmp dword [dword_4D966C], 0
+	cmp dword [pauseMenuHidden], 0
 	jnz loc_47242B
 	jmp loc_472387
 
 loc_472413:
 	mov edx, 1
 	mov eax, 0Bh
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jnz loc_472405
 	jmp loc_47235E
@@ -146838,7 +147013,7 @@ loc_472436:
 loc_472442:
 	mov eax, 0Eh
 	xor edx, edx
-	call sub_45B980
+	call isActionPressed
 	test eax, eax
 	jnz loc_472462
 	cmp dword [dword_4D5EAC], 0
@@ -146853,7 +147028,7 @@ loc_472462:
 	mov dword [dword_4D5EB0], edx
 	pop edx
 	ret
-;sub_472350 endp
+;handlePauseViewKeys endp
 
 physicsStep: ;SUBROUTINE
 	push ebx
@@ -146867,7 +147042,7 @@ physicsStep: ;SUBROUTINE
 	cmp ecx, 200h
 	jl loc_472536
 	mov esi, 1
-	mov ch, byte [byte_4D5A0C]
+	mov ch, byte [startCountdown]
 	mov dword [dword_540F44], esi
 	test ch, ch
 	jz loc_4724DE
@@ -146881,28 +147056,28 @@ physicsStep: ;SUBROUTINE
 loc_4724C8:
 	mov edx, 3
 	mov eax, dword [dword_50B434]
-	call sub_442280
+	call playSound
 	xor al, al
-	mov byte [byte_4D5A0C], al
+	mov byte [startCountdown], al
 
 loc_4724DE:
-	call sub_453F20
-	call sub_474EA0
+	call clearCollisionCars
+	call clearStandings
 	test byte [stepCounter], 1
 	jnz loc_472507
 	xor eax, eax
-	call sub_483EB0
+	call runPeriodicTasks
 	mov eax, dword [dword_540F54]
-	call sub_4713F0
-	call sub_474820
+	call runSchedule
+	call checkRaceFinished
 
 loc_472507:
 	mov eax, dword [dword_540F50]
-	call sub_4713F0
+	call runSchedule
 	inc dword [stepCounter]
 	test byte [stepCounter], 1
 	jz loc_472610
-	call sub_474EE0
+	call updatePositionsAndCatchUp
 
 loc_step_done: ;Records where cars and cameras are now, for drawing between steps
 	push dword [playMode]
@@ -146927,7 +147102,7 @@ loc_47252F:
 loc_472536:
 	cmp ecx, 1C0h
 	jl loc_47257C
-	cmp byte [byte_4D5A0C], 1
+	cmp byte [startCountdown], 1
 	jz loc_4724DE
 	mov ecx, 7Fh
 	mov ebx, dword [dword_4D96B0]
@@ -146939,8 +147114,8 @@ loc_472536:
 loc_47255A:
 	mov edx, 2
 	mov eax, dword [dword_50B434]
-	call sub_442280
-	mov byte [byte_4D5A0C], 1
+	call playSound
+	mov byte [startCountdown], 1
 	jmp loc_4724DE
 
 loc_472575:
@@ -146950,7 +147125,7 @@ loc_472575:
 loc_47257C:
 	cmp ecx, 180h
 	jl loc_4725C6
-	cmp byte [byte_4D5A0C], 2
+	cmp byte [startCountdown], 2
 	jz loc_4724DE
 	mov ecx, 7Fh
 	mov edx, dword [dword_4D96B0]
@@ -146962,8 +147137,8 @@ loc_47257C:
 loc_4725A4:
 	mov edx, 1
 	mov eax, dword [dword_50B434]
-	call sub_442280
-	mov byte [byte_4D5A0C], 2
+	call playSound
+	mov byte [startCountdown], 2
 	jmp loc_4724DE
 
 loc_4725BF:
@@ -146973,7 +147148,7 @@ loc_4725BF:
 loc_4725C6:
 	cmp ecx, 140h
 	jl loc_4724DE
-	cmp byte [byte_4D5A0C], 3
+	cmp byte [startCountdown], 3
 	jz loc_4724DE
 	mov ecx, 7Fh
 	mov eax, dword [dword_4D96B0]
@@ -146985,8 +147160,8 @@ loc_4725C6:
 loc_4725F1:
 	mov eax, dword [dword_50B434]
 	xor edx, edx
-	call sub_442280
-	mov byte [byte_4D5A0C], 3
+	call playSound
+	mov byte [startCountdown], 3
 	jmp loc_4724DE
 
 loc_472609:
@@ -146994,8 +147169,8 @@ loc_472609:
 	jmp loc_4725F1
 
 loc_472610:
-	call sub_441DD0
-	call sub_474EE0
+	call updateCarSounds
+	call updatePositionsAndCatchUp
 	jmp loc_step_done
 ;physicsStep endp
 
@@ -147036,13 +147211,14 @@ sub_472690: ;SUBROUTINE
 	jmp sub_408BF0
 ;sub_472690 endp
 
-sub_4726E0: ;SUBROUTINE
+;Sets the step counters, race flags and cars back for a new start of the same race
+resetRaceState: ;SUBROUTINE
 	push edx
 	xor edx, edx
 	mov eax, dword [dword_512224]
 	mov dword [raceOver], edx
 	mov dword [inPauseMenu], edx
-	mov dword [dword_540F2C], edx
+	mov dword [replayPaused], edx
 	mov dword [stepTarget], edx
 	mov dword [stepsRun], edx
 	mov dword [dword_540F44], edx
@@ -147058,7 +147234,7 @@ sub_4726E0: ;SUBROUTINE
 	mov dword [inputPacketsUsed], eax
 	pop edx
 	ret
-;sub_4726E0 endp
+;resetRaceState endp
 
 sub_472750: ;SUBROUTINE
 	push ebx
@@ -147068,10 +147244,10 @@ sub_472750: ;SUBROUTINE
 	mov eax, aSc32 ; "Sc32"
 	xor ecx, ecx
 	xor ebx, ebx
-	mov dword [dword_540F20], edx
+	mov dword [raceWanted], edx
 	mov dword [raceOver], ecx
 	mov dword [inPauseMenu], ecx
-	mov dword [dword_540F2C], ecx
+	mov dword [replayPaused], ecx
 	mov dword [stepTarget], ecx
 	mov dword [stepsRun], ecx
 	mov dword [dword_540F44], ecx
@@ -147119,7 +147295,7 @@ sub_472950: ;SUBROUTINE
 	mov ecx, eax
 	cmp dword [dword_4D9670], 0
 	jz loc_472998
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jnz loc_47299A
 	cmp byte [byte_51345F], 1
 	jnz loc_47299A
@@ -147151,7 +147327,7 @@ loc_47299A:
 	add edx, 2
 	cmp bl, 1
 	jz loc_4729C6
-	cmp dword [dword_51220C], 0
+	cmp dword [localRacer], 0
 	jnz loc_4729E9
 	mov eax, 1
 	call sub_473A14
@@ -147160,13 +147336,13 @@ loc_47299A:
 
 loc_4729C6:
 	mov eax, dword [dword_540F6C]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, ecx
-	call sub_463E00
+	call findPlayerOfConnection
 	cwde
 	call sub_4738E0
 	mov eax, dword [dword_540F6C]
-	call sub_489F60
+	call leaveCriticalSection
 	pop ecx
 	ret
 
@@ -147185,19 +147361,19 @@ sub_472A00: ;SUBROUTINE
 	mov esi, eax
 	cmp byte [byte_51345F], 1
 	jnz loc_472A6E
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jz loc_472A6E
 	mov bl, 5
 	mov eax, dword [dword_540F6C]
 	mov edx, esi
 	mov [esp], bl
-	call sub_489F48
-	mov eax, dword [dword_51220C]
+	call enterCriticalSection
+	mov eax, dword [localRacer]
 	call sub_473A14
 	test eax, eax
 	jnz loc_472A4B
 	mov eax, dword [dword_540F6C]
-	call sub_489F60
+	call leaveCriticalSection
 
 loc_472A44:
 	add esp, 24h
@@ -147212,9 +147388,9 @@ loc_472A4B:
 	call sub_4736E0
 	mov eax, dword [dword_540F6C]
 	mov edx, esp
-	call sub_489F60
+	call leaveCriticalSection
 	xor eax, eax
-	call sub_464070
+	call sendToPlayers
 	jmp loc_472A44
 
 loc_472A6E:
@@ -147223,7 +147399,7 @@ loc_472A6E:
 	mov byte [byte_540F79], al
 	test dl, dl
 	jnz loc_472A92
-	mov eax, dword [dword_51220C]
+	mov eax, dword [localRacer]
 	mov edx, esi
 	call sub_473A14
 	test eax, eax
@@ -147247,7 +147423,7 @@ loc_472A92:
 	pop edi
 	mov edx, byte_540F78
 	xor eax, eax
-	call sub_464070
+	call sendToPlayers
 	pop ecx
 	pop edi
 	add esp, 24h
@@ -147292,7 +147468,7 @@ sub_472B10: ;SUBROUTINE
 	push ebp
 	sub esp, 94h
 	mov ecx, 2Ch
-	mov esi, dword_512234
+	mov esi, languageNumber
 	lea edi, [esp+64h]
 	push edi
 	mov eax, ecx
@@ -147308,8 +147484,8 @@ sub_472B10: ;SUBROUTINE
 	mov dword [dword_540F58], edx
 	mov edx, 3
 	mov dword [dword_540F5C], ecx
-	call sub_463930
-	cmp word [word_513458], 0
+	call waitForAllPlayers
+	cmp word [isNetworkHost], 0
 	jz loc_472C4A
 	mov ebx, dword [dword_4D76BC]
 	test ebx, ebx
@@ -147366,7 +147542,7 @@ loc_472BD3:
 	pop edi
 	lea ebx, [ebp+1]
 	xor eax, eax
-	call sub_464070
+	call sendToPlayers
 	mov eax, dword [dword_540F5C]
 	mov edx, [esp+90h]
 	add eax, ebp
@@ -147398,12 +147574,12 @@ loc_472C4A:
 	mov edx, 4
 	mov eax, 0F00h
 	mov ecx, 2Ch
-	call sub_463930
+	call waitForAllPlayers
 	mov edx, dword [dword_513408+2]
 	lea esi, [esp+64h]
 	sar edx, 10h
-	mov edi, dword_512234
-	mov dword [dword_51220C], edx
+	mov edi, languageNumber
+	mov dword [localRacer], edx
 	push edi
 	mov eax, ecx
 	shr ecx, 2
@@ -147481,13 +147657,13 @@ loc_472D20:
 	push edx
 	push ecx
 	push ebx
-	call sub_428E80
+	call beginFullScreenDrawing
 	push 2
-	call sub_497680
+	call selectRenderBuffer
 	push 0
 	push 4
 	call setDrawState
-	call sub_49769C
+	call clearRenderBuffer
 	mov eax, 1
 	lea edi, [esp+14h]
 	call sub_459970
@@ -147547,10 +147723,10 @@ loc_472D96:
 	sub edx, eax
 	lea eax, [esp+14h]
 	call sub_47BDC0
-	call sub_4976B8
+	call showRenderBuffer
 	push 2
-	call sub_497680
-	call sub_49769C
+	call selectRenderBuffer
+	call clearRenderBuffer
 	call sub_428F20
 	pop ebx
 	pop ecx
@@ -147576,7 +147752,7 @@ sub_472E00: ;SUBROUTINE
 	jmp off_472DF0[eax*4] ; switch jump
 
 loc_472E16:
-	cmp dword [dword_51220C], 0 ; jumptable 00472E0F case 0
+	cmp dword [localRacer], 0 ; jumptable 00472E0F case 0
 	jz loc_472E29
 	mov eax, [edx+4]
 	mov dword [dword_540F64], eax
@@ -147587,7 +147763,7 @@ loc_472E27:
 
 loc_472E29:
 	mov eax, dword [dword_540F6C]
-	call sub_489F48
+	call enterCriticalSection
 	cmp dword [dword_540F64], 0
 	jnz loc_472E55
 	call sub_4736D0
@@ -147595,16 +147771,16 @@ loc_472E29:
 	mov dword [dword_540F64], eax
 	mov [edx+4], eax
 	xor eax, eax
-	call sub_464070
+	call sendToPlayers
 
 loc_472E55:
 	mov eax, dword [dword_540F6C]
-	call sub_489F60
+	call leaveCriticalSection
 	pop ecx
 	ret
 
 loc_472E61:
-	cmp word [word_513458], 0 ; jumptable 00472E0F case 1
+	cmp word [isNetworkHost], 0 ; jumptable 00472E0F case 1
 	jz loc_472E77
 	mov dword [dword_540F60], 1
 	pop ecx
@@ -147616,14 +147792,14 @@ loc_472E77:
 	ret
 
 loc_472E82:
-	cmp word [word_513458], 0 ; jumptable 00472E0F case 2
+	cmp word [isNetworkHost], 0 ; jumptable 00472E0F case 2
 	jnz loc_472E27
 	mov word [dword_513428+2], 15h
 	pop ecx
 	ret
 
 loc_472E97:
-	cmp word [word_513458], 0 ; jumptable 00472E0F case 3
+	cmp word [isNetworkHost], 0 ; jumptable 00472E0F case 3
 	jnz loc_472EAC
 	mov word [dword_513428+2], 16h
 	pop ecx
@@ -147631,18 +147807,19 @@ loc_472E97:
 
 loc_472EAC:
 	mov eax, dword [dword_4D770C]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, ecx
-	call sub_463E00
+	call findPlayerOfConnection
 	cwde
 	mov word (dword_513436+2)[eax*2], 16h
 	mov eax, dword [dword_4D770C]
-	call sub_489F60
+	call leaveCriticalSection
 	pop ecx
 	ret
 ;sub_472E00 endp
 
-sub_472EE0: ;SUBROUTINE
+;eax = choice in the pause menu: returns the choice to carry out, in network play sends it to the host, obeys the host and lets the player type chat text
+agreeOnPauseChoice: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -147672,7 +147849,7 @@ loc_472F03:
 	ret
 
 loc_472F11:
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	mov esi, eax
 	call sub_482030
 	mov ecx, eax
@@ -147702,7 +147879,7 @@ loc_472F65:
 	mov dword [dword_540F74], ecx
 
 loc_472F71:
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jz loc_473122
 	mov ecx, 1
 	cmp ecx, dword [dword_512264]
@@ -147716,14 +147893,14 @@ loc_472F95:
 loc_472F9E:
 	mov edx, 12h
 	mov eax, 0A00h
-	call sub_463930
+	call waitForAllPlayers
 	xor edi, edi
 	mov edx, 1
 	mov dword [dword_4D9680], edi
 	mov dword [dword_540F60], edi
 	call sub_420FC0
 	mov eax, 0A00h
-	call sub_463930
+	call waitForAllPlayers
 	mov edx, 1
 	mov eax, edx
 	add esp, 10h
@@ -147762,7 +147939,7 @@ loc_473006:
 
 loc_473028:
 	mov eax, dword [dword_4D770C]
-	call sub_489F48
+	call enterCriticalSection
 	cmp word (dword_513436+2)[edx], 16h
 	jnz loc_473045
 	xor edi, edi
@@ -147770,7 +147947,7 @@ loc_473028:
 
 loc_473045:
 	mov eax, dword [dword_4D770C]
-	call sub_489F60
+	call leaveCriticalSection
 
 loc_47304F:
 	mov ebp, dword [dword_512264]
@@ -147803,7 +147980,7 @@ loc_47307D:
 
 loc_473084:
 	mov eax, dword [dword_4D770C]
-	call sub_489F48
+	call enterCriticalSection
 	cmp word (dword_513436+2)[edx], 16h
 	jz loc_473045
 	xor esi, esi
@@ -147832,7 +148009,7 @@ loc_4730B8:
 loc_4730D8:
 	mov edx, 16h
 	mov eax, 0A00h
-	call sub_463930
+	call waitForAllPlayers
 	call sub_420FC0
 	mov edx, 3
 	mov eax, edx
@@ -147848,7 +148025,7 @@ loc_4730D8:
 loc_4730FD:
 	mov edx, 15h
 	mov eax, 0A00h
-	call sub_463930
+	call waitForAllPlayers
 	call sub_420FC0
 	mov edx, 2
 	mov eax, edx
@@ -147878,7 +148055,7 @@ loc_473138:
 	xor eax, eax
 	mov [esp+9], bh
 	mov ebx, 8
-	call sub_464070
+	call sendToPlayers
 
 loc_47315D:
 	xor edx, edx
@@ -147915,7 +148092,7 @@ loc_473181:
 loc_4731A0:
 	mov edx, 16h
 	mov eax, 0A00h
-	call sub_463930
+	call waitForAllPlayers
 	call sub_420FC0
 	mov edx, 3
 	mov eax, edx
@@ -147931,13 +148108,13 @@ loc_4731A0:
 loc_4731C5:
 	mov edx, 12h
 	mov eax, 0A00h
-	call sub_463930
+	call waitForAllPlayers
 	xor ebx, ebx
 	mov edx, 1
 	mov dword [dword_4D9680], ebx
 	call sub_420FC0
 	mov eax, 0A00h
-	call sub_463930
+	call waitForAllPlayers
 	mov edx, 1
 	mov eax, edx
 	add esp, 10h
@@ -147959,13 +148136,13 @@ loc_473201:
 	mov [esp+1], dl
 	mov edx, esp
 	xor eax, eax
-	call sub_464070
+	call sendToPlayers
 	cmp byte [byte_51345F], 1
 	jnz loc_47315D
 	mov ebx, 1
 	mov edx, 3
 	mov word [word_51345C], bx
-	mov word [word_51345A], bx
+	mov word [connectionLost], bx
 	mov eax, edx
 	add esp, 10h
 	pop ebp
@@ -147975,9 +148152,10 @@ loc_473201:
 	pop ecx
 	pop ebx
 	ret
-;sub_472EE0 endp
+;agreeOnPauseChoice endp
 
-sub_473260: ;SUBROUTINE
+;eax = 1 when the pause is asked for: returns whether to pause now, in network play all players agree on an input step and pause there
+agreeOnPause: ;SUBROUTINE
 	push ebx
 	push edx
 	push esi
@@ -148004,7 +148182,7 @@ sub_473260: ;SUBROUTINE
 	jge loc_4732E1
 	mov ah, 7
 	xor dl, dl
-	mov ebp, dword [dword_51220C]
+	mov ebp, dword [localRacer]
 	mov [esp+1], dl
 	mov [esp], ah
 	test ebp, ebp
@@ -148013,7 +148191,7 @@ sub_473260: ;SUBROUTINE
 	mov edx, esp
 	xor eax, eax
 	mov [esp+4], esi
-	call sub_464070
+	call sendToPlayers
 	mov dword [dword_4D9674], 1
 
 loc_4732E1:
@@ -148035,14 +148213,14 @@ loc_4732F4:
 	mov ebx, 8
 	mov eax, dword [dword_540F6C]
 	mov edx, esp
-	call sub_489F48
+	call enterCriticalSection
 	call sub_4736D0
 	mov dword [dword_540F64], eax
 	mov [esp+4], eax
 	xor eax, eax
-	call sub_464070
+	call sendToPlayers
 	mov eax, dword [dword_540F6C]
-	call sub_489F60
+	call leaveCriticalSection
 	jmp loc_4732E1
 
 loc_473326:
@@ -148055,7 +148233,7 @@ loc_473326:
 	mov eax, 0F00h
 	xor edi, edi
 	mov dword [dword_4D967C], esi
-	call sub_463930
+	call waitForAllPlayers
 	mov eax, dword [dword_540F64]
 	mov dword [dword_4D9674], edi
 	mov dword [dword_540F60], edi
@@ -148069,7 +148247,7 @@ loc_47336F:
 	test eax, eax
 	jz loc_473381
 	mov eax, edx
-	call sub_483EB0
+	call runPeriodicTasks
 	jmp loc_47336F
 
 loc_473381:
@@ -148080,18 +148258,18 @@ loc_473381:
 	pop edx
 	pop ebx
 	ret
-;sub_473260 endp
+;agreeOnPause endp
 
 sub_473390: ;SUBROUTINE
 	push edx
 	mov edx, 10h
 	mov eax, 3C00h
-	call sub_463930
+	call waitForAllPlayers
 	xor edx, edx
 	mov eax, dword [dword_540F6C]
 	mov dword [dword_4D9670], edx
-	call sub_489F74
-	cmp word [word_51345A], 0
+	call deleteCriticalSection
+	cmp word [connectionLost], 0
 	jnz loc_4733BE
 	pop edx
 	ret
@@ -148116,7 +148294,7 @@ sub_4733D0: ;SUBROUTINE
 
 sub_4733F0: ;SUBROUTINE
 	push edx
-	call sub_489EF8
+	call createCriticalSection
 	mov edx, 1
 	mov dword [dword_540F6C], eax
 	mov dword [dword_4D9670], edx
@@ -148161,7 +148339,7 @@ loc_47345A:
 loc_473465:
 	cmp byte [byte_51345F], 1 ; jumptable 00473438 cases 2-4
 	jnz loc_4734C8
-	cmp dword [dword_51220C], 0
+	cmp dword [localRacer], 0
 	jnz loc_4734AE
 	cmp dword [dword_4D9680], 0
 	jz loc_473484
@@ -148205,7 +148383,7 @@ loc_4734B6:
 	ret
 
 loc_4734C8:
-	mov ebx, dword [dword_51220C]
+	mov ebx, dword [localRacer]
 	cmp eax, ebx
 	jnz loc_4734AE
 	xor edx, edx
@@ -148270,7 +148448,7 @@ loc_473551:
 	push aGamesetup_gdat ; "GameSetup_gData.commMode invalid in Sim"...
 	mov dword [dword_4DB1D8], edx
 	mov dword [dword_4DB1DC], ecx
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 	xor eax, eax
 	pop ecx
@@ -148373,12 +148551,12 @@ sub_473670: ;SUBROUTINE
 	push edx
 	cmp byte [byte_51345F], 1
 	jz loc_47369E
-	cmp dword [dword_51220C], 0
+	cmp dword [localRacer], 0
 	jnz loc_4736AF
 	mov eax, 1
 
 loc_473688:
-	mov edx, dword [dword_51220C]
+	mov edx, dword [localRacer]
 	mov al, byte dword_5423A8[eax*4]
 	sub al, byte dword_5423A8[edx*4]
 	pop edx
@@ -148532,7 +148710,8 @@ sub_473800: ;SUBROUTINE
 	ret
 ;sub_473800 endp
 
-sub_473830: ;SUBROUTINE
+;eax = step in 32 Hz: copies the queued input of every player for this step to dword_540F80 and frees its place in the queue
+takeStepInputs: ;SUBROUTINE
 	push edx
 	push ebp
 	sub esp, 4
@@ -148600,7 +148779,7 @@ loc_4738D2:
 	pop ebp
 	pop edx
 	ret
-;sub_473830 endp
+;takeStepInputs endp
 
 sub_4738E0: ;SUBROUTINE
 	push ebp
@@ -148713,7 +148892,7 @@ sub_473A14: ;SUBROUTINE
 	mov esi, edx
 	lea edx, 0[eax*4]
 	mov edi, dword dword_5423A8[edx]
-	mov cx, word [word_51345A]
+	mov cx, word [connectionLost]
 	and edi, 7Fh
 	test cx, cx
 	jz loc_473A4D
@@ -148741,7 +148920,7 @@ loc_473A4D:
 	jle loc_473A82
 	mov esi, 1
 	mov word [word_51345C], si
-	mov word [word_51345A], si
+	mov word [connectionLost], si
 
 loc_473A82:
 	xor ebx, ebx
@@ -148795,7 +148974,7 @@ loc_473AE8:
 	jnz loc_473B11
 	test ebx, ebx
 	jnz loc_473ADB ; jumptable 00473ACE default case
-	cmp dword [dword_51220C], 0
+	cmp dword [localRacer], 0
 	jz loc_473ADB ; jumptable 00473ACE default case
 	inc dword [inputTickCounter]
 	mov ebx, 1
@@ -148935,7 +149114,7 @@ loc_473C18:
 	mov byte [byte_5423D0], ah
 	mov eax, 1E00h
 	mov dword [dword_4D9680], ecx
-	call sub_463930
+	call waitForAllPlayers
 	mov dword [dword_4D967C], ecx
 	pop ebx
 	pop ecx
@@ -148975,7 +149154,7 @@ sub_473CE0: ;SUBROUTINE
 	call sub_473E20
 	call sub_475F80
 	mov edx, eax
-	call sub_475F00
+	call readUdffNumber
 	mov ecx, dword [dword_5126F0]
 	cmp eax, ecx
 	jle loc_473D0E
@@ -148991,27 +149170,27 @@ loc_473D0E:
 
 loc_473D20:
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_5423F0[ecx], eax
 	xor edi, edi
 	mov dword dword_5423F4[ecx], esi
 	mov dword dword_5423F8[ecx], edi
 	mov eax, edx
 	mov dword dword_5423FC[ecx], edi
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_542430[ecx], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_542434[ecx], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_542438[ecx], eax
 	mov eax, edx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_54243C[ecx], eax
 	mov eax, edx
 	inc ebx
-	call sub_475F00
+	call readUdffNumber
 	mov dword dword_542440[ecx], eax
 	mov eax, dword [dword_5126F0]
 	add ecx, 54h
@@ -149054,7 +149233,7 @@ sub_473DA0: ;SUBROUTINE
 	mov [ecx+0A4h], edx
 	mov edx, dword dword_542440[eax*4]
 	lea eax, [ecx+0C4h]
-	call sub_49E780
+	call makeRotationY
 	mov eax, ecx
 	call sub_4628B0
 	pop edx
@@ -149066,7 +149245,7 @@ sub_473E20: ;SUBROUTINE
 	push ecx
 	push edx
 	push eax
-	mov edx, dword [dword_51221C]
+	mov edx, dword [trackFileNumber]
 	push edx
 	mov ecx, dword [dword_513488]
 	push ecx
@@ -149410,7 +149589,8 @@ sub_474280: ;SUBROUTINE
 	ret
 ;sub_474280 endp
 
-sub_4742A0: ;SUBROUTINE
+;eax = view: transforms the particles closer than 50 m and adds them to the picture, sorted by depth
+drawParticles: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -149483,7 +149663,7 @@ loc_47436A:
 	lea ecx, [edi+10h]
 	mov edx, [esp+3CCh]
 	mov eax, ecx
-	call sub_470E70
+	call isWithinDistance
 	test eax, eax
 	jz loc_47431E
 	lea eax, [edi+28h]
@@ -149511,7 +149691,7 @@ loc_4743B5:
 loc_4743D0:
 	mov eax, [esp+3D4h]
 	mov edx, esi
-	call sub_433C14
+	call drawParticle
 	jmp loc_47431E
 
 loc_4743E3:
@@ -149580,10 +149760,10 @@ loc_474476:
 loc_474486:
 	mov eax, [esp+3D4h]
 	mov edx, [edi+4]
-	call sub_433C14
+	call drawParticle
 	mov edi, [edi]
 	jmp loc_474355
-;sub_4742A0 endp
+;drawParticles endp
 
 updateParticles: ;SUBROUTINE
 	push ebx
@@ -149691,7 +149871,7 @@ loc_474579:
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	mov edx, 0CCCh
@@ -149709,7 +149889,7 @@ loc_474579:
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	mov edx, 0CCCh
@@ -149932,7 +150112,8 @@ sub_4747E0: ;SUBROUTINE
 	ret
 ;sub_4747E0 endp
 
-sub_474820: ;SUBROUTINE
+;Ends the race when all player cars have finished (or their players have left) and 5 s have passed since
+checkRaceFinished: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -149997,7 +150178,7 @@ loc_4748A0:
 loc_4748AA:
 	cmp dword [playMode], 4
 	jnz loc_474884
-	cmp word word_513448[eax], 0
+	cmp word playerDropState[eax], 0
 	jnz loc_474883
 	jmp loc_474884
 
@@ -150009,7 +150190,7 @@ loc_4748C2:
 	mov ebp, 1
 	mov eax, 2
 	mov dword [raceOver], ebp
-	call sub_4748F0
+	call closeRaceResults
 	add esp, 4
 	pop ebp
 	pop edi
@@ -150018,9 +150199,10 @@ loc_4748C2:
 	pop ecx
 	pop ebx
 	ret
-;sub_474820 endp
+;checkRaceFinished endp
 
-sub_4748F0: ;SUBROUTINE
+;eax = 1 race was left, 2 = race is over: marks the cars and estimates the race time of those that have not finished from their progress
+closeRaceResults: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -150038,8 +150220,8 @@ sub_4748F0: ;SUBROUTINE
 	xor ecx, ecx
 
 loc_474915:
-	mov edx, dword [dword_5118A0]
-	imul edx, dword [dword_5121FC]
+	mov edx, dword [trackPointCount]
+	imul edx, dword [lapCount]
 	mov ebx, dword racerCars[ecx]
 	mov eax, [ebx+21Ch]
 	cmp dword [eax], 24h
@@ -150164,7 +150346,7 @@ loc_474A6B:
 	jmp loc_474A3C
 
 loc_474A82:
-	cmp esi, dword [dword_51220C]
+	cmp esi, dword [localRacer]
 	jnz loc_474A61
 	jmp loc_474A51
 
@@ -150172,13 +150354,13 @@ loc_474A8C:
 	mov eax, dword racerCars[ecx]
 	cmp dword [eax+280h], 2
 	jz loc_474980
-	cmp esi, dword [dword_51220C]
+	cmp esi, dword [localRacer]
 	jnz loc_474980
 	jmp loc_47497A
 
 loc_474AB0:
-	mov edx, dword [dword_5118A0]
-	imul edx, dword [dword_5121FC]
+	mov edx, dword [trackPointCount]
+	imul edx, dword [lapCount]
 	mov eax, [ebx+224h]
 	sub eax, 200h
 	imul edx, eax
@@ -150192,7 +150374,7 @@ loc_474ADD:
 	mov eax, dword dword_511C48[ecx]
 	mov [eax+280h], edi
 	jmp loc_4749E0
-;sub_4748F0 endp
+;closeRaceResults endp
 
 sub_474AF0: ;SUBROUTINE
 	push ebx
@@ -150246,7 +150428,7 @@ loc_474B79:
 	mov eax, dword [stepCounter]
 	mov [ebp+234h], eax
 	mov eax, [ebp+1F8h]
-	mov ecx, dword [dword_5121FC]
+	mov ecx, dword [lapCount]
 	mov [ebp+230h], eax
 	cmp eax, ecx
 	jnz loc_474C1C
@@ -150257,7 +150439,7 @@ loc_474B79:
 	mov eax, dword [stepCounter]
 	inc edx
 	mov [ebp+224h], eax
-	mov eax, dword [dword_5118A0]
+	mov eax, dword [trackPointCount]
 	imul edx, eax
 	mov esi, [ebp+234h]
 	mov dword [ebp+280h], 2
@@ -150274,17 +150456,17 @@ loc_474C1C:
 	cmp eax, 2
 	jz loc_474C7C
 	mov eax, dword [stepCounter]
-	mov edx, dword [dword_512228]
+	mov edx, dword [trackBackwards]
 	mov [ebp+224h], eax
 	test edx, edx
 	jz loc_474DDC
-	mov edx, dword [dword_5118A0]
+	mov edx, dword [trackPointCount]
 	sub edx, [ebp+228h]
 
 loc_474C5D:
 	mov ebx, [ebp+1FCh]
 	mov eax, [ebp+230h]
-	mov esi, dword [dword_5118A0]
+	mov esi, dword [trackPointCount]
 	sub eax, ebx
 	imul eax, esi
 	add eax, edx
@@ -150454,7 +150636,8 @@ loc_474E54:
 	ret
 ;sub_474E30 endp
 
-sub_474E60: ;SUBROUTINE
+;eax = car: returns its position in the standings from 1, 0 when it is not there
+getCarPosition: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -150486,9 +150669,10 @@ loc_474E8D:
 	pop ecx
 	pop ebx
 	ret
-;sub_474E60 endp
+;getCarPosition endp
 
-sub_474EA0: ;SUBROUTINE
+;Empties the standings before the cars of a step are entered
+clearStandings: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -150509,9 +150693,10 @@ loc_474EAF:
 	pop ecx
 	pop ebx
 	ret
-;sub_474EA0 endp
+;clearStandings endp
 
-sub_474EE0: ;SUBROUTINE
+;Writes the position into every car and, with the catch-up option, a speed factor into player cars behind the leading player
+updatePositionsAndCatchUp: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -150529,7 +150714,7 @@ sub_474EE0: ;SUBROUTINE
 
 loc_474F01:
 	mov eax, dword dword_511CC8[ebx]
-	call sub_474E60
+	call getCarPosition
 	mov esi, dword dword_511CC8[ebx]
 	mov [esi+278h], eax
 	cmp dword dword_54510C[ecx], 0
@@ -150618,7 +150803,7 @@ loc_474FFA:
 	mov edx, dword dword_511DB8[edx]
 	mov [eax+218h], edx
 	jmp loc_474FA3
-;sub_474EE0 endp
+;updatePositionsAndCatchUp endp
 
 dword_475014: dd 8
 dword_475018: dd 0Ah
@@ -150917,7 +151102,7 @@ loc_47530C:
 	mov ebp, [ecx]
 	push ebp
 	lea esi, [esp+10h]
-	call sub_46FDA0
+	call joinDrawLists
 	mov edi, ecx
 	mov esi, esp
 	add edx, 8
@@ -150943,7 +151128,7 @@ sub_475350: ;SUBROUTINE
 
 loc_475358:
 	mov esi, esp
-	call sub_46FE50
+	call makeEmptyDrawList
 	mov esi, esp
 	lea edi, dword dword_54522C[edx]
 	add edx, 8
@@ -150994,7 +151179,7 @@ loc_47539C:
 	mov edx, [esi+4]
 	lea eax, [esp+24h]
 	add edx, 50h
-	call sub_480720
+	call rotateVector
 	mov eax, [esi+4]
 	mov edx, [esp+30h]
 	mov eax, [eax+74h]
@@ -151101,7 +151286,7 @@ loc_4754D2:
 	lea ebx, [esp+54h]
 	mov [esp+50h], eax
 	lea eax, [esp+48h]
-	call sub_480720
+	call rotateVector
 	mov ebx, esp
 	mov edx, [esp+60h]
 	mov eax, [esp+68h]
@@ -151162,7 +151347,7 @@ sub_4755C0: ;SUBROUTINE
 	mov ecx, edx
 	mov edx, 0C0h
 	mov eax, esp
-	call sub_46FEA0
+	call allocDrawMemory
 	test eax, eax
 	jnz loc_4755E1
 
@@ -151183,7 +151368,7 @@ loc_4755E1:
 	call sub_475690
 	mov edx, 24h
 	lea eax, [esp+4]
-	call sub_46FEA0
+	call allocDrawMemory
 	test eax, eax
 	jz loc_4755D9
 	mov eax, [esp+4]
@@ -151397,7 +151582,7 @@ sub_475880: ;SUBROUTINE
 	mov bl, al
 	mov edx, 0Ch
 	mov eax, esp
-	call sub_46FEA0
+	call allocDrawMemory
 	test eax, eax
 	jnz loc_47589D
 	add esp, 4
@@ -151559,7 +151744,7 @@ loc_475A54:
 
 loc_475A69:
 	mov eax, edi
-	call sub_4848FC
+	call freeMemory
 	jmp loc_475A3E
 ;sub_475A20 endp
 
@@ -151599,7 +151784,7 @@ loc_475ACE:
 	mov dword [dword_4DB1DC], ebx
 	mov edx, 7D0h
 	xor ebx, ebx
-	call sub_484498
+	call allocateMemory
 	mov edx, dword [dword_4D9690]
 	mov ecx, dword [dword_4D9694]
 	lea esi, [edx+1]
@@ -151724,7 +151909,7 @@ loc_475C42:
 	jz loc_475C86
 	mov ebx, 3333h
 	mov edx, esi
-	call sub_470E70
+	call isWithinDistance
 	test eax, eax
 	jnz loc_475C73
 	push eax
@@ -151748,7 +151933,7 @@ loc_475C73:
 loc_475C86:
 	mov ebx, 8000h
 	mov edx, esi
-	call sub_470E70
+	call isWithinDistance
 	test eax, eax
 	jnz loc_475C22
 	push eax
@@ -151785,7 +151970,7 @@ sub_475CD0: ;SUBROUTINE
 	mov ebx, 0E0000h
 	mov edx, esi
 	mov eax, ebp
-	call sub_470E70
+	call isWithinDistance
 	test eax, eax
 	jnz loc_475D78
 	cmp ecx, 3
@@ -151833,7 +152018,7 @@ loc_475D5B:
 	push ecx
 	mov eax, edi
 	mov ecx, esi
-	call sub_47F740
+	call addSkidMark
 	add esp, 14h
 	pop ebp
 	pop edi
@@ -151847,7 +152032,7 @@ loc_475D78:
 	push edx
 	mov eax, edi
 	mov edx, [esp+14h]
-	call sub_47F740
+	call addSkidMark
 	add esp, 14h
 	pop ebp
 	pop edi
@@ -152008,7 +152193,8 @@ loc_475ED0:
 	jmp ExitProcess0
 ;sub_475EB0 endp
 
-sub_475F00: ;SUBROUTINE
+;eax = handle: returns the next 32-bit number
+readUdffNumber: ;SUBROUTINE
 	push ebx
 	push edx
 	sub esp, 4
@@ -152035,7 +152221,7 @@ loc_475F21:
 	test eax, eax
 	jnz loc_475F18
 	jmp ExitProcess0
-;sub_475F00 endp
+;readUdffNumber endp
 
 sub_475F50: ;SUBROUTINE
 	push edx
@@ -152049,11 +152235,11 @@ sub_475F50: ;SUBROUTINE
 	test ecx, ecx
 	jz loc_475F6B
 	mov eax, ecx
-	call sub_487950
+	call closeFile
 
 loc_475F6B:
 	mov eax, edx
-	call sub_4848FC
+	call freeMemory
 	pop ecx
 
 loc_475F73:
@@ -152089,7 +152275,7 @@ sub_475F80: ;SUBROUTINE
 	push aUdff_openaNotE ; "Udff_Opena - not enough memory"
 	mov dword [dword_4DB1D8], ebp
 	mov dword [dword_4DB1DC], eax
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 
 loc_475FED:
@@ -152111,7 +152297,7 @@ loc_475FFF:
 	test esi, esi
 	jz loc_47600A
 	mov eax, esi
-	call sub_4848FC
+	call freeMemory
 
 loc_47600A:
 	cmp dword [esp+8], 0
@@ -152121,7 +152307,7 @@ loc_47600A:
 	push aUdff_openaBadU ; "Udff_Opena - bad usage"
 	mov dword [dword_4DB1D8], ebx
 	mov dword [dword_4DB1DC], esi
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 	xor eax, eax
 	add esp, 0Ch
@@ -152168,7 +152354,7 @@ loc_476061:
 	cmp dword [esi+4], 0
 	jnz loc_476057
 	mov eax, esi
-	call sub_4848FC
+	call freeMemory
 	xor eax, eax
 	add esp, 0Ch
 	pop ebp
@@ -152267,19 +152453,19 @@ loc_476193:
 	mov edx, eax
 	xor ebx, ebx
 	mov eax, aBhdr ; "bhdr"
-	call sub_484498
+	call allocateMemory
 	mov edx, [esp+100h]
 	mov ebx, eax
 	call sub_485218
 	mov eax, ecx
-	call sub_4848FC
+	call freeMemory
 	jmp loc_476164
 ;sub_4760F0 endp
 
 sub_4761E0: ;SUBROUTINE
 	push edx
 	mov eax, 0FFFFFFFFh
-	call sub_486404
+	call removeSoundBank
 	mov edx, dword [dword_50B418]
 	test edx, edx
 	jnz loc_4761F7
@@ -152290,7 +152476,7 @@ loc_4761F7:
 	push ecx
 	mov eax, edx
 	xor ecx, ecx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_50B418], ecx
 	pop ecx
 	pop edx
@@ -152318,7 +152504,7 @@ loc_476215:
 loc_47622B:
 	mov eax, ecx
 	xor ebx, ebx
-	call sub_4848FC
+	call freeMemory
 	mov dword dword_50B418[edx], ebx
 	add edx, 0Ch
 	cmp edx, 6Ch
@@ -152362,7 +152548,7 @@ loc_476293:
 
 loc_476295:
 	xor eax, eax
-	call sub_489800
+	call setStreamVolume
 	call sub_495B2C
 	cmp byte [byte_4D96A4], 0
 	jz loc_4762CC
@@ -152375,7 +152561,7 @@ loc_4762AF:
 	push ebx
 	mov eax, ecx
 	xor ebx, ebx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_545940], ebx
 	pop ebx
 	pop ecx
@@ -152386,7 +152572,8 @@ loc_4762CC:
 	jmp loc_4762AF
 ;sub_476280 endp
 
-sub_4762E0: ;SUBROUTINE
+;Fades the music out, waits for it, stops it and frees its map file
+fadeOutMusic: ;SUBROUTINE
 	push ecx
 	push edx
 	cmp byte [byte_512ECC], 0
@@ -152402,14 +152589,14 @@ loc_4762F4:
 loc_4762F7:
 	mov eax, 64h
 	xor edx, edx
-	call sub_4864A0
+	call fadeStreamVolume
 
 loc_476303:
 	call sub_49FEF0
 	test eax, eax
 	jle loc_476315
 	xor eax, eax
-	call sub_483EB0
+	call runPeriodicTasks
 	jmp loc_476303
 
 loc_476315:
@@ -152425,7 +152612,7 @@ loc_476328:
 	push ebx
 	mov eax, ecx
 	xor ebx, ebx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_545940], ebx
 	pop ebx
 	pop edx
@@ -152435,7 +152622,7 @@ loc_476328:
 loc_476346:
 	call sub_49DFEC
 	jmp loc_476328
-;sub_4762E0 endp
+;fadeOutMusic endp
 
 sub_476350: ;SUBROUTINE
 	push ebx
@@ -152507,7 +152694,7 @@ loc_4763EA:
 loc_476402:
 	pop edi
 	lea eax, [esp+10Ch]
-	call sub_485380
+	call initSoundOptions
 	xor al, al
 	lea edx, [esp+10Ch]
 	mov [esp+114h], al
@@ -152518,7 +152705,7 @@ loc_476402:
 	call sub_4959EC
 	mov eax, 64h
 	mov edx, ebx
-	call sub_4864A0
+	call fadeStreamVolume
 	pop ecx
 	pop esi
 	pop edi
@@ -152663,7 +152850,7 @@ loc_47658F:
 loc_4765A7:
 	pop edi
 	mov eax, esp
-	call sub_486F40
+	call loadFile
 	mov dword [dword_545940], eax
 	call sub_49DDD4
 	mov edi, dword [dword_513484]
@@ -152701,11 +152888,11 @@ loc_4765FC:
 	call sub_49DE70
 	mov eax, 1
 	xor edx, edx
-	call sub_4864A0
+	call fadeStreamVolume
 	mov edx, [esp+100h]
 	mov eax, 64h
-	call sub_4864A0
-	cmp dword [dword_512228], 0
+	call fadeStreamVolume
+	cmp dword [trackBackwards], 0
 	jz loc_476525
 	test ebp, ebp
 	jz loc_476525
@@ -152890,7 +153077,7 @@ loc_47680F:
 loc_476827:
 	pop edi
 	lea eax, [esp+0Ch]
-	call sub_486F40
+	call loadFile
 	mov dword [dword_545940], eax
 	call sub_49DDD4
 	cmp ebx, 12h
@@ -152932,17 +153119,17 @@ loc_476896:
 	pop edi
 	xor eax, eax
 	lea edx, [esp+0Ch]
-	call sub_49DAB0
+	call setMasterVolume
 	mov eax, dword [dword_4D96A8]
 	call sub_49DE70
 	mov eax, 1
 	xor edx, edx
-	call sub_4864A0
+	call fadeStreamVolume
 	mov eax, 7Fh
-	call sub_49DAB0
+	call setMasterVolume
 	mov edx, ebp
 	mov eax, 64h
-	call sub_4864A0
+	call fadeStreamVolume
 	pop ecx
 	pop esi
 	pop edi
@@ -153097,7 +153284,7 @@ loc_476A46:
 	mov dword [dword_4DB1DC], eax
 	mov eax, aBufptr ; "bufPtr"
 	mov dword [dword_4DB1D8], ebp
-	call sub_484498
+	call allocateMemory
 	mov edx, dword off_4D9708[ecx*4]
 	push edx
 	mov ecx, dword [dword_5134A0]
@@ -153159,11 +153346,11 @@ loc_476B27:
 	test eax, eax
 	jz loc_476B0D
 	mov eax, [esp+110h]
-	call sub_487950
+	call closeFile
 	mov eax, [esp+114h]
-	call sub_487950
+	call closeFile
 	mov eax, ebp
-	call sub_4848FC
+	call freeMemory
 	pop ebx
 	pop edx
 
@@ -153206,7 +153393,7 @@ loc_476BE3:
 	call sub_4599F0
 	mov edx, eax
 	mov eax, [esp+80h]
-	call sub_487950
+	call closeFile
 	mov eax, edx
 	add esp, 8Ch
 	pop esi
@@ -153251,20 +153438,21 @@ loc_476C73:
 
 sub_476CA0: ;SUBROUTINE
 	cmp dword [dword_4D5A1C], 0
-	jnz sub_49FD50
+	jnz shutDownSoundLibrary
 	cmp dword [dword_4D5A20], 0
-	jnz sub_49FD50
+	jnz shutDownSoundLibrary
 	ret
 ;sub_476CA0 endp
 
-sub_49FD50: ;SUBROUTINE
+;Stops all sounds and the sound library
+shutDownSoundLibrary: ;SUBROUTINE
 	cmp byte [byte_4DDA74], 0
 	jnz loc_49FD5F
 	mov eax, 0FFFFFFF6h
 	ret
 
 loc_49FD5F:
-	call sub_49DB20
+	call stopAllSounds
 	cmp dword [dword_4DDA94], 0
 	jz loc_49FD73
 	call dword [dword_4DDA94]
@@ -153308,11 +153496,11 @@ loc_49FDC3:
 
 loc_49FDD9:
 	mov eax, dword [dword_59C600]
-	call sub_489F74
+	call deleteCriticalSection
 	mov eax, edx
 	pop edx
 	ret
-;sub_49FD50 endp
+;shutDownSoundLibrary endp
 
 sub_476CC0: ;SUBROUTINE
 	push ebx
@@ -153339,7 +153527,7 @@ loc_476CEC:
 	mov eax, edx
 
 loc_476CF3:
-	call sub_49FD00
+	call initSoundLibrary
 	mov ecx, eax
 
 loc_476CFA:
@@ -153462,7 +153650,7 @@ loc_476E2A:
 	mov eax, edx
 
 loc_476E31:
-	call sub_49FD00
+	call initSoundLibrary
 	mov ecx, eax
 
 loc_476E38:
@@ -153554,7 +153742,7 @@ loc_476EFD:
 	push ecx
 	mov eax, edx
 	xor ecx, ecx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4D97AC], ecx
 	pop ecx
 	pop edx
@@ -153732,7 +153920,7 @@ loc_47709D:
 	lea edx, [esp+38h]
 	mov ebx, [esi+614h]
 	mov eax, [esi+610h]
-	call sub_4352C0
+	call loadTexture
 	imul ebx, dword [dword_4D97B0], 1Ch
 	mov eax, dword [dword_4D97AC]
 	mov edx, 4
@@ -153789,7 +153977,7 @@ loc_4771BB:
 	lea edx, [esp+38h]
 	mov ebx, [esi+614h]
 	mov eax, [esi+610h]
-	call sub_4352C0
+	call loadTexture
 	imul ebx, dword [dword_4D97B0], 1Ch
 	mov eax, dword [dword_4D97AC]
 	mov edx, 2
@@ -153800,7 +153988,7 @@ loc_4771E8:
 	lea edx, [esp+38h]
 	mov ebx, [esi+614h]
 	mov eax, [esi+610h]
-	call sub_4352C0
+	call loadTexture
 	lea ebx, [esp+1Ch]
 	mov edx, 1
 	mov eax, esp
@@ -154125,7 +154313,7 @@ sub_477620: ;SUBROUTINE
 	mov edx, esi
 	mov esi, esp
 	mov edi, edx
-	call sub_46FE50
+	call makeEmptyDrawList
 	mov esi, esp
 	movsd
 	movsd
@@ -154175,7 +154363,7 @@ sub_477640: ;SUBROUTINE
 
 loc_47769C:
 	mov esi, esp
-	call sub_46FE50
+	call makeEmptyDrawList
 	mov esi, esp
 	mov edi, edx
 	movsd
@@ -154190,10 +154378,10 @@ loc_47769C:
 sub_4776C0: ;SUBROUTINE
 	push edx
 	xor eax, eax
-	call sub_44B2A0
+	call getCameraTargetCar
 	mov edx, eax
 	xor eax, eax
-	call sub_44B660
+	call getCameraMode
 	test eax, eax
 	jnz loc_4776EC
 	cmp byte [edx+2DEh], 0
@@ -154462,7 +154650,7 @@ loc_4779E6:
 
 loc_477A1E:
 	mov eax, 0Fh
-	call sub_486550
+	call isKeyDown
 	test eax, eax
 	jnz loc_477A79
 	cmp dword [inPauseMenu], 0
@@ -154690,22 +154878,23 @@ sub_477C10: ;SUBROUTINE
 	ret 14h
 ;sub_477C10 endp
 
-sub_477C40: ;SUBROUTINE
+;Returns 1 when the player has just pressed the camera key: eax = player
+isNextCameraPressed: ;SUBROUTINE
 	push edx
 	mov edx, 1
 	test eax, eax
 	jz loc_477C56
 	mov eax, 1Ah
-	call sub_45B980
+	call isActionPressed
 	pop edx
 	ret
 
 loc_477C56:
 	mov eax, 18h
-	call sub_45B980
+	call isActionPressed
 	pop edx
 	ret
-;sub_477C40 endp
+;isNextCameraPressed endp
 
 sub_477C70: ;SUBROUTINE
 	push ebx
@@ -155052,7 +155241,7 @@ sub_478020: ;SUBROUTINE
 
 loc_47802D:
 	mov eax, edx
-	call sub_4848FC
+	call freeMemory
 	pop edx
 	ret
 ;sub_478020 endp
@@ -155086,7 +155275,7 @@ loc_478085:
 	jnz loc_478085
 	mov edx, 400h
 	mov eax, dword_557520
-	call sub_48A01C
+	call clearMemory
 	mov byte [byte_55796C], 0FFh
 	pop edx
 	ret
@@ -155145,7 +155334,7 @@ sub_478140: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, dword [racerCount]
-	cmp ecx, dword [dword_51220C]
+	cmp ecx, dword [localRacer]
 	jle loc_47817D
 	mov edx, [eax+2B8h]
 
@@ -155369,7 +155558,7 @@ sub_478360: ;SUBROUTINE
 	jnz loc_47845B
 	cmp dword [dword_512214], 1
 	jle loc_47839A
-	cmp dword [dword_522794], 2
+	cmp dword [replaySpeed], 2
 	jnz loc_478465
 
 loc_47839A:
@@ -155482,7 +155671,7 @@ sub_4784D0: ;SUBROUTINE
 	jnz loc_47850C
 	cmp dword [dword_512214], 1
 	jle loc_4784FC
-	cmp dword [dword_522794], 2
+	cmp dword [replaySpeed], 2
 	jnz loc_478502
 
 loc_4784FC:
@@ -156209,7 +156398,7 @@ loc_478CDC:
 	mov edx, [ecx+14h]
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov edx, [edx+eax*4+0Ch]
 	sar edx, 18h
 	mov eax, [ecx+0DCh]
@@ -156221,7 +156410,7 @@ loc_478CDC:
 	mov esi, eax
 	lea eax, 0[edx*8]
 	add eax, edx
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	mov edx, [edx+eax*4+0Dh]
 	sar edx, 18h
 	mov eax, [ecx+0E0h]
@@ -156233,7 +156422,7 @@ loc_478CDC:
 	add esi, eax
 	lea eax, 0[edx*8]
 	add edx, eax
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	shl edx, 2
 	mov edx, [edx+eax+0Eh]
 	sar edx, 18h
@@ -156322,7 +156511,7 @@ sub_478E10: ;SUBROUTINE
 	sub esp, 20h
 	mov ebx, [esp+40h]
 	mov ecx, edx
-	mov esi, dword [dword_51220C]
+	mov esi, dword [localRacer]
 	cmp esi, [eax+1E8h]
 	jnz loc_478EEC
 	mov edx, eax
@@ -156658,7 +156847,7 @@ sub_4791B4: ;SUBROUTINE
 	jmp off_4791A0[eax*4] ; switch jump
 
 loc_4791CA:
-	mov ebx, dword [dword_51220C] ; jumptable 004791C3 cases 0,2-4
+	mov ebx, dword [localRacer] ; jumptable 004791C3 cases 0,2-4
 
 loc_4791D0:
 	mov eax, ebx ; jumptable 004791C3 default case
@@ -156724,7 +156913,8 @@ loc_47924A:
 	jmp sub_422EF0
 ;sub_479240 endp
 
-sub_479260: ;SUBROUTINE
+;Releases the effects and turns the motors off at the end of a race
+stopForceFeedback: ;SUBROUTINE
 	cmp dword [dword_4D98EC], 0
 	jnz loc_47926A
 	ret
@@ -156734,9 +156924,10 @@ loc_47926A:
 	mov eax, 10h
 	call sub_422F60
 	jmp sub_479220
-;sub_479260 endp
+;stopForceFeedback endp
 
-sub_479280: ;SUBROUTINE
+;Lets the effects go on after a pause
+resumeForceFeedback: ;SUBROUTINE
 	cmp dword [dword_4D98EC], 0
 	jnz loc_47928A
 	ret
@@ -156744,9 +156935,10 @@ sub_479280: ;SUBROUTINE
 loc_47928A:
 	mov eax, 10h
 	jmp sub_422F60
-;sub_479280 endp
+;resumeForceFeedback endp
 
-sub_4792A0: ;SUBROUTINE
+;Holds the effects during a pause
+pauseForceFeedback: ;SUBROUTINE
 	cmp dword [dword_4D98EC], 0
 	jnz loc_4792AA
 	ret
@@ -156754,7 +156946,7 @@ sub_4792A0: ;SUBROUTINE
 loc_4792AA:
 	mov eax, 10h
 	jmp sub_422FC0
-;sub_4792A0 endp
+;pauseForceFeedback endp
 
 sub_4792C0: ;SUBROUTINE
 	push edx
@@ -156859,7 +157051,7 @@ loc_4793AB:
 
 sub_4793B0: ;SUBROUTINE
 	push edx
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	mov edx, dword [dword_4D98EC]
 	test edx, edx
 	jz loc_4793C7
@@ -156868,7 +157060,7 @@ sub_4793B0: ;SUBROUTINE
 	ret
 
 loc_4793C7:
-	call sub_442240
+	call muteSounds
 	call sub_423020
 	mov dword [dword_4D98EC], eax
 	test eax, eax
@@ -156934,7 +157126,8 @@ off_479500: dd loc_4796D7
 	dd loc_479742
 	dd loc_479769
 
-sub_479510: ;SUBROUTINE
+;esi = result list: the buttons of the replay (pause, speed, stop, camera) and the mark that shows the place in the replay
+buildReplayControls: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -156964,15 +157157,15 @@ sub_479510: ;SUBROUTINE
 	xor ebx, ebx
 	xor edx, edx
 	rep movsd
-	call sub_46FD80
+	call beginDrawList
 	mov ecx, 15h
 	xor eax, eax
-	call sub_479840
+	call addReplayPanelPicture
 	xor esi, esi
 	xor edi, edi
 
 loc_47956B:
-	mov edx, dword [dword_5227A0]
+	mov edx, dword [replayButton]
 	cmp esi, edx
 	jnz loc_479791
 	mov ebx, dword [dword_5227A4]
@@ -156987,8 +157180,8 @@ loc_479592:
 	mov edx, 0FFFFFFE1h
 	mov eax, 4
 	xor ebx, ebx
-	call sub_479840
-	mov edx, dword [dword_522790]
+	call addReplayPanelPicture
+	mov edx, dword [replayPauseButton]
 	cmp edx, 1
 	jnz loc_47962F
 	mov ecx, 14h
@@ -156996,14 +157189,14 @@ loc_479592:
 	mov ebx, edx
 
 loc_4795C3:
-	call sub_479840
+	call addReplayPanelPicture
 
 loc_4795C8:
 	inc esi
 	add edi, 4
 	cmp esi, 4
 	jl loc_47956B
-	mov ecx, dword [dword_4D955C]
+	mov ecx, dword [replayLength]
 	test ecx, ecx
 	jz loc_479613
 	mov edx, dword [stepCounter]
@@ -157022,12 +157215,12 @@ loc_479602:
 	mov ecx, 14h
 	mov eax, 24h
 	xor ebx, ebx
-	call sub_479840
+	call addReplayPanelPicture
 
 loc_479613:
 	lea esi, [esp+68h]
 	mov edi, ebp
-	call sub_46FCF0
+	call endDrawList
 	lea esi, [esp+68h]
 	movsd
 	movsd
@@ -157052,9 +157245,9 @@ loc_479642:
 	mov eax, 4
 	xor ebx, ebx
 	xor edx, edx
-	call sub_479840
+	call addReplayPanelPicture
 	mov ebx, 1
-	mov eax, dword [dword_522794]
+	mov eax, dword [replaySpeed]
 	mov ecx, 14h
 	mov edx, ebx
 	mov eax, [esp+eax*4+58h]
@@ -157065,7 +157258,7 @@ loc_47966F:
 	mov edx, 1Fh
 	mov eax, 4
 	xor ebx, ebx
-	call sub_479840
+	call addReplayPanelPicture
 	mov ecx, 14h
 	mov ebx, 1
 	mov eax, 6
@@ -157077,9 +157270,9 @@ loc_47969B:
 	mov eax, 2
 	xor ebx, ebx
 	xor edx, edx
-	call sub_479840
+	call addReplayPanelPicture
 	mov ebx, 1
-	mov eax, dword [dword_52279C]
+	mov eax, dword [replayCameraChoice]
 	mov ecx, 14h
 	mov edx, ebx
 	mov eax, [esp+eax*4+24h]
@@ -157094,8 +157287,8 @@ loc_4796D7:
 	mov ecx, 14h
 	mov edx, 0FFFFFFE1h
 	mov eax, 3
-	call sub_479840
-	cmp dword [dword_522790], 1
+	call addReplayPanelPicture
+	cmp dword [replayPauseButton], 1
 	jnz loc_479707
 	mov ecx, 14h
 	mov eax, 9
@@ -157114,9 +157307,9 @@ loc_47971A:
 	mov ecx, 14h
 	mov eax, 3
 	xor edx, edx
-	call sub_479840
+	call addReplayPanelPicture
 	mov ecx, 14h
-	mov eax, dword [dword_522794]
+	mov eax, dword [replaySpeed]
 	xor ebx, ebx
 	xor edx, edx
 	mov eax, [esp+eax*4+58h]
@@ -157126,7 +157319,7 @@ loc_479742:
 	mov ecx, 14h
 	mov edx, 1Fh
 	mov eax, 3
-	call sub_479840
+	call addReplayPanelPicture
 	mov ecx, 14h
 	mov eax, 6
 	xor ebx, ebx
@@ -157137,9 +157330,9 @@ loc_479769:
 	mov ecx, 14h
 	mov eax, 1
 	xor edx, edx
-	call sub_479840
+	call addReplayPanelPicture
 	mov ecx, 14h
-	mov eax, dword [dword_52279C]
+	mov eax, dword [replayCameraChoice]
 	xor ebx, ebx
 	xor edx, edx
 	mov eax, [esp+eax*4+24h]
@@ -157150,7 +157343,7 @@ loc_479791:
 	jnb loc_4797BE
 	test esi, esi
 	jnz loc_4795C8
-	cmp dword [dword_522790], 1
+	cmp dword [replayPauseButton], 1
 	jnz loc_4795C8
 	mov ecx, 14h
 	mov eax, 8
@@ -157163,7 +157356,7 @@ loc_4797BE:
 	cmp esi, 3
 	jnz loc_4795C8
 	mov ecx, 14h
-	mov eax, dword [dword_52279C]
+	mov eax, dword [replayCameraChoice]
 	xor ebx, ebx
 	xor edx, edx
 	mov eax, [esp+eax*4]
@@ -157171,7 +157364,7 @@ loc_4797BE:
 
 loc_4797DF:
 	mov ecx, 14h
-	mov eax, dword [dword_522794]
+	mov eax, dword [replaySpeed]
 	xor ebx, ebx
 	xor edx, edx
 	mov eax, [esp+eax*4+48h]
@@ -157180,7 +157373,7 @@ loc_4797DF:
 loc_4797F6:
 	mov edx, eax
 	jmp loc_479602
-;sub_479510 endp
+;buildReplayControls endp
 
 sub_479800: ;SUBROUTINE
 	push ebx
@@ -157190,15 +157383,15 @@ sub_479800: ;SUBROUTINE
 	push ebp
 	sub esp, 8
 	mov ebp, esi
-	call sub_46FD80
+	call beginDrawList
 	mov ecx, 15h
 	xor ebx, ebx
 	xor edx, edx
 	xor eax, eax
 	mov esi, esp
-	call sub_479840
+	call addReplayPanelPicture
 	mov edi, ebp
-	call sub_46FCF0
+	call endDrawList
 	mov esi, esp
 	movsd
 	movsd
@@ -157212,7 +157405,8 @@ sub_479800: ;SUBROUTINE
 	ret
 ;sub_479800 endp
 
-sub_479840: ;SUBROUTINE
+;Adds a picture to the replay panel. eax = picture, edx = x offset, ebx = y offset, ecx = type of the order
+addReplayPanelPicture: ;SUBROUTINE
 	push esi
 	push edi
 	sub esp, 4
@@ -157220,7 +157414,7 @@ sub_479840: ;SUBROUTINE
 	mov esi, edx
 	mov edx, 24h
 	mov eax, esp
-	call sub_46FD30
+	call addToDrawList
 	test eax, eax
 	jnz loc_47985F
 	add esp, 4
@@ -157260,9 +157454,10 @@ loc_47985F:
 	pop edi
 	pop esi
 	ret
-;sub_479840 endp
+;addReplayPanelPicture endp
 
-sub_4798E0: ;SUBROUTINE
+;eax = player, esi = result list: the track on the map, turned so that the driving direction is up
+buildMapTrack: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -157270,10 +157465,10 @@ sub_4798E0: ;SUBROUTINE
 	push ebp
 	sub esp, 3Ch
 	mov [esp+0Ch], esi
-	call sub_44B2A0
+	call getCameraTargetCar
 	mov edx, 35h
 	mov ecx, 44h
-	mov ebx, dword [dword_5118A0]
+	mov ebx, dword [trackPointCount]
 	mov [esp+24h], edx
 	mov edx, [eax+14h]
 	mov [esp+30h], ecx
@@ -157306,7 +157501,7 @@ sub_4798E0: ;SUBROUTINE
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	mov ebx, eax
@@ -157320,7 +157515,7 @@ sub_4798E0: ;SUBROUTINE
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	add esi, dword [dword_4D9D10]
@@ -157337,9 +157532,9 @@ sub_4798E0: ;SUBROUTINE
 	mov ebp, dword_4D9F10
 	mov ecx, dword_55E44C
 	add ebp, 4
-	mov edx, dword [dword_512228]
+	mov edx, dword [trackBackwards]
 	sub eax, ebx
-	xor edx, dword [dword_51222C]
+	xor edx, dword [trackMirrored]
 	sar eax, 10h
 	test edx, edx
 	jz loc_479D4F
@@ -157352,7 +157547,7 @@ loc_479A00:
 	mov [esp+14h], eax
 	imul esi, [esp+28h]
 	lea eax, [esi+edi]
-	mov edx, dword [dword_512228]
+	mov edx, dword [trackBackwards]
 	sar eax, 10h
 	test edx, edx
 	jz loc_479D57
@@ -157394,8 +157589,8 @@ loc_479A61:
 	add ebx, esi
 	mov esi, [esp+2Ch]
 	imul esi, edx
-	mov edi, dword [dword_51222C]
-	xor edi, dword [dword_512228]
+	mov edi, dword [trackMirrored]
+	xor edi, dword [trackBackwards]
 	mov eax, [esp+28h]
 	imul eax, ebx
 	sub esi, eax
@@ -157412,7 +157607,7 @@ loc_479AB0:
 	imul eax, ebx
 	imul edx, [esp+28h]
 	add eax, edx
-	mov edi, dword [dword_512228]
+	mov edi, dword [trackBackwards]
 	sar eax, 10h
 	test edi, edi
 	jz loc_479D6D
@@ -157467,8 +157662,8 @@ loc_479B11:
 	imul eax, ebx
 	mov edx, [esp+1Ch]
 	mov ebp, dword [dword_4D9F10]
-	mov esi, dword [dword_51222C]
-	mov edi, dword [dword_512228]
+	mov esi, dword [trackMirrored]
+	mov edi, dword [trackBackwards]
 	add edx, ebp
 	xor edi, esi
 	mov esi, [esp+28h]
@@ -157485,7 +157680,7 @@ loc_479B8F:
 	mov eax, [esp+28h]
 	imul eax, ebx
 	add eax, edx
-	mov ebp, dword [dword_512228]
+	mov ebp, dword [trackBackwards]
 	sar eax, 10h
 	test ebp, ebp
 	jz loc_479D85
@@ -157511,7 +157706,7 @@ loc_479BC2:
 	cmp eax, 4
 	jl loc_479BC2
 	mov ebx, [esp+20h]
-	mov eax, dword [dword_5118A4]
+	mov eax, dword [trackPoints]
 	mov ebp, [esp+1Ch]
 	mov esi, dword [dword_4D9D10]
 	mov edx, [eax+0Fh]
@@ -157548,16 +157743,16 @@ loc_479BC2:
 	shl edx, 10h
 	sbb eax, edx
 	sar eax, 10h
-	mov ebx, dword [dword_51222C]
+	mov ebx, dword [trackMirrored]
 	mov [esp+8], eax
-	mov eax, dword [dword_512228]
+	mov eax, dword [trackBackwards]
 	xor eax, ebx
 	jz loc_479D92
 	mov eax, [esp+24h]
 	sub eax, esi
 
 loc_479C77:
-	mov esi, dword [dword_512228]
+	mov esi, dword [trackBackwards]
 	mov [ecx+8], ax
 	test esi, esi
 	jz loc_479D9D
@@ -157595,16 +157790,16 @@ loc_479C91:
 	shl edx, 10h
 	sbb eax, edx
 	sar eax, 10h
-	mov ebx, dword [dword_51222C]
+	mov ebx, dword [trackMirrored]
 	mov [esp+8], eax
-	mov eax, dword [dword_512228]
+	mov eax, dword [trackBackwards]
 	xor eax, ebx
 	jz loc_479DAA
 	mov eax, [esp+24h]
 	sub eax, esi
 
 loc_479D0B:
-	mov esi, dword [dword_512228]
+	mov esi, dword [trackBackwards]
 	mov [ecx+0Ch], ax
 	test esi, esi
 	jz loc_479DB5
@@ -157680,9 +157875,10 @@ loc_479DB5:
 	mov eax, [esp+30h]
 	sub eax, [esp+8]
 	jmp loc_479D25
-;sub_4798E0 endp
+;buildMapTrack endp
 
-sub_479DD0: ;SUBROUTINE
+;eax = player, esi = result list: the cars on the map as coloured dots, players larger and the own car on top
+buildMapCars: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -157703,7 +157899,7 @@ sub_479DD0: ;SUBROUTINE
 	add ecx, eax
 	mov eax, edx
 	mov [esp], ecx
-	call sub_44B2A0
+	call getCameraTargetCar
 	mov edx, [eax+9Ch]
 	mov [esp+24h], eax
 	sar edx, 13h
@@ -157725,7 +157921,7 @@ sub_479DD0: ;SUBROUTINE
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	mov [esp+30h], eax
@@ -157738,13 +157934,13 @@ sub_479DD0: ;SUBROUTINE
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	mov ebx, dword [dword_55E434]
-	mov edx, dword [dword_51222C]
+	mov edx, dword [trackMirrored]
 	mov [esp+2Ch], eax
-	mov eax, dword [dword_512228]
+	mov eax, dword [trackBackwards]
 	xor ecx, ecx
 	xor eax, edx
 	mov [esp+28h], ecx
@@ -157820,7 +158016,7 @@ loc_479F10:
 loc_479FB1:
 	imul eax, ebx, 28h
 	mov dword dword_55BF68[eax], esi
-	cmp dword [dword_512228], 0
+	cmp dword [trackBackwards], 0
 	jz loc_479FEE
 	lea eax, [edi+40h]
 
@@ -157919,7 +158115,7 @@ loc_47A0AB:
 loc_47A0DD:
 	mov esi, 77h
 	jmp loc_47A0AB
-;sub_479DD0 endp
+;buildMapCars endp
 
 sub_47A0F0: ;SUBROUTINE
 	push ebx
@@ -157930,7 +158126,7 @@ sub_47A0F0: ;SUBROUTINE
 	push ebp
 	sub esp, 4
 	mov ebp, eax
-	mov edx, dword [dword_5118A0]
+	mov edx, dword [trackPointCount]
 	mov eax, [eax+14h]
 	xor esi, esi
 	xor ebx, ebx
@@ -157939,7 +158135,7 @@ sub_47A0F0: ;SUBROUTINE
 
 loc_47A10D:
 	imul edi, eax, 24h
-	mov ecx, dword [dword_5118A4]
+	mov ecx, dword [trackPoints]
 	add ecx, edi
 	mov edi, [ecx+0Ch]
 	mov ecx, [ecx+0Eh]
@@ -157988,7 +158184,8 @@ loc_47A17B:
 	jmp loc_47A136
 ;sub_47A0F0 endp
 
-sub_47A180: ;SUBROUTINE
+;eax = player, esi = result list: background of the map and the clip window for what is drawn on it
+buildMapPanel: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -157999,7 +158196,7 @@ sub_47A180: ;SUBROUTINE
 	mov edi, esp
 	push dword_557D14
 	mov ecx, 87h
-	mov esi, dword_55BF50
+	mov esi, mapBackground
 	mov ebx, 6Ch
 	xor edx, edx
 	movsd
@@ -158019,7 +158216,7 @@ sub_47A180: ;SUBROUTINE
 	push esi
 	lea esi, [esp+18h]
 	mov ebx, 61h
-	call sub_46FDA0
+	call joinDrawLists
 	push dword_557D00
 	lea esi, [esp+14h]
 	mov eax, edx
@@ -158034,7 +158231,7 @@ sub_47A180: ;SUBROUTINE
 	push ecx
 	lea esi, [esp+18h]
 	mov edi, ebp
-	call sub_46FDA0
+	call joinDrawLists
 	lea esi, [esp+8]
 	movsd
 	movsd
@@ -158046,7 +158243,7 @@ sub_47A180: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_47A180 endp
+;buildMapPanel endp
 
 sub_47A220: ;SUBROUTINE
 	push edi
@@ -158102,7 +158299,7 @@ loc_47A29F:
 	xor ebx, ebx
 
 loc_47A2A5:
-	mov edx, dword [dword_5118A0]
+	mov edx, dword [trackPointCount]
 	imul edx, edi
 	mov eax, edx
 	sar edx, 1Fh
@@ -158110,7 +158307,7 @@ loc_47A2A5:
 	sbb eax, edx
 	sar eax, 7
 	imul eax, 24h
-	mov edx, dword [dword_5118A4]
+	mov edx, dword [trackPoints]
 	add eax, edx
 	mov edx, [eax]
 	sar edx, 13h
@@ -158183,7 +158380,7 @@ sub_47A3A0: ;SUBROUTINE
 	push edi
 	sub esp, 8
 	mov edx, esi
-	mov esi, dword [dword_51201C]
+	mov esi, dword [wrongWayState]
 	cmp esi, 1
 	jnb loc_47A3CD
 	test esi, esi
@@ -158219,7 +158416,7 @@ loc_47A3DD:
 
 loc_47A3E6:
 	mov esi, esp
-	call sub_46FE50
+	call makeEmptyDrawList
 	mov esi, esp
 	mov edi, edx
 	movsd
@@ -158245,7 +158442,7 @@ sub_47A418: ;SUBROUTINE
 	sub esp, 3Ch
 	mov [esp+30h], esi
 	mov ebp, edx
-	cmp dword [dword_511FD4], 0
+	cmp dword [hudSplitScreen], 0
 	jz loc_47AC3A
 	test eax, eax
 	jle loc_47AC3A
@@ -158809,7 +159006,7 @@ loc_47ABE3:
 	mov ebp, [esp+14h]
 	push ebp
 	lea esi, [esp+30h]
-	call sub_46FDA0
+	call joinDrawLists
 	mov eax, [esp+24h]
 	push eax
 	mov [esp+10h], edx
@@ -158822,7 +159019,7 @@ loc_47ABE3:
 
 loc_47AC1E:
 	lea esi, [esp+10h]
-	call sub_46FDA0
+	call joinDrawLists
 	mov edi, [esp+30h]
 	mov esi, esp
 	movsd
@@ -158968,7 +159165,7 @@ sub_47ADA0: ;SUBROUTINE
 	mov edx, esi
 	mov esi, esp
 	mov edi, edx
-	call sub_46FE50
+	call makeEmptyDrawList
 	mov esi, esp
 	movsd
 	movsd
@@ -158979,7 +159176,8 @@ sub_47ADA0: ;SUBROUTINE
 	ret
 ;sub_47ADA0 endp
 
-sub_47ADC0: ;SUBROUTINE
+;esi = result list: the text dword_511FF4 in the middle of the HUD, empty when it is -1
+buildHudMessage: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -159015,7 +159213,7 @@ loc_47ADFA:
 
 loc_47AE12:
 	lea esi, [esp+80h]
-	call sub_46FE50
+	call makeEmptyDrawList
 	jmp loc_47ADFA
 
 loc_47AE20:
@@ -159031,7 +159229,7 @@ loc_47AE20:
 	add esp, 0Ch
 	mov eax, dword [dword_511FF4]
 	jmp loc_47ADEE
-;sub_47ADC0 endp
+;buildHudMessage endp
 
 sub_47AE50: ;SUBROUTINE
 	push edi
@@ -159040,7 +159238,7 @@ sub_47AE50: ;SUBROUTINE
 	mov [esp+14h], esi
 	mov [esp+20h], eax
 	mov [esp+18h], ebx
-	cmp dword dword_51201C[edx*4], 1
+	cmp dword wrongWayState[edx*4], 1
 	jnz loc_47AE7D
 	cmp ebx, 8
 	jz loc_47AF27
@@ -159052,7 +159250,7 @@ loc_47AE7D:
 	call sub_47B110
 	test eax, eax
 	jnz loc_47AF27
-	cmp dword [dword_511FD4], 0
+	cmp dword [hudSplitScreen], 0
 	jz loc_47AF40
 	shl edx, 4
 	lea eax, 0[edx*8]
@@ -159113,7 +159311,7 @@ loc_47AF23:
 
 loc_47AF27:
 	mov esi, esp
-	call sub_46FE50
+	call makeEmptyDrawList
 	mov edi, [esp+14h]
 	mov esi, esp
 	movsd
@@ -159512,13 +159710,13 @@ sub_47B2F0: ;SUBROUTINE
 	mov [esp+30h], ebx
 	cmp ebx, 0Bh
 	jz loc_47B4BA
-	cmp dword dword_51201C[edx*4], 1
+	cmp dword wrongWayState[edx*4], 1
 	jnz loc_47B322
 	cmp ebx, 2
 	jle loc_47B4C5
 
 loc_47B322:
-	cmp dword [dword_511FD4], 0
+	cmp dword [hudSplitScreen], 0
 	jz loc_47B4D0
 	mov eax, [esp+24h]
 	shl eax, 4
@@ -159675,7 +159873,7 @@ loc_47B4BA:
 
 loc_47B4C5:
 	lea esi, [esp+8]
-	call sub_46FE50
+	call makeEmptyDrawList
 	jmp loc_47B4A5
 
 loc_47B4D0:
@@ -159954,7 +160152,8 @@ loc_47B7BC:
 	jmp loc_47B486
 ;sub_47B2F0 endp
 
-sub_47B7D0: ;SUBROUTINE
+;esi = result list: updates the values of the HUD and builds mirror frame, panel background and instruments
+buildInstrumentPanel: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -159962,8 +160161,8 @@ sub_47B7D0: ;SUBROUTINE
 	push ebp
 	sub esp, 18h
 	mov edx, esi
-	mov ebx, dword [dword_511FD4]
-	mov ecx, dword [dword_512010]
+	mov ebx, dword [hudSplitScreen]
+	mov ecx, dword [instrumentsShown]
 	test ebx, ebx
 	jz loc_47B7F3
 	mov eax, dword [dword_512014]
@@ -159978,7 +160177,7 @@ loc_47B7F3:
 	call sub_477640
 	cmp dword [dword_55E440], 0
 	jnz loc_47B849
-	cmp dword [dword_540D94], 2
+	cmp dword [replayState], 2
 	jl loc_47B849
 	mov ebp, 1
 	lea esi, [esp+8]
@@ -159993,15 +160192,15 @@ loc_47B7F3:
 	mov edi, [esp+0Ch]
 	push edi
 	lea esi, [esp+10h]
-	call sub_46FDA0
+	call joinDrawLists
 
 loc_47B849:
-	cmp dword [dword_512054], 0
+	cmp dword [mirrorShown], 0
 	jz loc_47B883
 	cmp dword [dword_cockpitState], 0
 	jnz loc_47B883
 	xor eax, eax
-	call sub_44B6E0
+	call isMirrorAllowed
 	test eax, eax
 	jz loc_47B883
 	lea esi, [esp+8]
@@ -160015,12 +160214,12 @@ loc_47B849:
 	mov edi, [esp+0Ch]
 	push edi
 	lea esi, [esp+10h]
-	call sub_46FDA0
+	call joinDrawLists
 
 loc_47B883:
 	test ecx, ecx
 	jz loc_47B90F
-	cmp dword [dword_511FD4], 0
+	cmp dword [hudSplitScreen], 0
 	jz loc_47B91D
 	lea esi, [esp+8]
 	call sub_47C090
@@ -160035,7 +160234,7 @@ loc_47B8A1:
 	mov edi, [esp+0Ch]
 	push edi
 	lea esi, [esp+10h]
-	call sub_46FDA0
+	call joinDrawLists
 	lea esi, [esp+8]
 	call sub_458BC0
 	mov ebp, [esp+0Ch]
@@ -160048,7 +160247,7 @@ loc_47B8A1:
 	push esi
 	lea esi, [esp+10h]
 	lea edi, [esp+20h]
-	call sub_46FDA0
+	call joinDrawLists
 	mov esi, esp
 	mov eax, dword [dword_511FEC]
 	mov dword [dword_55E42C], ecx
@@ -160080,9 +160279,10 @@ loc_47B91D:
 	lea esi, [esp+8]
 	call sub_47A3A0
 	jmp loc_47B8A1
-;sub_47B7D0 endp
+;buildInstrumentPanel endp
 
-sub_47B930: ;SUBROUTINE
+;Draws the three lights of the start countdown between physics steps 120h and 220h, eax = player whose half of the split screen it is
+drawStartLights: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -160093,7 +160293,7 @@ sub_47B930: ;SUBROUTINE
 	cmp edx, 120h
 	jle loc_47B9AD
 	mov edx, 3
-	movzx esi, byte [byte_4D5A0C]
+	movzx esi, byte [startCountdown]
 	sub edx, esi
 	mov esi, edx
 	test edx, edx
@@ -160106,17 +160306,17 @@ sub_47B930: ;SUBROUTINE
 	mov eax, 0FAh
 	mov ebx, edx
 	mov edx, 168h
-	call sub_47BA00
+	call drawStartLight
 	mov ecx, 20h
 	mov edx, 168h
 	mov eax, 140h
 	mov ebx, esi
-	call sub_47BA00
+	call drawStartLight
 	mov ecx, 20h
 	mov edx, 168h
 	mov eax, 186h
 	mov ebx, esi
-	call sub_47BA00
+	call drawStartLight
 
 loc_47B9AD:
 	pop esi
@@ -160130,25 +160330,26 @@ loc_47B9B2:
 	mov eax, 0FAh
 	mov ebx, edx
 	mov edx, 78h
-	call sub_47BA00
+	call drawStartLight
 	mov ecx, 20h
 	mov edx, 78h
 	mov eax, 140h
 	mov ebx, esi
-	call sub_47BA00
+	call drawStartLight
 	mov ecx, 20h
 	mov edx, 78h
 	mov eax, 186h
 	mov ebx, esi
-	call sub_47BA00
+	call drawStartLight
 	pop esi
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_47B930 endp
+;drawStartLights endp
 
-sub_47BA00: ;SUBROUTINE
+;Draws one light of the start countdown as a square, eax = x, edx = y of the middle, ebx = colour 0-3, ecx = half of the size
+drawStartLight: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -160256,7 +160457,7 @@ loc_47BB66:
 	push 1
 	call setDrawState
 	jmp loc_47BB42
-;sub_47BA00 endp
+;drawStartLight endp
 
 sub_47BB90: ;SUBROUTINE
 	push ebx
@@ -160267,7 +160468,7 @@ sub_47BB90: ;SUBROUTINE
 	sub esp, 8
 	mov ebp, esi
 	mov esi, esp
-	call sub_46FE50
+	call makeEmptyDrawList
 	push 10h
 	mov edx, dword [dword_4D9938]
 	push 10h
@@ -160743,9 +160944,9 @@ sub_47C090: ;SUBROUTINE
 	push ebp
 	sub esp, 8
 	mov edx, esi
-	cmp dword [dword_512010], 0
+	cmp dword [instrumentsShown], 0
 	jz loc_47C0FD
-	mov esi, dword [dword_51201C]
+	mov esi, dword [wrongWayState]
 	cmp esi, 1
 	jnb loc_47C0E4
 	test esi, esi
@@ -160795,7 +160996,7 @@ loc_47C0EF:
 
 loc_47C0FD:
 	mov esi, esp
-	call sub_46FE50
+	call makeEmptyDrawList
 	jmp loc_47C0BB
 
 loc_47C106:
@@ -160811,7 +161012,7 @@ loc_47C106:
 	mov eax, [esp+0Ch]
 	push eax
 	lea esi, [esp+10h]
-	call sub_46FDA0
+	call joinDrawLists
 	jmp loc_47C0D3
 
 loc_47C130:
@@ -160824,7 +161025,7 @@ loc_47C130:
 	mov ebx, [esp+0Ch]
 	push ebx
 	lea esi, [esp+10h]
-	call sub_46FDA0
+	call joinDrawLists
 	mov esi, esp
 	mov edi, edx
 	movsd
@@ -160848,7 +161049,7 @@ loc_47C161:
 	mov edi, [esp+0Ch]
 	push edi
 	lea esi, [esp+10h]
-	call sub_46FDA0
+	call joinDrawLists
 	mov esi, esp
 	mov edi, edx
 	movsd
@@ -160918,7 +161119,7 @@ loc_47C205:
 	jmp loc_47C1C9
 
 loc_47C214:
-	cmp dword dword_51201C[ebx*4], 0
+	cmp dword wrongWayState[ebx*4], 0
 	jz loc_47C24A
 	and eax, 0FFh
 	mov ebx, dword dword_4D9CC1[eax]
@@ -160979,7 +161180,7 @@ sub_47C2B0: ;SUBROUTINE
 	push edi
 	push ebp
 	mov eax, dword [dword_55E3C0]
-	call sub_4848FC
+	call freeMemory
 	mov edx, dword [dword_55E3C4]
 	test edx, edx
 	jnz loc_47C3BC
@@ -160990,7 +161191,7 @@ loc_47C2CE:
 	jz loc_47C2E7
 	mov eax, ecx
 	xor ebx, ebx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_560DD0], ebx
 
 loc_47C2E7:
@@ -160999,7 +161200,7 @@ loc_47C2E7:
 	jz loc_47C300
 	mov eax, esi
 	xor edi, edi
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_560C60], edi
 
 loc_47C300:
@@ -161007,7 +161208,7 @@ loc_47C300:
 	test ebp, ebp
 	jz loc_47C318
 	mov eax, ebp
-	call sub_4848FC
+	call freeMemory
 	xor eax, eax
 	mov dword [dword_560C68], eax
 
@@ -161017,7 +161218,7 @@ loc_47C318:
 	jz loc_47C331
 	mov eax, edx
 	xor ecx, ecx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_560DDC], ecx
 
 loc_47C331:
@@ -161026,7 +161227,7 @@ loc_47C331:
 	jz loc_47C34A
 	mov eax, ebx
 	xor esi, esi
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_55E448], esi
 
 loc_47C34A:
@@ -161035,7 +161236,7 @@ loc_47C34A:
 	jz loc_47C363
 	mov eax, edi
 	xor ebp, ebp
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_560DD8], ebp
 
 loc_47C363:
@@ -161043,7 +161244,7 @@ loc_47C363:
 	test eax, eax
 	jz loc_47C379
 	xor edx, edx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_560DD4], edx
 
 loc_47C379:
@@ -161052,7 +161253,7 @@ loc_47C379:
 	jz loc_47C392
 	mov eax, ecx
 	xor ebx, ebx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_560C64], ebx
 
 loc_47C392:
@@ -161061,7 +161262,7 @@ loc_47C392:
 	jz loc_47C3AB
 	mov eax, esi
 	xor edi, edi
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_55E304], edi
 
 loc_47C3AB:
@@ -161078,12 +161279,12 @@ loc_47C3AB:
 
 loc_47C3BC:
 	mov eax, edx
-	call sub_4848FC
+	call freeMemory
 	jmp loc_47C2CE
 
 loc_47C3C8:
 	mov eax, ebp
-	call sub_4848FC
+	call freeMemory
 	xor eax, eax
 	mov dword [dword_55E43C], eax
 	pop ebp
@@ -161109,8 +161310,8 @@ sub_47C3F0: ;SUBROUTINE
 	mov esi, eax
 	push ecx
 	push ebx
-	call sub_47CD30
-	cmp dword [dword_511FD4], 0
+	call clearHudCache
+	cmp dword [hudSplitScreen], 0
 	jz loc_47C69D
 	cmp dword [dword_512214], 2
 	jl loc_47C618
@@ -161161,7 +161362,7 @@ loc_47C473:
 	add esp, 0Ch
 	mov eax, dword [dword_55E430]
 	add ecx, dword_558820
-	call sub_4352C0
+	call loadTexture
 	add edi, dword_558820
 
 loc_47C4BE:
@@ -161233,7 +161434,7 @@ loc_47C584:
 	mov ecx, eax
 	mov [esi], eax
 	mov eax, dword [dword_51206C]
-	call sub_4352C0
+	call loadTexture
 	mov eax, dword dword_557D30[ebp]
 	mov eax, [eax+2]
 	mov ebx, dword [dword_55E438]
@@ -161284,7 +161485,7 @@ loc_47C622:
 	mov dword [dword_4DB1D8], edx
 	mov edx, [esp+110h]
 	mov dword [dword_4DB1DC], ecx
-	call sub_484498
+	call allocateMemory
 	mov ebx, [esp+10Ch]
 	mov ecx, dword [dword_4D9940]
 	mov dword [dword_55E3C0], eax
@@ -161292,7 +161493,7 @@ loc_47C622:
 	add ecx, ebx
 	mov ebx, [esp+110h]
 	mov eax, ecx
-	call sub_48A980
+	call copyMemory
 	jmp loc_47C442
 
 loc_47C69D:
@@ -161373,7 +161574,7 @@ loc_47C743:
 	mov dword [dword_4DB1DC], ebx
 	xor ebx, ebx
 	mov dword [dword_4DB1D8], ecx
-	call sub_484498
+	call allocateMemory
 	mov edi, [esp+10Ch]
 	mov ebx, [esp+110h]
 	mov ecx, dword [dword_4D9940]
@@ -161381,7 +161582,7 @@ loc_47C743:
 	add ecx, edi
 	mov edx, eax
 	mov eax, ecx
-	call sub_48A980
+	call copyMemory
 	jmp loc_47C6D5
 
 loc_47C7BB:
@@ -161402,7 +161603,7 @@ loc_47C7BB:
 	mov dword [dword_4DB1DC], ebx
 	xor ebx, ebx
 	mov dword [dword_4DB1D8], ecx
-	call sub_484498
+	call allocateMemory
 	mov esi, [esp+10Ch]
 	mov ebx, [esp+110h]
 	mov ecx, dword [dword_4D9940]
@@ -161410,7 +161611,7 @@ loc_47C7BB:
 	add ecx, esi
 	mov edx, eax
 	mov eax, ecx
-	call sub_48A980
+	call copyMemory
 	jmp loc_47C715
 
 loc_47C82F:
@@ -161434,7 +161635,7 @@ loc_47C82F:
 	mov dword [dword_4DB1DC], eax
 	mov eax, aHuddash ; "huddash"
 	mov dword [dword_4DB1D8], ebp
-	call sub_484498
+	call allocateMemory
 	mov edx, [esp+10Ch]
 	mov ebx, [esp+110h]
 	mov ecx, dword [dword_4D9940]
@@ -161442,7 +161643,7 @@ loc_47C82F:
 	add ecx, edx
 	mov edx, eax
 	mov eax, ecx
-	call sub_48A980
+	call copyMemory
 	jmp loc_47C715
 
 loc_47C8B3:
@@ -161500,7 +161701,7 @@ loc_47C911:
 	xor ebx, ebx
 	mov dword [dword_4DB1D8], esi
 	mov dword [dword_4DB1DC], edi
-	call sub_484498
+	call allocateMemory
 	mov ebp, [esp+10Ch]
 	mov ebx, [esp+110h]
 	mov ecx, dword [dword_4D9940]
@@ -161508,7 +161709,7 @@ loc_47C911:
 	add ecx, ebp
 	mov edx, eax
 	mov eax, ecx
-	call sub_48A980
+	call copyMemory
 	jmp loc_47C8DE
 
 loc_47C985:
@@ -161516,7 +161717,7 @@ loc_47C985:
 	jz loc_47C473
 	cmp esi, 6
 	jnz loc_47C9DA
-	mov ecx, dword [dword_512234]
+	mov ecx, dword [languageNumber]
 	push ecx
 	mov edx, 100h
 	push aTpgD ; "tpg%d"
@@ -161528,7 +161729,7 @@ loc_47C985:
 	add esp, 0Ch
 	mov ecx, edi
 	mov eax, dword [dword_55E430]
-	call sub_4352C0
+	call loadTexture
 	jmp loc_47C4BE
 
 loc_47C9DA:
@@ -161542,7 +161743,7 @@ loc_47C9DA:
 	add esp, 0Ch
 	mov ebx, ebp
 	mov eax, dword [dword_55E430]
-	call sub_4352C0
+	call loadTexture
 	jmp loc_47C4BE
 
 loc_47CA0A:
@@ -161587,7 +161788,7 @@ loc_47CA22:
 	push eax
 	call sprintf_
 	add esp, 8
-	mov edx, dword_55BF50
+	mov edx, mapBackground
 	mov eax, esp
 	call sub_47CBF0
 	push aTop0_rlf ; "top0.rlf"
@@ -161665,7 +161866,7 @@ loc_47CB9D:
 	push ecx
 	mov eax, edx
 	xor ecx, ecx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4D9940], ecx
 	pop ecx
 	pop edx
@@ -161741,7 +161942,7 @@ loc_47CC2E:
 	mov dword [dword_4DB1DC], ebx
 	xor ebx, ebx
 	mov dword [dword_4DB1D8], ecx
-	call sub_484498
+	call allocateMemory
 	mov edx, [esp]
 	mov ebx, [esp+4]
 	mov ecx, dword [dword_4D9940]
@@ -161749,7 +161950,7 @@ loc_47CC2E:
 	add ecx, edx
 	mov edx, eax
 	mov eax, ecx
-	call sub_48A980
+	call copyMemory
 	jmp loc_47CC03
 
 loc_47CC99:
@@ -161814,7 +162015,8 @@ loc_47CD0A:
 	ret
 ;sub_47CBF0 endp
 
-sub_47CD30: ;SUBROUTINE
+;Forgets which parts of the HUD are already drawn
+clearHudCache: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -161847,7 +162049,7 @@ loc_47CD58:
 	pop ecx
 	pop ebx
 	ret
-;sub_47CD30 endp
+;clearHudCache endp
 
 sub_47CD80: ;SUBROUTINE
 	push ebx
@@ -161877,7 +162079,7 @@ sub_47CD80: ;SUBROUTINE
 	mov dword [dword_557BD0], edx
 	mov edx, aHud2 ; "hud2"
 	mov dword [dword_557CB4], ebp
-	call sub_482EB4
+	call findShape
 	mov edx, eax
 	call sub_49E584
 	mov ecx, [edx+0Ch]
@@ -161915,7 +162117,7 @@ sub_47CD80: ;SUBROUTINE
 	mov ecx, dword [dword_557C78]
 	mov edx, aHud3 ; "hud3"
 	mov dword [dword_557CE8], ecx
-	call sub_482EB4
+	call findShape
 	mov edx, eax
 	call sub_49E584
 	mov ebx, [edx+0Ch]
@@ -161963,7 +162165,7 @@ sub_47CF20: ;SUBROUTINE
 	mov ebx, edx
 	mov edx, aHud0 ; "hud0"
 	mov eax, dword [dword_51206C]
-	call sub_482EB4
+	call findShape
 	mov edx, eax
 	call sub_49E584
 	mov edi, [edx+0Ch]
@@ -162334,7 +162536,7 @@ sub_47D410: ;SUBROUTINE
 	mov ecx, 6
 	lea edi, [esp+100h]
 	mov esi, off_47D3E0
-	mov edx, dword [dword_51221C]
+	mov edx, dword [trackFileNumber]
 	rep movsd
 	push edx
 	mov ecx, dword [dword_513498]
@@ -162342,7 +162544,7 @@ sub_47D410: ;SUBROUTINE
 	push aSload_qfs ; "%sLoad.qfs"
 	lea eax, [esp+0Ch]
 	push eax
-	mov ebx, dword [dword_512234]
+	mov ebx, dword [languageNumber]
 	call sprintf_
 	add esp, 10h
 	xor edx, edx
@@ -162350,7 +162552,7 @@ sub_47D410: ;SUBROUTINE
 	call sub_488058
 	mov ecx, eax
 	call sub_4289F0
-	call sub_4287C0
+	call clearMenuBackBuffer
 	mov eax, ecx
 	mov edx, [esp+ebx*4+100h]
 	call sub_482EA8
@@ -162375,7 +162577,7 @@ sub_47D410: ;SUBROUTINE
 
 loc_47D4A8:
 	mov eax, ecx
-	call sub_4848FC
+	call freeMemory
 	add esp, 118h
 	pop edi
 	pop esi
@@ -162393,9 +162595,9 @@ sub_47D4C0: ;SUBROUTINE
 	sub esp, 4
 	mov ebx, eax
 	push 0
-	call sub_4976C8
+	call getGraphicsStatus
 	push 2
-	call sub_497680
+	call selectRenderBuffer
 	mov edx, ebx
 	mov esi, 42380000h
 	lea eax, 0[edx*4]
@@ -162430,15 +162632,15 @@ sub_47D4C0: ;SUBROUTINE
 	push dword_4DA124
 	push 1
 	call sub_497D6C
-	call sub_4976B8
+	call showRenderBuffer
 	push 0
-	call sub_4976C8
+	call getGraphicsStatus
 	push dword_4DA1A4
 	push dword_4DA124
 	push 1
 	call sub_497D6C
-	call sub_4976B8
-	call sub_4824BC
+	call showRenderBuffer
+	call deselectDrawBuffer
 	test ebx, ebx
 	jle loc_47D5B0
 	cmp ebx, 0Bh
@@ -162457,7 +162659,7 @@ loc_47D5B8:
 	add al, 4
 	movsx edx, al
 	mov eax, 1400h
-	call sub_463930
+	call waitForAllPlayers
 	add esp, 4
 	pop esi
 	pop edx
@@ -162483,7 +162685,7 @@ sub_47D5E0: ;SUBROUTINE
 	lea edi, [esp+170h]
 	mov esi, off_47D380
 	mov edx, [esp+1B4h]
-	mov eax, dword [dword_512234]
+	mov eax, dword [languageNumber]
 	rep movsd
 	xor ebx, ebx
 	mov ecx, 0Fh
@@ -162492,7 +162694,7 @@ sub_47D5E0: ;SUBROUTINE
 	xor ebp, ebp
 	mov [esp+1B0h], eax
 	rep movsd
-	mov eax, dword [dword_51221C]
+	mov eax, dword [trackFileNumber]
 	mov edi, 8
 	xor esi, esi
 	test dx, dx
@@ -162524,7 +162726,7 @@ loc_47D67F:
 	jge loc_47D6AD
 	cmp dword [playMode], 4
 	jnz loc_47D6AD
-	mov edx, dword [dword_51220C]
+	mov edx, dword [localRacer]
 	cmp word (dword_512F98+2)[edx*2], 24h
 	jnz loc_47D6AD
 	cmp dword [dword_512214], 0
@@ -162635,7 +162837,7 @@ loc_47D7D4:
 	mov dword [dword_4DB1DC], ebp
 
 loc_47D801:
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 0Ch
 
 loc_47D809:
@@ -162687,13 +162889,13 @@ loc_47D8A3:
 
 loc_47D8AA:
 	jz loc_47D746
-	call sub_4287C0
+	call clearMenuBackBuffer
 	xor eax, eax
-	call sub_482740
+	call fillClipRectangle
 	call sub_428770
 	push 0
-	call sub_4976C8
-	call sub_4287C0
+	call getGraphicsStatus
+	call clearMenuBackBuffer
 	mov edx, aBack_3 ; "back"
 	mov eax, ebp
 	xor ebx, ebx
@@ -162722,7 +162924,7 @@ loc_47D91E:
 	test ebp, ebp
 	jz loc_47D933
 	mov eax, ebp
-	call sub_4848FC
+	call freeMemory
 
 loc_47D933:
 	mov ecx, [esp+1B4h]
@@ -162732,7 +162934,7 @@ loc_47D933:
 loc_47D943:
 	cmp byte [byte_512ECC], 0
 	jnz loc_47D668
-	mov eax, dword [dword_51221C]
+	mov eax, dword [trackFileNumber]
 	mov edi, 1
 	call sub_476A00
 	mov dword [dword_4DA11C], edi
@@ -162862,7 +163064,7 @@ loc_47DAFA:
 	jnz loc_47DB2F
 	cmp dword [playMode], 4
 	jnz loc_47DB2F
-	mov eax, dword [dword_51220C]
+	mov eax, dword [localRacer]
 	cmp word (dword_512F98+2)[eax*2], 24h
 	jz loc_47D943
 
@@ -163348,7 +163550,7 @@ sub_47DFE0: ;SUBROUTINE
 	mov edi, eax
 	mov esi, edx
 	xor eax, eax
-	call sub_483EB0
+	call runPeriodicTasks
 	cmp dword [dword_4DA1C8], 0
 	jz loc_47DFFF
 	cmp dword [dword_4DA1C0], 0Ah
@@ -163444,14 +163646,14 @@ sub_47E120: ;SUBROUTINE
 	mov edx, aCNfs2seGamePcN ; "c:\\nfs2se\\game\\pc\\net.c"
 	xor eax, eax
 	mov ebx, 431h
-	call sub_483EB0
+	call runPeriodicTasks
 	mov eax, aServicelist ; "ServiceList"
 	mov dword [dword_4DB1D8], edx
 	mov dword [dword_4DB1DC], ebx
 	mov ebx, 20h
 	mov edx, 168h
 	xor ebp, ebp
-	call sub_484498
+	call allocateMemory
 	mov dword [dword_4DA1C8], eax
 	mov dword [dword_562A74], ebp
 	mov ebx, esi
@@ -163471,7 +163673,7 @@ loc_47E189:
 	jnz loc_47E1A9
 	mov eax, dword [dword_4DA1C8]
 	xor esi, esi
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4DA1C8], esi
 
 loc_47E1A9:
@@ -163571,7 +163773,7 @@ sub_47E2B0: ;SUBROUTINE
 	jnz locret_47E351
 	push esi
 	push edx
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jz loc_47E31F
 	xor edx, edx
 
@@ -163580,7 +163782,7 @@ loc_47E2CB:
 	jz loc_47E2E0
 	mov eax, dword_5130A0
 	add eax, edx
-	call sub_47E530
+	call disconnectNetPlayer
 
 loc_47E2E0:
 	add edx, 68h
@@ -163621,9 +163823,9 @@ locret_47E351:
 
 sub_47E360: ;SUBROUTINE
 	push edx
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jz loc_47E3AD
-	cmp word [word_51345A], 0
+	cmp word [connectionLost], 0
 	jnz loc_47E3AD
 	cmp dword [dword_4DA1D8], 0
 	jz loc_47E3AD
@@ -163657,9 +163859,9 @@ loc_47E3AF:
 ;sub_47E360 endp
 
 sub_47E3D0: ;SUBROUTINE
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jz locret_47E41E
-	cmp word [word_51345A], 0
+	cmp word [connectionLost], 0
 	jnz locret_47E41E
 	cmp dword [dword_4DA1D8], 0
 	jnz locret_47E41E
@@ -163691,7 +163893,7 @@ sub_47E440: ;SUBROUTINE
 	push esi
 	push edi
 	mov ecx, 10h
-	mov edi, word_513448
+	mov edi, playerDropState
 	lea esi, [edx+2]
 	push edi
 	mov eax, ecx
@@ -163728,22 +163930,22 @@ loc_47E489:
 loc_47E48F:
 	mov eax, dword [dword_4DA1DC]
 	lea edi, [edx+edx]
-	call sub_489F48
-	cmp word word_513448[edi], 0
+	call enterCriticalSection
+	cmp word playerDropState[edi], 0
 	jnz loc_47E517
 	push esi
 	push ecx
 	push ebx
 	mov ecx, 2
-	mov esi, word_513448
+	mov esi, playerDropState
 	mov eax, dword dword_513080[edx*4]
 	mov ebx, 12h
 	add eax, 30h
 	lea edx, [esp+0Ch]
 	call sub_47DDC0
 	mov eax, dword [dword_4DA1DC]
-	mov word word_513448[edi], cx
-	call sub_489F60
+	mov word playerDropState[edi], cx
+	call leaveCriticalSection
 	mov ah, 9
 	mov ecx, 10h
 	lea edi, [esp+0Eh]
@@ -163759,7 +163961,7 @@ loc_47E48F:
 	mov esi, 1
 	xor eax, eax
 	mov word [word_513424], si
-	call sub_464070
+	call sendToPlayers
 	pop ebx
 	pop ecx
 	pop esi
@@ -163770,14 +163972,15 @@ loc_47E48F:
 
 loc_47E517:
 	mov eax, dword [dword_4DA1DC]
-	call sub_489F60
+	call leaveCriticalSection
 	add esp, 14h
 	pop edi
 	pop edx
 	ret
 ;sub_47E470 endp
 
-sub_47E530: ;SUBROUTINE
+;Closes the connection of a player who left the network race, eax = player record
+disconnectNetPlayer: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	cmp dword [eax+10h], 0
@@ -163799,9 +164002,10 @@ loc_47E53B:
 	pop ebx
 	pop edx
 	ret
-;sub_47E530 endp
+;disconnectNetPlayer endp
 
-sub_47E570: ;SUBROUTINE
+;Host of a network race: disconnects every player who is marked as lost
+dropDeadPlayers: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -163815,9 +164019,9 @@ sub_47E570: ;SUBROUTINE
 	mov edx, 2
 
 loc_47E595:
-	cmp word word_513448[edx], 2
+	cmp word playerDropState[edx], 2
 	jnz loc_47E5E9
-	cmp dword [dword_51220C], 0
+	cmp dword [localRacer], 0
 	jz loc_47E600
 
 loc_47E5A8:
@@ -163825,17 +164029,17 @@ loc_47E5A8:
 	mov eax, dword [word_513456]
 	sar eax, 10h
 	push eax
-	mov esi, dword [dword_51220C]
+	mov esi, dword [localRacer]
 	push esi
 	push aBugDropdeadpla ; "BUG: DropDeadPlayers LC=%d IsHost=%d\n"
 	mov dword [dword_4DB1D8], ebp
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 0Ch
 
 loc_47E5D5:
 	mov eax, dword dword_513080[ecx]
-	call sub_47E530
-	mov word word_513448[edx], 1
+	call disconnectNetPlayer
+	mov word playerDropState[edx], 1
 
 loc_47E5E9:
 	mov esi, dword [dword_512264]
@@ -163854,10 +164058,10 @@ loc_47E5FA:
 	ret
 
 loc_47E600:
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jz loc_47E5A8
 	jmp loc_47E5D5
-;sub_47E570 endp
+;dropDeadPlayers endp
 
 sub_47E610: ;SUBROUTINE
 	push edx
@@ -163868,7 +164072,7 @@ sub_47E610: ;SUBROUTINE
 	mov [esp+20h], dx
 	cmp ah, 3
 	jnz loc_47E712
-	cmp word [word_513458], 0
+	cmp word [isNetworkHost], 0
 	jz loc_47E71A
 	push edi
 	push esi
@@ -163886,7 +164090,7 @@ loc_47E63F:
 	jz loc_47E66B
 	add eax, dword_5130A0
 	mov esi, 1
-	call sub_47E530
+	call disconnectNetPlayer
 	mov [esp+30h], si
 
 loc_47E66B:
@@ -163930,7 +164134,7 @@ loc_47E6C9:
 	pop edi
 
 loc_47E6CA:
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	mov ecx, dword_56289C
 	add eax, 280h
 	movsx edx, dx
@@ -163966,7 +164170,7 @@ loc_47E721:
 	push aBugAddnewplaye ; "BUG: AddNewPlayers() - Player Overflow "...
 	mov dword [dword_4DB1D8], ebp
 	mov dword [dword_4DB1DC], eax
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 
 loc_47E744:
@@ -164042,7 +164246,7 @@ loc_47E7DF:
 	test eax, eax
 	jnz loc_47E87F
 	mov eax, 303h
-	call sub_402CD0
+	call showMessageBox
 	jmp loc_47E7DF
 
 loc_47E823:
@@ -164068,7 +164272,7 @@ loc_47E823:
 
 loc_47E86A:
 	mov eax, 303h
-	call sub_402CD0
+	call showMessageBox
 	xor eax, eax
 
 loc_47E876:
@@ -164123,7 +164327,7 @@ sub_47E8B0: ;SUBROUTINE
 	mov eax, 304h
 	mov byte [byte_51345E], dl
 	mov edx, 307h
-	mov word [word_513458], bx
+	mov word [isNetworkHost], bx
 	call sub_4023D0
 	mov ebx, dword [dword_4DA1C0]
 	mov ecx, eax
@@ -164160,18 +164364,18 @@ loc_47E944:
 	mov eax, esi
 	mov ecx, 1
 	call sub_402340
-	mov word [word_51345A], cx
+	mov word [connectionLost], cx
 	call sub_47E2B0
 	xor esi, esi
 	call sub_48A2B4
-	mov word [word_51345A], si
+	mov word [connectionLost], si
 
 loc_47E99C:
-	call sub_405910
+	call pollMenuKeyDuringWait
 	test eax, eax
 	jz loc_47EA24
 	xor eax, eax
-	call sub_483EB0
+	call runPeriodicTasks
 	jmp loc_47E99C
 
 loc_47E9B2:
@@ -164183,7 +164387,7 @@ loc_47E9BE:
 	call sub_483401
 	test eax, eax
 	jnz loc_47E9D0
-	call sub_405910
+	call pollMenuKeyDuringWait
 	test eax, eax
 	jz loc_47E9BE
 
@@ -164214,7 +164418,7 @@ loc_47EA00:
 	call sub_483401
 	test eax, eax
 	jnz loc_47E9D0
-	call sub_405910
+	call pollMenuKeyDuringWait
 	test eax, eax
 	jz loc_47EA00
 	xor eax, eax
@@ -164232,7 +164436,7 @@ loc_47EA24:
 	call sub_483401
 	test eax, eax
 	jnz loc_47EA36
-	call sub_405910
+	call pollMenuKeyDuringWait
 	test eax, eax
 	jz loc_47EA24
 
@@ -164263,16 +164467,16 @@ loc_47EA4F:
 	call sub_402340
 	mov eax, 1
 	xor edx, edx
-	mov word [word_51345A], ax
+	mov word [connectionLost], ax
 	call sub_48A2B4
-	mov word [word_51345A], dx
+	mov word [connectionLost], dx
 	call sub_463E40
 
 loc_47EA8B:
 	call sub_483401
 	test eax, eax
 	jnz loc_47E9D7
-	call sub_405910
+	call pollMenuKeyDuringWait
 	test eax, eax
 	jz loc_47EA8B
 	xor eax, eax
@@ -164405,7 +164609,7 @@ loc_47EBD9:
 	test eax, eax
 	jnz loc_47EC67
 	mov eax, 303h
-	call sub_402CD0
+	call showMessageBox
 	mov eax, 100h
 	call sub_4833E7
 
@@ -164413,7 +164617,7 @@ loc_47EC24:
 	call sub_483401
 	test eax, eax
 	jnz loc_47EC36
-	call sub_405910
+	call pollMenuKeyDuringWait
 	test eax, eax
 	jz loc_47EC24
 
@@ -164463,7 +164667,7 @@ loc_47EC71:
 	jnz loc_47ED11
 	mov dword [dword_4DABE8], eax
 	mov eax, 303h
-	call sub_402CD0
+	call showMessageBox
 	mov eax, 100h
 	call sub_4833E7
 	call sub_48A2B4
@@ -164472,7 +164676,7 @@ loc_47ECE2:
 	call sub_483401
 	test eax, eax
 	jnz loc_47ECF4
-	call sub_405910
+	call pollMenuKeyDuringWait
 	test eax, eax
 	jz loc_47ECE2
 
@@ -164767,7 +164971,7 @@ loc_47EFF0:
 	ret
 
 loc_47EFFB:
-	call sub_489EF8
+	call createCriticalSection
 	mov dword [dword_4DA1DC], eax
 	jmp loc_47EF49
 ;sub_47EF30 endp
@@ -164816,7 +165020,7 @@ sub_47F060: ;SUBROUTINE
 	mov edx, 2E000h
 	xor ebx, ebx
 	mov dword [dword_4DB1D8], ecx
-	call sub_484498
+	call allocateMemory
 	mov dword [dword_5630E4], eax
 	pop edx
 	pop ecx
@@ -164875,10 +165079,10 @@ sub_47F120: ;SUBROUTINE
 	push edx
 	mov edx, 300h
 	mov eax, dword_562AD8
-	call sub_48A01C
+	call clearMemory
 	mov edx, 300h
 	mov eax, dword_562DD8
-	call sub_48A01C
+	call clearMemory
 	xor edx, edx
 	mov dword [dword_5630D8], edx
 	mov dword [dword_5630DC], edx
@@ -164888,7 +165092,7 @@ sub_47F120: ;SUBROUTINE
 
 sub_47F150: ;SUBROUTINE
 	mov eax, dword [dword_5630E4]
-	jmp sub_4848FC
+	jmp freeMemory
 ;sub_47F150 endp
 
 sub_47F160: ;SUBROUTINE
@@ -165038,16 +165242,17 @@ loc_47F26B:
 
 sub_47F2A0: ;SUBROUTINE
 	mov eax, dword [dword_5630FC]
-	jmp sub_4848FC
+	jmp freeMemory
 ;sub_47F2A0 endp
 
 sub_47F2B0: ;SUBROUTINE
 	mov eax, dword [dword_5630FC]
-	call sub_4848FC
-	jmp sub_47F2C0
+	call freeMemory
+	jmp resetSkidMarks
 ;sub_47F2B0 endp
 
-sub_47F2C0: ;SUBROUTINE
+;Allocates the skid mark records and empties the list
+resetSkidMarks: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -165058,7 +165263,7 @@ sub_47F2C0: ;SUBROUTINE
 	mov dword [dword_4DB1D8], edx
 	mov edx, 6800h
 	mov dword [dword_4DB1DC], ecx
-	call sub_484498
+	call allocateMemory
 	xor ebx, ebx
 	mov dword [dword_5630FC], eax
 	mov dword [dword_563100], ebx
@@ -165068,9 +165273,10 @@ sub_47F2C0: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_47F2C0 endp
+;resetSkidMarks endp
 
-sub_47F310: ;SUBROUTINE
+;Puts the skid marks near the camera into the drawing list, eax = view
+drawSkidMarks: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -165135,7 +165341,7 @@ loc_47F3A6:
 	add esi, edi
 	mov edx, [esp+28h]
 	mov eax, esi
-	call sub_470E70
+	call isWithinDistance
 	test eax, eax
 	jz loc_47F355
 	mov eax, [esi+0Ch]
@@ -165156,10 +165362,10 @@ loc_47F3A6:
 	lea ebx, [esp+0Ch]
 	mov [esp+8], eax
 	mov eax, esp
-	call sub_480720
+	call rotateVector
 	imul edx, [esp+3Ch], 30h
 	lea eax, [esp+20h]
-	call sub_46FEA0
+	call allocDrawMemory
 	test eax, eax
 	jz loc_47F355
 	mov edx, [esp+20h]
@@ -165168,7 +165374,7 @@ loc_47F3A6:
 	push edx
 	lea ecx, [esi+10h]
 	lea edx, [esp+10h]
-	call sub_47F520
+	call transformSkidMarkVertices
 	mov ecx, [esi+0Ch]
 	mov edx, 5
 	mov eax, ecx
@@ -165180,7 +165386,7 @@ loc_47F441:
 	jz loc_47F355
 	mov edx, 24h
 	lea eax, [esp+24h]
-	call sub_46FEA0
+	call allocDrawMemory
 	test eax, eax
 	jnz loc_47F46D
 	mov eax, [esp+20h]
@@ -165236,9 +165442,10 @@ loc_47F50B:
 	mov eax, [esp+24h]
 	mov [edx], eax
 	jmp loc_47F480
-;sub_47F310 endp
+;drawSkidMarks endp
 
-sub_47F520: ;SUBROUTINE
+;Turns and projects skid mark vertices, eax = matrix, edx = offset from the camera, ebx = number of vertices, ecx = 16-bit vertices, stack = output (30h bytes each)
+transformSkidMarkVertices: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -165418,9 +165625,10 @@ loc_47F70C:
 loc_47F72E:
 	mov eax, 1
 	jmp loc_47F70C
-;sub_47F520 endp
+;transformSkidMarkVertices endp
 
-sub_47F740: ;SUBROUTINE
+;Adds a segment to the newest skid mark, or starts a new one when the last is full or too far, ebx, ecx = places on the track, stack = kind (0: none, 2: textures 2-3, else 0-1)
+addSkidMark: ;SUBROUTINE
 	push ebp
 	cmp dword [esp+8], 0
 	jz loc_47F803
@@ -165568,7 +165776,7 @@ loc_47F8B5:
 	pop edi
 	pop ebp
 	ret 4
-;sub_47F740 endp
+;addSkidMark endp
 
 sub_47F8D0: ;SUBROUTINE
 	push esi
@@ -165596,7 +165804,7 @@ sub_47F8D0: ;SUBROUTINE
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	mov edx, eax
@@ -165616,7 +165824,7 @@ sub_47F8D0: ;SUBROUTINE
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	mov edx, eax
@@ -165719,7 +165927,7 @@ sub_47FA50: ;SUBROUTINE
 
 loc_47FA72:
 	mov eax, dword [dword_5451E0]
-	call sub_459B80
+	call closeFileHandle
 	xor ecx, ecx
 	mov esi, dword [dword_4D9684]
 	mov dword [dword_4DAB04], ecx
@@ -165727,7 +165935,7 @@ loc_47FA72:
 	test esi, esi
 	jz loc_47FAA1
 	mov eax, esi
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4D9684], ecx
 
 loc_47FAA1:
@@ -165735,7 +165943,7 @@ loc_47FAA1:
 	test ebp, ebp
 	jz loc_47FAB9
 	mov eax, ebp
-	call sub_4848FC
+	call freeMemory
 	xor eax, eax
 	mov dword [dword_4D9688], eax
 
@@ -165752,7 +165960,7 @@ loc_47FAB9:
 loc_47FAC8:
 	mov eax, edx
 	xor ecx, ecx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4D968C], ecx
 	pop ebp
 	pop esi
@@ -165778,7 +165986,7 @@ sub_47FAE0: ;SUBROUTINE
 	push aErrorCouldNotA ; "ERROR - Could not allocate track memory"...
 	mov dword [dword_4DB1D8], edx
 	mov dword [dword_4DB1DC], ecx
-	call sub_4840F0
+	call abortWithMessage
 	add esp, 4
 
 loc_47FB20:
@@ -165809,7 +166017,7 @@ loc_47FB20:
 	mov dword [dword_4DB1D8], edi
 	shl edx, 2
 	mov dword [dword_4DB1DC], ebp
-	call sub_484498
+	call allocateMemory
 	mov ebx, dword [dword_5451D8]
 	mov ecx, dword [dword_5451E0]
 	mov dword [dword_4D9684], eax
@@ -165827,7 +166035,7 @@ loc_47FB20:
 	xor ebx, ebx
 	mov eax, aStmcenter ; "StmCenter"
 	mov dword [dword_4DB1D8], edi
-	call sub_484498
+	call allocateMemory
 	mov ebx, dword [dword_5451DC]
 	mov edx, eax
 	mov dword [dword_4D9688], eax
@@ -165845,7 +166053,7 @@ loc_47FB20:
 	add edx, edx
 	xor ebx, ebx
 	mov dword [dword_4DB1D8], edi
-	call sub_484498
+	call allocateMemory
 	mov ebx, dword [dword_5451DC]
 	mov ecx, dword [dword_5451E0]
 	mov dword [dword_4D968C], eax
@@ -165867,7 +166075,7 @@ loc_47FC79:
 	push esi
 	mov eax, dword [dword_5451E0]
 	xor esi, esi
-	call sub_459B80
+	call closeFileHandle
 	mov dword [dword_5451E0], esi
 	xor eax, eax
 	pop esi
@@ -165886,7 +166094,7 @@ sub_47FCA0: ;SUBROUTINE
 	mov eax, dword [dword_563108]
 	add eax, dword [dword_563104]
 	mov ebx, ecx
-	call sub_48A980
+	call copyMemory
 	mov esi, dword [dword_563104]
 	add esi, ecx
 	mov eax, ecx
@@ -165922,7 +166130,7 @@ loc_47FD06:
 	lea eax, [esp+8]
 	shl edx, 4
 	mov [esp+10h], ecx
-	call sub_46FEA0
+	call allocDrawMemory
 	test eax, eax
 	jz loc_48008D
 	test ecx, ecx
@@ -165961,7 +166169,7 @@ loc_47FD62:
 	add edx, eax
 	lea eax, [esp+0Ch]
 	shl edx, 2
-	call sub_46FEA0
+	call allocDrawMemory
 	test eax, eax
 	jz loc_48008D
 	mov eax, [esp+18h]
@@ -166222,7 +166430,7 @@ loc_480082:
 
 loc_48008D:
 	mov esi, esp
-	call sub_46FE50
+	call makeEmptyDrawList
 	mov esi, [esp+38h]
 	lea edi, dword dword_54522C[esi*8]
 	mov esi, esp
@@ -166814,11 +167022,13 @@ loc_4806F0:
 
 ;	Attributes: thunk
 
-sub_480720: ;SUBROUTINE
+;Row vector times 3x3 matrix in 16.16, forwards to sub_49EAC8, eax = vector, edx = matrix, ebx = result
+rotateVector: ;SUBROUTINE
 	jmp sub_49EAC8
-;sub_480720 endp
+;rotateVector endp
 
-sub_480730: ;SUBROUTINE
+;Sets the projection (90 degrees) for a view by its rectangle on the screen, eax = view. Does nothing for camera mode 5, which has its own zoom
+setViewProjection: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -166832,7 +167042,7 @@ sub_480730: ;SUBROUTINE
 	cmp dword [playMode], 1
 	jz loc_480784
 	mov eax, [eax+4]
-	call sub_44B660
+	call getCameraMode
 	cmp eax, 5
 	jnz loc_4807CC
 
@@ -166872,7 +167082,7 @@ loc_480760_default:
 	mov ebx, 96h
 
 loc_480760_call:
-	call sub_4808D0
+	call setProjection
 	jmp loc_480757
 
 loc_480784:
@@ -166882,7 +167092,7 @@ loc_480784:
 	push eax
 	lea edx, [esp+4]
 	mov eax, [esi+4]
-	call sub_42A270
+	call getViewRectangle
 	push 0
 	mov ebp, [esp+8]
 	mov eax, [esp+4]
@@ -166898,7 +167108,7 @@ loc_480784:
 	push 5Ah
 	mov edx, eax
 	mov eax, [esp+10h]
-	call sub_4808D0
+	call setProjection
 	jmp loc_480757
 
 loc_4807CC:
@@ -166908,9 +167118,9 @@ loc_4807CC:
 	push eax
 	lea edx, [esp+14h]
 	xor eax, eax
-	call sub_42A270
+	call getViewRectangle
 	mov eax, [esi+4]
-	call sub_44B660
+	call getCameraMode
 loc_480804:
 	push edi
 	push 0
@@ -166923,7 +167133,7 @@ loc_480804:
 	push 5Ah
 	mov edx, esi
 	mov eax, edi
-	call sub_4808D0
+	call setProjection
 	pop edi
 	add esp, 20h
 	pop ebp
@@ -166932,9 +167142,10 @@ loc_480804:
 	pop ecx
 	pop ebx
 	ret
-;sub_480730 endp
+;setViewProjection endp
 
-sub_480830: ;SUBROUTINE
+;Sets the projection for rain and snow (120 degrees), eax = view
+setWeatherProjection: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -166949,7 +167160,7 @@ sub_480830: ;SUBROUTINE
 	push edx
 	mov eax, [eax+4]
 	lea edx, [esp+0Ch]
-	call sub_42A270
+	call getViewRectangle
 	push 0
 	mov esi, [esp+10h]
 	mov edi, [esp+0Ch]
@@ -166965,7 +167176,7 @@ sub_480830: ;SUBROUTINE
 	push 78h
 	mov edx, eax
 	mov eax, edi
-	call sub_4808D0
+	call setProjection
 	pop esi
 	pop edi
 	add esp, 20h
@@ -166981,7 +167192,7 @@ loc_48088E:
 	push eax
 	lea edx, [esp+14h]
 	xor eax, eax
-	call sub_42A270
+	call getViewRectangle
 	push 0
 	mov ecx, [esp+18h]
 	push ecx
@@ -166992,15 +167203,16 @@ loc_48088E:
 	push 78h
 	mov ecx, [esp+2Ch]
 	mov ebx, [esp+28h]
-	call sub_4808D0
+	call setProjection
 	add esp, 20h
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_480830 endp
+;setWeatherProjection endp
 
-sub_4808D0: ;SUBROUTINE
+;Sets scale, middle and edges of the projection, eax = x, edx = y, ebx = width, ecx = height, stack = field of view in degrees, x and y of the window, 1 for a mirror image
+setProjection: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -167086,7 +167298,7 @@ sub_4808D0: ;SUBROUTINE
 	pop edi
 	pop esi
 	ret 10h
-;sub_4808D0 endp
+;setProjection endp
 
 sub_4809F0: ;SUBROUTINE
 	push edx
@@ -167128,9 +167340,9 @@ loc_480BF4:
 
 loc_480C24:
 	mov eax, edx
-	call sub_489B9C
+	call sleepMilliseconds
 	mov eax, edx
-	call sub_483EB0
+	call runPeriodicTasks
 	cmp edx, dword [dword_563D54]
 	jnz loc_480C24
 
@@ -167152,14 +167364,14 @@ sub_480C60: ;SUBROUTINE
 	mov [esp+3Ch], edx
 	cmp dword [dword_4DAB38], 0
 	jnz loc_480C80
-	call sub_489EF8
+	call createCriticalSection
 	mov dword [dword_4DAB38], eax
 
 loc_480C80:
 	mov ah, byte [byte_5635E0]
 	test ah, ah
 	jnz loc_480F6B
-	call sub_489EF8
+	call createCriticalSection
 	mov ecx, 20h
 	mov dl, 1
 	mov dword [dword_5635C8], eax
@@ -167218,9 +167430,9 @@ loc_480F1C:
 	cmp edx, ebx
 	jnz loc_480F97
 	mov eax, ebx
-	call sub_483EB0
+	call runPeriodicTasks
 	mov eax, ebx
-	call sub_489B9C
+	call sleepMilliseconds
 	jmp loc_480F1C
 
 loc_480F63:
@@ -167254,16 +167466,16 @@ loc_480F97:
 loc_480FA5:
 	lea eax, [esp+28h]
 	mov edx, dword [dword_4DAB14]
-	call sub_489E20
+	call signalEvent
 	cmp dword [dword_4DAB14], 0
 	jz loc_480FD8
 	xor edx, edx
 
 loc_480FBF:
 	mov eax, edx
-	call sub_489B9C
+	call sleepMilliseconds
 	mov eax, edx
-	call sub_483EB0
+	call runPeriodicTasks
 	cmp edx, dword [dword_4DAB14]
 	jnz loc_480FBF
 
@@ -167288,9 +167500,9 @@ sub_481080: ;SUBROUTINE
 	call sub_481290
 	mov ebx, eax
 	mov esi, eax
-	call sub_489E0C
+	call createEvent
 	mov dword [dword_4DAB14], eax
-	call sub_489E5C
+	call waitForEvent
 	mov eax, dword [dword_4DAB14]
 	xor edx, edx
 	call CloseHandleCaller
@@ -167310,12 +167522,12 @@ loc_48110F:
 	test eax, eax
 	jz loc_48125C
 	mov eax, dword [dword_4DAB38]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, esp
 	push eax ; lpMsg
 	call DispatchMessageA_wrap
 	mov eax, dword [dword_4DAB38]
-	call sub_489F60
+	call leaveCriticalSection
 
 loc_48119F:
 	cmp dword [dword_4DAB18], 0
@@ -167352,7 +167564,7 @@ loc_48125C:
 	mov ebx, 0Ah
 	mov edx, 1
 	mov eax, sub_4821A0
-	call sub_483DD0
+	call addPeriodicTask
 	jmp loc_48119F
 ;sub_481080 endp
 
@@ -167635,7 +167847,7 @@ loc_481C71:
 loc_481C97:
 	mov edx, 80h
 	mov eax, byte_4DB2F4
-	call sub_48A01C
+	call clearMemory
 	xor eax, eax
 	ret 18h
 ;sub_481C60 endp
@@ -167912,7 +168124,7 @@ sub_482030: ;SUBROUTINE
 	sub esp, 4
 	mov esi, dword [dword_5635C4]
 	mov eax, dword [dword_5635C8]
-	call sub_489F48
+	call enterCriticalSection
 	xor ecx, ecx
 	mov esi, dword [dword_5635C4]
 	mov edx, dword [dword_5635CC]
@@ -167953,7 +168165,7 @@ loc_48208D:
 loc_4820AF:
 	mov eax, dword [dword_5635C8]
 	mov dword [dword_5635C4], esi
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, ebx
 	shl eax, 10h
 	mov esi, dword [dword_5635C4]
@@ -167974,7 +168186,7 @@ sub_4820E0: ;SUBROUTINE
 	mov ecx, edx
 	mov eax, dword [dword_5635C8]
 	mov edx, dword [dword_5635CC]
-	call sub_489F48
+	call enterCriticalSection
 	mov word (dword_563130+2)[edx*4], si
 	mov byte (dword_563130+1)[edx*4], cl
 	mov byte dword_563130[edx*4], bl
@@ -167997,16 +168209,16 @@ sub_4820E0: ;SUBROUTINE
 
 loc_482143:
 	mov eax, dword [dword_5635C8]
-	call sub_489F60
+	call leaveCriticalSection
 	pop esi
 	pop ecx
 	ret
 ;sub_4820E0 endp
 
 sub_4821A0: ;SUBROUTINE
-	call sub_4824BC
+	call deselectDrawBuffer
 	mov eax, sub_4821A0
-	call sub_483E64
+	call removePeriodicTask
 	jmp ExitProcess0
 ;sub_4821A0 endp
 
@@ -168068,14 +168280,14 @@ sub_482270: ;SUBROUTINE
 	xor esi, esi
 	test edx, edx
 	jnz loc_482290
-	call sub_489EF8
+	call createCriticalSection
 	mov dword [dword_4DAB38], eax
 
 loc_482290:
 	mov ecx, 8
 	mov eax, dword [dword_4DAB38]
 	mov edx, dword_5631B0
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, [esp+18h]
 	push sub_4823D0
 	mov ebx, dword [dword_4DAB10]
@@ -168099,7 +168311,7 @@ loc_4822EE:
 
 loc_4822F3:
 	mov eax, dword [dword_4DAB38]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, esi
 	add esp, 8
 	pop edi
@@ -168139,14 +168351,14 @@ sub_482360: ;SUBROUTINE
 	xor esi, esi
 	test edx, edx
 	jnz loc_48237B
-	call sub_489EF8
+	call createCriticalSection
 	mov dword [dword_4DAB38], eax
 
 loc_48237B:
 	mov ecx, 8
 	mov eax, dword [dword_4DAB38]
 	mov edx, dword_5631B0
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, [esp+14h]
 	push sub_4823D0
 	mov ebx, dword [dword_4DAB10]
@@ -168159,7 +168371,7 @@ loc_48237B:
 
 loc_4823B2:
 	mov eax, dword [dword_4DAB38]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, esi
 	add esp, 8
 	pop esi
@@ -168176,7 +168388,8 @@ sub_4823D0: ;SUBROUTINE
 	ret
 ;sub_4823D0 endp
 
-sub_4823E0: ;SUBROUTINE
+;Width of the first characters of a text in the current font, eax = text, edx = number of characters
+getTextWidthOfLength: ;SUBROUTINE
 	push ebx
 	push ecx
 	sub esp, 4
@@ -168201,7 +168414,7 @@ loc_4823FE:
 	ret
 
 loc_482406:
-	call sub_486724
+	call findFontCharacter
 	inc edx
 	test eax, eax
 	jz loc_482418
@@ -168217,15 +168430,16 @@ loc_482418:
 	pop ecx
 	pop ebx
 	ret
-;sub_4823E0 endp
+;getTextWidthOfLength endp
 
-sub_482424: ;SUBROUTINE
+;Width of a text in the current font, at most 256 characters, eax = text
+getTextWidth: ;SUBROUTINE
 	push edx
 	mov edx, 100h
-	call sub_4823E0
+	call getTextWidthOfLength
 	pop edx
 	ret
-;sub_482424 endp
+;getTextWidth endp
 
 sub_482474: ;SUBROUTINE
 	push ecx
@@ -168246,21 +168460,23 @@ unknown_libname_4: ;SUBROUTINE
 	push edx
 	mov edx, 1
 	mov eax, dword_4DB278
-	call sub_4824CC
+	call switchDrawBuffer
 	pop edx
 	ret
 ;unknown_libname_4 endp
 
-sub_4824BC: ;SUBROUTINE
+;Leaves the current draw buffer and unlocks it
+deselectDrawBuffer: ;SUBROUTINE
 	push edx
 	mov edx, 1
 	xor eax, eax
-	call sub_4824CC
+	call switchDrawBuffer
 	pop edx
 	ret
-;sub_4824BC endp
+;deselectDrawBuffer endp
 
-sub_4824CC: ;SUBROUTINE
+;Makes a draw buffer the current one of the 2D routines, eax = buffer, 0 for none. Selects an 8x8 dummy when the buffer cannot be locked
+switchDrawBuffer: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -168284,7 +168500,7 @@ loc_482508:
 	mov esi, dword [dword_4DABE4]
 
 loc_482513:
-	mov edi, dword_4DB240
+	mov edi, currentDrawBuffer
 	rep movsd
 	mov eax, ebp
 	pop ebp
@@ -168295,7 +168511,7 @@ loc_482513:
 	ret
 
 loc_482522:
-	call sub_49AE1C
+	call lockDrawBuffer
 	jmp loc_4824F5
 
 loc_482536:
@@ -168307,16 +168523,16 @@ loc_48253D:
 	mov ecx, dword [dword_4DABE8]
 	mov ebx, dword [dword_4DAB84]
 	mov eax, edx
-	call sub_492820
+	call createDrawBuffer
 	mov dword [dword_4DABE4], eax
 	jmp loc_482508
 
 loc_48255C:
 	mov edx, 38h
-	mov eax, dword_4DB240
-	call sub_48A01C
+	mov eax, currentDrawBuffer
+	call clearMemory
 	mov al, byte [byte_4DB294]
-	mov byte [byte_4DB25C], al
+	mov byte [drawBitsPerPixel], al
 	mov al, byte [byte_4DB295]
 	mov byte [byte_4DB25D], al
 	mov al, byte [byte_4DB296]
@@ -168330,25 +168546,27 @@ loc_48255C:
 	pop ecx
 	pop ebx
 	ret
-;sub_4824CC endp
+;switchDrawBuffer endp
 
 sub_48259C: ;SUBROUTINE
 	push edx
 	xor edx, edx
-	call sub_4824CC
+	call switchDrawBuffer
 	pop edx
 	ret
 ;sub_48259C endp
 
-sub_4825A8: ;SUBROUTINE
+;Makes a draw buffer the current one of the 2D routines, eax = buffer
+selectDrawBuffer: ;SUBROUTINE
 	push edx
 	mov edx, 1
-	call sub_4824CC
+	call switchDrawBuffer
 	pop edx
 	ret
-;sub_4825A8 endp
+;selectDrawBuffer endp
 
-sub_4825D0: ;SUBROUTINE
+;Finds the palette entry closest to a colour, edx = 0xRRGGBB
+findNearestPaletteColor: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -168409,13 +168627,14 @@ loc_482656:
 	pop ecx
 	pop ebx
 	ret
-;sub_4825D0 endp
+;findNearestPaletteColor endp
 
-sub_48266C: ;SUBROUTINE
+;Converts a colour to the pixel format of the current draw buffer, eax = 0xRRGGBB
+rgbToPixel: ;SUBROUTINE
 	push ebx
 	push edx
 	mov ebx, eax
-	mov ah, byte [byte_4DB25C]
+	mov ah, byte [drawBitsPerPixel]
 	cmp ah, 8
 	jbe loc_482697
 	cmp ah, 0Fh
@@ -168451,7 +168670,7 @@ loc_482697:
 loc_4826C9:
 	mov edx, ebx
 	lea eax, dword [dword_570E60]
-	call sub_4825D0
+	call findNearestPaletteColor
 	mov ebx, eax
 
 loc_4826D8:
@@ -168503,30 +168722,31 @@ loc_482731:
 	pop edx
 	pop ebx
 	ret
-;sub_48266C endp
+;rgbToPixel endp
 
-sub_482740: ;SUBROUTINE
+;Fills the clip rectangle of the current draw buffer, eax = pixel colour
+fillClipRectangle: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	push esi
-	mov ecx, dword [dword_4DB258]
-	mov edx, dword [dword_4DB250]
-	mov ebx, dword [dword_4DB24C]
+	mov ecx, dword [clipBottom]
+	mov edx, dword [clipTop]
+	mov ebx, dword [clipLeft]
 	push eax
-	mov eax, dword [dword_4DB254]
+	mov eax, dword [clipRight]
 	mov esi, ebx
 	sub eax, ebx
 	sub ecx, edx
 	mov ebx, eax
 	mov eax, esi
-	call sub_488620
+	call fillRectangle
 	pop esi
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_482740 endp
+;fillClipRectangle endp
 
 sub_482770: ;SUBROUTINE
 	push esi
@@ -168687,7 +168907,7 @@ loc_482849:
 	inc esi
 	or eax, edx
 	add ecx, 4
-	call sub_48266C
+	call rgbToPixel
 	mov [esi-1], al
 	dec edi
 	jnz loc_482849
@@ -169043,7 +169263,7 @@ sub_482C78: ;SUBROUTINE
 	mov dword [dword_4DAD84], ecx
 	cmp eax, 8
 	jnz loc_482D4C
-	cmp byte [byte_4DB25C], 10h
+	cmp byte [drawBitsPerPixel], 10h
 	jnz loc_482D4C
 	push esi
 	lea edx, [esp+4]
@@ -169125,7 +169345,8 @@ sub_482D7C: ;SUBROUTINE
 	ret
 ;sub_482D7C endp
 
-sub_482DA0: ;SUBROUTINE
+;Frees a draw buffer with its surface and row tables, eax = buffer
+freeDrawBuffer: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -169140,7 +169361,7 @@ loc_482DAD:
 	test ebx, ebx
 	jz loc_482DBB
 	mov eax, ebx
-	call sub_49B24C
+	call releaseRowTable
 
 loc_482DBB:
 	mov esi, [ecx+30h]
@@ -169148,7 +169369,7 @@ loc_482DBB:
 	jnz loc_482DE0
 	mov eax, ecx
 	mov dword [ecx], 57494E6Bh
-	call sub_4848FC
+	call freeMemory
 	pop esi
 	pop edx
 	pop ecx
@@ -169162,16 +169383,16 @@ loc_482DD4:
 
 loc_482DE0:
 	mov eax, esi
-	call sub_49B24C
+	call releaseRowTable
 	mov eax, ecx
 	mov dword [ecx], 57494E6Bh
-	call sub_4848FC
+	call freeMemory
 	pop esi
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_482DA0 endp
+;freeDrawBuffer endp
 
 sub_482E00: ;SUBROUTINE
 	push esi
@@ -169213,10 +169434,10 @@ loc_482E2F:
 	mov ecx, esi
 
 loc_482E35:
-	mov dword [dword_4DB24C], eax
-	mov dword [dword_4DB254], ebx
-	mov dword [dword_4DB250], edx
-	mov dword [dword_4DB258], ecx
+	mov dword [clipLeft], eax
+	mov dword [clipRight], ebx
+	mov dword [clipTop], edx
+	mov dword [clipBottom], ecx
 	pop esi
 	ret
 
@@ -169237,7 +169458,8 @@ loc_482E5A:
 	jmp loc_482E23
 ;sub_482E00 endp
 
-sub_482E60: ;SUBROUTINE
+;Searches the directory of a shape file, eax = file, edx = 4-letter name, ebx = 1 to look up the memory block when missing
+findShapeEntry: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -169287,23 +169509,24 @@ loc_482E98:
 	pop esi
 	pop ecx
 	ret
-;sub_482E60 endp
+;findShapeEntry endp
 
 sub_482EA8: ;SUBROUTINE
 	push ebx
 	xor ebx, ebx
-	call sub_482E60
+	call findShapeEntry
 	pop ebx
 	ret
 ;sub_482EA8 endp
 
-sub_482EB4: ;SUBROUTINE
+;Finds a picture in a shape file by its 4-letter name, eax = file in memory, edx = name, result 0 when missing
+findShape: ;SUBROUTINE
 	push ebx
 	mov ebx, 1
-	call sub_482E60
+	call findShapeEntry
 	pop ebx
 	ret
-;sub_482EB4 endp
+;findShape endp
 
 nullsub_63: ;SUBROUTINE
 	ret
@@ -169398,7 +169621,7 @@ loc_482EF6:
 
 loc_482FB7:
 	mov eax, edx
-	call sub_48266C
+	call rgbToPixel
 	mov [esi], al
 	add ecx, 4
 	inc esi
@@ -169771,7 +169994,7 @@ sub_48330C: ;SUBROUTINE
 	mov dword [dword_4DADA8], ecx
 	cmp eax, 8
 	jnz loc_483369
-	cmp byte [byte_4DB25C], 10h
+	cmp byte [drawBitsPerPixel], 10h
 	jnz loc_483369
 	mov edx, esp
 	mov eax, esi
@@ -169823,50 +170046,52 @@ sub_4833A0: ;SUBROUTINE
 	ret
 ;sub_4833A0 endp
 
-sub_4833C7: ;SUBROUTINE
+;Timer ticks since the previous call of this routine
+getTicksSinceLastCall: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_4DADB0]
-	mov eax, dword [dword_5637F4]
-	mov dword [dword_4DADB0], eax
+	mov edx, dword [lastTicksAsked]
+	mov eax, dword [tickCount]
+	mov dword [lastTicksAsked], eax
 	sub eax, edx
 	pop edx
 	ret
-;sub_4833C7 endp
+;getTicksSinceLastCall endp
 
 sub_4833E7: ;SUBROUTINE
-	add eax, dword [dword_5637F4]
+	add eax, dword [tickCount]
 	mov dword [dword_4DADAC], eax
 	ret
 ;sub_4833E7 endp
 
 sub_4833F3: ;SUBROUTINE
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	sub eax, dword [dword_4DADAC]
 	js sub_4833F3
 	ret
 ;sub_4833F3 endp
 
 sub_483401: ;SUBROUTINE
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	sub eax, dword [dword_4DADAC]
 	sbb eax, eax
 	inc eax
 	ret
 ;sub_483401 endp
 
-sub_483410: ;SUBROUTINE
-	add eax, dword [dword_5637F4]
+;Waits while the periodic tasks keep running, eax = timer ticks
+waitTicks: ;SUBROUTINE
+	add eax, dword [tickCount]
 	push eax
 
 loc_483417:
 	xor eax, eax
-	call sub_483EB0
-	mov eax, dword [dword_5637F4]
+	call runPeriodicTasks
+	mov eax, dword [tickCount]
 	sub eax, [esp]
 	js loc_483417
 	add esp, 4
 	ret
-;sub_483410 endp
+;waitTicks endp
 
 sub_483430: ;SUBROUTINE
 	sar ebx, 1
@@ -170042,17 +170267,17 @@ runTimerCallbacks: ;SUBROUTINE
 	push ebp
 	call GetTicks_wrap
 	mov esi, eax
-	call sub_489E0C
+	call createEvent
 	xor ebx, ebx
 	mov dword [dword_5637D8], eax
 	xor edi, edi
 
 loc_4837ED:
 	mov eax, dword [dword_5637D8]
-	call sub_489E5C ;WaitForMultipleObjects(eax)
+	call waitForEvent ;WaitForMultipleObjects(eax)
 	cmp edi, dword [dword_5637D0]
 	jz loc_483862
-	inc dword [dword_5637F4]
+	inc dword [tickCount]
 	inc dword [dword_5637F0]
 	call GetTicks_wrap
 	mov edx, eax
@@ -170103,7 +170328,7 @@ loc_483862:
 sub_483884: ;SUBROUTINE
 	push ebx
 	push edx
-	call sub_489E0C
+	call createEvent
 	mov edx, dword [dword_5637AC]
 	mov dword [dword_5637CC], eax
 	test edx, edx
@@ -170112,7 +170337,7 @@ sub_483884: ;SUBROUTINE
 loc_48389A:
 	call dword [dword_5637AC]
 	mov eax, dword [dword_5637CC]
-	call sub_489E5C
+	call waitForEvent
 	cmp dword [dword_5637AC], 0
 	jnz loc_48389A
 	nop
@@ -170163,7 +170388,7 @@ loc_4838FC:
 
 loc_483920:
 	mov eax, edx
-	call sub_489B9C
+	call sleepMilliseconds
 	cmp edx, dword [dword_5637CC]
 	jz loc_483920
 	pop edx
@@ -170174,14 +170399,14 @@ loc_483920:
 loc_483933:
 	mov eax, dword_5637B0
 	mov edx, ebx
-	call sub_489E20
+	call signalEvent
 	cmp dword [dword_5637CC], 0
 	jz loc_4838F8
 	xor edx, edx
 
 loc_48394A:
 	mov eax, edx
-	call sub_489B9C
+	call sleepMilliseconds
 	cmp edx, dword [dword_5637CC]
 	jnz loc_48394A
 	pop edx
@@ -170341,12 +170566,12 @@ loc_483BD0:
 loc_483BFE:
 	mov edx, eax
 	mov eax, dword_5637DC
-	call sub_489E20
+	call signalEvent
 	jmp loc_483BB8
 
 loc_483C0C:
 	mov eax, edx
-	call sub_489B9C
+	call sleepMilliseconds
 	jmp loc_483BBE
 ;sub_483B7C endp
 
@@ -170372,7 +170597,7 @@ loc_483C32:
 	idiv esi
 	xor edx, edx
 	mov dword [timerPeriod], eax
-	mov dword [dword_5637F4], edx
+	mov dword [tickCount], edx
 	push 8 ; cbtc
 	mov dword [dword_5637D4], edx
 	lea eax, [esp+4]
@@ -170433,7 +170658,7 @@ loc_483CB7:
 	jnz loc_483D6E
 
 loc_483D02:
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	mov ebx, eax
 	call GetTicks_wrap
 	mov esi, eax
@@ -170448,11 +170673,11 @@ loc_483D26:
 	call GetTicks_wrap
 	cmp eax, esi
 	jnb loc_483D93
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	cmp ebx, eax
 	jnz loc_483D93
 	mov eax, 1
-	call sub_489B9C
+	call sleepMilliseconds
 	jmp loc_483D26
 
 loc_483D46:
@@ -170461,7 +170686,7 @@ loc_483D46:
 	mov edx, dword [dword_5637D8]
 	mov dword [dword_4DABCC], ebp
 	mov dword [dword_5637D0], ebp
-	call sub_489E20
+	call signalEvent
 	add esp, 8
 	pop ebp
 	pop edi
@@ -170481,7 +170706,7 @@ loc_483D6E:
 	jmp loc_483D02
 
 loc_483D93:
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	cmp ebx, eax
 	jnz loc_483DA1
 	call sub_483B7C
@@ -170500,7 +170725,8 @@ loc_483DA1:
 	ret
 ;setTimerRate endp
 
-sub_483DD0: ;SUBROUTINE
+;Registers a routine for runPeriodicTasks, eax = routine, edx = period in ticks, ebx = ticks until the first call
+addPeriodicTask: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -170565,9 +170791,10 @@ loc_483E2E:
 	pop esi
 	pop ecx
 	ret
-;sub_483DD0 endp
+;addPeriodicTask endp
 
-sub_483E64: ;SUBROUTINE
+;Takes a routine out of the periodic task table, eax = routine
+removePeriodicTask: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -170609,9 +170836,10 @@ loc_483EA0:
 	pop ecx
 	pop ebx
 	ret
-;sub_483E64 endp
+;removePeriodicTask endp
 
-sub_483EB0: ;SUBROUTINE
+;Calls every due routine of the periodic task table, at most once per timer tick, eax = value passed on, result is the routines' results ORed
+runPeriodicTasks: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -170664,18 +170892,18 @@ loc_483F3B:
 	pop ecx
 	pop ebx
 	ret
-;sub_483EB0 endp
+;runPeriodicTasks endp
 
 sub_483F44: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, eax
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	xor edx, edx
 	add ecx, eax
 
 loc_483F51:
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	cmp eax, ecx
 	jge loc_483F5E
 	test edx, edx
@@ -170689,7 +170917,7 @@ loc_483F5E:
 
 loc_483F63:
 	xor eax, eax
-	call sub_483EB0
+	call runPeriodicTasks
 	mov edx, eax
 	jmp loc_483F51
 ;sub_483F44 endp
@@ -170706,7 +170934,8 @@ loc_483F90:
 	ret
 ;sub_484008 endp
 
-sub_4840F0: ;SUBROUTINE
+;Shows a printf style message with the source file and line, and ends the program, arguments on the stack
+abortWithMessage: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -170822,7 +171051,7 @@ loc_484223:
 	test ebp, ebp
 	jz loc_48427C
 	mov eax, ebp
-	call sub_489F60
+	call leaveCriticalSection
 
 loc_48427C:
 	xor eax, eax
@@ -170854,7 +171083,7 @@ loc_48429B:
 loc_4842E1:
 	push eax ; uExitCode
 	call ExitProcess_wrap
-;sub_4840F0 endp
+;abortWithMessage endp
 
 sub_48438C: ;SUBROUTINE
 	push esi
@@ -170932,26 +171161,28 @@ loc_4843D7:
 	ret 10h
 ;sub_48438C endp
 
-sub_48447C: ;SUBROUTINE
+;As allocateMemory, but returns the block record, eax = name, edx = size, ebx = flags
+allocateMemoryBlock: ;SUBROUTINE
 	push ecx
 	mov ecx, 1
-	call sub_4844D4
+	call allocateLocked
 	pop ecx
 	ret
-;sub_48447C endp
+;allocateMemoryBlock endp
 
 sub_48448C: ;SUBROUTINE
 	push ecx
 	xor ecx, ecx
-	call sub_4844D4
+	call allocateLocked
 	pop ecx
 	ret
 ;sub_48448C endp
 
-sub_484498: ;SUBROUTINE
+;Allocates memory, eax = name for debugging, edx = size, ebx = flags (bits 8-11: pool), result 0 when out of memory
+allocateMemory: ;SUBROUTINE
 	push ecx
 	mov ecx, 1
-	call sub_4844D4
+	call allocateLocked
 	test eax, eax
 	jnz loc_4844A9
 	pop ecx
@@ -170961,12 +171192,12 @@ loc_4844A9:
 	mov eax, [eax]
 	pop ecx
 	ret
-;sub_484498 endp
+;allocateMemory endp
 
 sub_4844B0: ;SUBROUTINE
 	push ecx
 	xor ecx, ecx
-	call sub_4844D4
+	call allocateLocked
 	test eax, eax
 	jnz loc_4844BE
 	pop ecx
@@ -170979,7 +171210,7 @@ loc_4844BE:
 ;sub_4844B0 endp
 
 sub_4844C4: ;SUBROUTINE
-	call sub_4844D4
+	call allocateLocked
 	test eax, eax
 	jnz sub_4844D0
 	ret
@@ -170990,7 +171221,8 @@ sub_4844D0: ;SUBROUTINE
 	ret
 ;sub_4844D0 endp
 
-sub_4844D4: ;SUBROUTINE
+;Allocates a memory block under the memory lock, eax = name, edx = size, ebx = flags, result = block record
+allocateLocked: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -171003,7 +171235,7 @@ sub_4844D4: ;SUBROUTINE
 
 loc_4844EA:
 	mov eax, esi
-	call sub_484510
+	call allocateFromPool
 	mov ebp, dword [dword_563F00]
 	mov edx, eax
 	test ebp, ebp
@@ -171022,9 +171254,10 @@ loc_484503:
 	pop edi
 	pop esi
 	ret
-;sub_4844D4 endp
+;allocateLocked endp
 
-sub_484510: ;SUBROUTINE
+;Takes a block from a memory pool, without locking, eax = name, edx = size, ebx = flags, result = block record
+allocateFromPool: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -171385,9 +171618,10 @@ loc_484892:
 	mov eax, [ecx]
 	call sub_4A4358
 	jmp loc_48476C
-;sub_484510 endp
+;allocateFromPool endp
 
-sub_4848B0: ;SUBROUTINE
+;Finds the record of a memory block, eax = its address, result 0 when unknown
+findMemoryBlock: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ecx, eax
@@ -171424,45 +171658,48 @@ loc_4848E8:
 	pop ecx
 	pop ebx
 	ret
-;sub_4848B0 endp
+;findMemoryBlock endp
 
 sub_4848EC: ;SUBROUTINE
 	push edx
 	mov edx, 1
-	call sub_4848B0
+	call findMemoryBlock
 	pop edx
 	ret
 ;sub_4848EC endp
 
-sub_4848FC: ;SUBROUTINE
+;Frees memory of allocateMemory, eax = address, 0 is allowed
+freeMemory: ;SUBROUTINE
 	push edx
 	mov edx, 1
-	call sub_4848B0
+	call findMemoryBlock
 	mov edx, eax
 	mov eax, dword [dword_563F00]
 	call sub_4A40C0
 	mov eax, edx
-	call sub_484948
+	call releaseMemoryBlock
 	mov eax, dword [dword_563F00]
 	call sub_4A40C8
 	pop edx
 	ret
-;sub_4848FC endp
+;freeMemory endp
 
-sub_484928: ;SUBROUTINE
+;Frees a memory block, eax = block record
+freeMemoryBlock: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	mov eax, dword [dword_563F00]
 	call sub_4A40C0
 	mov eax, edx
-	call sub_484948
+	call releaseMemoryBlock
 	mov eax, dword [dword_563F00]
 	call sub_4A40C8
 	pop edx
 	ret
-;sub_484928 endp
+;freeMemoryBlock endp
 
-sub_484948: ;SUBROUTINE
+;Takes a block out of its pool, without locking, eax = block record
+releaseMemoryBlock: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	test eax, eax
@@ -171496,7 +171733,7 @@ loc_48498B:
 	mov eax, [eax]
 	call free_
 	jmp loc_484973
-;sub_484948 endp
+;releaseMemoryBlock endp
 
 sub_484A00: ;SUBROUTINE
 	push ebx
@@ -171570,7 +171807,7 @@ loc_484A82:
 
 loc_484A8F:
 	mov eax, edi
-	call sub_484948
+	call releaseMemoryBlock
 	mov eax, 1
 	mov esi, dword [dword_4DB200]
 	pop ebp
@@ -171721,7 +171958,7 @@ sub_484D6C: ;SUBROUTINE
 sub_484D94: ;SUBROUTINE
 	push edx
 	mov edx, 1
-	call sub_4848B0
+	call findMemoryBlock
 	mov eax, [eax+14h]
 	pop edx
 	ret
@@ -172110,7 +172347,7 @@ sub_485160: ;SUBROUTINE
 
 loc_485173:
 	mov eax, edx
-	call sub_486314
+	call checkSoundBank
 	test eax, eax
 	jnz loc_48519A
 	mov eax, dword dword_59C5B0[edx*8]
@@ -172176,7 +172413,7 @@ loc_485248:
 	mov ebx, eax
 	mov eax, [esp+0Ch]
 	mov edx, esi
-	call sub_48A980
+	call copyMemory
 	mov edx, dword dword_59C5B0[ecx*8]
 	cmp byte [edx+4], 1
 	jb loc_485281
@@ -172242,12 +172479,13 @@ loc_4852D5:
 sub_485364: ;SUBROUTINE
 	push ebx
 	mov ebx, edx
-	call sub_48637C
+	call addSoundBank
 	pop ebx
 	ret
 ;sub_485364 endp
 
-sub_485380: ;SUBROUTINE
+;Fills the options of playBankSound with defaults, eax = options (16 bytes)
+initSoundOptions: ;SUBROUTINE
 	test eax, eax
 	jnz loc_48538A
 	mov eax, 0FFFFFFF8h
@@ -172267,9 +172505,10 @@ loc_48538A:
 	mov word [eax+0Eh], 0
 	xor eax, eax
 	ret
-;sub_485380 endp
+;initSoundOptions endp
 
-sub_4853C0: ;SUBROUTINE
+;Starts a sound of a sound bank, eax = options (see the notes), result = sound handle, negative on error
+playBankSound: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -172298,7 +172537,7 @@ loc_4853E1:
 loc_4853EA:
 	mov eax, [edx+1]
 	sar eax, 18h
-	call sub_486314
+	call checkSoundBank
 	test eax, eax
 	jl loc_4853D8
 	mov eax, [edx+1]
@@ -172319,7 +172558,7 @@ loc_485412:
 	jb loc_485431
 	mov ecx, [edx]
 	mov eax, [eax+ecx*4+0Ch]
-	call sub_4A5000
+	call playPatch
 	pop edx
 	pop ecx
 	pop ebx
@@ -172328,12 +172567,12 @@ loc_485412:
 loc_485431:
 	mov ecx, [edx]
 	mov eax, [eax+ecx*4+8]
-	call sub_4A5000
+	call playPatch
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_4853C0 endp
+;playBankSound endp
 
 sub_485440: ;SUBROUTINE
 	cmp edx, [eax+4]
@@ -172361,7 +172600,7 @@ loc_48546A:
 	mov edx, dword [dword_563F10]
 	mov edx, [edx]
 	mov eax, dword_563F14
-	call sub_489E20
+	call signalEvent
 	xor edx, edx
 
 loc_48547E:
@@ -172380,7 +172619,7 @@ loc_485490:
 
 loc_485493:
 	mov eax, edx
-	call sub_489B9C
+	call sleepMilliseconds
 	jmp loc_48547E
 ;sub_485450 endp
 
@@ -172400,7 +172639,7 @@ loc_4854AE:
 loc_4854B5:
 	mov eax, dword [dword_563F10]
 	add eax, 54h
-	call sub_48BB40
+	call takeListTail
 	mov ecx, eax
 	test eax, eax
 	jz loc_4854AE
@@ -172419,12 +172658,12 @@ loc_4854D9:
 	add eax, 1Ch
 
 loc_4854E3:
-	call sub_48BA80
+	call addToListHead
 	mov eax, [ecx+4]
 	call dword [ecx+24h]
 	mov eax, dword [dword_563F10]
 	add eax, 54h
-	call sub_48BB40
+	call takeListTail
 	mov ecx, eax
 	test eax, eax
 	jnz loc_4854C8
@@ -172438,7 +172677,8 @@ loc_485505:
 	jmp loc_4854E3
 ;sub_48549C endp
 
-sub_48550C: ;SUBROUTINE
+;Starts the background file reader thread, eax = half of the number of requests it can hold
+startAsyncReader: ;SUBROUTINE
 	push ecx
 	push esi
 	mov esi, eax
@@ -172454,10 +172694,10 @@ loc_485521:
 	lea ecx, [eax+8Ch]
 	mov eax, aAsyncreader ; "asyncreader"
 	mov edx, ecx
-	call sub_484498
+	call allocateMemory
 	mov edx, ecx
 	mov dword [dword_563F10], eax
-	call sub_48A01C
+	call clearMemory
 	mov eax, dword [dword_563F10]
 	call sub_4848EC
 	mov ecx, dword [dword_563F10]
@@ -172465,22 +172705,22 @@ loc_485521:
 	xor edx, edx
 	mov [ecx+14h], eax
 	lea eax, [ecx+1Ch]
-	call sub_48BA2C
+	call initLinkedList
 	mov eax, dword [dword_563F10]
 	xor ebx, ebx
 	xor edx, edx
 	add eax, 38h
-	call sub_48BA2C
+	call initLinkedList
 	mov eax, dword [dword_563F10]
 	xor ebx, ebx
 	xor edx, edx
 	add eax, 54h
-	call sub_48BA2C
+	call initLinkedList
 	mov eax, dword [dword_563F10]
 	xor ebx, ebx
 	xor edx, edx
 	add eax, 70h
-	call sub_48BA2C
+	call initLinkedList
 	mov ecx, dword [dword_563F10]
 	add ecx, 8Ch
 
@@ -172488,7 +172728,7 @@ loc_4855A9:
 	mov eax, dword [dword_563F10]
 	mov edx, ecx
 	add eax, 1Ch
-	call sub_48BA80
+	call addToListHead
 	add ecx, 28h
 	dec esi
 	jnz loc_4855A9
@@ -172496,7 +172736,7 @@ loc_4855A9:
 	mov edx, 4
 	mov eax, sub_48549C
 	mov ecx, 0FFFFFFFFh
-	call sub_483DD0
+	call addPeriodicTask
 	push dword_563F14
 	mov ebx, 2
 	mov eax, sub_485C38
@@ -172512,12 +172752,12 @@ loc_4855A9:
 	ret
 
 loc_4855FD:
-	call sub_48561C
+	call stopAsyncReader
 	jmp loc_485521
 
 loc_485607:
 	mov eax, ebx
-	call sub_489B9C
+	call sleepMilliseconds
 	mov eax, dword [dword_563F10]
 	mov ebx, [eax]
 	cmp ecx, ebx
@@ -172525,9 +172765,10 @@ loc_485607:
 	pop esi
 	pop ecx
 	ret
-;sub_48550C endp
+;startAsyncReader endp
 
-sub_48561C: ;SUBROUTINE
+;Stops the background file reader, frees what its requests hold and closes its file
+stopAsyncReader: ;SUBROUTINE
 	push edx
 	push ebp
 	mov edx, dword [dword_563F10]
@@ -172547,7 +172788,7 @@ loc_485639:
 	cmp edx, [eax]
 	jz loc_48564B
 	mov eax, edx
-	call sub_489B9C
+	call sleepMilliseconds
 	jmp loc_485639
 
 loc_48564B:
@@ -172556,7 +172797,7 @@ loc_48564B:
 	push ecx
 	push ebx
 	add eax, 70h
-	call sub_48BAFC
+	call takeListHead
 	mov edx, eax
 	test eax, eax
 	jz loc_485699
@@ -172566,22 +172807,22 @@ loc_48565D:
 	test ebx, ebx
 	jz loc_48566B
 	mov eax, ebx
-	call sub_4848FC
+	call freeMemory
 
 loc_48566B:
 	mov esi, [edx+18h]
 	test esi, esi
 	jz loc_485679
 	mov eax, esi
-	call sub_484928
+	call freeMemoryBlock
 
 loc_485679:
 	mov eax, dword [dword_563F10]
 	add eax, 1Ch
-	call sub_48BA80
+	call addToListHead
 	mov eax, dword [dword_563F10]
 	add eax, 70h
-	call sub_48BAFC
+	call takeListHead
 	mov edx, eax
 	test eax, eax
 	jnz loc_48565D
@@ -172589,7 +172830,7 @@ loc_485679:
 loc_485699:
 	mov eax, dword [dword_563F10]
 	add eax, 38h
-	call sub_48BAFC
+	call takeListHead
 	mov edx, eax
 	test eax, eax
 	jz loc_4856E8
@@ -172599,22 +172840,22 @@ loc_4856AC:
 	test edi, edi
 	jz loc_4856BA
 	mov eax, edi
-	call sub_4848FC
+	call freeMemory
 
 loc_4856BA:
 	mov ebp, [edx+18h]
 	test ebp, ebp
 	jz loc_4856C8
 	mov eax, ebp
-	call sub_484928
+	call freeMemoryBlock
 
 loc_4856C8:
 	mov eax, dword [dword_563F10]
 	add eax, 1Ch
-	call sub_48BA80
+	call addToListHead
 	mov eax, dword [dword_563F10]
 	add eax, 38h
-	call sub_48BAFC
+	call takeListHead
 	mov edx, eax
 	test eax, eax
 	jnz loc_4856AC
@@ -172622,7 +172863,7 @@ loc_4856C8:
 loc_4856E8:
 	mov eax, dword [dword_563F10]
 	add eax, 54h
-	call sub_48BAFC
+	call takeListHead
 	mov edx, eax
 	test eax, eax
 	jz loc_485737
@@ -172632,52 +172873,52 @@ loc_4856FB:
 	test ebx, ebx
 	jz loc_485709
 	mov eax, ebx
-	call sub_4848FC
+	call freeMemory
 
 loc_485709:
 	mov esi, [edx+18h]
 	test esi, esi
 	jz loc_485717
 	mov eax, esi
-	call sub_484928
+	call freeMemoryBlock
 
 loc_485717:
 	mov eax, dword [dword_563F10]
 	add eax, 1Ch
-	call sub_48BA80
+	call addToListHead
 	mov eax, dword [dword_563F10]
 	add eax, 54h
-	call sub_48BAFC
+	call takeListHead
 	mov edx, eax
 	test eax, eax
 	jnz loc_4856FB
 
 loc_485737:
 	mov eax, sub_48549C
-	call sub_483E64
+	call removePeriodicTask
 	mov eax, dword [dword_563F10]
 	add eax, 1Ch
-	call sub_48BA6C
+	call destroyLinkedList
 	mov eax, dword [dword_563F10]
 	add eax, 38h
-	call sub_48BA6C
+	call destroyLinkedList
 	mov eax, dword [dword_563F10]
 	add eax, 70h
-	call sub_48BA6C
+	call destroyLinkedList
 	mov eax, dword [dword_563F10]
 	add eax, 54h
-	call sub_48BA6C
+	call destroyLinkedList
 	mov eax, dword [dword_563F10]
 	mov edx, [eax+8]
 	test edx, edx
 	jz loc_485788
 	mov eax, edx
-	call sub_487950
+	call closeFile
 
 loc_485788:
 	mov eax, dword [dword_563F10]
 	xor ecx, ecx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_563F10], ecx
 	pop ebx
 	pop ecx
@@ -172686,7 +172927,7 @@ loc_485788:
 	pop ebp
 	pop edx
 	ret
-;sub_48561C endp
+;stopAsyncReader endp
 
 sub_485930: ;SUBROUTINE
 	push esi
@@ -172695,7 +172936,7 @@ sub_485930: ;SUBROUTINE
 	mov ebp, eax
 	mov eax, dword [dword_563F10]
 	add eax, 1Ch
-	call sub_48BAFC
+	call takeListHead
 	mov esi, eax
 	mov [esp], eax
 	test eax, eax
@@ -172721,11 +172962,11 @@ loc_485996:
 	mov eax, dword [dword_563F10]
 	mov edx, [esp+4]
 	add eax, 70h
-	call sub_48BA80
+	call addToListHead
 	mov edx, dword [dword_563F10]
 	mov edx, [edx]
 	mov eax, dword_563F14
-	call sub_489E20
+	call signalEvent
 	pop edx
 
 loc_4859BA:
@@ -172748,7 +172989,7 @@ loc_4859C0:
 	dec ecx
 	mov eax, aAsyncfile ; "asyncfile"
 	lea edx, [ecx+1]
-	call sub_484498
+	call allocateMemory
 	mov edi, eax
 	mov [esi+1Ch], eax
 	mov esi, ebp
@@ -172784,7 +173025,7 @@ sub_485A10: ;SUBROUTINE
 	mov edx, ecx
 	mov eax, dword [dword_563F10]
 	add eax, 1Ch
-	call sub_48BAFC
+	call takeListHead
 	mov ecx, eax
 	test eax, eax
 	jnz loc_485A37
@@ -172813,11 +173054,11 @@ loc_485A37:
 	mov [ecx+14h], eax
 	lea eax, [ebx+70h]
 	mov [ecx+10h], edi
-	call sub_48BA80
+	call addToListHead
 	mov edx, dword [dword_563F10]
 	mov edx, [edx]
 	mov eax, dword_563F14
-	call sub_489E20
+	call signalEvent
 	mov eax, [ecx+4]
 	add esp, 4
 	pop edi
@@ -172855,7 +173096,7 @@ loc_485C00:
 	mov eax, dword [dword_563F10]
 	mov edx, ecx
 	add eax, 1Ch
-	call sub_48BA80
+	call addToListHead
 	cmp dword [ecx+20h], 0
 	jz loc_485C1E
 	mov eax, 1
@@ -172885,7 +173126,7 @@ sub_485C38: ;SUBROUTINE
 	push edi
 	push ebp
 	sub esp, 108h
-	call sub_489E0C
+	call createEvent
 	mov edx, eax
 	mov eax, dword [dword_563F10]
 	mov [eax], edx
@@ -172919,7 +173160,7 @@ loc_485C76:
 
 loc_485CA8:
 	add eax, 70h
-	call sub_48BB40
+	call takeListTail
 	mov ebp, eax
 	mov [esp+104h], eax
 	test eax, eax
@@ -172959,7 +173200,7 @@ loc_485D0C:
 	pop edi
 	mov eax, [ebp+1Ch]
 	lea ecx, [ebp+10h]
-	call sub_4848FC
+	call freeMemory
 	lea ebx, [ebp+0Ch]
 	mov eax, esp
 	mov dword [ebp+1Ch], 0
@@ -172980,7 +173221,7 @@ loc_485D0C:
 	mov eax, esp
 	mov ebx, [ebp+14h]
 	mov edx, [ebp+10h]
-	call sub_48447C
+	call allocateMemoryBlock
 	mov [ebp+18h], eax
 	mov eax, [eax]
 	mov [ebp+8], eax
@@ -173011,7 +173252,7 @@ loc_485DD4:
 	call sub_459B00
 	mov eax, [esp+100h]
 	xor esi, esi
-	call sub_487950
+	call closeFile
 	mov eax, [esp+104h]
 	mov [esp+100h], esi
 	cmp dword [eax+20h], 0
@@ -173023,7 +173264,7 @@ loc_485DD4:
 	jz loc_485E32
 	mov eax, [esp+104h]
 	mov eax, [eax+18h]
-	call sub_484928
+	call freeMemoryBlock
 	mov eax, [esp+104h]
 	mov [eax+18h], esi
 	mov [eax+8], esi
@@ -173035,7 +173276,7 @@ loc_485E32:
 	mov eax, dword [dword_563F10]
 	mov edx, [esp+104h]
 	add eax, 54h
-	call sub_48BA80
+	call addToListHead
 	mov eax, dword [dword_563F10]
 	mov dword [eax+18h], 0
 	jmp loc_485C60
@@ -173054,7 +173295,7 @@ loc_485E79:
 	mov eax, dword [dword_563F10]
 	mov edx, [esp+104h]
 	add eax, 38h
-	call sub_48BA80
+	call addToListHead
 	mov eax, dword [dword_563F10]
 	mov dword [eax+18h], 0
 	jmp loc_485C60
@@ -173064,7 +173305,7 @@ loc_485E9E:
 	test ebp, ebp
 	jz loc_485EAC
 	mov eax, ebp
-	call sub_487950
+	call closeFile
 
 loc_485EAC:
 	mov eax, dword [dword_563F10]
@@ -173084,7 +173325,7 @@ loc_485EAC:
 	call sub_4877BC
 	mov eax, [esp+104h]
 	mov eax, [eax+1Ch]
-	call sub_4848FC
+	call freeMemory
 	mov eax, [esp+104h]
 	mov dword [eax+1Ch], 0
 
@@ -173092,7 +173333,7 @@ loc_485F0E:
 	mov eax, dword [dword_563F10]
 	mov edx, [esp+104h]
 	add eax, 1Ch
-	call sub_48BA80
+	call addToListHead
 	mov eax, dword [dword_563F10]
 	mov dword [eax+18h], 0
 	jmp loc_485C60
@@ -173137,7 +173378,7 @@ loc_485FA0:
 	mov eax, dword [dword_563F10]
 	mov edx, [esp+104h]
 	add eax, 54h
-	call sub_48BA80
+	call addToListHead
 	mov eax, dword [dword_563F10]
 	mov dword [eax+18h], 0
 	jmp loc_485C60
@@ -173151,14 +173392,14 @@ loc_485FDB:
 	test ebx, ebx
 	jz loc_485FE9
 	mov eax, ebx
-	call sub_487950
+	call closeFile
 
 loc_485FE9:
 	mov eax, dword [dword_563F10]
 	add eax, 1Ch
 	mov edx, [esp+104h]
 	mov dword [eax-14h], 0
-	call sub_48BA80
+	call addToListHead
 	mov eax, dword [dword_563F10]
 	mov dword [eax+18h], 0
 	jmp loc_485C60
@@ -173166,16 +173407,17 @@ loc_485FE9:
 loc_486015:
 	mov eax, dword [dword_563F10]
 	mov eax, [eax]
-	call sub_489E5C
+	call waitForEvent
 	jmp loc_485C60
 
 loc_486026:
 	mov eax, ecx
-	call sub_487950
+	call closeFile
 	jmp loc_485C76
 ;sub_485C38 endp
 
-sub_486040: ;SUBROUTINE
+;Tells if a sound is over, eax = sound handle, result 1 when it no longer plays
+isSoundStopped: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	cmp byte [byte_4DDA74], 0
@@ -173185,26 +173427,27 @@ sub_486040: ;SUBROUTINE
 	ret
 
 loc_486053:
-	call sub_4A5360
+	call enterSoundLock
 	mov eax, edx
-	call sub_4A576C
+	call findSoundVoice
 	test eax, eax
 	jl loc_48606E
 	xor edx, edx
-	call sub_4A5374
+	call leaveSoundLock
 	mov eax, edx
 	pop edx
 	ret
 
 loc_48606E:
 	mov edx, 1
-	call sub_4A5374
+	call leaveSoundLock
 	mov eax, edx
 	pop edx
 	ret
-;sub_486040 endp
+;isSoundStopped endp
 
-sub_486080: ;SUBROUTINE
+;Fades the volume of a playing sound, eax = sound handle, edx = duration in sound timer ticks, ebx = volume 0-127
+fadeSoundVolume: ;SUBROUTINE
 	push ecx
 	push esi
 	push ebp
@@ -173232,9 +173475,9 @@ loc_4860A5:
 	jmp loc_48609F
 
 loc_4860AC:
-	call sub_4A5360
+	call enterSoundLock
 	mov eax, ecx
-	call sub_4A576C
+	call findSoundVoice
 	test eax, eax
 	jl loc_48612D
 	lea edx, 0[eax*4]
@@ -173277,7 +173520,7 @@ loc_486118:
 	add ecx, 60h
 	cmp ecx, ebp
 	jnz loc_4860EB
-	call sub_4A5374
+	call leaveSoundLock
 	xor edx, edx
 	pop edi
 	mov eax, edx
@@ -173287,7 +173530,7 @@ loc_486118:
 	ret
 
 loc_48612D:
-	call sub_4A5374
+	call leaveSoundLock
 	mov edx, 0FFFFFFF8h
 	mov eax, edx
 	pop ebp
@@ -173309,7 +173552,7 @@ loc_486144:
 	sar edx, 1Fh
 	idiv esi
 	mov [ecx+18h], eax
-	call sub_4A5374
+	call leaveSoundLock
 	xor edx, edx
 	pop edi
 	mov eax, edx
@@ -173317,7 +173560,7 @@ loc_486144:
 	pop esi
 	pop ecx
 	ret
-;sub_486080 endp
+;fadeSoundVolume endp
 
 sub_486170: ;SUBROUTINE
 	push ebx
@@ -173470,7 +173713,8 @@ loc_486302:
 	ret
 ;sub_486170 endp
 
-sub_486314: ;SUBROUTINE
+;Checks the number of a sound bank, eax = number, result 0 when it is loaded
+checkSoundBank: ;SUBROUTINE
 	test eax, eax
 	jl loc_486327
 	cmp eax, 0Ah
@@ -173485,7 +173729,7 @@ loc_486327:
 loc_48632D:
 	xor eax, eax
 	ret
-;sub_486314 endp
+;checkSoundBank endp
 
 sub_486330: ;SUBROUTINE
 	push ebx
@@ -173526,7 +173770,8 @@ loc_48636C:
 	ret
 ;sub_486330 endp
 
-sub_48637C: ;SUBROUTINE
+;Registers a BNKl sound bank in memory, result = bank number, negative on error
+addSoundBank: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -173560,7 +173805,7 @@ loc_4863BA:
 	call sub_486170
 	test eax, eax
 	jl loc_4863F0
-	mov edx, sub_486404
+	mov edx, removeSoundBank
 	mov [esi], ecx
 	mov dword [dword_4DDA8C], edx
 	pop ebp
@@ -173600,9 +173845,10 @@ loc_4863FB:
 	pop esi
 	pop ecx
 	ret
-;sub_48637C endp
+;addSoundBank endp
 
-sub_486404: ;SUBROUTINE
+;Stops the sounds of a bank and removes it, eax = bank number, -1 for all
+removeSoundBank: ;SUBROUTINE
 	push ecx
 	push edx
 	push esi
@@ -173618,7 +173864,7 @@ sub_486404: ;SUBROUTINE
 loc_48641F:
 	mov eax, edx
 	inc edx
-	call sub_486404
+	call removeSoundBank
 	cmp edx, 0Ah
 	jl loc_48641F
 	xor eax, eax
@@ -173636,7 +173882,7 @@ loc_486432:
 
 loc_48643B:
 	mov eax, ecx
-	call sub_486314
+	call checkSoundBank
 	test eax, eax
 	jnz loc_486496
 	push ebx
@@ -173649,7 +173895,7 @@ loc_486452:
 	cmp eax, ecx
 	jnz loc_486463
 	mov eax, [edx]
-	call sub_489840
+	call stopSound
 
 loc_486463:
 	add edx, 60h
@@ -173680,9 +173926,10 @@ loc_486496:
 	pop edx
 	pop ecx
 	ret
-;sub_486404 endp
+;removeSoundBank endp
 
-sub_4864A0: ;SUBROUTINE
+;Fades the volume of the music stream, eax = duration in sound timer ticks, edx = volume 0-127
+fadeStreamVolume: ;SUBROUTINE
 	cmp byte [byte_4DDA74], 0
 	jz loc_4864B8
 	cmp edx, 7Fh
@@ -173701,17 +173948,17 @@ loc_4864B8:
 loc_4864BE:
 	push ecx
 	push ebx
-	mov byte [byte_4DCEDE], dl
-	mov ecx, dword [dword_4DCE6C]
+	mov byte [streamVolume], dl
+	mov ecx, dword [musicSoundHandle]
 	mov ebx, edx
 	mov edx, eax
 	mov eax, ecx
-	call sub_486080
+	call fadeSoundVolume
 	xor eax, eax
 	pop ebx
 	pop ecx
 	ret
-;sub_4864A0 endp
+;fadeStreamVolume endp
 
 ;	Attributes: library function
 
@@ -173796,10 +174043,11 @@ __CHP: ;SUBROUTINE
 	ret
 ;__CHP endp
 
-sub_486550: ;SUBROUTINE
+;Tells if a key is held down, eax = scan code
+isKeyDown: ;SUBROUTINE
 	movzx eax, byte byte_4DB2F4[eax]
 	ret
-;sub_486550 endp
+;isKeyDown endp
 
 sub_486560: ;SUBROUTINE
 	push ebx
@@ -173897,7 +174145,7 @@ loc_486631:
 	add edx, 4
 	or eax, [esp+10h]
 	add ecx, 10000000h
-	call sub_48266C
+	call rgbToPixel
 	mov dword dword_4DD718[edx], eax
 	cmp edx, 40h
 	jnz loc_486631
@@ -173964,7 +174212,8 @@ loc_48671B:
 	ret
 ;sub_4866D0 endp
 
-sub_486724: ;SUBROUTINE
+;Finds the record of a character in the current font, eax = character code, result 0 when missing
+findFontCharacter: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -174002,7 +174251,7 @@ loc_486765:
 	pop ecx
 	pop ebx
 	ret
-;sub_486724 endp
+;findFontCharacter endp
 
 sub_48677C: ;SUBROUTINE
 	push ebx
@@ -174095,7 +174344,7 @@ sub_4867D8: ;SUBROUTINE
 
 loc_486850:
 	mov eax, 20h
-	call sub_486724
+	call findFontCharacter
 	test eax, eax
 	jnz loc_486959
 
@@ -174109,7 +174358,7 @@ loc_486862:
 	mov [esp+38h], eax
 	cmp eax, 20h
 	jle loc_48697C
-	call sub_486724
+	call findFontCharacter
 	mov edx, eax
 	mov edi, eax
 	test eax, eax
@@ -174491,7 +174740,7 @@ loc_486C86:
 	mov dword dword_570E60[ebp*4], ecx
 	cmp edx, 8
 	jnz loc_486CD5
-	cmp byte [byte_4DB25C], 10h
+	cmp byte [drawBitsPerPixel], 10h
 	jnz loc_486CD5
 	mov edx, esp
 	mov eax, esi
@@ -174707,13 +174956,13 @@ loc_486EF3:
 	mov edx, 80h
 	mov eax, byte_4DB2F4
 	mov dword [dword_5635D8], ecx
-	call sub_48A01C
+	call clearMemory
 	pop edx
 	pop ecx
 	ret
 
 loc_486F10:
-	call sub_489EF8
+	call createCriticalSection
 	mov dword [dword_4DAB38], eax
 	jmp loc_486EF3
 ;sub_486EE8 endp
@@ -174733,13 +174982,14 @@ sub_486F28: ;SUBROUTINE
 	ret
 ;sub_486F28 endp
 
-sub_486F40: ;SUBROUTINE
+;Loads a whole file into new memory, eax = name, edx = allocation flags, result = address, 0 when it fails
+loadFile: ;SUBROUTINE
 	push ebx
 	mov ebx, 1
 	call sub_486F5C
 	pop ebx
 	ret
-;sub_486F40 endp
+;loadFile endp
 
 sub_486F50: ;SUBROUTINE
 	push ebx
@@ -174750,7 +175000,7 @@ sub_486F50: ;SUBROUTINE
 ;sub_486F50 endp
 
 sub_486F5C: ;SUBROUTINE
-	call sub_486F84
+	call loadFileBlock
 	test eax, eax
 	jz locret_486F67
 	mov eax, [eax]
@@ -174759,7 +175009,8 @@ locret_486F67:
 	ret
 ;sub_486F5C endp
 
-sub_486F84: ;SUBROUTINE
+;Loads a whole file, or finds it still in memory, eax = name, edx = allocation flags, result = block record
+loadFileBlock: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -174800,14 +175051,14 @@ loc_486FB5:
 	test ecx, ecx
 	jz loc_486F9E
 	mov eax, ecx
-	call sub_487950
+	call closeFile
 	jmp loc_486F9E
 
 loc_486FE9:
 	mov ebx, [esp+0Ch]
 	mov ecx, ebp
 	mov eax, esi
-	call sub_4844D4
+	call allocateLocked
 	mov ecx, eax
 	mov edi, eax
 	test eax, eax
@@ -174828,7 +175079,7 @@ loc_486FE9:
 
 loc_48702D:
 	mov eax, [esp+8]
-	call sub_487950
+	call closeFile
 	jmp loc_486F9E
 
 loc_48703B:
@@ -174845,7 +175096,7 @@ loc_48703B:
 	pop esi
 	pop ecx
 	ret
-;sub_486F84 endp
+;loadFileBlock endp
 
 sub_487060: ;SUBROUTINE
 	push ebx
@@ -174923,7 +175174,7 @@ loc_487150:
 	mov eax, dword_4DD71C
 	mov dword [dword_4DD714], edi
 	mov dword [dword_4DD718], edi
-	call sub_48A01C
+	call clearMemory
 	call sub_4A62F8
 	mov dword [dword_4DD78C], edi
 	pop edi
@@ -174994,7 +175245,7 @@ sub_487220: ;SUBROUTINE
 	mov ebp, edx
 	mov [esp+4], ecx
 	mov ecx, [esp+1Ch]
-	movzx esi, byte [byte_4DB25C]
+	movzx esi, byte [drawBitsPerPixel]
 	mov [esp], eax
 	add esi, 7
 	add eax, ebx
@@ -175084,16 +175335,16 @@ sub_4872E4: ;SUBROUTINE
 	push ecx
 	push edx
 	xor eax, eax
-	mov al, byte [byte_4DB25C]
+	mov al, byte [drawBitsPerPixel]
 	add eax, 7
 	and al, 0F8h
-	mov edx, dword [dword_4DB24C]
+	mov edx, dword [clipLeft]
 	mov ecx, eax
-	mov eax, dword [dword_4DB254]
+	mov eax, dword [clipRight]
 	sub eax, edx
-	mov ebx, dword [dword_4DB250]
+	mov ebx, dword [clipTop]
 	mov edx, eax
-	mov eax, dword [dword_4DB258]
+	mov eax, dword [clipBottom]
 	sub eax, ebx
 	imul edx, eax
 	imul edx, ecx
@@ -175125,14 +175376,14 @@ sub_487338: ;SUBROUTINE
 	mov esi, eax
 	mov ecx, eax
 	xor eax, eax
-	mov al, byte [byte_4DB25C]
-	mov edx, dword [dword_4DB24C]
+	mov al, byte [drawBitsPerPixel]
+	mov edx, dword [clipLeft]
 	add eax, 7
-	mov ebp, dword [dword_4DB258]
+	mov ebp, dword [clipBottom]
 	and al, 0F8h
-	mov ebx, dword [dword_4DB250]
+	mov ebx, dword [clipTop]
 	mov edi, eax
-	mov eax, dword [dword_4DB254]
+	mov eax, dword [clipRight]
 	sub ebp, ebx
 	sub eax, edx
 	mov ebx, 1
@@ -175177,11 +175428,11 @@ loc_4873F3:
 	lea eax, [ecx+7]
 	call sub_48C06F
 	mov ebx, 2
-	mov edx, dword [dword_4DB24C]
+	mov edx, dword [clipLeft]
 	lea eax, [ecx+8]
 	call sub_48C06F
 	mov eax, dword [dword_4DB248]
-	sub eax, dword [dword_4DB258]
+	sub eax, dword [clipBottom]
 	lea edx, [ecx+0Ah]
 	mov ebx, 2
 	mov [esp+300h], edx
@@ -175229,20 +175480,20 @@ loc_487492:
 	nop
 
 loc_4874B4:
-	mov eax, dword [dword_4DB258]
-	mov ecx, dword [dword_4DB250]
-	mov ebx, dword [dword_4DB24C]
+	mov eax, dword [clipBottom]
+	mov ecx, dword [clipTop]
+	mov ebx, dword [clipLeft]
 	sub eax, ecx
-	mov edx, dword [dword_4DB250]
+	mov edx, dword [clipTop]
 	mov ecx, eax
-	mov eax, dword [dword_4DB254]
+	mov eax, dword [clipRight]
 	push esi
 	sub eax, ebx
 	mov edi, ebx
 	mov ebx, eax
 	mov eax, edi
 	call sub_487220
-	cmp byte [byte_4DB25C], 10h
+	cmp byte [drawBitsPerPixel], 10h
 	jz loc_487517
 	add esp, 308h
 	pop ebp
@@ -175311,7 +175562,7 @@ loc_48755F:
 	call sub_487338
 	mov eax, esp
 	call sub_4A4030
-	call sub_4824BC
+	call deselectDrawBuffer
 	mov edx, ecx
 	mov eax, esi
 	call sub_4875B0
@@ -175384,7 +175635,7 @@ loc_487634:
 	call sub_487960
 	mov edx, eax
 	mov eax, [esp]
-	call sub_487950
+	call closeFile
 	mov eax, edx
 	add esp, 0Ch
 	pop ebp
@@ -175460,7 +175711,7 @@ loc_48770C:
 	test ecx, ecx
 	jnz loc_4876CD
 	mov eax, [esi]
-	call sub_459B80
+	call closeFileHandle
 	mov [esi], ecx
 	mov eax, [esp+10h]
 	add esp, 14h
@@ -175478,7 +175729,7 @@ loc_48772A:
 	jz loc_48770C
 	mov edx, eax
 	mov eax, [esi]
-	call sub_459D60
+	call seekFile
 	test eax, eax
 	jz loc_48770C
 	mov eax, dword [dword_4DB5FC]
@@ -175505,7 +175756,7 @@ loc_48776C:
 	test eax, eax
 	jnz loc_4876CD
 	mov eax, [esi]
-	call sub_459B80
+	call closeFileHandle
 	mov dword [esi], 0
 	xor esi, esi
 	mov dword [edi], 0
@@ -175579,7 +175830,7 @@ loc_48780A:
 	test eax, eax
 	jnz loc_4877F8
 	mov eax, [edi]
-	call sub_459B80
+	call closeFileHandle
 	xor ecx, ecx
 	mov dword [edi], 0
 	mov [esp+8], ecx
@@ -175654,7 +175905,7 @@ loc_4878C2:
 
 loc_4878E2:
 	mov eax, [esi]
-	call sub_459B80
+	call closeFileHandle
 	mov dword [esi], 0
 	mov dword [edi], 0
 	jmp loc_4878B5
@@ -175688,9 +175939,10 @@ loc_4878F7:
 
 ;	Attributes: thunk
 
-sub_487950: ;SUBROUTINE
-	jmp sub_459B80
-;sub_487950 endp
+;Closes a file, forwards to closeFileHandle, eax = handle
+closeFile: ;SUBROUTINE
+	jmp closeFileHandle
+;closeFile endp
 
 ;	Attributes: thunk
 
@@ -175707,7 +175959,7 @@ sub_487960: ;SUBROUTINE
 sub_487968: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
-	call sub_459D60
+	call seekFile
 	test eax, eax
 	jnz loc_487976
 	pop ecx
@@ -176123,7 +176375,7 @@ loc_4881A6:
 	mov edx, edi
 	mov ebx, [ecx+14h]
 	mov eax, [ecx]
-	call sub_48A980
+	call copyMemory
 	mov eax, [ecx]
 	call free_
 	mov [ecx], edi
@@ -176274,14 +176526,14 @@ loc_48830C:
 	mov edx, [esp+8]
 	mov eax, aResize ; "RESIZE"
 	xor ecx, ecx
-	call sub_484510
+	call allocateFromPool
 	mov ecx, eax
 	test eax, eax
 	jz loc_48829C
 	mov ebx, [esi+14h]
 	mov edx, [eax]
 	mov eax, [esi]
-	call sub_48A980
+	call copyMemory
 	mov edx, [esi+24h]
 	mov eax, [esi+20h]
 	mov [edx+20h], eax
@@ -176520,7 +176772,7 @@ sub_488570: ;SUBROUTINE
 loc_488596:
 	mov eax, edx
 	mov ecx, 1
-	call sub_487950
+	call closeFile
 	mov [esp], ecx
 	mov eax, [esp]
 	add esp, 0Ch
@@ -176535,14 +176787,14 @@ sub_4885B0: ;SUBROUTINE
 	mov edx, ebx
 	mov ebx, dword [dword_564140]
 	sar edx, 1
-	jmp sub_48A031
+	jmp fillMemory
 ;sub_4885B0 endp
 
 sub_4885C4: ;SUBROUTINE
 	mov eax, edx
 	mov edx, ebx
 	mov ebx, dword [dword_564140]
-	jmp sub_48A031
+	jmp fillMemory
 ;sub_4885C4 endp
 
 sub_4885D4: ;SUBROUTINE
@@ -176550,7 +176802,7 @@ sub_4885D4: ;SUBROUTINE
 	mov edx, ebx
 	mov ebx, dword [dword_564140]
 	add edx, edx
-	jmp sub_48A031
+	jmp fillMemory
 ;sub_4885D4 endp
 
 sub_4885E8: ;SUBROUTINE
@@ -176577,10 +176829,11 @@ sub_48860C: ;SUBROUTINE
 	mov edx, ebx
 	mov ebx, dword [dword_564140]
 	shl edx, 2
-	jmp sub_48A031
+	jmp fillMemory
 ;sub_48860C endp
 
-sub_488620: ;SUBROUTINE
+;Fills a rectangle of the current draw buffer, eax = x, edx = y, ebx = width, ecx = height, stack = pixel colour
+fillRectangle: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -176588,7 +176841,7 @@ sub_488620: ;SUBROUTINE
 	mov esi, eax
 	mov edi, edx
 	mov eax, [esp+24h]
-	mov dl, byte [byte_4DB25C]
+	mov dl, byte [drawBitsPerPixel]
 	cmp dl, 8
 	jnb loc_488694
 	cmp dl, 4
@@ -176648,13 +176901,13 @@ loc_4886AE:
 	mov edx, eax
 	shl edx, 10h
 	jmp loc_488646
-;sub_488620 endp
+;fillRectangle endp
 
 sub_4886D0: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	mov eax, dword [dword_59C600]
-	call sub_489F48
+	call enterCriticalSection
 	test ecx, ecx
 	jz loc_488704
 	push edx
@@ -176665,14 +176918,14 @@ sub_4886D0: ;SUBROUTINE
 	call iSNDdirectstart_
 	pop edx
 	mov eax, dword [dword_59C600]
-	call sub_489F60
+	call leaveCriticalSection
 	pop ecx
 	ret
 
 loc_488704:
 	call iSNDdirectstop_
 	mov eax, dword [dword_59C600]
-	call sub_489F60
+	call leaveCriticalSection
 	pop ecx
 	ret
 ;sub_4886D0 endp
@@ -176739,10 +176992,10 @@ sub_488898: ;SUBROUTINE
 
 sub_48890C: ;SUBROUTINE
 	mov eax, dword [dword_59C600]
-	call sub_489F48
+	call enterCriticalSection
 	call iSNDdirectserve_
 	mov eax, dword [dword_59C600]
-	jmp sub_489F60
+	jmp leaveCriticalSection
 ;sub_48890C endp
 
 sub_488928: ;SUBROUTINE
@@ -176958,7 +177211,7 @@ loc_488B4F:
 
 loc_488B8B:
 	mov eax, edx
-	call sub_489B9C
+	call sleepMilliseconds
 	cmp dl, byte [byte_4DB66F]
 	jz loc_488B8B
 
@@ -176994,7 +177247,7 @@ loc_488BC6:
 
 loc_488BDD:
 	xor eax, eax
-	call sub_489B9C
+	call sleepMilliseconds
 	jmp loc_488BC6
 
 loc_488BE6:
@@ -177268,7 +177521,7 @@ loc_488FA6:
 	inc esi
 	mov edx, 4
 	mov eax, esi
-	call sub_4A7E90
+	call readSignedBigEndian
 	mov ecx, eax
 	add esi, 3
 
@@ -177296,7 +177549,7 @@ loc_489003:
 loc_48900A:
 	mov edx, ecx ; jumptable 00489003 case 0
 	mov eax, esi
-	call sub_4A7E90
+	call readSignedBigEndian
 	mov [esp+2Ch], eax
 	add esi, ecx
 	jmp loc_488FA6
@@ -177309,7 +177562,7 @@ loc_48901B:
 loc_489023:
 	mov edx, ecx ; jumptable 00489003 case 4
 	mov eax, esi
-	call sub_4A7E90
+	call readSignedBigEndian
 	mov [esp+18h], eax
 	add esi, ecx
 	jmp loc_488FA6
@@ -177317,7 +177570,7 @@ loc_489023:
 loc_489037:
 	mov edx, ecx ; jumptable 00489003 case 1
 	mov eax, esi
-	call sub_4A7E90
+	call readSignedBigEndian
 	mov [esp+0Ch], eax
 	add esi, ecx
 	jmp loc_488FA6
@@ -177325,7 +177578,7 @@ loc_489037:
 loc_48904B:
 	mov edx, ecx ; jumptable 00489003 case 3
 	mov eax, esi
-	call sub_4A7E90
+	call readSignedBigEndian
 	mov [esp+4], eax
 	add esi, ecx
 	jmp loc_488FA6
@@ -177333,7 +177586,7 @@ loc_48904B:
 loc_48905F:
 	mov edx, ecx ; jumptable 00489003 case 2
 	mov eax, esi
-	call sub_4A7E90
+	call readSignedBigEndian
 	mov [esp+20h], eax
 	add esi, ecx
 	jmp loc_488FA6
@@ -177341,7 +177594,7 @@ loc_48905F:
 loc_489073:
 	mov edx, ecx ; jumptable 00489003 case 5
 	mov eax, esi
-	call sub_4A7E90
+	call readSignedBigEndian
 	mov [esp+24h], eax
 	add esi, ecx
 	jmp loc_488FA6
@@ -177349,7 +177602,7 @@ loc_489073:
 loc_489087:
 	mov edx, ecx ; jumptable 00489003 case 6
 	mov eax, esi
-	call sub_4A7E90
+	call readSignedBigEndian
 	mov [esp+28h], eax
 	add esi, ecx
 	jmp loc_488FA6
@@ -177357,7 +177610,7 @@ loc_489087:
 loc_48909B:
 	mov edx, ecx ; jumptable 00489003 case 16
 	mov eax, esi
-	call sub_4A7E90
+	call readSignedBigEndian
 	mov ebp, eax
 	add esi, ecx
 	jmp loc_488FA6
@@ -177365,7 +177618,7 @@ loc_48909B:
 loc_4890AD:
 	mov edx, ecx ; jumptable 00489003 case 17
 	mov eax, esi
-	call sub_4A7E90
+	call readSignedBigEndian
 	mov [edi+5], al
 	add esi, ecx
 	jmp loc_488FA6
@@ -177580,7 +177833,7 @@ loc_4892FD:
 	inc ecx
 	mov edx, 4
 	mov eax, ecx
-	call sub_4A7E90
+	call readSignedBigEndian
 	mov ebx, eax
 	add ecx, 3
 
@@ -177592,7 +177845,7 @@ loc_48931B:
 	jnz loc_48933B
 	mov edx, ebx
 	mov eax, ecx
-	call sub_4A7E90
+	call readSignedBigEndian
 	mov edi, eax
 
 loc_489337:
@@ -178031,7 +178284,8 @@ loc_4897EF:
 	ret
 ;sub_4896E0 endp
 
-sub_489800: ;SUBROUTINE
+;Sets the volume of the music stream, eax = volume 0-127
+setStreamVolume: ;SUBROUTINE
 	cmp byte [byte_4DDA74], 0
 	jz loc_489818
 	cmp eax, 7Fh
@@ -178050,18 +178304,19 @@ loc_489818:
 loc_48981E:
 	push edx
 	push ecx
-	mov byte [byte_4DCEDE], al
-	mov ecx, dword [dword_4DCE6C]
+	mov byte [streamVolume], al
+	mov ecx, dword [musicSoundHandle]
 	mov edx, eax
 	mov eax, ecx
-	call sub_48999C
+	call setSoundVolume
 	xor eax, eax
 	pop ecx
 	pop edx
 	ret
-;sub_489800 endp
+;setStreamVolume endp
 
-sub_489840: ;SUBROUTINE
+;Stops a sound, eax = sound handle
+stopSound: ;SUBROUTINE
 	push edx
 	push esi
 	mov edx, eax
@@ -178078,9 +178333,9 @@ sub_489840: ;SUBROUTINE
 loc_48985A:
 	push ecx
 	push ebx
-	call sub_4A5360
+	call enterSoundLock
 	mov eax, edx
-	call sub_4A576C
+	call findSoundVoice
 	mov edx, eax
 	test eax, eax
 	jl loc_4898C4
@@ -178113,7 +178368,7 @@ loc_4898A4:
 	jl loc_489889
 
 loc_4898AD:
-	call sub_4A5374
+	call leaveSoundLock
 	mov edx, esi
 	pop ebx
 	pop ecx
@@ -178129,7 +178384,7 @@ loc_4898BB:
 
 loc_4898C4:
 	mov esi, 0FFFFFFF8h
-	call sub_4A5374
+	call leaveSoundLock
 	mov edx, esi
 	pop ebx
 	pop ecx
@@ -178137,14 +178392,14 @@ loc_4898C4:
 	pop esi
 	pop edx
 	ret
-;sub_489840 endp
+;stopSound endp
 
 sub_4898E0: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
 	mov esi, edx
-	call sub_4A576C
+	call findSoundVoice
 	mov ecx, eax
 	test eax, eax
 	jl loc_489969
@@ -178227,7 +178482,8 @@ loc_489978:
 	ret
 ;sub_4898E0 endp
 
-sub_48999C: ;SUBROUTINE
+;Sets the volume of a playing sound, eax = sound handle, edx = volume 0-127
+setSoundVolume: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	cmp byte [byte_4DDA74], 0
@@ -178248,15 +178504,15 @@ loc_4899B8:
 	ret
 
 loc_4899BF:
-	call sub_4A5360
+	call enterSoundLock
 	mov eax, ecx
 	call sub_4898E0
 	mov edx, eax
-	call sub_4A5374
+	call leaveSoundLock
 	mov eax, edx
 	pop ecx
 	ret
-;sub_48999C endp
+;setSoundVolume endp
 
 sub_4899E0: ;SUBROUTINE
 	push ebx
@@ -178304,7 +178560,8 @@ loc_489A33:
 	ret
 ;sub_4899E0 endp
 
-sub_489A48: ;SUBROUTINE
+;Waits for one of several events, eax = count, edx = handles, ebx = time limit in ms, result = the handle, 0 on timeout
+waitForAnyEvent: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -178334,7 +178591,7 @@ loc_489A73:
 	pop esi
 	pop ecx
 	ret
-;sub_489A48 endp
+;waitForAnyEvent endp
 
 ;	DWORD __stdcall StartAddress(LPVOID)
 StartAddress: ;SUBROUTINE
@@ -178457,7 +178714,8 @@ loc_489B90:
 	jmp loc_489B7A
 ;sub_489B70 endp
 
-sub_489B9C: ;SUBROUTINE
+;Lets the thread sleep, eax = milliseconds
+sleepMilliseconds: ;SUBROUTINE
 	push ecx
 	push edx
 	push eax ; ms
@@ -178466,7 +178724,7 @@ sub_489B9C: ;SUBROUTINE
 	pop edx
 	pop ecx
 	ret
-;sub_489B9C endp
+;sleepMilliseconds endp
 
 sub_489BE8: ;SUBROUTINE
 	push ebx
@@ -178614,7 +178872,8 @@ loc_489D84:
 	ret
 ;sub_489CE0 endp
 
-sub_489E0C: ;SUBROUTINE
+;Creates an auto-reset event, result = its handle
+createEvent: ;SUBROUTINE
 	push ecx
 	push edx
 	push 0 ; lpName
@@ -178625,15 +178884,16 @@ sub_489E0C: ;SUBROUTINE
 	pop edx
 	pop ecx
 	ret
-;sub_489E0C endp
+;createEvent endp
 
-sub_489E20: ;SUBROUTINE
+;Sets an event, edx = event handle
+signalEvent: ;SUBROUTINE
 	push ecx
 	push edx ; hEvent
 	call SetEvent_wrap
 	pop ecx
 	ret
-;sub_489E20 endp
+;signalEvent endp
 
 sub_489E2C: ;SUBROUTINE
 	push ebx
@@ -178643,7 +178903,7 @@ sub_489E2C: ;SUBROUTINE
 	mov edx, esp
 	mov eax, 1
 	xor ebx, ebx
-	call sub_489A48
+	call waitForAnyEvent
 	cmp eax, [esp]
 	jnz loc_489E52
 	mov eax, 1
@@ -178660,7 +178920,8 @@ loc_489E52:
 	ret
 ;sub_489E2C endp
 
-sub_489E5C: ;SUBROUTINE
+;Waits for an event without a time limit, eax = event handle
+waitForEvent: ;SUBROUTINE
 	push ebx
 	push edx
 	sub esp, 4
@@ -178668,17 +178929,17 @@ sub_489E5C: ;SUBROUTINE
 	mov ebx, 0FFFFFFFFh
 	mov edx, esp
 	mov eax, 1
-	call sub_489A48
+	call waitForAnyEvent
 	add esp, 4
 	pop edx
 	pop ebx
 	ret
-;sub_489E5C endp
+;waitForEvent endp
 
 sub_489ED8: ;SUBROUTINE
 	push ebx
 	mov ebx, 0FFFFFFFFh
-	call sub_489A48
+	call waitForAnyEvent
 	pop ebx
 	ret
 ;sub_489ED8 endp
@@ -178695,7 +178956,8 @@ CloseHandleCaller: ;SUBROUTINE
 	ret
 ;CloseHandleCaller endp
 
-sub_489EF8: ;SUBROUTINE
+;Takes a critical section from the free list and initializes it, result 0 when there is none
+createCriticalSection: ;SUBROUTINE
 	push ecx
 	cmp dword [dword_4DB6A8], 0
 	jz loc_489F10
@@ -178722,7 +178984,7 @@ loc_489F23:
 	mov edx, 18h
 	mov dword [dword_4DB6A8], eax
 	mov eax, ecx
-	call sub_48A01C
+	call clearMemory
 	push ecx ; lpCriticalSection
 	mov ebx, ecx
 	call InitializeCriticalSection_wrap
@@ -178731,9 +178993,10 @@ loc_489F23:
 	pop edx
 	pop ecx
 	ret
-;sub_489EF8 endp
+;createCriticalSection endp
 
-sub_489F48: ;SUBROUTINE
+;Enters a critical section, eax = section, 0 is allowed
+enterCriticalSection: ;SUBROUTINE
 	test eax, eax
 	jnz loc_489F4D
 	ret
@@ -178747,9 +179010,10 @@ loc_489F4D:
 	pop ecx
 	pop edx
 	ret
-;sub_489F48 endp
+;enterCriticalSection endp
 
-sub_489F60: ;SUBROUTINE
+;Leaves a critical section, eax = section, 0 is allowed
+leaveCriticalSection: ;SUBROUTINE
 	test eax, eax
 	jnz loc_489F65
 	ret
@@ -178762,9 +179026,10 @@ loc_489F65:
 	pop ecx
 	pop edx
 	ret
-;sub_489F60 endp
+;leaveCriticalSection endp
 
-sub_489F74: ;SUBROUTINE
+;Deletes a critical section and puts it on the free list, eax = section, 0 is allowed
+deleteCriticalSection: ;SUBROUTINE
 	push ebx
 	mov ebx, eax
 	test eax, eax
@@ -178785,7 +179050,7 @@ loc_489F7D:
 	pop edx
 	pop ebx
 	ret
-;sub_489F74 endp
+;deleteCriticalSection endp
 
 sub_489FD8: ;SUBROUTINE
 	push ecx
@@ -178811,13 +179076,14 @@ loc_489FEA:
 	ret
 ;sub_489FD8 endp
 
-sub_48A01C: ;SUBROUTINE
+;Fills memory with zeros, eax = address, edx = size
+clearMemory: ;SUBROUTINE
 	push ebx
 	xor ebx, ebx
-	call sub_48A031
+	call fillMemory
 	pop ebx
 	ret
-;sub_48A01C endp
+;clearMemory endp
 
 sub_48A026: ;SUBROUTINE
 	mov bh, bl
@@ -178826,10 +179092,11 @@ sub_48A026: ;SUBROUTINE
 	shl eax, 10h
 	or ebx, eax
 	pop eax
-	jmp sub_48A031
+	jmp fillMemory
 ;sub_48A026 endp
 
-sub_48A031: ;SUBROUTINE
+;Fills memory with a 4-byte pattern, eax = address, edx = size, ebx = pattern
+fillMemory: ;SUBROUTINE
 	test eax, 7
 	jnz loc_48A0E3
 
@@ -178956,7 +179223,7 @@ loc_48A10C:
 
 loc_48A120:
 	jmp loc_48A03C
-;sub_48A031 endp
+;fillMemory endp
 
 sub_48A130: ;SUBROUTINE
 	xor eax, eax
@@ -179099,11 +179366,11 @@ loc_48A27D:
 	push ebx
 	mov eax, dword_56428C
 	xor ebx, ebx
-	call sub_48BA2C
+	call initLinkedList
 	mov eax, dword_564270
 	xor ebx, ebx
 	xor edx, edx
-	call sub_48BA2C
+	call initLinkedList
 	mov ecx, 1
 	mov dword [dword_4DBAC0], ecx
 	pop ebx
@@ -179206,7 +179473,8 @@ loc_48A352:
 	ret
 ;sub_48A308 endp
 
-sub_48A980: ;SUBROUTINE
+;Copies memory, overlapping areas too, eax = source, edx = destination, ebx = size
+copyMemory: ;SUBROUTINE
 	push ecx
 	mov ecx, edx
 	cmp edx, eax
@@ -179219,7 +179487,7 @@ loc_48A987:
 	jz loc_48A9CC
 	mov edx, eax
 	mov eax, ecx
-	call sub_4AB61D
+	call copyMemoryFpu
 
 loc_48A9A2:
 	pop ecx
@@ -179245,7 +179513,7 @@ loc_48A9B0:
 loc_48A9BF:
 	mov edx, eax
 	mov eax, ecx
-	call sub_4AB6F9
+	call copyMemoryMmx
 	emms
 	pop ecx
 	ret
@@ -179253,10 +179521,10 @@ loc_48A9BF:
 loc_48A9CC:
 	mov edx, eax
 	mov eax, ecx
-	call sub_4A14D5
+	call copyMemoryDwords
 	pop ecx
 	ret
-;sub_48A980 endp
+;copyMemory endp
 
 
 sub_48AF90: ;SUBROUTINE
@@ -179401,7 +179669,7 @@ loc_48B0D7:
 loc_48B0EF:
 	mov edx, 0ACh
 	mov eax, esi
-	call sub_48A01C
+	call clearMemory
 	xor ebp, ebp
 	mov eax, dword [dword_4DBADC]
 	mov [esp+0Ch], ebp
@@ -179457,7 +179725,7 @@ loc_48B16C:
 loc_48B17B:
 	mov eax, dword_564364
 	xor ebx, ebx
-	call sub_48BA2C
+	call initLinkedList
 	cmp dword [dword_4DBAD4], 0
 	jnz loc_48B1B4
 	mov edx, dword [dword_4DABCC]
@@ -179484,7 +179752,7 @@ loc_48B1C3:
 loc_48B1E2:
 	mov eax, dword_564364
 	mov edx, esi
-	call sub_48BA80
+	call addToListHead
 	mov eax, ecx
 	add esp, 10h
 	pop ebp
@@ -179642,7 +179910,8 @@ loc_48B30A:
 	ret
 ;sub_48B2FC endp
 
-sub_48B724: ;SUBROUTINE
+;Writes an event of the network connection to the packet log, when there is one, eax = text, edx = address of the packet number, ebx = data, ecx = size, stack = attention flag, connection number
+logPacket: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -179653,7 +179922,7 @@ sub_48B724: ;SUBROUTINE
 	mov [ebp-10h], ebx
 	mov [ebp-0Ch], ecx
 	mov eax, dword [dword_4DBAE4]
-	call sub_489F48
+	call enterCriticalSection
 	cmp dword [dword_4DBAE8], 0
 	jz loc_48B8CC
 	mov edx, dword [dword_564384]
@@ -179720,7 +179989,7 @@ loc_48B7E0:
 
 loc_48B7EC:
 	mov [esi+0Ah], al
-	mov eax, dword [dword_5637F4]
+	mov eax, dword [tickCount]
 	mov [esi], eax
 	mov al, [ebp+14h]
 	mov edx, [ebp-10h]
@@ -179819,12 +180088,12 @@ loc_48B8AD:
 	mov eax, [esi]
 	push eax
 	push a08xC02x4_4s08x ; "%08x%c[%02x] %4.4s %08x %20s %4d bytes\n"...
-	call sub_48EC20
+	call printDebugText
 	add esp, 20h
 
 loc_48B8CC:
 	mov eax, dword [dword_4DBAE4]
-	call sub_489F60
+	call leaveCriticalSection
 	cmp dword [dword_4DBAE8], 0
 	jz loc_48B936
 	mov eax, 1
@@ -179874,7 +180143,7 @@ loc_48B936:
 	pop edi
 	pop esi
 	ret 8
-;sub_48B724 endp
+;logPacket endp
 
 ;	Attributes: library function
 
@@ -180035,10 +180304,11 @@ loc_48BA1A:
 	ret
 ;sub_48B988 endp
 
-sub_48BA2C: ;SUBROUTINE
+;Initializes a linked list with its lock, eax = list, edx = routine that gives the sort key, ebx = its argument
+initLinkedList: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
-	call sub_489EF8
+	call createCriticalSection
 	mov dword [ecx], 0
 	mov dword [ecx+4], 0
 	mov dword [ecx+8], 0
@@ -180057,23 +180327,25 @@ loc_48BA5E:
 	mov [ecx+14h], ebx
 	pop ecx
 	ret
-;sub_48BA2C endp
+;initLinkedList endp
 
-sub_48BA6C: ;SUBROUTINE
+;Deletes the lock of a linked list, eax = list
+destroyLinkedList: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	mov eax, [eax+18h]
-	call sub_489F74
+	call deleteCriticalSection
 	mov dword [edx+18h], 0
 	pop edx
 	ret
-;sub_48BA6C endp
+;destroyLinkedList endp
 
-sub_48BA80: ;SUBROUTINE
+;Puts a node at the start of a linked list, eax = list, edx = node
+addToListHead: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	mov eax, [eax+18h]
-	call sub_489F48
+	call enterCriticalSection
 	test edx, edx
 	jz loc_48BAAA
 	push ebx
@@ -180093,16 +180365,16 @@ loc_48BAA5:
 
 loc_48BAAA:
 	mov eax, [ecx+18h]
-	call sub_489F60
+	call leaveCriticalSection
 	pop ecx
 	ret
-;sub_48BA80 endp
+;addToListHead endp
 
 sub_48BAB4: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	mov eax, [eax+18h]
-	call sub_489F48
+	call enterCriticalSection
 	test edx, edx
 	jz loc_48BAE1
 	push ebx
@@ -180120,7 +180392,7 @@ sub_48BAB4: ;SUBROUTINE
 
 loc_48BAE1:
 	mov eax, [ecx+18h]
-	call sub_489F60
+	call leaveCriticalSection
 	pop ecx
 	ret
 
@@ -180129,17 +180401,18 @@ loc_48BAEB:
 	or byte [ecx+4], 1
 	pop ebx
 	mov eax, [ecx+18h]
-	call sub_489F60
+	call leaveCriticalSection
 	pop ecx
 	ret
 ;sub_48BAB4 endp
 
-sub_48BAFC: ;SUBROUTINE
+;Removes the first node of a linked list, eax = list, result = node, 0 when empty
+takeListHead: ;SUBROUTINE
 	push ecx
 	push edx
 	mov edx, eax
 	mov eax, [eax+18h]
-	call sub_489F48
+	call enterCriticalSection
 	mov ecx, [edx+8]
 	test ecx, ecx
 	jz loc_48BB29
@@ -180156,7 +180429,7 @@ loc_48BB1E:
 loc_48BB29:
 	or byte [edx+4], 1
 	mov eax, [edx+18h]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, ecx
 	pop edx
 	pop ecx
@@ -180165,14 +180438,15 @@ loc_48BB29:
 loc_48BB3A:
 	mov eax, [ecx]
 	jmp loc_48BB1E
-;sub_48BAFC endp
+;takeListHead endp
 
-sub_48BB40: ;SUBROUTINE
+;Removes the last node of a linked list, eax = list, result = node, 0 when empty
+takeListTail: ;SUBROUTINE
 	push ecx
 	push edx
 	mov edx, eax
 	mov eax, [eax+18h]
-	call sub_489F48
+	call enterCriticalSection
 	mov ecx, [edx+0Ch]
 	test ecx, ecx
 	jz loc_48BB82
@@ -180207,7 +180481,7 @@ loc_48BB7A:
 loc_48BB82:
 	or byte [edx+4], 1
 	mov eax, [edx+18h]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, ecx
 	pop edx
 	pop ecx
@@ -180218,19 +180492,20 @@ loc_48BB93:
 	mov eax, [edx+8]
 	mov [edx+0Ch], eax
 	jmp loc_48BB7A
-;sub_48BB40 endp
+;takeListTail endp
 
-sub_48BBA4: ;SUBROUTINE
+;Inserts a node into a linked list by its sort key, eax = list, edx = node
+insertSortedInList: ;SUBROUTINE
 	push ebx
 	push ebp
 	mov ebx, eax
 	mov ebp, edx
 	mov eax, [eax+18h]
-	call sub_489F48
+	call enterCriticalSection
 	test edx, edx
 	jnz loc_48BBC1
 	mov eax, [ebx+18h]
-	call sub_489F60
+	call leaveCriticalSection
 	pop ebp
 	pop ebx
 	ret
@@ -180279,7 +180554,7 @@ loc_48BC01:
 	pop esi
 	pop edi
 	mov eax, [ebx+18h]
-	call sub_489F60
+	call leaveCriticalSection
 	pop ebp
 	pop ebx
 	ret
@@ -180287,18 +180562,18 @@ loc_48BC01:
 loc_48BC13:
 	mov [esi], ebp
 	jmp loc_48BBFA
-;sub_48BBA4 endp
+;insertSortedInList endp
 
 sub_48BC18: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ecx, eax
 	mov eax, [eax+18h]
-	call sub_489F48
+	call enterCriticalSection
 	test edx, edx
 	jnz loc_48BC35
 	mov eax, [ecx+18h]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, ebx
 	pop ecx
 	pop ebx
@@ -180309,7 +180584,7 @@ loc_48BC35:
 	call sub_48B988
 	mov ebx, eax
 	mov eax, [ecx+18h]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, ebx
 	pop ecx
 	pop ebx
@@ -180331,7 +180606,7 @@ sub_48BC50: ;SUBROUTINE
 	mov edi, eax
 	mov ebp, edx
 	mov eax, [eax+18h]
-	call sub_489F48
+	call enterCriticalSection
 	xor ebx, ebx
 	test edx, edx
 	jz loc_48BC95
@@ -180366,7 +180641,7 @@ loc_48BC95:
 
 loc_48BC9A:
 	mov eax, [edi+18h]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, ebx
 	add esp, 4
 	pop ebp
@@ -180396,13 +180671,13 @@ sub_48BCC0: ;SUBROUTINE
 	push edx
 	mov ecx, eax
 	mov eax, [eax+18h]
-	call sub_489F48
+	call enterCriticalSection
 	mov ebx, [ecx+8]
 	mov edx, 0FFFFFFFFh
 	test ebx, ebx
 	jnz loc_48BCE7
 	mov eax, [ecx+18h]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, edx
 	pop edx
 	pop ecx
@@ -180415,7 +180690,7 @@ loc_48BCE7:
 	call dword [ecx+10h]
 	mov edx, eax
 	mov eax, [ecx+18h]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, edx
 	pop edx
 	pop ecx
@@ -180428,7 +180703,7 @@ sub_48BD74: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	mov eax, [eax+18h]
-	call sub_489F48
+	call enterCriticalSection
 	mov ebx, [ecx+8]
 	test ebx, ebx
 	jz loc_48BDA6
@@ -180438,7 +180713,7 @@ sub_48BD74: ;SUBROUTINE
 
 loc_48BD8D:
 	mov eax, [ecx+18h]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, edx
 	pop ecx
 	pop ebx
@@ -180454,7 +180729,7 @@ loc_48BD9A:
 loc_48BDA6:
 	xor edx, edx
 	mov eax, [ecx+18h]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, edx
 	pop ecx
 	pop ebx
@@ -180468,7 +180743,7 @@ sub_48BDB8: ;SUBROUTINE
 	mov ebx, eax
 	mov esi, edx
 	mov eax, [eax+18h]
-	call sub_489F48
+	call enterCriticalSection
 	mov ecx, [ebx+8]
 	test ecx, ecx
 	jz loc_48BDE0
@@ -180489,7 +180764,7 @@ loc_48BDE0:
 
 loc_48BDE4:
 	mov eax, [ebx+18h]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, ecx
 	pop esi
 	pop ecx
@@ -180504,7 +180779,7 @@ loc_48BDF2:
 	jz loc_48BDE4
 	xor ecx, ecx
 	mov eax, [ebx+18h]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, ecx
 	pop esi
 	pop ecx
@@ -180519,7 +180794,7 @@ sub_48BE10: ;SUBROUTINE
 	mov edi, eax
 	mov esi, edx
 	mov eax, [eax+18h]
-	call sub_489F48
+	call enterCriticalSection
 	mov ecx, [edi+8]
 	test ecx, ecx
 	jz loc_48BE3A
@@ -180542,7 +180817,7 @@ loc_48BE3A:
 
 loc_48BE3E:
 	mov eax, [edi+18h]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, ecx
 	pop edi
 	pop esi
@@ -180557,7 +180832,7 @@ loc_48BE4C:
 	jnz loc_48BE3E
 	xor ecx, ecx
 	mov eax, [edi+18h]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, ecx
 	pop edi
 	pop esi
@@ -180572,7 +180847,7 @@ sub_48BF0C: ;SUBROUTINE
 	mov ebx, eax
 	mov esi, edx
 	mov eax, [eax+18h]
-	call sub_489F48
+	call enterCriticalSection
 	mov ecx, [ebx+8]
 	test ecx, ecx
 	jz loc_48BF34
@@ -180596,7 +180871,7 @@ loc_48BF38:
 
 loc_48BF3A:
 	mov eax, [ebx+18h]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, ecx
 	pop esi
 	pop ecx
@@ -180616,7 +180891,7 @@ loc_48BF48:
 	jnz loc_48BF3A
 	xor ecx, ecx
 	mov eax, [ebx+18h]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, ecx
 	pop esi
 	pop ecx
@@ -180634,13 +180909,13 @@ sub_48BF74: ;SUBROUTINE
 	mov ebp, edx
 	mov edi, ebx
 	mov eax, [eax+18h]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, [esi+4]
 	and eax, 1
 	mov [esp], eax
 	and byte [esi+4], 0FEh
 	mov eax, [esi+18h]
-	call sub_489F60
+	call leaveCriticalSection
 	mov ecx, [esi+8]
 	xor ebx, ebx
 	test ecx, ecx
@@ -180669,7 +180944,7 @@ loc_48BFC3:
 
 loc_48BFC9:
 	mov eax, [esi+18h]
-	call sub_489F48
+	call enterCriticalSection
 	test byte [esi+4], 1
 	jz loc_48BFF4
 
@@ -180679,7 +180954,7 @@ loc_48BFD7:
 	or edx, eax
 	mov eax, [esi+18h]
 	mov [esi+4], edx
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, ebx
 	add esp, 4
 	pop ebp
@@ -180697,18 +180972,19 @@ sub_48BFFC: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	mov eax, [eax+18h]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, ecx
 	call sub_48BF74
 	mov edx, eax
 	mov eax, [ecx+18h]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, edx
 	pop ecx
 	ret
 ;sub_48BFFC endp
 
-sub_48C054: ;SUBROUTINE
+;Writes a number with the highest byte first, eax = destination, edx = value, ebx = number of bytes
+writeBigEndian: ;SUBROUTINE
 	push ecx
 	mov ecx, ebx
 	lea eax, [eax+ecx-1]
@@ -180725,7 +181001,7 @@ loc_48C060:
 loc_48C06D:
 	pop ecx
 	ret
-;sub_48C054 endp
+;writeBigEndian endp
 
 sub_48C06F: ;SUBROUTINE
 	push ecx
@@ -180845,34 +181121,34 @@ loc_48C330:
 	push esi
 	mov ebx, 4
 	lea eax, [esp+8]
-	call sub_48C054
+	call writeBigEndian
 	mov ebx, 4
 	lea eax, [esp+50h]
 	mov edx, [ecx+74h]
-	call sub_48C054
+	call writeBigEndian
 	mov ebx, 4
 	lea eax, [esp+54h]
 	mov edx, [ecx+78h]
-	call sub_48C054
+	call writeBigEndian
 	mov ebx, 4
 	lea eax, [esp+58h]
 	mov edx, [ecx+7Ch]
-	call sub_48C054
+	call writeBigEndian
 	mov ebx, 4
 	lea eax, [esp+5Ch]
 	mov edx, [ecx+80h]
 	mov esi, 0EA646563h
-	call sub_48C054
+	call writeBigEndian
 	mov ebx, 4
 	lea eax, [esp+60h]
 	mov edx, [ecx+84h]
 	lea edi, [esp+0Ch]
-	call sub_48C054
+	call writeBigEndian
 	mov ebx, 4
 	lea eax, [esp+74h]
 	mov edx, [ecx+50h]
 	mov [esp+0B8h], esi
-	call sub_48C054
+	call writeBigEndian
 	mov ebx, 20h
 	lea esi, [ebp+1Ch]
 	lea eax, [esp+30h]
@@ -180896,18 +181172,18 @@ loc_48C3D9:
 	mov ebx, 4
 	lea eax, [esp+20h]
 	mov edx, [ebp+8Ch]
-	call sub_48C054
+	call writeBigEndian
 	mov ebx, 2
 	xor edx, edx
 	lea eax, [esp+24h]
 	mov dx, [ebp+90h]
-	call sub_48C054
+	call writeBigEndian
 	mov ebx, 2
 	xor edx, edx
 	lea eax, [esp+26h]
 	mov dx, [ebp+92h]
 	lea ecx, [esp+8]
-	call sub_48C054
+	call writeBigEndian
 	push 0ACh
 	mov ebx, [esp+0BCh]
 	mov esi, [ebp+8]
@@ -180943,7 +181219,7 @@ sub_48C458: ;SUBROUTINE
 	mov ebx, 4
 	mov dword [dword_4DBAF4], eax
 	mov eax, ecx
-	call sub_48C054
+	call writeBigEndian
 	mov eax, [edi+8]
 	cmp dword [eax+44h], 0
 	jnz loc_48C4E0
@@ -181147,7 +181423,7 @@ loc_48C63D:
 	mov [esp+0C0h], edx
 	lea edx, [esp+0ACh]
 	mov ecx, esp
-	call sub_48A980
+	call copyMemory
 	push 0ACh
 	lea ebx, [esp+0C4h]
 	mov ebp, [esi+8]
@@ -181702,16 +181978,16 @@ loc_48CD89:
 	mov ebx, 4
 	mov edx, 1
 	lea eax, [esp+18h]
-	call sub_48C054
+	call writeBigEndian
 	mov ebx, 4
 	mov edx, [esp+0ACh]
 	lea eax, [esp+1Ch]
-	call sub_48C054
+	call writeBigEndian
 	mov eax, [esp+0C8h]
 	mov ebx, 14h
 	lea edx, [esp+4]
 	add eax, 4
-	call sub_48A980
+	call copyMemory
 
 loc_48CDC9:
 	mov ebx, [esp+0B0h]
@@ -181739,7 +182015,7 @@ loc_48CDF6:
 	mov ebx, 4
 	mov edx, 0FFFFFFFFh
 	lea eax, [esp+18h]
-	call sub_48C054
+	call writeBigEndian
 	jmp loc_48CDC9
 
 loc_48CE2A:
@@ -181763,21 +182039,21 @@ loc_48CE2A:
 	mov edx, 0FFFFFFFDh
 	mov [eax+50h], ecx
 	lea eax, [esp+18h]
-	call sub_48C054
+	call writeBigEndian
 	jmp loc_48CDC9
 
 loc_48CE7D:
 	mov ebx, 4
 	mov edx, 0FFFFFFFEh
 	lea eax, [esp+18h]
-	call sub_48C054
+	call writeBigEndian
 	jmp loc_48CDC9
 
 loc_48CE95:
 	mov ebx, 4
 	mov edx, 1
 	lea eax, [esp+18h]
-	call sub_48C054
+	call writeBigEndian
 	mov eax, [ebp+14h]
 	mov edx, ecx
 	add eax, 88h
@@ -181790,7 +182066,7 @@ loc_48CE95:
 	lea ecx, [esp+1Ch]
 	mov edx, eax
 	mov eax, ecx
-	call sub_48C054
+	call writeBigEndian
 	jmp loc_48CDC9
 
 loc_48CED7:
@@ -182073,7 +182349,7 @@ loc_48D1CA:
 	lea edx, [esi+8Ch]
 	mov eax, edi
 	mov dword [esi+9Ch], 1
-	call sub_48A980
+	call copyMemory
 	mov ebx, 33h
 	mov edx, [esp+0Ch]
 	lea eax, [esi+44h]
@@ -182118,7 +182394,7 @@ loc_48D247:
 
 loc_48D25D:
 	mov eax, esi
-	call sub_483EB0
+	call runPeriodicTasks
 	cmp esi, [edx+0A8h]
 	jnz loc_48D25D
 
@@ -182417,7 +182693,7 @@ loc_48D550:
 	lea edx, [eax+0ECh]
 	mov ebx, dword [dword_4DABE8]
 	mov eax, aNetsrvr ; "NETSRVR"
-	call sub_484498
+	call allocateMemory
 	mov [ebp+14h], eax
 	test eax, eax
 	jz loc_48D611
@@ -182486,7 +182762,7 @@ loc_48D628:
 
 loc_48D63E:
 	mov eax, [ebp+14h]
-	call sub_4848FC
+	call freeMemory
 	mov dword [ebp+14h], 0
 	mov eax, [esp+8]
 	add esp, 0Ch
@@ -182535,7 +182811,7 @@ loc_48D693:
 	test ebx, ebx
 	jz loc_48D6A6
 	mov eax, [ecx+14h]
-	call sub_4848FC
+	call freeMemory
 	mov dword [ecx+14h], 0
 
 loc_48D6A6:
@@ -182721,7 +182997,7 @@ loc_48D83A:
 
 loc_48D862:
 	mov eax, [ebp+14h]
-	call sub_4848FC
+	call freeMemory
 	mov dword [ebp+14h], 0
 
 loc_48D871:
@@ -182870,7 +183146,7 @@ loc_48D9C6:
 	mov [esp+0C4h], eax
 	lea eax, [esp+18h]
 	lea edi, [esp+4]
-	call sub_48C054
+	call writeBigEndian
 	mov eax, dword [dword_4DABCC]
 	mov ecx, esp
 	add eax, eax
@@ -182914,7 +183190,7 @@ loc_48DAA3:
 	mov ebx, 4
 	mov edx, [esp+10Ch]
 	lea eax, [esp+18h]
-	call sub_48C054
+	call writeBigEndian
 	mov eax, dword [dword_4DABCC]
 	add eax, eax
 	push eax
@@ -183103,12 +183379,12 @@ loc_48DCAE:
 	xor ecx, ecx
 	call dword [ebp+58h]
 	mov eax, dword [dword_56437C]
-	call sub_489F48
+	call enterCriticalSection
 	mov ebx, [esi+0A8h]
 	inc ebx
 	mov eax, dword [dword_56437C]
 	mov [esi+0A8h], ebx
-	call sub_489F60
+	call leaveCriticalSection
 	mov dword [edi+44h], 0FFFFFFFFh
 	pop ebx
 	mov eax, [edi+44h]
@@ -183157,14 +183433,14 @@ loc_48DD2E:
 	push esi
 	mov eax, dword [dword_56437C]
 	mov ebx, 0EA646174h
-	call sub_489F48
+	call enterCriticalSection
 	lea esi, [ecx+30h]
 	mov ebp, [edx+0A8h]
 	mov ecx, 1
 	dec ebp
 	mov eax, dword [dword_56437C]
 	mov [edx+0A8h], ebp
-	call sub_489F60
+	call leaveCriticalSection
 	mov ebp, [edx+8]
 	mov eax, [edx+0Ch]
 	mov edx, esi
@@ -183269,7 +183545,7 @@ loc_48DE1B:
 	mov [esp+64h], edx
 	lea edx, [esp+50h]
 	mov ecx, [esp+68h]
-	call sub_48A980
+	call copyMemory
 	lea ebx, [esp+64h]
 	mov eax, [ebp+48h]
 	lea edx, [esp+50h]
@@ -183412,7 +183688,7 @@ sub_48DFA8: ;SUBROUTINE
 
 loc_48DFBA:
 	mov edx, dword_5643F4
-	call sub_48A980
+	call copyMemory
 	mov eax, 1
 	mov dword [dword_5643F0], ecx
 	pop ecx
@@ -183431,11 +183707,11 @@ sub_48DFD4: ;SUBROUTINE
 	mov ebx, 10h
 	mov edx, esp
 	add eax, 8Ch
-	call sub_48A980
+	call copyMemory
 	lea edx, [esp+10h]
 	mov eax, [esp+2000h]
 	mov ebx, esi
-	call sub_48A980
+	call copyMemory
 	add esi, 10h
 	call GetTicks_wrap
 	mov dword [dword_5643E8], eax
@@ -183608,7 +183884,7 @@ loc_48E1C5:
 	call sub_48A308
 	mov eax, sub_48E100
 	xor edx, edx
-	call sub_483E64
+	call removePeriodicTask
 	mov dword [dword_5643E0], edx
 	xor eax, eax
 	add esp, 20h
@@ -183634,7 +183910,7 @@ sub_48E1EC: ;SUBROUTINE
 	call sub_48A308
 	mov eax, sub_48E100
 	xor edi, edi
-	call sub_483E64
+	call removePeriodicTask
 	mov dword [dword_5643E0], edi
 	pop edi
 
@@ -183642,7 +183918,7 @@ loc_48E223:
 	mov edx, 50h
 	mov eax, dword_564390
 	mov ebp, (dword_48DF80+8)
-	call sub_48A01C
+	call clearMemory
 	mov dword [dword_5643A4], ebp
 	mov dword [dword_5643B0], sub_48DFA8
 	call GetTicks_wrap
@@ -183683,7 +183959,7 @@ loc_48E282:
 	mov ebx, 1
 	mov eax, sub_48E100
 	mov edx, ebx
-	call sub_483DD0
+	call addPeriodicTask
 	mov edx, 1
 	mov dword [dword_5643E0], edx
 	mov eax, edx
@@ -183732,7 +184008,7 @@ loc_48E2E7:
 	mov dword [esi+9Ch], 1
 	mov eax, edi
 	mov dword [esi+14h], 0
-	call sub_48A980
+	call copyMemory
 	mov ebx, 33h
 	mov edx, [esp+0Ch]
 	lea eax, [esi+44h]
@@ -184011,7 +184287,7 @@ loc_48E5C9:
 	mov edx, 40h
 	lea eax, [esp+6Ch]
 	mov ebx, 10h
-	call sub_48A01C
+	call clearMemory
 	lea eax, [esp+5Ch]
 	mov edx, esi
 	call strncpy_
@@ -184112,7 +184388,7 @@ loc_48E6FB:
 	mov edx, 0ACh
 	mov eax, esp
 	mov ecx, 0Dh
-	call sub_48A01C
+	call clearMemory
 	mov edx, 0EA757064h
 	lea edi, [esp+28h]
 	mov [esp], edx
@@ -184374,7 +184650,7 @@ loc_48E949:
 	mov [esp+0ECh], ebx
 	mov ebx, 40h
 	mov edi, [esp+100h]
-	call sub_48A980
+	call copyMemory
 	mov [esp], esi
 	test edi, edi
 	jz loc_48EAE3
@@ -184391,7 +184667,7 @@ loc_48E981:
 	movsd
 	movsd
 	movsd
-	call sub_48C054
+	call writeBigEndian
 	mov ebx, 78h
 	mov edx, esp
 	mov eax, [esp+104h]
@@ -184435,7 +184711,7 @@ loc_48EA23:
 	movsd
 	movsd
 	movsd
-	call sub_48C054
+	call writeBigEndian
 	mov ebx, 78h
 	mov edx, esp
 	mov eax, [esp+104h]
@@ -184620,18 +184896,19 @@ loc_48EC14:
 	ret
 ;sub_48EBE0 endp
 
-sub_48EC20: ;SUBROUTINE
+;printf to the debug text screen, arguments on the stack
+printDebugText: ;SUBROUTINE
 	sub esp, 104h
 	cmp dword [dword_4DBDB0], 2
 	jl loc_48EC50
 	cmp dword [dword_4DBDAC], 0
 	jnz loc_48EC42
-	call sub_489EF8
+	call createCriticalSection
 	mov dword [dword_4DBDAC], eax
 
 loc_48EC42:
 	mov eax, dword [dword_4DBDAC]
-	call sub_489F48
+	call enterCriticalSection
 	test eax, eax
 	jnz loc_48EC57
 
@@ -184653,12 +184930,12 @@ loc_48EC57:
 	mov [esp+108h], ebx
 	call sub_48ED70
 	mov eax, dword [dword_4DBDAC]
-	call sub_489F60
+	call leaveCriticalSection
 	pop ebx
 	pop edx
 	add esp, 104h
 	ret
-;sub_48EC20 endp
+;printDebugText endp
 
 off_48ED5C: dd loc_48EE1F
 	dd loc_48EE29
@@ -184838,12 +185115,12 @@ loc_48EED1:
 	shl eax, 5
 	mov edx, ecx
 	add eax, esi
-	call sub_48A980
+	call copyMemory
 	mov eax, dword [dword_4DBDB8]
 	mov edx, 0A0h
 	add eax, 0F00h
 	mov edi, 0F00h
-	call sub_48A01C
+	call clearMemory
 	mov dword [dword_4DBDBC], edi
 	pop ebx
 	pop ecx
@@ -184858,12 +185135,12 @@ sub_48EF48: ;SUBROUTINE
 	jl locret_48EF97
 	cmp dword [dword_4DBDAC], 0
 	jnz loc_48EF64
-	call sub_489EF8
+	call createCriticalSection
 	mov dword [dword_4DBDAC], eax
 
 loc_48EF64:
 	mov eax, dword [dword_4DBDAC]
-	call sub_489F48
+	call enterCriticalSection
 	test eax, eax
 	jz locret_48EF97
 	push edx
@@ -184876,7 +185153,7 @@ loc_48EF75:
 	cmp eax, 0FA0h
 	jl loc_48EF75
 	mov eax, dword [dword_4DBDAC]
-	call sub_489F60
+	call leaveCriticalSection
 	pop edx
 
 locret_48EF97:
@@ -184990,7 +185267,7 @@ loc_491970:
 	push edx
 	push ecx
 	mov eax, dword [dword_4DB6A0]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, ebx
 	call sub_491018
 	mov eax, [ebx]
@@ -185001,7 +185278,7 @@ loc_491970:
 	test ecx, ecx
 	jz loc_49199E
 	mov eax, ecx
-	call sub_4848FC
+	call freeMemory
 
 loc_49199E:
 	mov dword [ebx+10h], 0
@@ -185009,7 +185286,7 @@ loc_49199E:
 	mov dword [ebx+24h], 0
 	mov eax, dword [dword_4DB6A0]
 	mov dword [ebx], 0
-	call sub_489F60
+	call leaveCriticalSection
 	pop ecx
 	pop edx
 
@@ -185127,7 +185404,7 @@ loc_491C53:
 
 loc_491C5A:
 	mov eax, dword [dword_4DB6A0]
-	call sub_489F48
+	call enterCriticalSection
 	cmp byte [esi+45Dh], 0
 	jnz loc_491CD9
 
@@ -185156,7 +185433,7 @@ loc_491CA6:
 	mov dword [esi+440h], 0
 	mov eax, dword [dword_4DB6A0]
 	mov dword [esi+43Ch], 0
-	call sub_489F60
+	call leaveCriticalSection
 	mov dword [dword_4DABDC], ebx
 	xor eax, eax
 	add esp, 6Ch
@@ -185248,7 +185525,7 @@ loc_491D80:
 
 loc_491DCA:
 	mov eax, dword [dword_4DB6A0]
-	call sub_489F60
+	call leaveCriticalSection
 	pop ecx
 	xor esi, esi
 	mov dword [dword_4DABDC], esi
@@ -185511,7 +185788,7 @@ loc_49273E:
 	jz loc_49269D
 	mov edx, 48h
 	mov eax, esi
-	call sub_48A01C
+	call clearMemory
 	mov eax, [esp+1Ch]
 	lea edx, [esi+38h]
 	call sub_4ACB80
@@ -185562,12 +185839,13 @@ loc_49273E:
 	ret 4
 ;sub_492650 endp
 
-sub_492820: ;SUBROUTINE
+;Allocates a draw buffer, eax = width, edx = height, ebx = bits per pixel
+createDrawBuffer: ;SUBROUTINE
 	push 1
 	call sub_492650
 	mov eax, [eax]
 	ret
-;sub_492820 endp
+;createDrawBuffer endp
 
 sub_492840: ;SUBROUTINE
 	push ebx
@@ -186237,7 +186515,7 @@ sub_492F98: ;SUBROUTINE
 
 loc_492FC7:
 	xor edx, edx
-	mov dl, byte [byte_4DB25C]
+	mov dl, byte [drawBitsPerPixel]
 	cmp edx, 0Fh
 	jz loc_492FDD
 	cmp edx, 10h
@@ -186276,7 +186554,7 @@ loc_492FF2:
 	sar edx, 1Fh
 	sub eax, edx
 	sar eax, 1
-	mov edx, dword [dword_4DB24C]
+	mov edx, dword [clipLeft]
 	mov [esp+0A04h], eax
 	cmp esi, edx
 	jge loc_493080
@@ -186295,14 +186573,14 @@ loc_492FF2:
 
 loc_493080:
 	mov eax, [esp+0A08h]
-	mov edi, dword [dword_4DB254]
+	mov edi, dword [clipRight]
 	cmp eax, edi
 	jle loc_493098
 	mov [esp+0A08h], edi
 
 loc_493098:
 	mov eax, [esp+0A10h]
-	mov ebp, dword [dword_4DB250]
+	mov ebp, dword [clipTop]
 	cmp eax, ebp
 	jge loc_4930F0
 	mov edx, [esp+0A10h]
@@ -186326,7 +186604,7 @@ loc_493098:
 
 loc_4930F0:
 	mov eax, [esp+0A44h]
-	mov edx, dword [dword_4DB258]
+	mov edx, dword [clipBottom]
 	cmp eax, edx
 	jle loc_493108
 	mov [esp+0A44h], edx
@@ -186648,9 +186926,9 @@ sub_4934CC: ;SUBROUTINE
 	mov eax, [esi+0BCh]
 	mov [esi+0B8h], eax
 	mov dword [esi+30h], 0
-	call sub_489E0C
+	call createEvent
 	mov [esi+0A4h], eax
-	call sub_489EF8
+	call createCriticalSection
 	mov [esi+0ACh], eax
 	mov ecx, 0FFFFFFFFh
 	lea eax, [esi+8Ch]
@@ -186660,7 +186938,7 @@ sub_4934CC: ;SUBROUTINE
 	mov eax, sub_493F78
 	call sub_489AE0
 	mov eax, [esi+0A4h]
-	call sub_489E5C
+	call waitForEvent
 	mov eax, esi
 	pop esi
 	ret
@@ -186710,7 +186988,7 @@ loc_493606:
 	and edx, 0FFF0h
 	mov eax, esi
 	add edx, 0C0h
-	call sub_48A01C
+	call clearMemory
 	mov eax, [esp]
 	mov [esi+88h], eax
 	mov [esi+84h], edi
@@ -186797,7 +187075,7 @@ loc_493792:
 	mov edx, 2000h
 	mov eax, aStream ; "STREAM"
 	xor ebx, ebx
-	call sub_484498
+	call allocateMemory
 	mov ecx, eax
 	mov eax, 2000h
 	mov edx, eax
@@ -186813,7 +187091,7 @@ loc_4937B7:
 	call sub_4AD4AC
 	test eax, eax
 	jz loc_4937B7
-	call sub_4833C7
+	call getTicksSinceLastCall
 	mov edi, [esp+8]
 	test edi, edi
 	jle loc_493823
@@ -186827,7 +187105,7 @@ loc_4937D6:
 	test eax, eax
 	jnz loc_493819
 	mov eax, ebp
-	call sub_483EB0
+	call runPeriodicTasks
 	jmp loc_4937D6
 
 loc_4937EF:
@@ -186850,7 +187128,7 @@ loc_493819:
 	jg loc_4937D6
 
 loc_493823:
-	call sub_4833C7
+	call getTicksSinceLastCall
 	mov edi, eax
 	xor ebp, ebp
 
@@ -186862,11 +187140,11 @@ loc_49382C:
 	test eax, eax
 	jnz loc_493846
 	mov eax, ebp
-	call sub_483EB0
+	call runPeriodicTasks
 	jmp loc_49382C
 
 loc_493846:
-	call sub_4833C7
+	call getTicksSinceLastCall
 	mov ebx, eax
 	mov eax, [esp]
 	call sub_4AD44C
@@ -186877,7 +187155,7 @@ loc_493846:
 
 loc_493865:
 	mov eax, ecx
-	call sub_4848FC
+	call freeMemory
 	lea eax, 0[edi*4]
 	lea edx, [edi+eax]
 	add edx, edx
@@ -186955,13 +187233,13 @@ loc_493951:
 	mov dword [edx+24h], 8
 	mov edx, [edx+0A8h]
 	add eax, 8Ch
-	call sub_489E20
+	call signalEvent
 	mov eax, [ecx+0A4h]
-	call sub_489E5C
+	call waitForEvent
 	mov eax, [ecx+0A4h]
 	call CloseHandleCaller
 	mov eax, [ecx+0ACh]
-	call sub_489F74
+	call deleteCriticalSection
 	mov dword [ecx+0ACh], 0
 	lea eax, [ecx+8Ch]
 	xor ecx, ecx
@@ -186995,9 +187273,9 @@ loc_4939D1:
 	mov ecx, [edx+70h]
 	mov [eax+70h], ecx
 	mov eax, [edx+88h]
-	call sub_4848FC
+	call freeMemory
 	mov eax, edx
-	call sub_4848FC
+	call freeMemory
 	xor ebp, ebp
 	mov dword [dword_4DCE50], ebp
 	mov dword [dword_4DCE4C], ebp
@@ -187012,9 +187290,9 @@ loc_4939FB:
 loc_493A00:
 	mov ecx, [ecx+70h]
 	mov eax, [edx+88h]
-	call sub_4848FC
+	call freeMemory
 	mov eax, edx
-	call sub_4848FC
+	call freeMemory
 	mov edx, ecx
 	test ecx, ecx
 	jnz loc_493A00
@@ -187036,7 +187314,7 @@ sub_493A30: ;SUBROUTINE
 	mov ebp, ecx
 	mov ecx, [esp+14h]
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, ecx
 	call sub_495714
 	mov ecx, eax
@@ -187062,10 +187340,10 @@ loc_493A84:
 
 loc_493A98:
 	mov eax, [esi+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 	mov edx, [esi+0A8h]
 	lea eax, [esi+8Ch]
-	call sub_489E20
+	call signalEvent
 	mov eax, 1
 
 loc_493AB9:
@@ -187076,7 +187354,7 @@ loc_493AB9:
 
 loc_493ABF:
 	mov eax, [esi+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 	xor eax, eax
 	jmp loc_493AB9
 
@@ -187098,7 +187376,7 @@ sub_493ADC: ;SUBROUTINE
 	mov [esp], ecx
 	mov ecx, [esp+14h]
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	cmp dword [esi+78h], 0
 	jz loc_493B18
 
@@ -187133,10 +187411,10 @@ loc_493B18:
 
 loc_493B5F:
 	mov eax, [esi+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 	mov edx, [esi+0A8h]
 	lea eax, [esi+8Ch]
-	call sub_489E20
+	call signalEvent
 	cmp edi, 0Bh
 	jz loc_493B98
 	cmp edi, 0Dh
@@ -187152,7 +187430,7 @@ loc_493B5F:
 
 loc_493B98:
 	mov eax, [esi+0A4h]
-	call sub_489E5C
+	call waitForEvent
 	mov eax, 1
 	add esp, 4
 	pop ebp
@@ -187295,7 +187573,7 @@ sub_493D9C: ;SUBROUTINE
 	mov ebx, [edx+0A4h]
 	mov [eax+0A4h], ebx
 	mov eax, [edx+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword [dword_4DCE4C]
 	cmp dword [eax+70h], 0
 	jz loc_493E70
@@ -187310,7 +187588,7 @@ loc_493E70:
 	mov dword [ecx+70h], 0
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, ecx
 	pop edi
 	pop esi
@@ -187340,10 +187618,10 @@ loc_493EB2:
 	mov edi, eax
 	mov ebx, esi
 	mov eax, aSeccdstream ; "SECCDSTREAM"
-	call sub_484498
+	call allocateMemory
 	mov edx, 0C0h
 	mov esi, eax
-	call sub_48A01C
+	call clearMemory
 	mov [esi+88h], edi
 	mov [esi+84h], ecx
 	mov ebx, 1000h
@@ -187395,19 +187673,19 @@ sub_493F78: ;SUBROUTINE
 	push edi
 	push ebp
 	sub esp, 4
-	call sub_489E0C
+	call createEvent
 	mov edx, dword [dword_4DCE4C]
 	mov [edx+0A8h], eax
 	mov edx, [edx+0A4h]
 	xor eax, eax
-	call sub_489E20
+	call signalEvent
 	mov edi, 1
 	xor ebp, ebp
 
 loc_493FA6:
 	mov eax, dword [dword_4DCE4C] ; jumptable 00493FF5 default case
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword [dword_4DCE4C]
 	mov edx, [eax+24h]
 	cmp edx, 8
@@ -187420,7 +187698,7 @@ loc_493FD4:
 	mov eax, dword [dword_4DCE4C]
 	mov [eax+24h], ebp
 	mov eax, [eax+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, dword [dword_4DCE4C]
 	mov edx, [eax+20h]
 	dec edx
@@ -187467,19 +187745,19 @@ loc_49405E:
 	jnz loc_49409B
 	mov eax, [eax+1Ch]
 	mov edx, edi
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0A8h]
-	call sub_489E5C
+	call waitForEvent
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+1Ch]
 	mov edx, ebp
-	call sub_459A80
+	call setMirrorReadAhead
 	jmp loc_493FA6 ; jumptable 00493FF5 default case
 
 loc_49409B:
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov ecx, dword [dword_4DCE4C]
 	mov eax, [ecx+78h]
 	mov edx, [ecx+78h]
@@ -187506,7 +187784,7 @@ loc_4940CB:
 loc_4940F3:
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 	jmp loc_493FA6 ; jumptable 00493FF5 default case
 
 loc_494108:
@@ -187535,7 +187813,7 @@ loc_49412D:
 	mov edx, dword [dword_4DCE4C]
 	mov edx, [edx+0A4h]
 	xor eax, eax
-	call sub_489E20
+	call signalEvent
 	add esp, 4
 	pop ebp
 	pop edi
@@ -187556,7 +187834,7 @@ loc_49416B:
 	call sub_495634
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov ecx, dword [dword_4DCE4C]
 	mov eax, [esp]
 	cmp eax, [ecx+40h]
@@ -187595,7 +187873,7 @@ loc_4941DF:
 loc_4941EB:
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 	jmp loc_493FA6 ; jumptable 00493FF5 default case
 
 loc_494200:
@@ -187644,7 +187922,7 @@ loc_49424D:
 	call sub_495634
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov ecx, dword [dword_4DCE4C]
 	mov eax, [esp]
 	cmp eax, [ecx+40h]
@@ -187661,13 +187939,13 @@ loc_4942A9:
 	add edx, ecx
 	mov [eax+54h], edx
 	mov eax, [eax+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 
 loc_4942CD:
 	mov eax, dword [dword_4DCE4C] ; jumptable 00493FF5 case 10
 	mov dword [dword_4DCE50], eax
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	cmp ebp, dword [dword_4DCE50]
 	jz loc_494325
 
@@ -187692,19 +187970,19 @@ loc_4942EA:
 loc_494325:
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, dword [dword_4DCE4C]
 	cmp dword [eax+20h], 14h
 	jz loc_49447F
 	mov dword [eax+20h], 2
 	mov edx, [eax+0A4h]
 	mov eax, ebp
-	call sub_489E20
+	call signalEvent
 
 loc_494358:
 	mov eax, dword [dword_4DCE4C] ; jumptable 00493FF5 cases 1,15
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword [dword_4DCE4C]
 	cmp dword [eax+20h], 2
 	jnz loc_494498
@@ -187719,7 +187997,7 @@ loc_494389:
 	mov edx, [eax+60h]
 	mov [eax+5Ch], edx
 	mov eax, [eax+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, dword [dword_4DCE4C]
 	mov edx, [eax+5Ch]
 	mov eax, [eax+1Ch]
@@ -187727,7 +188005,7 @@ loc_494389:
 	mov edx, eax
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword [dword_4DCE4C]
 	mov ecx, [eax+5Ch]
 	sub ecx, edx
@@ -187737,7 +188015,7 @@ loc_494389:
 	sub edx, ecx
 	mov [eax+4Ch], edx
 	mov eax, [eax+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 	mov edx, dword [dword_4DCE4C]
 	mov eax, edx
 	call sub_49530C
@@ -187764,10 +188042,10 @@ loc_494406:
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0A8h]
-	call sub_489E5C
+	call waitForEvent
 	jmp loc_494406
 
 loc_49445B:
@@ -187786,7 +188064,7 @@ loc_49447F:
 	mov dword [eax+20h], 7
 	mov edx, [eax+0A4h]
 	mov eax, ebp
-	call sub_489E20
+	call signalEvent
 	jmp loc_493FA6 ; jumptable 00493FF5 default case
 
 loc_494498:
@@ -187799,7 +188077,7 @@ loc_4944A3:
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
@@ -187815,10 +188093,10 @@ loc_4944C6:
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0A8h]
-	call sub_489E5C
+	call waitForEvent
 	jmp loc_4944C6
 
 loc_494501:
@@ -187826,12 +188104,12 @@ loc_494501:
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword [dword_4DCE4C]
 	mov edx, [eax+10h]
 	mov dword [edx], 0FFFFFFFFh
@@ -187840,7 +188118,7 @@ loc_494501:
 	mov edx, [eax+10h]
 	mov [eax+0Ch], edx
 	mov eax, [eax+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 
 loc_494554:
 	mov ecx, dword [dword_4DCE4C]
@@ -187854,10 +188132,10 @@ loc_494554:
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0A8h]
-	call sub_489E5C
+	call waitForEvent
 	jmp loc_494554
 
 loc_494592:
@@ -187865,7 +188143,7 @@ loc_494592:
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
@@ -187879,13 +188157,13 @@ loc_4945B5:
 	test eax, eax
 	jnz loc_4945D8
 	mov eax, edi
-	call sub_489B9C
+	call sleepMilliseconds
 	jmp loc_4945B5
 
 loc_4945D8:
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword [dword_4DCE4C]
 	mov edx, [eax+4Ch]
 	add [eax+5Ch], edx
@@ -187896,7 +188174,7 @@ loc_4945D8:
 	mov ecx, [eax+10h]
 	mov eax, [eax+0B0h]
 	add eax, ecx
-	call sub_48A980
+	call copyMemory
 
 loc_494611:
 	mov eax, dword [dword_4DCE4C]
@@ -187904,7 +188182,7 @@ loc_494611:
 	add [eax+0Ch], edx
 	mov dword [eax+20h], 3
 	mov eax, [eax+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 
 loc_49462E:
 	mov edx, dword [dword_4DCE4C] ; jumptable 00493FF5 case 2
@@ -187935,10 +188213,10 @@ loc_494654:
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0A8h]
-	call sub_489E5C
+	call waitForEvent
 	jmp loc_494654
 
 loc_4946A5:
@@ -187946,7 +188224,7 @@ loc_4946A5:
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
@@ -187963,10 +188241,10 @@ loc_4946C8:
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0A8h]
-	call sub_489E5C
+	call waitForEvent
 	jmp loc_4946C8
 
 loc_494709:
@@ -187974,17 +188252,17 @@ loc_494709:
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword [dword_4DCE4C]
 	mov ebx, [eax+4Ch]
 	mov edx, [eax+4]
 	mov eax, [eax+10h]
-	call sub_48A980
+	call copyMemory
 	mov eax, dword [dword_4DCE4C]
 	mov edx, [eax+10h]
 	mov dword [edx], 0FFFFFFFFh
@@ -187995,7 +188273,7 @@ loc_494709:
 	mov edx, [eax+4Ch]
 	add [eax+0Ch], edx
 	mov eax, [eax+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 
 loc_494775:
 	mov ecx, dword [dword_4DCE4C]
@@ -188009,10 +188287,10 @@ loc_494775:
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0A8h]
-	call sub_489E5C
+	call waitForEvent
 	jmp loc_494775
 
 loc_4947B3:
@@ -188020,7 +188298,7 @@ loc_4947B3:
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
@@ -188034,13 +188312,13 @@ loc_4947D6:
 	test eax, eax
 	jnz loc_4947F9
 	mov eax, edi
-	call sub_489B9C
+	call sleepMilliseconds
 	jmp loc_4947D6
 
 loc_4947F9:
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword [dword_4DCE4C]
 	mov edx, [eax+40h]
 	add [eax+0Ch], edx
@@ -188049,7 +188327,7 @@ loc_4947F9:
 	mov edx, [eax+40h]
 	add [eax+4Ch], edx
 	mov eax, [eax+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 
 loc_49482B:
 	mov eax, dword [dword_4DCE4C]
@@ -188071,7 +188349,7 @@ loc_49482B:
 loc_494864:
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword [dword_4DCE4C]
 	mov edx, [eax+10h]
 	mov edx, [edx+4]
@@ -188109,7 +188387,7 @@ loc_4948C8:
 loc_4948DA:
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 	mov ecx, dword [dword_4DCE4C]
 	cmp dword [ecx+48h], 8
 	jnb loc_494980
@@ -188119,7 +188397,7 @@ loc_4948FA:
 	cmp ebp, [eax+2Ch]
 	jnz loc_49499C
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword [dword_4DCE4C]
 	mov dword [dword_4DCE50], eax
 
@@ -188139,7 +188417,7 @@ loc_49491D:
 	jnz loc_49491D
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, dword [dword_4DCE4C]
 	mov dword [eax+20h], 7
 	jmp loc_493FA6 ; jumptable 00493FF5 default case
@@ -188196,10 +188474,10 @@ loc_4949D5:
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0A8h]
-	call sub_489E5C
+	call waitForEvent
 	jmp loc_4949D5
 
 loc_494A29:
@@ -188207,7 +188485,7 @@ loc_494A29:
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
@@ -188224,10 +188502,10 @@ loc_494A4C:
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0A8h]
-	call sub_489E5C
+	call waitForEvent
 	jmp loc_494A4C
 
 loc_494A8C:
@@ -188235,7 +188513,7 @@ loc_494A8C:
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
@@ -188255,10 +188533,10 @@ loc_494AAF:
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0A8h]
-	call sub_489E5C
+	call waitForEvent
 	jmp loc_494AAF
 
 loc_494AF7:
@@ -188266,12 +188544,12 @@ loc_494AF7:
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword [dword_4DCE50]
 	mov edx, [eax+10h]
 	mov dword [edx], 0FFFFFFFFh
@@ -188281,7 +188559,7 @@ loc_494AF7:
 	mov [eax+0Ch], edx
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 
 loc_494B4F:
 	mov eax, dword [dword_4DCE4C]
@@ -188300,10 +188578,10 @@ loc_494B5D:
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0A8h]
-	call sub_489E5C
+	call waitForEvent
 	jmp loc_494B5D
 
 loc_494B9E:
@@ -188311,18 +188589,18 @@ loc_494B9E:
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword [dword_4DCE4C]
 	mov ebx, [eax+4Ch]
 	mov edx, dword [dword_4DCE50]
 	mov edx, [edx+10h]
 	mov eax, [eax+10h]
-	call sub_48A980
+	call copyMemory
 	mov edx, dword [dword_4DCE50]
 	mov eax, dword [dword_4DCE4C]
 	mov ecx, [edx+10h]
@@ -188335,7 +188613,7 @@ loc_494B9E:
 
 loc_494C04:
 	mov eax, [eax+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 
 loc_494C0F:
 	mov eax, dword [dword_4DCE4C]
@@ -188359,10 +188637,10 @@ loc_494C2B:
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0A8h]
-	call sub_489E5C
+	call waitForEvent
 	jmp loc_494C2B
 
 loc_494C74:
@@ -188377,10 +188655,10 @@ loc_494C74:
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0A8h]
-	call sub_489E5C
+	call waitForEvent
 	jmp loc_494C74
 
 loc_494CB5:
@@ -188388,18 +188666,18 @@ loc_494CB5:
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword [dword_4DCE4C]
 	mov ebx, [eax+48h]
 	mov edx, dword [dword_4DCE50]
 	mov edx, [edx+10h]
 	mov eax, [eax+10h]
-	call sub_48A980
+	call copyMemory
 	mov edx, dword [dword_4DCE50]
 	mov eax, dword [dword_4DCE4C]
 	mov ecx, [edx+10h]
@@ -188414,7 +188692,7 @@ loc_494CB5:
 	mov ecx, [eax+10h]
 	mov eax, [eax+48h]
 	add eax, ecx
-	call sub_48A980
+	call copyMemory
 	mov eax, dword [dword_4DCE4C]
 	mov edx, [eax+48h]
 	sub [eax+0Ch], edx
@@ -188469,10 +188747,10 @@ loc_494D91:
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0A8h]
-	call sub_489E5C
+	call waitForEvent
 	jmp loc_494D91
 
 loc_494DE5:
@@ -188480,7 +188758,7 @@ loc_494DE5:
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
@@ -188497,10 +188775,10 @@ loc_494E08:
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0A8h]
-	call sub_489E5C
+	call waitForEvent
 	jmp loc_494E08
 
 loc_494E49:
@@ -188508,18 +188786,18 @@ loc_494E49:
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov ebx, dword [dword_4DCE4C]
 	mov ebx, [ebx+4Ch]
 	mov eax, dword [dword_4DCE50]
 	mov edx, [eax+4]
 	mov eax, [eax+10h]
-	call sub_48A980
+	call copyMemory
 	mov eax, dword [dword_4DCE50]
 	mov edx, [eax+10h]
 	mov dword [edx], 0FFFFFFFFh
@@ -188531,7 +188809,7 @@ loc_494E49:
 	mov ecx, [eax+4]
 	mov [eax+10h], ecx
 	mov eax, [edx+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 	jmp loc_494C1D
 
 loc_494EC5:
@@ -188539,7 +188817,7 @@ loc_494EC5:
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	cmp ebp, [eax+24h]
 	jnz loc_494F4A
@@ -188554,13 +188832,13 @@ loc_494EE4:
 	test eax, eax
 	jnz loc_494F0D
 	mov eax, edi
-	call sub_489B9C
+	call sleepMilliseconds
 	jmp loc_494EE4
 
 loc_494F0D:
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword [dword_4DCE4C]
 	mov edx, [eax+40h]
 	add [eax+5Ch], edx
@@ -188570,7 +188848,7 @@ loc_494F0D:
 	mov edx, [eax+40h]
 	sub [eax+44h], edx
 	mov eax, [eax+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 	jmp loc_494C1D
 
 loc_494F4A:
@@ -188578,7 +188856,7 @@ loc_494F4A:
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	test esi, esi
 	jnz loc_495027
 	mov edx, dword [dword_4DCE4C]
@@ -188589,7 +188867,7 @@ loc_494F4A:
 	sub ecx, 8
 	add [eax+0B8h], ecx
 	mov eax, [edx+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, dword [dword_4DCE50]
 	mov esi, dword [dword_4DCE4C]
 	cmp eax, esi
@@ -188627,10 +188905,10 @@ loc_494FD2:
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0A8h]
-	call sub_489E5C
+	call waitForEvent
 	jmp loc_494FD2
 
 loc_495027:
@@ -188643,7 +188921,7 @@ loc_495027:
 	add [eax+0B8h], ecx
 	mov dword [edx+20h], 7
 	mov eax, [edx+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 	jmp loc_493FA6 ; jumptable 00493FF5 default case
 
 loc_49505B:
@@ -188651,7 +188929,7 @@ loc_49505B:
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
@@ -188670,10 +188948,10 @@ loc_49507E:
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0A8h]
-	call sub_489E5C
+	call waitForEvent
 	jmp loc_49507E
 
 loc_4950C4:
@@ -188681,12 +188959,12 @@ loc_4950C4:
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword [dword_4DCE4C]
 	mov edx, [eax+10h]
 	mov dword [edx], 0FFFFFFFFh
@@ -188695,7 +188973,7 @@ loc_4950C4:
 	mov edx, [eax+10h]
 	mov [eax+0Ch], edx
 	mov eax, [eax+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 
 loc_495117:
 	mov eax, dword [dword_4DCE4C]
@@ -188711,10 +188989,10 @@ loc_495117:
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0A8h]
-	call sub_489E5C
+	call waitForEvent
 	jmp loc_495117
 
 loc_49515D:
@@ -188722,12 +189000,12 @@ loc_49515D:
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov edx, dword [dword_4DCE50]
 	mov eax, [edx+0Ch]
 	mov ecx, [edx+10h]
@@ -188740,7 +189018,7 @@ loc_49515D:
 	mov ecx, [edx+10h]
 	mov edx, eax
 	mov eax, ecx
-	call sub_48A980
+	call copyMemory
 	mov eax, dword [dword_4DCE50]
 	mov edx, [eax+10h]
 	mov [eax+0Ch], edx
@@ -188752,7 +189030,7 @@ loc_49515D:
 
 loc_4951D0:
 	mov eax, [eax+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 
 loc_4951DB:
 	mov eax, dword [dword_4DCE4C]
@@ -188778,15 +189056,15 @@ loc_4951FD:
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0A8h]
-	call sub_489E5C
+	call waitForEvent
 	jmp loc_4951FD
 
 loc_495243:
 	mov eax, [esi+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov edx, dword [dword_4DCE50]
 	mov eax, [edx+0Ch]
 	mov ecx, [edx+10h]
@@ -188801,7 +189079,7 @@ loc_49526B:
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
-	call sub_459A80
+	call setMirrorReadAhead
 	mov eax, dword [dword_4DCE4C]
 	mov ebx, [eax+24h]
 	cmp ebp, ebx
@@ -188810,7 +189088,7 @@ loc_49526B:
 loc_49528C:
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword [dword_4DCE4C]
 	mov dword [dword_4DCE50], eax
 
@@ -188829,7 +189107,7 @@ loc_4952A6:
 	jnz loc_4952A6
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 
 loc_4952E4:
 	mov eax, dword [dword_4DCE4C]
@@ -188849,7 +189127,7 @@ sub_49530C: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	mov eax, [eax+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, [edx+18h]
 	cmp eax, [edx+14h]
 	jz loc_495352
@@ -188876,7 +189154,7 @@ loc_49534A:
 
 loc_495352:
 	mov eax, [edx+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 	pop edx
 	ret
 
@@ -189004,7 +189282,7 @@ loc_495437:
 
 loc_495441:
 	mov eax, [ecx+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, [ecx+14h]
 	cmp dword [eax], 0FFFFFFFFh
 	jnz loc_495462
@@ -189043,11 +189321,11 @@ loc_49549F:
 	add eax, 8Ch
 	mov ebx, 0FFFFFFFFh
 	mov edx, [eax+1Ch]
-	call sub_489E20
+	call signalEvent
 
 loc_4954B6:
 	mov eax, [ecx+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, ebx
 	pop ebp
 	pop edx
@@ -189057,7 +189335,7 @@ loc_4954B6:
 
 loc_4954C8:
 	mov eax, [ecx+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 	xor eax, eax
 	pop ebp
 	pop edx
@@ -189071,7 +189349,7 @@ loc_4954DA:
 	cmp ebx, eax
 	jge loc_49547A
 	mov eax, [ecx+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 	xor eax, eax
 	pop ebp
 	pop edx
@@ -189088,7 +189366,7 @@ sub_495500: ;SUBROUTINE
 	add eax, 8Ch
 	mov dword [edx], 0FFFFFFFEh
 	mov edx, [eax+1Ch]
-	jmp sub_489E20
+	jmp signalEvent
 ;sub_495500 endp
 
 sub_495514: ;SUBROUTINE
@@ -189206,13 +189484,13 @@ sub_495634: ;SUBROUTINE
 
 loc_495645:
 	mov eax, [ecx+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword [dword_4DCE4C]
 	mov ecx, [eax+74h]
 	mov [edx+98h], ecx
 	mov [eax+74h], edx
 	mov eax, [eax+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 	pop edx
 	pop ecx
 	ret
@@ -189234,7 +189512,7 @@ loc_49567E:
 
 loc_495683:
 	mov eax, [ecx+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+74h]
 	test edx, edx
@@ -189250,7 +189528,7 @@ loc_49569A:
 loc_4956A7:
 	mov eax, dword [dword_4DCE4C]
 	mov eax, [eax+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 	test edx, edx
 	jnz loc_49567E
 	mov eax, 1
@@ -189273,7 +189551,7 @@ sub_495714: ;SUBROUTINE
 
 loc_495727:
 	mov eax, [ecx+0ACh]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword [dword_4DCE4C]
 	cmp dword [eax+74h], 0
 	jnz loc_495741
@@ -189288,7 +189566,7 @@ loc_495741:
 	mov [eax+74h], ecx
 	mov dword [edx+98h], 0
 	mov eax, [eax+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, edx
 	pop edx
 	pop ecx
@@ -189296,7 +189574,7 @@ loc_495741:
 
 loc_49576F:
 	mov eax, [eax+0ACh]
-	call sub_489F60
+	call leaveCriticalSection
 	xor eax, eax
 	pop edx
 	pop ecx
@@ -189364,7 +189642,7 @@ loc_4957CE:
 
 loc_495827:
 	mov eax, ebx
-	call sub_483EB0
+	call runPeriodicTasks
 	mov edx, ebx
 	mov eax, ebx
 	call sub_496314
@@ -189395,7 +189673,7 @@ loc_49586C:
 loc_495872:
 	push ecx
 	mov byte [byte_4DCEDB], al
-	mov byte [byte_4DCEDE], dl
+	mov byte [streamVolume], dl
 	mov cl, 0FFh
 	mov byte [byte_4DCEDF], cl
 	mov byte [byte_4DCEE0], cl
@@ -189442,7 +189720,7 @@ loc_4958EE:
 	ret
 
 loc_4958F6:
-	call sub_4A5360
+	call enterSoundLock
 	call sub_488B30
 	mov ecx, eax
 	test eax, eax
@@ -189454,7 +189732,7 @@ loc_4958F6:
 	xor esi, esi
 	mov dword [dword_4DCE68], esi
 	mov al, [edx+8]
-	mov byte [byte_4DCEDE], al
+	mov byte [streamVolume], al
 	mov al, [edx+7]
 	mov byte [byte_4DCEDF], al
 	mov al, [edx+9]
@@ -189473,7 +189751,7 @@ loc_4958F6:
 	xor al, al
 	mov byte [byte_4DCEE8], al
 	call sub_49664C
-	call sub_4A5374
+	call leaveSoundLock
 	mov eax, ecx
 	pop esi
 	pop ecx
@@ -189481,7 +189759,7 @@ loc_4958F6:
 	ret
 
 loc_495983:
-	call sub_4A5374
+	call leaveSoundLock
 	mov eax, ecx
 	pop ecx
 	pop ebx
@@ -189511,7 +189789,7 @@ loc_4959B8:
 	jz loc_4959D8
 	mov eax, sub_496314
 	xor dh, dh
-	call sub_483E64
+	call removePeriodicTask
 	mov byte [byte_4DCEE4], dh
 
 loc_4959D8:
@@ -189544,7 +189822,7 @@ sub_4959EC: ;SUBROUTINE
 
 loc_495A0A:
 	push ebx
-	call sub_4A5360
+	call enterSoundLock
 	cmp byte [byte_4DCED9], 0
 	jnz loc_495A80
 	test esi, esi
@@ -189567,7 +189845,7 @@ loc_495A36:
 	call strncpy_
 	xor bh, bh
 	mov byte [byte_4DCFDB], bh
-	call sub_4A5374
+	call leaveSoundLock
 	pop ebx
 	mov eax, edi
 	pop edi
@@ -189591,7 +189869,7 @@ loc_495A80:
 	cmp eax, 13h
 	jl loc_495AA6
 	mov edi, 0FFFFFFF3h
-	call sub_4A5374
+	call leaveSoundLock
 	pop ebx
 	mov eax, edi
 	pop edi
@@ -189607,7 +189885,7 @@ loc_495AA6:
 	test eax, eax
 	jnz loc_495AC9
 	mov edi, 0FFFFFFF3h
-	call sub_4A5374
+	call leaveSoundLock
 	pop ebx
 	mov eax, edi
 	pop edi
@@ -189627,7 +189905,7 @@ loc_495ADA:
 	test eax, eax
 	jnz loc_495AF9
 	mov edi, 0FFFFFFF3h
-	call sub_4A5374
+	call leaveSoundLock
 	pop ebx
 	mov eax, edi
 	pop edi
@@ -189662,19 +189940,19 @@ sub_495B2C: ;SUBROUTINE
 	ret
 
 loc_495B3D:
-	mov eax, dword [dword_4DCE6C]
-	call sub_489840
+	mov eax, dword [musicSoundHandle]
+	call stopSound
 	mov edx, dword [dword_59C608]
 	add edx, 0C8h
 
 loc_495B53:
-	mov eax, dword [dword_4DCE6C]
-	call sub_486040
+	mov eax, dword [musicSoundHandle]
+	call isSoundStopped
 	test eax, eax
 	jnz loc_495B77
 	cmp edx, dword [dword_59C608]
 	jb loc_495B70
-	call sub_483EB0
+	call runPeriodicTasks
 	jmp loc_495B53
 
 loc_495B70:
@@ -189683,7 +189961,7 @@ loc_495B70:
 	ret
 
 loc_495B77:
-	call sub_4A5360
+	call enterSoundLock
 	mov dl, 0FFh
 	call sub_495DEC
 	mov byte [byte_4DCEE7], dl
@@ -189699,11 +189977,11 @@ loc_495B77:
 	cmp byte [byte_4DCEE4], 0
 	jz loc_495BCF
 	mov eax, sub_496314
-	call sub_483E64
+	call removePeriodicTask
 	mov byte [byte_4DCEE4], dh
 
 loc_495BCF:
-	call sub_4A5374
+	call leaveSoundLock
 	xor eax, eax
 	pop edx
 	ret
@@ -189721,7 +189999,7 @@ sub_495BD8: ;SUBROUTINE
 	ret
 
 loc_495BF1:
-	call sub_4A5360
+	call enterSoundLock
 	cmp byte [byte_4DCED9], 0
 	jz loc_495C1D
 	xor eax, eax
@@ -189734,7 +190012,7 @@ loc_495BF1:
 	dec edx
 
 loc_495C1D:
-	call sub_4A5374
+	call leaveSoundLock
 	mov eax, edx
 	pop edx
 	ret
@@ -189748,13 +190026,13 @@ sub_495C28: ;SUBROUTINE
 
 loc_495C37:
 	push edx
-	call sub_4A5360
+	call enterSoundLock
 	cmp byte [byte_4DCED9], 0
 	jnz loc_495C54
 
 loc_495C46:
 	mov edx, 0FFFFFFF2h
-	call sub_4A5374
+	call leaveSoundLock
 	mov eax, edx
 	pop edx
 	ret
@@ -189765,7 +190043,7 @@ loc_495C54:
 	cmp byte [byte_4DCEDB], 0
 	jnz loc_495C74
 	mov edx, 0FFFFFFF9h
-	call sub_4A5374
+	call leaveSoundLock
 	mov eax, edx
 	pop edx
 	ret
@@ -189789,7 +190067,7 @@ loc_495C74:
 	idiv ecx
 	mov edx, eax
 	pop ecx
-	call sub_4A5374
+	call leaveSoundLock
 	mov eax, edx
 	pop edx
 	ret
@@ -189858,14 +190136,14 @@ sub_495D24: ;SUBROUTINE
 
 loc_495D41:
 	push ebx
-	call sub_4A5360
+	call enterSoundLock
 	mov ebx, [edx]
 	cmp ebx, 6C444353h
 	jnz loc_495D65
 	mov eax, edx
 	call sub_495E6C
 	mov ecx, eax
-	call sub_4A5374
+	call leaveSoundLock
 	pop ebx
 	mov eax, ecx
 	pop edx
@@ -189884,7 +190162,7 @@ loc_495D65:
 	mov eax, edx
 	call sub_49605C
 	mov ecx, eax
-	call sub_4A5374
+	call leaveSoundLock
 	pop ebx
 	mov eax, ecx
 	pop edx
@@ -189895,7 +190173,7 @@ loc_495D99:
 	mov eax, edx
 	call sub_495EC0
 	mov ecx, eax
-	call sub_4A5374
+	call leaveSoundLock
 	pop ebx
 	mov eax, ecx
 	pop edx
@@ -189906,7 +190184,7 @@ loc_495DAD:
 	mov eax, edx
 	call sub_495FC8
 	mov ecx, eax
-	call sub_4A5374
+	call leaveSoundLock
 	pop ebx
 	mov eax, ecx
 	pop edx
@@ -189917,7 +190195,7 @@ loc_495DC1:
 	mov eax, edx
 	call sub_496034
 	mov ecx, eax
-	call sub_4A5374
+	call leaveSoundLock
 	pop ebx
 	mov eax, ecx
 	pop edx
@@ -189927,7 +190205,7 @@ loc_495DC1:
 loc_495DD5:
 	mov eax, dword [dword_4DCE58]
 	call sub_495500
-	call sub_4A5374
+	call leaveSoundLock
 	pop ebx
 	mov eax, ecx
 	pop edx
@@ -189938,7 +190216,7 @@ loc_495DD5:
 sub_495DEC: ;SUBROUTINE
 	push edx
 	push esi
-	call sub_4A5360
+	call enterSoundLock
 	cmp dword [dword_4DCE5C], 0
 	jz loc_495E50
 
@@ -189969,7 +190247,7 @@ loc_495E50:
 	mov dword [dword_4DCE5C], esi
 	mov dword [dword_4DCE60], esi
 	mov dword [dword_4DCE64], esi
-	call sub_4A5374
+	call leaveSoundLock
 	pop esi
 	pop edx
 	ret
@@ -190360,7 +190638,7 @@ sub_496314: ;SUBROUTINE
 	push ebp
 	push ecx
 	push ebx
-	call sub_4A5360
+	call enterSoundLock
 	mov al, byte [byte_4DCED9]
 	cmp al, 3
 	ja loc_49633E ; jumptable 00496337 case 0
@@ -190368,7 +190646,7 @@ sub_496314: ;SUBROUTINE
 	jmp off_496304[eax*4] ; switch jump
 
 loc_49633E:
-	call sub_4A5374 ; jumptable 00496337 case 0
+	call leaveSoundLock ; jumptable 00496337 case 0
 	xor eax, eax
 	pop ebx
 	pop ecx
@@ -190436,7 +190714,7 @@ loc_4963EC:
 
 loc_496406:
 	call sub_496700
-	call sub_4A5374
+	call leaveSoundLock
 	xor eax, eax
 	pop ebx
 	pop ecx
@@ -190448,7 +190726,7 @@ loc_496416:
 	call sub_495584
 	test eax, eax
 	jnz loc_496387
-	call sub_4A5374
+	call leaveSoundLock
 	xor eax, eax
 	pop ebx
 	pop ecx
@@ -190465,7 +190743,7 @@ loc_496433:
 	cmp byte [byte_4DCEDC], 0
 	jz loc_49633E ; jumptable 00496337 case 0
 	call sub_496700
-	call sub_4A5374
+	call leaveSoundLock
 	xor eax, eax
 	pop ebx
 	pop ecx
@@ -190529,7 +190807,7 @@ loc_4964EC:
 	jz loc_49633E ; jumptable 00496337 case 0
 	xor eax, eax
 	call dword [dword_4DCFE0]
-	call sub_4A5374
+	call leaveSoundLock
 	xor eax, eax
 	pop ebx
 	pop ecx
@@ -190541,7 +190819,7 @@ loc_496538:
 	call sub_495584
 	test eax, eax
 	jnz loc_4964C9
-	call sub_4A5374
+	call leaveSoundLock
 	xor eax, eax
 	pop ebx
 	pop ecx
@@ -190577,7 +190855,7 @@ loc_496569:
 	jz loc_49633E ; jumptable 00496337 case 0
 	xor eax, eax
 	call dword [dword_4DCFE0]
-	call sub_4A5374
+	call leaveSoundLock
 	xor eax, eax
 	pop ebx
 	pop ecx
@@ -190596,7 +190874,7 @@ loc_4965BB:
 	jz loc_49633E ; jumptable 00496337 case 0
 	xor eax, eax
 	call dword [dword_4DCFE0]
-	call sub_4A5374
+	call leaveSoundLock
 	xor eax, eax
 	pop ebx
 	pop ecx
@@ -190607,10 +190885,10 @@ loc_4965FA:
 	call sub_495BD8 ; jumptable 00496337 case 3
 	test eax, eax
 	jg loc_49633E ; jumptable 00496337 case 0
-	mov eax, dword [dword_4DCE6C]
-	call sub_489840
-	mov eax, dword [dword_4DCE6C]
-	call sub_486040
+	mov eax, dword [musicSoundHandle]
+	call stopSound
+	mov eax, dword [musicSoundHandle]
+	call isSoundStopped
 	test eax, eax
 	jz loc_49633E ; jumptable 00496337 case 0
 	mov al, byte [byte_4DCEE6]
@@ -190619,7 +190897,7 @@ loc_4965FA:
 	mov dl, 1
 	call sub_49664C
 	mov byte [byte_4DCED9], dl
-	call sub_4A5374
+	call leaveSoundLock
 	xor eax, eax
 	pop ebx
 	pop ecx
@@ -190645,7 +190923,7 @@ sub_49664C: ;SUBROUTINE
 	xor edx, edx
 	mov dword [dword_4DCE60], ebx
 	mov ecx, 0FFFFFFFFh
-	mov dword [dword_4DCE6C], ecx
+	mov dword [musicSoundHandle], ecx
 	xor ah, bh
 	mov byte [byte_4DCED9], ah
 	xor dl, bl
@@ -190671,7 +190949,7 @@ loc_4966E0:
 	mov eax, sub_496314
 	xor edx, edx
 	mov ch, 1
-	call sub_483DD0
+	call addPeriodicTask
 	mov byte [byte_4DCEE4], ch
 	xor eax, eax
 	pop edx
@@ -190682,8 +190960,8 @@ loc_4966E0:
 
 sub_496700: ;SUBROUTINE
 	sub esp, 10h
-	mov eax, dword [dword_4DCE6C]
-	call sub_486040
+	mov eax, dword [musicSoundHandle]
+	call isSoundStopped
 	test eax, eax
 	jnz loc_49671A
 	mov eax, 0FFFFFFFFh
@@ -190693,8 +190971,8 @@ sub_496700: ;SUBROUTINE
 loc_49671A:
 	push edx
 	lea eax, [esp+4]
-	call sub_485380
-	mov al, byte [byte_4DCEDE]
+	call initSoundOptions
+	mov al, byte [streamVolume]
 	mov [esp+0Ch], al
 	mov al, byte [byte_4DCEDF]
 	mov [esp+0Bh], al
@@ -190704,13 +190982,13 @@ loc_49671A:
 	lea edx, [esp+4]
 	mov [esp+0Eh], al
 	mov eax, dword_4DCE7C
-	call sub_4A5000
-	mov dword [dword_4DCE6C], eax
-	cmp dword [dword_4DCE6C], 0
+	call playPatch
+	mov dword [musicSoundHandle], eax
+	cmp dword [musicSoundHandle], 0
 	jl loc_4967BF
 	push ebx
-	mov eax, dword [dword_4DCE6C]
-	call sub_4A576C
+	mov eax, dword [musicSoundHandle]
+	call findSoundVoice
 	mov byte [byte_4DCEDD], al
 	movsx edx, byte [byte_4DCEDD]
 	lea eax, 0[edx*4]
@@ -190726,7 +191004,7 @@ loc_49671A:
 	mov eax, sub_495CAC
 	call sub_4A5060
 	pop ebx
-	mov eax, dword [dword_4DCE6C]
+	mov eax, dword [musicSoundHandle]
 	pop edx
 	add esp, 10h
 	ret
@@ -190734,7 +191012,7 @@ loc_49671A:
 loc_4967BF:
 	mov ax, word [word_4DCEE2]
 	inc word [word_4DCEE2]
-	mov eax, dword [dword_4DCE6C]
+	mov eax, dword [musicSoundHandle]
 	pop edx
 	add esp, 10h
 	ret
@@ -190806,7 +191084,7 @@ loc_496875:
 	mov eax, 1
 
 loc_496891:
-	mov bl, byte [byte_4DB25C]
+	mov bl, byte [drawBitsPerPixel]
 	mov [esp+14h], eax
 	cmp bl, 8
 	jnz loc_496947
@@ -190967,7 +191245,7 @@ loc_496A11:
 
 loc_496A2D:
 	mov [esp+10h], eax
-	mov ah, byte [byte_4DB25C]
+	mov ah, byte [drawBitsPerPixel]
 	cmp ah, 8
 	jnz loc_496ACA
 
@@ -191628,9 +191906,10 @@ loc_49764E:
 	ret 4
 ;sub_4975E8 endp
 
-sub_497680: ;SUBROUTINE
+;Chooses the buffer Glide draws into and sets the display mode, stack = 1 front, 2 back
+selectRenderBuffer: ;SUBROUTINE
 	xor eax, eax
-	mov al, byte [byte_512ED1]
+	mov al, byte [displayMode]
 	push eax
 	call display_mode_set_wrap
 	add esp, 4
@@ -191641,9 +191920,10 @@ sub_497680: ;SUBROUTINE
 	call grRenderBuffer
 	mov eax, 1
 	ret 4
-;sub_497680 endp
+;selectRenderBuffer endp
 
-sub_49769C: ;SUBROUTINE
+;Clears picture and depth of the render buffer with the clear values
+clearRenderBuffer: ;SUBROUTINE
 	xor eax, eax
 	mov ax, word [dword_4DCFEC]
 	push eax
@@ -191652,16 +191932,18 @@ sub_49769C: ;SUBROUTINE
 	push edx
 	call grBufferClear
 	ret
-;sub_49769C endp
+;clearRenderBuffer endp
 
-sub_4976B8: ;SUBROUTINE
+;Swaps the front and back buffer
+showRenderBuffer: ;SUBROUTINE
 	mov edx, dword [dword_4DCFF4]
 	push edx
 	call grBufferSwap
 	ret
-;sub_4976B8 endp
+;showRenderBuffer endp
 
-sub_4976C8: ;SUBROUTINE
+;State of the graphics card, stack = 0: waits until idle, 1: is it busy, 2: used part of its command queue
+getGraphicsStatus: ;SUBROUTINE
 	push ebx
 	mov eax, [esp+8]
 	xor ebx, ebx
@@ -191693,9 +191975,10 @@ loc_497703:
 	mov eax, ebx
 	pop ebx
 	ret 4
-;sub_4976C8 endp
+;getGraphicsStatus endp
 
-sub_497714: ;SUBROUTINE
+;Limits drawing to a rectangle, stack = left, top, right, bottom
+setClipWindow: ;SUBROUTINE
 	push ebx
 	push esi
 	mov edx, [esp+18h]
@@ -191710,7 +191993,7 @@ sub_497714: ;SUBROUTINE
 	pop esi
 	pop ebx
 	ret 10h
-;sub_497714 endp
+;setClipWindow endp
 
 setDrawState: ;SUBROUTINE
 	push ebx
@@ -192536,7 +192819,7 @@ sub_498EE0: ;SUBROUTINE
 sub_499540: ;SUBROUTINE
 	inc ebx
 	sar ebx, 1
-	jmp sub_48A980
+	jmp copyMemory
 ;sub_499540 endp
 
 sub_49954C: ;SUBROUTINE
@@ -192674,7 +192957,7 @@ loc_499605:
 	inc edx
 	or eax, edi
 	add ecx, 2
-	call sub_48266C
+	call rgbToPixel
 	mov [esp+0Ch], eax
 	inc ebx
 	mov al, [esp+0Ch]
@@ -192826,7 +193109,7 @@ loc_499768:
 
 sub_499770: ;SUBROUTINE
 	add ebx, ebx
-	jmp sub_48A980
+	jmp copyMemory
 ;sub_499770 endp
 
 sub_499778: ;SUBROUTINE
@@ -193126,7 +193409,7 @@ sub_4999B0: ;SUBROUTINE
 	sub eax, ebx
 	mov ebx, eax
 	mov eax, ecx
-	call sub_48A980
+	call copyMemory
 	pop ecx
 	ret
 ;sub_4999B0 endp
@@ -193439,7 +193722,7 @@ loc_499C40:
 
 sub_499C48: ;SUBROUTINE
 	shl ebx, 2
-	jmp sub_48A980
+	jmp copyMemory
 ;sub_499C48 endp
 
 sub_499C98: ;SUBROUTINE
@@ -194100,14 +194383,14 @@ loc_49A27B:
 	mov eax, esp
 	mov ebx, dword [dword_4DABE8]
 	lea edx, [esi+14h]
-	call sub_484498
+	call allocateMemory
 	mov ebx, 4
 	mov ecx, eax
 	mov [esp+40h], eax
 	add eax, esi
 	mov edx, 43534850h
 	add eax, 10h
-	call sub_48C054
+	call writeBigEndian
 	mov eax, [esp+20h]
 	mov byte [ecx], 0
 	and eax, 0FFh
@@ -194176,7 +194459,7 @@ loc_49A36D:
 	test ebx, ebx
 	jz loc_49A39E
 	mov eax, ebx
-	call sub_4848FC
+	call freeMemory
 
 loc_49A39E:
 	mov eax, [esp+40h]
@@ -194288,18 +194571,18 @@ loc_49A522:
 	mov al, byte byte_4DD7B0[eax]
 	cmp eax, 8
 	jnz loc_49A5CB
-	cmp byte [byte_4DB25C], 10h
+	cmp byte [drawBitsPerPixel], 10h
 	jnz loc_49A5CB
 	mov edx, esp
 	mov eax, [esp+210h]
 	mov ebx, 200h
 	call sub_499DD0
 	mov edx, word_56EF3C
-	call sub_48A980
+	call copyMemory
 	mov dword [esp+21Ch], sub_4A90FE
 
 loc_49A588:
-	cmp ebp, dword [dword_4DB254]
+	cmp ebp, dword [clipRight]
 	jl loc_49A5F3
 
 loc_49A590:
@@ -194307,7 +194590,7 @@ loc_49A590:
 	test edx, edx
 	jz loc_49A5A2
 	mov eax, edx
-	call sub_4848FC
+	call freeMemory
 
 loc_49A5A2:
 	cmp dword [dword_4DABAC], 0
@@ -194337,7 +194620,7 @@ loc_49A5CB:
 
 loc_49A5F3:
 	mov eax, [esp+20Ch]
-	cmp eax, dword [dword_4DB258]
+	cmp eax, dword [clipBottom]
 	jge loc_49A590
 	mov ebx, [esp+220h]
 	test ebx, ebx
@@ -194345,7 +194628,7 @@ loc_49A5F3:
 	mov eax, ebx
 
 loc_49A613:
-	mov edx, dword [dword_4DB24C]
+	mov edx, dword [clipLeft]
 	add eax, ebp
 	cmp eax, edx
 	jle loc_49A590
@@ -194355,7 +194638,7 @@ loc_49A613:
 
 loc_49A62D:
 	mov ecx, [esp+20Ch]
-	mov ebx, dword [dword_4DB250]
+	mov ebx, dword [clipTop]
 	add eax, ecx
 	cmp eax, ebx
 	jle loc_49A590
@@ -194396,7 +194679,7 @@ loc_49A697:
 
 loc_49A6B3:
 	mov eax, [esp+20Ch]
-	mov ebx, dword [dword_4DB250]
+	mov ebx, dword [clipTop]
 	cmp eax, ebx
 	jge loc_49A6E7
 	mov eax, ebx
@@ -194404,13 +194687,13 @@ loc_49A6B3:
 	mov ebx, [esp+218h]
 	imul ebx, eax
 	sub esi, eax
-	mov eax, dword [dword_4DB250]
+	mov eax, dword [clipTop]
 	add edi, ebx
 	mov [esp+20Ch], eax
 
 loc_49A6E7:
 	mov eax, [esp+20Ch]
-	mov ebx, dword [dword_4DB258]
+	mov ebx, dword [clipBottom]
 	add eax, esi
 	cmp eax, ebx
 	jle loc_49A705
@@ -194419,7 +194702,7 @@ loc_49A6E7:
 	sub esi, eax
 
 loc_49A705:
-	mov ebx, dword [dword_4DB24C]
+	mov ebx, dword [clipLeft]
 	cmp ebp, ebx
 	jge loc_49A723
 	mov eax, ebx
@@ -194432,7 +194715,7 @@ loc_49A705:
 
 loc_49A723:
 	mov eax, [esp+220h]
-	mov ebx, dword [dword_4DB254]
+	mov ebx, dword [clipRight]
 	add eax, ebp
 	cmp eax, ebx
 	jle loc_49A741
@@ -194848,15 +195131,16 @@ loc_49B0BC:
 	xor ecx, ecx
 	mov dword [dword_56F340], ecx
 	mov eax, dword [dword_4DB26C]
-	call sub_49B24C
+	call releaseRowTable
 	mov eax, dword [dword_4DB270]
-	call sub_49B24C
+	call releaseRowTable
 	pop edx
 	pop ecx
 	ret
 ;sub_49ADEC endp
 
-sub_49AE1C: ;SUBROUTINE
+;Unlocks the locked draw buffer and locks this one, eax = buffer, 0 to only unlock. Result 1 when it can be drawn into
+lockDrawBuffer: ;SUBROUTINE
 	push ebx
 	push edx
 	push esi
@@ -194907,7 +195191,7 @@ loc_49AE73:
 	pop edx
 	pop ebx
 	ret
-;sub_49AE1C endp
+;lockDrawBuffer endp
 
 sub_49AE90: ;SUBROUTINE
 	push ecx
@@ -194957,14 +195241,14 @@ loc_49AEEF:
 	mov dword [ebx+20h], byte_lfbSurface
 	mov dword [ebx+28h], 500h
 	mov dword [ebx], 57494E44h
-	mov eax, dword [dword_4DAB7C]
+	mov eax, dword [screenWidth]
 	mov dword [ebx+0Ch], 0
 	mov [ebx+4], eax
-	mov eax, dword [dword_4DAB80]
+	mov eax, dword [screenHeight]
 	mov [ebx+8], eax
-	mov eax, dword [dword_4DAB7C]
+	mov eax, dword [screenWidth]
 	mov [ebx+14h], eax
-	mov eax, dword [dword_4DAB80]
+	mov eax, dword [screenHeight]
 	mov [ebx+18h], eax
 	mov al, byte [dword_4DAB84]
 	mov [ebx+1Ch], al
@@ -194974,14 +195258,14 @@ loc_49AEEF:
 	mov dword [ebx+10h], 0
 	call sub_4ACB80
 	mov [ebx+1Dh], al
-	mov ecx, dword [dword_4DAB80]
+	mov ecx, dword [screenHeight]
 	mov edx, [ebx+28h]
 	mov [ebx+34h], edi
 	xor ebx, ebx
 	xor eax, eax
 	call sub_49B174
 	mov ebx, 3
-	mov ecx, dword [dword_4DAB7C]
+	mov ecx, dword [screenWidth]
 	mov edx, dword [dword_4DAB84]
 	mov [esi+2Ch], eax
 	xor eax, eax
@@ -195013,11 +195297,11 @@ loc_49AFB2:
 loc_49AFBB:
 	mov dword [dword_4DAB84], ebx
 	mov ebx, dword [dword_4DAB94]
-	mov dword [dword_4DAB7C], eax
+	mov dword [screenWidth], eax
 	sub eax, ebx
 	mov dword [dword_4DAB9C], eax
 	mov eax, dword [dword_4DAB98]
-	mov dword [dword_4DAB80], edx
+	mov dword [screenHeight], edx
 	sub edx, eax
 	mov dword [dword_4DABA0], edx
 	cmp dword [dword_4DAB5C], 0
@@ -195050,7 +195334,7 @@ loc_49B127:
 	mov edx, dword [dword_4DD310]
 	mov ebx, dword [dword_4DABE8]
 	shl edx, 2
-	call sub_484498
+	call allocateMemory
 	mov dword [dword_4DD314], eax
 	jmp loc_49B0FB
 ;sub_49B0F0 endp
@@ -195163,7 +195447,8 @@ loc_49B242:
 	ret
 ;sub_49B174 endp
 
-sub_49B24C: ;SUBROUTINE
+;Gives up one use of a row table of a draw buffer, and merges its memory with free neighbours, eax = table
+releaseRowTable: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -195235,13 +195520,13 @@ loc_49B2B9:
 	add ebp, edx
 	mov [eax], ebp
 	jmp loc_49B29E
-;sub_49B24C endp
+;releaseRowTable endp
 
 sub_49B2E0: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
-	mov dl, byte [byte_4DB25C]
+	mov dl, byte [drawBitsPerPixel]
 	cmp dl, 0Fh
 	jb loc_49B37A
 	ja loc_49B32B
@@ -195372,7 +195657,7 @@ sub_49C150: ;SUBROUTINE
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	mov edi, eax
@@ -195385,7 +195670,7 @@ sub_49C150: ;SUBROUTINE
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	sar eax, 2
@@ -195420,7 +195705,7 @@ sub_49C1C0: ;SUBROUTINE
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	mov edi, eax
@@ -195432,7 +195717,7 @@ sub_49C1C0: ;SUBROUTINE
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	neg eax
@@ -195561,9 +195846,9 @@ loc_49C5C1:
 	call sub_484D94
 	mov ebx, eax
 	mov eax, ecx
-	call sub_48A980
+	call copyMemory
 	mov eax, ecx
-	call sub_4848FC
+	call freeMemory
 	mov eax, ecx
 	jmp loc_49C5BA
 
@@ -195581,7 +195866,7 @@ loc_49C5DA:
 	mov eax, [esp]
 	mov dword [dword_4DABEC], eax
 	mov eax, [esp+8]
-	call sub_487950
+	call closeFile
 	mov eax, esi
 	add esp, 0Ch
 	pop edi
@@ -195843,8 +196128,8 @@ sub_49D020: ;SUBROUTINE
 	cmp dword [dword_4DAB5C], 0
 	jnz loc_49D051
 	mov ebx, dword [dword_4DAB84]
-	mov edx, dword [dword_4DAB80]
-	mov eax, dword [dword_4DAB7C]
+	mov edx, dword [screenHeight]
+	mov eax, dword [screenWidth]
 	call sub_428C60
 
 loc_49D051:
@@ -195867,10 +196152,10 @@ loc_49D069:
 	mov eax, dword_4DF380 ; "FNTF"
 	call sub_487060
 	mov eax, 0FF000000h
-	call sub_48266C
+	call rgbToPixel
 	mov edx, eax
 	mov eax, 0FFFFFFFFh
-	call sub_48266C
+	call rgbToPixel
 	call sub_486560
 	cmp dword [dword_4DAB60], 0
 	jnz loc_49D0C6
@@ -195888,8 +196173,8 @@ loc_49D0C6:
 	call fn_init ; .fn_init(void)
 	call sub_4B0BCC
 	mov eax, 1Eh
-	mov ecx, dword [dword_4DAB80]
-	mov ebx, dword [dword_4DAB7C]
+	mov ecx, dword [screenHeight]
+	mov ebx, dword [screenWidth]
 	call sub_4A0704
 	xor edx, edx
 	xor eax, eax
@@ -196053,7 +196338,8 @@ loc_49D2B6:
 	ret
 ;strstr_ endp
 
-sub_49D2C0: ;SUBROUTINE
+;Sine and cosine in 16.16, interpolated from quarterSineTable, eax = angle (10000h is a full turn), edx = where the sine goes, ebx = cosine
+getSineCosine: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -196065,7 +196351,7 @@ sub_49D2C0: ;SUBROUTINE
 	mov edx, esp
 	sar eax, 6
 	and ecx, 3Fh
-	call sub_49EA20
+	call lookUpSineCosine
 	imul eax, ecx, 6487Eh
 	mov ecx, [esp+4]
 	sar eax, 9
@@ -196088,7 +196374,7 @@ sub_49D2C0: ;SUBROUTINE
 	pop esi
 	pop ecx
 	ret
-;sub_49D2C0 endp
+;getSineCosine endp
 
 sub_49D320: ;SUBROUTINE
 	push ebx
@@ -196585,7 +196871,8 @@ off_49D829: dd loc_49D850
 	dd loc_49D872
 	dd loc_49D87A
 
-sub_49D890: ;SUBROUTINE
+;Transposes a 3x3 matrix, eax = source, edx = destination, which may be the same
+transposeMatrix: ;SUBROUTINE
 	push ecx
 	cmp eax, edx
 	jnz loc_49D8BB
@@ -196625,7 +196912,7 @@ loc_49D8BB:
 	mov [edx+20h], eax
 	pop ecx
 	ret
-;sub_49D890 endp
+;transposeMatrix endp
 
 sub_49D984: ;SUBROUTINE
 	push ebx
@@ -196693,7 +196980,7 @@ loc_49D9F3:
 	mov edx, [esp+8]
 	mov ecx, edi
 	mov eax, esi
-	call sub_4844D4
+	call allocateLocked
 	mov [esp+10h], eax
 	test eax, eax
 	jz loc_49DA4A
@@ -196701,11 +196988,11 @@ loc_49D9F3:
 	call sub_4844D0
 	mov edx, eax
 	mov eax, ebp
-	call sub_48A980
+	call copyMemory
 
 loc_49DA4A:
 	mov eax, [esp]
-	call sub_487950
+	call closeFile
 	jmp loc_49D9DA
 
 loc_49DA54:
@@ -196713,7 +197000,7 @@ loc_49DA54:
 	mov ecx, edi
 	mov edx, eax
 	mov eax, esi
-	call sub_4844D4
+	call allocateLocked
 	mov [esp+10h], eax
 	test eax, eax
 	jz loc_49DA4A
@@ -196723,7 +197010,7 @@ loc_49DA54:
 	mov eax, ebp
 	call sub_49E8F0
 	mov eax, [esp]
-	call sub_487950
+	call closeFile
 	jmp loc_49D9DA
 
 loc_49DA88:
@@ -196742,7 +197029,8 @@ loc_49DA88:
 	ret
 ;sub_49D9B8 endp
 
-sub_49DAB0: ;SUBROUTINE
+;Sets the volume of all sounds, eax = volume 0-127
+setMasterVolume: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	cmp byte [byte_4DDA74], 0
@@ -196765,7 +197053,7 @@ loc_49DACC:
 loc_49DAD3:
 	push ecx
 	push ebx
-	call sub_4A5360
+	call enterSoundLock
 	mov ebx, dword_59BFB0
 	mov byte [byte_59C60D], dl
 	xor ecx, ecx
@@ -196787,27 +197075,28 @@ loc_49DB06:
 	add ebx, 60h
 	cmp ecx, 10h
 	jl loc_49DAE7
-	call sub_4A5374
+	call leaveSoundLock
 	xor eax, eax
 	pop ebx
 	pop ecx
 	pop edx
 	ret
-;sub_49DAB0 endp
+;setMasterVolume endp
 
-sub_49DB20: ;SUBROUTINE
+;Stops all 16 voices of the sound library
+stopAllSounds: ;SUBROUTINE
 	push edx
 	xor edx, edx
 
 loc_49DB23:
 	mov eax, dword dword_59BFB0[edx]
 	add edx, 60h
-	call sub_489840
+	call stopSound
 	cmp edx, 600h
 	jnz loc_49DB23
 	pop edx
 	ret
-;sub_49DB20 endp
+;stopAllSounds endp
 
 sub_49DB40: ;SUBROUTINE
 	push esi
@@ -197177,7 +197466,7 @@ loc_49DEF9:
 	pop edi
 	inc dword [dword_4DD3BC]
 	lea eax, [esp+8]
-	call sub_485380
+	call initSoundOptions
 	mov eax, dword [dword_4DD458]
 	lea edx, [esp+8]
 	call sub_4958D0
@@ -197295,7 +197584,7 @@ sub_49E020: ;SUBROUTINE
 	push ebp
 	sub esp, 4
 	mov [esp], edx
-	call sub_4A576C
+	call findSoundVoice
 	mov ecx, eax
 	test eax, eax
 	jl loc_49E08F
@@ -197406,11 +197695,11 @@ loc_49E110:
 	ret
 
 loc_49E117:
-	call sub_4A5360
+	call enterSoundLock
 	mov eax, ecx
 	call sub_49E020
 	mov edx, eax
-	call sub_4A5374
+	call leaveSoundLock
 	mov eax, edx
 	pop ecx
 	ret
@@ -197436,11 +197725,11 @@ sub_49E130: ;SUBROUTINE
 	ret
 
 loc_49E154:
-	call sub_4A5360
+	call enterSoundLock
 	and edi, 0FFFFh
 	mov eax, ecx
 	and ebp, 0FFFFh
-	call sub_4A576C
+	call findSoundVoice
 	mov ecx, eax
 	test eax, eax
 	jl loc_49E1D2
@@ -197477,7 +197766,7 @@ loc_49E1BA:
 	add esi, 60h
 	cmp ecx, 10h
 	jl loc_49E195
-	call sub_4A5374
+	call leaveSoundLock
 	mov eax, edx
 	pop esi
 	add esp, 4
@@ -197487,7 +197776,7 @@ loc_49E1BA:
 	ret
 
 loc_49E1D2:
-	call sub_4A5374
+	call leaveSoundLock
 	mov eax, 0FFFFFFF8h
 	add esp, 4
 	pop ebp
@@ -197501,7 +197790,7 @@ loc_49E1E3:
 	mov eax, ecx
 	call sub_489404
 	mov edx, eax
-	call sub_4A5374
+	call leaveSoundLock
 	mov eax, edx
 	pop esi
 	add esp, 4
@@ -197539,9 +197828,9 @@ loc_49E22A:
 	jmp loc_49E222
 
 loc_49E231:
-	call sub_4A5360
+	call enterSoundLock
 	mov eax, ecx
-	call sub_4A576C
+	call findSoundVoice
 	mov ecx, eax
 	test eax, eax
 	jl loc_49E2E9
@@ -197606,7 +197895,7 @@ loc_49E2CE:
 	add ecx, 60h
 	cmp ebx, 10h
 	jl loc_49E273
-	call sub_4A5374
+	call leaveSoundLock
 	xor edx, edx
 	pop ebx
 	pop esi
@@ -197618,7 +197907,7 @@ loc_49E2CE:
 	ret
 
 loc_49E2E9:
-	call sub_4A5374
+	call leaveSoundLock
 	mov edx, 0FFFFFFF8h
 	mov eax, edx
 	add esp, 8
@@ -197667,7 +197956,7 @@ loc_49E34E:
 	mov edx, [esp+10h]
 	mov eax, ecx
 	call sub_489354
-	call sub_4A5374
+	call leaveSoundLock
 	xor edx, edx
 	pop ebx
 	pop esi
@@ -197714,7 +198003,7 @@ sub_49E39C: ;SUBROUTINE
 
 loc_49E3C4:
 	mov eax, edx
-	call sub_487950
+	call closeFile
 	mov eax, [esp+8]
 	add esp, 0Ch
 	pop ecx
@@ -197743,7 +198032,7 @@ loc_49E3F1:
 	lea edx, [eax+0Ch]
 	mov ebx, 300h
 	mov eax, aGalloc ; "galloc"
-	call sub_484498
+	call allocateMemory
 	mov ecx, eax
 	test eax, eax
 	jz loc_49E3EC
@@ -197751,12 +198040,12 @@ loc_49E3F1:
 	mov edx, eax
 	mov eax, aGmem ; "GMEM"
 	add ecx, 8
-	call sub_48A980
+	call copyMemory
 	mov ebx, 4
 	mov eax, aGend ; "GEND"
 	lea edx, [ecx+esi]
 	mov [ecx-4], esi
-	call sub_48A980
+	call copyMemory
 	mov edx, dword [dword_4DD45C]
 	inc edx
 	mov eax, ecx
@@ -197813,9 +198102,9 @@ loc_49E49E:
 	lea ecx, [edx-8]
 	mov eax, aGfre ; "GFRE"
 	mov edx, ecx
-	call sub_48A980
+	call copyMemory
 	mov eax, ecx
-	call sub_4848FC
+	call freeMemory
 	dec dword [dword_4DD45C]
 	mov eax, ebp
 	pop ebp
@@ -198093,7 +198382,8 @@ loc_49E706:
 	ret
 ;sub_49E630 endp
 
-sub_49E720: ;SUBROUTINE
+;Builds a rotation matrix around the x axis, eax = matrix, edx = angle (10000h is a full turn)
+makeRotationX: ;SUBROUTINE
 	push ebx
 	push ecx
 	sub esp, 8
@@ -198101,7 +198391,7 @@ sub_49E720: ;SUBROUTINE
 	mov eax, edx
 	mov ebx, esp
 	lea edx, [esp+4]
-	call sub_49D2C0
+	call getSineCosine
 	mov dword [ecx], 10000h
 	mov dword [ecx+4], 0
 	mov dword [ecx+8], 0
@@ -198122,9 +198412,10 @@ sub_49E720: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_49E720 endp
+;makeRotationX endp
 
-sub_49E780: ;SUBROUTINE
+;Builds a rotation matrix around the y axis, eax = matrix, edx = angle (10000h is a full turn)
+makeRotationY: ;SUBROUTINE
 	push ebx
 	push ecx
 	sub esp, 8
@@ -198132,7 +198423,7 @@ sub_49E780: ;SUBROUTINE
 	mov eax, edx
 	mov ebx, esp
 	lea edx, [esp+4]
-	call sub_49D2C0
+	call getSineCosine
 	mov eax, [esp]
 	mov dword [ecx+4], 0
 	mov [ecx], eax
@@ -198153,9 +198444,10 @@ sub_49E780: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_49E780 endp
+;makeRotationY endp
 
-sub_49E7E0: ;SUBROUTINE
+;Builds a rotation matrix around the z axis, eax = matrix, edx = angle (10000h is a full turn)
+makeRotationZ: ;SUBROUTINE
 	push ebx
 	push ecx
 	sub esp, 8
@@ -198163,7 +198455,7 @@ sub_49E7E0: ;SUBROUTINE
 	mov eax, edx
 	mov ebx, esp
 	lea edx, [esp+4]
-	call sub_49D2C0
+	call getSineCosine
 	mov eax, [esp]
 	mov [ecx], eax
 	mov eax, [esp+4]
@@ -198184,7 +198476,7 @@ sub_49E7E0: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_49E7E0 endp
+;makeRotationZ endp
 
 multiplyMatrices: ;SUBROUTINE
 	push ecx
@@ -198244,7 +198536,7 @@ loc_49E86F:
 	mov ebx, 24h
 	mov edx, [esp+24h]
 	mov eax, esp
-	call sub_48A980
+	call copyMemory
 	add esp, 34h
 	pop ebp
 	pop edi
@@ -198415,7 +198707,8 @@ off_49EA10: dd loc_49EA3B
 	dd loc_49EA79
 	dd loc_49EAA5
 
-sub_49EA20: ;SUBROUTINE
+;Sine and cosine in 16.16 from quarterSineTable, eax = angle (400h is a full turn), edx = where the sine goes, ebx = cosine
+lookUpSineCosine: ;SUBROUTINE
 	push ecx
 	push ebp
 	mov ecx, eax
@@ -198427,11 +198720,11 @@ sub_49EA20: ;SUBROUTINE
 	jmp off_49EA10[ecx*4] ; switch jump
 
 loc_49EA3B:
-	mov ecx, dword dword_4DB6B4[eax*4] ; jumptable 0049EA34 case 0
+	mov ecx, dword quarterSineTable[eax*4] ; jumptable 0049EA34 case 0
 	mov [edx], ecx
 	mov edx, 100h
 	sub edx, eax
-	mov eax, dword dword_4DB6B4[edx*4]
+	mov eax, dword quarterSineTable[edx*4]
 	mov [ebx], eax
 
 loc_49EA54:
@@ -198442,9 +198735,9 @@ loc_49EA54:
 loc_49EA57:
 	mov ecx, 100h ; jumptable 0049EA34 case 1
 	sub ecx, eax
-	mov ecx, dword dword_4DB6B4[ecx*4]
+	mov ecx, dword quarterSineTable[ecx*4]
 	mov [edx], ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	mov ebp, eax
 	mov [ebx], eax
 	neg ebp
@@ -198456,14 +198749,14 @@ loc_49EA57:
 loc_49EA79:
 	push edi ; jumptable 0049EA34 case 2
 	push esi
-	mov ecx, dword dword_4DB6B4[eax*4]
+	mov ecx, dword quarterSineTable[eax*4]
 	mov esi, ecx
 	mov [edx], ecx
 	neg esi
 	mov [edx], esi
 	mov edx, 100h
 	sub edx, eax
-	mov eax, dword dword_4DB6B4[edx*4]
+	mov eax, dword quarterSineTable[edx*4]
 	mov edi, eax
 	mov [ebx], eax
 	neg edi
@@ -198477,16 +198770,16 @@ loc_49EA79:
 loc_49EAA5:
 	mov ecx, 100h ; jumptable 0049EA34 case 3
 	sub ecx, eax
-	mov ecx, dword dword_4DB6B4[ecx*4]
+	mov ecx, dword quarterSineTable[ecx*4]
 	mov [edx], ecx
 	neg ecx
 	mov [edx], ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	mov [ebx], eax
 	pop ebp
 	pop ecx
 	ret
-;sub_49EA20 endp
+;lookUpSineCosine endp
 
 sub_49EAC8: ;SUBROUTINE
 	push ecx
@@ -198544,7 +198837,8 @@ sub_49EAC8: ;SUBROUTINE
 	ret
 ;sub_49EAC8 endp
 
-sub_49EB40: ;SUBROUTINE
+;Adds two 3x3 matrices, eax, edx = matrices, ebx = result
+addMatrices: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -198570,9 +198864,10 @@ loc_49EB4D:
 	pop esi
 	pop ecx
 	ret
-;sub_49EB40 endp
+;addMatrices endp
 
-sub_49EB6C: ;SUBROUTINE
+;Subtracts 3x3 matrices, eax - edx, ebx = result
+subtractMatrices: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -198598,9 +198893,10 @@ loc_49EB79:
 	pop esi
 	pop ecx
 	ret
-;sub_49EB6C endp
+;subtractMatrices endp
 
-sub_49EB98: ;SUBROUTINE
+;Multiplies a 3x3 matrix by a number in 16.16, eax = matrix, edx = number, ebx = result
+scaleMatrix: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -198628,9 +198924,10 @@ loc_49EBA5:
 	pop esi
 	pop ecx
 	ret
-;sub_49EB98 endp
+;scaleMatrix endp
 
-sub_49EBC8: ;SUBROUTINE
+;Removes the rounding errors of a rotation matrix, so that its axes are of length 1 and at right angles again, eax = matrix
+orthonormalizeMatrix: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -198647,7 +198944,7 @@ loc_49EBE4:
 	mov eax, [esp+0B8h]
 	lea ebx, [esp+90h]
 	mov ecx, 9
-	call sub_49D890
+	call transposeMatrix
 	mov edx, [esp+0B8h]
 	lea eax, [esp+48h]
 	mov edi, esp
@@ -198656,7 +198953,7 @@ loc_49EBE4:
 	mov edx, dword_4DD460
 	lea eax, [esp+90h]
 	mov esi, dword_4DD460
-	call sub_49EB6C
+	call subtractMatrices
 	rep movsd
 	mov ecx, 9
 	lea edi, [esp+24h]
@@ -198676,12 +198973,12 @@ loc_49EC40:
 	mov eax, esp
 	mov edx, dword dword_4DD484[ebp]
 	rep movsd
-	call sub_49EB98
+	call scaleMatrix
 	lea ebx, [esp+24h]
 	lea edx, [esp+90h]
 	lea eax, [esp+24h]
 	add ebp, 4
-	call sub_49EB40
+	call addMatrices
 	cmp ebp, 10h
 	jnz loc_49EC40
 	mov ecx, 9
@@ -198705,7 +199002,7 @@ loc_49EC40:
 	pop ecx
 	pop ebx
 	ret
-;sub_49EBC8 endp
+;orthonormalizeMatrix endp
 
 ;	Attributes: library function static
 
@@ -198788,7 +199085,7 @@ loc_49F985:
 	push ecx
 	mov eax, edx
 	xor ecx, ecx
-	call sub_4848FC
+	call freeMemory
 	mov dword [dword_4DAC60], ecx
 	pop ecx
 	pop edx
@@ -198853,7 +199150,8 @@ loc_49FB65:
 ;unknown_libname_3 endp
 
 
-sub_49FD00: ;SUBROUTINE
+;Starts the sound library
+initSoundLibrary: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ebx, eax
@@ -198866,7 +199164,7 @@ sub_49FD00: ;SUBROUTINE
 	ret
 
 loc_49FD14:
-	call sub_489EF8
+	call createCriticalSection
 	mov dword [dword_59C600], eax
 	call sub_49FDE8
 	mov eax, ebx
@@ -198889,7 +199187,7 @@ loc_49FD44:
 	pop ecx
 	pop ebx
 	ret
-;sub_49FD00 endp
+;initSoundLibrary endp
 
 sub_49FDE8: ;SUBROUTINE
 	push edx
@@ -199029,7 +199327,7 @@ sub_49FEF0: ;SUBROUTINE
 
 loc_49FEFF:
 	push edx
-	mov eax, dword [dword_4DCE6C]
+	mov eax, dword [musicSoundHandle]
 	call sub_4B2FD0
 	mov edx, eax
 	test eax, eax
@@ -199039,7 +199337,7 @@ loc_49FEFF:
 	ret
 
 loc_49FF14:
-	movsx edx, byte [byte_4DCEDE]
+	movsx edx, byte [streamVolume]
 	mov eax, edx
 	pop edx
 	ret
@@ -199125,7 +199423,7 @@ loc_4A0244:
 	jz loc_4A0257
 	mov eax, esp
 	call sub_4A4030
-	call sub_4824BC
+	call deselectDrawBuffer
 
 loc_4A0257:
 	mov eax, ebp
@@ -199376,7 +199674,7 @@ sub_4A05C8: ;SUBROUTINE
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	mov ebx, dword [dword_4DAC0C]
@@ -199389,7 +199687,7 @@ sub_4A05C8: ;SUBROUTINE
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	mov ecx, eax
@@ -199409,7 +199707,7 @@ sub_4A05C8: ;SUBROUTINE
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	mov edx, dword [dword_4DAC10]
@@ -199423,7 +199721,7 @@ sub_4A05C8: ;SUBROUTINE
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	neg ebx
@@ -200187,7 +200485,7 @@ loc_4A1143:
 	sub eax, esi
 	mov esi, [esp+24h]
 	mov [esp+20h], eax
-	mov eax, dword [dword_4DB250]
+	mov eax, dword [clipTop]
 	sub eax, esi
 	sar edx, 10h
 	test eax, eax
@@ -200202,7 +200500,7 @@ loc_4A1143:
 
 loc_4A11A5:
 	mov eax, [esp+24h]
-	mov esi, dword [dword_4DB258]
+	mov esi, dword [clipBottom]
 	add eax, edx
 	sub eax, esi
 	test eax, eax
@@ -200211,7 +200509,7 @@ loc_4A11A5:
 
 loc_4A11B9:
 	mov esi, [esp+0Ch]
-	mov eax, dword [dword_4DB24C]
+	mov eax, dword [clipLeft]
 	sub eax, esi
 	test eax, eax
 	jle loc_4A11E8
@@ -200229,7 +200527,7 @@ loc_4A11B9:
 
 loc_4A11E8:
 	mov eax, [esp+0Ch]
-	mov esi, dword [dword_4DB254]
+	mov esi, dword [clipRight]
 	add eax, ebp
 	sub eax, esi
 	test eax, eax
@@ -200249,7 +200547,7 @@ loc_4A1208:
 	mov eax, dword [dword_4DB260]
 	mov [esp+34h], eax
 	xor eax, eax
-	mov al, byte [byte_4DB25C]
+	mov al, byte [drawBitsPerPixel]
 	inc eax
 	and al, 0FEh
 	imul eax, ebp
@@ -200276,7 +200574,7 @@ loc_4A1208:
 	mov [esp+28h], edx
 	test eax, eax
 	jnz loc_4A13C4
-	mov al, byte [byte_4DB25C]
+	mov al, byte [drawBitsPerPixel]
 	cmp al, 0Fh
 	jnb loc_4A13CD
 	cmp al, 4
@@ -200502,7 +200800,7 @@ loc_4A148E:
 
 loc_4A14C5:
 	mov eax, edx
-	call sub_4848FC
+	call freeMemory
 	add esp, 40h
 	pop ebp
 	pop edi
@@ -200512,10 +200810,11 @@ loc_4A14C5:
 
 sub_4A14D4: ;SUBROUTINE
 	xchg eax, edx
-	jmp sub_4A14D5
+	jmp copyMemoryDwords
 ;sub_4A14D4 endp
 
-sub_4A14D5: ;SUBROUTINE
+;Copies memory with integer registers, eax = destination, edx = source, ebx = size
+copyMemoryDwords: ;SUBROUTINE
 	push ecx
 	test eax, 3
 	jnz loc_4A157A
@@ -200632,7 +200931,7 @@ loc_4A15AE:
 
 loc_4A15C7:
 	jmp loc_4A14E1
-;sub_4A14D5 endp
+;copyMemoryDwords endp
 
 sub_4A3DB0: ;SUBROUTINE
 	push ecx
@@ -200648,7 +200947,7 @@ sub_4A3DBC: ;SUBROUTINE
 	push edx
 	push esi
 	push ebp
-	call sub_489E0C
+	call createEvent
 	mov edx, dword [dword_59BF94]
 	mov dword [dword_4DDA70], eax
 	test edx, edx
@@ -200656,12 +200955,12 @@ sub_4A3DBC: ;SUBROUTINE
 
 loc_4A3DD4:
 	mov eax, dword [dword_4DDA70]
-	call sub_489E5C
+	call waitForEvent
 	mov ebx, dword [dword_59BF94]
 	test ebx, ebx
 	jz loc_4A3E1E
 	mov eax, ebx
-	call sub_489F48
+	call enterCriticalSection
 	mov esi, dword [dword_59BF60]
 	xor edx, edx
 	test esi, esi
@@ -200678,7 +200977,7 @@ loc_4A3DFB:
 
 loc_4A3E14:
 	mov eax, dword [dword_59BF94]
-	call sub_489F60
+	call leaveCriticalSection
 
 loc_4A3E1E:
 	cmp dword [dword_59BF94], 0
@@ -200713,16 +201012,16 @@ loc_4A3E4D:
 loc_4A3E51:
 	mov eax, edx
 	mov ecx, edx
-	call sub_489F48
+	call enterCriticalSection
 	xor ebx, ebx
 	mov eax, dword_59BF80
 	mov edx, dword [dword_4DDA70]
 	mov dword [dword_59BF94], ebx
-	call sub_489E20
+	call signalEvent
 	mov eax, ecx
-	call sub_489F60
+	call leaveCriticalSection
 	mov eax, ecx
-	call sub_489F74
+	call deleteCriticalSection
 	mov eax, dword_59BF80
 	call sub_489BE8
 	test eax, eax
@@ -200733,7 +201032,7 @@ loc_4A3E90:
 	cmp edx, dword [dword_4DDA70]
 	jz loc_4A3E4D
 	mov eax, edx
-	call sub_489B9C
+	call sleepMilliseconds
 	jmp loc_4A3E90
 ;sub_4A3E40 endp
 
@@ -200743,9 +201042,9 @@ sub_4A3EA4: ;SUBROUTINE
 	push edx
 	mov ecx, 0FFFFFFFFh
 	mov ebx, 2
-	call sub_489EF8
+	call createCriticalSection
 	mov dword [dword_59BF94], eax
-	call sub_489F48
+	call enterCriticalSection
 	push dword_59BF80
 	xor edx, edx
 	mov eax, sub_4A3DBC
@@ -200754,7 +201053,7 @@ sub_4A3EA4: ;SUBROUTINE
 	jnz loc_4A3EF5
 	mov eax, dword [dword_59BF94]
 	xor edx, edx
-	call sub_489F74
+	call deleteCriticalSection
 	mov dword [dword_59BF94], edx
 	pop edx
 	pop ecx
@@ -200763,7 +201062,7 @@ sub_4A3EA4: ;SUBROUTINE
 
 loc_4A3EF5:
 	mov eax, dword [dword_59BF94]
-	call sub_489F60
+	call leaveCriticalSection
 	pop edx
 	pop ecx
 	pop ebx
@@ -200782,7 +201081,7 @@ sub_4A3F04: ;SUBROUTINE
 
 loc_4A3F18:
 	mov eax, dword [dword_59BF94]
-	call sub_489F48
+	call enterCriticalSection
 	xor edx, edx
 	xor eax, eax
 
@@ -200807,7 +201106,7 @@ loc_4A3F3B:
 
 loc_4A3F50:
 	mov eax, dword [dword_59BF94]
-	call sub_489F60
+	call leaveCriticalSection
 	pop edx
 	pop ecx
 	pop ebx
@@ -200841,7 +201140,7 @@ loc_4A3F7C:
 
 loc_4A3F81:
 	mov eax, edx
-	call sub_489F48
+	call enterCriticalSection
 	mov ebx, dword [dword_59BF60]
 	xor edx, edx
 	xor eax, eax
@@ -200878,7 +201177,7 @@ loc_4A3FD4:
 
 loc_4A3FDC:
 	mov eax, dword [dword_59BF94]
-	call sub_489F60
+	call leaveCriticalSection
 	mov edx, dword [dword_59BF60]
 	xor eax, eax
 	test edx, edx
@@ -200905,7 +201204,7 @@ sub_4A4030: ;SUBROUTINE
 	push esi
 	push edi
 	mov ecx, 0Eh
-	mov esi, dword_4DB240
+	mov esi, currentDrawBuffer
 	mov edi, eax
 	rep movsd
 	mov ecx, 0Eh
@@ -200956,7 +201255,7 @@ sub_4A40A0: ;SUBROUTINE
 	ret
 
 loc_4A40AF:
-	call sub_489EF8
+	call createCriticalSection
 	mov dword [dword_59BF98], eax
 	mov eax, dword_59BF98
 	ret
@@ -200964,12 +201263,12 @@ loc_4A40AF:
 
 sub_4A40C0: ;SUBROUTINE
 	mov eax, [eax]
-	jmp sub_489F48
+	jmp enterCriticalSection
 ;sub_4A40C0 endp
 
 sub_4A40C8: ;SUBROUTINE
 	mov eax, [eax]
-	jmp sub_489F60
+	jmp leaveCriticalSection
 ;sub_4A40C8 endp
 
 sub_4A40D0: ;SUBROUTINE
@@ -201029,7 +201328,7 @@ sub_4A4110: ;SUBROUTINE
 	mov eax, [edx]
 	mov edx, 42454E44h
 	add eax, ecx
-	call sub_48C054
+	call writeBigEndian
 	mov eax, dword [dword_563F00]
 	call sub_4A40C8
 	pop edx
@@ -201120,7 +201419,7 @@ loc_4A42C9:
 	sub ebp, edx
 	mov ebx, edx
 	mov edx, ebp
-	call sub_48A980
+	call copyMemory
 	mov ebx, 1
 	mov edx, ebp
 	mov [esi], ebp
@@ -201132,7 +201431,7 @@ loc_4A42ED:
 	sub ebp, edx
 	mov ebx, edx
 	mov edx, ebp
-	call sub_48A980
+	call copyMemory
 	mov eax, [esi+24h]
 	mov edx, [esi+20h]
 	mov [esi], ebp
@@ -201230,7 +201529,7 @@ loc_4A43C5:
 	mov edx, edi
 	mov eax, [ecx]
 	mov ebx, [ecx+10h]
-	call sub_48A980
+	call copyMemory
 	mov ebx, [ecx+10h]
 	mov [ecx], edi
 	add edi, ebx
@@ -201241,7 +201540,7 @@ loc_4A43DF:
 	mov ebx, edx
 	mov eax, [esi]
 	mov edx, edi
-	call sub_48A980
+	call copyMemory
 	mov eax, [esi+24h]
 	mov ebx, [esi+20h]
 	mov [esi], edi
@@ -201380,7 +201679,7 @@ loc_4A4597:
 	mov edx, [ebp+14h]
 	xor ecx, ecx
 	or bl, 8
-	call sub_484510
+	call allocateFromPool
 	mov edx, eax
 	test eax, eax
 	jz loc_4A45D8
@@ -201434,9 +201733,9 @@ loc_4A45F3:
 	mov ebx, [ebp+14h]
 	mov edx, [edx]
 	mov eax, [ebp+0]
-	call sub_48A980
+	call copyMemory
 	mov eax, ebp
-	call sub_484948
+	call releaseMemoryBlock
 	mov eax, 1
 	add esp, 10h
 	pop ebp
@@ -201510,7 +201809,7 @@ loc_4A4681:
 	mov ebx, [esi+18h]
 	mov edx, [esi+14h]
 	xor ecx, ecx
-	call sub_484510
+	call allocateFromPool
 	mov edi, eax
 	test eax, eax
 	jnz loc_4A469A
@@ -201521,9 +201820,9 @@ loc_4A469A:
 	mov ebx, [esi+14h]
 	mov edx, [eax]
 	mov eax, [esi]
-	call sub_48A980
+	call copyMemory
 	mov eax, esi
-	call sub_484928
+	call freeMemoryBlock
 	mov eax, edi
 	jmp loc_4A4669
 
@@ -201533,12 +201832,12 @@ loc_4A46B1:
 	mov ebx, [eax+18h]
 	mov edx, [eax+14h]
 	mov eax, edi
-	call sub_484510
+	call allocateFromPool
 	mov edi, eax
 	mov ebx, [esi+14h]
 	mov edx, [eax]
 	mov eax, [esi]
-	call sub_48A980
+	call copyMemory
 	mov eax, edi
 	pop edi
 	pop esi
@@ -201596,7 +201895,7 @@ sub_4A48C0: ;SUBROUTINE
 	mov di, [ecx+6]
 
 loc_4A48E3:
-	call sub_486314
+	call checkSoundBank
 	test eax, eax
 	jnz loc_4A4939
 	test esi, esi
@@ -201721,7 +202020,7 @@ loc_4A4AE8:
 	cmp eax, ecx
 	jnz loc_4A4B03
 	mov eax, [edx]
-	call sub_489840
+	call stopSound
 
 loc_4A4B03:
 	add edx, 60h
@@ -201937,7 +202236,7 @@ loc_4A8985:
 	inc ecx
 	mov edx, 4
 	mov eax, ecx
-	call sub_4A7E90
+	call readSignedBigEndian
 	add ecx, 3
 	jmp loc_4A896C
 
@@ -202142,7 +202441,7 @@ loc_4A4DA7:
 	mov [esp+8], edx
 
 loc_4A4DF6:
-	call sub_4A5360
+	call enterSoundLock
 	mov ecx, dword_59C610
 	mov eax, [esi+4]
 	xor ebx, ebx
@@ -202258,7 +202557,7 @@ loc_4A4E8C:
 	mov dword [dword_59C610], edx
 
 loc_4A4F62:
-	call sub_4A5374
+	call leaveSoundLock
 	mov eax, dword [dword_59C610]
 	add esp, 10h
 	pop ebp
@@ -202311,7 +202610,7 @@ loc_4A4FD4:
 	jmp loc_4A4D85
 
 loc_4A4FDF:
-	call sub_4A5374
+	call leaveSoundLock
 	mov eax, edx
 	add esp, 10h
 	pop ebp
@@ -202326,7 +202625,8 @@ loc_4A4FEF:
 	jmp loc_4A4E8C
 ;sub_4A4C40 endp
 
-sub_4A5000: ;SUBROUTINE
+;Starts a sound from its patch (PATl or PT format), eax = patch, edx = options, result = sound handle
+playPatch: ;SUBROUTINE
 	test eax, eax
 	jz loc_4A501D
 	cmp dword [eax], 6C544150h
@@ -202362,7 +202662,7 @@ loc_4A5023:
 	pop ebx
 	pop ecx
 	ret
-;sub_4A5000 endp
+;playPatch endp
 
 sub_4A5060: ;SUBROUTINE
 	mov dword [dword_59C614], eax
@@ -202388,7 +202688,7 @@ loc_4A5075:
 	ret
 
 loc_4A5091:
-	call sub_489E0C
+	call createEvent
 	mov dword [dword_4DDAA8], eax
 	jmp loc_4A5075
 
@@ -202398,7 +202698,7 @@ loc_4A509D:
 	mov edx, dword [dword_4DDAA8]
 	xor eax, eax
 	mov dword [dword_4DDAA4], esi
-	call sub_489E20
+	call signalEvent
 	pop esi
 	pop edi
 	pop edx
@@ -202418,7 +202718,7 @@ loc_4A5105:
 	mov ecx, 1
 	xor eax, eax
 	mov dword [dword_4DDAA4], ecx
-	call sub_489E20
+	call signalEvent
 	pop ecx
 	pop edx
 	ret
@@ -202468,13 +202768,13 @@ loc_4A5169:
 
 loc_4A50BA:
 	mov eax, edi
-	call sub_483EB0
+	call runPeriodicTasks
 	mov edx, ebx
 	mov ebp, dword [dword_4DABCC]
 	mov eax, ebx
 	sar edx, 1Fh
 	idiv ebp
-	call sub_489B9C
+	call sleepMilliseconds
 	jmp loc_4A5153
 
 loc_4A50DA:
@@ -202482,7 +202782,7 @@ loc_4A50DA:
 	test edx, edx
 	jz loc_4A5169
 	mov eax, edx
-	call sub_489E5C
+	call waitForEvent
 	pop ebp
 	pop edi
 	pop edx
@@ -202594,7 +202894,7 @@ loc_4A5261:
 
 loc_4A5278:
 	mov eax, [ecx]
-	call sub_489840
+	call stopSound
 
 loc_4A527F:
 	inc ebx
@@ -202688,18 +202988,20 @@ loc_4A534D:
 	ret
 ;sub_4A5170 endp
 
-sub_4A5360: ;SUBROUTINE
+;Enters the critical section of the sound library
+enterSoundLock: ;SUBROUTINE
 	mov eax, dword [dword_59C600]
-	call sub_489F48
+	call enterCriticalSection
 	inc dword [dword_4DDAB8]
 	ret
-;sub_4A5360 endp
+;enterSoundLock endp
 
-sub_4A5374: ;SUBROUTINE
+;Leaves the critical section of the sound library
+leaveSoundLock: ;SUBROUTINE
 	dec dword [dword_4DDAB8]
 	mov eax, dword [dword_59C600]
-	jmp sub_489F60
-;sub_4A5374 endp
+	jmp leaveCriticalSection
+;leaveSoundLock endp
 
 sub_4A5390: ;SUBROUTINE
 	push ebx
@@ -202914,9 +203216,9 @@ loc_4A556B:
 
 loc_4A5590:
 	mov eax, esi
-	call sub_489840
+	call stopSound
 	mov eax, esi
-	call sub_486040
+	call isSoundStopped
 	cmp eax, 1
 	jz loc_4A5602
 	dec ebx
@@ -203112,7 +203414,8 @@ loc_4A575D:
 	ret
 ;sub_4A5678 endp
 
-sub_4A576C: ;SUBROUTINE
+;Voice number 0-15 of a sound, negative when it no longer plays, eax = sound handle
+findSoundVoice: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, eax
@@ -203135,7 +203438,7 @@ loc_4A5795:
 	pop edx
 	pop ecx
 	ret
-;sub_4A576C endp
+;findSoundVoice endp
 
 sub_4A5830: ;SUBROUTINE
 	push esi
@@ -203164,34 +203467,34 @@ sub_4A5830: ;SUBROUTINE
 	test ah, ah
 	jnz loc_4A5C00
 	mov eax, [esp+24h]
-	cmp eax, dword [dword_4DB24C]
+	cmp eax, dword [clipLeft]
 	jl loc_4A5C00
-	cmp eax, dword [dword_4DB254]
+	cmp eax, dword [clipRight]
 	jge loc_4A5C00
 	mov eax, [esp+18h]
-	cmp eax, dword [dword_4DB250]
+	cmp eax, dword [clipTop]
 	jl loc_4A5C00
-	cmp eax, dword [dword_4DB258]
+	cmp eax, dword [clipBottom]
 	jge loc_4A5C00
 	mov eax, [esp+24h]
 	mov ecx, [esp+48h]
-	mov ebx, dword [dword_4DB24C]
+	mov ebx, dword [clipLeft]
 	add eax, ecx
 	cmp eax, ebx
 	jl loc_4A5C00
-	cmp eax, dword [dword_4DB254]
+	cmp eax, dword [clipRight]
 	jge loc_4A5C00
 	mov eax, [esp+18h]
 	mov ecx, [esp+4Ch]
-	mov ebx, dword [dword_4DB250]
+	mov ebx, dword [clipTop]
 	add eax, ecx
 	cmp eax, ebx
 	jl loc_4A5C00
-	cmp eax, dword [dword_4DB258]
+	cmp eax, dword [clipBottom]
 	jge loc_4A5C00
 	mov ecx, [esp+10h]
 	mov eax, esi
-	mov dl, byte [byte_4DB25C]
+	mov dl, byte [drawBitsPerPixel]
 	sub eax, ecx
 	cmp dl, 10h
 	jnz loc_4A5A77
@@ -203665,7 +203968,7 @@ sub_4A5DF0: ;SUBROUTINE
 	mov [esp+8], ebx
 	mov [esp+0Ch], ecx
 	mov ebx, [esp+40h]
-	mov al, byte [byte_4DB25C]
+	mov al, byte [drawBitsPerPixel]
 	cmp al, 10h
 	jnb loc_4A5F8D
 	cmp al, 8
@@ -203676,7 +203979,7 @@ sub_4A5DF0: ;SUBROUTINE
 loc_4A5E24:
 	test edi, edi
 	jz loc_4A5FC5
-	mov ebp, dword [dword_4DB24C]
+	mov ebp, dword [clipLeft]
 	xor ecx, ecx
 	xor eax, eax
 	mov [esp+18h], ecx
@@ -203686,14 +203989,14 @@ loc_4A5E24:
 	sub eax, esi
 
 loc_4A5E42:
-	mov ecx, dword [dword_4DB250]
+	mov ecx, dword [clipTop]
 	cmp edx, ecx
 	jge loc_4A5E52
 	sub ecx, edx
 	mov [esp+18h], ecx
 
 loc_4A5E52:
-	mov ebp, dword [dword_4DB254]
+	mov ebp, dword [clipRight]
 	lea ecx, [esi+ebx]
 	cmp ecx, ebp
 	jle loc_4A5E63
@@ -203702,7 +204005,7 @@ loc_4A5E52:
 
 loc_4A5E63:
 	mov ecx, [esp+44h]
-	mov ebp, dword [dword_4DB258]
+	mov ebp, dword [clipBottom]
 	add ecx, edx
 	cmp ecx, ebp
 	jle loc_4A5E7B
@@ -203998,7 +204301,7 @@ loc_4A61D4:
 	or eax, ebx
 	or eax, ebp
 	or eax, edx
-	call sub_48266C
+	call rgbToPixel
 	jmp loc_4A60D1
 ;sub_4A6028 endp
 
@@ -204067,7 +204370,7 @@ loc_4A624E:
 	add edi, edx
 	cmp ecx, eax
 	jnz loc_4A624E
-	cmp byte [byte_4DB25C], 8
+	cmp byte [drawBitsPerPixel], 8
 	jbe loc_4A62DB
 	add esp, 18h
 	pop ebp
@@ -204141,8 +204444,8 @@ loc_4A6374:
 	mov ebx, 40h
 	mov eax, dword_4DD71C
 	mov edx, dword [dword_4DD774]
-	call sub_48A980
-	cmp byte [byte_4DB25C], 8
+	call copyMemory
+	cmp byte [drawBitsPerPixel], 8
 	ja loc_4A6371
 	mov eax, dword [dword_4DD774]
 	lea edx, [eax+40h]
@@ -204624,15 +204927,15 @@ sub_4A68D0: ;SUBROUTINE
 	push esi
 	push edi
 	mov ebx, eax
-	mov esi, dword [dword_4DB24C]
+	mov esi, dword [clipLeft]
 	xor ecx, ecx
 	cmp eax, esi
 	jl loc_4A6930
-	cmp eax, dword [dword_4DB254]
+	cmp eax, dword [clipRight]
 	jge loc_4A6930
-	cmp edx, dword [dword_4DB250]
+	cmp edx, dword [clipTop]
 	jl loc_4A6930
-	cmp edx, dword [dword_4DB258]
+	cmp edx, dword [clipBottom]
 	jge loc_4A6930
 	mov eax, dword [dword_4DB26C]
 	mov esi, dword [dword_4DB270]
@@ -204641,7 +204944,7 @@ sub_4A68D0: ;SUBROUTINE
 	mov eax, dword [dword_4DB260]
 	add edx, edi
 	add edx, eax
-	mov al, byte [byte_4DB25C]
+	mov al, byte [drawBitsPerPixel]
 	cmp al, 0Fh
 	jnb loc_4A6937
 	cmp al, 4
@@ -206540,7 +206843,8 @@ loc_4A7E74:
 	ret
 ;sub_4A7E60 endp
 
-sub_4A7E90: ;SUBROUTINE
+;Reads a signed number with the highest byte first, eax = address, edx = number of bytes 1-4
+readSignedBigEndian: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -206595,7 +206899,7 @@ loc_4A7EE1:
 	pop ecx
 	pop ebx
 	ret
-;sub_4A7E90 endp
+;readSignedBigEndian endp
 
 sub_4A7EF0: ;SUBROUTINE
 	mov dword [eax], 1
@@ -207203,7 +207507,7 @@ loc_4A85C4:
 	call sub_4A7EF0
 	lea eax, [esp+98h]
 	call sub_4A7F08
-	call sub_4A5360
+	call enterSoundLock
 	call sub_4A8084
 	mov [esp+178h], eax
 	mov eax, [esp+18Ch]
@@ -207316,7 +207620,7 @@ loc_4A872D:
 	lea esi, [eax+1]
 	mov edx, 4
 	mov eax, esi
-	call sub_4A7E90
+	call readSignedBigEndian
 	mov ecx, eax
 	add esi, 3
 
@@ -207336,7 +207640,7 @@ loc_4A8768:
 	jg loc_4A8761
 	mov edx, ecx
 	mov eax, esi
-	call sub_4A7E90
+	call readSignedBigEndian
 	mov [esp+ebx*4+98h], eax
 	mov [esp+ebx*4], esi
 	cmp ebx, 24h
@@ -207382,7 +207686,7 @@ loc_4A8822:
 
 loc_4A882D:
 	mov ebx, [esp+18Ch]
-	call sub_4A5374
+	call leaveSoundLock
 	test ebx, ebx
 	jle loc_4A885C
 	lea edx, 0[ebx*4]
@@ -207391,7 +207695,7 @@ loc_4A882D:
 loc_4A8846:
 	mov eax, [esp+ecx+130h]
 	add ecx, 4
-	call sub_489840
+	call stopSound
 	cmp ecx, edx
 	jl loc_4A8846
 
@@ -207409,7 +207713,7 @@ loc_4A886F:
 	cmp edi, 1
 	jnz loc_4A88B3
 	mov eax, [esp+130h]
-	call sub_4A576C
+	call findSoundVoice
 	test eax, eax
 	jl loc_4A889B
 	mov edx, eax
@@ -207421,7 +207725,7 @@ loc_4A886F:
 	mov byte [eax+3Ah], 0
 
 loc_4A889B:
-	call sub_4A5374
+	call leaveSoundLock
 	mov eax, [esp+170h]
 	add esp, 198h
 	pop ebp
@@ -207439,7 +207743,7 @@ loc_4A88B3:
 
 loc_4A88C0:
 	mov eax, [esp+ecx+130h]
-	call sub_4A576C
+	call findSoundVoice
 	test eax, eax
 	jl loc_4A88EF
 	imul eax, 60h
@@ -207512,7 +207816,7 @@ loc_4A8A06:
 	inc ecx
 	mov edx, 4
 	mov eax, ecx
-	call sub_4A7E90
+	call readSignedBigEndian
 	add ecx, 3
 	jmp loc_4A89F0
 
@@ -207815,7 +208119,7 @@ sub_4A8F65: ;SUBROUTINE
 	add esi, dword [dword_4DEB3C]
 	add edi, dword [dword_4DB260]
 	mov ebx, [edx+0Ch]
-	cmp byte [byte_4DB25C], 8
+	cmp byte [drawBitsPerPixel], 8
 	jg loc_4A90BD
 	sub ecx, 10h
 	jl loc_4A9039
@@ -207931,7 +208235,7 @@ loc_4A9093:
 
 loc_4A90BD:
 	mov ebx, [edx]
-	cmp byte [byte_4DB25C], 10h
+	cmp byte [drawBitsPerPixel], 10h
 	jg loc_4A90E4
 	sub ecx, 1
 	js loc_4A9089
@@ -208008,7 +208312,7 @@ sub_4A9240: ;SUBROUTINE
 	add edi, dword [dword_4DB260]
 	mov ebx, [edx]
 	xor eax, eax
-	cmp byte [byte_4DB25C], 8
+	cmp byte [drawBitsPerPixel], 8
 	jg loc_4A93A1
 	test edi, 7
 	jz loc_4A9298
@@ -208123,7 +208427,7 @@ loc_4A939C:
 	ret
 
 loc_4A93A1:
-	cmp byte [byte_4DB25C], 10h
+	cmp byte [drawBitsPerPixel], 10h
 	jg loc_4A94F5
 	test edi, 7
 	jz loc_4A93D5
@@ -208263,7 +208567,7 @@ sub_4A951A: ;SUBROUTINE
 	add edi, dword [dword_4DB260]
 	mov ebx, [edx]
 	xor eax, eax
-	cmp byte [byte_4DB25C], 8
+	cmp byte [drawBitsPerPixel], 8
 	jg loc_4A9646
 	test edi, 3
 	jz loc_4A9572
@@ -208372,7 +208676,7 @@ loc_4A9641:
 loc_4A9646:
 	xor eax, eax
 	mov ebx, [edx]
-	cmp byte [byte_4DB25C], 10h
+	cmp byte [drawBitsPerPixel], 10h
 	jg loc_4A9673
 	sub dword [esp+1Ch], 1
 	js loc_4A9641
@@ -208570,7 +208874,8 @@ free_: ;SUBROUTINE
 	ret
 ;free_ endp
 
-sub_4AB61D: ;SUBROUTINE
+;Copies memory with the floating point unit, eax = destination, edx = source, ebx = size
+copyMemoryFpu: ;SUBROUTINE
 	push ecx
 	test eax, 7
 	jnz loc_4AB6A4
@@ -208679,9 +208984,10 @@ loc_4AB6D8:
 
 loc_4AB6F1:
 	jmp loc_4AB625
-;sub_4AB61D endp
+;copyMemoryFpu endp
 
-sub_4AB6F9: ;SUBROUTINE
+;Copies memory with MMX, eax = destination, edx = source, ebx = size
+copyMemoryMmx: ;SUBROUTINE
 	push ecx
 	test eax, 7
 	jnz loc_4AB78A
@@ -208788,7 +209094,7 @@ loc_4AB7BE:
 
 loc_4AB7D7:
 	jmp loc_4AB705
-;sub_4AB6F9 endp
+;copyMemoryMmx endp
 
 sub_4AC810: ;SUBROUTINE
 	push esi
@@ -208814,7 +209120,7 @@ loc_4AC833:
 	mov edx, 38h
 	mov [esp], eax
 	mov eax, esi
-	call sub_48A01C
+	call clearMemory
 	mov dword [esi], 57494E44h
 	mov byte [esi+1Eh], 0FFh
 	mov [esi+28h], ebp
@@ -208857,7 +209163,7 @@ sub_4AC934: ;SUBROUTINE
 	mov esi, eax
 	test eax, eax
 	jnz loc_4AC943
-	mov esi, dword_4DB240
+	mov esi, currentDrawBuffer
 
 loc_4AC943:
 	mov ecx, [esi+28h]
@@ -208868,7 +209174,7 @@ loc_4AC943:
 	test ebx, ebx
 	jz loc_4AC95B
 	mov eax, ebx
-	call sub_49B24C
+	call releaseRowTable
 
 loc_4AC95B:
 	mov ecx, [esi+8]
@@ -208951,7 +209257,7 @@ loc_4AC9D4:
 	test ebx, ebx
 	jz loc_4AC9E9
 	mov eax, ebx
-	call sub_49B24C
+	call releaseRowTable
 	mov dword [edx+30h], 0
 
 loc_4AC9E9:
@@ -208968,13 +209274,13 @@ loc_4AC9F9:
 
 loc_4AC9FD:
 	mov eax, ecx
-	call sub_49B24C
+	call releaseRowTable
 	mov dword [edx+2Ch], 0
 	jmp loc_4AC9D4
 
 loc_4ACA0D:
 	mov eax, edx
-	call sub_4848FC
+	call freeMemory
 	pop edx
 	pop ecx
 	pop ebx
@@ -209799,7 +210105,7 @@ loc_4AD3DC:
 
 loc_4AD408:
 	mov eax, [esi]
-	call sub_459B80
+	call closeFileHandle
 	mov dword [esi], 0
 	xor eax, eax
 	add esp, 4
@@ -209822,7 +210128,7 @@ sub_4AD420: ;SUBROUTINE
 ;	Attributes: thunk
 
 sub_4AD44C: ;SUBROUTINE
-	jmp sub_459B80
+	jmp closeFileHandle
 ;sub_4AD44C endp
 
 sub_4AD454: ;SUBROUTINE
@@ -209882,7 +210188,7 @@ sub_4AD4AC: ;SUBROUTINE
 sub_4AD4DC: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
-	call sub_459D60
+	call seekFile
 	mov eax, ecx
 	call sub_459CB0
 	pop ecx
@@ -209972,7 +210278,7 @@ loc_4AD5A0:
 	inc ecx
 	mov edx, 4
 	mov eax, ecx
-	call sub_4A7E90
+	call readSignedBigEndian
 	mov ebx, eax
 	add ecx, 3
 
@@ -210002,7 +210308,7 @@ loc_4AD5E2:
 	jnz loc_4AD5D4
 	mov edx, ebx
 	mov eax, ecx
-	call sub_4A7E90
+	call readSignedBigEndian
 	mov [edi+4], eax
 	jmp loc_4AD5D4
 
@@ -210012,7 +210318,7 @@ loc_4AD606:
 	jnz loc_4AD5D4
 	mov edx, ebx
 	mov eax, ecx
-	call sub_4A7E90
+	call readSignedBigEndian
 	mov [edi+1], al
 	add ecx, ebx
 	cmp byte [ecx], 0FFh
@@ -210027,7 +210333,7 @@ loc_4AD606:
 loc_4AD62E:
 	mov edx, ebx
 	mov eax, ecx
-	call sub_4A7E90
+	call readSignedBigEndian
 	mov [edi], al
 	add ecx, ebx
 	cmp byte [ecx], 0FFh
@@ -210042,7 +210348,7 @@ loc_4AD62E:
 loc_4AD64B:
 	mov edx, ebx
 	mov eax, ecx
-	call sub_4A7E90
+	call readSignedBigEndian
 	mov [edi+3], al
 	add ecx, ebx
 	cmp byte [ecx], 0FFh
@@ -210057,7 +210363,7 @@ loc_4AD64B:
 loc_4AD669:
 	mov edx, ebx
 	mov eax, ecx
-	call sub_4A7E90
+	call readSignedBigEndian
 	mov [edi+2], al
 	add ecx, ebx
 	cmp byte [ecx], 0FFh
@@ -210083,49 +210389,49 @@ sub_4AD690: ;SUBROUTINE
 	mov edi, [esp]
 	mov ebx, [eax]
 	mov ecx, [edx]
-	mov edx, dword [dword_4DB24C]
+	mov edx, dword [clipLeft]
 	mov esi, [esi]
 	mov edi, [edi]
 	cmp ebx, edx
 	jl loc_4AD6F8
-	cmp ebx, dword [dword_4DB254]
+	cmp ebx, dword [clipRight]
 	jge loc_4AD6F8
-	cmp ecx, dword [dword_4DB250]
+	cmp ecx, dword [clipTop]
 	jl loc_4AD6F8
-	cmp ecx, dword [dword_4DB258]
+	cmp ecx, dword [clipBottom]
 	jge loc_4AD6F8
-	cmp esi, dword [dword_4DB24C]
+	cmp esi, dword [clipLeft]
 	jl loc_4AD6F8
-	cmp esi, dword [dword_4DB254]
+	cmp esi, dword [clipRight]
 	jge loc_4AD6F8
-	cmp edi, dword [dword_4DB250]
+	cmp edi, dword [clipTop]
 	jl loc_4AD6F8
-	cmp edi, dword [dword_4DB258]
+	cmp edi, dword [clipBottom]
 	jl loc_4AD858
 
 loc_4AD6F8:
-	mov edx, dword [dword_4DB254]
+	mov edx, dword [clipRight]
 	cmp ebx, edx
 	jl loc_4AD70A
 	cmp esi, edx
 	jge loc_4AD864
 
 loc_4AD70A:
-	mov edx, dword [dword_4DB24C]
+	mov edx, dword [clipLeft]
 	cmp ebx, edx
 	jge loc_4AD71C
 	cmp esi, edx
 	jl loc_4AD864
 
 loc_4AD71C:
-	mov edx, dword [dword_4DB258]
+	mov edx, dword [clipBottom]
 	cmp ecx, edx
 	jl loc_4AD72E
 	cmp edi, edx
 	jge loc_4AD864
 
 loc_4AD72E:
-	mov edx, dword [dword_4DB250]
+	mov edx, dword [clipTop]
 	cmp ecx, edx
 	jge loc_4AD740
 	cmp edi, edx
@@ -210142,7 +210448,7 @@ loc_4AD740:
 	mov edi, eax
 
 loc_4AD750:
-	mov edx, dword [dword_4DB24C]
+	mov edx, dword [clipLeft]
 	cmp ebx, edx
 	jge loc_4AD77E
 	cmp ebx, esi
@@ -210158,11 +210464,11 @@ loc_4AD750:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ebx
-	mov ebx, dword [dword_4DB24C]
+	mov ebx, dword [clipLeft]
 	add ecx, eax
 
 loc_4AD77E:
-	mov edx, dword [dword_4DB254]
+	mov edx, dword [clipRight]
 	cmp esi, edx
 	jl loc_4AD7AA
 	cmp ebx, esi
@@ -210176,7 +210482,7 @@ loc_4AD77E:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv esi
-	mov esi, dword [dword_4DB254]
+	mov esi, dword [clipRight]
 	lea edi, [eax+ecx]
 	dec esi
 
@@ -210191,7 +210497,7 @@ loc_4AD7AA:
 	mov edi, eax
 
 loc_4AD7BA:
-	mov eax, dword [dword_4DB250]
+	mov eax, dword [clipTop]
 	cmp ecx, eax
 	jge loc_4AD7E5
 	cmp ecx, edi
@@ -210206,11 +210512,11 @@ loc_4AD7BA:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
-	mov ecx, dword [dword_4DB250]
+	mov ecx, dword [clipTop]
 	add ebx, eax
 
 loc_4AD7E5:
-	mov edx, dword [dword_4DB258]
+	mov edx, dword [clipBottom]
 	cmp edi, edx
 	jl loc_4AD80D
 	cmp ecx, edi
@@ -210222,7 +210528,7 @@ loc_4AD7E5:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv edi
-	mov edi, dword [dword_4DB258]
+	mov edi, dword [clipBottom]
 	lea esi, [eax+ebx]
 	dec edi
 
@@ -210233,17 +210539,17 @@ loc_4AD80D:
 	mov eax, [esp+4]
 	mov [eax], ecx
 	mov eax, [esp]
-	mov ebp, dword [dword_4DB24C]
+	mov ebp, dword [clipLeft]
 	mov [eax], edi
 	cmp ebx, ebp
 	jl loc_4AD864
-	mov eax, dword [dword_4DB254]
+	mov eax, dword [clipRight]
 	cmp ebx, eax
 	jge loc_4AD864
-	mov edx, dword [dword_4DB250]
+	mov edx, dword [clipTop]
 	cmp ecx, edx
 	jl loc_4AD864
-	mov ebx, dword [dword_4DB258]
+	mov ebx, dword [clipBottom]
 	cmp ecx, ebx
 	jge loc_4AD864
 	cmp esi, ebp
@@ -210279,13 +210585,13 @@ sub_4AD870: ;SUBROUTINE
 	mov [esp], eax
 	mov ecx, edx
 	mov edx, ebx
-	cmp eax, dword [dword_4DB24C]
+	cmp eax, dword [clipLeft]
 	jl loc_4AD8E0
-	cmp eax, dword [dword_4DB254]
+	cmp eax, dword [clipRight]
 	jge loc_4AD8E0
-	cmp ecx, dword [dword_4DB250]
+	cmp ecx, dword [clipTop]
 	jl loc_4AD8E0
-	cmp ecx, dword [dword_4DB258]
+	cmp ecx, dword [clipBottom]
 	jge loc_4AD8E0
 	mov eax, dword [dword_4DB26C]
 	shl ecx, 2
@@ -210297,7 +210603,7 @@ sub_4AD870: ;SUBROUTINE
 	mov eax, dword [dword_4DB260]
 	add ecx, esi
 	add ecx, eax
-	mov al, byte [byte_4DB25C]
+	mov al, byte [drawBitsPerPixel]
 	cmp al, 0Fh
 	jnb loc_4AD8E6
 	cmp al, 4
@@ -210587,7 +210893,7 @@ loc_4B09CA:
 	mov edx, 0B4h
 	mov eax, dword_4DD6E8
 	mov ecx, 1
-	call sub_48A01C
+	call clearMemory
 	mov dword [dword_4DF37C], ecx
 	pop ecx
 	pop edx
@@ -210767,7 +211073,7 @@ loc_4B0B90:
 	test edi, edi
 	jnz loc_4B0B70
 	mov eax, esi
-	call sub_484928
+	call freeMemoryBlock
 	xor esi, esi
 	mov eax, esi
 	pop edi
@@ -210827,9 +211133,9 @@ loc_4B0C0D:
 	jmp loc_4B0C06
 
 loc_4B0C14:
-	call sub_4A5360
+	call enterSoundLock
 	mov eax, esi
-	call sub_4A576C
+	call findSoundVoice
 	mov esi, eax
 	test eax, eax
 	jl loc_4B0CD3
@@ -210887,7 +211193,7 @@ loc_4B0CBB:
 	add esi, 60h
 	cmp edi, 10h
 	jl loc_4B0C6E
-	call sub_4A5374
+	call leaveSoundLock
 	mov eax, edx
 	pop edi
 	add esp, 8
@@ -210897,7 +211203,7 @@ loc_4B0CBB:
 	ret
 
 loc_4B0CD3:
-	call sub_4A5374
+	call leaveSoundLock
 	mov eax, 0FFFFFFF8h
 	add esp, 8
 	pop ebp
@@ -210921,7 +211227,7 @@ loc_4B0CE4:
 	mov eax, esi
 	call sub_48934C
 	mov edx, eax
-	call sub_4A5374
+	call leaveSoundLock
 	mov eax, edx
 	pop edi
 	add esp, 8
@@ -213125,13 +213431,13 @@ sub_4B2FD0: ;SUBROUTINE
 	ret
 
 loc_4B2FE3:
-	call sub_4A5360
+	call enterSoundLock
 	mov eax, edx
-	call sub_4A576C
+	call findSoundVoice
 	mov edx, eax
 	test eax, eax
 	jl loc_4B300F
-	call sub_4A5374
+	call leaveSoundLock
 	mov eax, edx
 	shl eax, 2
 	sub eax, edx
@@ -213142,7 +213448,7 @@ loc_4B2FE3:
 	ret
 
 loc_4B300F:
-	call sub_4A5374
+	call leaveSoundLock
 	mov eax, 0FFFFFFF8h
 	pop edx
 	ret
@@ -213183,15 +213489,15 @@ sub_4B3EE0: ;SUBROUTINE
 	mov edi, eax
 	mov esi, edx
 	mov ecx, ebx
-	cmp eax, dword [dword_4DB24C]
+	cmp eax, dword [clipLeft]
 	jl loc_4B3F3E
-	cmp eax, dword [dword_4DB254]
+	cmp eax, dword [clipRight]
 	jge loc_4B3F3E
-	cmp esi, dword [dword_4DB250]
+	cmp esi, dword [clipTop]
 	jl loc_4B3F3E
-	cmp esi, dword [dword_4DB258]
+	cmp esi, dword [clipBottom]
 	jge loc_4B3F3E
-	cmp byte [byte_4DB25C], 10h
+	cmp byte [drawBitsPerPixel], 10h
 	jnz loc_4B3F1F
 	cmp byte [byte_4DB25E], 0
 	jz loc_4B3F46
@@ -213273,7 +213579,7 @@ loc_4B3FD9:
 
 loc_4B3FE4:
 	mov eax, ecx
-	call sub_48266C
+	call rgbToPixel
 	mov edx, esi
 	mov ebx, eax
 	mov eax, edi
@@ -213378,7 +213684,7 @@ loc_4B40F9:
 	shl ecx, 8
 	or edx, ecx
 	or eax, edx
-	call sub_48266C
+	call rgbToPixel
 	mov ebx, eax
 	mov edx, esi
 	mov eax, edi
@@ -218500,7 +218806,7 @@ sub_4B7D50: ;SUBROUTINE
 	xor eax, ecx
 	and eax, 0FFh
 	sub eax, ecx
-	mov eax, dword dword_4DB6B4[eax*4]
+	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
 	mov ecx, 10000h
@@ -218617,7 +218923,7 @@ sub_4BB2D4: ;SUBROUTINE
 	call unknown_libname_4 ; Watcom v9-*1.5 32bit NT runtime
 	mov eax, [ecx+20h]
 	call sub_483460
-	call sub_4824BC
+	call deselectDrawBuffer
 	pop ecx
 	ret
 ;sub_4BB2D4 endp
@@ -218641,7 +218947,7 @@ sub_4BB2EC: ;SUBROUTINE
 	mov eax, [esp+138h]
 	mov ecx, dword [dword_4DABE8]
 	mov ebx, dword [dword_4DAB84]
-	call sub_492820
+	call createDrawBuffer
 	mov esi, eax
 	mov [esp+134h], eax
 	lea eax, [esp+0B4h]
@@ -218666,7 +218972,7 @@ sub_4BB2EC: ;SUBROUTINE
 	call dword [off_4DAC40]
 	mov eax, esi
 	mov edx, [esp+13Ch]
-	call sub_4825A8
+	call selectDrawBuffer
 	mov ebx, ebp
 	mov eax, esi
 	mov ecx, [esp+150h]
@@ -218674,15 +218980,15 @@ sub_4BB2EC: ;SUBROUTINE
 	call unknown_libname_4 ; Watcom v9-*1.5 32bit NT runtime
 	mov eax, 0FF000000h
 	mov ebx, [esp+138h]
-	call sub_48266C
+	call rgbToPixel
 	push eax
 	mov edx, ebp
 	mov eax, [esp+140h]
-	call sub_488620
+	call fillRectangle
 	mov eax, 0FFAA0000h
 	mov ecx, [esp+124h]
 	mov ebx, [esp+128h]
-	call sub_48266C
+	call rgbToPixel
 	lea edx, [ebp+4]
 	push eax
 	sub ecx, 4
@@ -218692,7 +218998,7 @@ sub_4BB2EC: ;SUBROUTINE
 	call sub_4C0BE0
 	mov eax, 0FFFFFFFFh
 	xor edx, edx
-	call sub_48266C
+	call rgbToPixel
 	call sub_486560
 	mov eax, [esp+12Ch]
 	lea edx, [ebp+9]
@@ -218700,7 +219006,7 @@ sub_4BB2EC: ;SUBROUTINE
 	call dword [off_4DAC44]
 	mov eax, dword_4DB278
 	call sub_4C0D30
-	call sub_4824BC
+	call deselectDrawBuffer
 
 loc_4BB45C:
 	call dword [off_4DAC48]
@@ -218746,7 +219052,7 @@ loc_4BB491:
 	lea eax, [esp+0B4h]
 	call sub_4A4054
 	mov eax, [esp+134h]
-	call sub_482DA0
+	call freeDrawBuffer
 	mov eax, [esp+130h]
 	call sub_4A1080
 	mov eax, esi
@@ -218772,16 +219078,16 @@ sub_4BB528: ;SUBROUTINE
 	call sub_489BE8
 	test eax, eax
 	jz loc_4BB581
-	call sub_4824BC
+	call deselectDrawBuffer
 
 loc_4BB544:
-	mov eax, dword [dword_4DAB80]
+	mov eax, dword [screenHeight]
 	mov edx, eax
 	sar edx, 1Fh
 	sub eax, edx
 	sar eax, 1
 	lea ebx, [eax-8]
-	mov eax, dword [dword_4DAB7C]
+	mov eax, dword [screenWidth]
 	mov edx, eax
 	sar edx, 1Fh
 	sub eax, edx
@@ -218801,9 +219107,9 @@ loc_4BB544:
 
 loc_4BB581:
 	mov eax, dword [dword_4DB6A0]
-	call sub_489F48
+	call enterCriticalSection
 	mov eax, dword [dword_4DB6A0]
-	call sub_489F60
+	call leaveCriticalSection
 	jmp loc_4BB544
 
 loc_4BB597:
@@ -218814,13 +219120,13 @@ sub_4BB6F4: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
-	mov eax, dword [dword_4DAB80]
+	mov eax, dword [screenHeight]
 	mov edx, eax
 	sar edx, 1Fh
 	sub eax, edx
 	sar eax, 1
 	lea ebx, [eax-8]
-	mov eax, dword [dword_4DAB7C]
+	mov eax, dword [screenWidth]
 	mov edx, eax
 	sar edx, 1Fh
 	sub eax, edx
@@ -223936,28 +224242,28 @@ loc_4C0C02:
 	mov [esp+8], eax
 	mov eax, esi
 	inc edi
-	call sub_488620
+	call fillRectangle
 	mov ebx, [esp+1Ch]
 	mov ecx, [esp+4]
 	mov eax, [esp+8]
 	push ebx
 	mov edx, edi
 	mov ebx, 1
-	call sub_488620
+	call fillRectangle
 	mov eax, [esp+1Ch]
 	mov ecx, [esp+4]
 	mov ebx, 1
 	push eax
 	mov edx, edi
 	mov eax, esi
-	call sub_488620
+	call fillRectangle
 	mov edx, [esp+1Ch]
 	mov ecx, 1
 	mov ebx, [esp]
 	push edx
 	mov eax, esi
 	mov edx, ebp
-	call sub_488620
+	call fillRectangle
 	add esp, 0Ch
 	pop ebp
 	pop edi
@@ -223977,8 +224283,8 @@ sub_4C0CDC: ;SUBROUTINE
 	push edi
 	mov ecx, eax
 	mov ebx, edx
-	call sub_482424
-	mov edx, dword [dword_4DAB7C]
+	call getTextWidth
+	mov edx, dword [screenWidth]
 	sub edx, eax
 	mov eax, edx
 	sar edx, 1Fh
@@ -226721,7 +227027,7 @@ dword_4C4EA0: dd 18h, 10h, 1, 50h, 2Ch
 
 sub_cockpit_preload: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_51220C]
+	mov edx, dword [localRacer]
 	shl edx, 6
 	mov edx, dword dword_51227C[edx]
 	mov eax, dword [dword_51205C]
@@ -226741,15 +227047,15 @@ sub_cockpit_prepare: ;SUBROUTINE
 	push edi
 	push ebp
 	mov edi, dword [dword_51205C]
-	mov ebx, dword [dword_512054]
+	mov ebx, dword [mirrorShown]
 	xor eax, eax
-	call sub_44B660
+	call getCameraMode
 	mov ecx, eax
-	mov edx, dword [dword_5128C8]
+	mov edx, dword [lookingBack]
 	mov ebp, dword [cameraCar]
 	test ebp, ebp
 	jz loc_cockpit_prepare_no_car
-	mov eax, dword [dword_51220C]
+	mov eax, dword [localRacer]
 	shl eax, 6
 	mov eax, dword dword_51227C[eax]
 	push eax
@@ -229060,7 +229366,7 @@ dword_4D3800: dd 1640002h, 0
 dword_4D3814: dd 16E016Ch, 1770176h, 0 ; integer, bilinear, 4:3, any aspect
 	dd 1620002h, 0 ; display mode
 	dd 4
-	dd byte_512ED1
+	dd displayMode
 	dd dword_4D3814
 dword_4D3850: dd 1750174h, 0, 1660002h, 0 ; max, original, Level of detail
 	dd 4
@@ -229688,9 +229994,9 @@ flt_4D4D04: dd 0.0
 flt_4D4D08: dd 1.0
 dword_4D4D0C: dd 0
 	dd 1, 2, 3
-dword_4D4D1C: dd 0
-dword_4D4D20: dd 3F99999Ah
-dword_4D4D24: dd 0
+menuGraphicsOpen: dd 0
+screenBrightness: dd 3F99999Ah ;Gamma correction as float, 1.0 to 2.3
+menuDrawBuffer: dd 0 ;640x480 draw buffer in which the menus are drawn
 dword_4D4D28: dd 0
 dword_4D4D2C: dd 0
 dword_4D4D30: dd 0
@@ -229984,7 +230290,7 @@ dword_4D52EC: dd 0
 dword_4D52F0: dd 0
 dword_4D52F4: dd 0
 dword_4D52F8: dd 0
-dword_4D52FC: dd 1
+weatherOn: dd 1 ;0 when the player turned the weather off (F1)
 dword_4D5300: dd 0
 dword_4D5304: dd 0
 dword_4D5308: dd 0
@@ -230092,23 +230398,23 @@ byte_4D5A04: db 2
 byte_4D5A05: db 0
 	times 2 db 0
 dword_4D5A08: dd 0
-byte_4D5A0C: db 4
+startCountdown: db 4 ;4 before the countdown, then 3, 2, 1, and 0 when the race has started
 byte_4D5A0D: db 0
 byte_4D5A0E: db 0
 byte_4D5A0F: db 0
 byte_4D5A10: db 0
 	times 3 db 0
 dword_4D5A14: dd 0
-byte_4D5A18: db 1
-byte_4D5A19: db 1
+raceMusicOn: db 1
+raceSoundEffectsOn: db 1
 	times 2 db 0
 dword_4D5A1C: dd 1
 dword_4D5A20: dd 1
 	dd 28h
-dword_4D5A28: dd 7Fh
-dword_4D5A2C: dd 7Fh
-dword_4D5A30: dd 7Fh
-dword_4D5A34: dd 7Fh
+menuMusicVolume: dd 7Fh ;0 to 7Fh
+raceMusicVolume: dd 7Fh ;0 to 127
+soundEffectsVolume: dd 7Fh ;0..7Fh, 0 while the effects are turned off in a race
+savedSoundEffectsVolume: dd 7Fh ;Value to return to when the effects are turned on again
 dword_4D5A38: dd 1
 dword_4D5A3C: dd 1
 dword_4D5A40: dd 0
@@ -230433,8 +230739,8 @@ off_4D69E0: dd a2d02d_02d
 	dd 12Ch, 32h, 12Ch, 0C8h, 32h, 0C8h
 	dd 0
 dword_4D6A58: dd 0
-dword_4D6A5C: dd 0
-dword_4D6A60: dd 0
+openFileLimit: dd 0 ;Number of records in openFiles
+openFiles: dd 0 ;Records of 20h bytes: Windows handle (-1: free), sector size (+8), mapping (+10h) and its address (+14h), position (+18h), size (+1Ch), a file handle is the inverted index
 dword_4D6A64: dd 0
 dword_4D6A68: dd 0
 dword_4D6A6C: dd 0
@@ -230560,7 +230866,7 @@ aMcf1: db 'MCF1',0
 dword_4D6C58: dd 2
 	dd dword_5121F8
 	dd 3
-	dd dword_5121FC
+	dd lapCount
 	dd 4
 	dd dword_512200
 	dd 5
@@ -230568,13 +230874,13 @@ dword_4D6C58: dd 2
 	dd 6
 	dd playMode
 	dd 8
-	dd dword_51220C
+	dd localRacer
 	dd 9
 	dd dword_512210
 	dd 14h
 	dd byte_512218
 	dd 0Ah
-	dd dword_51221C
+	dd trackFileNumber
 	dd 0Bh
 	dd dword_512220
 	dd 0Ch
@@ -230592,7 +230898,7 @@ dword_4D6C58: dd 2
 	dd 22h
 	dd dword_512670
 	dd 13h
-	dd dword_512234
+	dd languageNumber
 	dd 1Eh
 	dd dword_512238
 	dd 1Dh
@@ -230636,9 +230942,9 @@ dword_4D6C58: dd 2
 	dd 87h
 	dd dword_5122A0
 	dd 1Fh
-	dd dword_512228
+	dd trackBackwards
 	dd 20h
-	dd dword_51222C
+	dd trackMirrored
 	dd 21h
 	dd dword_512230
 	times 2 dd 0
@@ -230646,16 +230952,16 @@ dword_4D6DC0: dd 2
 	dd 3
 dword_4D6DC8: dd 4
 	dd 5, 6, 7, 4, 5, 2, 3
-byte_4D7650: db 5
+pauseMenuItemAbove: db 5 ;Item reached with the key up: [no exit][no music][no restart][item]
 	db 0
 	dw 201h
 	dd 50403h, 4030200h, 1000005h, 50403h, 4030000h, 2010004h
 	dd 40403h, 4030200h, 1000004h, 40403h, 4030000h
-byte_4D7680: db 1
+pauseMenuItemBelow: db 1 ;Item reached with the key down, same order
 	db 2, 3, 4
 	dd 20005h, 50403h, 4000301h, 30005h, 50400h, 4030201h
 	dd 20000h, 403h, 4000301h, 30000h, 400h
-byte_4D76B4: db 1
+raceMusicPlaying: db 1
 	times 3 db 0
 dword_4D76B8: dd 0
 dword_4D76BC: dd 0
@@ -231147,115 +231453,115 @@ dword_4D9290: dd 3
 dword_4D9294: dd 0B570Ah
 off_4D9298: dd sub_46EBA0
 	dd 3, 0DF5C2h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 0DF5C2h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 0E8A3Dh
 	dd sub_46EA80
 	dd 3, 0A6E14h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 0E8A3Dh
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 0EB333h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 0A8000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 0DCCCCh
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 0D0000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 0D0000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 0ECCCCh
 	dd sub_46EC30
 	dd 3, 280000h
 	dd sub_46EAF0
 	dd 3, 0D0000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 0D0000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 8000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 0B0000h
 	dd sub_46EA80
 	dd 3, 0A0000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 60000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 2, 0F0000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 1, 320000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 1, 320000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 0D0000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 0F0000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 0F0000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 0DA147h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 0F0A3Dh
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 0B0000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 90000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 80000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 0F0000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 1, 320000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 0C224Dh
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 1, 460000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 1E224Dh
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 14224Dh
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 0A0000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 2224Dh
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 2224Dh
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 2224Dh
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 8000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 8000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 30000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 640000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 70000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 30000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 30000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 30000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 20000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 30000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 1999h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 140000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 10000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 10000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 10000h
-	dd sub_46ECC0
+	dd straightenCarPart
 	dd 3, 10000h
-	dd sub_46ECC0
+	dd straightenCarPart
 word_4D9530: dw 7FFFh
 	dw 0
 dword_4D9534: dd 0
@@ -231267,8 +231573,8 @@ dword_4D9548: dd 0
 	times 4 db 0
 dword_4D9550: dd 0
 	times 2 dd 0
-dword_4D955C: dd 0
-dword_4D9560: dd 0Ah
+replayLength: dd 0 ;Steps in the replay
+replayCameraModes: dd 0Ah ;cameraMode of every choice of the camera button, 10: changes by itself
 	dd 4, 6, 5, 7, 2, 3, 1, 0
 dword_4D9584: dd 4
 dword_4D9588: dd 6
@@ -231297,7 +231603,7 @@ byte_4D960C: db 4
 dword_4D965C: dd 0
 	times 2 dd 0
 dword_4D9668: dd 0
-dword_4D966C: dd 0
+pauseMenuHidden: dd 0 ;1: the pause menu is not drawn, for a free look at the car
 dword_4D9670: dd 0
 dword_4D9674: dd 0
 inputTickCounter: dd 0FFFFFFFFh ;32 per second; the step target is twice this
@@ -231684,8 +231990,8 @@ dword_4DAB40: dd 0
 	times 5 dd 0
 dword_4DAB5C: dd 0
 dword_4DAB60: dd 0
-dword_4DAB7C: dd 0
-dword_4DAB80: dd 0
+screenWidth: dd 0 ;width of the screen picture, 640
+screenHeight: dd 0 ;height of the screen picture, 480
 dword_4DAB84: dd 0
 dword_4DAB88: dd 45h
 dword_4DAB8C: dd 2
@@ -231758,7 +232064,7 @@ dword_4DADA0: dd 0
 	dd 3
 dword_4DADA8: dd 7Dh
 dword_4DADAC: dd 0
-dword_4DADB0: dd 0
+lastTicksAsked: dd 0 ;tickCount at the last getTicksSinceLastCall
 off_4DADB4: dd sub_483430
 	dd sub_4A14D4
 	dd sub_483438
@@ -231794,14 +232100,14 @@ off_4DB21C: dd sub_485050
 	dd sub_485080
 	dd sub_48509C
 	times 3 dd 0
-dword_4DB240: dd 444E4957h
+currentDrawBuffer: dd 444E4957h ;Copy of the selected draw buffer (38h bytes): "WIND", width, height, clip left, top, right, bottom, bits per pixel ...
 dword_4DB244: dd 280h
 dword_4DB248: dd 1E0h
-dword_4DB24C: dd 0
-dword_4DB250: dd 0
-dword_4DB254: dd 280h
-dword_4DB258: dd 1E0h
-byte_4DB25C: db 8
+clipLeft: dd 0 ;Clip rectangle of the current draw buffer
+clipTop: dd 0
+clipRight: dd 280h
+clipBottom: dd 1E0h
+drawBitsPerPixel: db 8 ;Of the current draw buffer: 4, 8, 15, 16, 24 or 32
 byte_4DB25D: db 7Bh
 byte_4DB25E: db 0
 	db 0
@@ -231970,7 +232276,7 @@ dword_4DB6A0: dd 0
 dword_4DB6A4: dd 20h
 dword_4DB6A8: dd 0
 	dd 0, 0
-dword_4DB6B4: dd 0
+quarterSineTable: dd 0 ;sin in 16.16 for 0 to 90 degrees in 256 parts
 	dd 192h, 324h, 4B6h, 648h, 7DAh, 96Ch, 0AFEh, 0C8Fh, 0E21h
 	dd 0FB2h, 1144h, 12D5h, 1466h, 15F6h, 1787h, 1917h, 1AA7h
 	dd 1C37h, 1DC7h, 1F56h, 20E5h, 2273h, 2402h, 2590h, 271Dh
@@ -232358,7 +232664,7 @@ dword_4DCE5C: dd 0
 dword_4DCE60: dd 0
 dword_4DCE64: dd 0
 dword_4DCE68: dd 0
-dword_4DCE6C: dd 0
+musicSoundHandle: dd 0 ;Sound handle of the music stream, negative when it does not play
 dword_4DCE70: dd 0
 dword_4DCE74: dd 0
 dword_4DCE78: dd 0
@@ -232369,7 +232675,7 @@ byte_4DCEDA: db 0
 byte_4DCEDB: db 0
 byte_4DCEDC: db 0
 byte_4DCEDD: db 0
-byte_4DCEDE: db 0
+streamVolume: db 0 ;0-127
 byte_4DCEDF: db 0
 byte_4DCEE0: db 0
 byte_4DCEE1: db 0
@@ -232427,7 +232733,7 @@ off_4DD048: dd sub_499540
 	dd sub_4995A4
 	dd sub_4A6C05
 	dd sub_49954C
-	dd sub_48A980
+	dd copyMemory
 	dd sub_4A6AA0
 	dd sub_4A6AA0
 	dd sub_499900
@@ -232491,7 +232797,7 @@ off_4DD148: dd sub_499540
 	dd sub_4995A4
 	dd sub_4A6C05
 	dd sub_49954C
-	dd sub_48A980
+	dd copyMemory
 	dd sub_4A6AA0
 	dd sub_4A6AA0
 	dd sub_499900
@@ -233548,10 +233854,10 @@ dword_4EC4B0: dd ?
 dword_4EC4B4: dd ?
 dword_4EC4B8: dd ?
 dword_4EC4BC: dd ?
-dword_4EC4C0: dd ?
+savedFpuControlWord: dd ?
 dword_4EC4C4: dd ?
 	times 0Eh dd ?
-dword_4EC500: dd ?
+drawListRoutines: dd ? ;Routines that draw the entries of the drawing list, by entry type (+4). eax = entry
 dword_4EC504: dd ?
 dword_4EC508: dd ?
 dword_4EC50C: dd ?
@@ -233824,7 +234130,7 @@ dword_505D84: dd ?
 dword_50A880: dd ?
 dword_50A884: dd ?
 dword_50A888: times 7 dd ?
-dword_50A8A4: dd ?
+weatherKind: dd ? ;0 none, 1 rain, 2 snow, 3 insects, 4 light streaks (Monolithic Studios)
 dword_50A8A8: dd ?
 dword_50A8AC: dd ?
 dword_50A8B0: dd ?
@@ -234009,7 +234315,7 @@ dword_50ADFC: dd ?
 dword_50AE00: dd ?
 dword_50AE04: dd ?
 	times 3 dd ?
-dword_50AE14: dd ?
+animationSlots: dd ? ;32 records of 18h bytes: pointer to the animation or 0, start step, unused, play mode, flags, third setting
 dword_50AE18: dd ?
 dword_50AE1C: dd ?
 dword_50AE20: dd ?
@@ -234017,9 +234323,9 @@ dword_50AE24: dd ?
 dword_50AE28: dd ?
 	times 0B9h dd ?
 dword_50B110: dd ?
-dword_50B114: dd ?
+animationFiles: dd ? ;Up to 7 loaded .can files
 	times 6 dd ?
-dword_50B130: times 3Ch dd ?
+soundListeners: times 3Ch dd ? ;Two records of 78h bytes: +0 camera mode, +4 step of the last choice, then three sound sources of 24h bytes: own car at +0Ch, other cars at +30h and +54h. Source: +0 car, +4 distance, +8 Doppler factor, +0Ch change of distance, +10h step, +1Ch engine channel, +20h horn sounds
 dword_50B220: dd ?
 dword_50B224: dd ?
 dword_50B228: dd ?
@@ -234179,8 +234485,8 @@ dword_511890: dd ?
 dword_511894: dd ?
 dword_511898: dd ?
 dword_51189C: dd ?
-dword_5118A0: dd ?
-dword_5118A4: dd ?
+trackPointCount: dd ? ;Number of track points in one lap, the unit of the track position of a car (+14h)
+trackPoints: dd ? ;24h bytes for each track point: position at +0, road type at +1Eh
 	dd ?
 dword_5118AC: dd ?
 dword_5118B0: dd ?
@@ -234329,9 +234635,9 @@ dword_511FC4: dd ?
 dword_511FC8: dd ?
 dword_511FCC: dd ?
 dword_511FD0: dd ?
-dword_511FD4: dd ?
+hudSplitScreen: dd ? ;1 in split screen. First field of the settings saved in hudcon.dat (98h bytes)
 	times 2 dd ?
-dword_511FE0: dd ?
+mapShown: dd ? ;One per player
 dword_511FE4: dd ?
 	dd ?
 dword_511FEC: dd ?
@@ -234343,10 +234649,10 @@ byte_511FF8: db ?
 dword_512004: dd ?
 dword_512008: dd ?
 dword_51200C: dd ?
-dword_512010: dd ?
+instrumentsShown: dd ? ;Per player
 dword_512014: dd ?
 dword_512018: dd ?
-dword_51201C: dd ?
+wrongWayState: dd ? ;One per player. 0: right way, 1: wrong way (64 to 147 counts at car+288h), 2: from 148 on
 dword_512020: dd ?
 dword_512024: dd ?
 dword_512028: dd ?
@@ -234360,7 +234666,7 @@ dword_512044: dd ?
 dword_512048: dd ?
 dword_51204C: dd ?
 	dd ?
-dword_512054: dd ?
+mirrorShown: dd ? ;Rear view mirror, without split screen
 	dd ?
 dword_51205C: dd ?
 dword_512060: dd ?
@@ -234374,23 +234680,23 @@ dword_512160: dd ?
 dword_5121E0: times 5 dd ?
 dword_5121F4: dd ?
 dword_5121F8: dd ?
-dword_5121FC: dd ?
+lapCount: dd ? ;Laps of the race
 dword_512200: dd ?
 dword_512204: dd ?
 playMode: dd ? ;0: single player, 1: split screen, 2 and above: network play
-dword_51220C: dd ?
+localRacer: dd ? ;Index in racerCars of the player at this computer
 dword_512210: dd ?
 dword_512214: dd ?
 byte_512218: db ?
 byte_512219: db ?
 	times 2 db ?
-dword_51221C: dd ?
+trackFileNumber: dd ? ;0 or 2 to 8: number in the name of the track file
 dword_512220: dd ?
 dword_512224: dd ?
-dword_512228: dd ?
-dword_51222C: dd ?
+trackBackwards: dd ? ;1: the track is driven in the other direction
+trackMirrored: dd ? ;1: left and right are swapped
 dword_512230: dd ?
-dword_512234: dd ?
+languageNumber: dd ? ;0 English, 1 German, 2 French, 3 Spanish, 4 Italian, 5 English
 dword_512238: dd ?
 dword_51223C: dd ?
 dword_512240: dd ?
@@ -234444,9 +234750,9 @@ dword_5127C4: dd ?
 dword_5127C8: dd ?
 	times 1Eh dd ?
 dword_512844: dd ?
-dword_512848: dd ?
+actionHistory: dd ? ;Ring of 32 input packets, one bit per action, by inputPacketsRead
 	times 1Fh dd ?
-dword_5128C8: dd ?
+lookingBack: dd ? ;One per player: the key for looking back is down
 dword_5128CC: dd ?
 dword_5128D0: dd ?
 	times 17h dd ?
@@ -234483,21 +234789,21 @@ byte_512A39: db ?
 byte_512A3A: db ?
 byte_512A3B: db ?
 inputPacketsRead: dd ? ;Counted by the input thread, 32 per second
-dword_512A40: dd ?
+actionRepeatCount: dd ? ;Packets since isActionRepeated last saw a change
 dword_512A44: dd ?
 dword_512A48: dd ?
 	times 256h dd ? ;First and last road marking of 300 chunks, 10 originally
 dword_512A94: dd ?
 dword_512A98: dd ?
 dword_512A9C: dd ?
-dword_512AA0: dd ?
-dword_512AA4: dd ?
-dword_512AA8: dd ?
+pauseMenuMusicSlider: dd ? ;0 to 130 pixels
+pauseMenuSoundSlider: dd ? ;0 to 130 pixels, next to pauseMenuMusicSlider, reached by index
+pauseMenuItem: dd ? ;On page 0: 0 continue, 1 start again, 2 music, 3 sounds, 4 end the race, 5 leave the game. On the others: 0 yes, 1 no
 dword_512AAC: dd ?
-dword_512AB0: dd ?
-dword_512AB4: dd ?
-dword_512AB8: dd ?
-dword_512ABC: dd ?
+pauseMenuNoExit: dd ? ;1 in network play: the item for exiting the game is skipped
+pauseMenuPage: dd ? ;0: main page, 1: asks before leaving the race, 2: asks before leaving the program
+pauseMenuNoMusic: dd ? ;1: the item for music is skipped
+pauseMenuNoRestart: dd ? ;1: the item for restarting is skipped
 dword_512AC0: dd ?
 	times 2 dd ?
 	times 3 db ?
@@ -234613,7 +234919,7 @@ byte_512ECD: db ?
 byte_512ECE: db ?
 byte_512ECF: db ?
 byte_512ED0: db ? ; Level of detail (0 = max, 1 = original)
-byte_512ED1: db ? ; Display mode (0 = integer, 1 = bilinear, 2 = 4:3, 3 = any aspect)
+displayMode: db ? ; Display mode (0 = integer, 1 = bilinear, 2 = 4:3, 3 = any aspect)
 byte_512ED2: db ?
 byte_512ED3: db ?
 dword_512ED4: dd ?
@@ -234727,13 +235033,13 @@ word_51343A: dw ?
 	times 2 dd ?
 	times 2 db ?
 word_513446: dw ?
-word_513448: dw ?
+playerDropState: dw ? ;One per player: 0 in the game, 1 dropped, 2 about to be dropped
 	dw ?
 	times 2 dd ?
 	times 2 db ?
 word_513456: dw ?
-word_513458: dw ?
-word_51345A: dw ?
+isNetworkHost: dw ? ;1 on the computer that runs the network race
+connectionLost: dw ?
 word_51345C: dw ?
 byte_51345E: db ?
 byte_51345F: db ?
@@ -234750,7 +235056,7 @@ dword_513494: dd ?
 dword_513498: dd ?
 dword_51349C: dd ?
 dword_5134A0: dd ?
-dword_5134A4: dd ?
+soundEffectsPath: dd ? ;Folder of the sound banks
 	times 3 dd ?
 dword_5134B4: dd ?
 dword_5134B8: dd ?
@@ -234789,14 +235095,14 @@ dword_5222AC: dd ?
 dword_5222B0: dd ?
 dword_5222B4: dd ?
 dword_5222B8: dd ?
-dword_5222BC: dd ?
-dword_5222C0: dd ?
-dword_5222C4: dd ?
-dword_5222C8: dd ?
-dword_5222CC: dd ?
-dword_5222D0: dd ?
-dword_5222D4: dd ?
-dword_5222D8: dd ?
+viewListFirst: dd ? ;First entry of the drawing list of the current view
+viewListLast: dd ? ;Last entry of viewListFirst
+drawMemorySize: dd ? ;100 bytes less than allocated
+openDrawListLast: dd ? ;Last entry of the list under construction
+openDrawListFirst: dd ? ;First entry of the list under construction
+pauseMenuShown: dd ? ;1 from the first frame of the pause menu until the race goes on
+drawMemory: dd ? ;Memory for the drawing lists, used again for every view
+drawMemoryNext: dd ? ;First free byte of drawMemory
 currentView: dd ? ;The view being drawn: mode, player, position at +8, matrix at +14h
 dword_5222E0: dd ?
 dword_5222E4: times 18h dd ?
@@ -234805,7 +235111,7 @@ dword_522348: dd ?
 dword_52234C: dd ?
 dword_522350: times 7 dd ?
 dword_52236C: dd ?
-dword_522370: dd ?
+replayBlockPosition: dd ? ;Per player: place in byte_522390, 0 to 31
 	times 7 dd ?
 byte_522390: db ?
 	times 3 db ?
@@ -234819,11 +235125,11 @@ byte_5223D0: db ?
 byte_5223F0: db ?
 	times 3 db ?
 	times 0E7h dd ?
-dword_522790: dd ?
-dword_522794: dd ?
-dword_522798: dd ?
-dword_52279C: dd ?
-dword_5227A0: dd ?
+replayPauseButton: dd ? ;Pause button of the replay panel
+replaySpeed: dd ? ;0 = quarter, 1 = half, 2 = normal, 3 = double
+replayExitButton: dd ? ;1: the exit button of the replay panel was pressed
+replayCameraChoice: dd ? ;Index in replayCameraModes
+replayButton: dd ? ;Selected button: 0 pause, 1 speed, 2 stop, 3 camera
 dword_5227A4: dd ?
 dword_5227A8: dd ?
 dword_5227AC: dd ?
@@ -234833,20 +235139,20 @@ dword_5227B4: dd ?
 dword_5227BC: dd ?
 dword_5227C0: dd ?
 	times 5 dd ?
-dword_5227D8: times 7 dd ?
+replayFile: times 7 dd ? ;Contents of replay.rpy: the race settings (5B0h bytes from dword_5121F8), +5B0h length, +5B4h replayData
 dword_5227F4: dd ?
 	times 164h dd ?
-dword_522D88: dd ?
-byte_522D8C: db ?
+replayFileLength: dd ? ;Number of steps stored in the replay file
+replayData: db ? ;1E000h bytes: packed rows of 32 steps, four rows (steering, two pedals, buttons) per player and block, a row starts with its length
 	times 3 db ?
 	times 34A3h dd ?
 	times 3 db ?
 	db ?
 	times 3FFDh dd ?
 	times 35Eh dd ?
-dword_540D8C: dd ?
-dword_540D90: dd ?
-dword_540D94: dd ?
+replayWritePosition: dd ? ;Offset in replayData
+replayReadPosition: dd ? ;Offset in replayData
+replayState: dd ? ;0: recording, 1: recording stopped because the memory is full, 2: playing
 byte_540D98: db ?
 	times 3 db ?
 	times 8 dd ?
@@ -234858,20 +235164,20 @@ dword_540E5C: dd ?
 	times 13h dd ?
 dword_540EAC: dd ?
 	times 13h dd ?
-dword_540EFC: dd ?
-dword_540F00: dd ?
+depthSlotFirst: dd ? ;First entry of each of the 1240 depth slots, 0.5 m each
+depthSlotLast: dd ? ;Last entry of each depth slot
 dword_540F04: dd ?
 dword_540F08: dd ?
 dword_540F0C: times 5 dd ?
-dword_540F20: dd ?
+raceWanted: dd ? ;1: main_ runs the race (again), 0: leave it
 raceOver: dd ?
 inPauseMenu: dd ?
-dword_540F2C: dd ?
+replayPaused: dd ? ;1: the replay is paused, no steps are made
 stepTarget: dd ? ;Step the race loop has to reach now
 stepsRun: dd ? ;Steps the race loop has run, also those of a slow motion replay that made no physics step
 dword_540F38: dd ?
 skipDraw: dd ? ;1: this turn of the race loop draws no frame
-dword_540F40: dd ?
+pauseMenuReadyTick: dd ? ;tick32Hz from which the pause menu takes keys
 dword_540F44: dd ?
 stepCounter: dd ? ;Physics steps made in this race
 inputPacketsUsed: dd ?
@@ -235113,7 +235419,7 @@ byte_55AAC3: db ?
 dword_55BF38: times 2 dd ?
 dword_55BF40: times 2 dd ?
 dword_55BF48: times 2 dd ?
-dword_55BF50: times 2 dd ?
+mapBackground: times 2 dd ? ;Polygon list of mapbkg.rlf
 dword_55BF58: times 2 dd ?
 dword_55BF60: dd ?
 dword_55BF64: dd ?
@@ -235240,7 +235546,7 @@ dword_5637D4: dd ?
 dword_5637D8: dd ?
 dword_5637DC: times 5 dd ?
 dword_5637F0: dd ?
-dword_5637F4: dd ?
+tickCount: dd ? ;Timer ticks since the last setTimerRate
 dword_5637F8: dd ?
 dword_5637FC: dd ?
 dword_563800: dd ?
