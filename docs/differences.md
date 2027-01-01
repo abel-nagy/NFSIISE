@@ -73,8 +73,10 @@ In the pictures the left half is upstream and the right half is this fork, at th
 
 The disassembly that upstream is built from took three plain numbers for addresses, because they fall into the
 address range of the program. The built game then used the address of a label instead of the number, and that
-address moves whenever variables are added. The relocation table of the original `NFS2SEA.EXE` shows that they are
-numbers, and a search of the whole program with that table found no other such place.
+address moves whenever variables are added. The relocation table of the `NFS2SEA.EXE` on the game disc shows that they are
+numbers, and a search of the whole program with that table found no other such place. The disassembly was made from a
+later version of the program, with other addresses and with TCP play, so the two were compared by the numbers and the
+instructions around them, not by address.
 
 - 80.0 m/s as a speed limit of the simulation physics (`updateSimulationCarPhysics`): above it a term that follows
   the turning speed of the car is multiplied by 1.5. Upstream and earlier builds of this fork used about 81.6, so
