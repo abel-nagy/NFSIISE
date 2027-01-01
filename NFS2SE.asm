@@ -230312,9 +230312,9 @@ dbl_4D1E80: dq 1.04 ;lowestPulseLevelRatio: Linear prediction: lowest ratio betw
 dbl_4D1E88: dq 0.25 ;reflectionFactorQuarter: Linear prediction: the reflection factors change to the new ones in 4 steps of a quarter
 dbl_4D1E90: dq 0.06666666666666667 ;repeatedPulseLevelStep: Linear prediction: 1/15, turns the 4 bit level of the repeated past pulses into 0 to 1
 dbl_4D1E98: dq 0.5 ;filledPulseLevelFactor: Linear prediction: the pulse level is halved when the skipped pulses are filled in by fillSkippedPulses
-bitMasks: db 1 ;Mask of a bit in a byte by its number, 1 shifted left by 0 to 5, for the character sets of strtok_ and __setbits_. Both index it with 0 to 7, but it ends after 6 bytes: for the bits 6 and 7 they read cheatCarOne and cheatCarTwo
+bitMasks: db 1 ;Mask of a bit in a byte by its number, 1 shifted left by 0 to 7, for the character sets of strtok_ and __setbits_. The disassembly had lost the last two bytes, they are as in the program on the game disc
 	db 2, 4, 8
-	db 10h, 20h
+	db 10h, 20h, 40h, 80h
 cheatCarOne: db 0 ;Car model from a cheat code that replaces the car of player one, with rushHourCheat those of the traffic too, 0 none
 cheatCarTwo: db 0 ;Car model from a cheat code that replaces the car of player two in split screen, 0 none
 messageBoxTicks: dd 15Eh ;time a message box stays, in ticks of 1/128 second
