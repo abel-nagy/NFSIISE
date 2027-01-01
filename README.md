@@ -193,6 +193,10 @@ There are no command-line or environment-variable configuration overrides.
   - `loadRaceSoundBanks` lets car model 0Fh through to tables of 15 names, so it would load the first name of the next table. Harmless as long as no car has this model.
   - `addTimerCallback` and `removeTimerCallback` raise the guard `timerTickBlocked` only in a register and write the old value back, so it never keeps the timer from running while they change the list.
   - The test of G and the right shift key at the end of `createCars` compares with 0 and never succeeds, so `arcadeSlopeGravityLimit` always gets the same value.
+  - `readMouse` takes every result of GetDeviceData other than 0 as an error and drops the mouse events, also the result 1, which DirectInput gives for a full buffer with valid data. No effect here: our GetDeviceData returns only 0.
+  - `setForceEffectParameters` can never take its start mode 3: the place that tests for it is reached only with mode 1 or 2. Only `bindVibrationToButton` asks for mode 3.
+  - `addFoundJoystick` has no limit at 16 joysticks, the 17th would be written behind `joystickDevices`. When the sharing cannot be set, it also leaves the first interface unreleased and the device in the list without counting it. Cannot happen here: two joysticks are reported at most.
+  - `openMouse` leaves `mouseDevice` set when a step after CreateDevice fails, so the next call takes the mouse as open.
 - Later, after the points above: a renderer on SDL_GPU that lets the graphics card do the 3D work, as the base for shadows and lights. The plan: [docs/gpu-renderer-plan.md](docs/gpu-renderer-plan.md).
 
 ## Function keys in-game
