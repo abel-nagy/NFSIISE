@@ -589,14 +589,14 @@ extern "C" int32_t WrapperStartInThread(void *startAddress)
 
 /* External functions */
 
-#undef sub_41B250
-extern "C" void sub_41B250(Game &game, int32_t arg1, void *arg2)
+#undef getTrackRecordsPath
+extern "C" void getTrackRecordsPath(Game &game, int32_t arg1, void *arg2)
 {
     game.eax = arg1;
     /* arg2 is the arena path buffer from fetchTrackRecords(); gaddr() turns
      * it into a handle that the flat mapping resolves directly. */
     game.edx = gaddr(arg2);
-    game._sub_41B250();
+    game._getTrackRecordsPath();
 }
 
 extern "C" void wrap_regparm2(Game &game, void (*func)(Game &), void *arg0, int32_t arg1)

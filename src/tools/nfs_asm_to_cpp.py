@@ -48,29 +48,29 @@ COM_ARG_TYPES = {
 }
 
 COM_METHODS = {
-    "sub_421600": ["Acquire", "Acquire", "Acquire", "Acquire"],
-    "sub_421710": ["SetCooperativeLevel", "SetCooperativeLevel", "SetCooperativeLevel"],
-    "sub_4217F0": ["CreateDevice", "SetDataFormat", "QueryInterface", "Release", "Release", "Release"],
-    "sub_421980": ["Unacquire", "Release", "Unacquire", "Release", "Release", "Unacquire", "Release"],
-    "sub_421A50": ["Poll", "GetDeviceState"],
-    "sub_421BD0": ["GetCapabilities", "GetObjectInfo", "GetObjectInfo"],
-    "sub_421F10": ["EnumDevices"],
-    "sub_421FA0": ["Unacquire", "Unacquire", "Unacquire", "Unacquire"],
-    "sub_422060": ["GetDeviceData"],
-    "sub_4222F0": ["GetDeviceData"],
-    "sub_422380": ["CreateDevice", "SetDataFormat", "SetEventNotification", "SetProperty"],
-    "sub_4225C0": ["Download", "SetParameters", "Download"],
-    "sub_4228F0": ["Unload"],
-    "sub_422910": ["SendForceFeedbackCommand"],
-    "sub_422980": ["Stop"],
-    "sub_4229B0": ["Start"],
-    "sub_422A34": ["CreateEffect", "Unload"],
-    "sub_422D60": ["Unload", "SetProperty", "Download"],
-    "sub_422E90": ["SendForceFeedbackCommand"],
-    "sub_422EF0": ["SendForceFeedbackCommand"],
-    "sub_422F60": ["SendForceFeedbackCommand"],
-    "sub_422FC0": ["SendForceFeedbackCommand"],
-    "sub_423020": ["SendForceFeedbackCommand"],
+    "acquireInputDevices": ["Acquire", "Acquire", "Acquire", "Acquire"],
+    "setInputCooperativeLevel": ["SetCooperativeLevel", "SetCooperativeLevel", "SetCooperativeLevel"],
+    "addFoundJoystick": ["CreateDevice", "SetDataFormat", "QueryInterface", "Release", "Release", "Release"],
+    "closeDirectInput": ["Unacquire", "Release", "Unacquire", "Release", "Release", "Unacquire", "Release"],
+    "readJoystickState": ["Poll", "GetDeviceState"],
+    "getJoystickFeatures": ["GetCapabilities", "GetObjectInfo", "GetObjectInfo"],
+    "findJoysticks": ["EnumDevices"],
+    "unacquireInputDevices": ["Unacquire", "Unacquire", "Unacquire", "Unacquire"],
+    "readMouse": ["GetDeviceData"],
+    "setMousePosition": ["GetDeviceData"],
+    "openMouse": ["CreateDevice", "SetDataFormat", "SetEventNotification", "SetProperty"],
+    "setForceEffectParameters": ["Download", "SetParameters", "Download"],
+    "unloadForceEffect": ["Unload"],
+    "stopAllForceEffects": ["SendForceFeedbackCommand"],
+    "stopForceEffect": ["Stop"],
+    "startForceEffect": ["Start"],
+    "addForceEffect": ["CreateEffect", "Unload"],
+    "setForceFeedbackGain": ["Unload", "SetProperty", "Download"],
+    "turnForceMotorsOff": ["SendForceFeedbackCommand"],
+    "turnForceMotorsOn": ["SendForceFeedbackCommand"],
+    "continueForceEffects": ["SendForceFeedbackCommand"],
+    "pauseForceEffects": ["SendForceFeedbackCommand"],
+    "resetForceFeedbackJoysticks": ["SendForceFeedbackCommand"],
 }
 
 # Guest variables shared between wrapper threads whose accesses must be
@@ -2057,10 +2057,10 @@ def translate(asm_path: Path, output_path: Path, template_dir: Path) -> None:
 
         func_c += "}\n"
 
-        if sub_label == "sub_489AE0":
+        if sub_label == "startThread":
             context_call = "\tpush32(eax);\n\tpush32(FH_StartAddress);"
             if func_c.count(context_call) != 1:
-                raise TranslationError("sub_489AE0 context allocation pattern changed")
+                raise TranslationError("startThread context allocation pattern changed")
             func_c = func_c.replace(
                 context_call,
                 "\t/* The guest sometimes adds a large data offset to this handle\n"
@@ -2092,7 +2092,7 @@ def translate(asm_path: Path, output_path: Path, template_dir: Path) -> None:
 
 
 # Called for every vertex of the track: inlined into the few callers.
-HOT_SUBS = frozenset({"sub_49EAC8"})
+HOT_SUBS = frozenset({"multiplyVectorByMatrix"})
 
 
 def mark_loops(func_c: str) -> str:

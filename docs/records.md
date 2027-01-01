@@ -1358,7 +1358,7 @@ What DirectInput tells about a joystick, 16 records of 5Ch bytes from `joystickB
 The file `JOYCAL.CFG` has the number of its records at +0. A record has 14h bytes: +0 joystick, +4 axis, +8 lowest, +0Ch middle and +10h
 highest value.
 
-Proof: `prepareAxisControl`, `prepareButtonControl`, `pollJoysticks`, `calibrateAxisControl`, `sub_4217F0`, `sub_421BD0`.
+Proof: `prepareAxisControl`, `prepareButtonControl`, `pollJoysticks`, `calibrateAxisControl`, `addFoundJoystick`, `getJoystickFeatures`.
 
 ## Force feedback effect
 
@@ -1385,11 +1385,11 @@ structure that DirectInput gets (DIEFFECT).
 | +78h | 4 each | Two directions in 1/100 degree, the second always 0 |
 | +80h | 4 | 1 while the effect is started |
 
-The description that `sub_422A34` makes an effect from (edx): +0 kind (1 byte), +4 type specific part (30h bytes), +34h
+The description that `addForceEffect` makes an effect from (edx): +0 kind (1 byte), +4 type specific part (30h bytes), +34h
 duration in ms (0FFFFFFh without end), +38h gain, +3Ch axes (1 byte: 0 X, 1 Y, else both, a steering wheel always X),
 +3Dh trigger button (1 byte, -1 none), +40h repeat interval, +44h direction in degrees.
 
-Proof: `sub_422A34`, `sub_4225C0`, `sub_4229B0`, `sub_422980`, `sub_422910`.
+Proof: `addForceEffect`, `setForceEffectParameters`, `startForceEffect`, `stopForceEffect`, `stopAllForceEffects`.
 
 ## Key queue
 
@@ -1546,7 +1546,7 @@ Proof: `addPeriodicTask`, `runPeriodicTasks`, `removePeriodicTask`.
 
 ## Thread record
 
-14h bytes, filled by `sub_489AE0` when it starts a thread.
+14h bytes, filled by `startThread` when it starts a thread.
 
 | Offset | Size | Meaning |
 |---|---|---|
@@ -1556,7 +1556,7 @@ Proof: `addPeriodicTask`, `runPeriodicTasks`, `removePeriodicTask`.
 | +0Ch | 4 | 0 |
 | +10h | 4 | Number of the thread |
 
-Proof: `sub_489AE0`, `endThread`, `isCurrentThread`, `setThreadPriority`.
+Proof: `startThread`, `endThread`, `isCurrentThread`, `setThreadPriority`.
 
 ## Thread data
 
@@ -1782,14 +1782,14 @@ Files and blocks that `unpackData` unpacks. The numbers are big endian.
 
 | Kind | Routine | Packing |
 |---|---|---|
-| 10h | `sub_4B2824` | Bytes, and copies of what was already unpacked |
+| 10h | `unpackBytesAndCopies` | Bytes, and copies of what was already unpacked |
 | 30h, 32h, 34h | `unpackHuffman` | Codes of variable length (Huffman). With 32h a byte is the difference to the one before, with 34h the difference of the differences |
 | 46h | `unpackBytePairs` | A byte can stand for two others |
 | 4Ah | `unpackRunsAndNibbles` | Runs of equal bytes, and bytes that share their upper half |
 
 Except for 4Ah, a set bit 0 means that 3 more bytes stand before the size, which these routines skip.
 
-Proof: `unpackData`, `getUnpackedSize`, `sub_4B2824`, `unpackHuffman`, `unpackBytePairs`, `unpackRunsAndNibbles`.
+Proof: `unpackData`, `getUnpackedSize`, `unpackBytesAndCopies`, `unpackHuffman`, `unpackBytePairs`, `unpackRunsAndNibbles`.
 
 ## Checksum trailer
 

@@ -87,7 +87,7 @@ void wrap_regparm2(void* game, void* function, void* argument0, std::int32_t arg
 }
 }
 
-extern "C" void sub_41B250(Game& game, std::int32_t argument, void* buffer);
+extern "C" void getTrackRecordsPath(Game& game, std::int32_t argument, void* buffer);
 extern "C" std::int32_t grGlideShutdown();
 extern "C" std::int32_t polygon_without_area_wrap(std::int32_t x0, std::int32_t y0, std::int32_t x1, std::int32_t y1, std::int32_t x2, std::int32_t y2, std::int32_t x3, std::int32_t y3);
 extern "C" std::int32_t grTexCalcMemRequired(std::int32_t width, std::int32_t height, std::int32_t format, std::int32_t tmu);
@@ -259,7 +259,7 @@ void nfsGuestFree(std::uint32_t address)
 
 std::int32_t fetchTrackRecords(void* gamePointer, std::int32_t trackNumber, std::int32_t clear);
 
-void sub_41B250(Game& game, std::int32_t argument, void* buffer)
+void getTrackRecordsPath(Game& game, std::int32_t argument, void* buffer)
 {
     (void)game;
     const char* extension = argument >= 20 ? "ssf" : "stf";

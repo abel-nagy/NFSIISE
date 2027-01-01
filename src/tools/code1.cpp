@@ -93,7 +93,7 @@ namespace Guest
     constexpr size_t   StackSize = 1u << 20;
     constexpr size_t   MaxFuncs  = 4096;
     constexpr size_t   MaxObjs   = 512;
-    constexpr size_t   MaxStacks = 512; //<thread contexts created by sub_489AE0 each get a 1 MiB stack
+    constexpr size_t   MaxStacks = 512; //<thread contexts created by startThread each get a 1 MiB stack
 
     struct ObjRange
     {
@@ -1577,7 +1577,7 @@ struct Application : public CPU
     {
 #ifdef __SANITIZE_ADDRESS__
         /* Diagnostic builds only: the original game performs a 1-byte write
-         * just past a 4096-byte buffer (sub_4B2824).  Harmless on glibc, but
+         * just past a 4096-byte buffer (unpackBytesAndCopies).  Harmless on glibc, but
          * it is the first ASan report and hides every later error.  Skip
          * accesses to poisoned bytes so ASan can continue to the real bug. */
         uint8_t *dst = resolve(edi), *src = resolve(esi);

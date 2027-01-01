@@ -15,7 +15,7 @@
 
 struct Game;
 
-extern "C" void sub_41B250(Game& game, std::int32_t argument, void* buffer);
+extern "C" void getTrackRecordsPath(Game& game, std::int32_t argument, void* buffer);
 
 namespace {
 
@@ -57,7 +57,7 @@ GuestPathBuffer allocatePathBuffer()
     return GuestPathBuffer(static_cast<char*>(nfsGuestAlloc(nfs::abi::MAX_PATH)));
 }
 
-/* sub_41B250 formats the track record path into guest-visible memory, so the
+/* getTrackRecordsPath formats the track record path into guest-visible memory, so the
  * buffer has to live in the arena; the string is copied out immediately. */
 std::string buildTrackPath(Game& game, std::int32_t index)
 {
@@ -68,7 +68,7 @@ std::string buildTrackPath(Game& game, std::int32_t index)
     }
 
     std::memset(buffer.get(), 0, nfs::abi::MAX_PATH);
-    sub_41B250(game, index, buffer.get());
+    getTrackRecordsPath(game, index, buffer.get());
     return std::string(buffer.get());
 }
 
