@@ -38,6 +38,9 @@ extern polygon_without_area_wrap
 extern terrain_load_wrap
 extern fog_density_wrap
 extern extra_fog_wrap
+extern traffic_start_distance_wrap
+extern traffic_other_player_wrap
+extern traffic_stays_wrap
 extern sharper_textures_wrap
 extern sharpen_track_pictures_wrap
 extern horizon_points_wrap
@@ -7472,6 +7475,8 @@ loc_4062CC:
 	xor edx, edx
 
 loc_4062CE:
+	cmp dword [rushHourCheat], 0
+	jz loc_406FE8
 	mov bl, byte [cheatCarOne]
 	test bl, bl
 	jz loc_406FE8
@@ -7494,12 +7499,9 @@ loc_4062F5:
 loc_4062FF:
 	mov dword [ecx], 7Bh
 	add ecx, 4
-	mov edx, dword [rushHourCheat]
 	mov [ecx], esi
 	add ecx, 4
-	test edx, edx
-	jz loc_406FFC
-	mov ebp, 4
+	mov ebp, 4 ;Some tracks have only 4 models
 	mov edx, ebx
 	mov eax, ebx
 	sar edx, 1Fh
@@ -8425,13 +8427,8 @@ loc_406FE8:
 	jmp loc_4062E0
 
 loc_406FF2:
-	mov edi, 4
-	jmp loc_4062F5
-
-loc_406FFC:
-	call chooseTrafficCar
-	mov edx, eax
-	jmp loc_40632D
+	mov edi, 8 ;4 in the original, which spread them over half as much road
+	jmp loc_4062CC
 
 loc_407008:
 	call chooseTrafficCarColor
@@ -73906,7 +73903,7 @@ loc_43BE32:
 	ret
 ;scoreAdvisedLane endp
 
-;Traffic car more than about 244 m away from its player (+3B0h): gives it to the next player in the order along the track and puts it down again near that one, or takes it off the track. eax = car
+;Traffic car too far away from its player (+3B0h, see isTrafficNearPlayer): gives it to the next player in the order along the track and puts it down again near that one, or takes it off the track. eax = car
 recycleDistantTrafficCar: ;SUBROUTINE
 	push ebx
 	push ecx
@@ -73926,9 +73923,9 @@ recycleDistantTrafficCar: ;SUBROUTINE
 	push aAel1DDD ; "AEL 1 (%d %d %d)"
 	push 3
 	add esp, 14h
-	lea eax, [esi+9Ch]
+	mov eax, esi
 	mov edx, [esi+3B0h]
-	call isCarWithin244Metres
+	call isTrafficNearPlayer
 	test eax, eax
 	jnz loc_43BF25
 	mov ebp, [esi+3B0h]
@@ -74141,7 +74138,7 @@ loc_43C10A:
 	ret
 ;recycleDistantTrafficCar endp
 
-;Returns 1 when a car is within about 200 m of a player. eax = car
+;Returns 1 when a traffic car is near enough to any player to stay on the track (isTrafficNearPlayer). eax = car
 isNearAnyPlayer: ;SUBROUTINE
 	push ebx
 	push ecx
@@ -74149,7 +74146,7 @@ isNearAnyPlayer: ;SUBROUTINE
 	push esi
 	push edi
 	mov edx, dword [playerCarCount]
-	lea esi, [eax+9Ch]
+	mov esi, eax
 	xor ebx, ebx
 	test edx, edx
 	jle loc_43C158
@@ -74158,7 +74155,7 @@ isNearAnyPlayer: ;SUBROUTINE
 loc_43C139:
 	mov eax, esi
 	mov edx, dword playerCars[ecx]
-	call isCarWithin200Metres
+	call isTrafficNearPlayer
 	test eax, eax
 	jnz loc_43C160
 	mov edi, dword [playerCarCount]
@@ -74241,60 +74238,16 @@ loc_43C1BC:
 	ret
 ;isCarWithin200Metres endp
 
-;Returns 1 when a place is within about 244 m of a car, height not counted. eax = place, edx = car
-isCarWithin244Metres: ;SUBROUTINE
-	push ebx
-	push ecx
-	mov ecx, eax
-	lea ebx, [edx+9Ch]
-	mov eax, [eax+8]
-	sub eax, [ebx+8]
-	test eax, eax
-	jle loc_43C203
-
-loc_43C1E4:
-	mov edx, eax
-	mov eax, [ecx]
-	sub eax, [ebx]
-	test eax, eax
-	jle loc_43C207
-
-loc_43C1EE:
-	cmp eax, edx
-	jle loc_43C20B
-	sar edx, 2
-	add eax, edx
-	cmp eax, 0F40000h
-	jle loc_43C21C
-	xor eax, eax
-	pop ecx
-	pop ebx
+;Returns 1 when a traffic car is near enough to a player to stay on the track: 732 m in front, 244 m behind (244 m everywhere in the original). eax = car, edx = car of the player
+isTrafficNearPlayer: ;SUBROUTINE
+	push dword [trackBackwards]
+	push dword [trackPointCount]
+	push edx
+	push eax
+	call traffic_stays_wrap
+	add esp, 10h
 	ret
-
-loc_43C203:
-	neg eax
-	jmp loc_43C1E4
-
-loc_43C207:
-	neg eax
-	jmp loc_43C1EE
-
-loc_43C20B:
-	sar eax, 2
-	add eax, edx
-	cmp eax, 0F40000h
-	jle loc_43C21C
-	xor eax, eax
-	pop ecx
-	pop ebx
-	ret
-
-loc_43C21C:
-	mov eax, 1
-	pop ecx
-	pop ebx
-	ret
-;isCarWithin244Metres endp
+;isTrafficNearPlayer endp
 
 ;Puts a traffic car on the track some way from its player, in a random lane of the side for its direction, and gives it a speed. eax = car
 placeTrafficCar: ;SUBROUTINE
@@ -74579,7 +74532,7 @@ removeTrafficCar: ;SUBROUTINE
 	ret
 ;removeTrafficCar endp
 
-;Sets the track point (+14h) for a traffic car 50 to 60 points ahead of or behind its player (+3B0h), may first change that player to another one in the same direction. eax = car
+;Sets the track point (+14h) for a traffic car 150 to 160 points ahead of its player (+3B0h) or 50 to 60 behind, may first change that player to another one in the same direction. eax = car
 chooseTrafficStartPoint: ;SUBROUTINE
 	push ebx
 	push ecx
@@ -74654,12 +74607,6 @@ loc_43C672:
 	add ecx, eax
 	cmp ebx, ebp
 	jle loc_43C71A
-	mov eax, esi
-	shl eax, 4
-	sub eax, esi
-	shl eax, 2
-	add eax, esi
-	mov [esp+10h], eax
 
 loc_43C6E5:
 	mov ebx, dword [allCarCount]
@@ -74696,7 +74643,6 @@ loc_43C71A:
 	sub eax, edx
 	shr eax, 10h
 	mov edx, dword [trackBackwards]
-	add eax, 32h
 	test edx, edx
 	jz loc_43C775
 	mov edx, [esp+14h]
@@ -74705,6 +74651,16 @@ loc_43C71A:
 	neg dword [esp+0Ch]
 
 loc_43C775:
+	push eax
+	mov edx, [esp+18h]
+	mov edx, [edx+3B0h]
+	push dword [trackBackwards]
+	push dword [edx+39Ch]
+	push dword [esp+18h]
+	call traffic_start_distance_wrap ;50 points in the original, now more in front of the player
+	add esp, 0Ch
+	pop edx
+	add eax, edx
 	imul eax, [esp+0Ch]
 	test eax, eax
 	jl loc_43C83D
@@ -74748,38 +74704,19 @@ loc_43C7D6:
 	jz loc_43C709
 	mov eax, [esp+14h]
 	mov eax, [eax+3B0h]
-	mov esi, [esp+10h]
-	mov eax, [eax+14h]
-	add eax, esi
-	test esi, esi
-	jl loc_43C831
-	mov esi, dword [trackPointCount]
-	cmp eax, esi
-	jl loc_43C801
-	sub eax, esi
-
-loc_43C801:
-	imul eax, 24h
-	mov esi, dword [trackPoints]
-	mov edi, esp
-	add esi, eax
-	mov edx, ebx
-	mov eax, esp
-	movsd
-	movsd
-	movsd
-	call isCarWithin200Metres
+	push dword [trackBackwards]
+	push dword [eax+39Ch]
+	push dword [trackPointCount]
+	push dword [ebx+14h]
+	push dword [eax+14h]
+	push dword [esp+20h]
+	call traffic_other_player_wrap
+	add esp, 18h
 	test eax, eax
-	jz loc_43C71A
+	jz loc_43C709
 	mov eax, [esp+14h]
 	mov [eax+3B0h], ebx
 	jmp loc_43C709
-
-loc_43C831:
-	test eax, eax
-	jge loc_43C801
-	add eax, dword [trackPointCount]
-	jmp loc_43C801
 
 loc_43C83D:
 	mov edx, [esp+14h]
@@ -80474,7 +80411,7 @@ setUpTrafficSettings: ;SUBROUTINE
 	push 10000h
 	push 10000h
 	mov ebx, 514h
-	mov edx, 4
+	mov edx, 8
 	push 0FFFFFFFFh
 	mov eax, trafficSettingsTrack2
 	xor ecx, ecx
@@ -80512,14 +80449,14 @@ setUpTrafficSettings: ;SUBROUTINE
 	mov ecx, 1
 	mov ebx, 1194h
 	push 1
-	mov edx, 3
+	mov edx, 6
 	mov eax, trafficSettingsTrack6
 	call setTrafficSettings
 	push 190h
 	push 0F851h
 	push 0F333h
 	mov ebx, 1194h
-	mov edx, 3
+	mov edx, 6
 	push 1
 	mov eax, trafficSettingsTrack7
 	xor ecx, ecx
@@ -80530,7 +80467,7 @@ setUpTrafficSettings: ;SUBROUTINE
 	mov ecx, 1
 	mov ebx, 1194h
 	push 1
-	mov edx, 3
+	mov edx, 6
 	mov eax, trafficSettingsTrack8
 	call setTrafficSettings
 	pop edx
@@ -140020,7 +139957,7 @@ selectVisibleCars: ;SUBROUTINE
 	push ebp
 	sub esp, 20h
 	mov ecx, eax
-	mov eax, 0C80000h
+	mov eax, dword [chunkViewDistance] ;200 m in the original
 	xor edx, edx
 	mov ebx, 280000h
 	mov dword [bestCarCount], edx
@@ -140054,6 +139991,11 @@ loc_46C89F:
 	mov eax, 1AAAAAh
 	xor ebp, ebp
 	mov edi, 960000h
+	cmp dword [playMode], 1
+	jz loc_mirror_distance
+	mov edi, dword [trackViews+168h] ;View distance of chunks in the mirror
+
+loc_mirror_distance:
 	mov [esp+0Ch], ebp
 	mov [esp+10h], eax
 	mov [esp+18h], edi
@@ -140067,29 +140009,7 @@ loc_46C8BC:
 	xor ebp, ebp
 
 loc_46C8D0:
-	mov edx, dword [playMode]
 	mov esi, dword allCars[ebp]
-	cmp edx, 1
-	jnz loc_46C984
-	mov eax, dword [viewedPlayer]
-	call getCameraCar
-	mov edx, [eax+14h]
-
-loc_46C8F2:
-	mov eax, [esi+14h]
-	call getTrackDistance
-	cmp dword [playMode], 1
-	jl loc_46C924
-	mov edx, dword [trackFileNumber]
-	cmp edx, 3
-	jnz loc_46C998
-
-loc_46C912:
-	cmp byte [esi+8Ch], 0
-	jz loc_46C9A3
-	mov eax, 64h
-
-loc_46C924:
 	cmp byte [esi+8Dh], 0
 	jnz loc_46C9AA
 
@@ -140126,24 +140046,7 @@ loc_46C977:
 	mov dword [esp+14h], 500000h ;80.0, a plain number in the original program, not an address
 	jmp loc_46C87B
 
-loc_46C984:
-	mov eax, dword [localRacer]
-	mov edx, dword playerCars[eax*4]
-	mov edx, [edx+14h]
-	jmp loc_46C8F2
-
-loc_46C998:
-	cmp edx, 5
-	jz loc_46C912
-	jmp loc_46C924
-
-loc_46C9A3:
-	xor eax, eax
-	jmp loc_46C924
-
 loc_46C9AA:
-	cmp eax, 32h
-	jg loc_46C931
 	xor edx, edx
 	mov eax, 63h
 	mov dword carNearCamera[ebx], edx
@@ -150619,7 +150522,7 @@ clearParticlesForLoad: ;SUBROUTINE
 	ret
 ;clearParticlesForLoad endp
 
-;eax = view: transforms the particles closer than 50 m and adds them to the picture, sorted by depth
+;eax = view: transforms the particles within the view distance of chunks and adds them to the picture, sorted by depth
 drawParticles: ;SUBROUTINE
 	push ebx
 	push ecx
@@ -150689,7 +150592,7 @@ loc_47435D:
 	ret
 
 loc_47436A:
-	mov ebx, 320000h
+	mov ebx, dword [chunkViewDistance] ;50 m in the original
 	lea ecx, [edi+10h]
 	mov edx, [esp+3CCh]
 	mov eax, ecx
@@ -166490,7 +166393,7 @@ resetSkidMarks: ;SUBROUTINE
 	ret
 ;resetSkidMarks endp
 
-;Puts the skid marks near the camera into the drawing list, eax = view
+;Puts the skid marks within the view distance of chunks into the drawing list, eax = view
 drawSkidMarks: ;SUBROUTINE
 	push ebx
 	push ecx
@@ -166552,7 +166455,7 @@ loc_47F386:
 
 loc_47F3A6:
 	mov esi, dword [skidMarks]
-	mov ebx, 320000h
+	mov ebx, dword [chunkViewDistance] ;50 m in the original
 	add esi, edi
 	mov edx, [esp+28h]
 	mov eax, esi
