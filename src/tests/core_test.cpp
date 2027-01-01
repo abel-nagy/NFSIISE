@@ -2456,6 +2456,15 @@ TEST(TerrainTest, ListsAllChunksNearestFirst)
     }
 }
 
+TEST(FogTest, IsThinnerOnlyWhereTheWholeTrackIsDrawn)
+{
+    EXPECT_LT(nfs::game::thinnestFogDensity(0.002F, 2, 0), 0.002F);
+    EXPECT_GT(nfs::game::thinnestFogDensity(0.002F, 2, 0), 0.0F);
+    EXPECT_LT(nfs::game::thinnestFogDensity(0.002F, 2, 2), 0.002F); /* Network play */
+    EXPECT_EQ(nfs::game::thinnestFogDensity(0.002F, 2, 1), 0.002F); /* Split screen */
+    EXPECT_EQ(nfs::game::thinnestFogDensity(0.003F, 8, 0), 0.003F); /* Monolithic Studios */
+}
+
 TEST(TerrainTest, RejectsMalformedTrack)
 {
     std::vector<std::uint8_t> file(64, 0xFF);

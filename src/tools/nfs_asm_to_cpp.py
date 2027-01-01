@@ -187,6 +187,7 @@ EXTERNS = {
     "sharper_textures_wrap": (0, CDECL, frozenset(), frozenset(), False, False),
     "sharpen_track_pictures_wrap": (2, CDECL, frozenset(), frozenset((0, 1)), True, False),
     "terrain_load_wrap": (5, CDECL, frozenset(), frozenset((1, 3, 4)), False, False),
+    "fog_density_wrap": (3, CDECL, frozenset(), frozenset((0,)), False, False),
     "view_chunk_list_wrap": (4, CDECL, frozenset(), frozenset((0, 1)), False, False),
     "movie_frame_draw_wrap": (3, CDECL, frozenset(), frozenset((0,)), False, False),
     "pause_menu_begin_wrap": (0, CDECL, frozenset(), frozenset(), False, False),
