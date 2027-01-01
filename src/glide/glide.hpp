@@ -138,6 +138,18 @@ public:
 
 std::unique_ptr<IGlideBackend> createGlBackend(std::string& error);
 
+/* The game adds this to screen positions to round them to 1/16 of a pixel. */
+constexpr float VERTEX_SNAP = 0x0C0000;
+
+/* Whether the corners are on one line or point, so the triangle covers no pixel. */
+inline bool hasNoArea(float x0, float y0, float x1, float y1, float x2, float y2)
+{
+    /* In double precision this is exact. */
+    const double x = x0;
+    const double y = y0;
+    return (x1 - x) * (y2 - y) == (x2 - x) * (y1 - y);
+}
+
 /* Serializes Device calls and GL context teardown across guest threads. */
 std::mutex& deviceMutex();
 
@@ -224,7 +236,6 @@ private:
     /* Keeps the batch cache-friendly without a large transient vertex buffer. */
     static constexpr std::uint32_t MAX_TRIANGLES = 0x1000;
     static constexpr std::uint32_t MAX_BATCH_VERTICES = MAX_TRIANGLES * 3;
-    static constexpr float VERTEX_SNAP = 0x0C0000;
     static constexpr float NEAR_PLANE = -1.0F;
     static constexpr float FAR_PLANE = 0.0F;
 

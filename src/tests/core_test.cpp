@@ -27,6 +27,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <bit>
 #include <chrono>
 #include <cmath>
 #include <cstddef>
@@ -87,6 +88,7 @@ void wrap_regparm2(void* game, void* function, void* argument0, std::int32_t arg
 
 extern "C" void sub_41B250(Game& game, std::int32_t argument, void* buffer);
 extern "C" std::int32_t grGlideShutdown();
+extern "C" std::int32_t polygon_without_area_wrap(std::int32_t x0, std::int32_t y0, std::int32_t x1, std::int32_t y1, std::int32_t x2, std::int32_t y2, std::int32_t x3, std::int32_t y3);
 extern "C" std::int32_t grTexCalcMemRequired(std::int32_t width, std::int32_t height, std::int32_t format, std::int32_t tmu);
 
 extern "C" {
@@ -939,6 +941,32 @@ TEST(BatchTexturesTest, BindsAgainAfterForgetAndReset)
     EXPECT_FALSE(textures.select(200));
     textures.release();
     EXPECT_TRUE(textures.select(200));
+}
+
+TEST(GlideTest, FindsTrianglesWithoutArea)
+{
+    using nfs::glide::hasNoArea;
+    EXPECT_TRUE(hasNoArea(5, 5, 5, 5, 9, 7));
+    EXPECT_TRUE(hasNoArea(0, 0, 100, 50, 50, 25));
+    EXPECT_FALSE(hasNoArea(0, 0, 1, 0, 0, 1));
+    EXPECT_FALSE(hasNoArea(0, 0, 0, 1, 1, 0));
+    /* The smallest step beside a long edge: too small for the precision of float. */
+    EXPECT_FALSE(hasNoArea(0, 0, 639.9375F, 479.9375F, 639.875F, 479.9375F));
+    EXPECT_FALSE(hasNoArea(0, 0, 639.9375F, 639.875F, 639.875F, 639.8125F));
+}
+
+TEST(GlideTest, FindsPolygonsWithoutArea)
+{
+    const auto without = [](const std::array<float, 8>& corners) {
+        const auto bits = [&](std::size_t i) { return std::bit_cast<std::int32_t>(corners[i]); };
+        return polygon_without_area_wrap(bits(0), bits(1), bits(2), bits(3), bits(4), bits(5), bits(6), bits(7));
+    };
+    EXPECT_EQ(without({10, 10, 20, 10, 20, 20, 10, 20}), 0);
+    /* All corners round to the same 1/16 of a pixel. */
+    EXPECT_EQ(without({10, 10, 10.01F, 10, 10.01F, 10.01F, 10, 10.01F}), 1);
+    /* Only one of the two triangles has an area. */
+    EXPECT_EQ(without({10, 10, 20, 10, 20, 20, 20, 20}), 0);
+    EXPECT_EQ(without({10, 10, 10, 10, 20, 10, 20, 20}), 0);
 }
 
 TEST(PaletteImagesTest, KeepsOneTexturePerPalette)

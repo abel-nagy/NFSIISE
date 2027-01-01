@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -502,6 +503,12 @@ void Device::flatInverseDepth(float inverseDepth)
 
 void Device::drawTriangle(const GrVertex& first, const GrVertex& second, const GrVertex& third)
 {
+    /* A fifth to two fifths of a frame: far polygons, most of them in the mirror, shrink to a line in the game's rounding. */
+    if (hasNoArea(first.x, first.y, second.x, second.y, third.x, third.y))
+    {
+        return;
+    }
+
     const std::lock_guard lock(deviceMutex());
     if (!m_backend || m_contextSuspended.load(std::memory_order_acquire))
     {
@@ -905,6 +912,21 @@ void Device::setMirrorTarget(std::int32_t index)
 }
 
 extern "C" {
+
+/* Corners of a polygon on the screen, as bits of float. Returns 1 when none of its two triangles covers a pixel. */
+std::int32_t polygon_without_area_wrap(std::int32_t x0, std::int32_t y0, std::int32_t x1, std::int32_t y1, std::int32_t x2, std::int32_t y2, std::int32_t x3, std::int32_t y3)
+{
+    /* Rounded as the game does when it draws the polygon. */
+    const auto round = [](std::int32_t bits) { return std::bit_cast<float>(bits) + nfs::glide::VERTEX_SNAP; };
+    const float x = round(x0);
+    const float y = round(y0);
+    const float middleX = round(x2);
+    const float middleY = round(y2);
+    return nfs::glide::hasNoArea(x, y, round(x1), round(y1), middleX, middleY) &&
+                   nfs::glide::hasNoArea(x, y, middleX, middleY, round(x3), round(y3))
+               ? 1
+               : 0;
+}
 
 std::int32_t grAlphaBlendFunction(std::int32_t arg0, std::int32_t arg1, std::int32_t arg2, std::int32_t arg3)
 {

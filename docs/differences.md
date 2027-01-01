@@ -51,6 +51,8 @@ In the pictures the left half is upstream and the right half is this fork, at th
 - The compiler is told that the registers of the translated code are not part of the game's memory, so it no longer
   stores and reloads them around every memory access.
 - Blending is chosen per vertex, and a call can use up to 16 textures: about 650 calls per frame instead of 2500.
+- Polygons whose corners lie on one line after the game's rounding cover no pixel, and are left out before their
+  light and texture are worked out. They are a fifth to two fifths of the triangles, most of them in the mirror.
 - Together these about halve the CPU time of a frame: from 10-15 ms to 4-8 ms in a 3440x1440 window on a Ryzen 7 7700X.
 
 ## How it is built
