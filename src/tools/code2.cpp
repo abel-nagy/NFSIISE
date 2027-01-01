@@ -15,7 +15,6 @@
 namespace Guest
 {
 #if NFS_GUEST64
-    uint8_t *arena = nullptr;
 #ifdef _WIN32
     std::atomic<uint64_t> committedChunks[CommitChunkCount / 64] = {};
     static SpinLock commitMutex;

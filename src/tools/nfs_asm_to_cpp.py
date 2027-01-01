@@ -8,6 +8,7 @@ this file and only the assembly plus the two C++ template files are read.
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -1543,7 +1544,7 @@ def translate(asm_path: Path, output_path: Path, template_dir: Path) -> None:
 
     out.append("struct Game : public Application\n{\n")
     for label, _ in subroutines:
-        out.append("\t" + ("FnSmall" if label in small_subs else "Fn") + "(void) _" + label + "();\n")
+        out.append("\t" + ("FnSmall" if label in small_subs else "Fn") + "(void) _" + label + "() GUEST_STATE_NOT_ALIASED;\n")
     out.append("};\n")
 
     # DirectInput COM thunks.
@@ -1655,7 +1656,7 @@ def translate(asm_path: Path, output_path: Path, template_dir: Path) -> None:
         hoisted_precision = sub_label in constant_precision_functions
         func_c = (
             ("FnSmall" if sub_label in small_subs else "Fn")
-            + "(void) Game::_" + sub_label + "()\n{\n"
+            + "(void) Game::_" + sub_label + "() GUEST_STATE_NOT_ALIASED\n{\n"
         )
         if x87_depths is not None:
             func_c += "\tdouble x87[8];\n"
@@ -2073,13 +2074,29 @@ def translate(asm_path: Path, output_path: Path, template_dir: Path) -> None:
         if func_c.count(sub_loc_label) == 1:
             func_c = func_c.replace(sub_loc_label + ":\n", "", 1)
 
-        out.append(func_c)
+        out.append(mark_loops(func_c))
 
     out.append("\n" + code2)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", encoding="latin-1", newline="") as output_file:
         output_file.write("".join(out))
 
+
+
+def mark_loops(func_c: str) -> str:
+    """Puts guestLoop() after every label that a later goto or a jump table may jump back to."""
+    lines = func_c.split("\n")
+    last_goto = {}
+    for index, line in enumerate(lines):
+        for label in re.findall(r"goto (\w+);", line):
+            last_goto[label] = index
+        for label in re.findall(r"&&(loc_\w+)", line):
+            last_goto[label] = len(lines)
+    for index, line in enumerate(lines):
+        match = re.fullmatch(r"(\w+):", line)
+        if match and last_goto.get(match[1], -1) > index:
+            lines[index] = line + " guestLoop();"
+    return "\n".join(lines)
 
 
 def main() -> int:
