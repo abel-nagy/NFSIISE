@@ -1,8 +1,8 @@
 # Differences from upstream
 
 This fork starts from [zaps166/NFSIISE](https://github.com/zaps166/NFSIISE) (branch `master` here) and changes how
-the game is drawn. How the game plays is left alone: physics, lap times, split screen and network play stay those of the
-original. A local tool compares the cars of two builds after every physics step to check that.
+the game is drawn. The aim is an improved, modern edition, so how the game plays may change too where that makes it better.
+So far only [traffic](#traffic) does: physics, lap times and opponents stay those of the original. A local tool compares the cars of two builds after every physics step to check that.
 
 In the pictures the left half is upstream and the right half is this fork, at the same place.
 
@@ -15,6 +15,24 @@ In the pictures the left half is upstream and the right half is this fork, at th
 - Gaps between nearby parts of the road are filled with generated terrain.
 - Polygons deeper than 620 m are kept, so distant track no longer vanishes near the centre of the screen.
 - Not changed: split screen and Monolithic Studios keep their original view distance.
+
+## Cars and effects in the distance
+
+![A coast road: upstream shows an empty road, this fork shows the opponents 300 m ahead](images/distant-cars.jpg)
+
+- Opponents, traffic and the loose objects on the road (crates, logs, carts) are drawn as far as the track is. The
+  original drew them up to 200 m, and up to 150 m in the mirror.
+- Smoke, dust, sparks and skid marks are drawn as far as the track is too, instead of 50 m.
+- In split screen and on Monolithic Studios they end where the track ends, at 440 and 500 m.
+
+## Traffic
+
+- Traffic comes onto the track 600 to 640 m ahead of the player. The original put it down at 200 to 240 m, often in plain
+  sight once the whole track was drawn. It leaves the track 732 m ahead instead of 244 m.
+- Behind the player both distances are those of the original.
+- There are 8 traffic cars instead of 4, and the limits of the tracks that allowed only 3 or 4 at a time are doubled,
+  because the cars are now spread over about twice as much road.
+- In network play every computer works out the traffic for itself, so all players need the same version.
 
 ## Thinner fog
 
@@ -114,6 +132,6 @@ instructions around them, not by address.
 ## How it is built
 
 - The game code is still the original, translated from `src/asm/NFS2SE.asm`. The changes are hooks from that code
-  into C++ in `src/game`: `terrain.cpp` (view distance, filler terrain), `widescreen.cpp` (horizon),
+  into C++ in `src/game`: `terrain.cpp` (view distance, filler terrain), `traffic.cpp` (where traffic starts and ends), `widescreen.cpp` (horizon),
   `track_pictures.cpp` (track textures), `frame_blend.cpp` (smooth motion).
 - What is still open: the TODO list in the [README](../README.md#todo).
