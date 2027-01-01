@@ -36,6 +36,7 @@ extern movie_frame_draw_wrap
 extern view_chunk_list_wrap
 extern polygon_without_area_wrap
 extern terrain_load_wrap
+extern fog_density_wrap
 extern sharper_textures_wrap
 extern sharpen_track_pictures_wrap
 extern horizon_points_wrap
@@ -56348,6 +56349,12 @@ buildFogTables: ;SUBROUTINE
 	push edx
 	push esi
 	sub esp, 8
+	lea ebx, [esp+1Ch]
+	push dword [playMode]
+	push dword [loadedTrackFile]
+	push ebx ;Density of the first table: thinner where the whole track is drawn
+	call fog_density_wrap
+	add esp, 0Ch
 	mov ebx, [esp+1Ch]
 	fld dword [esp+20h]
 	mov [esp+4], ebx
