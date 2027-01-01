@@ -4,12 +4,12 @@
 global start
 global sub_41B250
 
-global dword_5637CC
-global dword_5637D8
-global dword_4DB1B0
-global dword_4DDA70
+global timerEventThreadEvent
+global timerTickEvent
+global timerTickBlocked
+global tickRoutineEvent
 global timerPeriod
-global dword_557540
+global joystickAxisValues
 global mousePositionX
 global mousePositionY
 global inControlAssignMode
@@ -154542,7 +154542,7 @@ loc_49FDC3:
 	pop ebx
 
 loc_49FDD9:
-	mov eax, dword [dword_59C600]
+	mov eax, dword [soundLock]
 	call deleteCriticalSection
 	mov eax, edx
 	pop edx
@@ -171506,11 +171506,11 @@ runTimerCallbacks: ;SUBROUTINE
 	mov esi, eax
 	call createEvent
 	xor ebx, ebx
-	mov dword [dword_5637D8], eax
+	mov dword [timerTickEvent], eax
 	xor edi, edi
 
 loc_4837ED:
-	mov eax, dword [dword_5637D8]
+	mov eax, dword [timerTickEvent]
 	call waitForEvent ;WaitForMultipleObjects(eax)
 	cmp edi, dword [timerThreadRate]
 	jz loc_483862
@@ -171548,10 +171548,10 @@ loc_483847:
 	jmp loc_4837ED
 
 loc_483862:
-	mov eax, dword [dword_5637D8]
+	mov eax, dword [timerTickEvent]
 	xor edx, edx
 	call CloseHandleCaller
-	mov dword [dword_5637D8], edx
+	mov dword [timerTickEvent], edx
 	mov dword [ticksPerSecond], edx
 	pop ebp
 	pop edi
@@ -171562,35 +171562,35 @@ loc_483862:
 	ret
 ;runTimerCallbacks endp
 
-;Thread of setTimerEventCallback: calls the routine in timerEventCallback, then again after every signal of the event dword_5637CC, until the routine is taken away
+;Thread of setTimerEventCallback: calls the routine in timerEventCallback, then again after every signal of the event timerEventThreadEvent, until the routine is taken away
 runTimerEventThread: ;SUBROUTINE
 	push ebx
 	push edx
 	call createEvent
 	mov edx, dword [timerEventCallback]
-	mov dword [dword_5637CC], eax
+	mov dword [timerEventThreadEvent], eax
 	test edx, edx
 	jz loc_4838B4
 
 loc_48389A:
 	call dword [timerEventCallback]
-	mov eax, dword [dword_5637CC]
+	mov eax, dword [timerEventThreadEvent]
 	call waitForEvent
 	cmp dword [timerEventCallback], 0
 	jnz loc_48389A
 	nop
 
 loc_4838B4:
-	mov eax, dword [dword_5637CC]
+	mov eax, dword [timerEventThreadEvent]
 	xor ebx, ebx
 	call CloseHandleCaller
-	mov dword [dword_5637CC], ebx
+	mov dword [timerEventThreadEvent], ebx
 	pop edx
 	pop ebx
 	ret
 ;runTimerEventThread endp
 
-;Sets the routine that a thread of its own calls after every signal of the event dword_5637CC, starts the thread when it does not run yet. eax = routine, 0 ends the thread and waits for its end
+;Sets the routine that a thread of its own calls after every signal of the event timerEventThreadEvent, starts the thread when it does not run yet. eax = routine, 0 ends the thread and waits for its end
 setTimerEventCallback: ;SUBROUTINE
 	push ebx
 	push ecx
@@ -171598,14 +171598,14 @@ setTimerEventCallback: ;SUBROUTINE
 	mov dword [timerEventCallback], eax
 	test eax, eax
 	jz loc_4838E2
-	mov edx, dword [dword_5637CC]
+	mov edx, dword [timerEventThreadEvent]
 	test edx, edx
 	jz loc_4838FC
 
 loc_4838E2:
 	cmp dword [timerEventCallback], 0
 	jnz loc_4838F8
-	mov ebx, dword [dword_5637CC]
+	mov ebx, dword [timerEventThreadEvent]
 	test ebx, ebx
 	jnz loc_483933
 
@@ -171621,14 +171621,14 @@ loc_4838FC:
 	mov ebx, 2
 	mov eax, runTimerEventThread
 	call sub_489AE0
-	cmp dword [dword_5637CC], 0
+	cmp dword [timerEventThreadEvent], 0
 	jnz loc_4838F8
 	xor edx, edx
 
 loc_483920:
 	mov eax, edx
 	call sleepMilliseconds
-	cmp edx, dword [dword_5637CC]
+	cmp edx, dword [timerEventThreadEvent]
 	jz loc_483920
 	pop edx
 	pop ecx
@@ -171639,14 +171639,14 @@ loc_483933:
 	mov eax, timerEventThread
 	mov edx, ebx
 	call signalEvent
-	cmp dword [dword_5637CC], 0
+	cmp dword [timerEventThreadEvent], 0
 	jz loc_4838F8
 	xor edx, edx
 
 loc_48394A:
 	mov eax, edx
 	call sleepMilliseconds
-	cmp edx, dword [dword_5637CC]
+	cmp edx, dword [timerEventThreadEvent]
 	jnz loc_48394A
 	pop edx
 	pop ecx
@@ -171675,7 +171675,7 @@ addTimerCallback: ;SUBROUTINE
 	push ecx
 	push edx
 	push esi
-	mov esi, dword [dword_4DB1B0]
+	mov esi, dword [timerTickBlocked]
 	mov ebx, eax
 	mov ecx, 0FFFFFFFFh
 	inc esi
@@ -171703,7 +171703,7 @@ loc_483A9B:
 
 loc_483AB0:
 	dec esi
-	mov dword [dword_4DB1B0], esi
+	mov dword [timerTickBlocked], esi
 	pop esi
 	pop edx
 	pop ecx
@@ -171721,7 +171721,7 @@ removeTimerCallback: ;SUBROUTINE
 	push ecx
 	push edx
 	push esi
-	mov ebx, dword [dword_4DB1B0]
+	mov ebx, dword [timerTickBlocked]
 	mov ecx, eax
 	mov esi, dword [timerCallbacks]
 	inc ebx
@@ -171760,7 +171760,7 @@ loc_483B1C:
 
 loc_483B23:
 	dec ebx
-	mov dword [dword_4DB1B0], ebx
+	mov dword [timerTickBlocked], ebx
 	pop esi
 	pop edx
 	pop ecx
@@ -171784,7 +171784,7 @@ shutDownTimer: ;SUBROUTINE
 	mov ebp, dword [uResolution]
 	push ebp ; uPeriod
 	call timeEndPeriod_wrap
-	mov eax, dword [dword_5637D8]
+	mov eax, dword [timerTickEvent]
 	test eax, eax
 	jnz loc_483BFE
 
@@ -171793,12 +171793,12 @@ loc_483BB8:
 	pop ecx
 
 loc_483BBE:
-	cmp dword [dword_5637D8], 0
+	cmp dword [timerTickEvent], 0
 	jnz loc_483C0C
 
 loc_483BD0:
 	xor esi, esi
-	mov dword [dword_4DB1B0], esi
+	mov dword [timerTickBlocked], esi
 	mov dword [uResolution], esi
 	mov dword [abortTimerHook], esi
 	pop ebp
@@ -171926,7 +171926,7 @@ loc_483D26:
 loc_483D46:
 	mov eax, timerThread
 	xor ebp, ebp
-	mov edx, dword [dword_5637D8]
+	mov edx, dword [timerTickEvent]
 	mov dword [ticksPerSecond], ebp
 	mov dword [timerThreadRate], ebp
 	call signalEvent
@@ -178250,7 +178250,7 @@ loc_4886AE:
 switchSoundOutputOnFocus: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
-	mov eax, dword [dword_59C600]
+	mov eax, dword [soundLock]
 	call enterCriticalSection
 	test ecx, ecx
 	jz loc_488704
@@ -178261,14 +178261,14 @@ switchSoundOutputOnFocus: ;SUBROUTINE
 	mov eax, ecx
 	call iSNDdirectstart_
 	pop edx
-	mov eax, dword [dword_59C600]
+	mov eax, dword [soundLock]
 	call leaveCriticalSection
 	pop ecx
 	ret
 
 loc_488704:
 	call iSNDdirectstop_
-	mov eax, dword [dword_59C600]
+	mov eax, dword [soundLock]
 	call leaveCriticalSection
 	pop ecx
 	ret
@@ -178339,10 +178339,10 @@ setResamplerChoiceOffset: ;SUBROUTINE
 
 ;Lets the sound driver do its regular work, under the sound lock. The thread of setTimerEventCallback calls it again and again
 serveSoundOutput: ;SUBROUTINE
-	mov eax, dword [dword_59C600]
+	mov eax, dword [soundLock]
 	call enterCriticalSection
 	call iSNDdirectserve_
-	mov eax, dword [dword_59C600]
+	mov eax, dword [soundLock]
 	jmp leaveCriticalSection
 ;serveSoundOutput endp
 
@@ -188017,7 +188017,7 @@ loc_492FF2:
 	mov eax, [edx+eax*4]
 	mov edx, dword [currentDrawBufferRows]
 	add eax, [edx+ebx*4]
-	add eax, dword [dword_4DB260]
+	add eax, dword [currentDrawBufferBase]
 	and eax, 3
 	and si, 0FFFEh
 	sar eax, 1
@@ -188120,7 +188120,7 @@ loc_49315E:
 	mov eax, [edx+eax*4]
 	mov edx, dword [currentDrawBufferRows]
 	add eax, [edx+ebx*4]
-	add eax, dword [dword_4DB260]
+	add eax, dword [currentDrawBufferBase]
 	mov ebx, edi
 	mov edx, eax
 	mov eax, ecx
@@ -188195,7 +188195,7 @@ loc_493225:
 	mov eax, [edx+eax*4]
 	mov edx, dword [currentDrawBufferRows]
 	add eax, [edx+ebx*4]
-	add eax, dword [dword_4DB260]
+	add eax, dword [currentDrawBufferBase]
 	mov ebx, [esp+0A28h]
 	mov edx, eax
 	mov eax, esp
@@ -188248,7 +188248,7 @@ loc_4932EC:
 	mov eax, [edx+eax*4]
 	mov edx, dword [currentDrawBufferRows]
 	add eax, [edx+ebx*4]
-	add eax, dword [dword_4DB260]
+	add eax, dword [currentDrawBufferBase]
 	mov ebx, [esp+0A30h]
 	mov edx, eax
 	mov eax, esp
@@ -188289,7 +188289,7 @@ loc_493386:
 	mov eax, [edx+eax*4]
 	mov edx, dword [currentDrawBufferRows]
 	add eax, [edx+ebx*4]
-	add eax, dword [dword_4DB260]
+	add eax, dword [currentDrawBufferBase]
 	mov ebx, edi
 	mov edx, eax
 	mov eax, ecx
@@ -188335,7 +188335,7 @@ loc_493437:
 	mov eax, [edx+eax*4]
 	mov edx, dword [currentDrawBufferRows]
 	add eax, [edx+ebx*4]
-	add eax, dword [dword_4DB260]
+	add eax, dword [currentDrawBufferBase]
 	mov edx, [esp+0A40h]
 	mov ebx, eax
 	add ebp, 2
@@ -192676,7 +192676,7 @@ loc_496902:
 	mov ebx, edi
 	mov ecx, dword [currentDrawBufferRows]
 	add eax, [ecx+edx*4]
-	add eax, dword [dword_4DB260]
+	add eax, dword [currentDrawBufferBase]
 	mov [eax], bl
 	mov eax, [esp]
 	mov edx, [esp+18h]
@@ -192705,7 +192705,7 @@ loc_49694C:
 	mov ebx, edi
 	mov ecx, dword [currentDrawBufferRows]
 	mov edx, [ecx+edx*4]
-	add edx, dword [dword_4DB260]
+	add edx, dword [currentDrawBufferBase]
 	mov [edx+eax*2], bx
 	mov eax, [esp]
 	mov edx, [esp+18h]
@@ -192794,7 +192794,7 @@ loc_496A40:
 	mov eax, [esp]
 	mov ecx, dword [currentDrawBufferRows]
 	add eax, [ecx+edx*4]
-	add eax, dword [dword_4DB260]
+	add eax, dword [currentDrawBufferBase]
 	mov [eax], bl
 	mov eax, [esp+4]
 	mov edx, [esp+20h]
@@ -192848,7 +192848,7 @@ loc_496ACF:
 	mov eax, [esp]
 	mov ecx, dword [currentDrawBufferRows]
 	mov edx, [ecx+edx*4]
-	add edx, dword [dword_4DB260]
+	add edx, dword [currentDrawBufferBase]
 	mov [edx+eax*2], bx
 	mov eax, [esp+4]
 	mov edx, [esp+20h]
@@ -200806,7 +200806,7 @@ initSoundLibrary: ;SUBROUTINE
 
 loc_49FD14:
 	call createCriticalSection
-	mov dword [dword_59C600], eax
+	mov dword [soundLock], eax
 	call clearSoundState
 	mov eax, ebx
 	call chooseSoundFormat
@@ -202203,7 +202203,7 @@ loc_4A1208:
 	test edx, edx
 	jle loc_4A1369
 	imul ebx, ebp
-	mov eax, dword [dword_4DB260]
+	mov eax, dword [currentDrawBufferBase]
 	mov [esp+34h], eax
 	xor eax, eax
 	mov al, byte [drawBitsPerPixel]
@@ -202611,12 +202611,12 @@ tickRoutineThread: ;SUBROUTINE
 	push ebp
 	call createEvent
 	mov edx, dword [tickRoutineLock]
-	mov dword [dword_4DDA70], eax
+	mov dword [tickRoutineEvent], eax
 	test edx, edx
 	jz loc_4A3E27
 
 loc_4A3DD4:
-	mov eax, dword [dword_4DDA70]
+	mov eax, dword [tickRoutineEvent]
 	call waitForEvent
 	mov ebx, dword [tickRoutineLock]
 	test ebx, ebx
@@ -202646,10 +202646,10 @@ loc_4A3E1E:
 	jnz loc_4A3DD4
 
 loc_4A3E27:
-	mov eax, dword [dword_4DDA70]
+	mov eax, dword [tickRoutineEvent]
 	xor ebp, ebp
 	call CloseHandleCaller
-	mov dword [dword_4DDA70], ebp
+	mov dword [tickRoutineEvent], ebp
 	pop ebp
 	pop esi
 	pop edx
@@ -202678,7 +202678,7 @@ loc_4A3E51:
 	call enterCriticalSection
 	xor ebx, ebx
 	mov eax, tickRoutineThreadRecord
-	mov edx, dword [dword_4DDA70]
+	mov edx, dword [tickRoutineEvent]
 	mov dword [tickRoutineLock], ebx
 	call signalEvent
 	mov eax, ecx
@@ -202692,7 +202692,7 @@ loc_4A3E51:
 	xor edx, edx
 
 loc_4A3E90:
-	cmp edx, dword [dword_4DDA70]
+	cmp edx, dword [tickRoutineEvent]
 	jz loc_4A3E4D
 	mov eax, edx
 	call sleepMilliseconds
@@ -204682,7 +204682,7 @@ loc_4A534D:
 
 ;Enters the critical section of the sound library
 enterSoundLock: ;SUBROUTINE
-	mov eax, dword [dword_59C600]
+	mov eax, dword [soundLock]
 	call enterCriticalSection
 	inc dword [soundLockDepth]
 	ret
@@ -204691,7 +204691,7 @@ enterSoundLock: ;SUBROUTINE
 ;Leaves the critical section of the sound library
 leaveSoundLock: ;SUBROUTINE
 	dec dword [soundLockDepth]
-	mov eax, dword [dword_59C600]
+	mov eax, dword [soundLock]
 	jmp leaveCriticalSection
 ;leaveSoundLock endp
 
@@ -204768,7 +204768,7 @@ loc_4A540F:
 	xor esi, esi
 
 loc_4A5417:
-	mov eax, dword [dword_4DDA70+2]
+	mov eax, dword [tickRoutineEvent+2]
 	sar eax, 18h
 	cmp ebx, eax
 	jge loc_4A546D
@@ -204820,7 +204820,7 @@ loc_4A5480:
 	mov [esp+4], ecx
 
 loc_4A5497:
-	mov eax, dword [dword_4DDA70+2]
+	mov eax, dword [tickRoutineEvent+2]
 	sar eax, 18h
 	cmp ebx, eax
 	jge loc_4A54EB
@@ -205203,7 +205203,7 @@ loc_4A5915:
 	mov eax, [edx+eax*4]
 	mov edx, dword [currentDrawBufferRows]
 	add eax, [edx+ebx*4]
-	add eax, dword [dword_4DB260]
+	add eax, dword [currentDrawBufferBase]
 	mov esi, eax
 	mov eax, [esp+10h]
 	mov [esp+2Ch], eax
@@ -205333,7 +205333,7 @@ loc_4A5A84:
 	mov eax, [edx+eax*4]
 	mov edx, dword [currentDrawBufferRows]
 	add eax, [edx+ebx*4]
-	add eax, dword [dword_4DB260]
+	add eax, dword [currentDrawBufferBase]
 	mov esi, eax
 	mov eax, [esp+10h]
 	mov [esp+30h], eax
@@ -205531,7 +205531,7 @@ loc_4A5C9C:
 	mov ecx, dword [currentDrawBufferRows]
 	shl eax, 2
 	add ecx, eax
-	mov eax, dword [dword_4DB260]
+	mov eax, dword [currentDrawBufferBase]
 	mov edx, [ecx]
 	mov ecx, [esp+34h]
 	add eax, edx
@@ -205742,7 +205742,7 @@ loc_4A5E7B:
 	mov ebp, dword [currentDrawBufferRows]
 	shl edx, 2
 	add edx, ebp
-	mov ebp, dword [dword_4DB260]
+	mov ebp, dword [currentDrawBufferBase]
 	add ebp, [edx]
 	mov edx, dword [currentDrawBufferColumns]
 	add esi, ecx
@@ -206653,7 +206653,7 @@ readPixel: ;SUBROUTINE
 	mov esi, dword [currentDrawBufferColumns]
 	mov edx, [eax+edx*4]
 	mov edi, [esi+ebx*4]
-	mov eax, dword [dword_4DB260]
+	mov eax, dword [currentDrawBufferBase]
 	add edx, edi
 	add edx, eax
 	mov al, byte [drawBitsPerPixel]
@@ -207490,7 +207490,7 @@ startMixerVoice: ;SUBROUTINE
 	mov eax, esi
 	shl esi, 7
 	sub esi, eax
-	add esi, dword_5A179C
+	add esi, mixerVoices
 	mov byte [esi], 0
 	lea eax, [esi+0Ch]
 	mov byte [esi+9], 0FFh
@@ -207874,7 +207874,7 @@ stopMixerVoice: ;SUBROUTINE
 	sub eax, edx
 	mov edx, eax
 	shl eax, 7
-	mov edi, dword_5A179C
+	mov edi, mixerVoices
 	sub eax, edx
 	add edi, eax
 	cmp byte [edi], 0
@@ -207919,7 +207919,7 @@ setMixerVoiceStep: ;SUBROUTINE
 	mov edx, eax
 	shl eax, 7
 	sub eax, edx
-	add eax, dword_5A179C
+	add eax, mixerVoices
 	cmp byte [eax], 0
 	jz loc_4A77F8
 	cmp ecx, 80000h
@@ -207992,7 +207992,7 @@ setMixerVoiceLevels: ;SUBROUTINE
 	mov edx, eax
 	shl eax, 7
 	sub eax, edx
-	add eax, dword_5A179C
+	add eax, mixerVoices
 	cmp byte [eax], 0
 	jz loc_4A7895
 	mov [eax+4], cl
@@ -208038,7 +208038,7 @@ setMixerVoiceEcho: ;SUBROUTINE
 	mov edx, eax
 	shl eax, 7
 	sub eax, edx
-	add eax, dword_5A179C
+	add eax, mixerVoices
 	cmp byte [eax], 0
 	jnz loc_4A78D1
 	mov eax, 0FFFFFFFFh
@@ -208186,7 +208186,7 @@ mixBlock: ;SUBROUTINE
 	mov [esp+4Ch], eax
 	mov [esp+54h], edx
 	xor edx, edx
-	mov esi, dword_5A179C
+	mov esi, mixerVoices
 	mov [esp+50h], edx
 	mov [esp+60h], edx
 
@@ -209857,7 +209857,7 @@ setStretchSource: ;SUBROUTINE
 	ret
 ;setStretchSource endp
 
-;Draws one row of a stretched shape of the same pixel format, used while cpuIsFamilySix is 0, 8 bits per pixel in groups of 4 bytes. Stack = offset of the target from dword_4DB260, offset of the source row from stretchSourcePixels, number of pixels
+;Draws one row of a stretched shape of the same pixel format, used while cpuIsFamilySix is 0, 8 bits per pixel in groups of 4 bytes. Stack = offset of the target from currentDrawBufferBase, offset of the source row from stretchSourcePixels, number of pixels
 stretchShapeRow: ;SUBROUTINE
 	push ebx
 	push esi
@@ -209868,7 +209868,7 @@ stretchShapeRow: ;SUBROUTINE
 	mov ecx, [esp+1Ch]
 	mov edx, dword [stretchPixelTable]
 	add esi, dword [stretchSourcePixels]
-	add edi, dword [dword_4DB260]
+	add edi, dword [currentDrawBufferBase]
 	mov ebx, [edx+0Ch]
 	cmp byte [drawBitsPerPixel], 8
 	jg loc_4A90BD
@@ -210027,7 +210027,7 @@ stretchShapeRowPalette16: ;SUBROUTINE
 	mov ebp, [esp+1Ch]
 	mov edx, dword [stretchPixelTable]
 	add esi, dword [stretchSourcePixels]
-	add edi, dword [dword_4DB260]
+	add edi, dword [currentDrawBufferBase]
 	mov ebx, [edx]
 	sub ebp, 1
 	js loc_4A9147
@@ -210062,7 +210062,7 @@ stretchShapeRowMmx: ;SUBROUTINE
 	mov edi, [esp+14h]
 	mov edx, dword [stretchPixelTable]
 	add esi, dword [stretchSourcePixels]
-	add edi, dword [dword_4DB260]
+	add edi, dword [currentDrawBufferBase]
 	mov ebx, [edx]
 	xor eax, eax
 	cmp byte [drawBitsPerPixel], 8
@@ -210318,7 +210318,7 @@ stretchShapeRowFamilySix: ;SUBROUTINE
 	mov edi, [esp+14h]
 	mov edx, dword [stretchPixelTable]
 	add esi, dword [stretchSourcePixels]
-	add edi, dword [dword_4DB260]
+	add edi, dword [currentDrawBufferBase]
 	mov ebx, [edx]
 	xor eax, eax
 	cmp byte [drawBitsPerPixel], 8
@@ -212377,7 +212377,7 @@ drawPixel: ;SUBROUTINE
 	mov eax, [esp]
 	mov ecx, [ecx]
 	mov esi, [ebx+eax*4]
-	mov eax, dword [dword_4DB260]
+	mov eax, dword [currentDrawBufferBase]
 	add ecx, esi
 	add ecx, eax
 	mov al, byte [drawBitsPerPixel]
@@ -215324,7 +215324,7 @@ loc_4B3F46:
 	mov eax, [edx+eax*4]
 	mov edx, dword [currentDrawBufferRows]
 	add eax, [edx+ebx*4]
-	add eax, dword [dword_4DB260]
+	add eax, dword [currentDrawBufferBase]
 	mov ebx, ecx
 	mov esi, eax
 	cmp ebx, 10000000h
@@ -234099,7 +234099,7 @@ off_4DADB4: dd copyRow4Bit
 	dd copyRow24Bit
 	dd copyRow32Bit
 	dd 0, 2, 0
-dword_4DB1B0: dd 0
+timerTickBlocked: dd 0 ;Not 0 would mean that the timer in src/game/timer.cpp does not signal timerTickEvent. It stays 0: addTimerCallback and removeTimerCallback raise and lower it only in a register and write the old value back
 	times 2 dd 0
 periodicTaskAddDepth: dd 0 ;Number of addPeriodicTask calls that are running. Each call skips one free record for every other call that it finds running
 lastPeriodicTaskTick: dd 0 ;totalTicks at the last run of the tasks by runPeriodicTasks
@@ -234138,7 +234138,7 @@ drawBitsPerPixel: db 8 ;Of the current draw buffer: 4, 8, 15, 16, 24 or 32
 drawPixelType: db 7Bh ;Shape type of the pixels of the current draw buffer, +1Dh of currentDrawBuffer
 drawBufferNumber: db 0 ;+1Eh of currentDrawBuffer: number of the screen buffer, 1 or 2, 0FFh for one that initDrawBuffer described with a memory of its own or a surface object, 0 counts as no screen buffer
 	db 0
-dword_4DB260: dd 0A0000h
+currentDrawBufferBase: dd 0A0000h ;+20h of currentDrawBuffer: address from which the offsets of currentDrawBufferRows and currentDrawBufferColumns count, the sum of the three is the address of a pixel
 	dd 0
 currentDrawBufferRowBytes: dd 280h ;+28h of currentDrawBuffer: bytes per row
 currentDrawBufferRows: dd 0 ;+2Ch of currentDrawBuffer: address of the table with the offset of each row, 4 bytes each, counted from the address at +20h
@@ -234985,7 +234985,7 @@ shapeTypeBits: db 0 ;Bits per pixel for the low 7 bits of a shape type, 80h byte
 	dd 1000h
 	times 2 dd 0
 	dd 8040110h, 180F2000h
-dword_4DDA70: dd 0
+tickRoutineEvent: dd 0 ;Event that tickRoutineThread waits for, signalled by the timer of timer.cpp at each of its calls and by stopTickRoutineThread, 0 while the thread does not run. allocateSoundVoices reads through this label + 2 the byte behind isSoundLibraryReady, 10h, the number of voices
 isSoundLibraryReady: db 0
 	db 10h
 	times 2 db 0
@@ -237322,7 +237322,7 @@ noOpEntryListed: db ? ;1: noOpEntry has been listed, it is not listed again
 joystickInputs: dd ? ;40h bytes for each of 16 joysticks: 8 addresses for pollJoysticks or 0 (+0 to +18h axes, +1Ch buttons), then from +20h the values they point to
 	times 6 dd ?
 joystickButtonTargets: dd ? ;+1Ch of joystickInputs: address where pollJoysticks puts the buttons, 0 = not wanted
-dword_557540: dd ?
+joystickAxisValues: dd ? ;+20h of joystickInputs: values of the 7 axes that pollJoysticks reads, 4 bytes each, a record of 40h bytes for each of 16 joysticks. processAxes in src/win32/dinput.cpp reads them
 	times 6 dd ?
 joystickButtons: dd ? ;+3Ch of joystickInputs: pressed buttons, one bit each
 	times 0EFh dd ?
@@ -237567,10 +237567,10 @@ timerPeriod: dd ? ;In milliseconds, 16.16 fixed point
 uResolution: dd ?
 timerEventCallback: dd ? ;Routine called by the thread of setTimerEventCallback after every signal of its event, 0 ends the thread
 timerEventThread: times 5 dd ? ;Record of the thread that calls the timer event callback
-dword_5637CC: dd ?
+timerEventThreadEvent: dd ? ;Event that wakes the thread of runTimerEventThread, made by it, 0 while the thread does not run. The timer in src/game/timer.cpp signals it on every tick, setTimerEventCallback signals it to end the thread
 timerThreadRate: dd ? ;Ticks per second given to setTimerRate, 0 when the timer does not work. The timer thread ends when it is 0
 unreadTimeInPcTicks: dd ? ;Time since the last setTimerRate in ticks of 1/18.2 s: runTimerCallbacks adds milliseconds * 4A9h / 10000h. Never read
-dword_5637D8: dd ?
+timerTickEvent: dd ? ;Event that wakes the thread of runTimerCallbacks, made by it, 0 while the thread does not run. The timer in src/game/timer.cpp signals it on every tick, but only while timerTickBlocked is 0. shutDownTimer signals it to end the thread, setTimerRate too when timeBeginPeriod fails
 timerThread: times 5 dd ? ;Record of the thread of runTimerCallbacks
 totalTicks: dd ? ;Timer ticks, not reset by setTimerRate
 tickCount: dd ? ;Timer ticks since the last setTimerRate
@@ -237786,7 +237786,7 @@ lastVoicePitchTable: dd ? ;+5Ch of the last of the 16 records of soundVoices: ad
 soundBanks: dd ? ;10 records of 8 bytes, the first field is the address of the bank (BNKl), 0: free
 soundBankSampleBases: dd ? ;Second field of soundBanks: address that the offsets of the samples of a bank count from
 	times 12h dd ?
-dword_59C600: dd ?
+soundLock: dd ? ;Critical section of the sound library, created by initSoundLibrary, deleted by shutDownSoundLibrary, see enterSoundLock. nfsSoundSection in code2.cpp gives it to the C++ code
 unusedSoundNumber: dd ? ;Set to 0 by clearSoundState, nothing reads it
 soundTicks: dd ? ;Number of sound ticks (runs of updateSoundVoices) since the start of the sound library, start time of the voices (+14h)
 	db ?
@@ -237803,7 +237803,7 @@ decodeBufferPartTwo: times 26Eh dd ? ;Second part of the memory of decodeBuffer,
 decodeBufferPartThree: db ? ;Third part of the memory of decodeBuffer, 0DE4h bytes up to mixerVoices. Also the base in front of mixerVoices for the loop of initMixer that marks the voices as free, from 0DE4h on
 	times 3 db ?
 	times 378h dd ?
-dword_5A179C: times 3790h dd ?
+mixerVoices: times 3790h dd ? ;16 records of 0DE4h bytes, one for each voice of the mixer: +0 1 in use, +1 and +2 present level left and right, +4 and +5 the levels to reach, +0Ch the sample reader
 blocksWithoutEcho: dd ? ;Mixed blocks since a voice last went into the echo. From 500 on the echo is left out, which is the value at the start
 mixerVoiceEndRoutine: dd ? ;Routine that the mixer calls when a voice ends, eax = voice: releaseSoundVoice
 mixerOutputRoutine: dd ? ;Routine that writes a mixed block in the output format, one of outputRoutine8BitMono to outputRoutine16BitStereo
