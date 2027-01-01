@@ -3,7 +3,7 @@
 A survey of the forks of [zaps166/NFSIISE](https://github.com/zaps166/NFSIISE) and of every other project found that
 changes, ports or rebuilds Need for Speed II (SE). State of 1 January 2027.
 
-**How far to trust it.** None of these projects was run.
+Where each entry comes from:
 
 - **[code]**: the commits or source files were looked at, and the feature is there. It may still work badly.
 - **[readme]**: only the project's own description says so.
