@@ -2465,6 +2465,30 @@ TEST(FogTest, IsThinnerOnlyWhereTheWholeTrackIsDrawn)
     EXPECT_EQ(nfs::game::thinnestFogDensity(0.003F, 8, 0), 0.003F); /* Monolithic Studios */
 }
 
+TEST(FogTest, ExtraFogThickensStepByStepOnTheSnowyTrackOnly)
+{
+    constexpr std::int32_t SNOWY_TRACK = 7;
+    constexpr std::int32_t POINTS = 1848;
+    std::int32_t before = nfs::game::extraFogDensity(SNOWY_TRACK, 0, 0);
+    EXPECT_EQ(before, 0);
+    std::int32_t densest = 0;
+    for (std::int32_t point = 1; point < POINTS; ++point)
+    {
+        const std::int32_t density = nfs::game::extraFogDensity(SNOWY_TRACK, point, 0);
+        EXPECT_LE(std::abs(density - before), 1) << point;
+        EXPECT_EQ(nfs::game::extraFogDensity(SNOWY_TRACK, point, 1), 0); /* Split screen */
+        EXPECT_EQ(nfs::game::extraFogDensity(5, point, 0), 0);
+        if (point >= 0x4B5) /* From here on the original has fog of its own. */
+        {
+            EXPECT_EQ(density, 0) << point;
+        }
+        densest = std::max(densest, density);
+        before = density;
+    }
+    EXPECT_GT(densest, 4);
+    EXPECT_LT(densest, 19);
+}
+
 TEST(TerrainTest, RejectsMalformedTrack)
 {
     std::vector<std::uint8_t> file(64, 0xFF);
@@ -2827,6 +2851,7 @@ TEST(ConfigTest, Defaults)
     EXPECT_FALSE(config.supersampling);
     EXPECT_TRUE(config.smoothMotion);
     EXPECT_TRUE(config.sharperTextures);
+    EXPECT_TRUE(config.extraFog);
     EXPECT_FALSE(config.trackWindowFocus);
     EXPECT_EQ(config.network.port, 1030);
     EXPECT_EQ(config.joystick.axes[0][0], 0);
@@ -2886,6 +2911,7 @@ vsync = false
 supersampling = true
 smooth_motion = false
 sharper_textures = false
+extra_fog = false
 
 [input]
 track_window_focus = true
@@ -2914,6 +2940,7 @@ port = 4000
     EXPECT_TRUE(config.supersampling);
     EXPECT_FALSE(config.smoothMotion);
     EXPECT_FALSE(config.sharperTextures);
+    EXPECT_FALSE(config.extraFog);
     EXPECT_TRUE(config.trackWindowFocus);
     EXPECT_TRUE(config.joystick.applyDeadzone);
     EXPECT_TRUE(config.joystick.disableAxesInMenu);
@@ -2975,6 +3002,7 @@ TEST(ConfigTest, SerializedDefaultsRoundTrip)
     EXPECT_EQ(config.supersampling, defaults.supersampling);
     EXPECT_EQ(config.smoothMotion, defaults.smoothMotion);
     EXPECT_EQ(config.sharperTextures, defaults.sharperTextures);
+    EXPECT_EQ(config.extraFog, defaults.extraFog);
     EXPECT_EQ(config.trackWindowFocus, defaults.trackWindowFocus);
     EXPECT_TRUE(config.joystick.axes == defaults.joystick.axes);
     EXPECT_TRUE(config.joystick.dpadButtons == defaults.joystick.dpadButtons);
