@@ -16,6 +16,27 @@ This is a fork of [zaps166/NFSIISE](https://github.com/zaps166/NFSIISE). Left: u
 Physics, lap times, split screen and network play are those of the original game.
 Details, pictures and options: [docs/differences.md](docs/differences.md).
 
+## Readable game code
+
+The game code is a disassembly of the original program, `src/asm/NFS2SE.asm`, in which upstream leaves nearly every
+routine and variable under a generated name such as `sub_4848FC` or `dword_5118A0`. This fork gives them real names,
+part by part, with a line on what each routine does and what its arguments are. The machine code stays identical:
+every renaming is checked by comparing the built program byte for byte.
+
+A name goes in only when the code proves it, and a second reading tries to refute it first. A doubtful routine keeps
+its generated name.
+
+| | Named | Of | Share |
+|---|---|---|---|
+| Routines | 844 | 2370 | 36% |
+| Variables | 914 | 3674 | 25% |
+
+Named so far: the race loop, timing, cameras, drawing of the track, cars, weather, horizon and HUD, race sound, replay,
+pause menu, the menus and their settings, the library routines for memory, files, pictures, text and sound, and the
+upper layers of the car physics, computer drivers, traffic, collisions with the roadside and force feedback.
+Still to do: the deeper layers of the physics and of the computer drivers, collisions between cars, and network play.
+The record layouts worked out so far: [docs/records.md](docs/records.md).
+
 Cross-platform wrapper for Need For Speed™ II SE with OpenGL 2.0 / OpenGL ES 2.0 rendering and TCP multiplayer.
 
 The wrapper is written in C++20 and uses SDL3; its source is located in
