@@ -24,7 +24,7 @@
 #include <SDL3/SDL.h>
 
 /* Game globals exported by the generated NFS2SE.cpp. */
-extern void* dword_557540;
+extern void* joystickAxisValues;
 extern void* mousePositionX;
 extern void* mousePositionY;
 extern void* inControlAssignMode;
@@ -2200,7 +2200,7 @@ std::int32_t processAxes(std::int32_t inputValue)
 {
     std::int32_t result = 0;
 
-    const auto* axisValues = static_cast<const std::int32_t*>(dword_557540);
+    const auto* axisValues = static_cast<const std::int32_t*>(joystickAxisValues);
     if (axisValues == nullptr)
     {
         return 0;

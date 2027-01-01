@@ -680,7 +680,7 @@ def get_variables(asm: AsmFile) -> str:
             modulo4 = bss_all_bytes % 4
             if modulo4 != 0 and (
                 bss_label.startswith("flt_") or bss_label.startswith("dbl_")
-                or bss_label == "dword_5A179C"
+                or bss_label == "mixerVoices"
             ):
                 bytes_align = 4 - modulo4
                 out.append(bss_label + "_align[" + str(bytes_align) + "],\n\t")
@@ -2064,7 +2064,7 @@ def translate(asm_path: Path, output_path: Path, template_dir: Path) -> None:
             func_c = func_c.replace(
                 context_call,
                 "\t/* The guest sometimes adds a large data offset to this handle\n"
-                "\t * (dword_4DB260 = 0xA0000), so keep a full default-size block\n"
+                "\t * (currentDrawBufferBase = 0xA0000), so keep a full default-size block\n"
                 "\t * inside the guest arena; the flat mapping then backs the whole\n"
                 "\t * range without an object range. */\n"
                 "\tsize_t ctxSize = sizeof(Game) > Guest::ObjDefaultSize ? sizeof(Game) : Guest::ObjDefaultSize;\n"

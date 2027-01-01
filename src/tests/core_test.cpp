@@ -63,10 +63,10 @@ using namespace std::chrono_literals;
 struct Game;
 
 /* Timer globals normally exported by the generated game. */
-void* dword_4DDA70 = nullptr;
-void* dword_5637CC = nullptr;
-void* dword_5637D8 = nullptr;
-void* dword_4DB1B0 = nullptr;
+void* tickRoutineEvent = nullptr;
+void* timerEventThreadEvent = nullptr;
+void* timerTickEvent = nullptr;
+void* timerTickBlocked = nullptr;
 void* timerPeriod = nullptr;
 
 /* Audio symbols normally exported by the generated game. */
@@ -112,7 +112,7 @@ std::int32_t processAxes(std::int32_t value);
 
 }
 
-void* dword_557540 = nullptr;
+void* joystickAxisValues = nullptr;
 void* mousePositionX = nullptr;
 void* mousePositionY = nullptr;
 void* inControlAssignMode = nullptr;
@@ -1428,7 +1428,7 @@ protected:
     void TearDown() override
     {
         nfs::win32::joystickConfig() = nfs::win32::JoystickConfig{};
-        dword_557540 = nullptr;
+        joystickAxisValues = nullptr;
         mousePositionX = nullptr;
         mousePositionY = nullptr;
         inControlAssignMode = nullptr;
@@ -1708,7 +1708,7 @@ TEST_F(DInputTest, ReleasingDeviceDestroysOwnedEffects)
 TEST_F(DInputTest, ProcessAxesMatchesMiddleDeadzoneAndFullAxis)
 {
     std::array<std::int32_t, 28> axes{};
-    dword_557540 = axes.data();
+    joystickAxisValues = axes.data();
 
     axes[0] = 0x6000;
     EXPECT_EQ(processAxes(0x0000684E), 80);

@@ -28,6 +28,7 @@ Some fields have another meaning in the copies, which is said in their rows.
 | +0C0h | 4 | Distance sideways from the line of the track points, 16.16, looked ahead by 1/32 of the velocity |
 | +0C4h | 24h | Matrix of the car: sideways, up (+0D0h) and forward (+0DCh) axis |
 | +0E8h | 0Ch | Spin as a vector in the axes of the track |
+| +100h | 4 | Cosine between the up axis of the car (+0D0h) and the normal of the ground under it, 16.16: 1.0 stands upright, below 0 on the roof |
 | +108h | 4 | Half width of the collision box, 16.16 |
 | +10Ch | 4 | Half height of it |
 | +110h | 4 | Half length of it |
@@ -83,12 +84,14 @@ Some fields have another meaning in the copies, which is said in their rows.
 | +2E8h | 4 | Set to 30h when the car is put back on the road, goes down by 1 per step |
 | +2ECh | 4 | Address of the [car specs](#car-specs) |
 | +2F0h | 4 | Engine speed in revolutions per minute |
+| +2F4h | 4 | State of a slide: 0 none, otherwise 1 to 5, the sign gives the side. In arcade driving the size is the index in the tables of `arcadeSlideTurnTables` |
 | +324h | 8 | Two numbers, the slip of a nearby computer car: in control the sideways speed above `skidSidewaysSpeed`, out of control the whole speed from 15 m/s on, otherwise 0 |
 | +568h | 4 each | Trees of [transform nodes](#transform-node) for three levels of detail |
 | +590h | 4 | Number of contact sounds that follow |
 | +594h | 18h each | Contact sounds of this step, six numbers as given to `addContactSound`. The second (+4) is the sound channel, the fifth (+10h) the strength |
 | +60Ch | 4 | Colour, index in `mapCarColors` and in the table of the [car colours](#car-colour) |
 | +614h | 4 | Number of the palette, low 8 bits |
+| +628h | 4 | Number of the car model from `unusedCarModelNumbers`, 1 to 3. Only copied from car to car, nothing uses it |
 | +660h | 4 | Angle of the moving part of the body, 10000h is a full turn |
 | +664h | 4 | Pitch of the body, added to +0C4h for drawing |
 | +668h | 4 | Roll of the body, the same |
@@ -103,7 +106,7 @@ Proof: `addCarToLists`, `updateCarProgress`, `updatePositionsAndCatchUp`, `close
 `applyDrivingAcceleration`, `setAccelerationInControl`, `setAccelerationOutOfControl`, `createCarShadowEntry`,
 `projectRaisedPoints`, `createPaletteEntry`, `freeCarNodes`, `setResultPositions`, `prepareRaceResults`,
 `saveBestLapRecord`, `runKnockoutStandings`, `getCarShineAlpha`, `shakeCarPartByEngine`, `handleHitsAndCrash`,
-`addPersonalHistoryEntry`, `rankNetworkKnockoutResults`.
+`addPersonalHistoryEntry`, `rankNetworkKnockoutResults`, `applyGravityAndRoadContact`, `updateArcadeSteering`, `updateArcadeEngineAndBrakes`, `buildCarModel`.
 
 ## Computer driving
 
@@ -174,7 +177,9 @@ Proof: `deriveCarSpecs`, `getMaxRpmAndTopSpeed`, `updateSimulationEngine`, `upda
 ## Car setup
 
 What the menus chose for a car, found through +21Ch of the car. The first `drivenCarCount` cars have records of 40h bytes from
-`carSetups`, the others records of 54h bytes from `looseObjectSetups`. Only the first two fields are proven for both.
+`carSetups`, the others records of 54h bytes from `looseObjectSetups`. Of the fields in the table only
++0 to +0Ch are proven for both. For a loose object, `loadLooseObjects` sets +4 to 10h and +8 and +0Ch to 0. Behind them its record has +40h track point, +44h
+place (x, y and z, 4 bytes each) and +50h angle, read from a file of the track.
 
 | Offset | Size | Meaning |
 |---|---|---|
@@ -195,7 +200,7 @@ What the menus chose for a car, found through +21Ch of the car. The first `drive
 
 Proof: `createCars`, `addCarToLists`, `updateCarProgress`, `checkRaceFinished`, `updateSimulationEngine`, `buildCarModel`,
 `applyCarControls`, `applyRaceSettings`, `getOpponentName`, `writePlayerOneSetup`, `updateAxleGripFactors`, `deriveCarSpecs`,
-`updateSimulationCarPhysics`.
+`updateSimulationCarPhysics`, `loadLooseObjects`.
 
 ## List of race settings
 
@@ -211,10 +216,51 @@ starts with the number of the setting, 0 ends the list.
 
 Proof: `buildRaceSettingsList`, `applyRaceSettings`, `writePlayerOneSetup`, `writeKnockoutGrid`.
 
+## Race settings
+
+A block of variables of 5B0h bytes from `currentRaceType` on. The list above fills most of them. The block is copied as a whole into a
+[replay](#replay) and sent in a network game.
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 4 | `currentRaceType`: 0 single race, 1 tournament, 2 knockout |
+| +4 | 4 | `lapCount` |
+| +8 | 4 | `raceSkillLevel`: 0 beginner, 1 advanced |
+| +0Ch | 4 | `arcadeDriving`: 0 simulation, 1 wild or arcade |
+| +10h | 4 | `playMode`: 0 single player, 1 split screen, 2 and above network play |
+| +14h | 4 | `localRacer` |
+| +18h | 4 | `catchUpOption` |
+| +1Ch | 4 | `raceKind`: 0 race, 2 saved replay |
+| +20h, +21h | 1 each | `activeCheats` and `activeCheatsHigh`, one bit each |
+| +24h | 4 | `trackFileNumber` |
+| +28h | 4 | `unusedRaceSetting0B` |
+| +2Ch | 4 | `raceRandomSeed` |
+| +30h | 4 | `trackBackwards` |
+| +34h | 4 | `trackMirrored` |
+| +38h | 4 | `wildDriving` |
+| +3Ch | 4 | `languageNumber` |
+| +40h | 4 | `metricUnits` |
+| +44h | 4 | `startingBestLapTime` |
+| +48h | 4 | `raceWorldViewSize` |
+| +4Ch | 4 | `raceWorldViewShift` |
+| +50h | 4 | `raceCarShineOff`: not 0, no car gets the shine unless `detailLevel` is 0. Nothing sets it |
+| +54h | 4 | `unusedRaceSettingAfterShine`: nothing refers to it |
+| +58h | 4 | `raceHorizonHidden` |
+| +5Ch, +60h | 4 each | `unusedRaceSetting1A` and `unusedRaceSetting1B` |
+| +64h | 4 | `raceInteractiveMusic`, never read |
+| +68h | 4 | `drivenCarCount` |
+| +6Ch | 4 | `playerCount` |
+| +70h | 4 | `computerRacerCount` |
+| +74h | 4 | `raceOpponentCar`, never read |
+| +78h | 40h each | `carSetups`, see [car setup](#car-setup) |
+
+Proof: `applyRaceSettings`, `buildRaceSettingsList`, `saveReplay`, `assignCarDetail`, and the order of the definitions.
+
 ## Settings
 
 The settings as they stand in `config.dat`, 2ACh bytes from `settingsBlock` + 2 on. Most fields have a variable of their own. Proven by
-their offset are those that `copyTournamentSettings` copies, 1 byte each:
+their offset are those that `copyTournamentSettings` copies, 1 byte each. The
+offsets of `displayModeStored`, `detailLevel`, `displayMode` and `serialPortSetting` follow from the order of the definitions.
 
 | Offset | Size | Meaning |
 |---|---|---|
@@ -222,12 +268,16 @@ their offset are those that `copyTournamentSettings` copies, 1 byte each:
 | +0Ah | 1 | `raceType`: 0 single race, 1 tournament, 2 knockout |
 | +0Bh | 1 | `drivingStyle`: 0 simulation, 1 wild, 2 arcade |
 | +10h | 1 | `selectedTrack`: index of the track in the menus |
+| +11h | 1 | `displayModeStored`: 1 when +131h holds a display mode. Otherwise the file is older and has the detail of the cars there |
 | +1Fh | 1 | `selectedCarOne`: car of player one |
 | +20h | 1 | `transmissionOne`: 0 manual, 1 automatic |
 | +21h | 1 each | `carColorsOne`: colour of each car of player one |
 | +5Ah | 1 | `speedUnit` |
+| +130h | 1 | `detailLevel` |
+| +131h | 1 | `displayMode`: 0 integer, 1 bilinear, 2 4:3, 3 any aspect |
+| +1A4h | 1 | `serialPortSetting`: serial port for a game over a cable, 3 by default. The code that opened the port is gone |
 
-Proof: `copyTournamentSettings`.
+Proof: `copyTournamentSettings`, `loadSettings`, `setDefaultSettings`.
 
 ## Standings
 
@@ -380,6 +430,7 @@ The view being drawn is at `currentView`.
 | +44h | 24h | Transposed matrix: turns a vector of the track into one seen from the camera |
 | +68h | 4 | Shift of the view to the right on the screen |
 | +6Ch | 4 | Shift of the view down |
+| +70h | 4 | `unusedViewShift`: third number given to `drawView`, nothing reads it. All calls of `drawView` give 0 for it, for +68h and for +6Ch |
 
 The rectangles of the views on the screen start at `viewRectangleX`, 8 bytes each: x, y, width and height as 16-bit numbers.
 Four of them, in the order of the kinds, belong to player 1, the next four to player 2.
@@ -387,6 +438,24 @@ Four of them, in the order of the kinds, belong to player 1, the next four to pl
 Proof: `drawView`, `setUpView`, `placeViewCamera`, `transformModel`, `drawParticles`, `setViewClipWindow`,
 `setViewProjection`,
 `setViewRectangle`, `getViewRectangle`.
+
+## Car in the view
+
+What `selectVisibleCars` works out about each car for the view being drawn. The records start at `carViewDistance`, 20h bytes for each of 16 cars, in
+the order of `allCars`. Distances are 16.16.
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 4 | `carViewDistance`: rough distance from the camera on the ground, only written |
+| +4 | 4 | `carEdgeTestFirst`: vector from the camera to the car times +44h to +4Ch of the [view](#view), for the test against the edges of the view |
+| +8 | 4 | `carEdgeTestSecond`: the same with +50h to +58h |
+| +0Ch | 4 | `carViewDepth`: distance along the viewing direction |
+| +10h | 4 | `carDetail`: -1 not drawn, 0 the best model, 1, 2 the simplest |
+| +14h | 4 | `unusedCarDepthNumber`: 8 for a depth up to 110 m, 9 beyond. Not set when `detailLevel` is 0 |
+| +18h | 4 | `carNearCamera`: 1 when the car is so near that it is kept without the test against the edges |
+| +1Ch | 4 | `carShineWanted`: 1 when the car is to be drawn a second time with the light texture |
+
+Proof: `selectVisibleCars`, `assignCarDetail`, `drawCar`.
 
 ## Camera
 
@@ -404,21 +473,26 @@ name of their own, which is given here.
 | +28h | 24h | `cameraMatrix`: axes of the camera |
 | +4Ch | 4 | `cameraPitch`: extra angle up or down |
 | +50h | 4 | `cameraTilt`: sideways part of the up direction, used only while a replay runs |
-| +54h | 80h | [Place on the ground](#place-on-the-ground) of the camera |
+| +54h | 80h | `cameraGroundPlace`: [place on the ground](#place-on-the-ground) of the camera, so +60h (`cameraGroundTrackPoint`) is its track point |
 | +0D4h | 4 | `cameraTracksidePlace`: last trackside place used, -1 none |
 | +0D8h | 4 | `cameraFlybyStarted`: 1 once the camera before the start has begun |
 | +0DCh | 4 | `cameraAnimationNumber`: animation that moves the camera before the start or after the finish |
 | +0E0h | 4 | `cameraAnimationSlot`: [animation slot](#animation-slot) of it, -1 none |
 | +0E4h | 4 | `cameraFinishSeen`: 1 once the camera has changed to mode 0Ch |
+| +0E8h | 4 | `cameraOrbitWaitSteps`: updates of the camera of mode 4 since it last turned. At every third one +0ECh goes up by 1 |
 | +0ECh | 4 | `cameraOrbitAngle`: angle of the cameras that circle around the car |
+| +0F0h | 4 | `unusedCameraFlag`: 0 in the modes 0, 1, 8 and 0Bh, 1 in the others. Nothing reads it |
 | +0F4h | 4 | `cameraKeptInBounds`: not 0 when the camera is kept inside the walls and, except in modes 0 and 1, above the ground |
+| +0F8h | 4 | `cameraRecoveryWrongWay`: 1 when the car faced the wrong way (its +288h above 0) as +108h was set, otherwise 0 |
+| +0FCh | 4 | `cameraSlowFollowSteps`: steps left in which the chase camera goes only 0.1 of the way to its place per step instead of 0.2. Set to 32h. Mode 3 counts it down too, but always uses 0.1 |
 | +100h | 4 | `cameraTiltsWithCar`: 0 no, 1 the camera follows the tilt of the car more, 2 less |
 | +104h | 4 | `cameraAimsAtTarget`: not 0 when the camera is turned to the target car |
 | +108h | 4 | `cameraRecoverySteps`: set to 64h when the car stands at a steep angle, for `updateCameraCrashRecovery` |
+| +10Ch | 4 | `tracksideCameraZooms`: not 0 when the trackside camera zooms in on a target more than 6 m away. 1 at the start, bit 0 changes at every new place beside the road |
 
 Proof: `initCameras`, `updateCameras`, `setCameraMode`, `placeViewCamera`, `keepCameraInsideWalls`, `keepCameraAboveGround`,
 `aimCameraAtTargetCar`, `tiltCameraInCar`, `updateCameraOrbit`, `updateCameraChase`, `updateCameraTrackside`,
-`updateCameraFlyby`.
+`updateCameraFlyby`, `updateCameraNearChase`, `updateCameraCrashRecovery`, `updateCameraPauseOrbit`.
 
 ## Automatic replay camera
 
@@ -428,10 +502,11 @@ Proof: `initCameras`, `updateCameras`, `setCameraMode`, `placeViewCamera`, `keep
 |---|---|---|
 | +0 | 4 | `replayAutoCamera`: not 0 when the cameras change by themselves |
 | +4 | 4 | `replayCutStep`: `stepCounter` at the last cut, minus 200h |
+| +8 | 4 | Only set to 0 |
 | +0Ch | 4 | `replayAutoCameraIndex`: index in `replayAutoCameraModes`, 0 to 5 |
 | +10h | 4 | `replayCutWaiting`: 1 when the time of a camera of mode 5 or 6 is over and the cut waits |
 
-Proof: `updateReplayAutoCamera`, `cutToReplayCamera`, `replayInput`, `handleReplayControls`.
+Proof: `updateReplayAutoCamera`, `cutToReplayCamera`, `replayInput`, `handleReplayControls`, `resetReplay`.
 
 ## Place on the ground
 
@@ -537,6 +612,7 @@ records have
 | +8Ch | 4 | Number of the record of that chunk |
 | +90h | 4 | Place in the list of chunks at which the list is cut off, -1 none |
 | +94h | 4 | Value of +90h before the camera entered another chunk, -1 none |
+| +98h | 4 | Address of 24h bytes of memory for the view. `initTrackView` sets their +1Ch and +20h to 0, there is no other use |
 | +9Ch | 4 | Address of the texture table |
 | +0A4h | 4 | View distance of polygons, 16.16 |
 | +0A8h | 4 | View distance of chunks, 16.16 |
@@ -601,6 +677,15 @@ An extra block: +4 type, +6 number of entries (both 16 bits), +8 the entries. Th
 | 11h | +2Ch | Sound object |
 | 12h | +18h | Places of objects |
 | 13h | +14h | Places of objects |
+
+The entries of the road markings (type 9) are points along a line, 4 bytes each. A marking goes from a point to the next one:
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 1 | Vertex of the chunk |
+| +1 | 1 | Track point, counted from the first one of the chunk |
+| +2 | 1 | Kind of the [marking](#road-marking) that starts here, 0FFh none |
+| +3 | 1 | Polygon of the chunk that gives the light. A marking takes its light from the polygons of both its points |
 
 Proof: `readTrackFileTables`, `getChunkInGroup`, `addLoadedChunks`, `readVisibleChunkList`, `findChunkBlock`, `getChunkModel`, `getChunkCorners`,
 `getChunkDataNumber`, `getChunkFirstTrackPoint`, `getModelVertices`, `getModelPolygons`, `listTrackPolygons`, `drawTrackObjects`,
@@ -793,6 +878,7 @@ depth as
 float. Type 21h has the same fields, with 0 at +38h and always 1.0 at +3Ch.
 
 Type 12h (14h bytes): +8 x1, +0Ah y1, +0Ch x2, +0Eh y2 as 16-bit numbers, +10h alpha, red, green, blue.
+`mapTrackLines` has 513 of them for the map: four for each of 128 points of the track, then `mapStartLine`.
 Type 11h: +8 colour (8 bits), then the same four numbers from +0Ah. The colours of the types 11h
 and 13h are pixel values of the draw buffer. They are numbers of the palette only when it has less than 15 bits per pixel, and the
 screen has 16.
@@ -811,7 +897,7 @@ Type 1Ah (0Ch bytes): +8 number of the palette (8 bits). Type 1Bh (10h bytes): +
 (0Ch bytes): +8 a number (8 bits), for type 19h always 1 and not read.
 
 Proof: `installDrawRoutines`, `allocDrawMemory`, `joinDrawLists`, `addHudQuad`, `convertDepth`, `placeRaisedParticleQuad`, `placeParticleQuad`,
-`drawLensSplats`, `pixelToRgb` and the routines in the table of types.
+`drawLensSplats`, `pixelToRgb`, `prepareMapTrack` and the routines in the table of types.
 
 ## .rlf file
 
@@ -843,6 +929,44 @@ No text uses the numbers 5, 6 and 0Ah.
 
 Proof: `buildInstruments`, `buildHudMessage`, `setUpHudPlaces`, `setHudPlacesFromShape`.
 
+## Saved HUD settings
+
+`hudcon.dat` has the 98h bytes from `hudSplitScreen` on, 4 bytes for each field. `setUpHud` takes only +0Ch, +1Ch, +3Ch, +40h and +80h from the
+file, the other fields are the values that stood there when the file was written.
+
+| Offset | Meaning |
+|---|---|
+| +0 | `hudSplitScreen`: 1 in split screen |
+| +0Ch, +10h | `mapShown` for each player |
+| +18h | `hudRivalCar` |
+| +1Ch | `chosenCameraMode` |
+| +20h | `hudMessage` |
+| +24h | `hudMessageArgument`: text |
+| +30h | `hudSpeedFactor` |
+| +34h | `hudBestLapFlashes` |
+| +38h | `hudLastLapFlashes` |
+| +3Ch, +40h | `instrumentsShown` for each player |
+| +44h | `unusedHudField`, always set to 0 |
+| +48h, +4Ch | `wrongWayState` for each player |
+| +50h | `hudLapTime` |
+| +54h | `hudLap` |
+| +58h | `hudLapCount` |
+| +5Ch | `hudRpm` |
+| +60h | `hudMaxRpm` |
+| +64h | `hudGear` |
+| +68h | `hudSpeed` |
+| +6Ch | `hudTopSpeed` |
+| +70h | `hudPosition` |
+| +74h | `hudCarCount` |
+| +78h | `hudBestLapTime` |
+| +80h | `mirrorShown` |
+| +88h | `dashboardCar` |
+| +8Ch | `hudSteering`, from +2E4h of the car. This field and the next two are written and never used |
+| +90h | `hudForwardAcceleration`, from +2ACh of the car |
+| +94h | `hudSidewaysAcceleration`, from +2A4h of the car |
+
+Proof: `setUpHud`, `updateHudValues`, `getCarInstrumentValues`, and the order of the definitions.
+
 ## Road marking
 
 A polygon of a marking on the road, 1Ch bytes, that is cut into strips.
@@ -851,7 +975,7 @@ A polygon of a marking on the road, 1Ch bytes, that is cut into strips.
 |---|---|---|
 | +0 | 4 | Kind, 0 to 9. 5 to 9 are the same shapes as 0 to 4 with other pictures |
 | +4 | 4 | Light of the corners, goes to +20h of the drawing list entry |
-| +8 | 4 | Flags: the bits with the values 2 and 4 choose the picture |
+| +8 | 4 | `roadMarkingFlags`: x + z of a vertex of the chunk at the marking. Only the bits with the values 2 and 4 count, they choose the picture, so a place always has the same one |
 | +0Ch | 10h | Addresses of the four [transformed vertices](#transformed-vertex) |
 
 | Kind | Routine | Strips |
@@ -862,7 +986,7 @@ A polygon of a marking on the road, 1Ch bytes, that is cut into strips.
 | 3, 8 | `addFullAndHalfMarking` | One on each side, the second over half the length |
 | 4, 9 | `addMarkingShortFirstStrip` | One on each side, the first over half the length |
 
-Proof: `addRoadMarkings` and the routines in the table of kinds.
+Proof: `addRoadMarkings`, `transformRoadMarkings` and the routines in the table of kinds.
 
 ## Transform node
 
@@ -1055,6 +1179,34 @@ bits each), +4 extra distance (8 bits, signed). Nothing sets it.
 
 Proof: `selectFont`, `drawText`, `findFontCharacter`, `searchSortedRecords`, `getTextWidthOfLength`, `getKerning`.
 
+## Font state
+
+`currentFontState`, 2Dh numbers of 4 bytes that describe the chosen font and its colours.
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +4, +8 | 4 each | `textX`, `textY`: place of the next text |
+| +0Ch, +10h | 4 each | `fontOriginX`, `fontOriginY`: +10h and +11h of the font |
+| +14h | 4 | `fontBitsPerPixel` |
+| +18h | 4 | `fontBlendingOn`, set to 1 |
+| +1Ch, +20h | 4 each | `fontLineHeightPartOne`, `fontLineHeightPartTwo`: +12h and +13h of the font |
+| +24h | 4 | `fontLineHeight`: their sum |
+| +28h | 4 | `unusedFontLineHeight`: the same number again |
+| +2Ch, +30h | 4 each | `fontTextColor`, `fontBackgroundColor` |
+| +34h | 4 each | `fontShades`: 16 colours from the background to the text |
+| +74h | 4 | `fontCharacterCount` |
+| +78h | 4 | `fontShapeRowBytes` |
+| +7Ch | 4 | `unusedFontNumber`: always 64h |
+| +80h | 4 | `currentFontFile`: address of the font |
+| +84h | 4 | `fontCharacters` |
+| +88h | 4 | `fontShape` |
+| +0A0h | 4 | `textCharacterReader`: routine that takes the next character of a text |
+| +0A4h | 4 | `characterOffsetHook`, set to 0 |
+| +0ACh | 4 | `kerningPairs`, set to 0 |
+| +0B0h | 4 | `copyFontShades`, set to 0 |
+
+Proof: `selectFont`.
+
 ## Font blending
 
 `fontBlendColors` is the address of 1040h bytes for the edges of characters.
@@ -1078,8 +1230,12 @@ For example `mainMenu` and `trackMenu`.
 | +0Ah | 2 | Selected item, 64h none |
 | +0Ch | 4 each | Addresses of the items, 0 at the end |
 
+For the mouse, `setUpMenuMouse` works out a rectangle for each item that can be chosen, `menuMouseAreaCount` in all. They stand in five arrays of
+28h numbers of 16 bits, one behind the other: `menuMouseAreaBottoms`, `menuMouseAreaItems` (number of the item), `menuMouseAreaRights`,
+`menuMouseAreaLefts` and `menuMouseAreaTops`. The last four start 2 bytes behind their label.
+
 Proof: `openMenu`, `runMenus`, `handleMenuKey`, `drawMenuItems`, `skipDisabledMenuItem`, `movePointerToSelectedItem`,
-`runPlainMenu`, `drawNetworkRaceMenu`.
+`runPlainMenu`, `drawNetworkRaceMenu`, `setUpMenuMouse`, `selectMenuItemUnderMouse`.
 
 ## Menu item
 
@@ -1171,6 +1327,9 @@ settings, and
 The kinds are described by `controlKinds`, 0Ch bytes each: +0 name, +4 routine that reads the control, +8 routine called
 when it
 is bound.
+
+`sampleControls` turns the bindings of a player into an input packet of 4 bytes: +0 steering (signed), +1 accelerator, +2 brake, +3 one bit for each
+of the 8 buttons. `localInputPacket` has the one of player 1, `secondLocalInputPacket` behind it the one of player 2 in split screen.
 
 Proof: `packControlBinding`, `resetControls`, `sampleControls`, `clearControls`, `applyRaceSettings`, `bindActionKeys`,
 `readMenuKeyControl`, `calibrateAxisControl`, `prepareAxisControl`, `readButtonControl`,
@@ -1709,6 +1868,9 @@ order.
 
 Numbers 10 to 12 are in the same unit as number 9 and are divided by it.
 
+The colours of the lower edge of the sky stand at `skyBaseBlue`, 17 entries of 4 bytes (blue, green, red), one for each point of the horizon.
+`loadHorizon` copies the first entry to the last one (`lastSkyBaseColour`), which closes the circle.
+
 Proof: `loadHorizon`.
 
 ## Weather tables
@@ -1791,11 +1953,12 @@ Proof: `addLensDrop`, `drawLensSplats`, `moveWeather`.
 | +10h | 0Ch | Place on the track |
 | +1Ch | 0Ch | Movement per update |
 | +28h | 0Ch | Place seen from the camera. A depth (+30h) below 1 m is raised to 1 m when the particle is drawn |
+| +34h | 2 | Set to 0 together with the place seen from the camera |
 | +38h | 4 | x on the screen, float |
 | +3Ch | 4 | y on the screen, float |
 
 Proof: `addParticle`, `updateParticles`, `spinParticle`, `setRandomParticleSpin`, `setRandomParticleVelocity`, `setParticleLifetime`, `drawParticles`,
-`drawParticle`, `placeRaisedParticleQuad`, `placeParticleQuad`.
+`drawParticle`, `placeRaisedParticleQuad`, `placeParticleQuad`, `transformPoints`.
 
 ## Skid mark
 
@@ -1818,14 +1981,16 @@ Proof: `resetSkidMarks`, `addSkidMark`, `drawSkidMarks`, `transformSkidMarkVerti
 |---|---|---|
 | +0 | 4 | Address of the animation, 0 when the slot is free |
 | +4 | 4 | `animationStartStep`: step at which it started, -1 when free |
+| +8 | 4 | `unusedAnimationValue`: set to 0 when the slot is made free, never read |
 | +0Ch | 4 | `animationPlayMode`: 2 play once, other values repeat |
 | +10h | 4 | `animationFlags`: bit 0 turns the pose by a quarter |
+| +14h | 4 | `animationThirdSetting`: 0 from `startAnimation`, for an object that a car knocks over the direction of the hit in 1/256 of a turn, signed. Nothing reads it |
 
 An animation: +4 number of poses and +6 steps for each pose (16 bits each; 6 steps when it is not 1 to 400), then from +8 the
 poses of 14h bytes: place (0Ch) and turn (8). The turn is a quaternion: x, y, z and w as 16-bit numbers, 4000h is 1.0.
 
 Proof: `startAnimation`, `stopAnimation`, `getAnimationPose`, `isAnimationPlaying`, `interpolateAnimationPose`,
-`getAnimationProgress`, `makeMatrixFromQuaternion`, `interpolateRotationAndPlace`.
+`getAnimationProgress`, `makeMatrixFromQuaternion`, `interpolateRotationAndPlace`, `clearAnimationSlots`, `setAnimationPlayback`, `hitChunkObject`.
 
 ## Sound options
 
@@ -2032,9 +2197,9 @@ Proof: `playPatlPatch`, `preparePatch`, `getPatlSoundFormat`.
 | Offset | Size | Meaning |
 |---|---|---|
 | +0 | 4 | Handle of the sound, -1 none |
-| +4 | 4 | `soundChannelNumbers`: number of the sound in its bank, -1 none |
+| +4 | 4 | `soundChannelNumbers`: number of the sound in its bank, -1 none. For the lasting sounds of a player car: 0 engine under load, 1 engine without load, and 0 in the general bank for the noise of the speed |
 
-Proof: `playOnSoundChannel`, `stopSoundChannel`.
+Proof: `playOnSoundChannel`, `stopSoundChannel`, `startEngineSounds`.
 
 ## Sound voice
 
@@ -2110,7 +2275,7 @@ Proof: `startPatchPart`, `allocateSoundVoices`, `updateVoiceVolume`, `updateSoun
 
 ## Mixer voice
 
-`dword_5A179C`, 10h records of 0DE4h bytes: what the mixer needs for each [sound voice](#sound-voice). The mixer has two sets of routines, one that works with
+`mixerVoices`, 10h records of 0DE4h bytes: what the mixer needs for each [sound voice](#sound-voice). The mixer has two sets of routines, one that works with
 numbers of 16 bits when `cpuHasMmx` is set and one that works with floats.
 
 | Offset | Size | Meaning |
@@ -2121,6 +2286,7 @@ numbers of 16 bits when `cpuHasMmx` is set and one that works with floats.
 | +4, +5 | 1 each | Level left and right to reach |
 | +6, +7 | 1 each | Step towards it, 1 or -1 |
 | +8 | 1 | Resulting level in the echo, 0 none |
+| +9 | 1 | Set to 0FFh when the voice starts, meaning not known |
 | +0Ch | | [Sample reader](#sample-reader), up to 0D54h bytes |
 | +0D60h | 4 | Its address |
 | +0D64h | | [Resampler](#resampler), up to 2Ch bytes |
@@ -2264,7 +2430,7 @@ A car sound:
 | +0 | 4 | The car, 0 none |
 | +4 | 4 | Distance at the last update, -1 unknown |
 | +8 | 4 | Factor of the pitch by the movement (Doppler effect), 16.16 |
-| +0Ch | 4 | Change of the distance |
+| +0Ch | 4 | Change of the distance times 32 |
 | +10h | 4 | Step of the last update |
 | +1Ch | 4 | Sound channel of the engine, -1 none |
 
@@ -2276,7 +2442,8 @@ Proof: `findCarsToHear`, `getDopplerFactor`, `resetCarSoundSources`, `resetCarSo
 
 | Offset | Size | Meaning |
 |---|---|---|
-| +0 | 5B0h | Race settings, copied from `currentRaceType`. When a replay is loaded, the 2Ch bytes from `languageNumber` keep their current values |
+| +0 | 5B0h | [Race settings](#race-settings), copied from `currentRaceType`. When a replay is loaded, the 2Ch bytes from `languageNumber` keep their current values |
+| +1Ch | 4 | `replayFileRaceKind`: `raceKind` in these settings. `saveReplay` always sets it to 2 |
 | +5B0h | 4 | `replayFileLength`: number of steps |
 | +5B4h | 1E000h | `replayData`: packed input |
 
@@ -2296,6 +2463,21 @@ as they are. A length of 0 where a block should start ends the replay.
 
 Proof: `saveReplay`, `setUpReplay`, `recordInput`, `replayInput`, `packReplayBlock`, `unpackReplayBlock`, `packRunLengths`,
 `unpackRunLengths`.
+
+## Picture of the replay panel
+
+`replayPanelPictures`, 18h bytes for each picture that `addReplayPanelPicture` can add to the panel.
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 4 | `replayPanelPictures`: x in the texture |
+| +4 | 4 | `replayPanelPictureTextureY`: y in the texture |
+| +8 | 4 | `replayPanelPictureWidth`: width |
+| +0Ch | 4 | `replayPanelPictureHeight`: height |
+| +10h | 4 | `replayPanelPictureX`: x on the screen |
+| +14h | 4 | `replayPanelPictureY`: y on the screen |
+
+Proof: `addReplayPanelPicture`.
 
 ## Network message
 
@@ -2377,6 +2559,7 @@ Proof: `sendPlayerSettings`, `receivePlayerSettings`, `drawNetworkPlayers`, `sta
 | Offset | Size | Meaning |
 |---|---|---|
 | +4 | 4 | 0 not connected. With TCP 1, in the packet layer the updates left until the connection counts as lost |
+| +8 | 4 | Set to 0 by `connectPacketSession`, no use found |
 | +0Ch | 4 | Address of the driver, `tcpConnectionDriver` or `packetConnectionDriver`: +0 kind, then the routines +4 open, +8 send, +0Ch update (0 none), +10h close |
 | +10h | 4 | Data of the driver: [TCP send buffer](#tcp-listener) or [packet layer record](#packet-layer) |
 | +14h | 4 | Routine asked while the connection is being opened. Another result than 0 ends the wait |
@@ -2386,13 +2569,13 @@ Proof: `sendPlayerSettings`, `receivePlayerSettings`, `drawNetworkPlayers`, `sta
 | +24h | 4 | Packet layer: updates until a confirmation is sent alone, first value of +2Ch of its record. `openConnection` sets this field and the next two to 2, 4 and 6, `setUpConnection` to a quarter of `ticksPerSecond`, a [packet session](#packet-session) to 1/30, 1/15 and 1/15 of it |
 | +28h | 4 | Packet layer: updates until a request to send a packet again is repeated |
 | +2Ch | 4 | Packet layer: updates until a data packet is sent again |
-| +30h | 14h | TCP: address of the other side |
+| +30h | 14h | TCP: address of the other side: +0 the number 2, +2 port (2 bytes each), +4 (+34h of the connection) IP address |
 | +44h | 4 | TCP: socket, -1 none. Packet session: 0 not connected, below 0 nothing received yet, 1 data received |
 | +48h | 4 | [Session](#network-session) |
 
 Proof: `setConnectionCallbacks`, `openTcpConnection`, `closeTcpConnection`, `dropTcpConnection`, `receiveTcpPacket`, `addTcpConnectionToSelect`,
 `openPacketConnection`, `updatePacketConnection`, `dropPacketConnection`, `getPacketConfirmation`, `sendControlPacket`, `sendDataPacket`,
-`runTcpListener`, `openConnection`, `updateConnection`, `setUpConnection`, `connectPacketSession`, `connectPacketLink`, `readPacketLink`, `writePacketLink`.
+`runTcpListener`, `openConnection`, `updateConnection`, `setUpConnection`, `connectPacketSession`, `connectPacketLink`, `readPacketLink`, `writePacketLink`, `resolveTcpAddress`.
 
 ## Network session
 
