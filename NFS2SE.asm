@@ -264,7 +264,7 @@ loc_4010F9:
 	mov [esp+0Ch], eax
 	call beginMenuFrame
 	call presentMenuFrame
-	call unknown_libname_4 ; Watcom v9-*1.5 32bit NT runtime
+	call selectScreenDrawBuffer
 	xor ebx, ebx
 	mov eax, [esp+52h]
 	mov edx, [edx+20h]
@@ -6732,7 +6732,7 @@ loc_405A3F:
 	mov dword [screenshotNumber], edx
 	call sprintf_
 	add esp, 0Ch
-	call unknown_libname_4 ; Watcom v9-*1.5 32bit NT runtime
+	call selectScreenDrawBuffer
 	mov eax, esp
 	call saveTgaPicture
 	call deselectDrawBuffer
@@ -10100,7 +10100,7 @@ blackenMenuScreen: ;SUBROUTINE
 	call rgbToPixel
 	call fillClipRectangle
 	call deselectDrawBuffer
-	call unknown_libname_4 ; Watcom v9-*1.5 32bit NT runtime
+	call selectScreenDrawBuffer
 	mov eax, 0FF000000h
 	call rgbToPixel
 	call fillClipRectangle
@@ -31906,7 +31906,7 @@ loc_4198C8:
 	xor ecx, ecx
 	call showMessageBox
 	mov word [connectionLostMessageDue], cx
-	call sub_48A2B4
+	call closeAllConnections
 
 loc_419911:
 	mov esi, [esp+4F50h]
@@ -34384,7 +34384,7 @@ loc_41B957:
 	call rgbToPixel
 	call fillClipRectangle
 	call deselectDrawBuffer
-	call unknown_libname_4 ; Watcom v9-*1.5 32bit NT runtime
+	call selectScreenDrawBuffer
 	mov eax, 0FF000000h
 	shl edx, 5
 	call rgbToPixel
@@ -34921,7 +34921,7 @@ loc_41C124:
 	call rgbToPixel
 	call fillClipRectangle
 	call deselectDrawBuffer
-	call unknown_libname_4 ; Watcom v9-*1.5 32bit NT runtime
+	call selectScreenDrawBuffer
 	mov eax, 0FF000000h
 	call rgbToPixel
 	call fillClipRectangle
@@ -36633,7 +36633,7 @@ closeTcpConnection: ;SUBROUTINE
 	mov esi, eax
 	mov edx, eax
 	mov eax, activeConnections
-	call sub_48BC18
+	call removeFromList
 	test eax, eax
 	jz loc_41E1EC
 	push ecx
@@ -36650,7 +36650,7 @@ closeTcpConnection: ;SUBROUTINE
 loc_41E1EC:
 	mov eax, closedConnections
 	mov edx, esi
-	call sub_48BC18
+	call removeFromList
 	test eax, eax
 	jz loc_41E215
 	mov eax, [esi+10h]
@@ -36913,7 +36913,7 @@ loc_41E49A:
 	lea ebx, [edi+20h]
 	lea edx, [esi+30h]
 	mov eax, [esi+48h]
-	call sub_48B2F0
+	call areSessionAddressesEqual
 	test eax, eax
 	jnz loc_41E45D
 
@@ -37100,7 +37100,7 @@ loc_41E6A5:
 	mov ebx, esp
 	mov edx, addTcpConnectionToSelect
 	mov eax, activeConnections
-	call sub_48BFFC
+	call visitLockedListEntries
 	mov eax, dword [surfaceAndSocketLock]
 	call enterCriticalSection
 	mov eax, dword [surfaceAndSocketLock]
@@ -37293,7 +37293,7 @@ dropTcpConnection: ;SUBROUTINE
 	mov dword [ebx+44h], 0FFFFFFFFh
 	mov eax, activeConnections
 	mov edx, ebx
-	call sub_48BC18
+	call removeFromList
 	test eax, eax
 	jnz loc_41E919
 	pop edx
@@ -37658,7 +37658,7 @@ closePacketConnection: ;SUBROUTINE
 loc_41EC5B:
 	mov eax, activeConnections
 	mov edx, edi
-	call sub_48BC18
+	call removeFromList
 	test eax, eax
 	jz loc_41ED01
 	cmp dword [edi+4], 0
@@ -37714,7 +37714,7 @@ loc_41ECDC:
 loc_41ECE8:
 	mov eax, closedConnections
 	mov edx, edi
-	call sub_48BC18
+	call removeFromList
 	test eax, eax
 	jnz loc_41ED16
 
@@ -37850,11 +37850,11 @@ loc_41EE0C:
 	mov edx, countDownPacketWait
 	mov ebx, esi
 	mov eax, edi
-	call sub_48BFFC
+	call visitLockedListEntries
 	mov edx, sendPacketWhenDue
 	mov ebx, esi
 	mov eax, edi
-	call sub_48BF74
+	call visitListEntries
 	mov eax, [esi+2Ch]
 	lea edx, [eax-1]
 	mov [esi+2Ch], edx
@@ -38082,7 +38082,7 @@ loc_41F0AD:
 	mov eax, [esi+18h]
 	mov [esi+10h], edi
 	mov [esp+4], eax
-	mov dword [esi+18h], sub_48A130
+	mov dword [esi+18h], returnZeroForConnection
 	mov eax, [esp+14h]
 	mov [edi], esi
 	mov [edi+8], eax
@@ -38406,11 +38406,11 @@ loc_41F47C:
 loc_41F49D:
 	mov eax, activeConnections
 	mov edx, esi
-	call sub_48BC18
+	call removeFromList
 	mov eax, closedConnections
 	mov edx, esi
 	mov ebp, [esp+0Ch]
-	call sub_48BC18
+	call removeFromList
 	test ebp, ebp
 	jz loc_41F4CB
 	mov eax, edi
@@ -38468,7 +38468,7 @@ loc_41F540:
 	mov [ebp-10h], eax
 	mov eax, [ebp-14h]
 	mov edx, [edi+70h]
-	call sub_48BF0C
+	call takeFromListByKey
 	mov esi, eax
 	test eax, eax
 	jz loc_41F5D7
@@ -38511,7 +38511,7 @@ loc_41F57E:
 	call insertSortedInList
 	mov eax, [ebp-0Ch]
 	mov edx, [edi+70h]
-	call sub_48BF0C
+	call takeFromListByKey
 	mov esi, eax
 	test eax, eax
 	jnz loc_41F558
@@ -38522,7 +38522,7 @@ loc_41F5D7:
 	cmp byte [edi+0Eh], 0
 	jnz loc_41F6C1
 	lea eax, [edi+94h]
-	call sub_48BCC0
+	call getFirstListKey
 	cmp eax, 0FFFFFFFFh
 	jz loc_41F6BA
 	cmp eax, [edi+70h]
@@ -38557,7 +38557,7 @@ loc_41F642:
 loc_41F647:
 	lea eax, [edi+78h]
 	xor edx, edx
-	call sub_48BD74
+	call getListEntry
 	test eax, eax
 	jnz loc_41F6E3
 
@@ -38916,7 +38916,7 @@ loc_41F936:
 	lea ebx, [edi+78h]
 	mov edx, eax
 	mov eax, ebx
-	call sub_48BF0C
+	call takeFromListByKey
 	mov [esp+0Ch], eax
 	mov byte [edi+0Eh], 0
 	test eax, eax
@@ -39006,7 +39006,7 @@ dropPacketConnection: ;SUBROUTINE
 loc_41FA28:
 	mov eax, activeConnections
 	mov edx, [edi]
-	call sub_48BC18
+	call removeFromList
 	test eax, eax
 	jz loc_41FAA6
 	mov ebx, dword [packetLogLevel]
@@ -39085,14 +39085,14 @@ resendRequestedPacket: ;SUBROUTINE
 	mov esi, eax
 	lea ecx, [eax+54h]
 	mov eax, ecx
-	call sub_48BCC0
+	call getFirstListKey
 	mov ebx, 7Fh
 	and edx, 0FFh
 	call expandPacketNumber
 	mov [esp], eax
 	mov edx, eax
 	mov eax, ecx
-	call sub_48BDB8
+	call findInListByKey
 	mov edi, eax
 	test eax, eax
 	jz loc_41FB15
@@ -39155,7 +39155,7 @@ loc_41FB87:
 
 loc_41FB8D:
 	mov eax, ecx
-	call sub_48BCC0
+	call getFirstListKey
 	cmp eax, [esi+34h]
 	jbe loc_41FBE2
 
@@ -39516,7 +39516,7 @@ getPacketConfirmation: ;SUBROUTINE
 	sub esp, 4
 	mov edx, eax
 	add eax, 78h
-	call sub_48BCC0
+	call getFirstListKey
 	mov [esp], eax
 	cmp eax, 0FFFFFFFFh
 	jz loc_41FEF9
@@ -39594,7 +39594,7 @@ setPacketChecksum: ;SUBROUTINE
 	mov al, [eax+5]
 	mov [ecx+4], al
 	mov eax, ecx
-	call sub_48EBE0
+	call calculateCrc16
 	mov edx, eax
 	sar eax, 8
 	mov [ecx+5], dl
@@ -44566,22 +44566,22 @@ loc_424344:
 	call suspendMenuGraphics
 	lea edx, [esp+4]
 	lea eax, [esp+4]
-	call sub_493728
+	call measureReadSpeed
 	mov edx, 2000h
 	mov eax, 80000h
 	mov ebx, dword [allocationFlags]
-	call sub_493718
+	call createUncheckedChunkStream
 	mov ebx, 40000h
 	mov edx, 0FFFF0000h
 	mov ecx, dword [allocationFlags]
 	mov esi, eax
 	mov edi, eax
 	mov eax, 53430000h
-	call sub_493E90
+	call createSecondStream
 	lea edx, [esp+4]
 	mov ebp, eax
 	mov eax, esi
-	call sub_493BB4
+	call startStreamFile
 	mov eax, dword [tickCount]
 	mov dword [movieProgressTick], eax
 
@@ -44630,13 +44630,13 @@ loc_424407:
 	push ecx
 	mov eax, ebp
 	mov ecx, 40000h
-	call sub_495780
+	call prebufferStream
 	mov dword [movieSoundStartResult], eax
 	cmp eax, 2
 	jle loc_42459D
 	mov edx, 0FFFFFFFFh
 	mov eax, 0Fh
-	call sub_495854
+	call playPrebufferedStream
 	mov ecx, eax
 	mov eax, dword [tickCount]
 	mov dword [movieProgressTick], eax
@@ -44651,7 +44651,7 @@ loc_42447A:
 	cmp ebx, eax
 	jnz loc_424598
 	call runPeriodicTasks
-	call sub_4958A0
+	call getStreamBlocksPlayed
 	cmp eax, dword [movieSoundPosition]
 	jle loc_4244B7
 	mov dword [movieSoundPosition], eax
@@ -44686,7 +44686,7 @@ loc_4244C4:
 loc_4244FC:
 	mov edx, esi
 	mov eax, edi
-	call sub_495500
+	call giveBackStreamChunk
 	mov edx, dword [movieFramesShown]
 	inc edx
 	mov esi, ebx
@@ -44734,7 +44734,7 @@ loc_42458D:
 	jmp loc_4244FC
 
 loc_424598:
-	call sub_495990
+	call closeStreamPlayer
 
 loc_42459D:
 	xor eax, eax
@@ -44755,7 +44755,7 @@ loc_4245B7:
 	jz loc_4245DD
 	mov edx, eax
 	mov eax, ebp
-	call sub_495500
+	call giveBackStreamChunk
 
 loc_4245DD:
 	test esi, esi
@@ -44783,7 +44783,7 @@ loc_4245EA:
 	call decodeMovieFrame
 	call showMovieFrame
 	mov eax, edi
-	call sub_495500
+	call giveBackStreamChunk
 	mov ebx, dword [movieFramesShown]
 	inc ebx
 	xor esi, esi
@@ -44810,7 +44810,7 @@ loc_42466C:
 loc_424675:
 	call freeMovieBuffers
 	mov eax, edi
-	call sub_4939AC
+	call freeChunkStream
 	call resumeMenuGraphics
 	call emptyKeyQueue
 	mov eax, dword [movieStopRequested]
@@ -44850,19 +44850,19 @@ loc_4246BF:
 loc_4246C4:
 	mov edx, eax
 	mov eax, ecx
-	call sub_495500
+	call giveBackStreamChunk
 	xor eax, eax
 	pop edx
 	pop ecx
 	ret
 ;getNextMovieFrame endp
 
-;Takes the next chunk from a stream, eax = stream, returns its address, 0 when there is none now, or -1 when sub_49558C says that the stream is over
+;Takes the next chunk from a stream, eax = stream, returns its address, 0 when there is none now, or -1 when isStreamAtEnd says that the stream is over
 getNextMovieChunk: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, eax
-	call sub_4953DC
+	call takeStreamChunk
 	cmp eax, 0FFFFFFFFh
 	jz loc_4246F2
 	test eax, eax
@@ -44876,7 +44876,7 @@ loc_4246F2:
 loc_4246F5:
 	mov edx, eax
 	mov eax, ecx
-	call sub_49558C
+	call isStreamAtEnd
 	test eax, eax
 	jz loc_4246F2
 	mov eax, 0FFFFFFFFh
@@ -44946,11 +44946,11 @@ decodeMovieFrame: ;SUBROUTINE
 	mov ebx, [eax+14h]
 	add eax, 18h
 	sar ebx, 10h
-	call sub_492A1C
+	call prepareAndUnpackMovieCodes
 	mov eax, [ecx+12h]
 	sar eax, 10h
 	xor esi, esi
-	call sub_4929D4
+	call setMovieQuantisation
 	mov edx, dword [movieWidth]
 	xor ebp, ebp
 	test edx, edx
@@ -44978,7 +44978,7 @@ loc_424911:
 	mov eax, dword [movieFrameCodes]
 	add eax, edi
 	add ecx, 10h
-	call sub_492A40
+	call decodeMovieBlock
 	mov edi, dword [movieHeight]
 	add esi, eax
 	cmp ecx, edi
@@ -45607,7 +45607,7 @@ loc_425170:
 	mov eax, edi
 	mov edx, ecx
 	inc esi
-	call sub_4967E0
+	call drawClippedLine
 	cmp si, 0Ah
 	jle loc_425170
 	mov esi, 1
@@ -45627,7 +45627,7 @@ loc_4251C7:
 	mov ecx, edi
 	mov eax, ebx
 	inc esi
-	call sub_4967E0
+	call drawClippedLine
 	cmp si, 0Ah
 	jl loc_4251C7
 	mov eax, 0FFFFFF50h
@@ -46360,7 +46360,7 @@ loc_425BB0:
 	call __CHP
 	fistp dword [esp+0C8h]
 	mov eax, [esp+0C8h]
-	call sub_4967E0
+	call drawClippedLine
 	mov ecx, [esp+0D4h]
 	dec ecx
 	mov [esp+0D4h], cx
@@ -47403,7 +47403,7 @@ loc_4268F8:
 	mov edx, 6Dh
 	mov eax, [esi+20h]
 	xor ebx, ebx
-	call sub_49A118
+	call convertShape
 	push 0
 	mov ebx, eax
 	add eax, 10h
@@ -47535,7 +47535,7 @@ drawSmallShape: ;SUBROUTINE
 	push 20h
 	xor edx, edx
 	mov eax, edi
-	call sub_49A4A0
+	call drawShapeScaled
 	fild word [edi+4]
 	fild word [edi+6]
 	mov edx, 0FFFFFFFFh
@@ -47942,7 +47942,7 @@ loc_42706F:
 	mov edx, 6Dh
 	xor ebx, ebx
 	mov eax, [eax+20h]
-	call sub_49A118
+	call convertShape
 	push 0
 	mov dword [menuFontPageShape], eax
 	add eax, 10h
@@ -48005,7 +48005,7 @@ addMenuFontCharacter: ;SUBROUTINE
 	mov ecx, 1
 	mov eax, [eax+20h]
 	xor ebp, ebp
-	call sub_49A118
+	call convertShape
 	push ebp
 	mov dword [menuFontPageShape], eax
 	add eax, 10h
@@ -49177,7 +49177,7 @@ loc_427F48:
 	mov edx, 6Dh
 	xor ebx, ebx
 	mov eax, [eax+20h]
-	call sub_49A118
+	call convertShape
 	push 0
 	mov ebx, eax
 	add eax, 10h
@@ -50127,7 +50127,7 @@ closeGraphicsWindow: ;SUBROUTINE
 loc_428A46:
 	push edx
 	push ecx
-	call sub_4972BC
+	call shutDownGlide
 	test ebx, ebx
 	jz loc_428A61
 	call closeGameWindow
@@ -50249,7 +50249,7 @@ loc_428C95:
 
 loc_428C9A:
 	mov eax, ecx
-	call sub_49AFA0
+	call setScreenSize
 	cmp dword [graphicsInitialised], 0
 	jnz loc_428CE0
 	test byte [graphicsFlags], 1
@@ -50308,7 +50308,7 @@ loc_428D54:
 	xor edx, edx
 	mov eax, edi
 	mov dword [graphicsInitialised], edi
-	call sub_49AE90
+	call setUpScreenDrawBuffer
 	cmp edi, dword [screenBufferCount]
 	jl loc_428DEB
 	mov eax, 1
@@ -50355,7 +50355,7 @@ loc_428DEB:
 	mov ebx, secondScreenDrawBuffer
 	mov eax, 2
 	xor edx, edx
-	call sub_49AE90
+	call setUpScreenDrawBuffer
 	mov eax, 1
 	pop ebp
 	pop edi
@@ -52767,7 +52767,7 @@ drawColouredLine: ;SUBROUTINE
 loc_42A87B:
 	push flt_4D5214
 	push flt_4D51F4
-	call sub_498EE0
+	call submitLine
 	add esp, 8
 	pop ebp
 	pop esi
@@ -52785,7 +52785,7 @@ loc_42A894:
 	jmp loc_42A87B
 ;drawColouredLine endp
 
-;Draws a line, entry type 17 of the draw list, no routine is known that makes one. eax = entry, +8 colour (8 bits) as a pixel value of the current draw buffer, converted by sub_49B2E0, 16 bits each: +0Ah x1, +0Ch y1, +0Eh x2, +10h y2
+;Draws a line, entry type 17 of the draw list, no routine is known that makes one. eax = entry, +8 colour (8 bits) as a pixel value of the current draw buffer, converted by pixelToRgb, 16 bits each: +0Ah x1, +0Ch y1, +0Eh x2, +10h y2
 drawPixelValueLine: ;SUBROUTINE
 	push ebx
 	push ecx
@@ -52811,7 +52811,7 @@ drawPixelValueLine: ;SUBROUTINE
 	fild dword [esp]
 	mov al, [edx+8]
 	fstp dword [flt_4D51B8]
-	call sub_49B2E0
+	call pixelToRgb
 	mov esi, dword [drawOriginX]
 	mov edi, dword [drawOriginY]
 	mov ebp, dword [selectedTexture]
@@ -52835,7 +52835,7 @@ drawPixelValueLine: ;SUBROUTINE
 loc_42A941:
 	push flt_4D51D4
 	push flt_4D51B4
-	call sub_498EE0
+	call submitLine
 	add esp, 4
 	pop ebp
 	pop edi
@@ -52962,7 +52962,7 @@ loc_42AAAC:
 	jmp loc_42AA88
 ;drawColouredQuad endp
 
-;Draws a quad of one colour, entry type 19 of the draw list, no routine is known that makes one. eax = entry, +8 x and y of four corners, +28h colour (8 bits) as a pixel value of the current draw buffer, converted by sub_49B2E0
+;Draws a quad of one colour, entry type 19 of the draw list, no routine is known that makes one. eax = entry, +8 x and y of four corners, +28h colour (8 bits) as a pixel value of the current draw buffer, converted by pixelToRgb
 drawPixelValueQuad: ;SUBROUTINE
 	push ebx
 	push ecx
@@ -52974,7 +52974,7 @@ drawPixelValueQuad: ;SUBROUTINE
 	mov edx, eax
 	xor eax, eax
 	mov al, [edx+28h]
-	call sub_49B2E0
+	call pixelToRgb
 	mov ecx, dword [drawOriginX]
 	mov dword [pixelValueQuadCorner1Colour], eax
 	mov dword [pixelValueQuadCorner2Colour], eax
@@ -57211,12 +57211,12 @@ setCloudPointHeight: ;SUBROUTINE
 	mov eax, [edx+8]
 	mov [esp+8], eax
 	mov eax, esp
-	call sub_49C264
+	call getFloatVectorLength
 	fmul qword [dbl_4CA214]
 	fmul qword [dbl_4CA21C]
 	sub esp, 4
 	fstp dword [esp]
-	call sub_49C2C4
+	call getCosineOfTurns
 	fmul dword [cloudDomeHeight]
 	fadd dword [cloudDomeOffset]
 	fstp dword [edx+4]
@@ -59574,7 +59574,7 @@ shutDownGame: ;SUBROUTINE
 	call endThread
 	call shutDownForceFeedback
 	call sub_421980
-	call sub_4972BC
+	call shutDownGlide
 	jmp ExitProcess0
 ;shutDownGame endp
 
@@ -59589,13 +59589,13 @@ startUpGame: ;SUBROUTINE
 	mov edx, 0A00000h
 	mov eax, 3E8h
 	mov ebx, 10h
-	call sub_49CABC
+	call initGameMemoryPlain
 	mov edx, 280h
 	mov dword [gameMemorySize], eax
 	mov dword [screenBitsPerPixel], ebx
 	mov dword [screenWidth], edx
 	mov dword [screenHeight], ecx
-	call sub_49D020
+	call setUpGraphicsAndInput
 	mov edx, sub_430760
 	mov eax, 1
 	push answerPowerBroadcast
@@ -59700,7 +59700,7 @@ loadBrightness: ;SUBROUTINE
 	add esp, 0Ch
 	lea edx, [esp+100h]
 	mov eax, esp
-	call sub_49C628
+	call readWholeFilePlain
 	test eax, eax
 	jz loc_4307CA
 	mov ecx, [esp+100h]
@@ -80314,7 +80314,7 @@ loc_4405A8:
 	add esp, 18h
 	xor edx, edx
 	lea eax, [ebp-2]
-	call sub_49D984
+	call loadUnpackedFile
 	mov dword [advisedSpeeds], eax
 	test eax, eax
 	jz loc_44064E
@@ -80322,7 +80322,7 @@ loc_4405A8:
 loc_4405DA:
 	lea eax, [ebp+3Eh]
 	xor edx, edx
-	call sub_49D984
+	call loadUnpackedFile
 	mov dword [advisedLanes], eax
 	test eax, eax
 	jz loc_440692
@@ -82886,10 +82886,10 @@ setUpTunnelEcho: ;SUBROUTINE
 	mov ebx, 14h
 	mov edx, 7Fh
 	xor eax, eax
-	call sub_49DB40
+	call setEcho
 	xor edx, edx
 	xor eax, eax
-	call sub_49DBA8
+	call setReverbLevel
 	pop edx
 	pop ecx
 	pop ebx
@@ -82920,7 +82920,7 @@ loc_442174:
 loc_442194:
 	xor edx, edx
 	xor eax, eax
-	call sub_49DBA8
+	call setReverbLevel
 	call resetRaceSounds
 	pop edx
 	ret
@@ -82949,7 +82949,7 @@ loc_4421C4:
 loc_4421DF:
 	xor edx, edx
 	xor eax, eax
-	call sub_49DBA8
+	call setReverbLevel
 	pop edx
 	ret
 ;silenceRace endp
@@ -83584,7 +83584,7 @@ loc_4427F6:
 	mov edx, 7Fh
 	xor eax, eax
 	mov cl, 1
-	call sub_49DBA8
+	call setReverbLevel
 	mov byte [tunnelEchoOn], cl
 
 loc_442827:
@@ -84722,7 +84722,7 @@ loc_443705:
 	jz loc_442838
 	xor edx, edx
 	xor eax, eax
-	call sub_49DBA8
+	call setReverbLevel
 	xor dl, dl
 	mov byte [tunnelEchoOn], dl
 	jmp loc_442838
@@ -88543,7 +88543,7 @@ loc_445E1C:
 	jz loc_445E33
 	xor eax, eax
 	mov al, bl
-	call sub_49DF4C
+	call setMusicChoiceLevel
 	mov byte [byte_4D5A05], bl
 
 loc_445E33:
@@ -88555,11 +88555,11 @@ loc_445E33:
 	mov bl, 1
 	mov eax, edx
 	mov byte [byte_4D5BE2], bl
-	call sub_49DF64
+	call requestMusicPart
 	xor eax, eax
 	xor edx, edx
 	mov al, byte [byte_4D5A04]
-	call sub_49DF64
+	call requestMusicPart
 
 loc_445E6F:
 	mov eax, esi
@@ -88869,7 +88869,7 @@ loc_44620E:
 	xor edx, edx
 	mov al, bl
 	mov byte [byte_4D5A04], bl
-	call sub_49DF64
+	call requestMusicPart
 	mov esp, ebp
 	pop ebp
 	pop edi
@@ -88884,7 +88884,7 @@ loc_446234:
 	mov byte [byte_4D5A04], dl
 	mov al, dl
 	xor edx, edx
-	call sub_49DF64
+	call requestMusicPart
 	mov esp, ebp
 	pop ebp
 	pop edi
@@ -88925,7 +88925,7 @@ loc_44628B:
 	xor edx, edx
 	mov al, bl
 	mov byte [byte_4D5A04], bl
-	call sub_49DF64
+	call requestMusicPart
 	mov esp, ebp
 	pop ebp
 	pop edi
@@ -89022,7 +89022,7 @@ loc_446363:
 loc_446379:
 	xor edx, edx
 	xor eax, eax
-	call sub_49DBA8
+	call setReverbLevel
 	jmp loc_44633E
 ;shutDownRaceSounds endp
 
@@ -89085,14 +89085,14 @@ loadFileOrAbort: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ecx, eax
-	call sub_49E380
-	call sub_49E3E0
+	call getFileSizePlain
+	call allocateGuardedMemory
 	mov ebx, eax
 	test eax, eax
 	jz loc_446462
 	mov edx, ebx
 	mov eax, ecx
-	call sub_49C618
+	call readWholeFileInto
 	mov eax, ebx
 	pop ecx
 	pop ebx
@@ -89111,7 +89111,7 @@ loc_446462:
 	pop esi
 	mov edx, ebx
 	mov eax, ecx
-	call sub_49C618
+	call readWholeFileInto
 	mov eax, ebx
 	pop ecx
 	pop ebx
@@ -89317,7 +89317,7 @@ getModelHeading: ;SUBROUTINE
 	sub ebx, edx
 	mov eax, ecx
 	mov edx, ebx
-	call sub_49E630
+	call getPreciseAngleOfVector
 	sub eax, 4000h
 	sar eax, 8
 	pop edx
@@ -89404,7 +89404,7 @@ loc_44688F:
 	mov eax, [ecx+0A8h]
 	sar edx, 8
 	sar eax, 8
-	call sub_49E630
+	call getPreciseAngleOfVector
 	sar eax, 8
 	movsx ecx, al
 	mov [esi+1], al
@@ -90003,7 +90003,7 @@ loc_446FA7:
 	push ecx
 	push ebx
 	mov eax, edx
-	call sub_49E4F0
+	call getShapeCount
 	xor ecx, ecx
 	push 0
 	mov ebx, dword [trackPicturesLoaded]
@@ -90149,7 +90149,7 @@ loc_4470DB:
 
 loc_4470F6:
 	mov eax, esi
-	call sub_49E4F0
+	call getShapeCount
 	cmp edi, eax
 	jl loc_44713F
 	mov edx, aPal ; "!pal"
@@ -90158,7 +90158,7 @@ loc_4470F6:
 	mov edi, eax
 	test eax, eax
 	jz loc_44711A
-	call sub_49E520
+	call findShapePalette
 	mov edi, eax
 
 loc_44711A:
@@ -90170,7 +90170,7 @@ loc_44711E:
 
 loc_447120:
 	mov eax, esi
-	call sub_49E4F0
+	call getShapeCount
 	cmp edi, eax
 	jl loc_447156
 	xor ebx, ebx
@@ -90183,7 +90183,7 @@ loc_447120:
 loc_44713F:
 	mov edx, edi
 	mov eax, esi
-	call sub_49E4F4
+	call getShapeByNumber
 	inc edi
 	jmp loc_4470F6
 
@@ -90195,7 +90195,7 @@ loc_44714B:
 loc_447156:
 	mov edx, edi
 	mov eax, esi
-	call sub_49E4F4
+	call getShapeByNumber
 	test eax, eax
 	jnz loc_447166
 	inc edi
@@ -90239,7 +90239,7 @@ allocateTrackMemory: ;SUBROUTINE
 	add ecx, edx
 	mov eax, edx
 	mov dword [trackMemorySize], ecx
-	call sub_49E3E0
+	call allocateGuardedMemory
 	mov ecx, eax
 	test eax, eax
 	jz loc_4471E0
@@ -92530,7 +92530,7 @@ unloadTrack: ;SUBROUTINE
 
 loc_4490BC:
 	mov eax, dword [trackChunks]
-	call sub_49E448
+	call freeGuardedMemory
 	mov eax, dword [disFileData]
 	call freeMemory
 	mov eax, dword [openTrackFile]
@@ -92542,7 +92542,7 @@ loc_4490BC:
 	jnz loc_449106
 	call freeAnimations
 	mov eax, dword [trackTextures]
-	call sub_49E448
+	call freeGuardedMemory
 	pop edx
 	pop ecx
 	pop ebx
@@ -92550,10 +92550,10 @@ loc_4490BC:
 
 loc_449106:
 	mov eax, ebx
-	call sub_49E448
+	call freeGuardedMemory
 	call freeAnimations
 	mov eax, dword [trackTextures]
-	call sub_49E448
+	call freeGuardedMemory
 	pop edx
 	pop ecx
 	pop ebx
@@ -92647,7 +92647,7 @@ loc_449243:
 	push esi
 	mov eax, a_trk ; ".trk"
 	call makeTrackFileName
-	call sub_49E380
+	call getFileSizePlain
 	mov edx, dword [tempFilesPath]
 	push edx
 	push aSmain_trk ; "%smain.trk"
@@ -92701,7 +92701,7 @@ loc_449292:
 	mov eax, [esp+68h]
 	call closeFile
 	mov eax, esi
-	call sub_49E448
+	call freeGuardedMemory
 	lea eax, [esp+4]
 	call readTrackFileTables
 	mov dword [openTrackFile], eax
@@ -99275,13 +99275,13 @@ loc_44DD72:
 	jz loc_44DE48
 	cmp esi, 60000h
 	jle loc_44DE48
-	mov edx, dword [dword_4DAC0C]
+	mov edx, dword [projectionHalfWidth]
 	imul edx, esi
 	mov ecx, 60000h
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
-	mov edx, dword [dword_4DAC10]
+	mov edx, dword [projectionHalfHeight]
 	imul edx, esi
 	mov dword [projectionFocalLength], eax
 	mov eax, edx
@@ -99301,11 +99301,11 @@ loc_44DD72:
 	fchs
 	fmulp st2, st0
 	mov ecx, eax
-	mov dword [dword_4DAC28], eax
+	mov dword [projectionFocalLengthY], eax
 	neg ecx
 	fxch st1
 	fmul qword [dbl_4CC494]
-	mov dword [dword_4DAC28], ecx
+	mov dword [projectionFocalLengthY], ecx
 	fxch st1
 	fstp dword [projectionScaleX]
 	fstp dword [projectionScaleY]
@@ -100714,13 +100714,13 @@ loc_44EF00:
 	mov eax, dword [dword_5118B0]
 	fxch st1
 	fstp dword [projectionScaleY]
-	mov dword [dword_4DAC28], eax
+	mov dword [projectionFocalLengthY], eax
 	mov eax, dword [dword_5118C0]
 	fstp dword [projectionMiddleX]
-	mov dword [dword_4DAC1C], eax
+	mov dword [projectionMiddlePixelX], eax
 	mov eax, dword [dword_5118BC]
 	fstp dword [projectionMiddleY]
-	mov dword [dword_4DAC20], eax
+	mov dword [projectionMiddlePixelY], eax
 	pop edx
 	ret
 
@@ -100755,13 +100755,13 @@ loc_44EF81:
 	fstp dword [flt_5118C4]
 	fstp dword [flt_5118B8]
 	mov dword [dword_5118AC], ecx
-	mov ecx, dword [dword_4DAC28]
+	mov ecx, dword [projectionFocalLengthY]
 	fstp dword [flt_5118B4]
 	mov dword [dword_5118B0], ecx
-	mov ecx, dword [dword_4DAC1C]
+	mov ecx, dword [projectionMiddlePixelX]
 	mov byte cameraMode[eax], bh
 	mov dword [dword_5118C0], ecx
-	mov ecx, dword [dword_4DAC20]
+	mov ecx, dword [projectionMiddlePixelY]
 	mov eax, edx
 	mov dword [dword_5118BC], ecx
 	call setViewProjection
@@ -116475,7 +116475,7 @@ loc_45ACCC:
 loc_45ACD8:
 	mov ebx, 0FFh
 	mov edx, esi
-	call sub_48A026
+	call fillMemoryWithByte
 	mov edx, 80h
 	mov eax, fileLocks
 	call clearMemory
@@ -122425,11 +122425,11 @@ loc_45FA97:
 	jnz loc_45FAE9
 	xor eax, eax
 	mov al, byte [byte_4D5A05]
-	call sub_49DF4C
+	call setMusicChoiceLevel
 	xor eax, eax
 	xor edx, edx
 	mov al, byte [byte_4D5A04]
-	call sub_49DF64
+	call requestMusicPart
 
 loc_45FAE9:
 	mov byte [raceMusicPlaying], 1
@@ -127454,13 +127454,13 @@ loc_4636BE:
 	call setUpRace
 	call prepareRaceDrawing
 	call prepareMapTrack
-	call sub_49F978
+	call freeRgbToPaletteTable
 	cmp dword [playMode], 1
 	jle loc_463793
 	call showSynchronizingText
 
 loc_463793:
-	call sub_cockpit_preload
+	call preloadDashboardCockpit
 	call openInputQueue
 	pop edx
 	pop ecx
@@ -128094,7 +128094,7 @@ loc_463E2E:
 closeNetworkGame: ;SUBROUTINE
 	xor eax, eax
 	call runPeriodicTasks
-	call sub_48A2B4
+	call closeAllConnections
 	xor eax, eax
 	call runPeriodicTasks
 	call leaveNetworkSession
@@ -128153,7 +128153,7 @@ loc_463EB8:
 	mov dword [playerListReceived], edx
 	call createNetworkLocks
 	mov dword [allocationFlags], ecx
-	call sub_48A270
+	call initConnectionLists
 	mov eax, connections
 	mov dword [allocationFlags], edx
 	mov edx, 320h
@@ -134953,7 +134953,7 @@ loc_468EDE:
 	mov ecx, [esi+10h]
 	mov edx, eax
 	mov eax, ecx
-	call sub_49E630
+	call getPreciseAngleOfVector
 	mov ebp, [esi+18h]
 	mov ecx, eax
 	test ebp, ebp
@@ -140634,11 +140634,11 @@ loc_46CE51:
 	add ecx, eax
 	mov edx, ecx
 	mov eax, ebx
-	call sub_49E630
+	call getPreciseAngleOfVector
 	mov dword [cameraToCarYaw], eax
 	mov edx, ecx
 	mov eax, esi
-	call sub_49E630
+	call getPreciseAngleOfVector
 	mov dword [cameraToCarPitch], eax
 
 loc_46CFA3:
@@ -143925,7 +143925,7 @@ loc_46F62C:
 ;Fills drawListRoutines
 installDrawRoutines: ;SUBROUTINE
 	call fillSplineWeights
-	call sub_49C110
+	call fillUnusedReciprocals
 	push ebx
 	push ecx
 	push edx
@@ -144097,14 +144097,14 @@ drawFrame: ;SUBROUTINE
 	xor edx, edx
 	xor eax, eax
 	call drawView
-	call sub_cockpit_prepare
+	call prepareCockpitFrame
 	cmp dword [pauseMenuShown], 0
 	jnz loc_46F841
 	cmp dword [mirrorSuppressed], 0
 	jnz loc_46F81D
-	cmp dword [dword_cockpitState], 0
+	cmp dword [cockpitState], 0
 	jz loc_cockpit_hud_mirror_check
-	cmp dword [dword_cockpitState+4], 0
+	cmp dword [cockpitState+4], 0
 	jz loc_46F81D
 	jmp loc_cockpit_mirror_draw
 
@@ -144134,21 +144134,21 @@ loc_mirror_render:
 	mov eax, 1
 	xor edx, edx
 	call drawView
-	cmp dword [dword_cockpitState], 0
+	cmp dword [cockpitState], 0
 	jz loc_46F81D
 	push 0FFFFFFFFh
 	call cockpit_mirror_target_wrap
 	add esp, 4
-	cmp dword [dword_cockpitState+24], 0
+	cmp dword [cockpitState+24], 0
 	jz loc_46F81D
-	mov eax, dword [dword_cockpitState+28]
-	mov dword [dword_cockpitState+8], eax
-	mov eax, dword [dword_cockpitState+32]
-	mov dword [dword_cockpitState+12], eax
-	mov eax, dword [dword_cockpitState+36]
-	mov dword [dword_cockpitState+16], eax
-	mov eax, dword [dword_cockpitState+40]
-	mov dword [dword_cockpitState+20], eax
+	mov eax, dword [cockpitState+28]
+	mov dword [cockpitState+8], eax
+	mov eax, dword [cockpitState+32]
+	mov dword [cockpitState+12], eax
+	mov eax, dword [cockpitState+36]
+	mov dword [cockpitState+16], eax
+	mov eax, dword [cockpitState+40]
+	mov dword [cockpitState+20], eax
 	push 1
 	call cockpit_mirror_target_wrap
 	add esp, 4
@@ -144163,7 +144163,7 @@ loc_mirror_render:
 	add esp, 4
 
 loc_46F81D:
-	call sub_cockpit_draw
+	call drawCockpitOverlay
 	push 0
 	mov eax, 2
 	xor ecx, ecx
@@ -144216,7 +144216,7 @@ loc_46F89A:
 	push ecx
 	push edi
 	xor eax, eax
-	mov edi, dword_cockpitState
+	mov edi, cockpitState
 	mov ecx, 16
 	rep stosd
 	pop edi
@@ -144484,12 +144484,12 @@ drawWorldView: ;SUBROUTINE
 	ret
 
 loc_46FB93:
-	cmp dword [dword_cockpitState], 0
+	cmp dword [cockpitState], 0
 	jz loc_cockpit_old_mirror_rect
-	mov eax, dword [dword_cockpitState+8]
-	mov edx, dword [dword_cockpitState+12]
-	mov ebx, dword [dword_cockpitState+16]
-	mov ecx, dword [dword_cockpitState+20]
+	mov eax, dword [cockpitState+8]
+	mov edx, dword [cockpitState+12]
+	mov ebx, dword [cockpitState+16]
+	mov ecx, dword [cockpitState+20]
 	jmp loc_cockpit_mirror_rect_ready
 
 loc_cockpit_old_mirror_rect:
@@ -149237,7 +149237,7 @@ deleteInputQueueLock: ;SUBROUTINE
 	ret
 
 loc_4733BE:
-	call sub_48A2B4
+	call closeAllConnections
 	pop edx
 	ret
 ;deleteInputQueueLock endp
@@ -153562,10 +153562,10 @@ locret_476262:
 
 loc_476263:
 	push ecx
-	call sub_495990
+	call closeStreamPlayer
 	mov eax, dword [musicBuffer]
 	xor ecx, ecx
-	call sub_4939AC
+	call freeChunkStream
 	mov dword [musicBuffer], ecx
 	pop ecx
 	ret
@@ -153586,10 +153586,10 @@ loc_476293:
 loc_476295:
 	xor eax, eax
 	call setStreamVolume
-	call sub_495B2C
+	call stopStream
 	cmp byte [musicIsSong], 0
 	jz loc_4762CC
-	call sub_495990
+	call closeStreamPlayer
 
 loc_4762AF:
 	mov ecx, dword [musicMap]
@@ -153605,7 +153605,7 @@ loc_4762AF:
 	ret
 
 loc_4762CC:
-	call sub_49DFEC
+	call closeMusicMap
 	jmp loc_4762AF
 ;stopMusic endp
 
@@ -153629,7 +153629,7 @@ loc_4762F7:
 	call fadeStreamVolume
 
 loc_476303:
-	call sub_49FEF0
+	call getStreamVolume
 	test eax, eax
 	jle loc_476315
 	xor eax, eax
@@ -153637,10 +153637,10 @@ loc_476303:
 	jmp loc_476303
 
 loc_476315:
-	call sub_495B2C
+	call stopStream
 	cmp byte [musicIsSong], 0
 	jz loc_476346
-	call sub_495990
+	call closeStreamPlayer
 
 loc_476328:
 	mov ecx, dword [musicMap]
@@ -153657,7 +153657,7 @@ loc_476328:
 	ret
 
 loc_476346:
-	call sub_49DFEC
+	call closeMusicMap
 	jmp loc_476328
 ;fadeOutMusic endp
 
@@ -153737,10 +153737,10 @@ loc_476402:
 	lea edx, [esp+10Ch]
 	mov [esp+114h], al
 	mov eax, dword [musicBuffer]
-	call sub_4958D0
+	call openMusicStream
 	lea eax, [esp+0Ch]
 	xor edx, edx
-	call sub_4959EC
+	call addStreamPlayerFile
 	mov eax, 64h
 	mov edx, ebx
 	call fadeStreamVolume
@@ -153891,7 +153891,7 @@ loc_4765A7:
 	mov eax, esp
 	call loadFile
 	mov dword [musicMap], eax
-	call sub_49DDD4
+	call openMusicMap
 	mov edi, dword [tempFilesPath]
 	push edi
 	push aStemp ; "%stemp"
@@ -153924,7 +153924,7 @@ loc_4765E4:
 loc_4765FC:
 	pop edi
 	mov eax, dword [musicBuffer]
-	call sub_49DE70
+	call startMusicMap
 	mov eax, 1
 	xor edx, edx
 	call fadeStreamVolume
@@ -153942,7 +153942,7 @@ loc_4765FC:
 	xor eax, eax
 	xor edx, edx
 	mov al, byte [byte_4D5A04]
-	call sub_49DF64
+	call requestMusicPart
 	add esp, 104h
 	pop ebp
 	pop edi
@@ -154120,7 +154120,7 @@ loc_476827:
 	lea eax, [esp+0Ch]
 	call loadFile
 	mov dword [musicMap], eax
-	call sub_49DDD4
+	call openMusicMap
 	cmp ebx, 12h
 	jz loc_476956
 	mov ecx, dword musicDataFileNames[ebx*4]
@@ -154162,7 +154162,7 @@ loc_476896:
 	lea edx, [esp+0Ch]
 	call setMasterVolume
 	mov eax, dword [musicBuffer]
-	call sub_49DE70
+	call startMusicMap
 	mov eax, 1
 	xor edx, edx
 	call fadeStreamVolume
@@ -154266,7 +154266,7 @@ loc_4769B3:
 	mov edx, 4000h
 	shl eax, 0Ah
 	xor ebx, ebx
-	call sub_493718
+	call createUncheckedChunkStream
 	mov dword [musicBuffer], eax
 	pop ebx
 	pop edx
@@ -154289,7 +154289,7 @@ loc_4769E3:
 	mov edx, 4000h
 	mov eax, 4B000h
 	xor ebx, ebx
-	call sub_493718
+	call createUncheckedChunkStream
 	mov dword [musicBuffer], eax
 	pop ebx
 	pop edx
@@ -154347,7 +154347,7 @@ loc_476A46:
 	call sprintf_
 	add esp, 0Ch
 	lea eax, [esp+8]
-	call sub_49E380
+	call getFileSizePlain
 	mov [esp+120h], eax
 	lea eax, [esp+88h]
 	call fileExists
@@ -154521,14 +154521,14 @@ loc_49FD91:
 	call dword [dword_4DDA8C]
 
 loc_49FDA5:
-	cmp dword [dword_4DDAA0], 0
+	cmp dword [musicShutdownHook], 0
 	jz loc_49FDB4
-	call dword [dword_4DDAA0]
+	call dword [musicShutdownHook]
 
 loc_49FDB4:
-	cmp dword [dword_4DDA90], 0
+	cmp dword [closeStreamHook], 0
 	jz loc_49FDC3
-	call dword [dword_4DDA90]
+	call dword [closeStreamHook]
 
 loc_49FDC3:
 	push edx
@@ -161311,7 +161311,7 @@ loc_47B7F3:
 loc_47B849:
 	cmp dword [mirrorShown], 0
 	jz loc_47B883
-	cmp dword [dword_cockpitState], 0
+	cmp dword [cockpitState], 0
 	jnz loc_47B883
 	xor eax, eax
 	call isMirrorAllowed
@@ -163207,7 +163207,7 @@ setUpHudPlaces: ;SUBROUTINE
 	mov dword [hudSplitPlaceFiveTwoY], ebp
 	call findShape
 	mov edx, eax
-	call sub_49E584
+	call findShapePoints
 	mov ecx, [edx+0Ch]
 	mov ebx, [eax]
 	shl ecx, 14h
@@ -163245,7 +163245,7 @@ setUpHudPlaces: ;SUBROUTINE
 	mov dword [hudSplitBestLapLabelTwoX], ecx
 	call findShape
 	mov edx, eax
-	call sub_49E584
+	call findShapePoints
 	mov ebx, [edx+0Ch]
 	mov ecx, [eax]
 	shl ebx, 14h
@@ -163294,7 +163294,7 @@ setHudPlacesFromShape: ;SUBROUTINE
 	mov eax, dword [hudShapeArchive]
 	call findShape
 	mov edx, eax
-	call sub_49E584
+	call findShapePoints
 	mov edi, [edx+0Ch]
 	shl edi, 14h
 	mov esi, [eax]
@@ -164237,12 +164237,12 @@ loc_47DB67:
 	ret
 ;showLoadingSlide endp
 
-listGamesZeroText: times 2 dd 0 ;Ten zero bytes, start value of a local text of listNetworkGames whose address goes to sub_48B0B4 when the session is opened
+listGamesZeroText: times 2 dd 0 ;Ten zero bytes, start value of a local text of listNetworkGames whose address goes to openNetworkSession when the session is opened
 	times 2 db 0
-listGamesZeroByte: db 0 ;0, start value of a local byte of listNetworkGames whose address goes to the search for games (sub_48B238) in ecx
-createGameZeroByte: db 0 ;0, start value of a local byte of createNetworkGame whose address goes to sub_48B25C in ebx
-joinGameZeroByte: db 0 ;0, start value of a local byte of joinNetworkGame whose address goes to sub_48B244 in ebx
-hostAddressZeroText: times 3 db 0 ;Ten zero bytes, start value of a local text of askForHostAddress whose address goes to sub_48B0B4 when the session is opened
+listGamesZeroByte: db 0 ;0, start value of a local byte of listNetworkGames whose address goes to the search for games (findSessionGames) in ecx
+createGameZeroByte: db 0 ;0, start value of a local byte of createNetworkGame whose address goes to createSessionGame in ebx
+joinGameZeroByte: db 0 ;0, start value of a local byte of joinNetworkGame whose address goes to joinSessionGame in ebx
+hostAddressZeroText: times 3 db 0 ;Ten zero bytes, start value of a local text of askForHostAddress whose address goes to openNetworkSession when the session is opened
 	dd 0
 	times 3 db 0
 emptyHostAddressInput: db 0 ;28h zero bytes: the empty text with which askForHostAddress starts the input of the host address
@@ -164439,7 +164439,7 @@ loc_47DDA4:
 	mov eax, networkSessionRecord
 	mov ebx, edx
 	mov edx, esi
-	call sub_48B2F0
+	call areSessionAddressesEqual
 	test eax, eax
 	jz loc_47DD45
 
@@ -164489,7 +164489,7 @@ loc_47DDFB:
 	mov eax, networkSessionRecord
 	mov ebx, edx
 	mov edx, esi
-	call sub_48B2F0
+	call areSessionAddressesEqual
 	test eax, eax
 	jz loc_47DDEE
 	xor ebx, ebx
@@ -164664,7 +164664,7 @@ loc_47DFA7:
 	add ebx, edi
 	mov edx, ebp
 	add ebx, 2Ch
-	call sub_48B2F0
+	call areSessionAddressesEqual
 	test eax, eax
 	jnz loc_47DFCA
 	inc esi
@@ -164688,7 +164688,7 @@ loc_47DFD6:
 	ret
 ;addFoundNetworkGame endp
 
-;Adds a service to networkServiceList, handed to sub_48B02C as the routine for each service that is found. eax = number of the service (10h bytes), edx = name, replaced by DirectPlay TCP when it has DirectPlay and TCP in it, not stored when it has only DirectPlay. Returns 0 when there is no list or it has 10 entries, otherwise 1
+;Adds a service to networkServiceList, handed to reportNetworkServices as the routine for each service that is found. eax = number of the service (10h bytes), edx = name, replaced by DirectPlay TCP when it has DirectPlay and TCP in it, not stored when it has only DirectPlay. Returns 0 when there is no list or it has 10 entries, otherwise 1
 addNetworkServiceEntry: ;SUBROUTINE
 	push esi
 	push edi
@@ -164780,7 +164780,7 @@ loc_47E0F8:
 	jmp loc_47E050
 ;addNetworkServiceEntry endp
 
-;Allocates networkServiceList, fills it with the services that sub_48B02C reports and adds the own TCP when it is available. eax, edx, ebx = handed on to sub_48B02C. Returns the list, 0 without any service
+;Allocates networkServiceList, fills it with the services that reportNetworkServices reports and adds the own TCP when it is available. eax, edx, ebx = handed on to reportNetworkServices. Returns the list, 0 without any service
 buildNetworkServiceList: ;SUBROUTINE
 	push ecx
 	push esi
@@ -164806,7 +164806,7 @@ buildNetworkServiceList: ;SUBROUTINE
 	mov edx, edi
 	mov eax, addNetworkServiceEntry
 	mov dword [networkServiceIndex], ebp
-	call sub_48B02C
+	call reportNetworkServices
 	test eax, eax
 	jz loc_47E1AE
 	cmp dword [ownTcpAvailable], 0
@@ -164946,7 +164946,7 @@ loc_47E2E0:
 	jz loc_47E31F
 	mov edx, 1
 	mov eax, networkSessionRecord
-	call sub_48B274
+	call closeSessionGame
 
 loc_47E31F:
 	mov edx, dword [networkServiceIndex]
@@ -164957,7 +164957,7 @@ loc_47E31F:
 	cmp byte [edx+eax+0Fh], 0
 	jz loc_47E347
 	mov eax, networkSessionRecord
-	call sub_48B28C
+	call leaveSessionGame
 
 loc_47E347:
 	xor esi, esi
@@ -164998,7 +164998,7 @@ loc_47E3AD:
 loc_47E3AF:
 	mov eax, networkSessionRecord
 	xor edx, edx
-	call sub_48B274
+	call closeSessionGame
 	push ecx
 	xor ecx, ecx
 	mov dword [networkGameOpen], ecx
@@ -165032,7 +165032,7 @@ locret_47E41E:
 
 loc_47E41F:
 	mov eax, networkSessionRecord
-	call sub_48B280
+	call reopenSessionGame
 	mov dword [networkGameOpen], 1
 	pop edx
 	ret
@@ -165142,10 +165142,10 @@ disconnectNetPlayer: ;SUBROUTINE
 
 loc_47E53B:
 	push ebx
-	call sub_48A308
+	call closeConnection
 	mov eax, networkSessionRecord
 	add edx, 30h
-	call sub_48B2C0
+	call removeSessionPlayer
 	mov ebx, dword [netConnectionCount]
 	mov edx, 1
 	dec ebx
@@ -165296,7 +165296,7 @@ loc_47E6CA:
 	mov ebx, 7
 	call setUpConnection
 	mov edx, 64h
-	call sub_48B2CC
+	call connectInSession
 	test eax, eax
 	jnz loc_47E754
 	dec dword [netConnectionCount]
@@ -165396,7 +165396,7 @@ loc_47E7DF:
 	mov ebx, 406h
 	mov edx, esp
 	mov eax, networkSessionRecord
-	call sub_48B2FC
+	call resolveSessionAddress
 	test eax, eax
 	jnz loc_47E87F
 	mov eax, 303h
@@ -165418,7 +165418,7 @@ loc_47E823:
 	lea ecx, [eax+10h]
 	xor edx, edx
 	mov eax, networkSessionRecord
-	call sub_48B0B4
+	call openNetworkSession
 	test eax, eax
 	jz loc_47E86A
 	mov dword [networkSessionOpened], 1
@@ -165495,7 +165495,7 @@ joinNetworkGame: ;SUBROUTINE
 	mov ebx, esp
 	mov eax, networkSessionRecord
 	mov edx, edi
-	call sub_48B244
+	call joinSessionGame
 	test eax, eax
 	jle loc_47E9B2
 	xor ecx, ecx
@@ -165512,7 +165512,7 @@ loc_47E944:
 	mov ebx, 7
 	call setUpConnection
 	mov edx, 64h
-	call sub_48B2CC
+	call connectInSession
 	test eax, eax
 	jnz loc_47EA4D
 	mov edx, 303h
@@ -165522,7 +165522,7 @@ loc_47E944:
 	mov word [connectionLost], cx
 	call leaveNetworkSession
 	xor esi, esi
-	call sub_48A2B4
+	call closeAllConnections
 	mov word [connectionLost], si
 
 loc_47E99C:
@@ -165623,7 +165623,7 @@ loc_47EA4F:
 	mov eax, 1
 	xor edx, edx
 	mov word [connectionLost], ax
-	call sub_48A2B4
+	call closeAllConnections
 	mov word [connectionLost], dx
 	call closeNetworkGame
 
@@ -165761,7 +165761,7 @@ loc_47EBD9:
 	add ecx, eax
 	mov eax, networkSessionRecord
 	add ecx, 10h
-	call sub_48B0B4
+	call openNetworkSession
 	test eax, eax
 	jnz loc_47EC67
 	mov eax, 303h
@@ -165818,7 +165818,7 @@ loc_47EC71:
 	mov edx, networkGameDescription
 	mov eax, networkSessionRecord
 	mov dword [allocationFlags], ebp
-	call sub_48B25C
+	call createSessionGame
 	test eax, eax
 	jnz loc_47ED11
 	mov dword [allocationFlags], eax
@@ -165826,7 +165826,7 @@ loc_47EC71:
 	call showMessageBox
 	mov eax, 100h
 	call startTimeout
-	call sub_48A2B4
+	call closeAllConnections
 
 loc_47ECE2:
 	call isTimeoutOver
@@ -165904,7 +165904,7 @@ listNetworkGames: ;SUBROUTINE
 	add ecx, eax
 	mov eax, networkSessionRecord
 	add ecx, 10h
-	call sub_48B0B4
+	call openNetworkSession
 	test eax, eax
 	jz loc_47EF12
 	mov dword [networkSessionOpened], 1
@@ -165916,7 +165916,7 @@ loc_47EDAA:
 	mov eax, networkSessionRecord
 	mov ebx, ebp
 	mov dword [foundNetworkGames], esi
-	call sub_48B238
+	call findSessionGames
 	test eax, eax
 	jz loc_47EF12
 	cmp word [foundNetworkGameCount], 1
@@ -166077,7 +166077,7 @@ loc_47EF49:
 	xor edi, edi
 	mov eax, networkSessionRecord
 	mov dword [networkSessionOpened], edi
-	call sub_48B1FC
+	call closeNetworkSession
 
 loc_47EF64:
 	cmp dword [networkServiceList], 0
@@ -166299,7 +166299,7 @@ readShapeFilePalette: ;SUBROUTINE
 	push ebp
 	mov ebx, eax
 	mov ebp, edx
-	call sub_49E4F0
+	call getShapeCount
 	mov ecx, eax
 
 loc_47F1D0:
@@ -166318,7 +166318,7 @@ loc_47F1D0:
 loc_47F1E0:
 	mov edx, ecx
 	mov eax, ebx
-	call sub_49E4F4
+	call getShapeByNumber
 	mov edx, [eax]
 	and edx, 0FFh
 	mov esi, eax
@@ -167728,11 +167728,11 @@ loc_48016E:
 
 loc_4801DC:
 	mov eax, [esp+0Ch]
-	call sub_4A0580
+	call getArcCosine
 	mov ebx, eax
 	mov eax, [esp]
 	neg eax
-	call sub_4A0580
+	call getArcCosine
 	add ebx, eax
 	mov edx, [esp+48h]
 	shl ebx, 9
@@ -168234,17 +168234,17 @@ loc_480757:
 
 loc_480760:
 	push edx
-	cmp dword [dword_cockpitState], 0
+	cmp dword [cockpitState], 0
 	jz loc_480760_default
-	cmp dword [dword_cockpitState+4], 0
+	cmp dword [cockpitState+4], 0
 	jz loc_480760_default
-	mov eax, dword [dword_cockpitState+8]
-	mov edx, dword [dword_cockpitState+12]
+	mov eax, dword [cockpitState+8]
+	mov edx, dword [cockpitState+12]
 	push edx
 	push eax
 	push 5Ah
-	mov ebx, dword [dword_cockpitState+16]
-	mov ecx, dword [dword_cockpitState+20]
+	mov ebx, dword [cockpitState+16]
+	mov ecx, dword [cockpitState+20]
 	jmp loc_480760_call
 
 loc_480760_default:
@@ -168399,7 +168399,7 @@ setProjection: ;SUBROUTINE
 	mov ebp, edx
 	mov [esp+14h], ebx
 	mov edi, ecx
-	call sub_4A05A0
+	call setProjectionOrigin
 	mov edx, esi
 	mov eax, esi
 	sar edx, 1Fh
@@ -168419,7 +168419,7 @@ setProjection: ;SUBROUTINE
 	mov edx, eax
 	mov eax, esi
 	mov [esp+18h], edi
-	call sub_4A0704
+	call setFieldOfViewInDegrees
 	push 3B0355ADh
 	fild dword [esp+1Ch]
 	push 3F800000h
@@ -168638,7 +168638,7 @@ loc_480F97:
 	push 1
 	push 2
 	push 1
-	call sub_497318 ;This initializes glide
+	call openGlideWindow ;This initializes glide
 
 	cmp dword [gameWindowHandle], 0
 	jz loc_480FA5
@@ -168722,7 +168722,7 @@ loc_48119F:
 	cmp dword [gameWindowMemory], 0
 	jz loc_4811E1
 	mov eax, gameWindowRecord
-	call sub_491964
+	call releaseWindowDirectDraw
 
 loc_4811E1:
 	mov eax, dword [gameWindowHandle]
@@ -168761,11 +168761,11 @@ createGameWindow: ;SUBROUTINE
 	push gameWindowProcedure
 	call WrapperCreateWindow
 	mov esi, eax
-	call sub_497244
+	call initGlide
 ;	push 1
 ;	push 2
 ;	push 1
-;	call sub_497318 ;This cannot be called in this thread
+;	call openGlideWindow ;This cannot be called in this thread
 	mov eax, esi
 	pop esi
 	pop edx
@@ -168792,7 +168792,7 @@ gameWindowProcedure: ;SUBROUTINE
 	mov [ebp-4], ecx
 	mov ecx, 8
 	mov [ebp-8], edi
-	call sub_4A0796
+	call binarySearch
 	mov ebx, eax
 	test ebx, ebx
 	jz loc_48163B
@@ -169491,7 +169491,7 @@ loc_482290:
 	mov ebx, dword [messageHandlerCount]
 	mov [esp+4], eax
 	lea eax, [esp+4]
-	call sub_4A0796
+	call binarySearch
 	test eax, eax
 	jz loc_48230D
 	test edi, edi
@@ -169501,7 +169501,7 @@ loc_482290:
 	mov edx, dword [messageHandlerCount]
 	mov dword [eax], 0FFFFFFFFh
 	mov eax, messageHandlers
-	call sub_4A087C
+	call quickSort
 	dec dword [messageHandlerCount]
 
 loc_4822EE:
@@ -169537,7 +169537,7 @@ loc_48230D:
 	mov edx, ebx
 	mov ebx, 8
 	mov esi, 1
-	call sub_4A087C
+	call quickSort
 	jmp loc_4822F3
 ;setMessageHandler endp
 
@@ -169563,7 +169563,7 @@ loc_48237B:
 	mov ebx, dword [messageHandlerCount]
 	mov [esp+4], eax
 	lea eax, [esp+4]
-	call sub_4A0796
+	call binarySearch
 	test eax, eax
 	jz loc_4823B2
 	mov esi, [eax+4]
@@ -169647,7 +169647,7 @@ createScreenDrawBuffer: ;SUBROUTINE
 	mov ecx, ebx
 	push 1
 	mov ebx, dword [screenBitsPerPixel]
-	call sub_492650
+	call allocateDrawBufferBlock
 	mov eax, [eax]
 	pop ecx
 	ret
@@ -169657,14 +169657,15 @@ createScreenDrawBuffer: ;SUBROUTINE
 ;	Watcom v9-*1.5 32bit common runtime
 ;	Attributes: library function
 
-unknown_libname_4: ;SUBROUTINE
+;Makes screenDrawBuffer the current draw buffer with switchDrawBuffer (edx = 1). No arguments
+selectScreenDrawBuffer: ;SUBROUTINE
 	push edx
 	mov edx, 1
 	mov eax, screenDrawBuffer
 	call switchDrawBuffer
 	pop edx
 	ret
-;unknown_libname_4 endp
+;selectScreenDrawBuffer endp
 
 ;Leaves the current draw buffer and unlocks it
 deselectDrawBuffer: ;SUBROUTINE
@@ -169735,11 +169736,11 @@ loc_48255C:
 	mov al, byte [byte_4DB294]
 	mov byte [drawBitsPerPixel], al
 	mov al, byte [byte_4DB295]
-	mov byte [byte_4DB25D], al
+	mov byte [drawPixelType], al
 	mov al, byte [byte_4DB296]
-	mov byte [byte_4DB25E], al
+	mov byte [drawBufferNumber], al
 	mov eax, dword [screenDrawBufferColumns]
-	mov dword [dword_4DB270], eax
+	mov dword [currentDrawBufferColumns], eax
 	mov eax, ebp
 	pop ebp
 	pop edi
@@ -170063,7 +170064,7 @@ loc_482849:
 	mov [esp+0Ch], al
 	mov al, [esi]
 	and eax, 0FFh
-	call sub_49B2E0
+	call pixelToRgb
 	mov ebp, eax
 	shr ebp, 10h
 	and ebp, 0FFh
@@ -170468,7 +170469,7 @@ drawShapeBlended: ;SUBROUTINE
 	mov edi, ecx
 	mov eax, [eax]
 	and eax, 7Fh
-	mov al, byte byte_4DD7B0[eax]
+	mov al, byte shapeTypeBits[eax]
 	xor edx, edx
 	mov ecx, 7Dh
 	mov dword [blendedRowRoutine], edx
@@ -170480,7 +170481,7 @@ drawShapeBlended: ;SUBROUTINE
 	push esi
 	lea edx, [esp+4]
 	mov eax, ebp
-	call sub_499CF8
+	call getShapePalette32
 	mov dword [blendedShapePalette], eax
 	cmp edi, 0FFh
 	jge loc_482D12
@@ -170592,7 +170593,7 @@ loc_482DBB:
 
 loc_482DD4:
 	mov eax, gameWindowRecord
-	call sub_4920F8
+	call releaseWindowSurface
 	jmp loc_482DAD
 
 loc_482DE0:
@@ -170776,7 +170777,7 @@ loc_482EE1:
 loc_482EF6:
 	mov al, [esi]
 	and eax, 0FFh
-	call sub_49B2E0
+	call pixelToRgb
 	mov edx, eax
 	test eax, 0FF000000h
 	jz loc_482FB7
@@ -171210,7 +171211,7 @@ drawShapeAlpha: ;SUBROUTINE
 	mov edi, edx
 	mov eax, [eax]
 	and eax, 7Fh
-	mov al, byte byte_4DD7B0[eax]
+	mov al, byte shapeTypeBits[eax]
 	xor edx, edx
 	mov ecx, 7Dh
 	mov dword [alphaRowRoutine], edx
@@ -171222,7 +171223,7 @@ drawShapeAlpha: ;SUBROUTINE
 	mov edx, esp
 	mov eax, esi
 	mov ebp, blendPaletteRow16Bit
-	call sub_499EC0
+	call getShapePaletteAlpha565
 	mov dword [alphaShapePalette], eax
 	mov eax, 7Bh
 	mov dword [alphaRowRoutine], ebp
@@ -171324,13 +171325,13 @@ loc_483417:
 ;Copies a row of 4-bit pixels. eax = source, edx = destination, ebx = number of pixels
 copyRow4Bit: ;SUBROUTINE
 	sar ebx, 1
-	jmp sub_4A14D4
+	jmp copyRow8Bit
 ;copyRow4Bit endp
 
 ;Copies a row of 15-bit or 16-bit pixels. eax = source, edx = destination, ebx = number of pixels
 copyRow16Bit: ;SUBROUTINE
 	add ebx, ebx
-	jmp sub_4A14D4
+	jmp copyRow8Bit
 ;copyRow16Bit endp
 
 ;Copies a row of 24-bit pixels. eax = source, edx = destination, ebx = number of pixels
@@ -171341,7 +171342,7 @@ copyRow24Bit: ;SUBROUTINE
 	sub eax, ebx
 	mov ebx, eax
 	mov eax, ecx
-	call sub_4A14D4
+	call copyRow8Bit
 	pop ecx
 	ret
 ;copyRow24Bit endp
@@ -171349,7 +171350,7 @@ copyRow24Bit: ;SUBROUTINE
 ;Copies a row of 32-bit pixels. eax = source, edx = destination, ebx = number of pixels
 copyRow32Bit: ;SUBROUTINE
 	shl ebx, 2
-	jmp sub_4A14D4
+	jmp copyRow8Bit
 ;copyRow32Bit endp
 
 ;Copies a shape to the draw buffer without transparency, eax = shape, edx = x, ebx = y
@@ -172480,7 +172481,7 @@ allocateLocked: ;SUBROUTINE
 	test edi, edi
 	jz loc_4844EA
 	mov eax, edi
-	call sub_4A40C0
+	call enterMemoryLock
 
 loc_4844EA:
 	mov eax, esi
@@ -172497,7 +172498,7 @@ loc_4844EA:
 
 loc_484503:
 	mov eax, ebp
-	call sub_4A40C8
+	call leaveMemoryLock
 	mov eax, edx
 	pop ebp
 	pop edi
@@ -172522,7 +172523,7 @@ allocateFromPool: ;SUBROUTINE
 	shl eax, 3
 	add ecx, eax
 	mov eax, [esp+0Ch]
-	call sub_4A40D0
+	call getFileNameOfPath
 	mov [esp+0Ch], eax
 	test bl, 40h
 	jnz loc_48465C
@@ -172606,7 +172607,7 @@ loc_4845D5:
 	cmp dword [ecx+14h], 0
 	jz loc_484643
 	mov eax, ebp
-	call sub_4A4110
+	call writeBlockGuard
 
 loc_484643:
 	cmp dword [memoryCompactionOn], 0
@@ -172638,7 +172639,7 @@ loc_484672:
 	mov dword [freeBlockRecords], eax
 	mov eax, esp
 	mov esi, [edi+20h]
-	call sub_49CAD4
+	call allocateSystemPages
 	mov [ecx], eax
 	test eax, eax
 	jz loc_484655
@@ -172673,7 +172674,7 @@ loc_4846DC:
 	jnz loc_48459A
 	mov edx, edi
 	mov eax, [ecx+4]
-	call sub_4A4248
+	call moveBlocksUp
 	jmp loc_48459A
 
 loc_4846F4:
@@ -172698,7 +172699,7 @@ loc_484718:
 	cmp esi, [ecx+4]
 	jnz loc_484731
 	mov eax, ebx
-	call sub_4A4508
+	call makeRoomInPool
 	test eax, eax
 	jnz loc_484750
 
@@ -172731,7 +172732,7 @@ loc_484743:
 loc_484750:
 	mov edx, [ecx]
 	mov eax, [ecx+4]
-	call sub_4A4248
+	call moveBlocksUp
 	jmp loc_48459A
 
 loc_48475F:
@@ -172798,7 +172799,7 @@ loc_4847A9:
 	cmp dword [ecx+14h], 0
 	jz loc_48481B
 	mov eax, ebp
-	call sub_4A4110
+	call writeBlockGuard
 
 loc_48481B:
 	cmp dword [memoryCompactionOn], 0
@@ -172818,7 +172819,7 @@ loc_484834:
 	jnz loc_48476C
 	mov eax, edi
 	mov edx, [ecx+4]
-	call sub_4A4358
+	call moveBlocksDown
 	jmp loc_48476C
 
 loc_48484C:
@@ -172860,12 +172861,12 @@ loc_484889:
 
 loc_484892:
 	mov eax, ebx
-	call sub_4A4508
+	call makeRoomInPool
 	test eax, eax
 	jz loc_484728
 	mov edx, [ecx+4]
 	mov eax, [ecx]
-	call sub_4A4358
+	call moveBlocksDown
 	jmp loc_48476C
 ;allocateFromPool endp
 
@@ -172925,11 +172926,11 @@ freeMemory: ;SUBROUTINE
 	call findMemoryBlock
 	mov edx, eax
 	mov eax, dword [memoryLock]
-	call sub_4A40C0
+	call enterMemoryLock
 	mov eax, edx
 	call releaseMemoryBlock
 	mov eax, dword [memoryLock]
-	call sub_4A40C8
+	call leaveMemoryLock
 	pop edx
 	ret
 ;freeMemory endp
@@ -172939,11 +172940,11 @@ freeMemoryBlock: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	mov eax, dword [memoryLock]
-	call sub_4A40C0
+	call enterMemoryLock
 	mov eax, edx
 	call releaseMemoryBlock
 	mov eax, dword [memoryLock]
-	call sub_4A40C8
+	call leaveMemoryLock
 	pop edx
 	ret
 ;freeMemoryBlock endp
@@ -173095,18 +173096,18 @@ getLargestFreeMemory: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	mov eax, dword [memoryLock]
-	call sub_4A40C0
+	call enterMemoryLock
 	mov eax, edx
 	call getLargestFreePiece
 	mov edx, eax
 	mov eax, dword [memoryLock]
-	call sub_4A40C8
+	call leaveMemoryLock
 	mov eax, edx
 	pop edx
 	ret
 ;getLargestFreeMemory endp
 
-;Returns the size of the largest free piece of a memory pool, after moving its movable blocks together when memoryCompactionOn is set. For pool 3, the memory of Windows, the result of sub_4A47B0. eax = flags with the pool in bits 8-11
+;Returns the size of the largest free piece of a memory pool, after moving its movable blocks together when memoryCompactionOn is set. For pool 3, the memory of Windows, the result of getFreePageFileSize. eax = flags with the pool in bits 8-11
 getLargestFreePiece: ;SUBROUTINE
 	push edx
 	push esi
@@ -173164,14 +173165,14 @@ loc_484BC3:
 	ret
 
 loc_484BC9:
-	call sub_4A47B0
+	call getFreePageFileSize
 	mov edx, eax
 	jmp loc_484BC3
 
 loc_484BD2:
 	mov edx, [esi]
 	mov eax, [esi+4]
-	call sub_4A4248
+	call moveBlocksUp
 	jmp loc_484B91
 ;getLargestFreePiece endp
 
@@ -173901,7 +173902,7 @@ runAsyncCallbacks: ;SUBROUTINE
 	push ecx
 	mov eax, dword [asyncReaderState]
 	add eax, 54h
-	call sub_48BC4C
+	call getListCount
 	test eax, eax
 	ja loc_4854B5
 
@@ -174361,7 +174362,7 @@ getAsyncReadStatus: ;SUBROUTINE
 	add ecx, 38h
 	mov ebx, eax
 	mov eax, ecx
-	call sub_48BE10
+	call takeMatchingFromList
 	mov ecx, eax
 	test eax, eax
 	jnz loc_485C00
@@ -174507,8 +174508,8 @@ loc_485D0C:
 
 loc_485D74:
 	mov eax, ecx
-	call sub_4A5068
-	call sub_4A513C
+	call requestFileRead
+	call waitForFileReadPermission
 	mov eax, [esp+100h]
 	mov edx, [esp+104h]
 	call lockFile
@@ -174593,8 +174594,8 @@ loc_485EAC:
 	cmp dword [eax+1Ch], 0
 	jz loc_485F0E
 	mov eax, 190h
-	call sub_4A5068
-	call sub_4A513C
+	call requestFileRead
+	call waitForFileReadPermission
 	mov eax, dword [asyncReaderState]
 	lea ecx, [eax+10h]
 	lea ebx, [eax+0Ch]
@@ -174627,8 +174628,8 @@ loc_485F33:
 	sar edx, 1Fh
 	idiv ecx
 	add eax, 190h
-	call sub_4A5068
-	call sub_4A513C
+	call requestFileRead
+	call waitForFileReadPermission
 	mov eax, dword [asyncReaderState]
 	mov eax, [eax+8]
 	call lockFile
@@ -174841,7 +174842,7 @@ loc_486144:
 	ret
 ;fadeSoundVolume endp
 
-;Turns the offsets of the sounds of a new sound bank into addresses and prepares each sound with sub_4A4C20. When one fails, the sounds before it are released again. eax = bank number, returns 7 or 8, negative on error
+;Turns the offsets of the sounds of a new sound bank into addresses and prepares each sound with preparePatch. When one fails, the sounds before it are released again. eax = bank number, returns 7 or 8, negative on error
 prepareBankSounds: ;SUBROUTINE
 	push ebx
 	push ecx
@@ -174911,7 +174912,7 @@ loc_48623B:
 	mov edx, [esp+0C00h]
 	mov ebx, esp
 	mov edx, dword soundBankSampleBases[edx]
-	call sub_4A4C20
+	call preparePatch
 	mov ebx, eax
 	cmp eax, 7
 	jz loc_486263
@@ -174944,7 +174945,7 @@ loc_4862A4:
 	mov eax, [esp+0C10h]
 	mov edx, ecx
 	inc ecx
-	call sub_4A4AD0
+	call stopAndReleaseBankSound
 	cmp ecx, edi
 	jle loc_4862A4
 	nop
@@ -175011,7 +175012,7 @@ loc_48632D:
 	ret
 ;checkSoundBank endp
 
-;Releases the sounds of a sound bank one after the other with sub_4A48C0. eax = bank number, edx = number of sounds, returns 0
+;Releases the sounds of a sound bank one after the other with releaseBankSound. eax = bank number, edx = number of sounds, returns 0
 releaseBankSounds: ;SUBROUTINE
 	push ebx
 	push ecx
@@ -175037,7 +175038,7 @@ loc_48635A:
 	mov edx, ecx
 	mov eax, esi
 	inc ecx
-	call sub_4A48C0
+	call releaseBankSound
 	cmp ecx, edi
 	jl loc_48635A
 
@@ -175337,19 +175338,19 @@ setFontColors: ;SUBROUTINE
 	push ebp
 	sub esp, 34h
 	xor ecx, ecx
-	mov ebx, dword [dword_4DD714]
-	mov dword [dword_4DD798], ecx
+	mov ebx, dword [fontTextColor]
+	mov dword [copyFontShades], ecx
 	cmp eax, ebx
 	jnz loc_486584
-	cmp edx, dword [dword_4DD718]
+	cmp edx, dword [fontBackgroundColor]
 	jz loc_4866BD
 
 loc_486584:
 	push edi
 	push esi
-	mov dword [dword_4DD714], eax
-	mov dword [dword_4DD718], edx
-	call sub_49B2E0
+	mov dword [fontTextColor], eax
+	mov dword [fontBackgroundColor], edx
+	call pixelToRgb
 	mov ecx, eax
 	shr ecx, 10h
 	and ecx, 0FFh
@@ -175358,7 +175359,7 @@ loc_486584:
 	and eax, 0FFh
 	mov [esp+1Ch], eax
 	mov eax, edx
-	call sub_49B2E0
+	call pixelToRgb
 	mov edx, eax
 	xor edi, edi
 	shr edx, 10h
@@ -175428,10 +175429,10 @@ loc_486631:
 	or eax, [esp+10h]
 	add ecx, 10000000h
 	call rgbToPixel
-	mov dword dword_4DD718[edx], eax
+	mov dword fontBackgroundColor[edx], eax
 	cmp edx, 40h
 	jnz loc_486631
-	call sub_4A6354
+	call updateFontBlendColors
 	pop esi
 	pop edi
 
@@ -176018,7 +176019,7 @@ drawShapeKeyed: ;SUBROUTINE
 	mov edi, edx
 	mov eax, [eax]
 	and eax, 7Fh
-	mov al, byte byte_4DD7B0[eax]
+	mov al, byte shapeTypeBits[eax]
 	mov edx, eax
 	cmp eax, 4
 	jnz loc_486D04
@@ -176037,9 +176038,9 @@ loc_486C86:
 	mov edx, esp
 	mov eax, esi
 	mov ecx, 7Bh
-	call sub_499EC0
-	mov edx, sub_4A66EC
-	mov dword [dword_563F28], eax
+	call getShapePaletteAlpha565
+	mov edx, drawKeyedRow8To16Bit
+	mov dword [keyedRowPalette], eax
 	mov dword [dword_4DB56C], ecx
 	mov dword [dword_4DB564], edx
 
@@ -176323,13 +176324,13 @@ loadFileBlock: ;SUBROUTINE
 	mov esi, eax
 	mov [esp+0Ch], edx
 	mov ebp, ebx
-	call sub_4A4624
+	call reclaimMemoryBlock
 	mov edi, eax
 	test eax, eax
 	jz loc_486FB5
 
 loc_486F9E:
-	cmp dword [dword_4DDD50], 0
+	cmp dword [fileLoadedHook], 0
 	jnz loc_48703B
 	mov eax, edi
 	add esp, 10h
@@ -176343,7 +176344,7 @@ loc_486FB5:
 	mov eax, 0C8h
 	mov ecx, esp
 	lea edx, [esp+8]
-	call sub_4A5124
+	call waitToReadFile
 	push ebx
 	mov eax, esi
 	lea ebx, [esp+8]
@@ -176373,7 +176374,7 @@ loc_486FE9:
 	sar edx, 1Fh
 	idiv ebx
 	add eax, 0C8h
-	call sub_4A5124
+	call waitToReadFile
 	mov ebx, [esp]
 	mov eax, [esp+8]
 	mov edx, [ecx]
@@ -176391,7 +176392,7 @@ loc_48703B:
 	mov ecx, ebp
 	mov edx, esi
 	mov eax, edi
-	call dword [dword_4DDD50]
+	call dword [fileLoadedHook]
 	mov edi, eax
 	mov eax, edi
 	add esp, 10h
@@ -176402,7 +176403,7 @@ loc_48703B:
 	ret
 ;loadFileBlock endp
 
-;Makes a loaded .ffn font the current font and clears its colors, eax = font file
+;Makes a loaded .ffn font the current font and clears its colours, of the 16 shades only the first 4, eax = font file
 selectFont: ;SUBROUTINE
 	push ebx
 	push ecx
@@ -176428,11 +176429,11 @@ selectFont: ;SUBROUTINE
 	mov eax, [edx+10h]
 	mov dword [dword_4DD764], ebx
 	sar eax, 18h
-	mov dword [dword_4DD700], esi
+	mov dword [fontBlendingOn], esi
 	mov dword [fontLineHeightPartTwo], eax
 	mov ebx, eax
 	mov eax, dword [fontLineHeightPartOne]
-	mov dword [dword_4DD798], edi
+	mov dword [copyFontShades], edi
 	add ebx, eax
 	mov dword [kerningPairs], edi
 	mov eax, ebx
@@ -176449,14 +176450,14 @@ selectFont: ;SUBROUTINE
 	mov dword [fontCharacters], ebx
 	mov eax, [eax]
 	and eax, 7Fh
-	mov al, byte byte_4DD7B0[eax]
-	mov dword [dword_4DD6FC], eax
+	mov al, byte shapeTypeBits[eax]
+	mov dword [fontBitsPerPixel], eax
 	mov ebx, [ecx+2]
 	mov eax, ecx
 	sar ebx, 10h
 	mov eax, [eax]
 	and eax, 7Fh
-	mov al, byte byte_4DD7B0[eax]
+	mov al, byte shapeTypeBits[eax]
 	imul eax, ebx
 	add eax, 7
 	and al, 0F8h
@@ -176471,16 +176472,16 @@ selectFont: ;SUBROUTINE
 	jle loc_48717E
 
 loc_487146:
-	mov dword [textCharacterReader], sub_4A688C
+	mov dword [textCharacterReader], readCharacterTwoByte
 
 loc_487150:
 	mov edx, 10h
 	xor edi, edi
-	mov eax, dword_4DD71C
-	mov dword [dword_4DD714], edi
-	mov dword [dword_4DD718], edi
+	mov eax, fontShades
+	mov dword [fontTextColor], edi
+	mov dword [fontBackgroundColor], edi
 	call clearMemory
-	call sub_4A62F8
+	call setUpCharacterDrawing
 	mov dword [characterOffsetHook], edi
 	pop edi
 	pop esi
@@ -176498,7 +176499,7 @@ loc_48717E:
 	shr eax, cl
 	cmp eax, 0FFh
 	ja loc_487146
-	mov dword [textCharacterReader], sub_4A6860
+	mov dword [textCharacterReader], readCharacterOneByte
 	jmp loc_487150
 ;selectFont endp
 
@@ -176526,7 +176527,7 @@ restoreFontState: ;SUBROUTINE
 	mov edi, currentFontState
 	mov esi, eax
 	rep movsd
-	call sub_4A6354
+	call updateFontBlendColors
 	pop edi
 	pop esi
 	pop ecx
@@ -176575,7 +176576,7 @@ loc_487247:
 loc_487262:
 	mov edx, ebp
 	mov eax, edi
-	call sub_4A68D0
+	call readPixel
 	mov edx, eax
 	cmp esi, 10h
 	jnb loc_487287
@@ -176623,7 +176624,7 @@ loc_48729C:
 loc_4872BA:
 	mov ebx, 3
 	mov eax, ecx
-	call sub_48C06F
+	call writeLittleEndian
 	add ecx, 3
 	mov ebx, [esp+8]
 	inc edi
@@ -176702,7 +176703,7 @@ makeTgaPicture: ;SUBROUTINE
 	mov [esp+304h], eax
 	xor edx, edx
 	mov eax, esi
-	call sub_48C06F
+	call writeLittleEndian
 	mov ebx, 1
 	cmp edi, 8
 	jnz loc_4874F8
@@ -176710,7 +176711,7 @@ makeTgaPicture: ;SUBROUTINE
 
 loc_487396:
 	lea eax, [ecx+1]
-	call sub_48C06F
+	call writeLittleEndian
 	mov ebx, 1
 	cmp edi, 8
 	jnz loc_4874FF
@@ -176718,11 +176719,11 @@ loc_487396:
 
 loc_4873AE:
 	lea eax, [ecx+2]
-	call sub_48C06F
+	call writeLittleEndian
 	mov ebx, 2
 	lea eax, [ecx+3]
 	xor edx, edx
-	call sub_48C06F
+	call writeLittleEndian
 	mov ebx, 2
 	cmp edi, 8
 	jnz loc_487509
@@ -176730,7 +176731,7 @@ loc_4873AE:
 
 loc_4873D8:
 	lea eax, [ecx+5]
-	call sub_48C06F
+	call writeLittleEndian
 	mov ebx, 1
 	cmp edi, 8
 	jnz loc_487510
@@ -176738,11 +176739,11 @@ loc_4873D8:
 
 loc_4873F3:
 	lea eax, [ecx+7]
-	call sub_48C06F
+	call writeLittleEndian
 	mov ebx, 2
 	mov edx, dword [clipLeft]
 	lea eax, [ecx+8]
-	call sub_48C06F
+	call writeLittleEndian
 	mov eax, dword [currentDrawBufferHeight]
 	sub eax, dword [clipBottom]
 	lea edx, [ecx+0Ah]
@@ -176750,30 +176751,30 @@ loc_4873F3:
 	mov [esp+300h], edx
 	mov edx, eax
 	mov eax, [esp+300h]
-	call sub_48C06F
+	call writeLittleEndian
 	mov ebx, 2
 	mov edx, [esp+304h]
 	lea eax, [ecx+0Ch]
-	call sub_48C06F
+	call writeLittleEndian
 	mov ebx, 2
 	lea eax, [ecx+0Eh]
 	mov edx, ebp
-	call sub_48C06F
+	call writeLittleEndian
 	mov ebx, 1
 	lea eax, [ecx+10h]
 	mov edx, edi
-	call sub_48C06F
+	call writeLittleEndian
 	mov ebx, 1
 	mov edx, 20h
 	lea eax, [ecx+11h]
 	add esi, 12h
-	call sub_48C06F
+	call writeLittleEndian
 	cmp edi, 8
 	jnz loc_4874B4
 	mov ebx, esp
 	mov edx, 100h
 	xor eax, eax
-	call sub_4A03E0
+	call getPaletteColors
 	xor eax, eax
 
 loc_487492:
@@ -176837,7 +176838,7 @@ loc_487517:
 	imul ebx, ebp
 	mov edx, esi
 	mov eax, esi
-	call sub_4A6988
+	call convertRow565To555
 	add esp, 308h
 	pop ebp
 	pop edi
@@ -176858,7 +176859,7 @@ saveTgaPicture: ;SUBROUTINE
 	mov esi, eax
 	call getTgaPictureSize
 	mov ebx, eax
-	call sub_49E3E0
+	call allocateGuardedMemory
 	xor edx, edx
 	mov ecx, eax
 	test eax, eax
@@ -176874,16 +176875,16 @@ saveTgaPicture: ;SUBROUTINE
 loc_48755F:
 	call makeTgaPicture
 	mov eax, esp
-	call sub_4A4030
+	call storeDrawBuffers
 	call deselectDrawBuffer
 	mov edx, ecx
 	mov eax, esi
 	call saveFile
 	mov edx, eax
 	mov eax, esp
-	call sub_4A4054
+	call restoreDrawBuffers
 	mov eax, ecx
-	call sub_49E448
+	call freeGuardedMemory
 	mov eax, edx
 	add esp, 70h
 	pop esi
@@ -177339,7 +177340,7 @@ detectCpu: ;SUBROUTINE
 	mov dword [cpuIsFamilySix], edx
 	mov dword [cpuIsPentium], edx
 	mov byte [cpuVendor], ah
-	call sub_4A6EA8
+	call hasCpuidInstruction
 	test eax, eax
 	jz loc_487B93
 	mov eax, esp
@@ -177347,7 +177348,7 @@ detectCpu: ;SUBROUTINE
 	lea esi, [esp+4]
 	mov edi, cpuVendor
 	mov [esp+10h], edx
-	call sub_4A6EC5
+	call runCpuid
 	xor bl, bl
 	mov edx, [esp]
 	push edi
@@ -177373,7 +177374,7 @@ detectCpu: ;SUBROUTINE
 loc_487A74:
 	mov edx, 1
 	mov eax, esp
-	call sub_4A6EC5
+	call runCpuid
 	mov eax, [esp]
 	and eax, 0F00h
 	sar eax, 8
@@ -177470,7 +177471,7 @@ loc_487B82:
 	ret
 
 loc_487B93:
-	call sub_4A6EE1
+	call isCyrixByDivision
 	mov dword [cpuIsCyrix], eax
 	add esp, 14h
 	pop ebp
@@ -177556,7 +177557,7 @@ loc_487FE6:
 
 loc_487FE7:
 	mov eax, esp
-	call sub_4A4624
+	call reclaimMemoryBlock
 	test eax, eax
 	jz loc_488015
 	add esp, 80h
@@ -177582,7 +177583,7 @@ loc_487FFD:
 loc_488015:
 	mov eax, esp
 	mov edx, ebp
-	call sub_49D9B8
+	call loadUnpackedFileBlock
 	add esp, 80h
 	pop ebp
 	pop edi
@@ -177700,7 +177701,7 @@ loc_48815D:
 loc_4881A6:
 	mov [esp], eax
 	mov eax, esp
-	call sub_49CAD4
+	call allocateSystemPages
 	mov edi, eax
 	test eax, eax
 	jz loc_48815D
@@ -177730,7 +177731,7 @@ loc_4881E0:
 	shl eax, 3
 	add ebx, eax
 	mov eax, dword [memoryLock]
-	call sub_4A40C0
+	call enterMemoryLock
 	mov eax, [ecx+20h]
 	mov edi, [ecx]
 	mov ebp, [ebx+14h]
@@ -177763,11 +177764,11 @@ loc_488227:
 	cmp dword [ebx+14h], 0
 	jz loc_488246
 	mov eax, esi
-	call sub_4A4110
+	call writeBlockGuard
 
 loc_488246:
 	mov eax, dword [memoryLock]
-	call sub_4A40C8
+	call leaveMemoryLock
 	mov eax, [esp+8]
 	add esp, 0Ch
 	pop ebp
@@ -177781,7 +177782,7 @@ loc_48825C:
 	cmp ebp, 0FFFFFFFFh
 	jz loc_488225
 	mov eax, dword [memoryLock]
-	call sub_4A40C8
+	call leaveMemoryLock
 	xor eax, eax
 	add esp, 0Ch
 	pop ebp
@@ -177808,7 +177809,7 @@ loc_48828D:
 loc_48829C:
 	mov eax, dword [memoryLock]
 	mov ecx, [esp+8]
-	call sub_4A40C8
+	call leaveMemoryLock
 	test ecx, ecx
 	jl loc_48838C
 	xor eax, eax
@@ -177822,7 +177823,7 @@ loc_48829C:
 loc_4882BC:
 	mov edx, esi
 	mov eax, [ebx+4]
-	call sub_4A4248
+	call moveBlocksUp
 	test eax, eax
 	jz loc_4882DF
 	mov eax, [esi+20h]
@@ -177841,7 +177842,7 @@ loc_4882DF:
 loc_4882E9:
 	mov edx, [esi+20h]
 	mov eax, [ebx]
-	call sub_4A4358
+	call moveBlocksDown
 	test eax, eax
 	jz loc_48830C
 	mov eax, [esi+20h]
@@ -177889,7 +177890,7 @@ loc_48830C:
 	mov eax, ecx
 	call freeBlockRecord
 	mov eax, dword [memoryLock]
-	call sub_4A40C8
+	call leaveMemoryLock
 	mov eax, [esp+8]
 	add esp, 0Ch
 	pop ebp
@@ -178156,7 +178157,7 @@ loc_4885EE:
 	mov ebx, 3
 	mov edx, dword [fillPixelPattern]
 	mov eax, ecx
-	call sub_48C06F
+	call writeLittleEndian
 	add ecx, 3
 	dec esi
 	jnz loc_4885EE
@@ -178203,7 +178204,7 @@ loc_488648:
 	mov ecx, fillPixelRowRoutines
 	xor eax, eax
 	mov [esp], dl
-	mov al, byte [byte_4DB25D]
+	mov al, byte [drawPixelType]
 	mov edx, [esp]
 	and eax, 0FFh
 	mov ebx, edi
@@ -178273,7 +178274,7 @@ loc_488704:
 	ret
 ;switchSoundOutputOnFocus endp
 
-;Checks that the sound driver reports version 60002h and gives it the routines that it calls: sub_4A7CBC and sub_4A5170. Only the first call does this. Returns 0, or -0Bh for another version
+;Checks that the sound driver reports version 60002h and gives it the routines that it calls: fillSoundOutput and updateSoundVoices. Only the first call does this. Returns 0, or -0Bh for another version
 connectSoundDriver: ;SUBROUTINE
 	cmp dword [soundDriverConnected], 0
 	jz loc_48872A
@@ -178296,10 +178297,10 @@ loc_48872A:
 loc_488718_sndsetfunc:
 	xor eax, eax
 	push eax
-	push sub_4A5170
+	push updateSoundVoices
 	push eax
 	push eax
-	push sub_4A7CBC
+	push fillSoundOutput
 	call iSNDdirectsetfunctions_wrap
 	xor eax, eax
 
@@ -178393,10 +178394,10 @@ loc_4889A8:
 	mov dword [soundFormatInUse], eax
 
 loc_4889CC:
-	mov edx, sub_4A5678
+	mov edx, releaseSoundVoice
 	mov eax, dword [soundFormatInUse]
 	mov ecx, 0FFFFFFFFh
-	call sub_4A7028
+	call initMixer
 	mov edx, dword [echoKind]
 	mov ebx, ecx
 	xor eax, eax
@@ -178501,7 +178502,7 @@ loc_488AF7:
 
 loc_488B03:
 	mov eax, dword [soundMixRate]
-	call sub_4A7D5C
+	call initEchoDelayLines
 	xor eax, eax
 	ret
 
@@ -178699,12 +178700,12 @@ loc_488D83:
 	mov edx, dword [soundMixRate]
 	mov ax, [esi+0Ah]
 	lea ecx, [esp+4]
-	call sub_4A7E20
+	call getResampleStep
 	mov ebx, esp
 	mov edx, [esp+34h]
 	mov [esp+8], eax
 	mov eax, [esp+0Ch]
-	call sub_4A7E60
+	call panToLevels
 	add edi, dword [resamplerChoiceOffset]
 	cmp edi, 64h
 	jle loc_488EDE
@@ -178733,7 +178734,7 @@ loc_488DF4:
 	push eax
 	mov bl, [esi+7]
 	mov eax, ebp
-	call sub_4A734C
+	call startMixerVoice
 	add esp, 24h
 	pop ebp
 	pop edi
@@ -179008,7 +179009,7 @@ loc_4890DE:
 	mov ebx, esp
 	mov edx, [esp+44h]
 	mov eax, [esp+40h]
-	call sub_4A7E60
+	call panToLevels
 
 loc_48912A:
 	cmp dword [esp+2Ch], 10h
@@ -179021,7 +179022,7 @@ loc_489145:
 	mov ebx, [esp+48h]
 	mov eax, [esp+4]
 	mov edx, dword [soundMixRate]
-	call sub_4A7E20
+	call getResampleStep
 	add ebp, dword [resamplerChoiceOffset]
 	cmp ebp, 64h
 	jle loc_4892A0
@@ -179049,7 +179050,7 @@ loc_48916C:
 	push ebx
 	mov eax, [esp+34h]
 	mov ebx, [esp+44h]
-	call sub_4A734C
+	call startMixerVoice
 	add esp, 30h
 	pop ebp
 	pop edi
@@ -179072,7 +179073,7 @@ loc_4891D6:
 	mov ebx, esp
 	mov edx, [esp+44h]
 	mov eax, [esp+50h]
-	call sub_4A8A30
+	call getLevelsForAzimuth
 	jmp loc_48912A
 
 loc_4891EE:
@@ -179100,7 +179101,7 @@ loc_48921D:
 	push eax
 	mov edx, [esp+4Ch]
 	mov eax, [esp+58h]
-	call sub_4A8A60
+	call getSignedLevelsForAzimuth
 	mov al, [esp]
 	mov [edi+8], al
 	mov al, [esp+8]
@@ -179219,9 +179220,9 @@ loc_48933B:
 
 ;	Attributes: thunk
 
-;Sets the share of the echo of a voice in the mixer, forwards to sub_4A78B0. eax = voice, ebx = share, returns 0, -1 when the voice does not play
+;Sets the share of the echo of a voice in the mixer, forwards to setMixerVoiceEcho. eax = voice, ebx = share, returns 0, -1 when the voice does not play
 setVoiceEcho: ;SUBROUTINE
-	jmp sub_4A78B0
+	jmp setMixerVoiceEcho
 ;setVoiceEcho endp
 
 ;Changes left and right of a voice at its present volume and gives both levels to the mixer. eax = voice, edx = left and right (40h middle), returns 0 or a negative error
@@ -179258,7 +179259,7 @@ setVoicePan: ;SUBROUTINE
 	push ecx
 	sar edx, 18h
 	lea ecx, [esp+0Ch]
-	call sub_4A8A60
+	call getSignedLevelsForAzimuth
 	mov al, [esp]
 	mov byte (voicePanModes+3)[esi], al
 	mov al, [esp+4]
@@ -179268,7 +179269,7 @@ loc_4893CA:
 	mov ebx, [esp+4]
 	mov edx, [esp]
 	mov eax, edi
-	call sub_4A7850
+	call setMixerVoiceLevels
 	add esp, 8
 	pop edi
 	pop esi
@@ -179281,7 +179282,7 @@ loc_4893E0:
 	mov edx, dword voiceResultingVolumes[edx]
 	mov ebx, esp
 	sar edx, 18h
-	call sub_4A7E60
+	call panToLevels
 	jmp loc_4893CA
 
 loc_4893F6:
@@ -179321,13 +179322,13 @@ setVoiceAzimuth: ;SUBROUTINE
 	mov ebx, esp
 	sar edx, 18h
 	mov eax, edi
-	call sub_4A8A30
+	call getLevelsForAzimuth
 
 loc_48944C:
 	mov ebx, [esp+4]
 	mov edx, [esp]
 	mov eax, ebp
-	call sub_4A7850
+	call setMixerVoiceLevels
 	add esp, 8
 	pop ebp
 	pop edi
@@ -179347,7 +179348,7 @@ loc_489462:
 	lea ebx, [esp+8]
 	sar edx, 18h
 	mov eax, edi
-	call sub_4A8A60
+	call getSignedLevelsForAzimuth
 	mov al, [esp]
 	mov [esi+8], al
 	mov al, [esp+4]
@@ -179386,13 +179387,13 @@ setVoiceVolume: ;SUBROUTINE
 	mov eax, dword soundVoiceStates[eax]
 	mov ebx, esp
 	sar eax, 18h
-	call sub_4A7E60
+	call panToLevels
 
 loc_4894E1:
 	mov ebx, [esp+4]
 	mov edx, [esp]
 	mov eax, esi
-	call sub_4A7850
+	call setMixerVoiceLevels
 	add esp, 8
 	pop ebp
 	pop esi
@@ -179405,7 +179406,7 @@ loc_4894F7:
 	mov ebx, esp
 	mov ax, word voiceAzimuths[ecx]
 	lea ecx, [esp+4]
-	call sub_4A8A30
+	call getLevelsForAzimuth
 	jmp loc_4894E1
 
 loc_48950D:
@@ -179431,7 +179432,7 @@ loc_48952B:
 	push eax
 	lea ebx, [esp+0Ch]
 	mov eax, edi
-	call sub_4A8A60
+	call getSignedLevelsForAzimuth
 	mov al, [esp+4]
 	mov byte (voicePanModes+3)[ebp], al
 	mov al, [esp+8]
@@ -179466,7 +179467,7 @@ stopVoice: ;SUBROUTINE
 	ret
 
 loc_48959A:
-	call sub_4A7758
+	call stopMixerVoice
 	pop edx
 	pop ebx
 	ret
@@ -179498,10 +179499,10 @@ loc_4896AE:
 	mov ebx, edx
 	mov edx, eax
 	mov eax, esi
-	call sub_4A7E20
+	call getResampleStep
 	mov edx, eax
 	mov eax, ecx
-	call sub_4A77B8
+	call setMixerVoiceStep
 	pop esi
 	pop ecx
 	pop ebx
@@ -179798,7 +179799,7 @@ loc_489922:
 	mov [ecx+20h], eax
 	mov eax, ebx
 	mov dword [ecx+18h], 0
-	call sub_4A8BF0
+	call updateVoiceVolume
 	mov edx, [ecx+2Eh]
 	mov eax, ebx
 	sar edx, 18h
@@ -179834,7 +179835,7 @@ loc_489978:
 	mov [edx+20h], eax
 	mov eax, ecx
 	mov [edx+18h], edi
-	call sub_4A8BF0
+	call updateVoiceVolume
 	mov edx, [edx+2Eh]
 	mov eax, ecx
 	sar edx, 18h
@@ -179893,7 +179894,7 @@ addFreeCriticalSections: ;SUBROUTINE
 	mov [esp], eax
 	mov eax, esp
 	mov ecx, ebx
-	call sub_49CAD4
+	call allocateSystemPages
 	mov esi, dword [criticalSectionBatchSize]
 	mov ebx, eax
 	test eax, eax
@@ -180424,7 +180425,8 @@ loc_489F7D:
 	ret
 ;deleteCriticalSection endp
 
-sub_489FD8: ;SUBROUTINE
+;Stores the Windows error of the calling thread (GetLastError) in lastMainThreadError when there is one and the caller is the main thread. Nothing calls it
+rememberLastError: ;SUBROUTINE
 	push ecx
 	push edx
 	call GetLastError_wrap
@@ -180442,11 +180444,11 @@ loc_489FEA:
 	call isCurrentThread
 	test eax, eax
 	jz loc_489FE7
-	mov dword [dword_56426C], edx
+	mov dword [lastMainThreadError], edx
 	pop edx
 	pop ecx
 	ret
-;sub_489FD8 endp
+;rememberLastError endp
 
 ;Fills memory with zeros, eax = address, edx = size
 clearMemory: ;SUBROUTINE
@@ -180457,7 +180459,8 @@ clearMemory: ;SUBROUTINE
 	ret
 ;clearMemory endp
 
-sub_48A026: ;SUBROUTINE
+;Fills memory with one byte value, eax = address, edx = size, ebx = byte (the rest of ebx 0): repeats the byte four times and goes on in fillMemory
+fillMemoryWithByte: ;SUBROUTINE
 	mov bh, bl
 	push eax
 	mov eax, ebx
@@ -180465,7 +180468,7 @@ sub_48A026: ;SUBROUTINE
 	or ebx, eax
 	pop eax
 	jmp fillMemory
-;sub_48A026 endp
+;fillMemoryWithByte endp
 
 ;Fills memory with a 4-byte pattern, eax = address, edx = size, ebx = pattern
 fillMemory: ;SUBROUTINE
@@ -180597,12 +180600,14 @@ loc_48A120:
 	jmp loc_48A03C
 ;fillMemory endp
 
-sub_48A130: ;SUBROUTINE
+;Returns 0 and does nothing else. Default for the routines +14h, +18h, +1Ch and +20h of a connection
+returnZeroForConnection: ;SUBROUTINE
 	xor eax, eax
 	ret
-;sub_48A130 endp
+;returnZeroForConnection endp
 
-sub_48A158: ;SUBROUTINE
+;Calls the update routine (+0Ch) of the driver of a connection when it has one, eax = connection. Returns 1, so that the walk through the list goes on
+updateConnection: ;SUBROUTINE
 	mov edx, [eax+0Ch]
 	cmp dword [edx+0Ch], 0
 	jnz loc_48A167
@@ -180613,21 +180618,23 @@ loc_48A167:
 	call dword [edx+0Ch]
 	mov eax, 1
 	ret
-;sub_48A158 endp
+;updateConnection endp
 
-sub_48A170: ;SUBROUTINE
+;Calls updateConnection for every entry of activeConnections. Registered with addTickRoutine while there is a connection whose driver has an update routine
+updateActiveConnections: ;SUBROUTINE
 	push ebx
 	push edx
-	mov edx, sub_48A158
+	mov edx, updateConnection
 	mov eax, activeConnections
 	xor ebx, ebx
-	call sub_48BF74
+	call visitListEntries
 	pop edx
 	pop ebx
 	ret
-;sub_48A170 endp
+;updateActiveConnections endp
 
-sub_48A188: ;SUBROUTINE
+;Fills in the unset waiting times (+24h to +2Ch: 2, 4, 6) and routines (+14h to +20h) of a connection, stores its driver (+0Ch) and opens it through the driver. eax = connection, edx = driver, ebx = link routines or 0, ecx = largest packet, stack = last argument of the open routine. Returns the result of the open routine, 0 on failure
+openConnection: ;SUBROUTINE
 	push esi
 	push edi
 	mov esi, eax
@@ -180635,7 +180642,7 @@ sub_48A188: ;SUBROUTINE
 	mov edx, ebx
 	mov ebx, ecx
 	mov ecx, [esp+0Ch]
-	cmp dword [dword_4DBAC0], 0
+	cmp dword [connectionListsReady], 0
 	jz loc_48A253
 
 loc_48A1A3:
@@ -180658,22 +180665,22 @@ loc_48A1C1:
 loc_48A1CE:
 	cmp dword [esi+14h], 0
 	jnz loc_48A1DB
-	mov dword [esi+14h], sub_48A130
+	mov dword [esi+14h], returnZeroForConnection
 
 loc_48A1DB:
 	cmp dword [esi+1Ch], 0
 	jnz loc_48A1E8
-	mov dword [esi+1Ch], sub_48A130
+	mov dword [esi+1Ch], returnZeroForConnection
 
 loc_48A1E8:
 	cmp dword [esi+18h], 0
 	jnz loc_48A1F5
-	mov dword [esi+18h], sub_48A130
+	mov dword [esi+18h], returnZeroForConnection
 
 loc_48A1F5:
 	cmp dword [esi+20h], 0
 	jnz loc_48A202
-	mov dword [esi+20h], sub_48A130
+	mov dword [esi+20h], returnZeroForConnection
 
 loc_48A202:
 	mov [esi+0Ch], edi
@@ -180683,13 +180690,13 @@ loc_48A205:
 	jz loc_48A228
 	cmp dword [edi+0Ch], 0
 	jz loc_48A228
-	cmp dword [dword_4DBAC4], 0
+	cmp dword [updatedConnectionCount], 0
 	jnz loc_48A222
-	mov eax, sub_48A170
-	call sub_4A3F04
+	mov eax, updateActiveConnections
+	call addTickRoutine
 
 loc_48A222:
-	inc dword [dword_4DBAC4]
+	inc dword [updatedConnectionCount]
 
 loc_48A228:
 	mov eax, esi
@@ -180701,9 +180708,9 @@ loc_48A228:
 	jz loc_48A24C
 	test eax, eax
 	jnz loc_48A24C
-	mov ebx, dword [dword_4DBAC4]
+	mov ebx, dword [updatedConnectionCount]
 	dec ebx
-	mov dword [dword_4DBAC4], ebx
+	mov dword [updatedConnectionCount], ebx
 	jz loc_48A25D
 
 loc_48A24C:
@@ -180713,21 +180720,22 @@ loc_48A24C:
 	ret 4
 
 loc_48A253:
-	call sub_48A270
+	call initConnectionLists
 	jmp loc_48A1A3
 
 loc_48A25D:
-	mov eax, sub_48A170
-	call sub_4A3F6C
+	mov eax, updateActiveConnections
+	call removeTickRoutine
 	mov eax, edx
 	pop edi
 	pop esi
 	ret 4
-;sub_48A188 endp
+;openConnection endp
 
-sub_48A270: ;SUBROUTINE
+;Initializes activeConnections and closedConnections, once
+initConnectionLists: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_4DBAC0]
+	mov edx, dword [connectionListsReady]
 	test edx, edx
 	jz loc_48A27D
 	pop edx
@@ -180744,29 +180752,30 @@ loc_48A27D:
 	xor edx, edx
 	call initLinkedList
 	mov ecx, 1
-	mov dword [dword_4DBAC0], ecx
+	mov dword [connectionListsReady], ecx
 	pop ebx
 	pop ecx
 	pop edx
 	ret
-;sub_48A270 endp
+;initConnectionLists endp
 
-sub_48A2B4: ;SUBROUTINE
+;Closes every connection in activeConnections, then every one in closedConnections, with closeConnection
+closeAllConnections: ;SUBROUTINE
 	push edx
-	cmp dword [dword_4DBAC0], 0
+	cmp dword [connectionListsReady], 0
 	jz loc_48A2DE
 
 loc_48A2BE:
 	mov eax, activeConnections
 	xor edx, edx
-	call sub_48BD74
+	call getListEntry
 	test eax, eax
 	jnz loc_48A2E0
 
 loc_48A2CE:
 	mov eax, closedConnections
 	xor edx, edx
-	call sub_48BD74
+	call getListEntry
 	test eax, eax
 	jnz loc_48A2E7
 
@@ -180775,13 +180784,13 @@ loc_48A2DE:
 	ret
 
 loc_48A2E0:
-	call sub_48A308
+	call closeConnection
 	jmp loc_48A2BE
 
 loc_48A2E7:
-	call sub_48A308
+	call closeConnection
 	jmp loc_48A2CE
-;sub_48A2B4 endp
+;closeAllConnections endp
 
 ;Sends data once through the driver of a connection: eax = connection, edx = data, ebx = length. Returns 0 on failure
 sendOnConnection: ;SUBROUTINE
@@ -180802,7 +180811,8 @@ loc_48A2FD:
 	ret
 ;sendOnConnection endp
 
-sub_48A308: ;SUBROUTINE
+;Closes a connection through the close routine (+10h) of its driver, and stops the regular updates when it was the last one that needed them. eax = connection. Returns the result of the close routine, 0 for no connection or one without driver data (+10h)
+closeConnection: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	test eax, eax
@@ -180827,15 +180837,15 @@ loc_48A319:
 	mov eax, [edx+0Ch]
 	cmp dword [eax+0Ch], 0
 	jz loc_48A352
-	mov esi, dword [dword_4DBAC4]
+	mov esi, dword [updatedConnectionCount]
 	test esi, esi
 	jz loc_48A352
 	lea edi, [esi-1]
-	mov dword [dword_4DBAC4], edi
+	mov dword [updatedConnectionCount], edi
 	test edi, edi
 	jnz loc_48A352
-	mov eax, sub_48A170
-	call sub_4A3F6C
+	mov eax, updateActiveConnections
+	call removeTickRoutine
 
 loc_48A352:
 	mov eax, ecx
@@ -180844,7 +180854,7 @@ loc_48A352:
 	pop edi
 	pop edx
 	ret
-;sub_48A308 endp
+;closeConnection endp
 
 ;Copies memory, overlapping areas too, eax = source, edx = destination, ebx = size
 copyMemory: ;SUBROUTINE
@@ -180900,7 +180910,8 @@ loc_48A9CC:
 ;copyMemory endp
 
 
-sub_48AF90: ;SUBROUTINE
+;Returns 1 when two numbers of 10h bytes (GUID: a dword, two words, eight bytes) are the same, otherwise 0, eax and edx = addresses
+areGuidsEqual: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -180956,9 +180967,10 @@ loc_48AFE7:
 	pop ecx
 	pop ebx
 	ret
-;sub_48AF90 endp
+;areGuidsEqual endp
 
-sub_48B02C: ;SUBROUTINE
+;Goes through networkServices until the callback or a session routine returns 0: the session routine +4 of a service reports its services itself, without one the service is reported here, but only when ecx is at most 20h. eax = callback (eax = number of the service, edx = name, ebx = 0FAh), edx, ebx, ecx = handed on to the session routine. Returns the last result
+reportNetworkServices: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -181014,9 +181026,10 @@ loc_48B09E:
 	mov edx, [esp]
 	call dword [ebp+4]
 	jmp loc_48B081
-;sub_48B02C endp
+;reportNetworkServices endp
 
-sub_48B0B4: ;SUBROUTINE
+;Opens a session with a network service and adds it to the list of open sessions, when this session is open already it is closed first. Tries the services in turn until one opens it: only one without a session routine +4 must have the given number, TCP has that routine and is tried with any number. eax = session record (0ACh bytes, cleared), edx = routine asked whether a caller may stay (+10h), ebx = number of the program, ecx = number of the service, stack = port, text (+44h), name of the player (+78h). Returns the result of the open routine, 0 on failure
+openNetworkSession: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -181025,19 +181038,19 @@ sub_48B0B4: ;SUBROUTINE
 	mov [esp+4], edx
 	mov [esp], ebx
 	mov [esp+8], ecx
-	mov edx, dword [dword_4DBAE0]
+	mov edx, dword [sessionListReady]
 	xor ecx, ecx
 	test edx, edx
 	jz loc_48B17B
 
 loc_48B0D7:
-	mov eax, dword_564364
+	mov eax, openNetworkSessions
 	mov edx, esi
-	call sub_48BC50
+	call getIndexInList
 	cmp eax, 0FFFFFFFFh
 	jz loc_48B0EF
 	mov eax, esi
-	call sub_48B1FC
+	call closeNetworkSession
 
 loc_48B0EF:
 	mov edx, 0ACh
@@ -181096,10 +181109,10 @@ loc_48B16C:
 	ret 0Ch
 
 loc_48B17B:
-	mov eax, dword_564364
+	mov eax, openNetworkSessions
 	xor ebx, ebx
 	call initLinkedList
-	cmp dword [dword_4DBAD4], 0
+	cmp dword [requestRepeatTicks], 0
 	jnz loc_48B1B4
 	mov edx, dword [ticksPerSecond]
 	add edx, 9
@@ -181107,23 +181120,23 @@ loc_48B17B:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv edi
-	mov dword [dword_4DBAD4], eax
+	mov dword [requestRepeatTicks], eax
 
 loc_48B1B4:
-	mov dword [dword_4DBAE0], 1
+	mov dword [sessionListReady], 1
 	jmp loc_48B0D7
 
 loc_48B1C3:
 	mov eax, dword networkServices[edi]
 	mov edx, [esp+8]
 	add eax, 4
-	call sub_48AF90
+	call areGuidsEqual
 	test eax, eax
 	jnz loc_48B136
 	jmp loc_48B156
 
 loc_48B1E2:
-	mov eax, dword_564364
+	mov eax, openNetworkSessions
 	mov edx, esi
 	call addToListHead
 	mov eax, ecx
@@ -181132,17 +181145,18 @@ loc_48B1E2:
 	pop edi
 	pop esi
 	ret 0Ch
-;sub_48B0B4 endp
+;openNetworkSession endp
 
-sub_48B1FC: ;SUBROUTINE
+;Closes a session through its routine +0Ch and takes it out of the list of open sessions, eax = session. Returns the result of the routine, 0 when the session is not open
+closeNetworkSession: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	mov ecx, eax
 	mov edx, eax
-	mov eax, dword_564364
+	mov eax, openNetworkSessions
 	xor ebx, ebx
-	call sub_48BC50
+	call getIndexInList
 	cmp eax, 0FFFFFFFFh
 	jnz loc_48B21A
 	mov eax, ebx
@@ -181157,62 +181171,68 @@ loc_48B21A:
 	mov edx, ecx
 	call dword [ebx+0Ch]
 	mov ebx, eax
-	mov eax, dword_564364
-	call sub_48BC18
+	mov eax, openNetworkSessions
+	call removeFromList
 	mov eax, ebx
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_48B1FC endp
+;closeNetworkSession endp
 
-sub_48B238: ;SUBROUTINE
+;Looks for games through the session routine +10h, eax = session, edx = routine called for each game, ebx = time in ticks, ecx = text, which has no effect on the search (TCP ignores it, packet sessions only store it). Returns the result of the routine
+findSessionGames: ;SUBROUTINE
 	push esi
 	mov esi, [eax+4]
 	call dword [esi+10h]
 	pop esi
 	ret
-;sub_48B238 endp
+;findSessionGames endp
 
-sub_48B244: ;SUBROUTINE
+;Joins a game through the session routine +14h, eax = session, edx = address of the game, ebx = text that goes to the game server (TCP) or is compared with the one of the host (packet sessions). Returns the result of the routine, above 0 when joined
+joinSessionGame: ;SUBROUTINE
 	push ecx
 	mov ecx, [eax+4]
 	call dword [ecx+14h]
 	pop ecx
 	ret
-;sub_48B244 endp
+;joinSessionGame endp
 
-sub_48B25C: ;SUBROUTINE
+;Creates a game through the session routine +1Ch, eax = session, edx = description of the game (34h bytes), ebx = text that goes to the game server (TCP) or that a joining player must give (packet sessions), ecx = routine asked whether a player may join. Returns the result of the routine, 0 on failure
+createSessionGame: ;SUBROUTINE
 	push esi
 	mov esi, [eax+4]
 	call dword [esi+1Ch]
 	pop esi
 	ret
-;sub_48B25C endp
+;createSessionGame endp
 
-sub_48B274: ;SUBROUTINE
+;Closes the own game to new players through the session routine +24h, eax = session, edx = 1: end the game too. Returns the result of the routine, 0 on failure
+closeSessionGame: ;SUBROUTINE
 	push ecx
 	mov ecx, [eax+4]
 	call dword [ecx+24h]
 	pop ecx
 	ret
-;sub_48B274 endp
+;closeSessionGame endp
 
-sub_48B280: ;SUBROUTINE
+;Opens the own game to new players again through the session routine +28h, eax = session. Returns the result of the routine, 0 on failure
+reopenSessionGame: ;SUBROUTINE
 	push edx
 	mov edx, [eax+4]
 	call dword [edx+28h]
 	pop edx
 	ret
-;sub_48B280 endp
+;reopenSessionGame endp
 
-sub_48B28C: ;SUBROUTINE
+;Leaves the game of a session through the session routine +2Ch, eax = session. Returns the result of the routine, 1 when the session is not open
+leaveSessionGame: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, eax
 	mov edx, eax
-	mov eax, dword_564364
-	call sub_48BC50
+	mov eax, openNetworkSessions
+	call getIndexInList
 	cmp eax, 0FFFFFFFFh
 	jnz loc_48B2A9
 	mov eax, 1
@@ -181227,17 +181247,19 @@ loc_48B2A9:
 	pop edx
 	pop ecx
 	ret
-;sub_48B28C endp
+;leaveSessionGame endp
 
-sub_48B2C0: ;SUBROUTINE
+;Tells the session through its routine +34h that a player is out, eax = session, edx = address of the player. Returns the result of the routine
+removeSessionPlayer: ;SUBROUTINE
 	push ecx
 	mov ecx, [eax+4]
 	call dword [ecx+34h]
 	pop ecx
 	ret
-;sub_48B2C0 endp
+;removeSessionPlayer endp
 
-sub_48B2CC: ;SUBROUTINE
+;Opens a connection with the session routine +38h after setting its session (+48h) and clearing +44h, eax = connection, edx = largest packet, ebx = last argument of openPacketConnection (TCP ignores it), ecx = session. Returns 0 on failure
+connectInSession: ;SUBROUTINE
 	push esi
 	push edi
 	mov esi, ecx
@@ -181256,18 +181278,20 @@ loc_48B2DE:
 	pop edi
 	pop esi
 	ret
-;sub_48B2CC endp
+;connectInSession endp
 
-sub_48B2F0: ;SUBROUTINE
+;Compares two network addresses with the routine +3Ch of the service of a session, eax = session, edx and ebx = addresses. Returns 1 when they are the same, otherwise 0
+areSessionAddressesEqual: ;SUBROUTINE
 	push ecx
 	mov ecx, [eax+8]
 	mov eax, [eax+0Ch]
 	call dword [ecx+3Ch]
 	pop ecx
 	ret
-;sub_48B2F0 endp
+;areSessionAddressesEqual endp
 
-sub_48B2FC: ;SUBROUTINE
+;Turns the name of a computer into an address with the routine +38h of the service of a session, eax = session, edx = text, ebx = port, ecx = address to fill. Returns the result of the routine, 0 when the service has none
+resolveSessionAddress: ;SUBROUTINE
 	push esi
 	mov esi, [eax+8]
 	cmp dword [esi+38h], 0
@@ -181281,7 +181305,7 @@ loc_48B30A:
 	call dword [esi+38h]
 	pop esi
 	ret
-;sub_48B2FC endp
+;resolveSessionAddress endp
 
 ;Writes an event of the network connection to the packet log, when there is one, eax = text, edx = address of the packet number, ebx = data, ecx = size, stack = attention flag, connection number
 logPacket: ;SUBROUTINE
@@ -181559,7 +181583,8 @@ nullsub_47: ;SUBROUTINE
 	ret
 ;nullsub_47 endp
 
-sub_48B974: ;SUBROUTINE
+;Follows the next pointers of a linked list, eax = entry, edx = number of entries between it and the wanted one (0: the next entry). Returns the entry, 0 past the end
+skipListEntries: ;SUBROUTINE
 	mov eax, [eax]
 	test eax, eax
 	jz locret_48B986
@@ -181574,9 +181599,10 @@ loc_48B97A:
 
 locret_48B986:
 	ret
-;sub_48B974 endp
+;skipListEntries endp
 
-sub_48B988: ;SUBROUTINE
+;Takes an entry out of a linked list without using its lock, eax = list, edx = entry. Returns 1, 0 when it is not in the list
+unlinkListEntry: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -181675,7 +181701,7 @@ loc_48BA1A:
 	pop ecx
 	pop ebx
 	ret
-;sub_48B988 endp
+;unlinkListEntry endp
 
 ;Initializes a linked list with its lock, eax = list, edx = routine that gives the sort key, ebx = its argument
 initLinkedList: ;SUBROUTINE
@@ -181743,7 +181769,8 @@ loc_48BAAA:
 	ret
 ;addToListHead endp
 
-sub_48BAB4: ;SUBROUTINE
+;Puts a node at the end of a linked list, eax = list, edx = node. Nothing calls it
+addToListTail: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	mov eax, [eax+18h]
@@ -181777,7 +181804,7 @@ loc_48BAEB:
 	call leaveCriticalSection
 	pop ecx
 	ret
-;sub_48BAB4 endp
+;addToListTail endp
 
 ;Removes the first node of a linked list, eax = list, result = node, 0 when empty
 takeListHead: ;SUBROUTINE
@@ -181937,7 +181964,8 @@ loc_48BC13:
 	jmp loc_48BBFA
 ;insertSortedInList endp
 
-sub_48BC18: ;SUBROUTINE
+;Takes an entry out of a linked list under its lock, eax = list, edx = entry. Returns 1, 0 when it is not in the list
+removeFromList: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ecx, eax
@@ -181954,7 +181982,7 @@ sub_48BC18: ;SUBROUTINE
 
 loc_48BC35:
 	mov eax, ecx
-	call sub_48B988
+	call unlinkListEntry
 	mov ebx, eax
 	mov eax, [ecx+18h]
 	call leaveCriticalSection
@@ -181962,14 +181990,16 @@ loc_48BC35:
 	pop ecx
 	pop ebx
 	ret
-;sub_48BC18 endp
+;removeFromList endp
 
-sub_48BC4C: ;SUBROUTINE
+;Returns the number of entries of a linked list (+0), eax = list
+getListCount: ;SUBROUTINE
 	mov eax, [eax]
 	ret
-;sub_48BC4C endp
+;getListCount endp
 
-sub_48BC50: ;SUBROUTINE
+;Returns the place of an entry in a linked list, from 0, or -1 when it is not found. The search ends at the first entry with a higher sort key. eax = list, edx = entry
+getIndexInList: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -182036,9 +182066,10 @@ loc_48BCB6:
 	test ecx, ecx
 	jnz loc_48BC7D
 	jmp loc_48BC91
-;sub_48BC50 endp
+;getIndexInList endp
 
-sub_48BCC0: ;SUBROUTINE
+;Returns the sort key of the first entry of a linked list, -1 when the list is empty, eax = list
+getFirstListKey: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -182069,9 +182100,10 @@ loc_48BCE7:
 	pop ecx
 	pop ebx
 	ret
-;sub_48BCC0 endp
+;getFirstListKey endp
 
-sub_48BD74: ;SUBROUTINE
+;Returns the entry at a place in a linked list, 0 past the end, eax = list, edx = place from 0
+getListEntry: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ecx, eax
@@ -182095,7 +182127,7 @@ loc_48BD8D:
 loc_48BD9A:
 	dec edx
 	mov eax, ebx
-	call sub_48B974
+	call skipListEntries
 	mov edx, eax
 	jmp loc_48BD8D
 
@@ -182107,9 +182139,10 @@ loc_48BDA6:
 	pop ecx
 	pop ebx
 	ret
-;sub_48BD74 endp
+;getListEntry endp
 
-sub_48BDB8: ;SUBROUTINE
+;Returns the entry with a certain sort key in a sorted linked list, 0 when there is none. The entry stays in the list. eax = list, edx = key
+findInListByKey: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -182158,9 +182191,10 @@ loc_48BDF2:
 	pop ecx
 	pop ebx
 	ret
-;sub_48BDB8 endp
+;findInListByKey endp
 
-sub_48BE10: ;SUBROUTINE
+;Takes the first entry out of a linked list for which a routine returns something else than 0, eax = list, edx = routine (eax = entry, edx = the argument), or 0 for the first entry, ebx = argument. Returns the entry, 0 when there is none
+takeMatchingFromList: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -182200,7 +182234,7 @@ loc_48BE3E:
 loc_48BE4C:
 	mov edx, ecx
 	mov eax, edi
-	call sub_48B988
+	call unlinkListEntry
 	test eax, eax
 	jnz loc_48BE3E
 	xor ecx, ecx
@@ -182211,9 +182245,10 @@ loc_48BE4C:
 	pop esi
 	pop ecx
 	ret
-;sub_48BE10 endp
+;takeMatchingFromList endp
 
-sub_48BF0C: ;SUBROUTINE
+;Takes the entry with a certain sort key out of a sorted linked list, eax = list, edx = key. Returns the entry, 0 when there is none
+takeFromListByKey: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -182259,7 +182294,7 @@ loc_48BF48:
 	jnz loc_48BF38
 	mov edx, ecx
 	mov eax, ebx
-	call sub_48B988
+	call unlinkListEntry
 	test eax, eax
 	jnz loc_48BF3A
 	xor ecx, ecx
@@ -182270,9 +182305,10 @@ loc_48BF48:
 	pop ecx
 	pop ebx
 	ret
-;sub_48BF0C endp
+;takeFromListByKey endp
 
-sub_48BF74: ;SUBROUTINE
+;Calls a routine for each entry of a linked list (eax = entry, edx = the argument) until it returns 0 or the list changes, eax = list, edx = routine, ebx = argument. Returns -1 when it reached the end of an unchanged list, otherwise (a routine returned 0 or the list changed) the number of calls. The list is not locked during the calls
+visitListEntries: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -182339,22 +182375,23 @@ loc_48BFD7:
 loc_48BFF4:
 	mov ebx, 0FFFFFFFFh
 	jmp loc_48BFD7
-;sub_48BF74 endp
+;visitListEntries endp
 
-sub_48BFFC: ;SUBROUTINE
+;The same as visitListEntries, but keeps the lock of the list during the calls, eax = list, edx = routine, ebx = argument
+visitLockedListEntries: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	mov eax, [eax+18h]
 	call enterCriticalSection
 	mov eax, ecx
-	call sub_48BF74
+	call visitListEntries
 	mov edx, eax
 	mov eax, [ecx+18h]
 	call leaveCriticalSection
 	mov eax, edx
 	pop ecx
 	ret
-;sub_48BFFC endp
+;visitLockedListEntries endp
 
 ;Writes a number with the highest byte first, eax = destination, edx = value, ebx = number of bytes
 writeBigEndian: ;SUBROUTINE
@@ -182376,7 +182413,8 @@ loc_48C06D:
 	ret
 ;writeBigEndian endp
 
-sub_48C06F: ;SUBROUTINE
+;Writes a number with the lowest byte first, eax = destination, edx = value, ebx = number of bytes
+writeLittleEndian: ;SUBROUTINE
 	push ecx
 	mov ecx, ebx
 	sub ecx, 1
@@ -182392,11 +182430,12 @@ loc_48C077:
 loc_48C084:
 	pop ecx
 	ret
-;sub_48C06F endp
+;writeLittleEndian endp
 
-dword_48C088: times 7Ah dd 0
+emptySessionRequests: times 7Ah dd 0 ;Zeros: from +8 on six records of 50h bytes, the start values of the local request records of the packet sessions
 
-sub_48C270: ;SUBROUTINE
+;Writes the number of a program (GUID) as the text EAGAME. followed by its groups in hex, the name under which a game can be found in the network, eax = number (10h bytes), edx = destination. Nothing reaches it in this version
+makeProgramServiceName: ;SUBROUTINE
 	push ecx
 	xor ecx, ecx
 	mov cl, [eax+0Fh]
@@ -182436,11 +182475,12 @@ sub_48C270: ;SUBROUTINE
 	add esp, 34h
 	pop ecx
 	ret
-;sub_48C270 endp
+;makeProgramServiceName endp
 
-sub_48C2D4: ;SUBROUTINE
+;Returns 1 when totalTicks has reached the end of the wait for an answer (sessionRequestDeadline), otherwise 0. Nothing reaches it in this version
+isSessionRequestTimeOver: ;SUBROUTINE
 	mov eax, dword [totalTicks]
-	sub eax, dword [dword_4DBAF8]
+	sub eax, dword [sessionRequestDeadline]
 	test eax, eax
 	jl loc_48C2E9
 	mov eax, 1
@@ -182449,9 +182489,10 @@ sub_48C2D4: ;SUBROUTINE
 loc_48C2E9:
 	xor eax, eax
 	ret
-;sub_48C2D4 endp
+;isSessionRequestTimeOver endp
 
-sub_48C2EC: ;SUBROUTINE
+;Returns how many bits of eax are set. Nothing reaches it in this version
+countSetBits: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, eax
@@ -182474,9 +182515,10 @@ loc_48C304:
 	pop edx
 	pop ecx
 	ret
-;sub_48C2EC endp
+;countSetBits endp
 
-sub_48C30C: ;SUBROUTINE
+;Host, packet sessions: sends the description of the own game (message 0EA646563h, dec, 0ACh bytes: address, program number, description, mask of the players). eax = game record, edx = address of the receiver, ebx = number of his request, 0 for a search, which a game closed to new players does not answer. Nothing reaches it in this version
+sendPacketGameDescription: ;SUBROUTINE
 	push ecx
 	push ebp
 	sub esp, 0B4h
@@ -182571,9 +182613,10 @@ loc_48C44E:
 	pop ebp
 	pop ecx
 	ret
-;sub_48C30C endp
+;sendPacketGameDescription endp
 
-sub_48C458: ;SUBROUTINE
+;Packet sessions: gives a request the next number, sends it to the address of the game in the session (+1Ch) again and again until it is answered (+4 of the request), the time is over or a periodic task ends the wait. eax = session, edx = request record, ebx = code of the message, ecx = message, stack = its size, longest wait in ticks. Nothing reaches it in this version
+sendPacketSessionRequest: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -182584,13 +182627,13 @@ sub_48C458: ;SUBROUTINE
 	mov [esp+8], ecx
 	mov dword [edx+4], 0
 	mov [edx+10h], eax
-	mov eax, dword [dword_4DBAF4]
+	mov eax, dword [nextSessionRequestNumber]
 	mov esi, 1
 	mov [edx], eax
 	mov edx, eax
 	add eax, esi
 	mov ebx, 4
-	mov dword [dword_4DBAF4], eax
+	mov dword [nextSessionRequestNumber], eax
 	mov eax, ecx
 	call writeBigEndian
 	mov eax, [edi+8]
@@ -182603,7 +182646,7 @@ loc_48C4A0:
 	mov eax, dword [totalTicks]
 	mov ecx, [esp+24h]
 	add eax, ecx
-	mov dword [dword_4DBAF8], eax
+	mov dword [sessionRequestDeadline], eax
 	mov eax, [esp+0Ch]
 	cmp dword [eax+4], 0
 	jnz loc_48C4D0
@@ -182611,7 +182654,7 @@ loc_48C4A0:
 	mov [esp], eax
 
 loc_48C4C7:
-	call sub_48C2D4
+	call isSessionRequestTimeOver
 	test eax, eax
 	jz loc_48C4ED
 
@@ -182641,7 +182684,7 @@ loc_48C4ED:
 	call dword [ebp+50h]
 	test eax, eax
 	jz loc_48C511
-	mov esi, dword [dword_4DBAD4]
+	mov esi, dword [requestRepeatTicks]
 
 loc_48C511:
 	mov eax, esi
@@ -182657,9 +182700,10 @@ loc_48C511:
 	pop edi
 	pop esi
 	ret 8
-;sub_48C458 endp
+;sendPacketSessionRequest endp
 
-sub_48C538: ;SUBROUTINE
+;Host, packet sessions: finds the player with an address and sets his time without a sign of life back to the start (+5Ch), eax = game record, edx = address. Returns the player record (64h bytes), 0 when there is none. Nothing reaches it in this version
+findPacketPlayer: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -182696,10 +182740,10 @@ loc_48C577:
 	mov ebx, esi
 	mov edx, ebp
 	mov eax, [edi+4]
-	call sub_48B2F0
+	call areSessionAddressesEqual
 	test eax, eax
 	jz loc_48C56E
-	mov eax, dword [dword_4DBACC]
+	mov eax, dword [sessionSilenceLimit]
 	mov [ecx+edi+0E4h], eax
 	mov eax, esi
 	add esp, 4
@@ -182719,9 +182763,10 @@ loc_48C5A2:
 	pop ecx
 	pop ebx
 	ret
-;sub_48C538 endp
+;findPacketPlayer endp
 
-sub_48C5B0: ;SUBROUTINE
+;Host, packet sessions: copies a player record (5Ch bytes) to the first free place of the game, marks the place as taken (+50h) and sets +5Ch and +60h of the record. eax = game record, edx = player record. Returns the place, 0 also when all are taken. Nothing reaches it in this version
+addPacketPlayer: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -182756,7 +182801,7 @@ loc_48C5D7:
 	add ebx, edx
 	mov ecx, 17h
 	lea edi, [ebx+88h]
-	mov edx, dword [dword_4DBACC]
+	mov edx, dword [sessionSilenceLimit]
 	rep movsd
 	mov [ebx+0E4h], edx
 	mov [ebx+0E8h], eax
@@ -182775,9 +182820,10 @@ loc_48C61A:
 	pop ecx
 	pop ebx
 	ret
-;sub_48C5B0 endp
+;addPacketPlayer endp
 
-sub_48C624: ;SUBROUTINE
+;Packet sessions: reads the waiting messages from the listener and handles each with handlePacketSessionMessage, eax = session, edx = request that waits for an answer. Nothing reaches it in this version
+receivePacketSessionMessages: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -182823,11 +182869,12 @@ loc_48C69F:
 	push eax
 	lea edx, [esp+0B0h]
 	mov eax, edi
-	call sub_48C6BC
+	call handlePacketSessionMessage
 	jmp loc_48C689
-;sub_48C624 endp
+;receivePacketSessionMessages endp
 
-sub_48C6BC: ;SUBROUTINE
+;Packet sessions: handles a message by its code (0EAh and three letters): join, answer to it, search, request for a description or a player, their answers, sign of life, end. eax = request that waits for an answer, its +10h is the session, edx = address of the sender, ebx = code, ecx = message, stack = size. Nothing reaches it in this version
+handlePacketSessionMessage: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -182877,12 +182924,12 @@ loc_48C719:
 	mov ebx, [esp+0BCh]
 	mov edx, [esp+0C4h]
 	mov eax, ebp
-	call sub_48B2F0
+	call areSessionAddressesEqual
 	test eax, eax
 	jz loc_48C70D
 	push 0
 	mov edx, [esp+0C0h]
-	mov eax, dword [dword_4DBACC]
+	mov eax, dword [sessionSilenceLimit]
 	mov ebx, edi
 	mov esi, [ebp+8]
 	mov [ebp+0A4h], eax
@@ -182915,7 +182962,7 @@ loc_48C7A8:
 	mov ecx, [ebp+14h]
 	mov ebx, eax
 	mov eax, ecx
-	call sub_48C30C
+	call sendPacketGameDescription
 	add esp, 0CCh
 	pop ebp
 	pop edi
@@ -182940,7 +182987,7 @@ loc_48C807:
 	mov edx, [esp+0C4h]
 	mov eax, [ebp+14h]
 	xor ebx, ebx
-	call sub_48C30C
+	call sendPacketGameDescription
 	add esp, 0CCh
 	pop ebp
 	pop edi
@@ -182995,12 +183042,12 @@ loc_48C8CC:
 	jnz loc_48CF83
 	lea ebx, [ebp+1Ch]
 	mov eax, ebp
-	call sub_48B2F0
+	call areSessionAddressesEqual
 	test eax, eax
 	jz loc_48C70D
 	cmp dword [ebp+0A0h], 0
 	jz loc_48C70D
-	mov eax, dword [dword_4DBAD0]
+	mov eax, dword [sessionSignInterval]
 	mov [ebp+0A0h], eax
 	add esp, 0CCh
 	pop ebp
@@ -183081,12 +183128,12 @@ loc_48C9F0:
 	lea ebx, [ebp+1Ch]
 	mov edx, [esp+0C4h]
 	mov eax, ebp
-	call sub_48B2F0
+	call areSessionAddressesEqual
 	test eax, eax
 	jz loc_48C70D
 	cmp dword [ebp+0A0h], 0
 	jz loc_48CA1D
-	mov eax, dword [dword_4DBAD0]
+	mov eax, dword [sessionSignInterval]
 	mov [ebp+0A0h], eax
 
 loc_48CA1D:
@@ -183144,7 +183191,7 @@ loc_48CAAC:
 	lea ebx, [ebp+1Ch]
 	mov edx, [esp+0C4h]
 	mov eax, ebp
-	call sub_48B2F0
+	call areSessionAddressesEqual
 	test eax, eax
 	jz loc_48CC3F
 	mov eax, 1
@@ -183159,7 +183206,7 @@ loc_48CAEE:
 	jz loc_48CB10
 	cmp dword [esi+14h], 0
 	jnz loc_48CB10
-	mov eax, dword [dword_4DBAD0]
+	mov eax, dword [sessionSignInterval]
 	mov [ebp+0A0h], eax
 
 loc_48CB10:
@@ -183230,7 +183277,7 @@ loc_48CB10:
 	mov eax, [esp+0C8h]
 	mov eax, [eax+6Ch]
 	mov ecx, [esp+0C4h]
-	call sub_48C2EC
+	call countSetBits
 	lea ebx, [eax+1]
 	mov edx, edi
 	mov eax, ebp
@@ -183305,7 +183352,7 @@ loc_48CCD3:
 loc_48CCD7:
 	mov edx, [esp+0C4h]
 	mov ebx, 0EA727370h
-	call sub_48C538
+	call findPacketPlayer
 	mov ecx, eax
 	mov eax, [esp+0C8h]
 	mov esi, 20h
@@ -183319,7 +183366,7 @@ loc_48CCD7:
 	mov edx, [eax+84h]
 	mov eax, [eax+50h]
 	dec edx
-	call sub_48C2EC
+	call countSetBits
 	cmp eax, edx
 	jnb loc_48CE7D
 	mov eax, [ebp+14h]
@@ -183334,7 +183381,7 @@ loc_48CD38:
 	mov edx, [esp+0B8h]
 	mov eax, [ebp+14h]
 	mov esi, [esp+0C4h]
-	call sub_48C5B0
+	call addPacketPlayer
 	lea edi, [edi+28h]
 	mov [esp+0C0h], eax
 	movsd
@@ -183445,7 +183492,7 @@ loc_48CE95:
 loc_48CED7:
 	mov ebx, eax
 	mov eax, ebp
-	call sub_48B2F0
+	call areSessionAddressesEqual
 	test eax, eax
 	jz loc_48C70D
 	mov ecx, 4
@@ -183473,14 +183520,14 @@ loc_48CED7:
 	mov esi, [esp+0C8h]
 	lea edi, [ebp+1Ch]
 	lea esi, [esi+4]
-	mov eax, dword [dword_4DBACC]
+	mov eax, dword [sessionSilenceLimit]
 	movsd
 	movsd
 	movsd
 	movsd
 	movsd
 	mov [ebp+0A4h], eax
-	mov eax, dword [dword_4DBAD0]
+	mov eax, dword [sessionSignInterval]
 	mov [ebp+0A0h], eax
 	add esp, 0CCh
 	pop ebp
@@ -183489,7 +183536,7 @@ loc_48CED7:
 	ret 4
 
 loc_48CF72:
-	call sub_48C538
+	call findPacketPlayer
 	add esp, 0CCh
 	pop ebp
 	pop edi
@@ -183498,7 +183545,7 @@ loc_48CF72:
 
 loc_48CF83:
 	mov eax, esi
-	call sub_48C538
+	call findPacketPlayer
 	add esp, 0CCh
 	pop ebp
 	pop edi
@@ -183507,7 +183554,7 @@ loc_48CF83:
 
 loc_48CF96:
 	mov edx, [esp+0C4h]
-	call sub_48C538
+	call findPacketPlayer
 	mov esi, eax
 	test eax, eax
 	jz loc_48C70D
@@ -183531,9 +183578,10 @@ loc_48CF96:
 	pop edi
 	pop esi
 	ret 4
-;sub_48C6BC endp
+;handlePacketSessionMessage endp
 
-sub_48CFEC: ;SUBROUTINE
+;Regular work of a packet session: while no connection is open in it reads its messages and, on a computer that joined, counts down the time until the host counts as lost (+0A4h). The host of a game open to new players also sends signs of life to the players (0EA6F6C61h) and drops those not heard of for too long. eax = session. Returns 1. Nothing reaches it in this version
+updatePacketSession: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -183551,7 +183599,7 @@ sub_48CFEC: ;SUBROUTINE
 	jz loc_48D055
 	mov ecx, 14h
 	mov edi, esp
-	mov esi, (dword_48C088+8)
+	mov esi, (emptySessionRequests+8)
 	mov edx, [eax+18h]
 	rep movsd
 	mov [esp+10h], eax
@@ -183561,7 +183609,7 @@ sub_48CFEC: ;SUBROUTINE
 
 loc_48D02F:
 	mov eax, [esp+5Ch]
-	call sub_48C624
+	call receivePacketSessionMessages
 	mov eax, [esp+5Ch]
 	mov edi, [eax+0A4h]
 	test edi, edi
@@ -183621,7 +183669,7 @@ loc_48D0D6:
 loc_48D0E4:
 	mov edx, [esp+5Ch]
 	mov ebx, 1
-	mov eax, dword [dword_4DBAD0]
+	mov eax, dword [sessionSignInterval]
 	mov [esp+58h], ebx
 	mov [edx+0A0h], eax
 	jmp loc_48D09F
@@ -183669,36 +183717,38 @@ loc_48D15E:
 	pop ecx
 	pop ebx
 	ret
-;sub_48CFEC endp
+;updatePacketSession endp
 
-sub_48D16C: ;SUBROUTINE
+;Calls updatePacketSession for every open session. Registered with addTickRoutine while packet sessions are open. Nothing reaches it in this version
+updatePacketSessions: ;SUBROUTINE
 	push ebx
 	push edx
 	mov ebx, 1
-	mov edx, sub_48CFEC
-	mov eax, dword_564364
-	call sub_48BF74
+	mov edx, updatePacketSession
+	mov eax, openNetworkSessions
+	call visitListEntries
 	pop edx
 	pop ebx
 	ret
-;sub_48D16C endp
+;updatePacketSessions endp
 
-sub_48D188: ;SUBROUTINE
+;Entry +8 of the packet session routines: starts the service with the first session, opens a listener and fills in the session. eax = session, edx = number of the program, ecx = port, stack = text (+44h), name of the player (+78h). Returns 0FAh, 0 on failure. Nothing reaches it in this version
+openPacketSession: ;SUBROUTINE
 	push esi
 	push edi
 	mov esi, eax
 	mov edi, edx
-	mov edx, dword [dword_4DBAFC]
+	mov edx, dword [packetSessionCount]
 	inc edx
-	mov dword [dword_4DBAFC], edx
+	mov dword [packetSessionCount], edx
 	cmp edx, 1
 	jnz loc_48D1B4
 	mov eax, [eax+8]
 	call dword [eax+14h]
 	test eax, eax
 	jz loc_48D1C5
-	mov eax, sub_48D16C
-	call sub_4A3F04
+	mov eax, updatePacketSessions
+	call addTickRoutine
 
 loc_48D1B4:
 	mov ebx, [esi+8]
@@ -183735,9 +183785,10 @@ loc_48D1CA:
 	pop edi
 	pop esi
 	ret 8
-;sub_48D188 endp
+;openPacketSession endp
 
-sub_48D21C: ;SUBROUTINE
+;Entry +0Ch of the packet session routines: leaves the game, waits until the links of the session are closed, closes the listener, and stops the service with the last session. eax = session. Returns the result of stopping the service when it was the last session, otherwise that of leaving the game, 1 when there was no game or no listener. Nothing reaches it in this version
+closePacketSession: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -183755,7 +183806,7 @@ sub_48D21C: ;SUBROUTINE
 
 loc_48D23E:
 	mov eax, edx
-	call sub_48B28C
+	call leaveSessionGame
 	mov ecx, eax
 
 loc_48D247:
@@ -183776,9 +183827,9 @@ loc_48D26C:
 	mov eax, ebx
 	mov dword [edx+0Ch], 0
 	call dword [esi+20h]
-	mov ebx, dword [dword_4DBAFC]
+	mov ebx, dword [packetSessionCount]
 	dec ebx
-	mov dword [dword_4DBAFC], ebx
+	mov dword [packetSessionCount], ebx
 	jz loc_48D292
 
 loc_48D28A:
@@ -183791,8 +183842,8 @@ loc_48D28A:
 	ret
 
 loc_48D292:
-	mov eax, sub_48D16C
-	call sub_4A3F6C
+	mov eax, updatePacketSessions
+	call removeTickRoutine
 	mov eax, [edx+8]
 	call dword [eax+18h]
 	mov ecx, eax
@@ -183803,9 +183854,10 @@ loc_48D292:
 	pop ecx
 	pop ebx
 	ret
-;sub_48D21C endp
+;closePacketSession endp
 
-sub_48D2AC: ;SUBROUTINE
+;Entry +10h of the packet session routines: searches through the service (+30h, +34h) until the time is over, a periodic task ends the wait or the routine returns 0. eax = session, edx = routine called for each game (eax = session, edx = description, ebx = number of players, ecx = address), ebx = time in ticks, ecx = text, which is only stored. Returns the handle of the search, 0 on failure. Nothing reaches it in this version
+findPacketGames: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -183816,11 +183868,11 @@ sub_48D2AC: ;SUBROUTINE
 	mov ebx, ecx
 	mov ecx, 14h
 	mov edi, esp
-	mov esi, (dword_48C088+58h)
+	mov esi, (emptySessionRequests+58h)
 	lea edx, [esp+50h]
 	add eax, 8Ch
 	rep movsd
-	call sub_48C270
+	call makeProgramServiceName
 	mov eax, [esp+80h]
 	mov [esp+10h], ebp
 	mov [esp+0Ch], ebx
@@ -183834,7 +183886,7 @@ sub_48D2AC: ;SUBROUTINE
 	mov esi, 1
 	add eax, ecx
 	xor ebx, ebx
-	mov dword [dword_4DBAF8], eax
+	mov dword [sessionRequestDeadline], eax
 
 loc_48D31A:
 	mov ecx, [ebp+8]
@@ -183866,7 +183918,7 @@ loc_48D34B:
 	jmp loc_48D329
 
 loc_48D351:
-	call sub_48C2D4
+	call isSessionRequestTimeOver
 	test eax, eax
 	jnz loc_48D334
 	cmp ebx, [esp+14h]
@@ -183884,9 +183936,10 @@ loc_48D362:
 	pop edi
 	pop esi
 	ret
-;sub_48D2AC endp
+;findPacketGames endp
 
-sub_48D380: ;SUBROUTINE
+;Entry +14h of the packet session routines: asks a host to let this computer join, after leaving another game. eax = session, edx = address of the game, ebx = text the host compares with its own. Returns 1 when joined (also when it was already), 0 without an answer, -1 wrong text, -2 no free place, -3 refused. Nothing reaches it in this version
+joinPacketGame: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -183897,7 +183950,7 @@ sub_48D380: ;SUBROUTINE
 	mov [esp+0FCh], ebx
 	mov ecx, 14h
 	lea edi, [esp+0ACh]
-	mov esi, (dword_48C088+0A8h)
+	mov esi, (emptySessionRequests+0A8h)
 	rep movsd
 	cmp dword [eax+0A4h], 0
 	jnz loc_48D438
@@ -183938,7 +183991,7 @@ loc_48D402:
 	push 88h
 	lea edx, [esp+0B4h]
 	mov eax, ebp
-	call sub_48C458
+	call sendPacketSessionRequest
 	mov eax, [esp+0B0h]
 
 loc_48D42D:
@@ -183952,7 +184005,7 @@ loc_48D42D:
 loc_48D438:
 	mov ebx, [esp+100h]
 	lea edx, [eax+1Ch]
-	call sub_48B2F0
+	call areSessionAddressesEqual
 	test eax, eax
 	jz loc_48D452
 	mov eax, 1
@@ -183960,7 +184013,7 @@ loc_48D438:
 
 loc_48D452:
 	mov eax, ebp
-	call sub_48B28C
+	call leaveSessionGame
 	mov dword [ebp+0A4h], 0
 	jmp loc_48D3BA
 
@@ -183968,9 +184021,10 @@ loc_48D468:
 	mov eax, [ebp+14h]
 	mov byte [eax+3Ch], 0
 	jmp loc_48D402
-;sub_48D380 endp
+;joinPacketGame endp
 
-sub_48D474: ;SUBROUTINE
+;Entry +18h of the packet session routines: asks the host for the description of a game, eax = session, edx = address (fails while a game is joined, and is stored as the one of the session), or 0 for the joined game, ebx = destination (34h bytes). Returns 1 when answered within two seconds, otherwise 0. Nothing reaches it in this version
+getPacketGameDescription: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -183979,7 +184033,7 @@ sub_48D474: ;SUBROUTINE
 	mov ebp, ebx
 	mov ecx, 14h
 	lea edi, [esp+0ACh]
-	mov esi, (dword_48C088+0F8h)
+	mov esi, (emptySessionRequests+0F8h)
 	rep movsd
 	test edx, edx
 	jnz loc_48D4EB
@@ -183996,7 +184050,7 @@ loc_48D4A0:
 	push 0ACh
 	lea edx, [esp+0B4h]
 	mov edi, ebp
-	call sub_48C458
+	call sendPacketSessionRequest
 	mov ecx, 0Dh
 	rep movsd
 	cmp dword [esp+0B0h], 0
@@ -184031,9 +184085,10 @@ loc_48D504:
 	pop esi
 	pop ecx
 	ret
-;sub_48D474 endp
+;getPacketGameDescription endp
 
-sub_48D514: ;SUBROUTINE
+;Entry +1Ch of the packet session routines: leaves the old game, allocates the game record and makes the name of the game known through the service (+28h). eax = session, edx = description (34h bytes, +30h highest number of players, 0 is changed to 20h), ebx = text that a joining player must give or 0, ecx = routine asked whether a player may join. Returns 1, 0 on failure. Nothing reaches it in this version
+createPacketGame: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -184052,7 +184107,7 @@ loc_48D536:
 	cmp dword [ebp+0A4h], 0
 	jz loc_48D550
 	mov eax, ebp
-	call sub_48B28C
+	call leaveSessionGame
 	mov dword [ebp+0A4h], 0
 
 loc_48D550:
@@ -184082,10 +184137,10 @@ loc_48D550:
 	mov eax, [ebp+14h]
 	mov edx, [esp]
 	mov [eax+4Ch], edx
-	mov eax, dword [dword_4DBACC]
+	mov eax, dword [sessionSilenceLimit]
 	lea edi, [ebp+1Ch]
 	mov [ebp+0A4h], eax
-	mov eax, dword [dword_4DBAD0]
+	mov eax, dword [sessionSignInterval]
 	lea esi, [ebp+30h]
 	mov [ebp+0A0h], eax
 	mov eax, [esp+4]
@@ -184103,7 +184158,7 @@ loc_48D5E5:
 	mov edx, [ebp+14h]
 	lea eax, [ebp+8Ch]
 	add edx, 0Ch
-	call sub_48C270
+	call makeProgramServiceName
 	mov ebx, [ebp+8]
 	mov edx, [ebp+14h]
 	mov eax, [ebp+0Ch]
@@ -184143,9 +184198,10 @@ loc_48D63E:
 	pop edi
 	pop esi
 	ret
-;sub_48D514 endp
+;createPacketGame endp
 
-sub_48D658: ;SUBROUTINE
+;Entry +20h of the packet session routines: replaces the description of the own game, eax = session, edx = description (34h bytes). Returns 1, 0 when this computer is not the host. Nothing reaches it in this version
+setPacketGameDescription: ;SUBROUTINE
 	push ecx
 	mov ecx, [eax+14h]
 	test ecx, ecx
@@ -184167,9 +184223,10 @@ loc_48D664:
 	pop edi
 	pop ecx
 	ret
-;sub_48D658 endp
+;setPacketGameDescription endp
 
-sub_48D680: ;SUBROUTINE
+;Entry +24h of the packet session routines: closes the own game to new players and takes its name back from the service (+2Ch), eax = session, edx = 1: also free the game record. Returns 1, 0 when this computer is not the host. Nothing reaches it in this version
+closePacketGame: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ecx, eax
@@ -184211,14 +184268,15 @@ loc_48D6CF:
 	pop ecx
 	pop ebx
 	ret
-;sub_48D680 endp
+;closePacketGame endp
 
-sub_48D6D4: ;SUBROUTINE
+;Entry +28h of the packet session routines: makes the name of the closed own game known again, so that players can join, and sets the times of all players back. eax = session. Returns 1, 0 when there is no closed own game or the service fails. Nothing reaches it in this version
+reopenPacketGame: ;SUBROUTINE
 	push ecx
 	push edx
 	push esi
 	push edi
-	mov edi, dword [dword_4DBACC]
+	mov edi, dword [sessionSilenceLimit]
 	mov esi, eax
 	mov edx, [eax+14h]
 	test edx, edx
@@ -184229,9 +184287,9 @@ sub_48D6D4: ;SUBROUTINE
 	jnz loc_48D703
 
 loc_48D6F0:
-	mov edi, dword [dword_4DBACC]
+	mov edi, dword [sessionSilenceLimit]
 	xor eax, eax
-	mov dword [dword_4DBACC], edi
+	mov dword [sessionSilenceLimit], edi
 	pop edi
 	pop esi
 	pop edx
@@ -184243,7 +184301,7 @@ loc_48D703:
 	mov edx, [esi+14h]
 	lea eax, [esi+8Ch]
 	add edx, 0Ch
-	call sub_48C270
+	call makeProgramServiceName
 	mov ecx, [esi+8]
 	mov edx, [esi+14h]
 	mov eax, [esi+0Ch]
@@ -184252,7 +184310,7 @@ loc_48D703:
 	test eax, eax
 	jz loc_48D76F
 	push ebx
-	mov edi, dword [dword_4DBACC]
+	mov edi, dword [sessionSilenceLimit]
 	mov dword [esi+0A0h], 1
 	xor edx, edx
 	xor eax, eax
@@ -184271,7 +184329,7 @@ loc_48D743:
 loc_48D75E:
 	mov eax, 1
 	pop ebx
-	mov dword [dword_4DBACC], edi
+	mov dword [sessionSilenceLimit], edi
 	pop edi
 	pop esi
 	pop edx
@@ -184281,17 +184339,18 @@ loc_48D75E:
 loc_48D76F:
 	mov eax, [esi+14h]
 	mov dword [eax+8], 0
-	mov edi, dword [dword_4DBACC]
+	mov edi, dword [sessionSilenceLimit]
 	xor eax, eax
-	mov dword [dword_4DBACC], edi
+	mov dword [sessionSilenceLimit], edi
 	pop edi
 	pop esi
 	pop edx
 	pop ecx
 	ret
-;sub_48D6D4 endp
+;reopenPacketGame endp
 
-sub_48D78C: ;SUBROUTINE
+;Entry +2Ch of the packet session routines: says goodbye (0EA627965h), the host to all players unless the game is closed to new players, another computer to the host, frees the game record of the host and marks the game as left. eax = session. Returns 1. Nothing reaches it in this version
+leavePacketGame: ;SUBROUTINE
 	push ebp
 	sub esp, 0B0h
 	mov ebp, eax
@@ -184302,7 +184361,7 @@ sub_48D78C: ;SUBROUTINE
 	push edx
 	push ecx
 	push ebx
-	mov eax, dword [dword_4DBAF4]
+	mov eax, dword [nextSessionRequestNumber]
 	mov [esp+14h], eax
 	lea edi, [esp+18h]
 	lea esi, [ebp+1Ch]
@@ -184313,7 +184372,7 @@ sub_48D78C: ;SUBROUTINE
 	movsd
 	inc eax
 	mov ecx, [ebp+14h]
-	mov dword [dword_4DBAF4], eax
+	mov dword [nextSessionRequestNumber], eax
 	test ecx, ecx
 	jz loc_48D897
 	mov ebx, [ecx+8]
@@ -184397,9 +184456,10 @@ loc_48D897:
 	mov eax, [ebp+0Ch]
 	call dword [esi+50h]
 	jmp loc_48D871
-;sub_48D78C endp
+;leavePacketGame endp
 
-sub_48D8B0: ;SUBROUTINE
+;Entry +30h of the packet session routines: calls a routine for each player of a game, for the own game from the game record, otherwise by asking the host. eax = session, edx = address of the game (fails while a game is joined) or 0 for the joined one, ebx = routine (eax = session, edx = player record, ebx = 0 for the host or place + 1, ecx = 1 for the host), which ends the list with 0. Returns for the own game the number of players for which the routine did not return 0, otherwise 1 when the last request was answered, 0 when not. Nothing reaches it in this version
+listPacketPlayers: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -184422,7 +184482,7 @@ loc_48D8E4:
 	mov ebx, edx
 	mov edx, eax
 	mov eax, ebp
-	call sub_48B2F0
+	call areSessionAddressesEqual
 	test eax, eax
 	jz loc_48D9C6
 	mov ecx, 1
@@ -184498,7 +184558,7 @@ loc_48D9C6:
 	lea edi, [esp+0ACh]
 	mov ebx, 0EA726571h
 	mov eax, dword [ticksPerSecond]
-	mov esi, (dword_48C088+148h)
+	mov esi, (emptySessionRequests+148h)
 	add eax, eax
 	lea edx, [esp+0ACh]
 	push eax
@@ -184506,7 +184566,7 @@ loc_48D9C6:
 	push 0ACh
 	lea ecx, [esp+8]
 	mov eax, ebp
-	call sub_48C458
+	call sendPacketSessionRequest
 	cmp dword [esp+0B0h], 0
 	jz loc_48DB70
 	mov eax, [esp+0B4h]
@@ -184534,7 +184594,7 @@ loc_48D9C6:
 	movsd
 	movsd
 	movsd
-	call sub_48C458
+	call sendPacketSessionRequest
 	cmp dword [esp+0B0h], 0
 	jz loc_48DB82
 	mov eax, 1
@@ -184572,7 +184632,7 @@ loc_48DAA3:
 	push 1Ch
 	lea edx, [esp+0B4h]
 	mov eax, ebp
-	call sub_48C458
+	call sendPacketSessionRequest
 	cmp dword [esp+0B0h], 0
 	jz loc_48DB89
 	mov eax, 1
@@ -184611,9 +184671,10 @@ loc_48DB82:
 loc_48DB89:
 	xor eax, eax
 	jmp loc_48DB2B
-;sub_48D8B0 endp
+;listPacketPlayers endp
 
-sub_48DB90: ;SUBROUTINE
+;Entry +34h of the packet session routines: the host tells a player that he is out (0EA6F7574h) and frees his place. eax = session, edx = address of the player. Returns 0. Nothing reaches it in this version
+removePacketPlayer: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -184635,7 +184696,7 @@ loc_48DBA0:
 
 loc_48DBAA:
 	mov eax, ecx
-	call sub_48C538
+	call findPacketPlayer
 	mov edi, eax
 	test eax, eax
 	jz loc_48DBA0
@@ -184672,9 +184733,10 @@ loc_48DBAA:
 	pop esi
 	pop ecx
 	ret
-;sub_48DB90 endp
+;removePacketPlayer endp
 
-sub_48DC0C: ;SUBROUTINE
+;Entry +38h of the packet session routines: fills in the unset waiting times of a connection (1/30, 1/15 and 1/15 of ticksPerSecond) and opens it as a connection of the packet layer over the service of the session. edx = connection, ebx = largest packet, ecx = last argument of openPacketConnection. Returns the result of openConnection. Nothing reaches it in this version
+connectPacketSession: ;SUBROUTINE
 	push esi
 	mov esi, edx
 	test edx, edx
@@ -184718,19 +184780,20 @@ loc_48DC6D:
 	push ecx
 	mov eax, esi
 	mov ecx, ebx
-	mov ebx, off_4DBB3C
-	call sub_48A188
+	mov ebx, packetLinkRoutines
+	call openConnection
 	pop esi
 	ret
-;sub_48DC0C endp
+;connectPacketSession endp
 
-sub_48DC84: ;SUBROUTINE
+;Link routine +0: hands the address of a connection (+30h) to the service routines +44h and +58h (ecx = 0), counts the link in the session (+0A8h) and stores the routine for arriving data. eax = connection, edx = routine. Returns the new state (+44h): -1 no answer yet, 0 when the session has no listener. Nothing reaches it in this version
+connectPacketLink: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
 	push ebp
 	mov esi, [eax+48h]
-	mov dword [dword_56438C], edx
+	mov dword [packetLinkReceiveRoutine], edx
 	mov edx, [esi+0Ch]
 	mov edi, eax
 	test edx, edx
@@ -184751,11 +184814,11 @@ loc_48DCAE:
 	mov eax, [esi+0Ch]
 	xor ecx, ecx
 	call dword [ebp+58h]
-	mov eax, dword [dword_56437C]
+	mov eax, dword [networkSessionListLock]
 	call enterCriticalSection
 	mov ebx, [esi+0A8h]
 	inc ebx
-	mov eax, dword [dword_56437C]
+	mov eax, dword [networkSessionListLock]
 	mov [esi+0A8h], ebx
 	call leaveCriticalSection
 	mov dword [edi+44h], 0FFFFFFFFh
@@ -184775,9 +184838,10 @@ loc_48DCF3:
 	pop esi
 	pop ecx
 	ret
-;sub_48DC84 endp
+;connectPacketLink endp
 
-sub_48DD00: ;SUBROUTINE
+;Link routine +4: hands the address of a connection (+30h) to the service routine +58h with ecx = 1, counts the link out of the session (+0A8h) and sets the state +44h to 0. eax = connection. Returns 1. Nothing reaches it in this version
+disconnectPacketLink: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -184804,14 +184868,14 @@ loc_48DD1C:
 
 loc_48DD2E:
 	push esi
-	mov eax, dword [dword_56437C]
+	mov eax, dword [networkSessionListLock]
 	mov ebx, 0EA646174h
 	call enterCriticalSection
 	lea esi, [ecx+30h]
 	mov ebp, [edx+0A8h]
 	mov ecx, 1
 	dec ebp
-	mov eax, dword [dword_56437C]
+	mov eax, dword [networkSessionListLock]
 	mov [edx+0A8h], ebp
 	call leaveCriticalSection
 	mov ebp, [edx+8]
@@ -184827,14 +184891,15 @@ loc_48DD2E:
 	pop ecx
 	pop ebx
 	ret
-;sub_48DD00 endp
+;disconnectPacketLink endp
 
-sub_48DD7C: ;SUBROUTINE
+;Link routine +8: calls the routine for arriving data when there is something to read, then returns 1 when the link has a state (+44h not 0) and its session is open, otherwise 0. eax = connection. Nothing reaches it in this version
+isPacketLinkConnected: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	mov edx, eax
-	mov ebx, dword [dword_56438C]
+	mov ebx, dword [packetLinkReceiveRoutine]
 	mov ecx, eax
 	test ebx, ebx
 	jnz loc_48DDA8
@@ -184852,11 +184917,11 @@ loc_48DD8D:
 	ret
 
 loc_48DDA8:
-	call sub_48DDE0
+	call isPacketLinkReadable
 	test eax, eax
 	jz loc_48DD8D
 	mov eax, edx
-	call dword [dword_56438C]
+	call dword [packetLinkReceiveRoutine]
 	jmp loc_48DD8D
 
 loc_48DDBB:
@@ -184865,9 +184930,10 @@ loc_48DDBB:
 	pop ecx
 	pop ebx
 	ret
-;sub_48DD7C endp
+;isPacketLinkConnected endp
 
-sub_48DDC4: ;SUBROUTINE
+;Link routine +0Ch: returns how many bytes can be sent now, all of a largest packet (packetLinkLargestPacket) or 0, as the service routine +48h says. eax = connection. Nothing reaches it in this version
+getPacketLinkRoom: ;SUBROUTINE
 	push edx
 	mov eax, [eax+48h]
 	mov edx, [eax+8]
@@ -184876,14 +184942,15 @@ sub_48DDC4: ;SUBROUTINE
 	test eax, eax
 	jz loc_48DDDD
 	xor eax, eax
-	mov ax, word [word_4DBB58]
+	mov ax, word [packetLinkLargestPacket]
 
 loc_48DDDD:
 	pop edx
 	ret
-;sub_48DDC4 endp
+;getPacketLinkRoom endp
 
-sub_48DDE0: ;SUBROUTINE
+;Link routine +10h: asks the service routine +4Ch whether there is something to read. eax = connection. Returns its result. Nothing reaches it in this version
+isPacketLinkReadable: ;SUBROUTINE
 	push edx
 	mov eax, [eax+48h]
 	mov edx, [eax+8]
@@ -184891,9 +184958,10 @@ sub_48DDE0: ;SUBROUTINE
 	call dword [edx+4Ch]
 	pop edx
 	ret
-;sub_48DDE0 endp
+;isPacketLinkReadable endp
 
-sub_48DDF0: ;SUBROUTINE
+;Link routine +14h: reads the next data message, session messages before it go to handlePacketSessionMessage, and one that says no (0EA6E6F21h) ends the connection. eax = connection, edx = buffer, ebx = its size. Returns the size of the data, 0 when there is none. Nothing reaches it in this version
+readPacketLink: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -184903,7 +184971,7 @@ sub_48DDF0: ;SUBROUTINE
 	mov [esp+68h], ebx
 	mov ecx, 14h
 	mov edi, esp
-	mov esi, (dword_48C088+198h)
+	mov esi, (emptySessionRequests+198h)
 	rep movsd
 	mov ebp, eax
 	mov eax, [eax+48h]
@@ -184944,7 +185012,7 @@ loc_48DE69:
 	push esi
 	lea edx, [esp+54h]
 	mov eax, [eax+18h]
-	call sub_48C6BC
+	call handlePacketSessionMessage
 	mov eax, [ebp+48h]
 	mov edx, esp
 	cmp edx, [eax+18h]
@@ -184990,9 +185058,10 @@ loc_48DEE5:
 	pop esi
 	pop ecx
 	ret
-;sub_48DDF0 endp
+;readPacketLink endp
 
-sub_48DEF4: ;SUBROUTINE
+;Link routine +18h: sends data to the address of a connection, before every fourth time also a request to open (0EA6F706Eh) as long as nothing was received (+44h below 0). eax = connection, edx = data, ebx = size. Returns the size, 0 when it was not sent. Nothing reaches it in this version
+writePacketLink: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -185045,30 +185114,32 @@ loc_48DF6F:
 	pop esi
 	pop ecx
 	ret
-;sub_48DEF4 endp
+;writePacketLink endp
 
-dword_48DF80: dd 0EA67616Dh, 0FFFFFFFFh, 0FF2E5251h
+gameListRequest: dd 0EA67616Dh, 0FFFFFFFFh, 0FF2E5251h ;Message that asks the game server for the list of games: code 0EA67616Dh and -1. The third dword does not belong to it: it is the start of a routine that is missing here
 
-sub_48DFA8: ;SUBROUTINE
+;Receive routine (+20h) of the connection to the game server: copies a message to receivedServerMessage and its size to receivedServerMessageSize, edx = message, ebx = size. Returns 0 without taking it while another one waits there, otherwise 1
+storeServerMessage: ;SUBROUTINE
 	push ecx
 	mov eax, edx
 	mov ecx, ebx
-	cmp dword [dword_5643F0], 0
+	cmp dword [receivedServerMessageSize], 0
 	jz loc_48DFBA
 	xor eax, eax
 	pop ecx
 	ret
 
 loc_48DFBA:
-	mov edx, dword_5643F4
+	mov edx, receivedServerMessage
 	call copyMemory
 	mov eax, 1
-	mov dword [dword_5643F0], ecx
+	mov dword [receivedServerMessageSize], ecx
 	pop ecx
 	ret
-;sub_48DFA8 endp
+;storeServerMessage endp
 
-sub_48DFD4: ;SUBROUTINE
+;Sends the number of the program (10h bytes) and a message to the game server, eax = session, edx = message, ebx = size, ecx = 1: wait for an answer. Returns the code of the answer, 0 when there was none or it was 0EA687568h, which also ends the game of the session, and 1 when it did not wait
+sendServerRequest: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -185087,17 +185158,17 @@ sub_48DFD4: ;SUBROUTINE
 	call copyMemory
 	add esi, 10h
 	call GetTicks_wrap
-	mov dword [dword_5643E8], eax
+	mov dword [gameServerLastUse], eax
 	xor ecx, ecx
 
 loc_48E01E:
 	mov edx, esp
-	mov eax, dword_564390
+	mov eax, gameServerConnection
 	mov ebx, esi
 	call sendOnConnection
 	test eax, eax
 	jnz loc_48E04A
-	cmp ecx, dword [dword_564394]
+	cmp ecx, dword [gameServerConnectionOpen]
 	jz loc_48E04A
 	test edi, edi
 	jz loc_48E01E
@@ -185113,10 +185184,10 @@ loc_48E04A:
 	xor edx, edx
 
 loc_48E059:
-	mov ebx, dword [dword_5643F0]
+	mov ebx, dword [receivedServerMessageSize]
 	cmp edx, ebx
 	jnz loc_48E076
-	cmp ebx, dword [dword_564394]
+	cmp ebx, dword [gameServerConnectionOpen]
 	jz loc_48E076
 	mov eax, ecx
 	call waitTicksForTaskResult
@@ -185124,9 +185195,9 @@ loc_48E059:
 	jge loc_48E059
 
 loc_48E076:
-	cmp dword [dword_5643F0], 0
+	cmp dword [receivedServerMessageSize], 0
 	jz loc_48E09F
-	cmp dword [dword_5643F4], 0EA687568h
+	cmp dword [receivedServerMessage], 0EA687568h
 	jnz loc_48E0AB
 	mov dword [ebp+0A0h], 0
 	mov dword [ebp+0A4h], 0
@@ -185141,10 +185212,10 @@ loc_48E09F:
 
 loc_48E0AB:
 	xor edx, edx
-	mov dword [dword_5643F0], edx
+	mov dword [receivedServerMessageSize], edx
 	call GetTicks_wrap
-	mov dword [dword_5643E8], eax
-	mov eax, dword [dword_5643F4]
+	mov dword [gameServerLastUse], eax
+	mov eax, dword [receivedServerMessage]
 	add esp, 2004h
 	pop ebp
 	pop edi
@@ -185158,9 +185229,10 @@ loc_48E0CE:
 	pop edi
 	pop esi
 	ret
-;sub_48DFD4 endp
+;sendServerRequest endp
 
-sub_48E0E0: ;SUBROUTINE
+;Returns how many bits of eax are set, the same as countSetBits
+countSetBitsTcp: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, eax
@@ -185183,21 +185255,22 @@ loc_48E0F8:
 	pop edx
 	pop ecx
 	ret
-;sub_48E0E0 endp
+;countSetBitsTcp endp
 
-sub_48E100: ;SUBROUTINE
+;Periodic task of the connection to the game server: answers the request of a player to join (0EA616E70h) with the result of the session routine +14h, and closes the connection when there is no such routine and it was lost or unused for 10 seconds. Returns 0
+serveServerConnection: ;SUBROUTINE
 	push ebx
 	push ecx
 	push ebp
 	sub esp, 20h
-	cmp dword [dword_5643F0], 0
+	cmp dword [receivedServerMessageSize], 0
 	jz loc_48E191
-	cmp dword [dword_564394], 0
+	cmp dword [gameServerConnectionOpen], 0
 	jz loc_48E191
-	cmp dword [dword_5643F4], 0EA616E70h
+	cmp dword [receivedServerMessage], 0EA616E70h
 	jnz loc_48E191
 	push edi
-	mov ebp, dword [dword_5643D8]
+	mov ebp, dword [gameServerSession]
 	mov ebp, [ebp+14h]
 	test ebp, ebp
 	jz loc_48E188
@@ -185205,40 +185278,40 @@ sub_48E100: ;SUBROUTINE
 	mov esi, 0EA726573h
 	lea edi, [esp+0Ch]
 	mov [esp+8], esi
-	mov esi, dword_5643F8
+	mov esi, receivedServerAddress
 	movsd
 	movsd
 	movsd
 	movsd
 	movsd
-	mov ebx, dword [dword_564478]
-	mov edx, dword_5643F4
+	mov ebx, dword [receivedServerJoinNumber]
+	mov edx, receivedServerMessage
 	add edx, 28h
-	mov eax, dword [dword_5643D8]
+	mov eax, dword [gameServerSession]
 	xor ecx, ecx
 	call ebp
 	mov [esp+20h], eax
-	mov eax, dword [dword_564478]
+	mov eax, dword [receivedServerJoinNumber]
 	mov [esp+24h], eax
-	mov eax, dword [dword_5643D8]
+	mov eax, dword [gameServerSession]
 	mov ebx, 20h
 	lea edx, [esp+8]
 	xor ecx, ecx
-	call sub_48DFD4
+	call sendServerRequest
 	pop esi
 
 loc_48E188:
 	xor edi, edi
-	mov dword [dword_5643F0], edi
+	mov dword [receivedServerMessageSize], edi
 	pop edi
 
 loc_48E191:
-	mov eax, dword [dword_5643D8]
+	mov eax, dword [gameServerSession]
 	cmp dword [eax+14h], 0
 	jnz loc_48E1BC
-	cmp dword [dword_564394], 0
+	cmp dword [gameServerConnectionOpen], 0
 	jz loc_48E1C5
-	mov ebx, dword [dword_5643E8]
+	mov ebx, dword [gameServerLastUse]
 	add ebx, 2710h
 	call GetTicks_wrap
 	cmp eax, ebx
@@ -185253,55 +185326,56 @@ loc_48E1BC:
 	ret
 
 loc_48E1C5:
-	mov eax, dword_564390
-	call sub_48A308
-	mov eax, sub_48E100
+	mov eax, gameServerConnection
+	call closeConnection
+	mov eax, serveServerConnection
 	xor edx, edx
 	call removePeriodicTask
-	mov dword [dword_5643E0], edx
+	mov dword [gameServerTaskActive], edx
 	xor eax, eax
 	add esp, 20h
 	pop ebp
 	pop ecx
 	pop ebx
 	ret
-;sub_48E100 endp
+;serveServerConnection endp
 
-sub_48E1EC: ;SUBROUTINE
+;Connects to the game server (gameServerName) unless this session is connected already, and registers serveServerConnection. eax = session, edx = longest time in milliseconds, which is only stored. Returns 1, 0 when the name is not found or the connection fails
+connectToGameServer: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
 	push ebp
 	mov esi, eax
 	mov ebx, edx
-	cmp dword [dword_564394], 0
+	cmp dword [gameServerConnectionOpen], 0
 	jz loc_48E223
-	cmp eax, dword [dword_5643D8]
+	cmp eax, dword [gameServerSession]
 	jz loc_48E278
 	push edi
-	mov eax, dword_564390
-	call sub_48A308
-	mov eax, sub_48E100
+	mov eax, gameServerConnection
+	call closeConnection
+	mov eax, serveServerConnection
 	xor edi, edi
 	call removePeriodicTask
-	mov dword [dword_5643E0], edi
+	mov dword [gameServerTaskActive], edi
 	pop edi
 
 loc_48E223:
 	mov edx, 50h
-	mov eax, dword_564390
-	mov ebp, (dword_48DF80+8)
+	mov eax, gameServerConnection
+	mov ebp, (gameListRequest+8)
 	call clearMemory
-	mov dword [dword_5643A4], ebp
-	mov dword [dword_5643B0], sub_48DFA8
+	mov dword [gameServerWaitRoutine], ebp
+	mov dword [gameServerMessageRoutine], storeServerMessage
 	call GetTicks_wrap
 	add eax, ebx
-	mov dword [dword_5643E4], eax
-	mov ecx, dword_5643C0
-	mov ebx, dword [dword_4DBB60]
-	mov edx, dword [off_4DBB5C]
+	mov dword [gameServerConnectDeadline], eax
+	mov ecx, gameServerAddress
+	mov ebx, dword [gameServerPort]
+	mov edx, dword [gameServerName]
 	mov eax, esi
-	call sub_48B2FC
+	call resolveSessionAddress
 	test eax, eax
 	jnz loc_48E282
 
@@ -185324,39 +185398,41 @@ loc_48E278:
 loc_48E282:
 	mov ebx, 2
 	mov edx, 0FAh
-	mov eax, dword_564390
+	mov eax, gameServerConnection
 	mov ecx, esi
-	call sub_48B2CC
+	call connectInSession
 	test eax, eax
 	jz loc_48E271
 	mov ebx, 1
-	mov eax, sub_48E100
+	mov eax, serveServerConnection
 	mov edx, ebx
 	call addPeriodicTask
 	mov edx, 1
-	mov dword [dword_5643E0], edx
+	mov dword [gameServerTaskActive], edx
 	mov eax, edx
 	pop ebp
 	pop esi
 	pop ecx
 	pop ebx
 	ret
-;sub_48E1EC endp
+;connectToGameServer endp
 
-sub_48E2C0: ;SUBROUTINE
+;Returns 1 and does nothing else. Entry +4 of tcpSessionDriver, so reportNetworkServices reports nothing for TCP
+returnOneTcpSession: ;SUBROUTINE
 	mov eax, 1
 	ret
-;sub_48E2C0 endp
+;returnOneTcpSession endp
 
-sub_48E2C8: ;SUBROUTINE
+;Entry +8 of tcpSessionDriver: starts the service, opens a listener and fills in the session. eax = session, edx = number of the program, ecx = port, stack = text (+44h), name of the player (+78h). Returns the largest packet in bytes, 0 when the service does not start or the listener fails
+openTcpSession: ;SUBROUTINE
 	push esi
 	push edi
 	mov esi, eax
 	mov edi, edx
-	call sub_48A270
+	call initConnectionLists
 	mov eax, [esi+8]
 	call dword [eax+14h]
-	mov dword [dword_4DBBA8], eax
+	mov dword [tcpSessionLargestPacket], eax
 	test eax, eax
 	jnz loc_48E2E7
 
@@ -185390,13 +185466,14 @@ loc_48E2E7:
 	mov edx, [esp+10h]
 	lea eax, [esi+78h]
 	call strncpy_
-	mov eax, dword [dword_4DBBA8]
+	mov eax, dword [tcpSessionLargestPacket]
 	pop edi
 	pop esi
 	ret 8
-;sub_48E2C8 endp
+;openTcpSession endp
 
-sub_48E350: ;SUBROUTINE
+;Entry +0Ch of tcpSessionDriver: leaves the game, closes the listener and stops the service, eax = session
+closeTcpSession: ;SUBROUTINE
 	push ecx
 	push edx
 	mov edx, eax
@@ -185407,7 +185484,7 @@ sub_48E350: ;SUBROUTINE
 	cmp dword [edx+0A0h], 0
 	jz loc_48E370
 	mov eax, edx
-	call sub_48B28C
+	call leaveSessionGame
 
 loc_48E370:
 	push ebx
@@ -185424,9 +185501,10 @@ loc_48E391:
 	pop edx
 	pop ecx
 	ret
-;sub_48E350 endp
+;closeTcpSession endp
 
-sub_48E394: ;SUBROUTINE
+;Entry +10h of tcpSessionDriver: asks the game server for games (0EA67616Dh) and calls a routine for each answer, until the routine returns 0 or something else than a description (0EA646563h) or nothing comes back. eax = session, edx = routine (eax = session, edx = description, ebx = number of bits set in the last of the 16 dwords of the player mask, ecx = address), ebx = time in ticks, which does not limit the search. Returns 0
+findServerGames: ;SUBROUTINE
 	push esi
 	push ebp
 	sub esp, 0Ch
@@ -185446,12 +185524,12 @@ sub_48E394: ;SUBROUTINE
 	div ecx
 	mov edx, eax
 	mov eax, ebp
-	call sub_48E1EC
+	call connectToGameServer
 	test eax, eax
 	jz loc_48E42F
 	push edi
 	lea edi, [esp+4]
-	mov esi, dword_48DF80
+	mov esi, gameListRequest
 	movsd
 	movsd
 	pop edi
@@ -185461,22 +185539,22 @@ loc_48E3DD:
 	mov ebx, 8
 	mov edx, esp
 	mov eax, ebp
-	call sub_48DFD4
+	call sendServerRequest
 	xor esi, esi
 	test eax, eax
 	jz loc_48E42B
-	cmp dword [dword_5643F4], 0EA646563h
+	cmp dword [receivedServerMessage], 0EA646563h
 	jnz loc_48E42B
 	xor edx, edx
 
 loc_48E404:
-	mov eax, dword dword_564460[edx]
+	mov eax, dword receivedServerPlayerMask[edx]
 	add edx, 4
-	call sub_48E0E0
+	call countSetBitsTcp
 	cmp edx, 40h
 	jnz loc_48E404
-	mov ecx, dword_5643F8
-	mov edx, dword_56441C
+	mov ecx, receivedServerAddress
+	mov edx, receivedServerDescription
 	mov ebx, eax
 	mov eax, ebp
 	call dword [esp+8]
@@ -185492,9 +185570,10 @@ loc_48E42F:
 	pop ebp
 	pop esi
 	ret
-;sub_48E394 endp
+;findServerGames endp
 
-sub_48E438: ;SUBROUTINE
+;Entry +14h of tcpSessionDriver: leaves the old game and asks the game server to join one (0EA616464h). eax = session, edx = address of the game, which is not used, ebx = text that goes along, up to 0Fh characters. Returns 1 when joined, otherwise 0
+joinServerGame: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -185504,12 +185583,12 @@ sub_48E438: ;SUBROUTINE
 	mov ecx, ebx
 	cmp dword [eax+0A0h], 0
 	jz loc_48E454
-	call sub_48E844
+	call leaveServerGame
 
 loc_48E454:
 	mov edx, 9C4h
 	mov eax, ebp
-	call sub_48E1EC
+	call connectToGameServer
 	test eax, eax
 	jz loc_48E4FF
 	mov ebx, 0Fh
@@ -185526,11 +185605,11 @@ loc_48E454:
 	rep movsd
 	mov eax, ebp
 	mov ecx, 1
-	call sub_48DFD4
+	call sendServerRequest
 	test eax, eax
 	jz loc_48E4FF
 	mov ecx, 4
-	mov eax, dword_56440C
+	mov eax, receivedServerResult
 	mov eax, [eax]
 	bswap eax
 	neg ecx
@@ -185538,7 +185617,7 @@ loc_48E454:
 	shr eax, cl
 	test eax, eax
 	jle loc_48E4FF
-	mov esi, dword_5643F8
+	mov esi, receivedServerAddress
 	lea edi, [ebp+1Ch]
 	movsd
 	movsd
@@ -185573,9 +185652,10 @@ loc_48E4FF:
 	pop esi
 	pop ecx
 	ret
-;sub_48E438 endp
+;joinServerGame endp
 
-sub_48E50C: ;SUBROUTINE
+;Entry +18h of tcpSessionDriver: asks the game server for the description of a game (0EA726571h). eax = session, edx = address, or 0 for the one of the session, ebx = destination (34h bytes). Returns 1, 0 on failure
+getServerGameDescription: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -185585,7 +185665,7 @@ sub_48E50C: ;SUBROUTINE
 	mov esi, edx
 	mov [esp+0ACh], ebx
 	mov edx, 9C4h
-	call sub_48E1EC
+	call connectToGameServer
 	test eax, eax
 	jz loc_48E590
 	mov dword [esp], 0EA726571h
@@ -185609,12 +185689,12 @@ loc_48E53A:
 	movsd
 	movsd
 	movsd
-	call sub_48DFD4
+	call sendServerRequest
 	test eax, eax
 	jz loc_48E590
 	mov ecx, 0Dh
 	mov edi, [esp+0ACh]
-	mov esi, dword_56441C
+	mov esi, receivedServerDescription
 	mov eax, 1
 	rep movsd
 	add esp, 0B0h
@@ -185636,9 +185716,10 @@ loc_48E590:
 	pop esi
 	pop ecx
 	ret
-;sub_48E50C endp
+;getServerGameDescription endp
 
-sub_48E5A0: ;SUBROUTINE
+;Entry +1Ch of tcpSessionDriver: leaves the old game and registers a new one with the game server. eax = session, edx = description (34h bytes), ebx = text that goes along, up to 10h characters, ecx = routine asked whether a player may join (+14h). Returns 1, 0 on failure
+createServerGame: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -185649,12 +185730,12 @@ sub_48E5A0: ;SUBROUTINE
 	mov [esp+0B0h], ecx
 	cmp dword [eax+0A0h], 0
 	jz loc_48E5C9
-	call sub_48E844
+	call leaveServerGame
 
 loc_48E5C9:
 	mov edx, 9C4h
 	mov eax, ebp
-	call sub_48E1EC
+	call connectToGameServer
 	test eax, eax
 	jz loc_48E6C3
 	mov edx, 40h
@@ -185686,12 +185767,12 @@ loc_48E61A:
 	movsd
 	movsd
 	movsd
-	call sub_48DFD4
+	call sendServerRequest
 	test eax, eax
 	jz loc_48E6C3
-	cmp dword [dword_5643F4], 0EA646563h
+	cmp dword [receivedServerMessage], 0EA646563h
 	jnz loc_48E6C3
-	mov esi, dword_5643F8
+	mov esi, receivedServerAddress
 	lea edi, [ebp+1Ch]
 	movsd
 	movsd
@@ -185731,9 +185812,10 @@ loc_48E6C3:
 	pop edi
 	pop esi
 	ret
-;sub_48E5A0 endp
+;createServerGame endp
 
-sub_48E6D0: ;SUBROUTINE
+;Entry +20h of tcpSessionDriver: sends a new description of the own game to the game server (0EA757064h), eax = session, edx = description (34h bytes). Returns 1, 0 on failure
+setServerGameDescription: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -185743,7 +185825,7 @@ sub_48E6D0: ;SUBROUTINE
 	mov ebp, eax
 	mov esi, edx
 	mov edx, 9C4h
-	call sub_48E1EC
+	call connectToGameServer
 	test eax, eax
 	jnz loc_48E6FB
 
@@ -185776,10 +185858,10 @@ loc_48E6FB:
 	movsd
 	movsd
 	movsd
-	call sub_48DFD4
+	call sendServerRequest
 	test eax, eax
 	jz loc_48E6ED
-	cmp dword [dword_5643F4], 0EA646563h
+	cmp dword [receivedServerMessage], 0EA646563h
 	jnz loc_48E6ED
 	mov eax, 1
 	add esp, 0ACh
@@ -185789,9 +185871,10 @@ loc_48E6FB:
 	pop ecx
 	pop ebx
 	ret
-;sub_48E6D0 endp
+;setServerGameDescription endp
 
-sub_48E75C: ;SUBROUTINE
+;Entry +24h of tcpSessionDriver: tells the game server to close the own game to new players (0EA736874h) or, with edx = 1, to end it (0EA646965h). eax = session. Returns 1, 0 on failure or without a routine for joining players (+14h)
+closeServerGame: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -185815,7 +185898,7 @@ loc_48E770:
 
 loc_48E77B:
 	mov edx, 9C4h
-	call sub_48E1EC
+	call connectToGameServer
 	test eax, eax
 	jz loc_48E770
 	lea edi, [esp+4]
@@ -185835,7 +185918,7 @@ loc_48E7A4:
 	mov ebx, 18h
 	mov edx, esp
 	mov eax, ebp
-	call sub_48DFD4
+	call sendServerRequest
 	test eax, eax
 	jz loc_48E770
 	cmp dword [esp+18h], 0
@@ -185857,15 +185940,16 @@ loc_48E7D8:
 loc_48E7E6:
 	mov dword [esp], 0EA646965h
 	jmp loc_48E7A4
-;sub_48E75C endp
+;closeServerGame endp
 
-sub_48E7F0: ;SUBROUTINE
+;Entry +28h of tcpSessionDriver: tells the game server to open the own game to new players again (0EA616C77h), eax = session. Returns the code of the answer, 0 on failure
+reopenServerGame: ;SUBROUTINE
 	push edx
 	push ebp
 	sub esp, 18h
 	mov ebp, eax
 	mov edx, 9C4h
-	call sub_48E1EC
+	call connectToGameServer
 	test eax, eax
 	jnz loc_48E80B
 	add esp, 18h
@@ -185891,7 +185975,7 @@ loc_48E80B:
 	movsd
 	movsd
 	movsd
-	call sub_48DFD4
+	call sendServerRequest
 	pop ebx
 	pop ecx
 	pop esi
@@ -185900,9 +185984,10 @@ loc_48E80B:
 	pop ebp
 	pop edx
 	ret
-;sub_48E7F0 endp
+;reopenServerGame endp
 
-sub_48E844: ;SUBROUTINE
+;Entry +2Ch of tcpSessionDriver: tells the game server that this computer leaves the game (0EA627965h), without waiting for an answer, and marks the game as left. eax = session. Returns 1, 0 without a connection
+leaveServerGame: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -185912,7 +185997,7 @@ sub_48E844: ;SUBROUTINE
 	sub esp, 18h
 	mov ebp, eax
 	mov edx, 9C4h
-	call sub_48E1EC
+	call connectToGameServer
 	test eax, eax
 	jnz loc_48E869
 
@@ -185941,7 +186026,7 @@ loc_48E869:
 	movsd
 	movsd
 	movsd
-	call sub_48DFD4
+	call sendServerRequest
 	test eax, eax
 	jz loc_48E85D
 	mov dword [ebp+0A0h], 0
@@ -185955,9 +186040,10 @@ loc_48E869:
 	pop ecx
 	pop ebx
 	ret
-;sub_48E844 endp
+;leaveServerGame endp
 
-sub_48E8B4: ;SUBROUTINE
+;TCP session routine: asks the server to which connectToGameServer connects for the players of a game ("req", then "get" for number -1 and for each bit that is set in the 40h bytes from +6Ch of the answer) and calls a routine for each answer "ply". eax = session, edx = address of the game (14h bytes), 0 for the one at +1Ch, ebx = routine (eax = session, edx = record of the player: 5Ch bytes, in the layout of a session from +30h on, ebx = number of the bit with its bytes in reverse order, 0 in the call for number -1, ecx = 0, result 0 ends the list). Returns 0. Nothing calls it
+listGamePlayers: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -185967,7 +186053,7 @@ sub_48E8B4: ;SUBROUTINE
 	mov [esp+100h], edx
 	mov [esp+0F8h], ebx
 	mov edx, 9C4h
-	call sub_48E1EC
+	call connectToGameServer
 	test eax, eax
 	jz loc_48E930
 	mov edx, 0EA726571h
@@ -185995,7 +186081,7 @@ loc_48E8F6:
 	movsd
 	movsd
 	movsd
-	call sub_48DFD4
+	call sendServerRequest
 	test eax, eax
 	jnz loc_48E949
 
@@ -186017,7 +186103,7 @@ loc_48E93D:
 
 loc_48E949:
 	lea edx, [esp+0ACh]
-	mov eax, dword_564460
+	mov eax, receivedServerPlayerMask
 	xor ebx, ebx
 	mov esi, 0EA676574h
 	mov [esp+0ECh], ebx
@@ -186044,10 +186130,10 @@ loc_48E981:
 	mov ebx, 78h
 	mov edx, esp
 	mov eax, [esp+104h]
-	call sub_48DFD4
+	call sendServerRequest
 	test eax, eax
 	jz loc_48E9C9
-	cmp dword [dword_5643F4], 0EA706C79h
+	cmp dword [receivedServerMessage], 0EA706C79h
 	jz loc_48EAF2
 
 loc_48E9C9:
@@ -186088,10 +186174,10 @@ loc_48EA23:
 	mov ebx, 78h
 	mov edx, esp
 	mov eax, [esp+104h]
-	call sub_48DFD4
+	call sendServerRequest
 	test eax, eax
 	jz loc_48EAA3
-	cmp dword [dword_5643F4], 0EA706C79h
+	cmp dword [receivedServerMessage], 0EA706C79h
 	jnz loc_48EAA3
 	mov ecx, 4
 	lea eax, [esp+0ECh]
@@ -186158,16 +186244,17 @@ loc_48EAF2:
 loc_48EB37:
 	mov esi, [esp+0F4h]
 	jmp loc_48EA23
-;sub_48E8B4 endp
+;listGamePlayers endp
 
-sub_48EB44: ;SUBROUTINE
+;TCP session routine: tells the server to which connectToGameServer connects with "rmv" that the player at an address has left the game at +1Ch. eax = session, edx = address of the player (14h bytes). Returns 1 when the answer is "ack", otherwise 0
+removeGamePlayer: ;SUBROUTINE
 	push ecx
 	push ebp
 	sub esp, 2Ch
 	mov ebp, eax
 	mov ecx, edx
 	mov edx, 9C4h
-	call sub_48E1EC
+	call connectToGameServer
 	test eax, eax
 	jnz loc_48EB61
 	add esp, 2Ch
@@ -186198,7 +186285,7 @@ loc_48EB61:
 	movsd
 	movsd
 	movsd
-	call sub_48DFD4
+	call sendServerRequest
 	cmp eax, 0EA61636Bh
 	jnz loc_48EBAD
 	mov eax, 1
@@ -186219,9 +186306,10 @@ loc_48EBAD:
 	pop ebp
 	pop ecx
 	ret
-;sub_48EB44 endp
+;removeGamePlayer endp
 
-sub_48EBB8: ;SUBROUTINE
+;TCP session routine: opens a connection with tcpConnectionDriver and sets its +8 to 1. edx = connection, 0 to get the size of the send buffer, ebx = largest packet. Returns the result of openTcpConnection
+openSessionConnection: ;SUBROUTINE
 	mov eax, edx
 	test edx, edx
 	jz loc_48EBC5
@@ -186232,11 +186320,12 @@ loc_48EBC5:
 	push ecx
 	mov ecx, ebx
 	xor ebx, ebx
-	call sub_48A188
+	call openConnection
 	ret
-;sub_48EBB8 endp
+;openSessionConnection endp
 
-sub_48EBE0: ;SUBROUTINE
+;Works out the CRC-16 (polynomial 0A001h, start value 0FBEAh) of some bytes. eax = data, edx = length, returns the checksum
+calculateCrc16: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -186252,7 +186341,7 @@ loc_48EBF1:
 	mov cl, dl
 	mov bl, [eax]
 	xor ecx, ebx
-	mov cx, word word_4DBBAC[ecx*2]
+	mov cx, word crc16Table[ecx*2]
 	and ecx, 0FFFFh
 	shr edx, 8
 	inc eax
@@ -186267,20 +186356,20 @@ loc_48EC14:
 	pop ecx
 	pop ebx
 	ret
-;sub_48EBE0 endp
+;calculateCrc16 endp
 
 ;printf to the debug text screen, arguments on the stack
 printDebugText: ;SUBROUTINE
 	sub esp, 104h
-	cmp dword [dword_4DBDB0], 2
+	cmp dword [debugTextLevel], 2
 	jl loc_48EC50
-	cmp dword [dword_4DBDAC], 0
+	cmp dword [debugTextLock], 0
 	jnz loc_48EC42
 	call createCriticalSection
-	mov dword [dword_4DBDAC], eax
+	mov dword [debugTextLock], eax
 
 loc_48EC42:
-	mov eax, dword [dword_4DBDAC]
+	mov eax, dword [debugTextLock]
 	call enterCriticalSection
 	test eax, eax
 	jnz loc_48EC57
@@ -186301,8 +186390,8 @@ loc_48EC57:
 	xor ebx, ebx
 	lea eax, [esp+8]
 	mov [esp+108h], ebx
-	call sub_48ED70
-	mov eax, dword [dword_4DBDAC]
+	call writeDebugTextToScreen
+	mov eax, dword [debugTextLock]
 	call leaveCriticalSection
 	pop ebx
 	pop edx
@@ -186316,7 +186405,8 @@ off_48ED5C: dd loc_48EE1F
 	dd loc_48EE97
 	dd loc_48EEAA
 
-sub_48ED70: ;SUBROUTINE
+;Writes a text to the text screen of the debug output. 8 goes one place back, 9 to the next tab stop, 0Ah to the next line, 0Bh to the top, 0Ch clears the screen, 0Eh takes the next byte as colour, other bytes below 20h are left out. eax = text
+writeDebugTextToScreen: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -186324,13 +186414,13 @@ sub_48ED70: ;SUBROUTINE
 	push edi
 	push ebp
 	sub esp, 4
-	mov ebx, dword [dword_4DBDBC]
+	mov ebx, dword [debugTextPosition]
 	mov esi, eax
-	cmp dword [dword_4DBDB0], 2
+	cmp dword [debugTextLevel], 2
 	jge loc_48ED9A
 
 loc_48ED8A:
-	mov ebx, dword [dword_4DBDBC]
+	mov ebx, dword [debugTextPosition]
 	add esp, 4
 	pop ebp
 	pop edi
@@ -186356,29 +186446,29 @@ loc_48ED9A:
 	jle loc_48ED8A
 
 loc_48EDB3:
-	mov ebx, dword [dword_4DBDBC]
+	mov ebx, dword [debugTextPosition]
 	cmp cl, 0Eh
 	jz loc_48EDFF
 	mov cl, [esi]
 	cmp cl, 20h
 	jb loc_48EE0A
-	call sub_48EEC4
-	mov ebx, dword [dword_4DBDBC]
+	call scrollDebugText
+	mov ebx, dword [debugTextPosition]
 	xor ah, ah
 	xor dh, dh
-	mov al, byte [byte_4DBDC1]
+	mov al, byte [debugTextColor]
 	mov dl, cl
 	add ebx, 2
 	shl eax, 8
 	add eax, edx
-	mov edx, dword [dword_4DBDB8]
+	mov edx, dword [debugTextMemory]
 	mov [edx+ebx-2], ax
 
 loc_48EDEE:
 	mov ebp, [esp]
 	inc esi
 	inc edi
-	mov dword [dword_4DBDBC], ebx
+	mov dword [debugTextPosition], ebx
 	cmp edi, ebp
 	jge loc_48ED8A
 	jmp loc_48EDB3
@@ -186386,7 +186476,7 @@ loc_48EDEE:
 loc_48EDFF:
 	mov al, [esi]
 	xor cl, cl
-	mov byte [byte_4DBDC1], al
+	mov byte [debugTextColor], al
 	jmp loc_48EDEE
 
 loc_48EE0A:
@@ -186405,7 +186495,7 @@ loc_48EE1F:
 	jmp loc_48EDEE
 
 loc_48EE29:
-	cmp byte [byte_4DBDC2], 1
+	cmp byte [debugTextTabWidth], 1
 	jbe loc_48EDEE
 	mov ebp, 0A0h
 	mov edx, ebx
@@ -186421,7 +186511,7 @@ loc_48EE29:
 	sar eax, 1
 	xor ebx, ebx
 	mov edx, eax
-	mov bl, byte [byte_4DBDC2]
+	mov bl, byte [debugTextTabWidth]
 	sar edx, 1Fh
 	idiv ebx
 	inc eax
@@ -186438,27 +186528,28 @@ loc_48EE6A:
 	idiv ebx
 	lea ebx, [eax+1]
 	imul ebx, 0A0h
-	mov dword [dword_4DBDBC], ebx
-	call sub_48EEC4
-	mov ebx, dword [dword_4DBDBC]
+	mov dword [debugTextPosition], ebx
+	call scrollDebugText
+	mov ebx, dword [debugTextPosition]
 	jmp loc_48EDEE
 
 loc_48EE97:
 	xor ebx, ebx
-	mov bl, byte [byte_4DBDC0]
+	mov bl, byte [debugTextTopRow]
 	imul ebx, 0A0h
 	jmp loc_48EDEE
 
 loc_48EEAA:
 	xor ebx, ebx
-	call sub_48EF48
-	mov bl, byte [byte_4DBDC0]
+	call clearDebugText
+	mov bl, byte [debugTextTopRow]
 	imul ebx, 0A0h
 	jmp loc_48EDEE
-;sub_48ED70 endp
+;writeDebugTextToScreen endp
 
-sub_48EEC4: ;SUBROUTINE
-	cmp dword [dword_4DBDBC], 0FA0h
+;When the place of the debug text (debugTextPosition) is behind the screen: moves the rows from debugTextTopRow on up by one, clears the last row and goes to its start
+scrollDebugText: ;SUBROUTINE
+	cmp dword [debugTextPosition], 0FA0h
 	jge loc_48EED1
 	ret
 
@@ -186470,7 +186561,7 @@ loc_48EED1:
 	push ebx
 	xor edx, edx
 	mov ecx, 19h
-	mov dl, byte [byte_4DBDC0]
+	mov dl, byte [debugTextTopRow]
 	sub ecx, edx
 	lea eax, 0[edx*4]
 	dec ecx
@@ -186478,41 +186569,42 @@ loc_48EED1:
 	lea ebx, 0[ecx*4]
 	shl eax, 5
 	add ebx, ecx
-	mov ecx, dword [dword_4DBDB8]
+	mov ecx, dword [debugTextMemory]
 	inc edx
 	add ecx, eax
 	lea eax, 0[edx*4]
-	mov esi, dword [dword_4DBDB8]
+	mov esi, dword [debugTextMemory]
 	add eax, edx
 	shl ebx, 5
 	shl eax, 5
 	mov edx, ecx
 	add eax, esi
 	call copyMemory
-	mov eax, dword [dword_4DBDB8]
+	mov eax, dword [debugTextMemory]
 	mov edx, 0A0h
 	add eax, 0F00h
 	mov edi, 0F00h
 	call clearMemory
-	mov dword [dword_4DBDBC], edi
+	mov dword [debugTextPosition], edi
 	pop ebx
 	pop ecx
 	pop edx
 	pop esi
 	pop edi
 	ret
-;sub_48EEC4 endp
+;scrollDebugText endp
 
-sub_48EF48: ;SUBROUTINE
-	cmp dword [dword_4DBDB0], 2
+;Fills the text screen of the debug output (0FA0h bytes) with zeros, the place of the next character stays as it is
+clearDebugText: ;SUBROUTINE
+	cmp dword [debugTextLevel], 2
 	jl locret_48EF97
-	cmp dword [dword_4DBDAC], 0
+	cmp dword [debugTextLock], 0
 	jnz loc_48EF64
 	call createCriticalSection
-	mov dword [dword_4DBDAC], eax
+	mov dword [debugTextLock], eax
 
 loc_48EF64:
-	mov eax, dword [dword_4DBDAC]
+	mov eax, dword [debugTextLock]
 	call enterCriticalSection
 	test eax, eax
 	jz locret_48EF97
@@ -186520,21 +186612,22 @@ loc_48EF64:
 	xor eax, eax
 
 loc_48EF75:
-	mov edx, dword [dword_4DBDB8]
+	mov edx, dword [debugTextMemory]
 	mov dword [edx+eax], 0
 	add eax, 4
 	cmp eax, 0FA0h
 	jl loc_48EF75
-	mov eax, dword [dword_4DBDAC]
+	mov eax, dword [debugTextLock]
 	call leaveCriticalSection
 	pop edx
 
 locret_48EF97:
 	ret
-;sub_48EF48 endp
+;clearDebugText endp
 
 
-sub_4908E4: ;SUBROUTINE
+;Counts the bits that are set in a number. eax = number, returns the count
+countOneBits: ;SUBROUTINE
 	push ecx
 	push edx
 	xor edx, edx
@@ -186555,14 +186648,15 @@ loc_4908FC:
 	pop edx
 	pop ecx
 	ret
-;sub_4908E4 endp
+;countOneBits endp
 
 getHwnd: ;SUBROUTINE
 	mov eax, dword [gameWindowHandle]
 	ret
 ;getHwnd endp
 
-sub_491018: ;SUBROUTINE
+;Frees what the window record holds for drawing: calls FlipToGDISurface when there is a surface at +444h, frees the draw buffers at +450h and +44Ch, releases the surfaces at +448h and +444h and sets the four fields to 0. eax = window record, returns 1
+releaseWindowSurfaces: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -186584,14 +186678,14 @@ loc_491035:
 	test esi, esi
 	jz loc_491046
 	mov eax, esi
-	call sub_4AC9C8
+	call freeDrawBufferRecord
 
 loc_491046:
 	mov edi, [ebx+44Ch]
 	test edi, edi
 	jz loc_491057
 	mov eax, edi
-	call sub_4AC9C8
+	call freeDrawBufferRecord
 
 loc_491057:
 	mov dword [ebx+450h], 0
@@ -186601,7 +186695,7 @@ loc_491057:
 	jz loc_49107E
 	mov edx, ebp
 	mov eax, ebx
-	call sub_4920F8
+	call releaseWindowSurface
 
 loc_49107E:
 	mov eax, [ebx+444h]
@@ -186623,11 +186717,12 @@ loc_491088:
 loc_4910A8:
 	mov edx, eax
 	mov eax, ebx
-	call sub_4920F8
+	call releaseWindowSurface
 	jmp loc_491088
-;sub_491018 endp
+;releaseWindowSurfaces endp
 
-sub_491964: ;SUBROUTINE
+;Releases the DirectDraw object of the window record (+0) with its surfaces and frees the memory at +10h, when there is an object. eax = window record, 0 for gameWindowRecord
+releaseWindowDirectDraw: ;SUBROUTINE
 	push ebx
 	mov ebx, eax
 	test eax, eax
@@ -186642,7 +186737,7 @@ loc_491970:
 	mov eax, dword [surfaceAndSocketLock]
 	call enterCriticalSection
 	mov eax, ebx
-	call sub_491018
+	call releaseWindowSurfaces
 	mov eax, [ebx]
 	push eax
 	mov edx, [eax]
@@ -186666,9 +186761,10 @@ loc_49199E:
 loc_4919C5:
 	pop ebx
 	ret
-;sub_491964 endp
+;releaseWindowDirectDraw endp
 
-sub_491AF0: ;SUBROUTINE
+;Passes the changed colours of the window record (numbers +430h to +432h of the palette at +30h) to the DirectDraw palette at +24h, in mode 0 reads 256 colours back to the place of the first changed one, and marks none as changed. Only with a palette object and up to 8 bits per pixel. eax = window record, 0 for gameWindowRecord
+sendWindowPalette: ;SUBROUTINE
 	push ebx
 	mov ebx, eax
 	test eax, eax
@@ -186727,9 +186823,10 @@ loc_491B66:
 loc_491B7C:
 	pop ebx
 	ret
-;sub_491AF0 endp
+;sendWindowPalette endp
 
-sub_491C08: ;SUBROUTINE
+;Unlocks the locked surface and locks this one. eax = window record, 0 for gameWindowRecord, edx = surface, 0 to only unlock, ebx = draw buffer that gets the address of the pixels and the bytes per row, 0 none. Returns 1 when it worked. The call that did the locking is commented out, so a surface that is not locked yet fails with 0
+lockWindowSurface: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -186752,7 +186849,7 @@ loc_491C2A:
 	cmp dword [esi+43Ch], 0
 	jz loc_491C3A
 	mov eax, esi
-	call sub_491D5C
+	call unlockWindowSurface
 
 loc_491C3A:
 	test edi, edi
@@ -186761,7 +186858,7 @@ loc_491C3A:
 loc_491C3E:
 	xor ebp, ebp
 	mov eax, 1
-	mov dword [dword_4DABDC], ebp
+	mov dword [surfaceLockFailed], ebp
 
 loc_491C4B:
 	add esp, 6Ch
@@ -186790,16 +186887,16 @@ loc_491C6D:
 
 loc_491C7A:
 	call GetTicks_wrap
-	mov dword [dword_4DBF34], eax
+	mov dword [surfaceLockStart], eax
 	test ebx, ebx
 	jz loc_491CE9
 	mov eax, 0FFFFFFFFh
-	mov edx, dword [dword_4DBF30]
-	mov dword [dword_4DBF28], eax
+	mov edx, dword [lastSurfaceLockWorked]
+	mov dword [lastSurfaceLockTime], eax
 	test edx, edx
 	jz loc_491CA6
 	xor ecx, ecx
-	mov dword [dword_4DBF30], ecx
+	mov dword [lastSurfaceLockWorked], ecx
 
 loc_491CA6:
 	mov ebx, 1
@@ -186807,7 +186904,7 @@ loc_491CA6:
 	mov eax, dword [surfaceAndSocketLock]
 	mov dword [esi+43Ch], 0
 	call leaveCriticalSection
-	mov dword [dword_4DABDC], ebx
+	mov dword [surfaceLockFailed], ebx
 	xor eax, eax
 	add esp, 6Ch
 	pop ebp
@@ -186824,9 +186921,9 @@ loc_491CD9:
 	jmp loc_491C7A
 
 loc_491CE9:
-	cmp dword [dword_4DBF30], 0
+	cmp dword [lastSurfaceLockWorked], 0
 	jnz loc_491CFC
-	mov dword [dword_4DBF30], 1
+	mov dword [lastSurfaceLockWorked], 1
 
 loc_491CFC:
 	mov eax, [esp+24h]
@@ -186853,11 +186950,12 @@ loc_491CFC:
 
 loc_491D4F:
 	mov eax, ebp
-	call sub_4AC934
+	call setDrawBufferPixels
 	jmp loc_491C3E
-;sub_491C08 endp
+;lockWindowSurface endp
 
-sub_491D5C: ;SUBROUTINE
+;Unlocks the locked surface (+43Ch), if there is one, measures how long it was locked and leaves surfaceAndSocketLock. eax = window record, 0 for gameWindowRecord
+unlockWindowSurface: ;SUBROUTINE
 	push ebx
 	push edx
 	push esi
@@ -186871,7 +186969,7 @@ loc_491D6A:
 	test edx, edx
 	jnz loc_491D80
 	xor esi, esi
-	mov dword [dword_4DABDC], esi
+	mov dword [surfaceLockFailed], esi
 	pop esi
 	pop edx
 	pop ebx
@@ -186888,27 +186986,28 @@ loc_491D80:
 	mov dword [ebx+43Ch], 0
 	mov dword [ebx+440h], 0
 	call GetTicks_wrap
-	mov ebx, dword [dword_4DBF34]
+	mov ebx, dword [surfaceLockStart]
 	sub eax, ebx
-	mov ebx, dword [dword_4DBF2C]
-	mov dword [dword_4DBF28], eax
+	mov ebx, dword [longestSurfaceLockTime]
+	mov dword [lastSurfaceLockTime], eax
 	cmp eax, ebx
 	jle loc_491DCA
-	mov dword [dword_4DBF2C], eax
+	mov dword [longestSurfaceLockTime], eax
 
 loc_491DCA:
 	mov eax, dword [surfaceAndSocketLock]
 	call leaveCriticalSection
 	pop ecx
 	xor esi, esi
-	mov dword [dword_4DABDC], esi
+	mov dword [surfaceLockFailed], esi
 	pop esi
 	pop edx
 	pop ebx
 	ret
-;sub_491D5C endp
+;unlockWindowSurface endp
 
-sub_4920F8: ;SUBROUTINE
+;Releases a surface, and unlocks it before when it is the locked one (+43Ch). eax = window record, 0 for gameWindowRecord, edx = surface
+releaseWindowSurface: ;SUBROUTINE
 	push ecx
 	test eax, eax
 	jnz loc_492102
@@ -186924,15 +187023,16 @@ loc_492102:
 	ret
 
 loc_492112:
-	call sub_491D5C
+	call unlockWindowSurface
 	push edx
 	mov eax, [edx]
 	call dword [eax+8]
 	pop ecx
 	ret
-;sub_4920F8 endp
+;releaseWindowSurface endp
 
-sub_4921D0: ;SUBROUTINE
+;Reads the measures of a DirectDraw surface, all 0 when that fails. eax = surface, edx, ebx, ecx = where to put the width, height and bits per pixel (for 16 the bits that the colours really use), on the stack where to put the bytes per row and the address of the pixels, 0 for none
+getSurfaceDetails: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -186992,13 +187092,13 @@ loc_49223F:
 
 loc_492248:
 	mov eax, [esp+58h]
-	call sub_4908E4
+	call countOneBits
 	mov esi, eax
 	mov eax, [esp+5Ch]
-	call sub_4908E4
+	call countOneBits
 	add esi, eax
 	mov eax, [esp+60h]
-	call sub_4908E4
+	call countOneBits
 	add esi, eax
 	mov [ebx], esi
 	add esp, 6Ch
@@ -187037,7 +187137,7 @@ loc_4922A0:
 	pop edi
 	pop esi
 	ret 8
-;sub_4921D0 endp
+;getSurfaceDetails endp
 
 ;	Attributes: library function
 
@@ -187056,7 +187156,8 @@ memset_: ;SUBROUTINE
 	ret
 ;memset_ endp
 
-sub_492650: ;SUBROUTINE
+;Allocates a draw buffer with its pixels (from +48h, rows of a multiple of 8 bits), shape head (+38h) and row tables. eax = width up to 4000h, edx = height up to 2000h, ebx = bits per pixel, 0 for those of the screen, ecx = allocation flags, on the stack a value that changes nothing in the result. Returns the memory block, whose +0 is the address of the buffer, or 0
+allocateDrawBufferBlock: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -187077,7 +187178,7 @@ loc_492674:
 	mov ebp, [esp+1Ch]
 
 loc_492678:
-	mov eax, dword [dword_4DD314]
+	mov eax, dword [rowTableMemory]
 	test eax, eax
 	jz loc_49269F
 	mov edx, [esp+18h]
@@ -187113,7 +187214,7 @@ loc_4926B3:
 
 loc_4926BF:
 	mov eax, [esp+1Ch]
-	call sub_4ACB80
+	call getShapeTypeForBits
 	test eax, eax
 	jz loc_49269F
 	mov eax, edx
@@ -187164,7 +187265,7 @@ loc_49273E:
 	call clearMemory
 	mov eax, [esp+1Ch]
 	lea edx, [esi+38h]
-	call sub_4ACB80
+	call getShapeTypeForBits
 	mov byte [edx], 0
 	and eax, 0FFh
 	mov ecx, [edx]
@@ -187191,13 +187292,13 @@ loc_49273E:
 	mov edx, [esp+10h]
 	mov [esi+1Dh], al
 	mov eax, 10h
-	call sub_49B174
+	call acquireRowTable
 	mov ecx, [esp+18h]
 	mov ebx, 3
 	mov edx, ebp
 	mov [esi+2Ch], eax
 	xor eax, eax
-	call sub_49B174
+	call acquireRowTable
 	mov ebx, [esi+2Ch]
 	mov [esi+30h], eax
 	test ebx, ebx
@@ -187210,17 +187311,18 @@ loc_49273E:
 	pop edi
 	pop esi
 	ret 4
-;sub_492650 endp
+;allocateDrawBufferBlock endp
 
 ;Allocates a draw buffer, eax = width, edx = height, ebx = bits per pixel
 createDrawBuffer: ;SUBROUTINE
 	push 1
-	call sub_492650
+	call allocateDrawBufferBlock
 	mov eax, [eax]
 	ret
 ;createDrawBuffer endp
 
-sub_492840: ;SUBROUTINE
+;Fills a block of 8x8 values of a film with the one value in movieCoefficients, for a block without other coefficients. eax = destination, edx = values (4 bytes) from one row to the next
+fillMovieBlock: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -187235,7 +187337,7 @@ loc_49284F:
 
 loc_492854:
 	add eax, 4
-	mov edx, dword [dword_4E29EC]
+	mov edx, dword [movieCoefficients]
 	mov [eax-4], edx
 	cmp eax, ecx
 	jnz loc_492854
@@ -187248,9 +187350,10 @@ loc_492854:
 	pop ecx
 	pop ebx
 	ret
-;sub_492840 endp
+;fillMovieBlock endp
 
-sub_492874: ;SUBROUTINE
+;Builds the tables for the film decoder: movieSampleTable, which limits the samples to -64 to 63, and the two tables that lead from the next bits of a picture to its code (movieCodeTable, movieLongCodeTable)
+buildMovieTables: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -187272,23 +187375,23 @@ loc_492897:
 	and edx, 0FFh
 	add bl, 40h
 	inc eax
-	mov byte byte_56D05C[edx], bl
+	mov byte movieSampleTable[edx], bl
 	cmp eax, 7Fh
 	jl loc_49288A
 	xor esi, esi
 	xor ebx, ebx
 
 loc_4928B4:
-	mov ax, word word_4DBF38[ebx]
+	mov ax, word movieCodeLengths[ebx]
 	xor ecx, ecx
 	mov [esp+2], ax
 	mov edx, 0Dh
 	mov cx, [esp+2]
-	mov ax, word word_4DBF3C[ebx]
+	mov ax, word movieCodeValues[ebx]
 	sub edx, ecx
 	mov [esp], ax
 	mov ecx, edx
-	mov eax, dword dword_4DBF44[ebx]
+	mov eax, dword movieCodeWords[ebx]
 	mov edx, 1
 	shr eax, 3
 	shl edx, cl
@@ -187333,17 +187436,17 @@ loc_49293B:
 	xor ebx, ebx
 
 loc_49294D:
-	mov ax, word word_4DC538[ebx]
+	mov ax, word movieLongCodeLengths[ebx]
 	xor ecx, ecx
 	mov [esp+2], ax
 	mov edx, 9
 	mov cx, [esp+2]
-	mov ax, word word_4DC53C[ebx]
+	mov ax, word movieLongCodeValues[ebx]
 	sub edx, ecx
 	mov [esp], ax
 	mov ecx, edx
 	mov edx, 1
-	mov eax, dword dword_4DC544[ebx]
+	mov eax, dword movieLongCodeWords[ebx]
 	shl edx, cl
 	shr eax, 7
 	test edx, edx
@@ -187364,7 +187467,7 @@ loc_4929A6:
 	add ebx, 10h
 	cmp ebx, 800h
 	jnz loc_49294D
-	mov dword [dword_56D55C], 1
+	mov dword [movieTablesReady], 1
 	add esp, 4
 	pop esi
 	pop edx
@@ -187377,21 +187480,22 @@ loc_4929C3:
 	jle loc_492897
 	mov edx, esi
 	jmp loc_492897
-;sub_492874 endp
+;buildMovieTables endp
 
-sub_4929D4: ;SUBROUTINE
+;Works out the factors for the 64 coefficients of a block of a film (movieCoefficientFactors) from the steps at movieQuantisationMatrix, the factors at movieTransformFactors and the scale of the picture. The first factor does not depend on the scale. eax = scale
+setMovieQuantisation: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	mov ebx, eax
-	mov eax, dword [dword_4E2AEC]
+	mov eax, dword [movieTransformFactors]
 	mov ecx, 4
-	mov dword [dword_56CF5C], eax
+	mov dword [movieCoefficientFactors], eax
 
 loc_4929E8:
-	mov eax, dword dword_4DCD38[ecx]
+	mov eax, dword movieQuantisationMatrix[ecx]
 	imul eax, ebx
-	mov edx, dword dword_4E2AEC[ecx]
+	mov edx, dword movieTransformFactors[ecx]
 	shl eax, 0Ch
 	add ecx, 4
 	imul edx
@@ -187405,27 +187509,29 @@ loc_4929E8:
 	pop ecx
 	pop ebx
 	ret
-;sub_4929D4 endp
+;setMovieQuantisation endp
 
-sub_492A1C: ;SUBROUTINE
+;Builds the tables of the film decoder with buildMovieTables when they are missing (movieTablesReady is 0), then unpacks the packed data of a film picture into 16-bit codes with unpackMovieCodes. eax = packed data, edx = destination
+prepareAndUnpackMovieCodes: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
-	cmp dword [dword_56D55C], 0
+	cmp dword [movieTablesReady], 0
 	jz loc_492A31
 	mov eax, ecx
-	call sub_4ACFE4
+	call unpackMovieCodes
 	pop ecx
 	ret
 
 loc_492A31:
-	call sub_492874
+	call buildMovieTables
 	mov eax, ecx
-	call sub_4ACFE4
+	call unpackMovieCodes
 	pop ecx
 	ret
-;sub_492A1C endp
+;prepareAndUnpackMovieCodes endp
 
-sub_492A40: ;SUBROUTINE
+;Decodes 16x16 pixels of a film: two blocks of 8x8 for the colour (Cr, Cb) and four for the brightness Y, and writes 4 bytes for two pixels: Cr, Cb, Y of the right and Y of the left pixel. eax = 16-bit codes, edx = destination, ebx = width of the picture in pixels, returns the number of codes used
+decodeMovieBlock: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -187434,85 +187540,85 @@ sub_492A40: ;SUBROUTINE
 	mov ebp, eax
 	mov ecx, edx
 	mov [esp], ebx
-	cmp dword [dword_56D55C], 0
+	cmp dword [movieTablesReady], 0
 	jz loc_492C88
 
 loc_492A5B:
 	mov eax, ebp
-	call sub_4AD0F4
+	call readMovieBlock
 	xor esi, esi
 	mov edi, eax
 	cmp eax, 2
 	jnz loc_492C92
 	mov edx, 8
-	mov eax, dword_56455C
-	call sub_492840
+	mov eax, movieRedBlock
+	call fillMovieBlock
 
 loc_492A7E:
 	add esi, edi
 	lea eax, [esi+esi]
 	add eax, ebp
-	call sub_4AD0F4
+	call readMovieBlock
 	mov edi, eax
 	cmp eax, 2
 	jnz loc_492CA6
 	mov edx, 8
-	mov eax, dword_56465C
-	call sub_492840
+	mov eax, movieBlueBlock
+	call fillMovieBlock
 
 loc_492AA4:
 	add esi, edi
 	lea eax, [esi+esi]
 	add eax, ebp
-	call sub_4AD0F4
+	call readMovieBlock
 	mov edi, eax
 	cmp eax, 2
 	jnz loc_492CBA
 	mov edx, 10h
-	mov eax, dword_56D15C
-	call sub_492840
+	mov eax, movieBrightness
+	call fillMovieBlock
 
 loc_492ACA:
 	add esi, edi
 	lea eax, [esi+esi]
 	add eax, ebp
-	call sub_4AD0F4
+	call readMovieBlock
 	mov edi, eax
 	cmp eax, 2
 	jnz loc_492CCE
 	mov edx, 10h
-	mov eax, dword_56D17C
-	call sub_492840
+	mov eax, movieBrightnessRight
+	call fillMovieBlock
 
 loc_492AF0:
 	add esi, edi
 	lea eax, [esi+esi]
 	add eax, ebp
-	call sub_4AD0F4
+	call readMovieBlock
 	mov edi, eax
 	cmp eax, 2
 	jnz loc_492CE2
 	mov edx, 10h
-	mov eax, dword_56D35C
-	call sub_492840
+	mov eax, movieBrightnessRow8
+	call fillMovieBlock
 
 loc_492B16:
 	add esi, edi
 	lea eax, [esi+esi]
 	add eax, ebp
-	call sub_4AD0F4
+	call readMovieBlock
 	mov edi, eax
 	cmp eax, 2
 	jnz loc_492CF6
 	mov edx, 10h
-	mov eax, dword_56D37C
-	call sub_492840
+	mov eax, movieBrightnessRow8Right
+	call fillMovieBlock
 
 loc_492B3C:
-	mov edx, dword_56455C
-	mov eax, dword_56D15C
+	mov edx, movieRedBlock
+	mov eax, movieBrightness
 	mov ebx, ecx
-	call sub_4AD186
+	call packMoviePixelRow
 	mov eax, [esp]
 	mov edx, eax
 	sar edx, 1Fh
@@ -187520,80 +187626,80 @@ loc_492B3C:
 	sar eax, 1
 	add esi, edi
 	lea edi, 0[eax*4]
-	mov edx, dword_56455C
+	mov edx, movieRedBlock
 	add ecx, edi
-	mov eax, dword_56D19C
+	mov eax, movieBrightnessRow1
 	mov ebx, ecx
-	call sub_4AD186
-	mov edx, dword_56457C
+	call packMoviePixelRow
+	mov edx, movieRedBlockRow1
 	add ecx, edi
-	mov eax, dword_56D1DC
+	mov eax, movieBrightnessRow2
 	mov ebx, ecx
-	call sub_4AD186
-	mov edx, dword_56457C
+	call packMoviePixelRow
+	mov edx, movieRedBlockRow1
 	add ecx, edi
-	mov eax, dword_56D21C
+	mov eax, movieBrightnessRow3
 	mov ebx, ecx
-	call sub_4AD186
-	mov edx, dword_56459C
+	call packMoviePixelRow
+	mov edx, movieRedBlockRow2
 	add ecx, edi
-	mov eax, dword_56D25C
+	mov eax, movieBrightnessRow4
 	mov ebx, ecx
-	call sub_4AD186
-	mov edx, dword_56459C
+	call packMoviePixelRow
+	mov edx, movieRedBlockRow2
 	add ecx, edi
-	mov eax, dword_56D29C
+	mov eax, movieBrightnessRow5
 	mov ebx, ecx
-	call sub_4AD186
-	mov edx, dword_5645BC
+	call packMoviePixelRow
+	mov edx, movieRedBlockRow3
 	add ecx, edi
-	mov eax, dword_56D2DC
+	mov eax, movieBrightnessRow6
 	mov ebx, ecx
-	call sub_4AD186
-	mov edx, dword_5645BC
+	call packMoviePixelRow
+	mov edx, movieRedBlockRow3
 	add ecx, edi
-	mov eax, dword_56D31C
+	mov eax, movieBrightnessRow7
 	mov ebx, ecx
-	call sub_4AD186
-	mov edx, dword_5645DC
+	call packMoviePixelRow
+	mov edx, movieRedBlockRow4
 	add ecx, edi
-	mov eax, dword_56D35C
+	mov eax, movieBrightnessRow8
 	mov ebx, ecx
-	call sub_4AD186
-	mov edx, dword_5645DC
+	call packMoviePixelRow
+	mov edx, movieRedBlockRow4
 	add ecx, edi
-	mov eax, dword_56D39C
+	mov eax, movieBrightnessRow9
 	mov ebx, ecx
-	call sub_4AD186
-	mov edx, dword_5645FC
+	call packMoviePixelRow
+	mov edx, movieRedBlockRow5
 	add ecx, edi
-	mov eax, dword_56D3DC
+	mov eax, movieBrightnessRow10
 	mov ebx, ecx
-	call sub_4AD186
-	mov edx, dword_5645FC
+	call packMoviePixelRow
+	mov edx, movieRedBlockRow5
 	add ecx, edi
-	mov eax, dword_56D41C
+	mov eax, movieBrightnessRow11
 	mov ebx, ecx
-	call sub_4AD186
-	mov edx, dword_56461C
+	call packMoviePixelRow
+	mov edx, movieRedBlockRow6
 	add ecx, edi
-	mov eax, dword_56D45C
+	mov eax, movieBrightnessRow12
 	mov ebx, ecx
-	call sub_4AD186
-	mov edx, dword_56461C
+	call packMoviePixelRow
+	mov edx, movieRedBlockRow6
 	add ecx, edi
-	mov eax, dword_56D49C
+	mov eax, movieBrightnessRow13
 	mov ebx, ecx
-	call sub_4AD186
-	mov edx, dword_56463C
+	call packMoviePixelRow
+	mov edx, movieRedBlockRow7
 	add ecx, edi
-	mov eax, dword_56D4DC
+	mov eax, movieBrightnessRow14
 	mov ebx, ecx
-	call sub_4AD186
-	mov edx, dword_56463C
-	mov eax, dword_56D51C
+	call packMoviePixelRow
+	mov edx, movieRedBlockRow7
+	mov eax, movieBrightnessRow15
 	lea ebx, [ecx+edi]
-	call sub_4AD186
+	call packMoviePixelRow
 	mov eax, esi
 	add esp, 4
 	pop ebp
@@ -187603,47 +187709,48 @@ loc_492B3C:
 	ret
 
 loc_492C88:
-	call sub_492874
+	call buildMovieTables
 	jmp loc_492A5B
 
 loc_492C92:
 	mov edx, 8
-	mov eax, dword_56455C
-	call sub_4ACE59
+	mov eax, movieRedBlock
+	call inverseTransformMovieBlock
 	jmp loc_492A7E
 
 loc_492CA6:
 	mov edx, 8
-	mov eax, dword_56465C
-	call sub_4ACE59
+	mov eax, movieBlueBlock
+	call inverseTransformMovieBlock
 	jmp loc_492AA4
 
 loc_492CBA:
 	mov edx, 10h
-	mov eax, dword_56D15C
-	call sub_4ACE59
+	mov eax, movieBrightness
+	call inverseTransformMovieBlock
 	jmp loc_492ACA
 
 loc_492CCE:
 	mov edx, 10h
-	mov eax, dword_56D17C
-	call sub_4ACE59
+	mov eax, movieBrightnessRight
+	call inverseTransformMovieBlock
 	jmp loc_492AF0
 
 loc_492CE2:
 	mov edx, 10h
-	mov eax, dword_56D35C
-	call sub_4ACE59
+	mov eax, movieBrightnessRow8
+	call inverseTransformMovieBlock
 	jmp loc_492B16
 
 loc_492CF6:
 	mov edx, 10h
-	mov eax, dword_56D37C
-	call sub_4ACE59
+	mov eax, movieBrightnessRow8Right
+	call inverseTransformMovieBlock
 	jmp loc_492B3C
-;sub_492A40 endp
+;decodeMovieBlock endp
 
-sub_492D10: ;SUBROUTINE
+;Rounds a 32-bit floating point number to the nearest whole number, halves away from 0. Number on the stack, result in eax
+roundToInteger: ;SUBROUTINE
 	sub esp, 4
 	fldz
 	fcomp dword [esp+8]
@@ -187666,9 +187773,10 @@ loc_492D39:
 	mov eax, [esp]
 	add esp, 4
 	ret 4
-;sub_492D10 endp
+;roundToInteger endp
 
-sub_492D54: ;SUBROUTINE
+;Builds the tables that turn pixels in the format of movieFrame (7-bit Y, Cb and Cr) into pixels of 15 or 16 bits. eax = bits per pixel, 0Fh or 10h
+buildYCbCrTables: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -187691,26 +187799,26 @@ loc_492D77:
 	add eax, ebx
 	fst qword [esp]
 	fmul qword [dbl_4D05B0]
-	mov dword dword_56E3C8[edx], eax
+	mov dword yuvBrightnessTable[edx], eax
 	sub esp, 4
 	fstp dword [esp]
-	call sub_492D10
+	call roundToInteger
 	fld qword [esp]
 	fmul qword [dbl_4D05B8]
 	sub esp, 4
 	mov ebp, eax
 	fstp dword [esp]
 	and ebp, 1FFh
-	call sub_492D10
+	call roundToInteger
 	fld qword [esp]
 	shl ebp, 0Bh
 	and eax, 1FFh
 	fmul qword [dbl_4D05C0]
 	add eax, ebp
-	mov dword dword_56E5C8[edx], eax
+	mov dword yuvBlueDifferenceTable[edx], eax
 	sub esp, 4
 	fstp dword [esp]
-	call sub_492D10
+	call roundToInteger
 	fld qword [esp]
 	fmul qword [dbl_4D05C8]
 	add edx, 4
@@ -187721,7 +187829,7 @@ loc_492D77:
 	inc ecx
 	fstp dword [esp]
 	mov ebp, [esp+10h]
-	call sub_492D10
+	call roundToInteger
 	and ebp, 1FFh
 	and eax, 1FFh
 	shl eax, 0Bh
@@ -187870,9 +187978,10 @@ loc_492F79:
 loc_492F94:
 	mov eax, edi
 	jmp loc_492F2D
-;sub_492D54 endp
+;buildYCbCrTables endp
 
-sub_492F98: ;SUBROUTINE
+;Draws a picture in the format of movieFrame into the current draw buffer of 15 or 16 bits per pixel, inside the clip rectangle, x is moved to an address that can be divided by 4. eax = x, edx = y, ebx = picture, ecx = width, on the stack the height and the mode: 0 same size, 1 double size with every second row left out, 2 those rows filled with means, 3 smoothed in both directions. Returns 0, -1 for another mode, -2 for other bits per pixel. Nothing calls it
+drawYCbCrPicture: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -187895,18 +188004,18 @@ loc_492FC7:
 	jnz loc_4931D4
 
 loc_492FDD:
-	cmp edx, dword [dword_56E9C8]
+	cmp edx, dword [yCbCrTablesBits]
 	jz loc_492FF2
 	mov eax, edx
-	call sub_492D54
-	mov dword [dword_56E9C8], edx
+	call buildYCbCrTables
+	mov dword [yCbCrTablesBits], edx
 
 loc_492FF2:
 	xor ebx, ebx
 	xor eax, eax
-	mov edx, dword [dword_4DB270]
+	mov edx, dword [currentDrawBufferColumns]
 	mov eax, [edx+eax*4]
-	mov edx, dword [dword_4DB26C]
+	mov edx, dword [currentDrawBufferRows]
 	add eax, [edx+ebx*4]
 	add eax, dword [dword_4DB260]
 	and eax, 3
@@ -188007,16 +188116,16 @@ loc_493108:
 loc_49315E:
 	mov ebx, ebp
 	mov eax, esi
-	mov edx, dword [dword_4DB270]
+	mov edx, dword [currentDrawBufferColumns]
 	mov eax, [edx+eax*4]
-	mov edx, dword [dword_4DB26C]
+	mov edx, dword [currentDrawBufferRows]
 	add eax, [edx+ebx*4]
 	add eax, dword [dword_4DB260]
 	mov ebx, edi
 	mov edx, eax
 	mov eax, ecx
 	inc ebp
-	call sub_49A978
+	call convertYuvRow
 	mov eax, [esp+0A20h]
 	mov edx, [esp+0A44h]
 	add ecx, eax
@@ -188079,19 +188188,19 @@ loc_493225:
 	mov ebx, [esp+0A18h]
 	mov edx, esp
 	mov eax, ecx
-	call sub_49ABEE
+	call widenYuvRow
 	mov ebx, ebp
 	mov eax, esi
-	mov edx, dword [dword_4DB270]
+	mov edx, dword [currentDrawBufferColumns]
 	mov eax, [edx+eax*4]
-	mov edx, dword [dword_4DB26C]
+	mov edx, dword [currentDrawBufferRows]
 	add eax, [edx+ebx*4]
 	add eax, dword [dword_4DB260]
 	mov ebx, [esp+0A28h]
 	mov edx, eax
 	mov eax, esp
 	add ebp, 2
-	call sub_49A978
+	call convertYuvRow
 	mov eax, [esp+0A14h]
 	mov edx, [esp+0A44h]
 	add ecx, eax
@@ -188132,19 +188241,19 @@ loc_4932EC:
 	add edi, eax
 	mov ebx, esp
 	mov edx, edi
-	call sub_49AC4A
+	call widenAveragedYuvRows
 	mov ebx, ebp
 	mov eax, esi
-	mov edx, dword [dword_4DB270]
+	mov edx, dword [currentDrawBufferColumns]
 	mov eax, [edx+eax*4]
-	mov edx, dword [dword_4DB26C]
+	mov edx, dword [currentDrawBufferRows]
 	add eax, [edx+ebx*4]
 	add eax, dword [dword_4DB260]
 	mov ebx, [esp+0A30h]
 	mov edx, eax
 	mov eax, esp
 	add ebp, 2
-	call sub_49A978
+	call convertYuvRow
 	mov eax, edi
 	cmp ebp, [esp+0A38h]
 	jl loc_4932EC
@@ -188176,16 +188285,16 @@ loc_493366:
 loc_493386:
 	mov ebx, ebp
 	mov eax, esi
-	mov edx, dword [dword_4DB270]
+	mov edx, dword [currentDrawBufferColumns]
 	mov eax, [edx+eax*4]
-	mov edx, dword [dword_4DB26C]
+	mov edx, dword [currentDrawBufferRows]
 	add eax, [edx+ebx*4]
 	add eax, dword [dword_4DB260]
 	mov ebx, edi
 	mov edx, eax
 	mov eax, ecx
 	add ebp, 2
-	call sub_49AA4B
+	call convertYuvRowDoubled
 	mov eax, [esp+0A1Ch]
 	mov edx, [esp+0A44h]
 	add ecx, eax
@@ -188222,9 +188331,9 @@ loc_493437:
 	mov ebx, ebp
 	mov eax, esi
 	mov ecx, [esp+0A2Ch]
-	mov edx, dword [dword_4DB270]
+	mov edx, dword [currentDrawBufferColumns]
 	mov eax, [edx+eax*4]
-	mov edx, dword [dword_4DB26C]
+	mov edx, dword [currentDrawBufferRows]
 	add eax, [edx+ebx*4]
 	add eax, dword [dword_4DB260]
 	mov edx, [esp+0A40h]
@@ -188234,7 +188343,7 @@ loc_493437:
 	add edx, ecx
 	mov ecx, edi
 	mov [esp+0A00h], edx
-	call sub_49AB12
+	call convertYuvRowsAveraged
 	mov eax, [esp+0A00h]
 	mov ebx, [esp+0A3Ch]
 	mov [esp+0A40h], eax
@@ -188256,16 +188365,17 @@ loc_4934A4:
 	pop edi
 	pop esi
 	ret 8
-;sub_492F98 endp
+;drawYCbCrPicture endp
 
-sub_4934CC: ;SUBROUTINE
+;Sets up the record of a chunk stream, makes it mainStream, starts its thread and waits until it runs. eax = record with the buffer (+88h) and its size (+84h), ebx = bytes per read, ecx = not 0 to accept chunks of any length. Returns the record
+startStreamThread: ;SUBROUTINE
 	push esi
 	mov esi, eax
-	mov edx, dword [dword_4DCE38]
-	mov dword [dword_4DCE50], eax
-	mov dword [dword_4DCE4C], eax
+	mov edx, dword [streamRequestLimit]
+	mov dword [chunkTargetStream], eax
+	mov dword [mainStream], eax
 	add eax, 0C0h
-	call sub_4955F8
+	call initStreamRequests
 	mov eax, [esi+84h]
 	mov [esi+3Ch], eax
 	mov eax, [esi+88h]
@@ -188308,16 +188418,17 @@ sub_4934CC: ;SUBROUTINE
 	mov ebx, 2
 	push eax
 	xor edx, edx
-	mov eax, sub_493F78
+	mov eax, chunkStreamThread
 	call sub_489AE0
 	mov eax, [esi+0A4h]
 	call waitForEvent
 	mov eax, esi
 	pop esi
 	ret
-;sub_4934CC endp
+;startStreamThread endp
 
-sub_4935E4: ;SUBROUTINE
+;Allocates a chunk stream with its buffer and starts its thread, which reads files and hands them out chunk by chunk. eax = size of the buffer, rounded up to 1000h, edx = bytes per read, ebx = allocation flags, ecx = not 0 to accept chunks of any length. Returns the stream
+createChunkStream: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -188336,7 +188447,7 @@ loc_493606:
 	mov eax, aCdbuffer ; "CDBUFFER"
 	mov edx, edi
 	call allocateMemoryPlain
-	mov edx, dword [dword_4DCE38]
+	mov edx, dword [streamRequestLimit]
 	mov [esp], eax
 	lea eax, 0[edx*4]
 	add eax, edx
@@ -188350,7 +188461,7 @@ loc_493606:
 	mov eax, aCdstream ; "CDSTREAM"
 	add edx, 0C0h
 	call allocateMemoryKeepEcx
-	mov edx, dword [dword_4DCE38]
+	mov edx, dword [streamRequestLimit]
 	mov esi, eax
 	lea eax, 0[edx*4]
 	add eax, edx
@@ -188367,8 +188478,8 @@ loc_493606:
 	mov [esi+84h], edi
 	mov ebx, 1000h
 	mov edx, edi
-	call sub_49C890
-	mov edi, dword [dword_4DCE38]
+	call stepThroughMemoryPages
+	mov edi, dword [streamRequestLimit]
 	lea edx, 0[edi*4]
 	add edx, edi
 	shl edx, 3
@@ -188379,8 +188490,8 @@ loc_493606:
 	and edx, 0FFF0h
 	mov eax, esi
 	add edx, 0C0h
-	call sub_49C890
-	mov edi, dword [dword_4DCE38]
+	call stepThroughMemoryPages
+	mov edi, dword [streamRequestLimit]
 	lea edx, 0[edi*4]
 	add edx, edi
 	shl edx, 3
@@ -188392,23 +188503,25 @@ loc_493606:
 	and edx, 0FFF0h
 	mov eax, esi
 	add edx, 0C0h
-	call sub_4934CC
+	call startStreamThread
 	add esp, 8
 	pop ebp
 	pop edi
 	pop esi
 	ret
-;sub_4935E4 endp
+;createChunkStream endp
 
-sub_493718: ;SUBROUTINE
+;Allocates a chunk stream that accepts chunks of any length. eax = size of the buffer, edx = bytes per read, ebx = allocation flags, returns the stream
+createUncheckedChunkStream: ;SUBROUTINE
 	push ecx
 	mov ecx, 1
-	call sub_4935E4
+	call createChunkStream
 	pop ecx
 	ret
-;sub_493718 endp
+;createUncheckedChunkStream endp
 
-sub_493728: ;SUBROUTINE
+;Reads up to 40000h bytes of a file in pieces of 2000h and then one piece of a second file, and keeps the times. eax = name of the first file, edx = name of the second, can be the same. Returns the speed in bytes per second
+measureReadSpeed: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -188426,7 +188539,7 @@ sub_493728: ;SUBROUTINE
 	push eax
 	lea edx, [esp+4]
 	mov eax, esi
-	call sub_4AD420
+	call openStreamFile
 	test ebp, ebp
 	jnz loc_4937EF
 	mov eax, [esp]
@@ -188461,7 +188574,7 @@ loc_4937B7:
 	mov eax, [esp]
 	mov ebx, esi
 	mov edx, ecx
-	call sub_4AD4AC
+	call readStreamBlocks
 	test eax, eax
 	jz loc_4937B7
 	call getTicksSinceLastCall
@@ -188474,7 +188587,7 @@ loc_4937D6:
 	mov eax, [esp]
 	mov ebx, esi
 	mov edx, ecx
-	call sub_4AD4AC
+	call readStreamBlocks
 	test eax, eax
 	jnz loc_493819
 	mov eax, ebp
@@ -188488,7 +188601,7 @@ loc_4937EF:
 	push eax
 	lea edx, [esp+8]
 	mov eax, edi
-	call sub_4AD420
+	call openStreamFile
 	jmp loc_493776
 
 loc_49380C:
@@ -188509,7 +188622,7 @@ loc_49382C:
 	mov eax, [esp+4]
 	mov ebx, esi
 	mov edx, ecx
-	call sub_4AD4AC
+	call readStreamBlocks
 	test eax, eax
 	jnz loc_493846
 	mov eax, ebp
@@ -188520,11 +188633,11 @@ loc_493846:
 	call getTicksSinceLastCall
 	mov ebx, eax
 	mov eax, [esp]
-	call sub_4AD44C
+	call closeStreamFile
 	cmp dword [esp+1Ch], 0
 	jz loc_493865
 	mov eax, [esp+4]
-	call sub_4AD44C
+	call closeStreamFile
 
 loc_493865:
 	mov eax, ecx
@@ -188537,20 +188650,20 @@ loc_493865:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
-	mov dword [dword_56E9CC], eax
+	mov dword [readTimePerByte], eax
 	cmp eax, 1
 	jge loc_49389A
-	mov dword [dword_56E9CC], 1
+	mov dword [readTimePerByte], 1
 
 loc_49389A:
 	mov eax, 3E80000h
 	mov edx, eax
-	mov ecx, dword [dword_56E9CC]
+	mov ecx, dword [readTimePerByte]
 	sar edx, 1Fh
 	idiv ecx
 	mov ecx, [esp+8]
 	lea edx, 0[edi*4]
-	mov dword [dword_56E9D0], eax
+	mov dword [readBytesPerSecond], eax
 	add edx, edi
 	mov eax, [esp+8]
 	add edx, edx
@@ -188560,7 +188673,7 @@ loc_49389A:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
-	mov dword [dword_4DCE3C], eax
+	mov dword [reducedReadTimePerByte], eax
 	cmp eax, 0DAh
 	jg loc_493904
 	cmp eax, 0A3h
@@ -188570,8 +188683,8 @@ loc_4938E6:
 	lea eax, 0[ebx*4]
 	add eax, ebx
 	add eax, eax
-	mov dword [dword_4DCE40], eax
-	mov eax, dword [dword_56E9D0]
+	mov dword [secondFileReadTime], eax
+	mov eax, dword [readBytesPerSecond]
 	add esp, 20h
 	pop ebp
 	pop edi
@@ -188581,21 +188694,22 @@ loc_4938E6:
 	ret
 
 loc_493904:
-	mov dword [dword_4DCE3C], 0DAh
+	mov dword [reducedReadTimePerByte], 0DAh
 	jmp loc_4938E6
 
 loc_493910:
 	mov ecx, 1
 	mov dword [dword_4DD3B0], ecx
-	mov dword [dword_4DCE3C], ecx
+	mov dword [reducedReadTimePerByte], ecx
 	jmp loc_4938E6
-;sub_493728 endp
+;measureReadSpeed endp
 
-sub_493940: ;SUBROUTINE
+;Ends the thread of a chunk stream and frees its event and critical section, only when the stream is mainStream. eax = stream
+stopStreamThread: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, eax
-	mov edx, dword [dword_4DCE4C]
+	mov edx, dword [mainStream]
 	cmp eax, edx
 	jz loc_493951
 	pop edx
@@ -188617,18 +188731,19 @@ loc_493951:
 	lea eax, [ecx+8Ch]
 	xor ecx, ecx
 	call endThread
-	mov dword [dword_4DCE4C], ecx
+	mov dword [mainStream], ecx
 	pop edx
 	pop ecx
 	ret
-;sub_493940 endp
+;stopStreamThread endp
 
-sub_4939AC: ;SUBROUTINE
+;Frees a chunk stream with its buffer. For the first stream it stops the thread and frees all second streams too, otherwise it takes the stream out of the list. Sets mainStream to 0 in both cases. eax = stream
+freeChunkStream: ;SUBROUTINE
 	push ecx
 	push edx
 	push ebp
 	mov edx, eax
-	mov ecx, dword [dword_4DCE4C]
+	mov ecx, dword [mainStream]
 	cmp eax, ecx
 	jz loc_4939FB
 	mov eax, ecx
@@ -188650,15 +188765,15 @@ loc_4939D1:
 	mov eax, edx
 	call freeMemory
 	xor ebp, ebp
-	mov dword [dword_4DCE50], ebp
-	mov dword [dword_4DCE4C], ebp
+	mov dword [chunkTargetStream], ebp
+	mov dword [mainStream], ebp
 	pop ebp
 	pop edx
 	pop ecx
 	ret
 
 loc_4939FB:
-	call sub_493940
+	call stopStreamThread
 
 loc_493A00:
 	mov ecx, [ecx+70h]
@@ -188670,15 +188785,16 @@ loc_493A00:
 	test ecx, ecx
 	jnz loc_493A00
 	xor ebp, ebp
-	mov dword [dword_4DCE50], ebp
-	mov dword [dword_4DCE4C], ebp
+	mov dword [chunkTargetStream], ebp
+	mov dword [mainStream], ebp
 	pop ebp
 	pop edx
 	pop ecx
 	ret
-;sub_4939AC endp
+;freeChunkStream endp
 
-sub_493A30: ;SUBROUTINE
+;Puts a request at the end of the list of a chunk stream. eax = stream, edx = file name, ebx = what to do (+94h of the request), ecx = offset in the file, on the stack 1 to break off the reading that is going on, and 0 to return 0 when no request is free (all callers give 1). Returns 1
+addStreamRequest: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -188689,7 +188805,7 @@ sub_493A30: ;SUBROUTINE
 	mov eax, [eax+0ACh]
 	call enterCriticalSection
 	mov eax, ecx
-	call sub_495714
+	call takeStreamRequest
 	mov ecx, eax
 	test eax, eax
 	jz loc_493ABF
@@ -188736,9 +188852,10 @@ loc_493ACE:
 	mov eax, [esi+7Ch]
 	mov [esi+78h], eax
 	jmp loc_493A84
-;sub_493A30 endp
+;addStreamRequest endp
 
-sub_493ADC: ;SUBROUTINE
+;Drops the waiting requests of a chunk stream, puts in a new one and breaks off the reading that is going on. For the requests 0Bh, 0Dh and 14h it waits until the thread has emptied the buffers. eax = stream, edx = file name, ebx = what to do (+94h of the request), ecx = offset in the file, on the stack 1. Returns 1
+replaceStreamRequests: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -188757,7 +188874,7 @@ loc_493B00:
 	mov eax, [esi+78h]
 	mov edx, [eax+98h]
 	mov [esi+78h], edx
-	call sub_495634
+	call freeStreamRequest
 	cmp dword [esi+78h], 0
 	jnz loc_493B00
 	nop
@@ -188765,7 +188882,7 @@ loc_493B00:
 loc_493B18:
 	mov eax, ecx
 	mov ebx, 8Fh
-	call sub_495714
+	call takeStreamRequest
 	mov edx, ebp
 	mov ecx, eax
 	call strncpy_
@@ -188810,99 +188927,107 @@ loc_493B98:
 	pop edi
 	pop esi
 	ret 4
-;sub_493ADC endp
+;replaceStreamRequests endp
 
-sub_493BB4: ;SUBROUTINE
+;Lets a chunk stream read a file from its start instead of what it does now, chunks of the first stream that were not taken yet are dropped. eax = stream, edx = file name, returns 1
+startStreamFile: ;SUBROUTINE
 	push ebx
 	push ecx
 	push 1
 	mov ebx, 1
 	xor ecx, ecx
-	call sub_493ADC
+	call replaceStreamRequests
 	pop ecx
 	pop ebx
 	ret
-;sub_493BB4 endp
+;startStreamFile endp
 
-sub_493BDC: ;SUBROUTINE
+;Lets a chunk stream open a file and read it from its start when the requests before it are done, its chunks follow the ones in the buffer. eax = stream, edx = file name, returns 1
+queueStreamFile: ;SUBROUTINE
 	push ebx
 	push ecx
 	push 1
 	push 0
 	mov ebx, 11h
 	xor ecx, ecx
-	call sub_493A30
+	call addStreamRequest
 	pop ecx
 	pop ebx
 	ret
-;sub_493BDC endp
+;queueStreamFile endp
 
-sub_493C0C: ;SUBROUTINE
+;Lets a chunk stream read a file from its start instead of what it does now, and waits until the buffers of this and all second streams are emptied. eax = stream, edx = file name, returns 1
+restartStreamFile: ;SUBROUTINE
 	push ebx
 	push ecx
 	push 1
 	mov ebx, 0Dh
 	xor ecx, ecx
-	call sub_493ADC
+	call replaceStreamRequests
 	pop ecx
 	pop ebx
 	ret
-;sub_493C0C endp
+;restartStreamFile endp
 
-sub_493C5C: ;SUBROUTINE
+;Lets a chunk stream open a file, without reading from it, when the requests before it are done. eax = stream, edx = file name, returns 1
+queueStreamFileOpen: ;SUBROUTINE
 	push ebx
 	push ecx
 	push 1
 	push 0
 	mov ebx, 13h
 	xor ecx, ecx
-	call sub_493A30
+	call addStreamRequest
 	pop ecx
 	pop ebx
 	ret
-;sub_493C5C endp
+;queueStreamFileOpen endp
 
-sub_493C8C: ;SUBROUTINE
+;Lets a chunk stream open a file, without reading from it, instead of what it does now, and waits until the buffers of this and all second streams are emptied. eax = stream, edx = file name, returns 1
+restartStreamFileOpen: ;SUBROUTINE
 	push ebx
 	push ecx
 	push 1
 	mov ebx, 14h
 	xor ecx, ecx
-	call sub_493ADC
+	call replaceStreamRequests
 	pop ecx
 	pop ebx
 	ret
-;sub_493C8C endp
+;restartStreamFileOpen endp
 
-sub_493CB4: ;SUBROUTINE
+;Lets a chunk stream break off its reading and go on at another place of the open file, chunks of the first stream that were not taken yet are dropped. eax = stream, edx = offset in the file, returns 1
+jumpInStreamFile: ;SUBROUTINE
 	push ebx
 	push ecx
 	push 1
 	mov ebx, 2
 	push 1
 	mov ecx, edx
-	mov edx, dword_4D070C
-	call sub_493A30
+	mov edx, emptyFileName
+	call addStreamRequest
 	pop ecx
 	pop ebx
 	ret
-;sub_493CB4 endp
+;jumpInStreamFile endp
 
-sub_493CEC: ;SUBROUTINE
+;Lets a chunk stream read the open file from an offset when the requests before it are done, its chunks follow the ones in the buffer. eax = stream, edx = offset in the file, returns 1
+queueStreamRead: ;SUBROUTINE
 	push ebx
 	push ecx
 	push 1
 	mov ebx, 10h
 	push 0
 	mov ecx, edx
-	mov edx, dword_4D070C
-	call sub_493A30
+	mov edx, emptyFileName
+	call addStreamRequest
 	pop ecx
 	pop ebx
 	ret
-;sub_493CEC endp
+;queueStreamRead endp
 
-sub_493D9C: ;SUBROUTINE
+;Sets up the record of a second stream, which gets some of the chunks that the thread of the first one reads, and adds it to the list (+70h) from mainStream. eax = record with the buffer (+88h) and its size (+84h), edx = chunk name after the mask, ebx = mask, returns the record
+linkSecondStream: ;SUBROUTINE
 	push esi
 	push edi
 	mov ecx, eax
@@ -188931,7 +189056,7 @@ sub_493D9C: ;SUBROUTINE
 	mov dword [eax+54h], 1
 	mov [eax+6Ch], ebx
 	mov [eax+68h], edx
-	mov edx, dword [dword_4DCE4C]
+	mov edx, dword [mainStream]
 	mov ebx, [edx+0ACh]
 	mov [eax+0ACh], ebx
 	mov ebx, [edx+0A8h]
@@ -188947,7 +189072,7 @@ sub_493D9C: ;SUBROUTINE
 	mov [eax+0A4h], ebx
 	mov eax, [edx+0ACh]
 	call enterCriticalSection
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp dword [eax+70h], 0
 	jz loc_493E70
 
@@ -188959,16 +189084,17 @@ loc_493E64:
 loc_493E70:
 	mov [eax+70h], ecx
 	mov dword [ecx+70h], 0
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0ACh]
 	call leaveCriticalSection
 	mov eax, ecx
 	pop edi
 	pop esi
 	ret
-;sub_493D9C endp
+;linkSecondStream endp
 
-sub_493E90: ;SUBROUTINE
+;Allocates a second stream with its buffer, for the chunks of the first one whose name with a mask gives a value. eax = value, first letter in the highest byte, edx = mask, ebx = size of the buffer, rounded up to 1000h, ecx = allocation flags, returns the stream
+createSecondStream: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -189000,22 +189126,22 @@ loc_493EB2:
 	mov ebx, 1000h
 	mov edx, ecx
 	mov eax, edi
-	call sub_49C890
+	call stepThroughMemoryPages
 	mov ebx, 1000h
 	mov edx, 0C0h
 	mov eax, esi
 	mov ecx, 0C0h
-	call sub_49C890
+	call stepThroughMemoryPages
 	mov edx, [esp]
 	mov ebx, ebp
 	mov eax, esi
-	call sub_493D9C
+	call linkSecondStream
 	add esp, 4
 	pop ebp
 	pop edi
 	pop esi
 	ret
-;sub_493E90 endp
+;createSecondStream endp
 
 off_493F28: dd loc_493FFC
 	dd loc_494358 ; jump table for switch statement
@@ -189038,7 +189164,8 @@ off_493F28: dd loc_493FFC
 	dd loc_493FFC
 	dd loc_49423B
 
-sub_493F78: ;SUBROUTINE
+;Thread of the chunk streams: carries out the requests of mainStream, reads the file into its ring buffer, puts chunks into the second stream they belong to, waits while there is no room and ends each stream with a mark (-3) at the end of the file
+chunkStreamThread: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -189047,7 +189174,7 @@ sub_493F78: ;SUBROUTINE
 	push ebp
 	sub esp, 4
 	call createEvent
-	mov edx, dword [dword_4DCE4C]
+	mov edx, dword [mainStream]
 	mov [edx+0A8h], eax
 	mov edx, [edx+0A4h]
 	xor eax, eax
@@ -189056,10 +189183,10 @@ sub_493F78: ;SUBROUTINE
 	xor ebp, ebp
 
 loc_493FA6:
-	mov eax, dword [dword_4DCE4C] ; jumptable 00493FF5 default case
+	mov eax, dword [mainStream] ; jumptable 00493FF5 default case
 	mov eax, [eax+0ACh]
 	call enterCriticalSection
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov edx, [eax+24h]
 	cmp edx, 8
 	jz loc_494056
@@ -189068,11 +189195,11 @@ loc_493FA6:
 	mov dword [eax+20h], 7
 
 loc_493FD4:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+24h], ebp
 	mov eax, [eax+0ACh]
 	call leaveCriticalSection
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov edx, [eax+20h]
 	dec edx
 	cmp edx, 13h ; switch 20 cases
@@ -189080,29 +189207,29 @@ loc_493FD4:
 	jmp off_493F28[edx*4] ; switch jump
 
 loc_493FFC:
-	mov eax, dword [dword_4DCE4C] ; jumptable 00493FF5 cases 0,16-18
+	mov eax, dword [mainStream] ; jumptable 00493FF5 cases 0,16-18
 	cmp ebp, [eax+1Ch]
 	jz loc_49400E
 	mov eax, [eax+1Ch]
-	call sub_4AD44C
+	call closeStreamFile
 
 loc_49400E:
 	mov eax, esp
 	push eax
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	lea ecx, [eax+58h]
 	lea ebx, [eax+50h]
 	lea edx, [eax+1Ch]
 	mov eax, [eax+80h]
-	call sub_4AD420
+	call openStreamFile
 	test eax, eax
 	jnz loc_49416B
 
 loc_494032:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+80h]
-	call sub_495634
-	mov eax, dword [dword_4DCE4C]
+	call freeStreamRequest
+	mov eax, dword [mainStream]
 	mov [eax+1Ch], ebp
 	mov dword [eax+20h], 7
 	jmp loc_493FA6 ; jumptable 00493FF5 default case
@@ -189112,17 +189239,17 @@ loc_494056:
 	jmp loc_493FD4
 
 loc_49405E:
-	call sub_49530C ; jumptable 00493FF5 case 6
-	mov eax, dword [dword_4DCE4C]
+	call freeReturnedChunks ; jumptable 00493FF5 case 6
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+78h]
 	jnz loc_49409B
 	mov eax, [eax+1Ch]
 	mov edx, edi
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0A8h]
 	call waitForEvent
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+1Ch]
 	mov edx, ebp
 	call setMirrorReadAhead
@@ -189131,7 +189258,7 @@ loc_49405E:
 loc_49409B:
 	mov eax, [eax+0ACh]
 	call enterCriticalSection
-	mov ecx, dword [dword_4DCE4C]
+	mov ecx, dword [mainStream]
 	mov eax, [ecx+78h]
 	mov edx, [ecx+78h]
 	mov edx, [edx+98h]
@@ -189143,7 +189270,7 @@ loc_49409B:
 	mov [ecx+7Ch], ebx
 
 loc_4940CB:
-	mov edx, dword [dword_4DCE4C]
+	mov edx, dword [mainStream]
 	mov ecx, [eax+94h]
 	mov [edx+20h], ecx
 	mov ecx, [edx+50h]
@@ -189155,7 +189282,7 @@ loc_4940CB:
 	jnz loc_494108
 
 loc_4940F3:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0ACh]
 	call leaveCriticalSection
 	jmp loc_493FA6 ; jumptable 00493FF5 default case
@@ -189171,7 +189298,7 @@ loc_494108:
 	jz loc_4940F3
 	cmp edx, 13h
 	jz loc_4940F3
-	call sub_495634
+	call freeStreamRequest
 	jmp loc_4940F3
 
 loc_494127:
@@ -189179,11 +189306,11 @@ loc_494127:
 	jnz loc_494161
 
 loc_49412D:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov dword [eax+1Ch], 0
 	mov eax, [eax+0A8h]
 	call CloseHandleCaller
-	mov edx, dword [dword_4DCE4C]
+	mov edx, dword [mainStream]
 	mov edx, [edx+0A4h]
 	xor eax, eax
 	call signalEvent
@@ -189198,17 +189325,17 @@ loc_49412D:
 
 loc_494161:
 	mov eax, [eax+1Ch]
-	call sub_4AD44C
+	call closeStreamFile
 	jmp loc_49412D
 
 loc_49416B:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+80h]
-	call sub_495634
-	mov eax, dword [dword_4DCE4C]
+	call freeStreamRequest
+	mov eax, dword [mainStream]
 	mov eax, [eax+0ACh]
 	call enterCriticalSection
-	mov ecx, dword [dword_4DCE4C]
+	mov ecx, dword [mainStream]
 	mov eax, [esp]
 	cmp eax, [ecx+40h]
 	jle loc_494200
@@ -189216,7 +189343,7 @@ loc_49416B:
 
 loc_49419F:
 	mov [ecx+40h], eax
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov edx, [eax+50h]
 	mov [eax+60h], edx
 	mov edx, [eax+50h]
@@ -189227,24 +189354,24 @@ loc_49419F:
 	jnz loc_494224
 
 loc_4941BD:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov edx, [eax+14h]
 	mov [eax+10h], edx
 	mov [eax+0B8h], ebp
 
 loc_4941CE:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov edx, [eax+10h]
 	mov [eax+0Ch], edx
 	cmp dword [eax+20h], 13h
 	jnz loc_49422C
 
 loc_4941DF:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov dword [eax+20h], 7
 
 loc_4941EB:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0ACh]
 	call leaveCriticalSection
 	jmp loc_493FA6 ; jumptable 00493FF5 default case
@@ -189273,30 +189400,30 @@ loc_49422C:
 	jmp loc_4941EB
 
 loc_49423B:
-	mov eax, dword [dword_4DCE4C] ; jumptable 00493FF5 cases 12,19
+	mov eax, dword [mainStream] ; jumptable 00493FF5 cases 12,19
 	cmp ebp, [eax+1Ch]
 	jz loc_49424D
 	mov eax, [eax+1Ch]
-	call sub_4AD44C
+	call closeStreamFile
 
 loc_49424D:
 	mov eax, esp
 	push eax
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	lea ecx, [eax+58h]
 	lea ebx, [eax+50h]
 	lea edx, [eax+1Ch]
 	mov eax, [eax+80h]
-	call sub_4AD420
+	call openStreamFile
 	test eax, eax
 	jz loc_494032
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+80h]
-	call sub_495634
-	mov eax, dword [dword_4DCE4C]
+	call freeStreamRequest
+	mov eax, dword [mainStream]
 	mov eax, [eax+0ACh]
 	call enterCriticalSection
-	mov ecx, dword [dword_4DCE4C]
+	mov ecx, dword [mainStream]
 	mov eax, [esp]
 	cmp eax, [ecx+40h]
 	jle loc_49445B
@@ -189304,7 +189431,7 @@ loc_49424D:
 
 loc_4942A9:
 	mov [ecx+40h], eax
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov edx, [eax+50h]
 	mov [eax+60h], edx
 	mov edx, [eax+50h]
@@ -189315,15 +189442,15 @@ loc_4942A9:
 	call leaveCriticalSection
 
 loc_4942CD:
-	mov eax, dword [dword_4DCE4C] ; jumptable 00493FF5 case 10
-	mov dword [dword_4DCE50], eax
+	mov eax, dword [mainStream] ; jumptable 00493FF5 case 10
+	mov dword [chunkTargetStream], eax
 	mov eax, [eax+0ACh]
 	call enterCriticalSection
-	cmp ebp, dword [dword_4DCE50]
+	cmp ebp, dword [chunkTargetStream]
 	jz loc_494325
 
 loc_4942EA:
-	mov eax, dword [dword_4DCE50]
+	mov eax, dword [chunkTargetStream]
 	mov edx, [eax+4]
 	mov [eax+18h], edx
 	mov edx, [eax+18h]
@@ -189336,15 +189463,15 @@ loc_4942EA:
 	mov edx, [eax+0BCh]
 	mov [eax+0B8h], edx
 	mov eax, [eax+70h]
-	mov dword [dword_4DCE50], eax
+	mov dword [chunkTargetStream], eax
 	cmp ebp, eax
 	jnz loc_4942EA
 
 loc_494325:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0ACh]
 	call leaveCriticalSection
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp dword [eax+20h], 14h
 	jz loc_49447F
 	mov dword [eax+20h], 2
@@ -189353,10 +189480,10 @@ loc_494325:
 	call signalEvent
 
 loc_494358:
-	mov eax, dword [dword_4DCE4C] ; jumptable 00493FF5 cases 1,15
+	mov eax, dword [mainStream] ; jumptable 00493FF5 cases 1,15
 	mov eax, [eax+0ACh]
 	call enterCriticalSection
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp dword [eax+20h], 2
 	jnz loc_494498
 	mov edx, [eax+14h]
@@ -189366,20 +189493,20 @@ loc_494358:
 	mov [eax+0B8h], ebp
 
 loc_494389:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov edx, [eax+60h]
 	mov [eax+5Ch], edx
 	mov eax, [eax+0ACh]
 	call leaveCriticalSection
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov edx, [eax+5Ch]
 	mov eax, [eax+1Ch]
-	call sub_4AD4DC
+	call seekFileAndGetPosition
 	mov edx, eax
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0ACh]
 	call enterCriticalSection
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov ecx, [eax+5Ch]
 	sub ecx, edx
 	mov [eax+0B0h], ecx
@@ -189389,34 +189516,34 @@ loc_494389:
 	mov [eax+4Ch], edx
 	mov eax, [eax+0ACh]
 	call leaveCriticalSection
-	mov edx, dword [dword_4DCE4C]
+	mov edx, dword [mainStream]
 	mov eax, edx
-	call sub_49530C
+	call freeReturnedChunks
 	mov eax, [edx+8]
 	sub eax, [edx+0Ch]
 	cmp eax, [edx+40h]
 	jg loc_494554
 
 loc_494406:
-	mov ecx, dword [dword_4DCE4C]
+	mov ecx, dword [mainStream]
 	cmp ebp, [ecx+24h]
 	jnz loc_4944A3
 	mov eax, ecx
-	call sub_49530C
+	call freeReturnedChunks
 	mov eax, [ecx+8]
 	mov edx, [ecx+0Ch]
 	sub eax, edx
 	mov edx, eax
-	mov eax, dword [dword_4DCE4C]
-	call sub_495380
+	mov eax, dword [mainStream]
+	call getStreamRoomAhead
 	cmp edx, eax
 	jz loc_4944A3
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0A8h]
 	call waitForEvent
 	jmp loc_494406
@@ -189446,44 +189573,44 @@ loc_494498:
 	jmp loc_494389
 
 loc_4944A3:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 
 loc_4944C6:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_494501
-	call sub_4953C0
+	call getStreamRoomAtStart
 	cmp eax, [esp]
 	jg loc_494501
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0A8h]
 	call waitForEvent
 	jmp loc_4944C6
 
 loc_494501:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 	mov eax, [eax+0ACh]
 	call enterCriticalSection
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov edx, [eax+10h]
 	mov dword [edx], 0FFFFFFFFh
 	mov edx, [eax+4]
@@ -189494,39 +189621,39 @@ loc_494501:
 	call leaveCriticalSection
 
 loc_494554:
-	mov ecx, dword [dword_4DCE4C]
+	mov ecx, dword [mainStream]
 	cmp ebp, [ecx+24h]
 	jnz loc_494592
 	mov eax, ecx
-	call sub_495380
+	call getStreamRoomAhead
 	cmp eax, [ecx+40h]
 	jg loc_494592
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0A8h]
 	call waitForEvent
 	jmp loc_494554
 
 loc_494592:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 
 loc_4945B5:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov ebx, [eax+0A0h]
 	mov edx, [eax+0Ch]
 	mov eax, [eax+1Ch]
-	call sub_4AD4AC
+	call readStreamBlocks
 	test eax, eax
 	jnz loc_4945D8
 	mov eax, edi
@@ -189534,10 +189661,10 @@ loc_4945B5:
 	jmp loc_4945B5
 
 loc_4945D8:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0ACh]
 	call enterCriticalSection
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov edx, [eax+4Ch]
 	add [eax+5Ch], edx
 	cmp ebp, [eax+0B0h]
@@ -189550,7 +189677,7 @@ loc_4945D8:
 	call copyMemory
 
 loc_494611:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov edx, [eax+4Ch]
 	add [eax+0Ch], edx
 	mov dword [eax+20h], 3
@@ -189558,85 +189685,85 @@ loc_494611:
 	call leaveCriticalSection
 
 loc_49462E:
-	mov edx, dword [dword_4DCE4C] ; jumptable 00493FF5 case 2
+	mov edx, dword [mainStream] ; jumptable 00493FF5 case 2
 	cmp dword [edx+4Ch], 8
 	jnb loc_49482B
 	mov eax, edx
-	call sub_49530C
+	call freeReturnedChunks
 	mov eax, [edx+8]
 	sub eax, [edx+0Ch]
 	cmp eax, [edx+40h]
 	jg loc_494775
 
 loc_494654:
-	mov ecx, dword [dword_4DCE4C]
+	mov ecx, dword [mainStream]
 	cmp ebp, [ecx+24h]
 	jnz loc_4946A5
 	mov eax, ecx
-	call sub_49530C
+	call freeReturnedChunks
 	mov eax, [ecx+8]
 	mov edx, [ecx+0Ch]
 	sub eax, edx
 	mov edx, eax
-	mov eax, dword [dword_4DCE4C]
-	call sub_495380
+	mov eax, dword [mainStream]
+	call getStreamRoomAhead
 	cmp edx, eax
 	jz loc_4946A5
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0A8h]
 	call waitForEvent
 	jmp loc_494654
 
 loc_4946A5:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 
 loc_4946C8:
-	mov edx, dword [dword_4DCE4C]
+	mov edx, dword [mainStream]
 	cmp ebp, [edx+24h]
 	jnz loc_494709
-	mov eax, dword [dword_4DCE50]
-	call sub_4953C0
+	mov eax, dword [chunkTargetStream]
+	call getStreamRoomAtStart
 	cmp eax, [edx+4Ch]
 	jg loc_494709
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0A8h]
 	call waitForEvent
 	jmp loc_4946C8
 
 loc_494709:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 	mov eax, [eax+0ACh]
 	call enterCriticalSection
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov ebx, [eax+4Ch]
 	mov edx, [eax+4]
 	mov eax, [eax+10h]
 	call copyMemory
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov edx, [eax+10h]
 	mov dword [edx], 0FFFFFFFFh
 	mov edx, [eax+4]
@@ -189649,39 +189776,39 @@ loc_494709:
 	call leaveCriticalSection
 
 loc_494775:
-	mov ecx, dword [dword_4DCE4C]
+	mov ecx, dword [mainStream]
 	cmp ebp, [ecx+24h]
 	jnz loc_4947B3
 	mov eax, ecx
-	call sub_495380
+	call getStreamRoomAhead
 	cmp eax, [ecx+40h]
 	jg loc_4947B3
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0A8h]
 	call waitForEvent
 	jmp loc_494775
 
 loc_4947B3:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 
 loc_4947D6:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov ebx, [eax+0A0h]
 	mov edx, [eax+0Ch]
 	mov eax, [eax+1Ch]
-	call sub_4AD4AC
+	call readStreamBlocks
 	test eax, eax
 	jnz loc_4947F9
 	mov eax, edi
@@ -189689,10 +189816,10 @@ loc_4947D6:
 	jmp loc_4947D6
 
 loc_4947F9:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0ACh]
 	call enterCriticalSection
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov edx, [eax+40h]
 	add [eax+0Ch], edx
 	mov edx, [eax+40h]
@@ -189703,7 +189830,7 @@ loc_4947F9:
 	call leaveCriticalSection
 
 loc_49482B:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+10h]
 	mov ecx, 4
 	mov eax, [eax]
@@ -189713,17 +189840,17 @@ loc_49482B:
 	shr eax, cl
 	cmp eax, 5343456Ch
 	jnz loc_494864
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+78h]
 	jz loc_494864
 	mov dword [eax+20h], 7
 	jmp loc_493FA6 ; jumptable 00493FF5 default case
 
 loc_494864:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0ACh]
 	call enterCriticalSection
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov edx, [eax+10h]
 	mov edx, [edx+4]
 	mov [eax+48h], edx
@@ -189732,12 +189859,12 @@ loc_494864:
 	sub edx, ecx
 	mov [eax+44h], edx
 	mov eax, [eax+70h]
-	mov dword [dword_4DCE50], eax
+	mov dword [chunkTargetStream], eax
 	cmp ebp, eax
 	jz loc_4948C8
 
 loc_494899:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+10h]
 	mov ecx, 4
 	mov eax, [eax]
@@ -189746,36 +189873,36 @@ loc_494899:
 	lea ecx, 20h[ecx*8]
 	shr eax, cl
 	mov edx, eax
-	mov eax, dword [dword_4DCE50]
+	mov eax, dword [chunkTargetStream]
 	and edx, [eax+6Ch]
 	cmp edx, [eax+68h]
 	jnz loc_49496B
 
 loc_4948C8:
-	cmp ebp, dword [dword_4DCE50]
+	cmp ebp, dword [chunkTargetStream]
 	jnz loc_4948DA
-	mov eax, dword [dword_4DCE4C]
-	mov dword [dword_4DCE50], eax
+	mov eax, dword [mainStream]
+	mov dword [chunkTargetStream], eax
 
 loc_4948DA:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0ACh]
 	call leaveCriticalSection
-	mov ecx, dword [dword_4DCE4C]
+	mov ecx, dword [mainStream]
 	cmp dword [ecx+48h], 8
 	jnb loc_494980
 
 loc_4948FA:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+2Ch]
 	jnz loc_49499C
 	mov eax, [eax+0ACh]
 	call enterCriticalSection
-	mov eax, dword [dword_4DCE4C]
-	mov dword [dword_4DCE50], eax
+	mov eax, dword [mainStream]
+	mov dword [chunkTargetStream], eax
 
 loc_49491D:
-	mov eax, dword [dword_4DCE50]
+	mov eax, dword [chunkTargetStream]
 	mov edx, [eax+10h]
 	mov ecx, [eax+68h]
 	mov [edx], ecx
@@ -189785,25 +189912,25 @@ loc_49491D:
 	mov edx, [eax+10h]
 	mov [eax+0Ch], edx
 	mov eax, [eax+70h]
-	mov dword [dword_4DCE50], eax
+	mov dword [chunkTargetStream], eax
 	cmp ebp, eax
 	jnz loc_49491D
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0ACh]
 	call leaveCriticalSection
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov dword [eax+20h], 7
 	jmp loc_493FA6 ; jumptable 00493FF5 default case
 
 loc_49496B:
 	mov eax, [eax+70h]
-	mov dword [dword_4DCE50], eax
+	mov dword [chunkTargetStream], eax
 	cmp ebp, eax
 	jnz loc_494899
 	jmp loc_4948C8
 
 loc_494980:
-	mov edx, dword [dword_4DCE50]
+	mov edx, dword [chunkTargetStream]
 	mov eax, [edx+3Ch]
 	mov edx, [edx+3Ch]
 	sar edx, 1Fh
@@ -189813,169 +189940,169 @@ loc_494980:
 	jl loc_4948FA
 
 loc_49499C:
-	mov eax, dword [dword_4DCE50]
-	mov ebx, dword [dword_4DCE4C]
+	mov eax, dword [chunkTargetStream]
+	mov ebx, dword [mainStream]
 	cmp eax, ebx
 	jz loc_494D3D
 	mov esi, ebp
 	mov eax, [ebx+48h]
 	add eax, [ebx+40h]
-	mov edx, dword [dword_4DCE50]
+	mov edx, dword [chunkTargetStream]
 	lea ecx, [eax+8]
 	mov eax, edx
-	call sub_49530C
+	call freeReturnedChunks
 	mov eax, [edx+8]
 	sub eax, [edx+0Ch]
 	cmp eax, ecx
 	ja loc_494B4F
 
 loc_4949D5:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_494A29
-	mov ecx, dword [dword_4DCE50]
+	mov ecx, dword [chunkTargetStream]
 	mov eax, ecx
-	call sub_49530C
+	call freeReturnedChunks
 	mov edx, [ecx+8]
 	mov ebx, [ecx+0Ch]
-	mov eax, dword [dword_4DCE50]
+	mov eax, dword [chunkTargetStream]
 	sub edx, ebx
-	call sub_495380
+	call getStreamRoomAhead
 	cmp edx, eax
 	jz loc_494A29
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0A8h]
 	call waitForEvent
 	jmp loc_4949D5
 
 loc_494A29:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 
 loc_494A4C:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_494A8C
-	mov eax, dword [dword_4DCE50]
-	call sub_495380
+	mov eax, dword [chunkTargetStream]
+	call getStreamRoomAhead
 	cmp eax, 8
 	ja loc_494A8C
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0A8h]
 	call waitForEvent
 	jmp loc_494A4C
 
 loc_494A8C:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 
 loc_494AAF:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_494AF7
 	mov ecx, [eax+48h]
 	add ecx, [eax+40h]
-	mov eax, dword [dword_4DCE50]
+	mov eax, dword [chunkTargetStream]
 	lea edx, [ecx+8]
-	call sub_4953C0
+	call getStreamRoomAtStart
 	cmp eax, edx
 	ja loc_494AF7
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0A8h]
 	call waitForEvent
 	jmp loc_494AAF
 
 loc_494AF7:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 	mov eax, [eax+0ACh]
 	call enterCriticalSection
-	mov eax, dword [dword_4DCE50]
+	mov eax, dword [chunkTargetStream]
 	mov edx, [eax+10h]
 	mov dword [edx], 0FFFFFFFFh
 	mov edx, [eax+4]
 	mov [eax+10h], edx
 	mov edx, [eax+10h]
 	mov [eax+0Ch], edx
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0ACh]
 	call leaveCriticalSection
 
 loc_494B4F:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+44h]
 	jg loc_494C74
 
 loc_494B5D:
-	mov edx, dword [dword_4DCE4C]
+	mov edx, dword [mainStream]
 	cmp ebp, [edx+24h]
 	jnz loc_494B9E
-	mov eax, dword [dword_4DCE50]
-	call sub_495380
+	mov eax, dword [chunkTargetStream]
+	call getStreamRoomAhead
 	cmp eax, [edx+4Ch]
 	jg loc_494B9E
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0A8h]
 	call waitForEvent
 	jmp loc_494B5D
 
 loc_494B9E:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 	mov eax, [eax+0ACh]
 	call enterCriticalSection
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov ebx, [eax+4Ch]
-	mov edx, dword [dword_4DCE50]
+	mov edx, dword [chunkTargetStream]
 	mov edx, [edx+10h]
 	mov eax, [eax+10h]
 	call copyMemory
-	mov edx, dword [dword_4DCE50]
-	mov eax, dword [dword_4DCE4C]
+	mov edx, dword [chunkTargetStream]
+	mov eax, dword [mainStream]
 	mov ecx, [edx+10h]
 	mov ebx, [eax+4Ch]
 	add ecx, ebx
@@ -189989,70 +190116,70 @@ loc_494C04:
 	call leaveCriticalSection
 
 loc_494C0F:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+44h]
 	jl loc_494D6D
 
 loc_494C1D:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+44h]
 	jge loc_494F4A
 
 loc_494C2B:
-	mov edx, dword [dword_4DCE4C]
+	mov edx, dword [mainStream]
 	cmp ebp, [edx+24h]
 	jnz loc_494EC5
-	mov eax, dword [dword_4DCE50]
-	call sub_495380
+	mov eax, dword [chunkTargetStream]
+	call getStreamRoomAhead
 	cmp eax, [edx+40h]
 	jg loc_494EC5
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0A8h]
 	call waitForEvent
 	jmp loc_494C2B
 
 loc_494C74:
-	mov edx, dword [dword_4DCE4C]
+	mov edx, dword [mainStream]
 	cmp ebp, [edx+24h]
 	jnz loc_494CB5
-	mov eax, dword [dword_4DCE50]
-	call sub_495380
+	mov eax, dword [chunkTargetStream]
+	call getStreamRoomAhead
 	cmp eax, [edx+48h]
 	jg loc_494CB5
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0A8h]
 	call waitForEvent
 	jmp loc_494C74
 
 loc_494CB5:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 	mov eax, [eax+0ACh]
 	call enterCriticalSection
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov ebx, [eax+48h]
-	mov edx, dword [dword_4DCE50]
+	mov edx, dword [chunkTargetStream]
 	mov edx, [edx+10h]
 	mov eax, [eax+10h]
 	call copyMemory
-	mov edx, dword [dword_4DCE50]
-	mov eax, dword [dword_4DCE4C]
+	mov edx, dword [chunkTargetStream]
+	mov eax, dword [mainStream]
 	mov ecx, [edx+10h]
 	mov ebx, [eax+48h]
 	add ecx, ebx
@@ -190066,7 +190193,7 @@ loc_494CB5:
 	mov eax, [eax+48h]
 	add eax, ecx
 	call copyMemory
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov edx, [eax+48h]
 	sub [eax+0Ch], edx
 	jmp loc_494C04
@@ -190094,87 +190221,87 @@ loc_494D6D:
 	mov edx, [eax+44h]
 	add edx, [eax+40h]
 	lea ecx, [edx+8]
-	mov edx, dword [dword_4DCE50]
+	mov edx, dword [chunkTargetStream]
 	mov eax, edx
-	call sub_49530C
+	call freeReturnedChunks
 	mov eax, [edx+8]
 	sub eax, [edx+0Ch]
 	cmp eax, ecx
 	ja loc_494C1D
 
 loc_494D91:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_494DE5
-	mov ecx, dword [dword_4DCE50]
+	mov ecx, dword [chunkTargetStream]
 	mov eax, ecx
-	call sub_49530C
+	call freeReturnedChunks
 	mov edx, [ecx+8]
 	mov ebx, [ecx+0Ch]
-	mov eax, dword [dword_4DCE50]
+	mov eax, dword [chunkTargetStream]
 	sub edx, ebx
-	call sub_495380
+	call getStreamRoomAhead
 	cmp edx, eax
 	jz loc_494DE5
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0A8h]
 	call waitForEvent
 	jmp loc_494D91
 
 loc_494DE5:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 
 loc_494E08:
-	mov edx, dword [dword_4DCE4C]
+	mov edx, dword [mainStream]
 	cmp ebp, [edx+24h]
 	jnz loc_494E49
-	mov eax, dword [dword_4DCE50]
-	call sub_4953C0
+	mov eax, dword [chunkTargetStream]
+	call getStreamRoomAtStart
 	cmp eax, [edx+4Ch]
 	jg loc_494E49
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0A8h]
 	call waitForEvent
 	jmp loc_494E08
 
 loc_494E49:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 	mov eax, [eax+0ACh]
 	call enterCriticalSection
-	mov ebx, dword [dword_4DCE4C]
+	mov ebx, dword [mainStream]
 	mov ebx, [ebx+4Ch]
-	mov eax, dword [dword_4DCE50]
+	mov eax, dword [chunkTargetStream]
 	mov edx, [eax+4]
 	mov eax, [eax+10h]
 	call copyMemory
-	mov eax, dword [dword_4DCE50]
+	mov eax, dword [chunkTargetStream]
 	mov edx, [eax+10h]
 	mov dword [edx], 0FFFFFFFFh
-	mov edx, dword [dword_4DCE4C]
+	mov edx, dword [mainStream]
 	mov ecx, [eax+4]
 	mov ebx, [edx+4Ch]
 	add ecx, ebx
@@ -190186,22 +190313,22 @@ loc_494E49:
 	jmp loc_494C1D
 
 loc_494EC5:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_494F4A
 
 loc_494EE4:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov ebx, [eax+0A0h]
-	mov edx, dword [dword_4DCE50]
+	mov edx, dword [chunkTargetStream]
 	mov edx, [edx+0Ch]
 	mov eax, [eax+1Ch]
-	call sub_4AD4AC
+	call readStreamBlocks
 	test eax, eax
 	jnz loc_494F0D
 	mov eax, edi
@@ -190209,13 +190336,13 @@ loc_494EE4:
 	jmp loc_494EE4
 
 loc_494F0D:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0ACh]
 	call enterCriticalSection
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov edx, [eax+40h]
 	add [eax+5Ch], edx
-	mov edx, dword [dword_4DCE50]
+	mov edx, dword [chunkTargetStream]
 	mov ecx, [eax+40h]
 	add [edx+0Ch], ecx
 	mov edx, [eax+40h]
@@ -190225,15 +190352,15 @@ loc_494F0D:
 	jmp loc_494C1D
 
 loc_494F4A:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 	mov eax, [eax+0ACh]
 	call enterCriticalSection
 	test esi, esi
 	jnz loc_495027
-	mov edx, dword [dword_4DCE4C]
-	mov eax, dword [dword_4DCE50]
+	mov edx, dword [mainStream]
+	mov eax, dword [chunkTargetStream]
 	mov ecx, [edx+48h]
 	add [eax+10h], ecx
 	mov ecx, [edx+48h]
@@ -190241,8 +190368,8 @@ loc_494F4A:
 	add [eax+0B8h], ecx
 	mov eax, [edx+0ACh]
 	call leaveCriticalSection
-	mov eax, dword [dword_4DCE50]
-	mov esi, dword [dword_4DCE4C]
+	mov eax, dword [chunkTargetStream]
+	mov esi, dword [mainStream]
 	cmp eax, esi
 	jz loc_495243
 	mov edx, esi
@@ -190254,39 +190381,39 @@ loc_494F4A:
 	mov ecx, eax
 	mov eax, edx
 	sub ecx, esi
-	call sub_49530C
+	call freeReturnedChunks
 	mov eax, [edx+8]
 	sub eax, [edx+0Ch]
 	cmp eax, ecx
 	jg loc_495117
 
 loc_494FD2:
-	mov edx, dword [dword_4DCE4C]
+	mov edx, dword [mainStream]
 	cmp ebp, [edx+24h]
 	jnz loc_49505B
 	mov eax, edx
-	call sub_49530C
+	call freeReturnedChunks
 	mov eax, [edx+8]
 	mov ecx, [edx+0Ch]
 	mov edx, eax
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	sub edx, ecx
-	call sub_495380
+	call getStreamRoomAhead
 	cmp edx, eax
 	jz loc_49505B
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0A8h]
 	call waitForEvent
 	jmp loc_494FD2
 
 loc_495027:
-	mov edx, dword [dword_4DCE4C]
-	mov eax, dword [dword_4DCE50]
+	mov edx, dword [mainStream]
+	mov eax, dword [chunkTargetStream]
 	mov ecx, [edx+48h]
 	add [eax+10h], ecx
 	mov ecx, [edx+48h]
@@ -190298,47 +190425,47 @@ loc_495027:
 	jmp loc_493FA6 ; jumptable 00493FF5 default case
 
 loc_49505B:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 
 loc_49507E:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_4950C4
-	mov ecx, dword [dword_4DCE50]
+	mov ecx, dword [chunkTargetStream]
 	mov edx, [ecx+0Ch]
 	sub edx, [ecx+10h]
-	call sub_4953C0
+	call getStreamRoomAtStart
 	cmp eax, edx
 	jg loc_4950C4
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0A8h]
 	call waitForEvent
 	jmp loc_49507E
 
 loc_4950C4:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 	mov eax, [eax+0ACh]
 	call enterCriticalSection
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov edx, [eax+10h]
 	mov dword [edx], 0FFFFFFFFh
 	mov edx, [eax+4]
@@ -190349,42 +190476,42 @@ loc_4950C4:
 	call leaveCriticalSection
 
 loc_495117:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_49515D
-	mov ecx, dword [dword_4DCE50]
+	mov ecx, dword [chunkTargetStream]
 	mov edx, [ecx+0Ch]
 	sub edx, [ecx+10h]
-	call sub_495380
+	call getStreamRoomAhead
 	cmp eax, edx
 	jg loc_49515D
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0A8h]
 	call waitForEvent
 	jmp loc_495117
 
 loc_49515D:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_493FA6 ; jumptable 00493FF5 default case
 	mov eax, [eax+0ACh]
 	call enterCriticalSection
-	mov edx, dword [dword_4DCE50]
+	mov edx, dword [chunkTargetStream]
 	mov eax, [edx+0Ch]
 	mov ecx, [edx+10h]
 	sub eax, ecx
 	mov ecx, eax
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+4Ch], ecx
 	mov ebx, [eax+4Ch]
 	mov eax, [eax+10h]
@@ -190392,10 +190519,10 @@ loc_49515D:
 	mov edx, eax
 	mov eax, ecx
 	call copyMemory
-	mov eax, dword [dword_4DCE50]
+	mov eax, dword [chunkTargetStream]
 	mov edx, [eax+10h]
 	mov [eax+0Ch], edx
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov edx, [eax+10h]
 	mov ebx, [eax+4Ch]
 	add edx, ebx
@@ -190406,31 +190533,31 @@ loc_4951D0:
 	call leaveCriticalSection
 
 loc_4951DB:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov edx, [eax+5Ch]
 	sub edx, [eax+4Ch]
 	cmp edx, [eax+54h]
 	jl loc_493FA6 ; jumptable 00493FF5 default case
 	cmp ebp, [eax+78h]
 	jnz loc_4952E4
-	mov dword [dword_4DCE50], eax
+	mov dword [chunkTargetStream], eax
 
 loc_4951FD:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp ebp, [eax+24h]
 	jnz loc_49526B
-	mov edx, dword [dword_4DCE50]
+	mov edx, dword [chunkTargetStream]
 	mov eax, edx
-	call sub_495380
+	call getStreamRoomAhead
 	add eax, [edx+4Ch]
 	cmp eax, 8
 	ja loc_49526B
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], edi
 	mov eax, [eax+1Ch]
 	mov edx, edi
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0A8h]
 	call waitForEvent
 	jmp loc_4951FD
@@ -190438,35 +190565,35 @@ loc_4951FD:
 loc_495243:
 	mov eax, [esi+0ACh]
 	call enterCriticalSection
-	mov edx, dword [dword_4DCE50]
+	mov edx, dword [chunkTargetStream]
 	mov eax, [edx+0Ch]
 	mov ecx, [edx+10h]
 	mov edx, eax
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	sub edx, ecx
 	mov [eax+4Ch], edx
 	jmp loc_4951D0
 
 loc_49526B:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov [eax+0B4h], ebp
 	mov eax, [eax+1Ch]
 	mov edx, ebp
 	call setMirrorReadAhead
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov ebx, [eax+24h]
 	cmp ebp, ebx
 	jz loc_4952F5
 
 loc_49528C:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0ACh]
 	call enterCriticalSection
-	mov eax, dword [dword_4DCE4C]
-	mov dword [dword_4DCE50], eax
+	mov eax, dword [mainStream]
+	mov dword [chunkTargetStream], eax
 
 loc_4952A6:
-	mov eax, dword [dword_4DCE50]
+	mov eax, dword [chunkTargetStream]
 	mov edx, [eax+10h]
 	mov dword [edx], 0FFFFFFFDh
 	mov edx, [eax+10h]
@@ -190475,28 +190602,29 @@ loc_4952A6:
 	mov edx, [eax+10h]
 	mov [eax+0Ch], edx
 	mov eax, [eax+70h]
-	mov dword [dword_4DCE50], eax
+	mov dword [chunkTargetStream], eax
 	cmp ebp, eax
 	jnz loc_4952A6
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0ACh]
 	call leaveCriticalSection
 
 loc_4952E4:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov dword [eax+20h], 7
 	jmp loc_493FA6 ; jumptable 00493FF5 default case
 
 loc_4952F5:
-	mov eax, dword [dword_4DCE50]
+	mov eax, dword [chunkTargetStream]
 	mov eax, [eax+70h]
-	mov dword [dword_4DCE50], eax
+	mov dword [chunkTargetStream], eax
 	cmp ebx, eax
 	jnz loc_4951FD
 	jmp loc_49528C
-;sub_493F78 endp
+;chunkStreamThread endp
 
-sub_49530C: ;SUBROUTINE
+;Makes the room of the chunks that were given back (name -2) usable again: moves +18h of a chunk stream over them and takes their length from +0BCh. eax = stream
+freeReturnedChunks: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	mov eax, [eax+0ACh]
@@ -190545,12 +190673,13 @@ loc_495375:
 	mov eax, [edx+4]
 	mov [edx+18h], eax
 	jmp loc_49534A
-;sub_49530C endp
+;freeReturnedChunks endp
 
-sub_495380: ;SUBROUTINE
+;Returns how many bytes fit into the ring buffer of a chunk stream from the place of the next read (+0Ch) on, up to the oldest chunk in use or the end of the buffer. eax = stream
+getStreamRoomAhead: ;SUBROUTINE
 	push edx
 	mov edx, eax
-	call sub_49530C
+	call freeReturnedChunks
 	mov eax, [edx+18h]
 	cmp eax, [edx+0Ch]
 	jb loc_4953A0
@@ -190572,12 +190701,13 @@ loc_4953A8:
 	sub eax, [edx+0Ch]
 	pop edx
 	ret
-;sub_495380 endp
+;getStreamRoomAhead endp
 
-sub_4953C0: ;SUBROUTINE
+;Returns how many bytes are free at the start of the ring buffer of a chunk stream, up to the oldest chunk in use (+18h), 0 when that chunk lies behind the place of the next read. eax = stream
+getStreamRoomAtStart: ;SUBROUTINE
 	push edx
 	mov edx, eax
-	call sub_49530C
+	call freeReturnedChunks
 	mov eax, [edx+18h]
 	cmp eax, [edx+0Ch]
 	ja loc_4953D8
@@ -190590,9 +190720,10 @@ loc_4953D8:
 	xor eax, eax
 	pop edx
 	ret
-;sub_4953C0 endp
+;getStreamRoomAtStart endp
 
-sub_4953DC: ;SUBROUTINE
+;Takes the next complete chunk of a chunk stream. eax = stream, returns its address, 0 when there is none now, -1 at the mark for the end, -2 in state 0Eh
+takeStreamChunk: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -190690,7 +190821,7 @@ loc_49547A:
 	mov [ecx+18h], eax
 
 loc_49549F:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	add eax, 8Ch
 	mov ebx, 0FFFFFFFFh
 	mov edx, [eax+1Ch]
@@ -190733,27 +190864,30 @@ loc_4954DA:
 loc_4954F6:
 	mov dword [ebx], 0FFFFFFFEh
 	jmp loc_49549F
-;sub_4953DC endp
+;takeStreamChunk endp
 
-sub_495500: ;SUBROUTINE
+;Gives a chunk back to its chunk stream: sets its name to -2 and wakes the thread, which can use the room again. eax = stream, edx = chunk
+giveBackStreamChunk: ;SUBROUTINE
 	add eax, 8Ch
 	mov dword [edx], 0FFFFFFFEh
 	mov edx, [eax+1Ch]
 	jmp signalEvent
-;sub_495500 endp
+;giveBackStreamChunk endp
 
-sub_495514: ;SUBROUTINE
+;Returns the bytes in the chunks of a chunk stream that are complete and not taken yet (+0B8h), without their heads. eax = stream, 0 gives 0
+getStreamBytesReady: ;SUBROUTINE
 	test eax, eax
 	jz locret_49551E
 	mov eax, [eax+0B8h]
 
 locret_49551E:
 	ret
-;sub_495514 endp
+;getStreamBytesReady endp
 
-sub_49552C: ;SUBROUTINE
+;Returns 1 when there is no chunk stream, or when its thread has nothing to read (state 7) and no request waits, otherwise 0
+isStreamIdle: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_4DCE4C]
+	mov edx, dword [mainStream]
 	test edx, edx
 	jz loc_495549
 	mov eax, edx
@@ -190771,14 +190905,16 @@ loc_495549:
 	mov eax, 1
 	pop edx
 	ret
-;sub_49552C endp
+;isStreamIdle endp
 
-sub_495584: ;SUBROUTINE
+;Returns +0B4h of a stream: 1 while its reading thread waits for room in the buffer, otherwise 0. eax = stream
+isStreamReaderWaiting: ;SUBROUTINE
 	mov eax, [eax+0B4h]
 	ret
-;sub_495584 endp
+;isStreamReaderWaiting endp
 
-sub_49558C: ;SUBROUTINE
+;Tells whether a stream is over after takeStreamChunk was asked for a chunk. eax = stream, edx = its answer. Returns 1 for -1, 0 for a chunk. For 0 it also returns 0: the line that made it 1 when the reader is idle and nothing waits is commented out
+isStreamAtEnd: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	mov eax, edx
@@ -190800,23 +190936,24 @@ loc_4955A0:
 	ret
 
 loc_4955A9:
-	call sub_49552C
+	call isStreamIdle
 	test eax, eax
 	jz loc_49559C
 	mov eax, ecx
-	call sub_495514
+	call getStreamBytesReady
 	test eax, eax
 	jnz loc_49559C
 ;	mov edx, 1 ;NO DCT CHUNKS FOUND
 	mov eax, edx
 	pop ecx
 	ret
-;sub_49558C endp
+;isStreamAtEnd endp
 
-sub_4955F8: ;SUBROUTINE
+;Links an array of stream requests (9Ch bytes each, next one at +98h) into the list of free ones at +74h of mainStream. eax = array, edx = number of requests
+initStreamRequests: ;SUBROUTINE
 	push ecx
 	mov ecx, edx
-	mov edx, dword [dword_4DCE4C]
+	mov edx, dword [mainStream]
 	test edx, edx
 	jz loc_49562F
 	push ebx
@@ -190842,13 +190979,14 @@ loc_495624:
 loc_49562F:
 	pop ecx
 	ret
-;sub_4955F8 endp
+;initStreamRequests endp
 
-sub_495634: ;SUBROUTINE
+;Puts a stream request back at the head of the list of free ones (+74h of mainStream). eax = request
+freeStreamRequest: ;SUBROUTINE
 	push ecx
 	push edx
 	mov edx, eax
-	mov ecx, dword [dword_4DCE4C]
+	mov ecx, dword [mainStream]
 	test ecx, ecx
 	jnz loc_495645
 	pop edx
@@ -190858,7 +190996,7 @@ sub_495634: ;SUBROUTINE
 loc_495645:
 	mov eax, [ecx+0ACh]
 	call enterCriticalSection
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov ecx, [eax+74h]
 	mov [edx+98h], ecx
 	mov [eax+74h], edx
@@ -190867,13 +191005,14 @@ loc_495645:
 	pop edx
 	pop ecx
 	ret
-;sub_495634 endp
+;freeStreamRequest endp
 
-sub_495670: ;SUBROUTINE
+;Returns 1 when the list of free stream requests has at least as many entries as asked for, otherwise 0. eax = number
+areStreamRequestsFree: ;SUBROUTINE
 	push ecx
 	push edx
 	mov edx, eax
-	mov ecx, dword [dword_4DCE4C]
+	mov ecx, dword [mainStream]
 	test ecx, ecx
 	jnz loc_495683
 
@@ -190886,7 +191025,7 @@ loc_49567E:
 loc_495683:
 	mov eax, [ecx+0ACh]
 	call enterCriticalSection
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+74h]
 	test edx, edx
 	jz loc_4956A7
@@ -190899,7 +191038,7 @@ loc_49569A:
 	jnz loc_49569A
 
 loc_4956A7:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov eax, [eax+0ACh]
 	call leaveCriticalSection
 	test edx, edx
@@ -190908,13 +191047,14 @@ loc_4956A7:
 	pop edx
 	pop ecx
 	ret
-;sub_495670 endp
+;areStreamRequestsFree endp
 
-sub_495714: ;SUBROUTINE
+;Takes the first free stream request off its list and clears its link (+98h). eax = 0: returns 0 when the list is empty, not 0: the list is not tested. Returns the request
+takeStreamRequest: ;SUBROUTINE
 	push ecx
 	push edx
 	mov edx, eax
-	mov ecx, dword [dword_4DCE4C]
+	mov ecx, dword [mainStream]
 	test ecx, ecx
 	jnz loc_495727
 	xor eax, eax
@@ -190925,14 +191065,14 @@ sub_495714: ;SUBROUTINE
 loc_495727:
 	mov eax, [ecx+0ACh]
 	call enterCriticalSection
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	cmp dword [eax+74h], 0
 	jnz loc_495741
 	test edx, edx
 	jz loc_49576F
 
 loc_495741:
-	mov eax, dword [dword_4DCE4C]
+	mov eax, dword [mainStream]
 	mov edx, [eax+74h]
 	mov ecx, [eax+74h]
 	mov ecx, [ecx+98h]
@@ -190952,20 +191092,21 @@ loc_49576F:
 	pop edx
 	pop ecx
 	ret
-;sub_495714 endp
+;takeStreamRequest endp
 
-sub_495780: ;SUBROUTINE
+;Starts to take sound blocks from a stream without playing them, and runs the periodic tasks until enough wait or the time is over. eax = stream, edx = number of blocks, ebx = time limit in soundTicks, ecx = a number kept in dword_4DCE68, which nothing reads, stack = byte for streamWaitsAtEnd. Returns the number of blocks, or an error below 0
+prebufferStream: ;SUBROUTINE
 	push esi
 	push edi
 	mov edi, eax
 	mov esi, edx
 	cmp byte [isSoundLibraryReady], 0
 	jz loc_4957B0
-	cmp dword [dword_4DDA90], 0
+	cmp dword [closeStreamHook], 0
 	jnz loc_4957BA
 	test esi, esi
 	jle loc_4957C4
-	mov dl, byte [byte_4DCED9]
+	mov dl, byte [streamPlayerState]
 	test dl, dl
 	jz loc_4957CE
 	mov eax, 0FFFFFFFFh
@@ -190997,19 +191138,19 @@ loc_4957CE:
 	call returnZero
 	test eax, eax
 	jl loc_4957AB
-	call sub_49664C
-	mov byte [byte_4DCEDC], dl
+	call resetStreamPlayer
+	mov byte [streamStartsItself], dl
 	mov al, [esp+0Ch]
-	mov byte [byte_4DCEDA], al
-	mov dword [dword_4DCE58], edi
-	mov byte [byte_4DCED8], dl
-	mov byte [byte_4DCEE5], dl
-	mov byte [byte_4DCEE6], dl
-	mov dword [dword_4DCEF0], esi
+	mov byte [streamWaitsAtEnd], al
+	mov dword [playerStream], edi
+	mov byte [streamPatchLoaded], dl
+	mov byte [streamFilesRequested], dl
+	mov byte [streamFilesStarted], dl
+	mov dword [streamBlocksToStart], esi
 	mov dword [dword_4DCE68], ecx
-	mov byte [byte_4DCED9], 1
+	mov byte [streamPlayerState], 1
 	mov byte [byte_4DCEE7], 0FFh
-	mov ecx, dword [dword_59C608]
+	mov ecx, dword [soundTicks]
 	add ecx, ebx
 	xor ebx, ebx
 
@@ -191018,23 +191159,24 @@ loc_495827:
 	call runPeriodicTasks
 	mov edx, ebx
 	mov eax, ebx
-	call sub_496314
-	cmp esi, dword [dword_4DCEEC]
+	call runStreamPlayer
+	cmp esi, dword [streamBlocksCollected]
 	jle loc_495847
-	cmp ecx, dword [dword_59C608]
+	cmp ecx, dword [soundTicks]
 	ja loc_495827
 
 loc_495847:
-	mov eax, dword [dword_4DCEEC]
+	mov eax, dword [streamBlocksCollected]
 	pop edi
 	pop esi
 	ret 4
-;sub_495780 endp
+;prebufferStream endp
 
-sub_495854: ;SUBROUTINE
+;Starts the voice of a stream that prebufferStream has filled. eax = blocks per second (replaced by +0Bh of the voice), edx = volume, left and right, pitch and reverb are set to the defaults (-1). Returns -1 when it plays already
+playPrebufferedStream: ;SUBROUTINE
 	cmp byte [isSoundLibraryReady], 0
 	jz loc_49586C
-	cmp byte [byte_4DCED9], 2
+	cmp byte [streamPlayerState], 2
 	jnz loc_495872
 	mov eax, 0FFFFFFFFh
 	ret
@@ -191045,21 +191187,22 @@ loc_49586C:
 
 loc_495872:
 	push ecx
-	mov byte [byte_4DCEDB], al
+	mov byte [streamBlocksPerSecond], al
 	mov byte [streamVolume], dl
 	mov cl, 0FFh
-	mov byte [byte_4DCEDF], cl
-	mov byte [byte_4DCEE0], cl
-	mov byte [byte_4DCEE1], cl
-	call sub_496700
+	mov byte [streamPan], cl
+	mov byte [streamPitch], cl
+	mov byte [streamReverb], cl
+	call startStreamVoice
 	pop ecx
 	ret
-;sub_495854 endp
+;playPrebufferedStream endp
 
-sub_4958A0: ;SUBROUTINE
+;Returns how many sound blocks have left the list of waiting ones since the stream started, or an error below 0 when the library is not ready or no stream runs
+getStreamBlocksPlayed: ;SUBROUTINE
 	cmp byte [isSoundLibraryReady], 0
 	jz loc_4958B8
-	cmp byte [byte_4DCED9], 0
+	cmp byte [streamPlayerState], 0
 	jnz loc_4958BE
 	mov eax, 0FFFFFFF2h
 	ret
@@ -191069,17 +191212,18 @@ loc_4958B8:
 	ret
 
 loc_4958BE:
-	mov eax, dword [dword_4DCE70]
+	mov eax, dword [streamBlocksPlayed]
 	ret
-;sub_4958A0 endp
+;getStreamBlocksPlayed endp
 
-sub_4958D0: ;SUBROUTINE
+;Prepares the stream player for files that addStreamPlayerFile names: keeps the stream and the volume, left and right, pitch and reverb of the sound options, and clears the counters. Playing starts by itself after 0Fh blocks. eax = stream, edx = sound options. Returns 0 or an error below 0
+openMusicStream: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ebx, eax
 	cmp byte [isSoundLibraryReady], 0
 	jz loc_4958EE
-	cmp dword [dword_4DDA90], 0
+	cmp dword [closeStreamHook], 0
 	jz loc_4958F6
 	mov eax, 0FFFFFFF0h
 	pop ecx
@@ -191100,30 +191244,30 @@ loc_4958F6:
 	jl loc_495983
 	push esi
 	xor al, al
-	mov byte [byte_4DCF5C], al
-	mov byte [byte_4DCEDC], 1
+	mov byte [lastStreamFile], al
+	mov byte [streamStartsItself], 1
 	xor esi, esi
 	mov dword [dword_4DCE68], esi
 	mov al, [edx+8]
 	mov byte [streamVolume], al
 	mov al, [edx+7]
-	mov byte [byte_4DCEDF], al
+	mov byte [streamPan], al
 	mov al, [edx+9]
-	mov byte [byte_4DCEE0], al
+	mov byte [streamPitch], al
 	mov al, [edx+0Ah]
-	mov byte [byte_4DCEE1], al
-	mov dword [dword_4DCE58], ebx
+	mov byte [streamReverb], al
+	mov dword [playerStream], ebx
 	xor dl, dl
-	mov byte [byte_4DCED8], dl
+	mov byte [streamPatchLoaded], dl
 	xor dh, dh
-	mov byte [byte_4DCEE5], dh
+	mov byte [streamFilesRequested], dh
 	xor bl, bl
-	mov byte [byte_4DCEE6], bl
-	mov dword [dword_4DCEF0], 0Fh
+	mov byte [streamFilesStarted], bl
+	mov dword [streamBlocksToStart], 0Fh
 	mov byte [byte_4DCEE7], 0FFh
 	xor al, al
-	mov byte [byte_4DCEE8], al
-	call sub_49664C
+	mov byte [streamFormatKnown], al
+	call resetStreamPlayer
 	call leaveSoundLock
 	mov eax, ecx
 	pop esi
@@ -191137,15 +191281,16 @@ loc_495983:
 	pop ecx
 	pop ebx
 	ret
-;sub_4958D0 endp
+;openMusicStream endp
 
-sub_495990: ;SUBROUTINE
+;Stops the stream with stopStream, takes runStreamPlayer out of the periodic tasks and marks the player as closed. Returns 0, or an error below 0 when the library is not ready or no stream is open
+closeStreamPlayer: ;SUBROUTINE
 	push edx
 	xor eax, eax
-	call sub_4A5060
+	call setFileReadHook
 	cmp byte [isSoundLibraryReady], 0
 	jz loc_4959B1
-	cmp dword [dword_4DDA90], 0
+	cmp dword [closeStreamHook], 0
 	jnz loc_4959B8
 	mov eax, 0FFFFFFF2h
 	pop edx
@@ -191157,26 +191302,27 @@ loc_4959B1:
 	ret
 
 loc_4959B8:
-	call sub_495B2C
-	cmp byte [byte_4DCEE4], 0
+	call stopStream
+	cmp byte [streamTaskAdded], 0
 	jz loc_4959D8
-	mov eax, sub_496314
+	mov eax, runStreamPlayer
 	xor dh, dh
 	call removePeriodicTask
-	mov byte [byte_4DCEE4], dh
+	mov byte [streamTaskAdded], dh
 
 loc_4959D8:
 	push ecx
 	xor ecx, ecx
-	mov dword [dword_4DDA90], ecx
+	mov dword [closeStreamHook], ecx
 	call returnZero
 	xor eax, eax
 	pop ecx
 	pop edx
 	ret
-;sub_495990 endp
+;closeStreamPlayer endp
 
-sub_4959EC: ;SUBROUTINE
+;Gives the stream player the next sound file: starts with it when the player is idle, otherwise queues it behind the files that are not finished, with queueStreamFile or queueStreamRead. eax = file name, edx = offset in the file to begin at, 0 the whole file. Returns 0, -13 when 13h files are not finished or no request record is free, or -10 when the library is not ready
+addStreamPlayerFile: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -191196,28 +191342,28 @@ sub_4959EC: ;SUBROUTINE
 loc_495A0A:
 	push ebx
 	call enterSoundLock
-	cmp byte [byte_4DCED9], 0
+	cmp byte [streamPlayerState], 0
 	jnz loc_495A80
 	test esi, esi
 	jnz loc_495A66
-	mov eax, dword [dword_4DCE58]
+	mov eax, dword [playerStream]
 	mov edx, ecx
-	call sub_493C0C
+	call restartStreamFile
 
 loc_495A29:
 	mov dh, 1
-	call sub_49664C
-	mov byte [byte_4DCED9], dh
+	call resetStreamPlayer
+	mov byte [streamPlayerState], dh
 
 loc_495A36:
-	mov al, byte [byte_4DCEE5]
-	inc byte [byte_4DCEE5]
+	mov al, byte [streamFilesRequested]
+	inc byte [streamFilesRequested]
 	mov ebx, 80h
-	mov eax, byte_4DCF5C
+	mov eax, lastStreamFile
 	mov edx, ecx
 	call strncpy_
 	xor bh, bh
-	mov byte [byte_4DCFDB], bh
+	mov byte [lastStreamFileEnd], bh
 	call leaveSoundLock
 	pop ebx
 	mov eax, edi
@@ -191227,17 +191373,17 @@ loc_495A36:
 	ret
 
 loc_495A66:
-	mov eax, dword [dword_4DCE58]
+	mov eax, dword [playerStream]
 	mov edx, ecx
-	call sub_493C8C
-	mov eax, dword [dword_4DCE58]
+	call restartStreamFileOpen
+	mov eax, dword [playerStream]
 	mov edx, esi
-	call sub_493CEC
+	call queueStreamRead
 	jmp loc_495A29
 
 loc_495A80:
-	movsx edx, byte [byte_4DCEE5]
-	movsx eax, byte [byte_4DCEE6]
+	movsx edx, byte [streamFilesRequested]
+	movsx eax, byte [streamFilesStarted]
 	add eax, edx
 	cmp eax, 13h
 	jl loc_495AA6
@@ -191254,7 +191400,7 @@ loc_495AA6:
 	test esi, esi
 	jnz loc_495ADA
 	mov eax, 1
-	call sub_495670
+	call areStreamRequestsFree
 	test eax, eax
 	jnz loc_495AC9
 	mov edi, 0FFFFFFF3h
@@ -191267,14 +191413,14 @@ loc_495AA6:
 	ret
 
 loc_495AC9:
-	mov eax, dword [dword_4DCE58]
+	mov eax, dword [playerStream]
 	mov edx, ecx
-	call sub_493BDC
+	call queueStreamFile
 	jmp loc_495A36
 
 loc_495ADA:
 	mov eax, 2
-	call sub_495670
+	call areStreamRequestsFree
 	test eax, eax
 	jnz loc_495AF9
 	mov edi, 0FFFFFFF3h
@@ -191288,23 +191434,24 @@ loc_495ADA:
 
 loc_495AF9:
 	mov ebx, 80h
-	mov eax, byte_4DCF5C
+	mov eax, lastStreamFile
 	mov edx, ecx
 	call strncmp_
 	test eax, eax
 	jz loc_495B1A
-	mov eax, dword [dword_4DCE58]
+	mov eax, dword [playerStream]
 	mov edx, ecx
-	call sub_493C5C
+	call queueStreamFileOpen
 
 loc_495B1A:
-	mov eax, dword [dword_4DCE58]
+	mov eax, dword [playerStream]
 	mov edx, esi
-	call sub_493CEC
+	call queueStreamRead
 	jmp loc_495A36
-;sub_4959EC endp
+;addStreamPlayerFile endp
 
-sub_495B2C: ;SUBROUTINE
+;Stops the voice of the stream, waits up to 0C8h soundTicks for it, gives all blocks back and clears the state of the player. Returns 0, -17 when the voice did not stop, -10 when the library is not ready
+stopStream: ;SUBROUTINE
 	push edx
 	cmp byte [isSoundLibraryReady], 0
 	jnz loc_495B3D
@@ -191315,7 +191462,7 @@ sub_495B2C: ;SUBROUTINE
 loc_495B3D:
 	mov eax, dword [musicSoundHandle]
 	call stopSound
-	mov edx, dword [dword_59C608]
+	mov edx, dword [soundTicks]
 	add edx, 0C8h
 
 loc_495B53:
@@ -191323,7 +191470,7 @@ loc_495B53:
 	call isSoundStopped
 	test eax, eax
 	jnz loc_495B77
-	cmp edx, dword [dword_59C608]
+	cmp edx, dword [soundTicks]
 	jb loc_495B70
 	call runPeriodicTasks
 	jmp loc_495B53
@@ -191336,31 +191483,32 @@ loc_495B70:
 loc_495B77:
 	call enterSoundLock
 	mov dl, 0FFh
-	call sub_495DEC
+	call freeStreamBlocks
 	mov byte [byte_4DCEE7], dl
 	xor dh, dh
-	mov byte [byte_4DCEE8], dh
-	mov byte [byte_4DCEE5], dh
-	mov byte [byte_4DCEE6], dh
-	mov byte [byte_4DCED9], dh
-	mov byte [byte_4DCF5C], dh
-	mov byte [byte_4DCED8], dh
+	mov byte [streamFormatKnown], dh
+	mov byte [streamFilesRequested], dh
+	mov byte [streamFilesStarted], dh
+	mov byte [streamPlayerState], dh
+	mov byte [lastStreamFile], dh
+	mov byte [streamPatchLoaded], dh
 	xor eax, eax
-	call sub_4A5060
-	cmp byte [byte_4DCEE4], 0
+	call setFileReadHook
+	cmp byte [streamTaskAdded], 0
 	jz loc_495BCF
-	mov eax, sub_496314
+	mov eax, runStreamPlayer
 	call removePeriodicTask
-	mov byte [byte_4DCEE4], dh
+	mov byte [streamTaskAdded], dh
 
 loc_495BCF:
 	call leaveSoundLock
 	xor eax, eax
 	pop edx
 	ret
-;sub_495B2C endp
+;stopStream endp
 
-sub_495BD8: ;SUBROUTINE
+;Returns the number of sound blocks in the list of waiting ones, one less while the last block is repeated as silence, or an error below 0
+getStreamBlocksWaiting: ;SUBROUTINE
 	push edx
 	mov ah, byte [isSoundLibraryReady]
 	mov edx, 0FFFFFFF2h
@@ -191373,14 +191521,14 @@ sub_495BD8: ;SUBROUTINE
 
 loc_495BF1:
 	call enterSoundLock
-	cmp byte [byte_4DCED9], 0
+	cmp byte [streamPlayerState], 0
 	jz loc_495C1D
 	xor eax, eax
-	mov al, byte [byte_4DCEDB]
+	mov al, byte [streamBlocksPerSecond]
 	call returnZero
-	mov edx, dword [dword_4DCE74]
+	mov edx, dword [streamBlocksWaiting]
 	add edx, eax
-	cmp byte [byte_4DCEE9], 2
+	cmp byte [streamSilenceState], 2
 	jnz loc_495C1D
 	dec edx
 
@@ -191389,9 +191537,10 @@ loc_495C1D:
 	mov eax, edx
 	pop edx
 	ret
-;sub_495BD8 endp
+;getStreamBlocksWaiting endp
 
-sub_495C28: ;SUBROUTINE
+;Returns how many milliseconds the waiting sound blocks last: blocks * 1000 / streamBlocksPerSecond, or an error below 0 when no stream plays
+getStreamTimeBuffered: ;SUBROUTINE
 	cmp byte [isSoundLibraryReady], 0
 	jnz loc_495C37
 	mov eax, 0FFFFFFF6h
@@ -191400,7 +191549,7 @@ sub_495C28: ;SUBROUTINE
 loc_495C37:
 	push edx
 	call enterSoundLock
-	cmp byte [byte_4DCED9], 0
+	cmp byte [streamPlayerState], 0
 	jnz loc_495C54
 
 loc_495C46:
@@ -191411,9 +191560,9 @@ loc_495C46:
 	ret
 
 loc_495C54:
-	cmp byte [byte_4DCED9], 1
+	cmp byte [streamPlayerState], 1
 	jz loc_495C46
-	cmp byte [byte_4DCEDB], 0
+	cmp byte [streamBlocksPerSecond], 0
 	jnz loc_495C74
 	mov edx, 0FFFFFFF9h
 	call leaveSoundLock
@@ -191423,7 +191572,7 @@ loc_495C54:
 
 loc_495C74:
 	push ecx
-	call sub_495BD8
+	call getStreamBlocksWaiting
 	mov edx, eax
 	shl eax, 2
 	sub eax, edx
@@ -191434,7 +191583,7 @@ loc_495C74:
 	shl eax, 2
 	xor ecx, ecx
 	add edx, eax
-	mov cl, byte [byte_4DCEDB]
+	mov cl, byte [streamBlocksPerSecond]
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
@@ -191444,9 +191593,10 @@ loc_495C74:
 	mov eax, edx
 	pop edx
 	ret
-;sub_495C28 endp
+;getStreamTimeBuffered endp
 
-sub_495CAC: ;SUBROUTINE
+;Asks the stream player to read ahead: wakes waiting threads through allowFileRead at once when that much sound waits, when nothing more comes, or when the reading thread waits for room although no chunk is left to take. Otherwise keeps the time in streamTimeWanted and hands it to streamRequestHook. eax = milliseconds
+requestStreamBuffered: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	cmp byte [isSoundLibraryReady], 0
@@ -191459,28 +191609,28 @@ loc_495CBC:
 	ret
 
 loc_495CBE:
-	call sub_495C28
+	call getStreamTimeBuffered
 	cmp eax, edx
 	jge loc_495D17
-	call sub_49552C
+	call isStreamIdle
 	test eax, eax
 	jnz loc_495D17
-	mov eax, dword [dword_4DCE58]
-	call sub_495584
+	mov eax, dword [playerStream]
+	call isStreamReaderWaiting
 	test eax, eax
 	jz loc_495CFE
-	mov eax, dword [dword_4DCE58]
-	call sub_495514
+	mov eax, dword [playerStream]
+	call getStreamBytesReady
 	test eax, eax
 	jnz loc_495CFE
 	jmp loc_495D1C
 
 loc_495CFE:
-	mov dword [dword_4DCF48], edx
-	cmp dword [dword_4DCFE0], 0
+	mov dword [streamTimeWanted], edx
+	cmp dword [streamRequestHook], 0
 	jz loc_495CBC
 	mov eax, edx
-	call dword [dword_4DCFE0]
+	call dword [streamRequestHook]
 	pop edx
 	ret
 
@@ -191488,12 +191638,13 @@ loc_495D17:
 	mov eax, 1
 
 loc_495D1C:
-	call sub_4A50F8
+	call allowFileRead
 	pop edx
 	ret
-;sub_495CAC endp
+;requestStreamBuffered endp
 
-sub_495D24: ;SUBROUTINE
+;Handles one chunk of a sound stream by its four letters: SCHl head, SCCl number of blocks, SCDl sound, SCLl jump, SCEl end. eax = chunk. Returns 1 to 5 in this order (sound 3), -15 for an unknown one, which is given back
+handleStreamChunk: ;SUBROUTINE
 	push ecx
 	push edx
 	mov edx, eax
@@ -191514,7 +191665,7 @@ loc_495D41:
 	cmp ebx, 6C444353h
 	jnz loc_495D65
 	mov eax, edx
-	call sub_495E6C
+	call addStreamBlock
 	mov ecx, eax
 	call leaveSoundLock
 	pop ebx
@@ -191533,7 +191684,7 @@ loc_495D65:
 	cmp ebx, 6C454353h
 	jnz loc_495DD5
 	mov eax, edx
-	call sub_49605C
+	call handleStreamEnd
 	mov ecx, eax
 	call leaveSoundLock
 	pop ebx
@@ -191544,7 +191695,7 @@ loc_495D65:
 
 loc_495D99:
 	mov eax, edx
-	call sub_495EC0
+	call handleStreamHead
 	mov ecx, eax
 	call leaveSoundLock
 	pop ebx
@@ -191555,7 +191706,7 @@ loc_495D99:
 
 loc_495DAD:
 	mov eax, edx
-	call sub_495FC8
+	call handleStreamBlockCount
 	mov ecx, eax
 	call leaveSoundLock
 	pop ebx
@@ -191566,7 +191717,7 @@ loc_495DAD:
 
 loc_495DC1:
 	mov eax, edx
-	call sub_496034
+	call handleStreamJump
 	mov ecx, eax
 	call leaveSoundLock
 	pop ebx
@@ -191576,70 +191727,72 @@ loc_495DC1:
 	ret
 
 loc_495DD5:
-	mov eax, dword [dword_4DCE58]
-	call sub_495500
+	mov eax, dword [playerStream]
+	call giveBackStreamChunk
 	call leaveSoundLock
 	pop ebx
 	mov eax, ecx
 	pop edx
 	pop ecx
 	ret
-;sub_495D24 endp
+;handleStreamChunk endp
 
-sub_495DEC: ;SUBROUTINE
+;Gives all sound blocks of the player back to the stream: the waiting ones and the one that plays, and empties the list
+freeStreamBlocks: ;SUBROUTINE
 	push edx
 	push esi
 	call enterSoundLock
-	cmp dword [dword_4DCE5C], 0
+	cmp dword [firstStreamBlock], 0
 	jz loc_495E50
 
 loc_495DFC:
-	mov eax, dword [dword_4DCE5C]
-	cmp eax, dword [dword_4DCE60]
+	mov eax, dword [firstStreamBlock]
+	cmp eax, dword [lastStreamBlock]
 	jz loc_495E27
-	mov edx, dword [dword_4DCE5C]
-	mov eax, dword [dword_4DCE5C]
+	mov edx, dword [firstStreamBlock]
+	mov eax, dword [firstStreamBlock]
 	mov eax, [eax]
-	mov dword [dword_4DCE5C], eax
-	mov eax, dword [dword_4DCE58]
-	call sub_495500
+	mov dword [firstStreamBlock], eax
+	mov eax, dword [playerStream]
+	call giveBackStreamChunk
 	jmp loc_495DFC
 
 loc_495E27:
-	mov edx, dword [dword_4DCE5C]
-	mov eax, dword [dword_4DCE58]
-	call sub_495500
-	cmp dword [dword_4DCE64], 0
+	mov edx, dword [firstStreamBlock]
+	mov eax, dword [playerStream]
+	call giveBackStreamChunk
+	cmp dword [lastTakenStreamBlock], 0
 	jz loc_495E50
-	mov edx, dword [dword_4DCE64]
-	mov eax, dword [dword_4DCE58]
-	call sub_495500
+	mov edx, dword [lastTakenStreamBlock]
+	mov eax, dword [playerStream]
+	call giveBackStreamChunk
 
 loc_495E50:
 	xor esi, esi
-	mov dword [dword_4DCE5C], esi
-	mov dword [dword_4DCE60], esi
-	mov dword [dword_4DCE64], esi
+	mov dword [firstStreamBlock], esi
+	mov dword [lastStreamBlock], esi
+	mov dword [lastTakenStreamBlock], esi
 	call leaveSoundLock
 	pop esi
 	pop edx
 	ret
-;sub_495DEC endp
+;freeStreamBlocks endp
 
-sub_495E6C: ;SUBROUTINE
+;Appends a chunk with sound (SCDl) to the waiting blocks and counts it and its bytes. eax = chunk. Returns 3
+addStreamBlock: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_4DCE74]
-	inc dword [dword_4DCE74]
+	mov edx, dword [streamBlocksWaiting]
+	inc dword [streamBlocksWaiting]
 	mov edx, [eax+4]
-	add dword [dword_4DCE78], edx
+	add dword [streamBytesWaiting], edx
 	cmp dword [eax], 0FFFFFFFFh
 	jnz loc_495EA1
 
 loc_495E87:
-	cmp dword [dword_4DCE5C], 0
+	cmp dword [firstStreamBlock], 0
 	jnz loc_495EA9
-	mov dword [dword_4DCE5C], eax
-	mov dword [dword_4DCE60], eax
+	mov dword [firstStreamBlock], eax
+	mov dword [lastStreamBlock], eax
 	mov eax, 3
 	pop edx
 	ret
@@ -191649,15 +191802,16 @@ loc_495EA1:
 	jmp loc_495E87
 
 loc_495EA9:
-	mov edx, dword [dword_4DCE60]
+	mov edx, dword [lastStreamBlock]
 	mov [edx], eax
-	mov dword [dword_4DCE60], eax
+	mov dword [lastStreamBlock], eax
 	mov eax, 3
 	pop edx
 	ret
-;sub_495E6C endp
+;addStreamBlock endp
 
-sub_495EC0: ;SUBROUTINE
+;Handles the head of a sound file (SCHl): copies the patch in it to streamPatch and prepares it. When its sample format differs from the one before, the player goes to state 3, in which the old sound plays to its end. eax = chunk. Returns 1
+handleStreamHead: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -191677,12 +191831,12 @@ loc_495EE4:
 	sub eax, ebx
 	mov [esp+0Ch], eax
 	add ebx, ebp
-	cmp byte [byte_4DCEDC], 0
+	cmp byte [streamStartsItself], 0
 	jnz loc_495F49
 
 loc_495EF8:
 	mov ecx, [esp+0Ch]
-	mov edi, dword_4DCE7C
+	mov edi, streamPatch
 	mov esi, ebx
 	mov edx, 0FFFFFFFFh
 	push edi
@@ -191698,11 +191852,11 @@ loc_495EF8:
 	mov eax, edi
 	xor edx, edx
 	mov ch, 1
-	call sub_4A4C20
-	mov byte [byte_4DCED8], ch
-	mov eax, dword [dword_4DCE58]
+	call preparePatch
+	mov byte [streamPatchLoaded], ch
+	mov eax, dword [playerStream]
 	mov edx, ebp
-	call sub_495500
+	call giveBackStreamChunk
 	mov eax, 1
 	add esp, 10h
 	pop ebp
@@ -191714,22 +191868,22 @@ loc_495EF8:
 	ret
 
 loc_495F49:
-	mov al, byte [byte_4DCEE6]
-	inc byte [byte_4DCEE6]
-	mov al, byte [byte_4DCEE5]
-	dec byte [byte_4DCEE5]
-	mov edi, dword_4DCF4C
-	mov esi, dword_4DCF54
+	mov al, byte [streamFilesStarted]
+	inc byte [streamFilesStarted]
+	mov al, byte [streamFilesRequested]
+	dec byte [streamFilesRequested]
+	mov edi, lastStreamFormat
+	mov esi, streamFormat
 	movsd
 	movsd
-	mov edx, dword_4DCF54
+	mov edx, streamFormat
 	mov eax, ebx
-	call sub_4AD540
-	cmp byte [byte_4DCEE8], 0
+	call getPatchSoundFormat
+	cmp byte [streamFormatKnown], 0
 	jz loc_495FBC
 	mov ecx, 8
-	mov edi, dword_4DCF4C
-	mov esi, dword_4DCF54
+	mov edi, lastStreamFormat
+	mov esi, streamFormat
 	xor eax, eax
 	repe cmpsb
 	jz loc_495F9A
@@ -191739,100 +191893,105 @@ loc_495F49:
 loc_495F9A:
 	test eax, eax
 	jz loc_495FBC
-	cmp byte [byte_4DCED9], 2
+	cmp byte [streamPlayerState], 2
 	jz loc_495FB5
-	cmp byte [byte_4DCED9], 3
+	cmp byte [streamPlayerState], 3
 	jz loc_495FB5
-	call sub_496700
+	call startStreamVoice
 
 loc_495FB5:
-	mov byte [byte_4DCED9], 3
+	mov byte [streamPlayerState], 3
 
 loc_495FBC:
-	mov byte [byte_4DCEE8], 1
+	mov byte [streamFormatKnown], 1
 	jmp loc_495EF8
-;sub_495EC0 endp
+;handleStreamHead endp
 
-sub_495FC8: ;SUBROUTINE
+;Handles the chunk SCCl: stores the number of sound blocks of a file in the next place of streamFileBlocks, a ring of 14h. eax = chunk, number at +8. Returns 2
+handleStreamBlockCount: ;SUBROUTINE
 	push ecx
 	push edx
 	lea edx, [eax+8]
-	mov cl, byte [byte_4DCEEA]
-	cmp cl, byte [byte_4DCEEB]
+	mov cl, byte [playedFileIndex]
+	cmp cl, byte [readFileIndex]
 	jnz loc_495FEC
-	movsx ecx, byte [byte_4DCEEA]
-	cmp dword dword_4DCEF8[ecx*4], 0
+	movsx ecx, byte [playedFileIndex]
+	cmp dword streamFileBlocks[ecx*4], 0
 	jle loc_495FF8
 
 loc_495FEC:
-	mov cl, byte [byte_4DCEEB]
-	inc byte [byte_4DCEEB]
+	mov cl, byte [readFileIndex]
+	inc byte [readFileIndex]
 
 loc_495FF8:
-	cmp byte [byte_4DCEEB], 14h
+	cmp byte [readFileIndex], 14h
 	jl loc_49600B
 	push ebx
 	xor bl, bl
-	mov byte [byte_4DCEEB], bl
+	mov byte [readFileIndex], bl
 	pop ebx
 
 loc_49600B:
-	movsx ecx, byte [byte_4DCEEB]
+	movsx ecx, byte [readFileIndex]
 	mov edx, [edx]
-	mov dword dword_4DCEF8[ecx*4], edx
-	mov ecx, dword [dword_4DCE58]
+	mov dword streamFileBlocks[ecx*4], edx
+	mov ecx, dword [playerStream]
 	mov edx, eax
 	mov eax, ecx
-	call sub_495500
+	call giveBackStreamChunk
 	mov eax, 2
 	pop edx
 	pop ecx
 	ret
-;sub_495FC8 endp
+;handleStreamBlockCount endp
 
-sub_496034: ;SUBROUTINE
+;Handles the chunk SCLl: lets the stream go on reading at the file offset at +8 (jumpInStreamFile). eax = chunk. Returns 4
+handleStreamJump: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, eax
 	lea edx, [eax+8]
 	mov edx, [edx]
-	mov eax, dword [dword_4DCE58]
-	call sub_493CB4
-	mov eax, dword [dword_4DCE58]
+	mov eax, dword [playerStream]
+	call jumpInStreamFile
+	mov eax, dword [playerStream]
 	mov edx, ecx
-	call sub_495500
+	call giveBackStreamChunk
 	mov eax, 4
 	pop edx
 	pop ecx
 	ret
-;sub_496034 endp
+;handleStreamJump endp
 
-sub_49605C: ;SUBROUTINE
+;Handles the chunk SCEl: counts it in streamEndCount and, when streamWaitsAtEnd is 0, marks the last waiting block as the last one with -1. eax = chunk. Returns 5
+handleStreamEnd: ;SUBROUTINE
 	push ecx
 	push edx
-	inc dword [dword_4DCE54]
-	cmp byte [byte_4DCEDA], 0
+	inc dword [streamEndCount]
+	cmp byte [streamWaitsAtEnd], 0
 	jnz loc_496079
-	mov ecx, dword [dword_4DCE60]
+	mov ecx, dword [lastStreamBlock]
 	mov dword [ecx], 0FFFFFFFFh
 
 loc_496079:
-	mov ecx, dword [dword_4DCE58]
+	mov ecx, dword [playerStream]
 	mov edx, eax
 	mov eax, ecx
-	call sub_495500
+	call giveBackStreamChunk
 	mov eax, 5
 	pop edx
 	pop ecx
 	ret
-;sub_49605C endp
+;handleStreamEnd endp
 
-sub_496090: ;SUBROUTINE
-	mov eax, dword [dword_4DCE54]
+;Returns streamEndCount, the number of sound files of the stream that were read to their end
+getStreamEndCount: ;SUBROUTINE
+	mov eax, dword [streamEndCount]
 	ret
-;sub_496090 endp
+;getStreamEndCount endp
 
-sub_496098: ;SUBROUTINE
+;Gives the mixer the next sound block of the stream, and gives the block played before back to the stream. Without a new block it gives the last one again, filled with silence. eax = where the address of the sound goes (0 at the end), edx = where the number of samples goes. Returns 1 for silence, otherwise 0
+getNextStreamBlock: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -191841,71 +192000,71 @@ sub_496098: ;SUBROUTINE
 	mov ebx, eax
 	mov ecx, edx
 	xor esi, esi
-	cmp byte [byte_4DCEE9], 2
+	cmp byte [streamSilenceState], 2
 	jnz loc_4961BE
 
 loc_4960B0:
-	mov eax, dword [dword_4DCE5C]
-	cmp eax, dword [dword_4DCE60]
+	mov eax, dword [firstStreamBlock]
+	cmp eax, dword [lastStreamBlock]
 	jz loc_496143
-	mov edi, dword [dword_4DCE5C]
-	mov eax, dword [dword_4DCE5C]
+	mov edi, dword [firstStreamBlock]
+	mov eax, dword [firstStreamBlock]
 	mov eax, [eax]
-	mov dword [dword_4DCE5C], eax
+	mov dword [firstStreamBlock], eax
 	mov ebp, [edi+4]
-	cmp dword [dword_4DCE64], 0
+	cmp dword [lastTakenStreamBlock], 0
 	jz loc_4960EF
-	mov edx, dword [dword_4DCE64]
-	mov eax, dword [dword_4DCE58]
-	call sub_495500
+	mov edx, dword [lastTakenStreamBlock]
+	mov eax, dword [playerStream]
+	call giveBackStreamChunk
 
 loc_4960EF:
-	mov dword [dword_4DCE64], edi
-	mov eax, dword [dword_4DCE74]
-	dec dword [dword_4DCE74]
-	sub dword [dword_4DCE78], ebp
-	mov eax, dword [dword_4DCE70]
-	inc dword [dword_4DCE70]
-	movsx eax, byte [byte_4DCEEA]
-	mov edx, dword dword_4DCEF8[eax*4]
-	dec dword dword_4DCEF8[eax*4]
-	movsx eax, byte [byte_4DCEEA]
-	cmp dword dword_4DCEF8[eax*4], 0
+	mov dword [lastTakenStreamBlock], edi
+	mov eax, dword [streamBlocksWaiting]
+	dec dword [streamBlocksWaiting]
+	sub dword [streamBytesWaiting], ebp
+	mov eax, dword [streamBlocksPlayed]
+	inc dword [streamBlocksPlayed]
+	movsx eax, byte [playedFileIndex]
+	mov edx, dword streamFileBlocks[eax*4]
+	dec dword streamFileBlocks[eax*4]
+	movsx eax, byte [playedFileIndex]
+	cmp dword streamFileBlocks[eax*4], 0
 	jle loc_4961D0
 
 loc_49613B:
 	xor ah, ah
-	mov byte [byte_4DCEE9], ah
+	mov byte [streamSilenceState], ah
 
 loc_496143:
-	mov eax, dword [dword_4DCE5C]
-	cmp eax, dword [dword_4DCE60]
+	mov eax, dword [firstStreamBlock]
+	cmp eax, dword [lastStreamBlock]
 	jnz loc_496234
-	mov eax, dword [dword_4DCE5C]
+	mov eax, dword [firstStreamBlock]
 	cmp dword [eax], 0FFFFFFFFh
 	jz loc_496210
-	mov eax, dword [dword_4DCE5C]
+	mov eax, dword [firstStreamBlock]
 	add eax, 0Ch
 	mov [ebx], eax
-	mov eax, dword [dword_4DCE5C]
+	mov eax, dword [firstStreamBlock]
 	mov eax, [eax+8]
 	mov [ecx], eax
-	cmp byte [byte_4DCEE9], 1
+	cmp byte [streamSilenceState], 1
 	jnz loc_496198
-	movsx edi, byte [byte_4DCEDD]
+	movsx edi, byte [streamVoice]
 	mov edx, [ecx]
 	mov eax, [ebx]
 	mov ebx, edi
 	call writeSilentSamples
-	mov byte [byte_4DCEE9], 2
+	mov byte [streamSilenceState], 2
 
 loc_496198:
-	cmp byte [byte_4DCEE9], 0
+	cmp byte [streamSilenceState], 0
 	jnz loc_4961A8
-	mov byte [byte_4DCEE9], 1
+	mov byte [streamSilenceState], 1
 
 loc_4961A8:
-	cmp byte [byte_4DCEE9], 2
+	cmp byte [streamSilenceState], 2
 	jnz loc_4961B6
 	mov esi, 1
 
@@ -191919,28 +192078,28 @@ loc_4961B6:
 	ret
 
 loc_4961BE:
-	cmp byte [byte_4DCEE9], 1
+	cmp byte [streamSilenceState], 1
 	jz loc_4960B0
 	jmp loc_496143
 
 loc_4961D0:
-	mov al, byte [byte_4DCEE6]
-	dec byte [byte_4DCEE6]
-	mov al, byte [byte_4DCEEA]
-	cmp al, byte [byte_4DCEEB]
+	mov al, byte [streamFilesStarted]
+	dec byte [streamFilesStarted]
+	mov al, byte [playedFileIndex]
+	cmp al, byte [readFileIndex]
 	jz loc_49613B
-	mov al, byte [byte_4DCEEA]
-	inc byte [byte_4DCEEA]
-	cmp byte [byte_4DCEEA], 14h
+	mov al, byte [playedFileIndex]
+	inc byte [playedFileIndex]
+	cmp byte [playedFileIndex], 14h
 	jl loc_49613B
 	xor al, al
-	mov byte [byte_4DCEEA], al
+	mov byte [playedFileIndex], al
 	jmp loc_49613B
 
 loc_496210:
-	mov edx, dword [dword_4DCE5C]
-	mov eax, dword [dword_4DCE58]
-	call sub_495500
+	mov edx, dword [firstStreamBlock]
+	mov eax, dword [playerStream]
+	call giveBackStreamChunk
 	mov dword [ebx], 0
 	mov dword [ecx], 0
 	mov eax, esi
@@ -191952,47 +192111,47 @@ loc_496210:
 	ret
 
 loc_496234:
-	mov eax, dword [dword_4DCE5C]
+	mov eax, dword [firstStreamBlock]
 	add eax, 0Ch
 	mov [ebx], eax
-	mov ebx, dword [dword_4DCE5C]
+	mov ebx, dword [firstStreamBlock]
 	lea eax, [ebx+8]
 	mov eax, [eax]
 	mov [ecx], eax
-	mov eax, dword [dword_4DCE5C]
+	mov eax, dword [firstStreamBlock]
 	mov eax, [eax]
-	mov dword [dword_4DCE5C], eax
+	mov dword [firstStreamBlock], eax
 	mov ecx, [ebx+4]
-	cmp dword [dword_4DCE64], 0
+	cmp dword [lastTakenStreamBlock], 0
 	jz loc_496273
-	mov edx, dword [dword_4DCE64]
-	mov eax, dword [dword_4DCE58]
-	call sub_495500
+	mov edx, dword [lastTakenStreamBlock]
+	mov eax, dword [playerStream]
+	call giveBackStreamChunk
 
 loc_496273:
-	mov dword [dword_4DCE64], ebx
-	mov eax, dword [dword_4DCE74]
-	dec dword [dword_4DCE74]
-	sub dword [dword_4DCE78], ecx
-	mov eax, dword [dword_4DCE70]
-	inc dword [dword_4DCE70]
-	movsx eax, byte [byte_4DCEEA]
-	mov edx, dword dword_4DCEF8[eax*4]
-	dec dword dword_4DCEF8[eax*4]
-	movsx eax, byte [byte_4DCEEA]
-	cmp dword dword_4DCEF8[eax*4], 0
+	mov dword [lastTakenStreamBlock], ebx
+	mov eax, dword [streamBlocksWaiting]
+	dec dword [streamBlocksWaiting]
+	sub dword [streamBytesWaiting], ecx
+	mov eax, dword [streamBlocksPlayed]
+	inc dword [streamBlocksPlayed]
+	movsx eax, byte [playedFileIndex]
+	mov edx, dword streamFileBlocks[eax*4]
+	dec dword streamFileBlocks[eax*4]
+	movsx eax, byte [playedFileIndex]
+	cmp dword streamFileBlocks[eax*4], 0
 	jg loc_4961B6
-	mov al, byte [byte_4DCEE6]
-	dec byte [byte_4DCEE6]
-	mov al, byte [byte_4DCEEA]
-	cmp al, byte [byte_4DCEEB]
+	mov al, byte [streamFilesStarted]
+	dec byte [streamFilesStarted]
+	mov al, byte [playedFileIndex]
+	cmp al, byte [readFileIndex]
 	jz loc_4961B6
-	mov al, byte [byte_4DCEEA]
-	inc byte [byte_4DCEEA]
-	cmp byte [byte_4DCEEA], 14h
+	mov al, byte [playedFileIndex]
+	inc byte [playedFileIndex]
+	cmp byte [playedFileIndex], 14h
 	jl loc_4961B6
 	xor cl, cl
-	mov byte [byte_4DCEEA], cl
+	mov byte [playedFileIndex], cl
 	mov eax, esi
 	pop ebp
 	pop edi
@@ -192000,19 +192159,20 @@ loc_496273:
 	pop ecx
 	pop ebx
 	ret
-;sub_496098 endp
+;getNextStreamBlock endp
 
 off_496304: dd loc_49633E
 	dd loc_496349 ; jump table for switch statement
 	dd loc_4964A0
 	dd loc_4965FA
 
-sub_496314: ;SUBROUTINE
+;Periodic task of the stream player, by streamPlayerState: 1 takes chunks and, when streamStartsItself is 1, starts the voice once enough blocks wait or no more come, 2 takes chunks and fulfils streamTimeWanted, 3 waits until the sound in the old format is played, then goes back to 1
+runStreamPlayer: ;SUBROUTINE
 	push ebp
 	push ecx
 	push ebx
 	call enterSoundLock
-	mov al, byte [byte_4DCED9]
+	mov al, byte [streamPlayerState]
 	cmp al, 3
 	ja loc_49633E ; jumptable 00496337 case 0
 	and eax, 0FFh ; switch 4 cases
@@ -192030,10 +192190,10 @@ loc_496349:
 	xor ecx, ecx ; jumptable 00496337 case 1
 
 loc_49634B:
-	cmp cl, byte [byte_4DCEDC]
+	cmp cl, byte [streamStartsItself]
 	jnz loc_496360
-	mov eax, dword [dword_4DCEEC]
-	cmp eax, dword [dword_4DCEF0]
+	mov eax, dword [streamBlocksCollected]
+	cmp eax, dword [streamBlocksToStart]
 	jge loc_49633E ; jumptable 00496337 case 0
 
 loc_496360:
@@ -192041,8 +192201,8 @@ loc_496360:
 	jnz loc_49638E
 	cmp dword [dword_4DCEF4], 0FFFFFFFFh
 	jz loc_49633E ; jumptable 00496337 case 0
-	mov eax, dword [dword_4DCE58]
-	call sub_495514
+	mov eax, dword [playerStream]
+	call getStreamBytesReady
 	cmp eax, dword [dword_4DCEF4]
 	jl loc_496416
 
@@ -192050,43 +192210,43 @@ loc_496387:
 	mov byte [byte_4DCEE7], 0FFh
 
 loc_49638E:
-	mov eax, dword [dword_4DCE58]
-	call sub_4953DC
+	mov eax, dword [playerStream]
+	call takeStreamChunk
 	mov edx, eax
 	test eax, eax
 	jle loc_496433
 
 loc_4963A2:
 	mov eax, edx
-	call sub_495D24
+	call handleStreamChunk
 	test eax, eax
 	jl loc_4963BC
 	cmp eax, 3
 	jnz loc_49646E
-	inc dword [dword_4DCEEC]
+	inc dword [streamBlocksCollected]
 
 loc_4963BC:
 	test edx, edx
 	jg loc_49634B
 	cmp edx, 0FFFFFFF6h
 	jle loc_49634B
-	cmp byte [byte_4DCEDC], 0
+	cmp byte [streamStartsItself], 0
 	jz loc_49633E ; jumptable 00496337 case 0
-	mov eax, dword [dword_4DCEEC]
-	cmp eax, dword [dword_4DCEF0]
+	mov eax, dword [streamBlocksCollected]
+	cmp eax, dword [streamBlocksToStart]
 	jge loc_496406
-	cmp dword [dword_4DCEEC], 0
+	cmp dword [streamBlocksCollected], 0
 	jnz loc_496489
 
 loc_4963EC:
-	cmp dword [dword_4DCEEC], 0
+	cmp dword [streamBlocksCollected], 0
 	jz loc_49633E ; jumptable 00496337 case 0
-	call sub_49552C
+	call isStreamIdle
 	test eax, eax
 	jz loc_49633E ; jumptable 00496337 case 0
 
 loc_496406:
-	call sub_496700
+	call startStreamVoice
 	call leaveSoundLock
 	xor eax, eax
 	pop ebx
@@ -192095,8 +192255,8 @@ loc_496406:
 	ret
 
 loc_496416:
-	mov eax, dword [dword_4DCE58]
-	call sub_495584
+	mov eax, dword [playerStream]
+	call isStreamReaderWaiting
 	test eax, eax
 	jnz loc_496387
 	call leaveSoundLock
@@ -192111,11 +192271,11 @@ loc_496433:
 	jle loc_4963A2
 	test eax, eax
 	jz loc_4963BC
-	cmp dword [dword_4DCEEC], 0
+	cmp dword [streamBlocksCollected], 0
 	jz loc_49633E ; jumptable 00496337 case 0
-	cmp byte [byte_4DCEDC], 0
+	cmp byte [streamStartsItself], 0
 	jz loc_49633E ; jumptable 00496337 case 0
-	call sub_496700
+	call startStreamVoice
 	call leaveSoundLock
 	xor eax, eax
 	pop ebx
@@ -192126,13 +192286,13 @@ loc_496433:
 loc_49646E:
 	cmp eax, 1
 	jnz loc_4963BC
-	cmp byte [byte_4DCED9], 1
+	cmp byte [streamPlayerState], 1
 	jnz loc_49633E ; jumptable 00496337 case 0
 	jmp loc_4963BC
 
 loc_496489:
-	mov eax, dword [dword_4DCE58]
-	call sub_495584
+	mov eax, dword [playerStream]
+	call isStreamReaderWaiting
 	test eax, eax
 	jnz loc_496406
 	jmp loc_4963EC
@@ -192145,8 +192305,8 @@ loc_4964A2:
 	jnz loc_4964D0
 	cmp dword [dword_4DCEF4], 0FFFFFFFFh
 	jz loc_49633E ; jumptable 00496337 case 0
-	mov eax, dword [dword_4DCE58]
-	call sub_495514
+	mov eax, dword [playerStream]
+	call getStreamBytesReady
 	cmp eax, dword [dword_4DCEF4]
 	jl loc_496538
 
@@ -192154,32 +192314,32 @@ loc_4964C9:
 	mov byte [byte_4DCEE7], 0FFh
 
 loc_4964D0:
-	mov eax, dword [dword_4DCE58]
-	call sub_4953DC
+	mov eax, dword [playerStream]
+	call takeStreamChunk
 	mov edx, eax
 	test eax, eax
 	jle loc_496551
 
 loc_4964E0:
 	mov eax, edx
-	call sub_495D24
+	call handleStreamChunk
 	cmp eax, 1
 	jnz loc_496556
 
 loc_4964EC:
-	cmp dword [dword_4DCF48], 0
+	cmp dword [streamTimeWanted], 0
 	jz loc_49633E ; jumptable 00496337 case 0
-	call sub_495C28
-	cmp eax, dword [dword_4DCF48]
+	call getStreamTimeBuffered
+	cmp eax, dword [streamTimeWanted]
 	jl loc_496569
 	xor ebx, ebx
-	mov dword [dword_4DCF48], ebx
+	mov dword [streamTimeWanted], ebx
 	mov eax, 1
-	call sub_4A50F8
-	cmp dword [dword_4DCFE0], 0
+	call allowFileRead
+	cmp dword [streamRequestHook], 0
 	jz loc_49633E ; jumptable 00496337 case 0
 	xor eax, eax
-	call dword [dword_4DCFE0]
+	call dword [streamRequestHook]
 	call leaveSoundLock
 	xor eax, eax
 	pop ebx
@@ -192188,8 +192348,8 @@ loc_4964EC:
 	ret
 
 loc_496538:
-	mov eax, dword [dword_4DCE58]
-	call sub_495584
+	mov eax, dword [playerStream]
+	call isStreamReaderWaiting
 	test eax, eax
 	jnz loc_4964C9
 	call leaveSoundLock
@@ -192211,23 +192371,23 @@ loc_496556:
 	jmp loc_4964EC
 
 loc_496569:
-	mov eax, dword [dword_4DCE58]
-	call sub_495584
+	mov eax, dword [playerStream]
+	call isStreamReaderWaiting
 	test eax, eax
 	jz loc_4965BB
 	xor eax, eax
-	mov al, byte [byte_4DCEDB]
+	mov al, byte [streamBlocksPerSecond]
 	call returnZero
 	cmp eax, 1
 	jg loc_49633E ; jumptable 00496337 case 0
 	xor edx, edx
-	mov dword [dword_4DCF48], edx
+	mov dword [streamTimeWanted], edx
 	xor eax, eax
-	call sub_4A50F8
-	cmp dword [dword_4DCFE0], 0
+	call allowFileRead
+	cmp dword [streamRequestHook], 0
 	jz loc_49633E ; jumptable 00496337 case 0
 	xor eax, eax
-	call dword [dword_4DCFE0]
+	call dword [streamRequestHook]
 	call leaveSoundLock
 	xor eax, eax
 	pop ebx
@@ -192236,17 +192396,17 @@ loc_496569:
 	ret
 
 loc_4965BB:
-	call sub_49552C
+	call isStreamIdle
 	test eax, eax
 	jz loc_49633E ; jumptable 00496337 case 0
 	xor ebp, ebp
-	mov dword [dword_4DCF48], ebp
+	mov dword [streamTimeWanted], ebp
 	mov eax, 1
-	call sub_4A50F8
-	cmp dword [dword_4DCFE0], 0
+	call allowFileRead
+	cmp dword [streamRequestHook], 0
 	jz loc_49633E ; jumptable 00496337 case 0
 	xor eax, eax
-	call dword [dword_4DCFE0]
+	call dword [streamRequestHook]
 	call leaveSoundLock
 	xor eax, eax
 	pop ebx
@@ -192255,7 +192415,7 @@ loc_4965BB:
 	ret
 
 loc_4965FA:
-	call sub_495BD8 ; jumptable 00496337 case 3
+	call getStreamBlocksWaiting ; jumptable 00496337 case 3
 	test eax, eax
 	jg loc_49633E ; jumptable 00496337 case 0
 	mov eax, dword [musicSoundHandle]
@@ -192264,52 +192424,53 @@ loc_4965FA:
 	call isSoundStopped
 	test eax, eax
 	jz loc_49633E ; jumptable 00496337 case 0
-	mov al, byte [byte_4DCEE6]
-	dec byte [byte_4DCEE6]
-	call sub_495DEC
+	mov al, byte [streamFilesStarted]
+	dec byte [streamFilesStarted]
+	call freeStreamBlocks
 	mov dl, 1
-	call sub_49664C
-	mov byte [byte_4DCED9], dl
+	call resetStreamPlayer
+	mov byte [streamPlayerState], dl
 	call leaveSoundLock
 	xor eax, eax
 	pop ebx
 	pop ecx
 	pop ebp
 	ret
-;sub_496314 endp
+;runStreamPlayer endp
 
-sub_49664C: ;SUBROUTINE
+;Clears the counters and the block list of the stream player, sets getNextStreamBlock and closeStreamPlayer as its routines and adds runStreamPlayer to the periodic tasks. Returns 0
+resetStreamPlayer: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
-	mov edx, sub_496098
-	mov ecx, sub_495990
+	mov edx, getNextStreamBlock
+	mov ecx, closeStreamPlayer
 	xor ebx, ebx
-	mov dword [dword_4DCFDC], edx
-	mov dword [dword_4DDA90], ecx
-	mov dword [dword_4DCEEC], ebx
-	mov dword [dword_4DCE70], ebx
-	mov dword [dword_4DCE74], ebx
-	mov dword [dword_4DCE78], ebx
+	mov dword [nextStreamBlockRoutine], edx
+	mov dword [closeStreamHook], ecx
+	mov dword [streamBlocksCollected], ebx
+	mov dword [streamBlocksPlayed], ebx
+	mov dword [streamBlocksWaiting], ebx
+	mov dword [streamBytesWaiting], ebx
 	xor eax, eax
-	mov dword [dword_4DCE5C], ebx
+	mov dword [firstStreamBlock], ebx
 	xor edx, edx
-	mov dword [dword_4DCE60], ebx
+	mov dword [lastStreamBlock], ebx
 	mov ecx, 0FFFFFFFFh
 	mov dword [musicSoundHandle], ecx
 	xor ah, bh
-	mov byte [byte_4DCED9], ah
+	mov byte [streamPlayerState], ah
 	xor dl, bl
-	mov byte [byte_4DCEEA], dl
+	mov byte [playedFileIndex], dl
 	xor dh, bh
-	mov byte [byte_4DCEEB], dh
-	movsx eax, byte [byte_4DCEEB]
+	mov byte [readFileIndex], dh
+	movsx eax, byte [readFileIndex]
 	mov ebx, ecx
-	mov dword dword_4DCEF8[eax*4], ecx
-	mov byte [byte_4DCEDA], 1
+	mov dword streamFileBlocks[eax*4], ecx
+	mov byte [streamWaitsAtEnd], 1
 	xor bh, ch
-	mov byte [byte_4DCEE9], bh
-	cmp byte [byte_4DCEE4], 0
+	mov byte [streamSilenceState], bh
+	cmp byte [streamTaskAdded], 0
 	jz loc_4966E0
 	xor eax, eax
 	pop edx
@@ -192319,19 +192480,20 @@ sub_49664C: ;SUBROUTINE
 
 loc_4966E0:
 	mov ebx, 1
-	mov eax, sub_496314
+	mov eax, runStreamPlayer
 	xor edx, edx
 	mov ch, 1
 	call addPeriodicTask
-	mov byte [byte_4DCEE4], ch
+	mov byte [streamTaskAdded], ch
 	xor eax, eax
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_49664C endp
+;resetStreamPlayer endp
 
-sub_496700: ;SUBROUTINE
+;Starts the voice of the stream with playPatch from streamPatch and the stream volume, left and right, pitch and reverb, and sets state 2. Returns the sound handle, -1 when the last voice still plays
+startStreamVoice: ;SUBROUTINE
 	sub esp, 10h
 	mov eax, dword [musicSoundHandle]
 	call isSoundStopped
@@ -192347,14 +192509,14 @@ loc_49671A:
 	call initSoundOptions
 	mov al, byte [streamVolume]
 	mov [esp+0Ch], al
-	mov al, byte [byte_4DCEDF]
+	mov al, byte [streamPan]
 	mov [esp+0Bh], al
-	mov al, byte [byte_4DCEE0]
+	mov al, byte [streamPitch]
 	mov [esp+0Dh], al
-	mov al, byte [byte_4DCEE1]
+	mov al, byte [streamReverb]
 	lea edx, [esp+4]
 	mov [esp+0Eh], al
-	mov eax, dword_4DCE7C
+	mov eax, streamPatch
 	call playPatch
 	mov dword [musicSoundHandle], eax
 	cmp dword [musicSoundHandle], 0
@@ -192362,20 +192524,20 @@ loc_49671A:
 	push ebx
 	mov eax, dword [musicSoundHandle]
 	call findSoundVoice
-	mov byte [byte_4DCEDD], al
-	movsx edx, byte [byte_4DCEDD]
+	mov byte [streamVoice], al
+	movsx edx, byte [streamVoice]
 	lea eax, 0[edx*4]
 	sub eax, edx
 	shl eax, 5
 	mov al, byte byte_59BFBB[eax]
-	mov byte [byte_4DCEDB], al
-	mov byte [byte_4DCED9], 2
+	mov byte [streamBlocksPerSecond], al
+	mov byte [streamPlayerState], 2
 	xor dl, dl
-	mov byte [byte_4DCED8], dl
+	mov byte [streamPatchLoaded], dl
 	xor ebx, ebx
-	mov word [word_4DCEE2], bx
-	mov eax, sub_495CAC
-	call sub_4A5060
+	mov word [streamStartFailures], bx
+	mov eax, requestStreamBuffered
+	call setFileReadHook
 	pop ebx
 	mov eax, dword [musicSoundHandle]
 	pop edx
@@ -192383,15 +192545,16 @@ loc_49671A:
 	ret
 
 loc_4967BF:
-	mov ax, word [word_4DCEE2]
-	inc word [word_4DCEE2]
+	mov ax, word [streamStartFailures]
+	inc word [streamStartFailures]
 	mov eax, dword [musicSoundHandle]
 	pop edx
 	add esp, 10h
 	ret
-;sub_496700 endp
+;startStreamVoice endp
 
-sub_4967E0: ;SUBROUTINE
+;Draws a line of one pixel width into the current draw buffer, clipped. eax = x1, edx = y1, ebx = x2, ecx = y2, stack = pixel value. At 4, 24 and 32 bits per pixel it stops after 1999 pixels
+drawClippedLine: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -192406,7 +192569,7 @@ sub_4967E0: ;SUBROUTINE
 	lea edx, [esp+4]
 	mov eax, esp
 	mov ebp, 7D0h
-	call sub_4AD690
+	call clipLineToWindow
 	test eax, eax
 	jz loc_4968AD
 	mov edx, [esp+8]
@@ -192511,7 +192674,7 @@ loc_4968FB:
 loc_496902:
 	mov edx, [esp+4]
 	mov ebx, edi
-	mov ecx, dword [dword_4DB26C]
+	mov ecx, dword [currentDrawBufferRows]
 	add eax, [ecx+edx*4]
 	add eax, dword [dword_4DB260]
 	mov [eax], bl
@@ -192540,7 +192703,7 @@ loc_49694C:
 	jg loc_4968AD
 	mov edx, [esp+4]
 	mov ebx, edi
-	mov ecx, dword [dword_4DB26C]
+	mov ecx, dword [currentDrawBufferRows]
 	mov edx, [ecx+edx*4]
 	add edx, dword [dword_4DB260]
 	mov [edx+eax*2], bx
@@ -192571,7 +192734,7 @@ loc_49699E:
 	jz loc_4968AD
 	mov edx, [esp+4]
 	mov ebx, edi
-	call sub_4AD870
+	call drawPixel
 	mov ebx, [esp]
 	mov eax, [esp+18h]
 	inc ebx
@@ -192629,7 +192792,7 @@ loc_496A40:
 	mov ebx, edi
 	mov edx, eax
 	mov eax, [esp]
-	mov ecx, dword [dword_4DB26C]
+	mov ecx, dword [currentDrawBufferRows]
 	add eax, [ecx+edx*4]
 	add eax, dword [dword_4DB260]
 	mov [eax], bl
@@ -192683,7 +192846,7 @@ loc_496ACF:
 	mov ebx, edi
 	mov edx, eax
 	mov eax, [esp]
-	mov ecx, dword [dword_4DB26C]
+	mov ecx, dword [currentDrawBufferRows]
 	mov edx, [ecx+edx*4]
 	add edx, dword [dword_4DB260]
 	mov [edx+eax*2], bx
@@ -192715,7 +192878,7 @@ loc_496B23:
 	mov ebx, edi
 	mov edx, eax
 	mov eax, [esp]
-	call sub_4AD870
+	call drawPixel
 	mov ebx, [esp+4]
 	mov eax, [esp+20h]
 	inc ebx
@@ -192730,7 +192893,7 @@ loc_496B23:
 	add esi, edx
 	mov [esp], ebx
 	jmp loc_496B23
-;sub_4967E0 endp
+;drawClippedLine endp
 
 ;	Attributes: library function
 
@@ -192741,7 +192904,7 @@ strtok_: ;SUBROUTINE
 	mov ebx, eax
 	test eax, eax
 	jnz loc_496B8A
-	call dword [off_4DED58]
+	call dword [threadDataRoutine]
 	mov ebx, [eax+10h]
 	test ebx, ebx
 	jnz loc_496B8A
@@ -192792,7 +192955,7 @@ loc_496BC2:
 	jz loc_496BF1
 	mov byte [edx], 0
 	inc edx
-	call dword [off_4DED58]
+	call dword [threadDataRoutine]
 	mov [eax+10h], edx
 	jmp loc_496C07
 
@@ -192804,7 +192967,7 @@ loc_496BF2:
 	mov al, [edx]
 	test eax, eax
 	jnz loc_496BC2
-	call dword [off_4DED58]
+	call dword [threadDataRoutine]
 	mov dword [eax+10h], 0
 
 loc_496C07:
@@ -192869,9 +193032,10 @@ ceil_: ;SUBROUTINE
 	ret 8
 ;ceil_ endp
 
-sub_497220: ;SUBROUTINE
+;Selects one of the graphics cards of Glide. Stack = its number. Returns 1, or 0 when graphicsCardCount is not above the number
+selectGraphicsCard: ;SUBROUTINE
 	mov ecx, [esp+4]
-	mov edx, dword [dword_56EEA4]
+	mov edx, dword [graphicsCardCount]
 	xor eax, eax
 	cmp ecx, edx
 	jl loc_497233
@@ -192882,9 +193046,10 @@ loc_497233:
 	call grSstSelect
 	mov eax, 1
 	ret 4
-;sub_497220 endp
+;selectGraphicsCard endp
 
-sub_497244: ;SUBROUTINE
+;Fills byteToFloat, starts Glide, asks for the graphics cards and selects the first one. Returns their number, 0 when there is none
+initGlide: ;SUBROUTINE
 	sub esp, 4
 	xor ecx, ecx
 	xor eax, eax
@@ -192907,29 +193072,30 @@ loc_49726D:
 
 loc_497273:
 	call grGlideInit
-	push dword_56EEA4
+	push graphicsCardCount
 	call grSstQueryHardware
 	mov ecx, eax
 	test eax, eax
 	jz loc_49726D
 	push 0
-	call sub_497220
+	call selectGraphicsCard
 	mov ecx, eax
 	test eax, eax
 	jz loc_49726D
-	mov ecx, dword [dword_56EEA4]
+	mov ecx, dword [graphicsCardCount]
 	test ecx, ecx
 	jz loc_49726D
 	mov edx, 1
-	mov dword [dword_4DCFE4], edx
+	mov dword [glideState], edx
 	mov eax, ecx
 	add esp, 4
 	ret
-;sub_497244 endp
+;initGlide endp
 
-sub_4972BC: ;SUBROUTINE
+;Ends Glide when glideState is not 0 and clears that. Always returns 1
+shutDownGlide: ;SUBROUTINE
 	push ebx
-	mov edx, dword [dword_4DCFE4]
+	mov edx, dword [glideState]
 	mov ebx, 1
 	test edx, edx
 	jnz loc_4972D0
@@ -192939,14 +193105,15 @@ sub_4972BC: ;SUBROUTINE
 
 loc_4972D0:
 	call grGlideShutdown
-	mov dword [dword_4DCFE4], 0
+	mov dword [glideState], 0
 	mov eax, ebx
 	pop ebx
 	ret
-;sub_4972BC endp
+;shutDownGlide endp
 
-sub_4972FC: ;SUBROUTINE
-	test byte [dword_4DCFE4], 2
+;Closes the window of Glide when it is open (bit 1 of glideState)
+closeGlideWindow: ;SUBROUTINE
+	test byte [glideState], 2
 	jnz loc_497306
 	ret
 
@@ -192954,16 +193121,17 @@ loc_497306:
 	push edx
 	push ecx
 	call grSstWinClose
-	and byte [dword_4DCFE4], 0FDh
+	and byte [glideState], 0FDh
 	pop ecx
 	pop edx
 	ret
-;sub_4972FC endp
+;closeGlideWindow endp
 
-sub_497318: ;SUBROUTINE
+;Opens the window of Glide, closing an open one first, and sets up all drawing states. Stack = index in glideResolutions, number of colour buffers, number of auxiliary buffers (0: no depth test). Returns the answer of grSstWinOpen, 0 when it failed
+openGlideWindow: ;SUBROUTINE
 	push ebx
 	mov edx, [esp+10h]
-	call sub_4972FC
+	call closeGlideWindow
 	push edx
 	mov ecx, [esp+10h]
 	push ecx
@@ -192972,7 +193140,7 @@ sub_497318: ;SUBROUTINE
 	mov edx, [esp+18h]
 	xor eax, eax
 	push 0
-	mov al, byte byte_4DD000[edx]
+	mov al, byte glideResolutions[edx]
 	push eax
 	call getHwnd
 	push eax
@@ -193073,7 +193241,7 @@ loc_497422:
 	push edx
 	push 65h
 	call setDrawState
-	or byte [dword_4DCFE4], 2
+	or byte [glideState], 2
 	pop esi
 	mov eax, ebx
 	pop ebx
@@ -193082,7 +193250,7 @@ loc_497422:
 loc_497460:
 	xor eax, eax
 	jmp loc_497422
-;sub_497318 endp
+;openGlideWindow endp
 
 ;Allocates a texture on the 3D card, returns 0 when there is no room, on the stack: width, height, format, two unused
 createTexture: ;SUBROUTINE
@@ -193094,7 +193262,7 @@ createTexture: ;SUBROUTINE
 	mov ebp, [esp+18h]
 	mov edx, [esp+1Ch]
 	xor eax, eax
-	mov al, byte byte_4DD01D[edx]
+	mov al, byte glideTextureFormats[edx]
 	push 0
 	push eax
 	push ebp
@@ -193103,7 +193271,7 @@ createTexture: ;SUBROUTINE
 	mov ebx, eax
 	push 0
 	call grTexMaxAddress
-	sub eax, dword [dword_56EF38]
+	sub eax, dword [nextTextureAddress]
 	cmp eax, ebx
 	ja loc_4974DD
 
@@ -193127,20 +193295,20 @@ loc_4974DD:
 	mov dword [eax+8], edx
 	mov edx, [esp+1Ch]
 	xor ecx, ecx
-	mov cl, byte byte_4DD01D[edx]
+	mov cl, byte glideTextureFormats[edx]
 	mov dword [eax+0Ch], ecx
 	mov dword [eax+10h], 0
 	mov dword [eax+14h], edi
 	mov dword [eax+18h], ebp
-	mov ecx, dword [dword_56EF38]
+	mov ecx, dword [nextTextureAddress]
 	mov dword [eax+1Ch], ecx
-	mov ecx, dword [dword_4DCFF8]
+	mov ecx, dword [lastTexture]
 	mov dword [eax+24h], ecx
 	mov dword [eax+20h], 3
-	mov ecx, dword [dword_56EF38]
+	mov ecx, dword [nextTextureAddress]
 	add ecx, ebx
-	mov dword [dword_4DCFF8], eax
-	mov dword [dword_56EF38], ecx
+	mov dword [lastTexture], eax
+	mov dword [nextTextureAddress], ecx
 	mov eax, esi
 	pop ebp
 	pop edi
@@ -193197,34 +193365,36 @@ loc_49759C:
 freeAllTextures: ;SUBROUTINE
 	push 0
 	call grTexMinAddress
-	mov edx, dword [dword_4DCFF8]
-	mov dword [dword_56EF38], eax
+	mov edx, dword [lastTexture]
+	mov dword [nextTextureAddress], eax
 	test edx, edx
-	jz sub_4975E0
+	jz returnOneAfterTextures
 
 loc_4975C7:
-	mov eax, dword [dword_4DCFF8]
+	mov eax, dword [lastTexture]
 	mov edx, [eax+24h]
 	call free_
-	mov dword [dword_4DCFF8], edx
+	mov dword [lastTexture], edx
 	test edx, edx
 	jnz loc_4975C7
-	jmp sub_4975E0
+	jmp returnOneAfterTextures
 ;freeAllTextures endp
 
-sub_4975E0: ;SUBROUTINE
+;Does nothing and returns 1, the last step of freeAllTextures
+returnOneAfterTextures: ;SUBROUTINE
 	mov eax, 1
 	ret
-;sub_4975E0 endp
+;returnOneAfterTextures endp
 
-sub_4975E8: ;SUBROUTINE
+;Sets the texture that the graphics card draws with, state 1 of setDrawState, and switches the colour combining between texture and plain colour when needed. Stack = texture, 0 for none. Returns 1
+selectCardTexture: ;SUBROUTINE
 	push ebx
 	push esi
 	push ebp
 	mov eax, [esp+10h]
 	test eax, eax
 	jnz loc_497607
-	cmp dword [dword_4DD028], 0
+	cmp dword [textureCombineOn], 0
 	jnz loc_49764E
 
 loc_4975FC:
@@ -193242,7 +193412,7 @@ loc_497607:
 	push esi
 	push 0
 	call grTexSource
-	cmp dword [dword_4DD028], 1
+	cmp dword [textureCombineOn], 1
 	jz loc_4975FC
 	push 0
 	push 1
@@ -193257,7 +193427,7 @@ loc_497607:
 	push 3
 	mov ebp, 1
 	call grAlphaCombine
-	mov dword [dword_4DD028], ebp
+	mov dword [textureCombineOn], ebp
 	jmp loc_4975FC
 
 loc_49764E:
@@ -193274,13 +193444,13 @@ loc_49764E:
 	push 1
 	call grAlphaCombine
 	xor ecx, ecx
-	mov dword [dword_4DD028], ecx
+	mov dword [textureCombineOn], ecx
 	mov eax, 1
 	pop ebp
 	pop esi
 	pop ebx
 	ret 4
-;sub_4975E8 endp
+;selectCardTexture endp
 
 ;Chooses the buffer Glide draws into and sets the display mode, stack = 1 front, 2 back
 selectRenderBuffer: ;SUBROUTINE
@@ -193523,7 +193693,7 @@ loc_4978A9:
 loc_4978C3:
 	mov ebx, [esp+58h]
 	push ebx
-	call sub_4975E8
+	call selectCardTexture
 	add esp, 48h
 	pop esi
 	pop ebx
@@ -193674,18 +193844,18 @@ submitQuad: ;SUBROUTINE
 	fmul st0, st1
 	xor ebx, ebx
 	mov bl, [edx+13h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+1Ch], ecx
 	mov bl, [edx+12h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+0Ch], ecx
 	fstp dword [eax+24h]
 	fmul dword [edx+1Ch]
 	mov bl, [edx+11h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+10h], ecx
 	mov bl, [edx+10h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+14h], ecx
 	fstp dword [eax+28h]
 	fstp dword [eax+18h]
@@ -193708,18 +193878,18 @@ submitQuad: ;SUBROUTINE
 	fmul st0, st1
 	xor ebx, ebx
 	mov bl, [edx+13h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+1Ch], ecx
 	mov bl, [edx+12h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+0Ch], ecx
 	fstp dword [eax+24h]
 	fmul dword [edx+1Ch]
 	mov bl, [edx+11h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+10h], ecx
 	mov bl, [edx+10h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+14h], ecx
 	fstp dword [eax+28h]
 	fstp dword [eax+18h]
@@ -193742,18 +193912,18 @@ submitQuad: ;SUBROUTINE
 	fmul st0, st1
 	xor ebx, ebx
 	mov bl, [edx+13h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+1Ch], ecx
 	mov bl, [edx+12h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+0Ch], ecx
 	fstp dword [eax+24h]
 	fmul dword [edx+1Ch]
 	mov bl, [edx+11h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+10h], ecx
 	mov bl, [edx+10h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+14h], ecx
 	fstp dword [eax+28h]
 	fstp dword [eax+18h]
@@ -193776,18 +193946,18 @@ submitQuad: ;SUBROUTINE
 	fmul st0, st1
 	xor ebx, ebx
 	mov bl, [edx+13h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+1Ch], ecx
 	mov bl, [edx+12h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+0Ch], ecx
 	fstp dword [eax+24h]
 	fmul dword [edx+1Ch]
 	mov bl, [edx+11h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+10h], ecx
 	mov bl, [edx+10h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+14h], ecx
 	fstp dword [eax+28h]
 	fstp dword [eax+18h]
@@ -193845,18 +194015,18 @@ loc_497D93:
 	fmul st0, st1
 	xor ebx, ebx
 	mov bl, [edx+13h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+1Ch], ecx
 	mov bl, [edx+12h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+0Ch], ecx
 	fstp dword [eax+24h]
 	fmul dword [edx+1Ch]
 	mov bl, [edx+11h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+10h], ecx
 	mov bl, [edx+10h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+14h], ecx
 	fstp dword [eax+28h]
 	fstp dword [eax+18h]
@@ -193881,18 +194051,18 @@ loc_497D93:
 	fmul st0, st1
 	xor ebx, ebx
 	mov bl, [edx+13h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+1Ch], ecx
 	mov bl, [edx+12h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+0Ch], ecx
 	fstp dword [eax+24h]
 	fmul dword [edx+1Ch]
 	mov bl, [edx+11h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+10h], ecx
 	mov bl, [edx+10h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+14h], ecx
 	fstp dword [eax+28h]
 	fstp dword [eax+18h]
@@ -193917,18 +194087,18 @@ loc_497D93:
 	fmul st0, st1
 	xor ebx, ebx
 	mov bl, [edx+13h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+1Ch], ecx
 	mov bl, [edx+12h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+0Ch], ecx
 	fstp dword [eax+24h]
 	fmul dword [edx+1Ch]
 	mov bl, [edx+11h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+10h], ecx
 	mov bl, [edx+10h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+14h], ecx
 	fstp dword [eax+28h]
 	fstp dword [eax+18h]
@@ -193953,18 +194123,18 @@ loc_497D93:
 	fmul st0, st1
 	xor ebx, ebx
 	mov bl, [edx+13h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+1Ch], ecx
 	mov bl, [edx+12h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+0Ch], ecx
 	fstp dword [eax+24h]
 	fmul dword [edx+1Ch]
 	mov bl, [edx+11h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+10h], ecx
 	mov bl, [edx+10h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+14h], ecx
 	fstp dword [eax+28h]
 	fstp dword [eax+18h]
@@ -194017,18 +194187,18 @@ submitTriangle: ;SUBROUTINE
 	fmul st0, st1
 	xor ebx, ebx
 	mov bl, [edx+13h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+1Ch], ecx
 	mov bl, [edx+12h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+0Ch], ecx
 	fstp dword [eax+24h]
 	fmul dword [edx+1Ch]
 	mov bl, [edx+11h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+10h], ecx
 	mov bl, [edx+10h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+14h], ecx
 	fstp dword [eax+28h]
 	fstp dword [eax+18h]
@@ -194051,18 +194221,18 @@ submitTriangle: ;SUBROUTINE
 	fmul st0, st1
 	xor ebx, ebx
 	mov bl, [edx+13h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+1Ch], ecx
 	mov bl, [edx+12h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+0Ch], ecx
 	fstp dword [eax+24h]
 	fmul dword [edx+1Ch]
 	mov bl, [edx+11h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+10h], ecx
 	mov bl, [edx+10h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+14h], ecx
 	fstp dword [eax+28h]
 	fstp dword [eax+18h]
@@ -194085,18 +194255,18 @@ submitTriangle: ;SUBROUTINE
 	fmul st0, st1
 	xor ebx, ebx
 	mov bl, [edx+13h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+1Ch], ecx
 	mov bl, [edx+12h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+0Ch], ecx
 	fstp dword [eax+24h]
 	fmul dword [edx+1Ch]
 	mov bl, [edx+11h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+10h], ecx
 	mov bl, [edx+10h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+14h], ecx
 	fstp dword [eax+28h]
 	fstp dword [eax+18h]
@@ -194112,7 +194282,8 @@ submitTriangle: ;SUBROUTINE
 	ret 0Ch
 ;submitTriangle endp
 
-sub_498EE0: ;SUBROUTINE
+;Hands a line to Glide with the same change of the corners as submitTriangle. Stack = two vertices of 20h bytes: x, y, depth, 1/w, colour in four bytes, s, t
+submitLine: ;SUBROUTINE
 	push ebx
 	sub esp, 78h
 	mov edx, [esp+84h]
@@ -194134,18 +194305,18 @@ sub_498EE0: ;SUBROUTINE
 	fmul st0, st1
 	xor ebx, ebx
 	mov bl, [edx+13h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+1Ch], ecx
 	mov bl, [edx+12h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+0Ch], ecx
 	fstp dword [eax+24h]
 	fmul dword [edx+1Ch]
 	mov bl, [edx+11h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+10h], ecx
 	mov bl, [edx+10h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+14h], ecx
 	fstp dword [eax+28h]
 	fstp dword [eax+18h]
@@ -194168,18 +194339,18 @@ sub_498EE0: ;SUBROUTINE
 	fmul st0, st1
 	xor ebx, ebx
 	mov bl, [edx+13h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+1Ch], ecx
 	mov bl, [edx+12h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+0Ch], ecx
 	fstp dword [eax+24h]
 	fmul dword [edx+1Ch]
 	mov bl, [edx+11h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+10h], ecx
 	mov bl, [edx+10h]
-	mov ecx, dword dword_56E9E0[ebx*4]
+	mov ecx, dword byteToFloat[ebx*4]
 	mov [eax+14h], ecx
 	fstp dword [eax+28h]
 	fstp dword [eax+18h]
@@ -194191,15 +194362,17 @@ sub_498EE0: ;SUBROUTINE
 	add esp, 78h
 	pop ebx
 	ret 8
-;sub_498EE0 endp
+;submitLine endp
 
-sub_499540: ;SUBROUTINE
+;Converts a row between two formats of 4 bits per pixel: copies it. eax = source, edx = destination, ebx = number of pixels
+copyPixelRow4Bit: ;SUBROUTINE
 	inc ebx
 	sar ebx, 1
 	jmp copyMemory
-;sub_499540 endp
+;copyPixelRow4Bit endp
 
-sub_49954C: ;SUBROUTINE
+;Converts a row of 8-bit pixels to 4 bits, keeps the low half of each, the left pixel of a pair goes into the low half of the byte. eax = source, edx = destination, ebx = number of pixels
+convertRow8To4: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -194250,9 +194423,10 @@ loc_49958C:
 	and cl, 0Fh
 	and ecx, 0FFh
 	jmp loc_499577
-;sub_49954C endp
+;convertRow8To4 endp
 
-sub_4995A4: ;SUBROUTINE
+;Converts a row of 4-bit pixels to 8 bits, the low half of a byte is the left pixel. eax = source, edx = destination, ebx = number of pixels
+convertRow4To8: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -194296,9 +194470,10 @@ loc_4995D3:
 	pop esi
 	pop ecx
 	ret
-;sub_4995A4 endp
+;convertRow4To8 endp
 
-sub_4995EC: ;SUBROUTINE
+;Converts a row of 16-bit pixels (565) to palette numbers, through rgbToPaletteTable or, when that is 0, with rgbToPixel. eax = source, edx = destination, ebx = number of pixels
+convertRow565ToPalette: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -194387,9 +194562,10 @@ loc_49966A:
 	pop esi
 	pop ecx
 	ret
-;sub_4995EC endp
+;convertRow565ToPalette endp
 
-sub_4996BC: ;SUBROUTINE
+;Converts a row of 32-bit pixels to 15 bits with the top bit set, pixels with an alpha below 40h become 0. eax = source, edx = destination, ebx = number of pixels
+convertRow32To1555Keyed: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -194439,9 +194615,10 @@ loc_4996EC:
 loc_499715:
 	mov eax, ebx
 	jmp loc_4996D8
-;sub_4996BC endp
+;convertRow32To1555Keyed endp
 
-sub_49971C: ;SUBROUTINE
+;Converts a row of 32-bit pixels to 15 bits with the top bit set, only the value 0 stays 0. eax = source, edx = destination, ebx = number of pixels
+convertRow32To1555: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -194482,14 +194659,16 @@ loc_499768:
 	pop esi
 	pop ecx
 	ret
-;sub_49971C endp
+;convertRow32To1555 endp
 
-sub_499770: ;SUBROUTINE
+;Converts a row between two equal formats of 2 bytes per pixel: copies it. eax = source, edx = destination, ebx = number of pixels
+copyPixelRow16Bit: ;SUBROUTINE
 	add ebx, ebx
 	jmp copyMemory
-;sub_499770 endp
+;copyPixelRow16Bit endp
 
-sub_499778: ;SUBROUTINE
+;Copies the low word of each 32-bit pixel, which drops the alpha byte of shape type 2Ch. eax = source, edx = destination, ebx = number of pixels
+convertRowAlpha565To565: ;SUBROUTINE
 	push ecx
 	push esi
 	mov esi, ebx
@@ -194510,9 +194689,10 @@ loc_499794:
 	pop esi
 	pop ecx
 	ret
-;sub_499778 endp
+;convertRowAlpha565To565 endp
 
-sub_499798: ;SUBROUTINE
+;Converts a row of 32-bit pixels to 16 bits (565): pixels with an alpha below 40h become 0, all others at least 1. eax = source, edx = destination, ebx = number of pixels
+convertRow32To565Keyed: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -194561,9 +194741,10 @@ loc_4997C8:
 	jnz loc_4997B4
 	mov eax, 1
 	jmp loc_4997B4
-;sub_499798 endp
+;convertRow32To565Keyed endp
 
-sub_4997F8: ;SUBROUTINE
+;Converts a row of 32-bit pixels to 16 bits (565), the alpha is ignored. eax = source, edx = destination, ebx = number of pixels
+convertRow32To565: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -194600,9 +194781,10 @@ loc_49983C:
 	pop esi
 	pop ecx
 	ret
-;sub_4997F8 endp
+;convertRow32To565 endp
 
-sub_499844: ;SUBROUTINE
+;Converts a row of 32-bit pixels to 16 bits with 4 bits each of alpha, red, green and blue. eax = source, edx = destination, ebx = number of pixels
+convertRow32To4444: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -194647,9 +194829,10 @@ loc_4998A0:
 	pop esi
 	pop ecx
 	ret
-;sub_499844 endp
+;convertRow32To4444 endp
 
-sub_4998A8: ;SUBROUTINE
+;Converts a row of 32-bit pixels to shape type 2Ch: alpha stays in the top byte, the colour becomes a 16-bit one (565) in the low word. eax = source, edx = destination, ebx = number of pixels
+convertRow32ToAlpha565: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -194692,14 +194875,15 @@ loc_4998F8:
 	pop esi
 	pop ecx
 	ret
-;sub_4998A8 endp
+;convertRow32ToAlpha565 endp
 
-sub_499900: ;SUBROUTINE
+;Converts a row of palette numbers to 24-bit pixels with the palette in rowPalette. eax = source, edx = destination, ebx = number of pixels
+convertRow8To24: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
 	push ebp
-	mov ebp, dword [off_4DD044]
+	mov ebp, dword [rowPalette]
 	mov ecx, eax
 	mov edi, ebx
 	xor esi, esi
@@ -194724,15 +194908,16 @@ loc_499914:
 	jl loc_499914
 
 loc_49993C:
-	mov dword [off_4DD044], ebp
+	mov dword [rowPalette], ebp
 	pop ebp
 	pop edi
 	pop esi
 	pop ecx
 	ret
-;sub_499900 endp
+;convertRow8To24 endp
 
-sub_499948: ;SUBROUTINE
+;Converts a row of 16-bit pixels (565) to 24 bits. eax = source, edx = destination, ebx = number of pixels
+convertRow565To24: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -194777,9 +194962,10 @@ loc_4999A8:
 	pop esi
 	pop ecx
 	ret
-;sub_499948 endp
+;convertRow565To24 endp
 
-sub_4999B0: ;SUBROUTINE
+;Converts a row between two formats of 24 bits per pixel: copies it. eax = source, edx = destination, ebx = number of pixels
+copyPixelRow24Bit: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	lea eax, 0[ebx*4]
@@ -194789,9 +194975,10 @@ sub_4999B0: ;SUBROUTINE
 	call copyMemory
 	pop ecx
 	ret
-;sub_4999B0 endp
+;copyPixelRow24Bit endp
 
-sub_4999C8: ;SUBROUTINE
+;Converts a row of 32-bit pixels to 24 bits, the alpha is dropped. eax = source, edx = destination, ebx = number of pixels
+convertRow32To24: ;SUBROUTINE
 	push ecx
 	push esi
 	sub esp, 0Ch
@@ -194827,9 +195014,10 @@ loc_499A10:
 	pop esi
 	pop ecx
 	ret
-;sub_4999C8 endp
+;convertRow32To24 endp
 
-sub_499A18: ;SUBROUTINE
+;Converts a row of 15-bit pixels to 32 bits with full alpha, pixels equal to transparentPixelValue become 0. eax = source, edx = destination, ebx = number of pixels
+convertRow555To32: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -194844,7 +195032,7 @@ sub_499A18: ;SUBROUTINE
 
 loc_499A2D:
 	mov ax, [ecx]
-	mov ebp, dword [dword_4DD03C]
+	mov ebp, dword [transparentPixelValue]
 	and eax, 0FFFFh
 	cmp eax, ebp
 	jz loc_499A7D
@@ -194882,9 +195070,10 @@ loc_499A75:
 loc_499A7D:
 	mov dword [edx], 0
 	jmp loc_499A67
-;sub_499A18 endp
+;convertRow555To32 endp
 
-sub_499A88: ;SUBROUTINE
+;Converts a row of 16-bit pixels (565) to 32 bits with full alpha, pixels equal to transparentPixelValue become 0. eax = source, edx = destination, ebx = number of pixels
+convertRow565To32: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -194899,7 +195088,7 @@ sub_499A88: ;SUBROUTINE
 
 loc_499A9F:
 	mov ax, [ecx]
-	mov ebp, dword [dword_4DD03C]
+	mov ebp, dword [transparentPixelValue]
 	and eax, 0FFFFh
 	cmp eax, ebp
 	jz loc_499AF7
@@ -194940,9 +195129,10 @@ loc_499AEF:
 loc_499AF7:
 	mov dword [edx], 0
 	jmp loc_499AE0
-;sub_499A88 endp
+;convertRow565To32 endp
 
-sub_499B00: ;SUBROUTINE
+;Converts a row of 16-bit pixels with 4 bits each of alpha, red, green and blue to 32 bits. eax = source, edx = destination, ebx = number of pixels
+convertRow4444To32: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -195005,9 +195195,10 @@ loc_499B80:
 	pop esi
 	pop ecx
 	ret
-;sub_499B00 endp
+;convertRow4444To32 endp
 
-sub_499B88: ;SUBROUTINE
+;Converts a row of shape type 2Ch (alpha in the top byte, 565 colour in the low word) to 32-bit pixels. eax = source, edx = destination, ebx = number of pixels
+convertRowAlpha565To32: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -195055,9 +195246,10 @@ loc_499BF4:
 	pop esi
 	pop ecx
 	ret
-;sub_499B88 endp
+;convertRowAlpha565To32 endp
 
-sub_499BFC: ;SUBROUTINE
+;Converts a row of 24-bit pixels to 32 bits with full alpha. eax = source, edx = destination, ebx = number of pixels
+convertRow24To32: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -195095,14 +195287,16 @@ loc_499C40:
 	pop esi
 	pop ecx
 	ret
-;sub_499BFC endp
+;convertRow24To32 endp
 
-sub_499C48: ;SUBROUTINE
+;Converts a row between two equal formats of 4 bytes per pixel: copies it. eax = source, edx = destination, ebx = number of pixels
+copyPixelRow32Bit: ;SUBROUTINE
 	shl ebx, 2
 	jmp copyMemory
-;sub_499C48 endp
+;copyPixelRow32Bit endp
 
-sub_499C98: ;SUBROUTINE
+;Gives the row or column of a shape type in the tables rowConverters and rowConverterResults. eax = type. Returns 0: 4 bits, 1: 8 bits, 2: 15 bits, 3: 565, 4: 24 bits, 5: 32 bits, 6: 4444, 7: 15 bits with red and blue swapped (42h), -1 for other types
+getPixelFormatIndex: ;SUBROUTINE
 	cmp eax, 78h
 	jnb loc_499CAC
 	cmp eax, 42h
@@ -195168,16 +195362,17 @@ loc_499C80:
 loc_499C89:
 	mov eax, 2
 	ret
-;sub_499C98 endp
+;getPixelFormatIndex endp
 
-sub_499CF8: ;SUBROUTINE
+;Gives the palette of a shape in 32-bit colours: its own one of type 2Ah, a converted one in the buffer, or drawPalette when the shape has none. eax = shape, edx = buffer for 100h colours. Returns the address
+getShapePalette32: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
 	push edi
 	sub esp, 200h
 	mov ecx, edx
-	call sub_49E520
+	call findShapePalette
 	mov edi, drawPalette
 	mov edx, eax
 	test eax, eax
@@ -195223,42 +195418,42 @@ loc_499D6D:
 	mov ebx, ecx
 	mov edx, eax
 	mov eax, esi
-	call sub_4ADBB4
+	call convertPalette24To32
 	jmp loc_499D5C
 
 loc_499D7A:
 	mov ebx, esi
 	mov edx, ecx
-	call sub_499A88
+	call convertRow565To32
 	jmp loc_499D5C
 
 loc_499D85:
 	mov ebx, esi
 	mov edx, ecx
-	call sub_499A18
+	call convertRow555To32
 	jmp loc_499D5C
 
 loc_499D90:
 	mov ebx, esi
 	mov edx, ecx
-	call sub_499B88
+	call convertRowAlpha565To32
 	jmp loc_499D5C
 
 loc_499D9B:
 	mov ebx, ecx
 	mov edx, eax
 	mov eax, esi
-	call sub_4ADAC0
+	call convertPalette18To32
 	jmp loc_499D5C
 
 loc_499DA8:
 	mov ebx, 100h
 	mov edx, esp
-	call sub_4A6B94
+	call swapRedBlueRow555
 	mov ebx, 100h
 	mov eax, esp
 	mov edx, ecx
-	call sub_499A18
+	call convertRow555To32
 	mov eax, edi
 	add esp, 200h
 	pop edi
@@ -195266,16 +195461,17 @@ loc_499DA8:
 	pop ecx
 	pop ebx
 	ret
-;sub_499CF8 endp
+;getShapePalette32 endp
 
-sub_499DD0: ;SUBROUTINE
+;Gives the palette of a shape in 16-bit colours (565): its own one of type 29h, or a converted one in the buffer, from drawPalette when the shape has none. Palettes of type 2Dh and 23h come out in another format. eax = shape, edx = buffer for 100h colours. Returns the address
+getShapePalette565: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
 	push edi
 	sub esp, 400h
 	mov ecx, edx
-	call sub_49E520
+	call findShapePalette
 	mov edx, eax
 	test eax, eax
 	jz loc_499E9F
@@ -195320,42 +195516,42 @@ loc_499E43:
 	mov ebx, esp
 	mov edx, eax
 	mov eax, esi
-	call sub_4ADBB4
+	call convertPalette24To32
 	mov eax, esp
 
 loc_499E50:
 	mov ebx, esi
 	mov edx, ecx
-	call sub_499798
+	call convertRow32To565Keyed
 	jmp loc_499E32
 
 loc_499E5B:
 	mov ebx, esi
 	mov edx, ecx
-	call sub_499778
+	call convertRowAlpha565To565
 	jmp loc_499E32
 
 loc_499E66:
 	mov ebx, esi
 	mov edx, ecx
-	call sub_499A18
+	call convertRow555To32
 	jmp loc_499E32
 
 loc_499E71:
 	mov ebx, esp
 	mov edx, eax
 	mov eax, esi
-	call sub_4ADAC0
+	call convertPalette18To32
 	mov eax, esp
 	mov ebx, esi
 	mov edx, ecx
-	call sub_499798
+	call convertRow32To565Keyed
 	jmp loc_499E32
 
 loc_499E89:
 	mov ebx, esi
 	mov edx, ecx
-	call sub_4A6B94
+	call swapRedBlueRow555
 	mov eax, edi
 	add esp, 400h
 	pop edi
@@ -195368,7 +195564,7 @@ loc_499E9F:
 	mov ebx, 100h
 	mov eax, drawPalette
 	mov edx, ecx
-	call sub_499798
+	call convertRow32To565Keyed
 	mov edi, ecx
 	mov eax, edi
 	add esp, 400h
@@ -195377,16 +195573,17 @@ loc_499E9F:
 	pop ecx
 	pop ebx
 	ret
-;sub_499DD0 endp
+;getShapePalette565 endp
 
-sub_499EC0: ;SUBROUTINE
+;Gives the palette of a shape with alpha in the top byte and a 565 colour in the low word: its own one of type 2Ch, or a converted one in the buffer, from drawPalette when the shape has none. eax = shape, edx = buffer for 100h colours. Returns the address
+getShapePaletteAlpha565: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
 	push edi
 	sub esp, 400h
 	mov esi, edx
-	call sub_49E520
+	call findShapePalette
 	mov edx, eax
 	test eax, eax
 	jz loc_499FBC
@@ -195431,58 +195628,58 @@ loc_499F34:
 	mov ebx, esp
 	mov edx, eax
 	mov eax, ecx
-	call sub_4ADBB4
+	call convertPalette24To32
 	mov eax, esp
 	mov ebx, ecx
 	mov edx, esi
-	call sub_4998A8
+	call convertRow32ToAlpha565
 	jmp loc_499F23
 
 loc_499F4C:
 	mov edx, esp
 	mov ebx, ecx
-	call sub_499A88
+	call convertRow565To32
 	mov eax, esp
 	mov ebx, ecx
 	mov edx, esi
-	call sub_4998A8
+	call convertRow32ToAlpha565
 	jmp loc_499F23
 
 loc_499F62:
 	mov edx, esp
 	mov ebx, ecx
-	call sub_499A18
+	call convertRow555To32
 	mov eax, esp
 
 loc_499F6D:
 	mov ebx, ecx
 	mov edx, esi
-	call sub_4998A8
+	call convertRow32ToAlpha565
 	jmp loc_499F23
 
 loc_499F78:
 	mov ebx, esp
 	mov edx, eax
 	mov eax, ecx
-	call sub_4ADAC0
+	call convertPalette18To32
 	mov eax, esp
 	mov ebx, ecx
 	mov edx, esi
-	call sub_4998A8
+	call convertRow32ToAlpha565
 	jmp loc_499F23
 
 loc_499F90:
 	mov ebx, ecx
 	mov edx, esi
-	call sub_4A6B94
+	call swapRedBlueRow555
 	mov edx, esp
 	mov ebx, ecx
 	mov eax, esi
-	call sub_499A88
+	call convertRow565To32
 	mov eax, esp
 	mov ebx, ecx
 	mov edx, esi
-	call sub_4998A8
+	call convertRow32ToAlpha565
 	mov eax, edi
 	add esp, 400h
 	pop edi
@@ -195495,7 +195692,7 @@ loc_499FBC:
 	mov ebx, 100h
 	mov eax, drawPalette
 	mov edx, esi
-	call sub_4998A8
+	call convertRow32ToAlpha565
 	mov edi, esi
 	mov eax, edi
 	add esp, 400h
@@ -195504,9 +195701,10 @@ loc_499FBC:
 	pop ecx
 	pop ebx
 	ret
-;sub_499EC0 endp
+;getShapePaletteAlpha565 endp
 
-sub_499FDC: ;SUBROUTINE
+;Finds the routine that converts a row of a shape directly to another shape type, and prepares rowPalette and conversionPalette for a shape of up to 8 bits. eax = shape, edx = type, ebx = not 0: pixels with a low alpha become 0. Returns the routine, 0 when there is no direct way
+chooseRowConverter: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -195517,13 +195715,13 @@ sub_499FDC: ;SUBROUTINE
 	mov ebx, [eax]
 	and ebx, 0FFh
 	mov eax, ebx
-	call sub_499C98
+	call getPixelFormatIndex
 	lea ecx, 0[eax*8]
 	mov eax, edx
-	call sub_499C98
+	call getPixelFormatIndex
 	add ecx, eax
 	xor eax, eax
-	mov al, byte byte_4DD248[ecx]
+	mov al, byte rowConverterResults[ecx]
 	xor ebp, ebp
 	mov [esp], eax
 	cmp edx, eax
@@ -195531,23 +195729,23 @@ sub_499FDC: ;SUBROUTINE
 	cmp dword [esp+4], 0
 	jnz loc_49A070
 	mov eax, ebx
-	call sub_499C98
+	call getPixelFormatIndex
 	lea ecx, 0[eax*8]
 	mov eax, edx
-	call sub_499C98
+	call getPixelFormatIndex
 	add eax, ecx
-	mov ebp, dword off_4DD148[eax*4]
+	mov ebp, dword rowConverters[eax*4]
 
 loc_49A03E:
 	mov eax, edi
 	mov eax, [eax]
 	and eax, 7Fh
-	mov al, byte byte_4DD7B0[eax]
+	mov al, byte shapeTypeBits[eax]
 	mov ecx, eax
 	mov eax, esp
 	mov eax, [eax]
 	and eax, 7Fh
-	mov al, byte byte_4DD7B0[eax]
+	mov al, byte shapeTypeBits[eax]
 	mov esi, eax
 	cmp ecx, 8
 	jg loc_49A066
@@ -195565,21 +195763,21 @@ loc_49A066:
 
 loc_49A070:
 	mov eax, ebx
-	call sub_499C98
+	call getPixelFormatIndex
 	lea ecx, 0[eax*8]
 	mov eax, edx
-	call sub_499C98
+	call getPixelFormatIndex
 	add eax, ecx
-	mov ebp, dword off_4DD048[eax*4]
+	mov ebp, dword rowConvertersKeyed[eax*4]
 	jmp loc_49A03E
 
 loc_49A090:
-	mov edx, word_56EF3C
+	mov edx, conversionPalette
 	mov eax, edi
 	mov ebx, 1
-	call sub_499CF8
+	call getShapePalette32
 	mov edi, [esp+4]
-	mov dword [off_4DD044], eax
+	mov dword [rowPalette], eax
 	shl ebx, cl
 	test edi, edi
 	jz loc_49A0E2
@@ -195587,8 +195785,8 @@ loc_49A090:
 	jz loc_49A0CE
 	cmp esi, 10h
 	jnz loc_49A066
-	mov edx, word_56EF3C
-	call sub_499798
+	mov edx, conversionPalette
+	call convertRow32To565Keyed
 	mov eax, ebp
 	add esp, 8
 	pop ebp
@@ -195598,8 +195796,8 @@ loc_49A090:
 	ret
 
 loc_49A0CE:
-	mov edx, word_56EF3C
-	call sub_4996BC
+	mov edx, conversionPalette
+	call convertRow32To1555Keyed
 	mov eax, ebp
 	add esp, 8
 	pop ebp
@@ -195613,8 +195811,8 @@ loc_49A0E2:
 	jz loc_49A104
 	cmp esi, 10h
 	jnz loc_49A066
-	mov edx, word_56EF3C
-	call sub_4997F8
+	mov edx, conversionPalette
+	call convertRow32To565
 	mov eax, ebp
 	add esp, 8
 	pop ebp
@@ -195624,8 +195822,8 @@ loc_49A0E2:
 	ret
 
 loc_49A104:
-	mov edx, word_56EF3C
-	call sub_49971C
+	mov edx, conversionPalette
+	call convertRow32To1555
 	mov eax, ebp
 	add esp, 8
 	pop ebp
@@ -195633,9 +195831,10 @@ loc_49A104:
 	pop esi
 	pop ecx
 	ret
-;sub_499FDC endp
+;chooseRowConverter endp
 
-sub_49A118: ;SUBROUTINE
+;Makes a copy of a shape in another pixel format, in up to ten steps when there is no direct way. eax = shape, edx = shape type, ebx = not 0: use drawPalette instead of the palette of the shape, ecx = not 0: pixels with a low alpha become 0. Returns the new shape, a memory block
+convertShape: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -195644,7 +195843,7 @@ sub_49A118: ;SUBROUTINE
 	mov [esp+3Ch], edx
 	mov [esp+2Ch], ebx
 	mov [esp+30h], ecx
-	call sub_49E520
+	call findShapePalette
 	mov ecx, 0Ah
 	xor edx, edx
 	mov [esp+24h], eax
@@ -195656,35 +195855,35 @@ loc_49A144:
 	jnz loc_49A3CF
 	mov eax, [edi]
 	and eax, 0FFh
-	call sub_499C98
+	call getPixelFormatIndex
 	lea edx, 0[eax*8]
 	mov eax, [esp+3Ch]
-	call sub_499C98
+	call getPixelFormatIndex
 	add eax, edx
-	mov eax, dword off_4DD148[eax*4]
+	mov eax, dword rowConverters[eax*4]
 
 loc_49A174:
 	mov [esp+4Ch], eax
 	mov eax, [edi]
 	and eax, 0FFh
-	call sub_499C98
+	call getPixelFormatIndex
 	lea edx, 0[eax*8]
 	mov eax, [esp+3Ch]
-	call sub_499C98
+	call getPixelFormatIndex
 	add edx, eax
 	xor eax, eax
-	mov al, byte byte_4DD248[edx]
+	mov al, byte rowConverterResults[edx]
 	mov [esp+20h], eax
 	mov eax, edi
 	mov eax, [eax]
 	and eax, 7Fh
-	mov al, byte byte_4DD7B0[eax]
+	mov al, byte shapeTypeBits[eax]
 	mov ecx, eax
 	mov [esp+28h], eax
 	lea eax, [esp+20h]
 	mov eax, [eax]
 	and eax, 7Fh
-	mov al, byte byte_4DD7B0[eax]
+	mov al, byte shapeTypeBits[eax]
 	mov ebx, eax
 	mov [esp+44h], eax
 	inc eax
@@ -195697,7 +195896,7 @@ loc_49A174:
 	sar eax, 10h
 	mov [esp+54h], eax
 	mov eax, edi
-	call sub_4A96A0
+	call getShapeRowBytes
 	mov [esp+48h], eax
 	mov eax, [esp+50h]
 	imul eax, edx
@@ -195720,16 +195919,16 @@ loc_49A174:
 	xor ecx, ecx
 
 loc_49A228:
-	movzx esi, byte byte_4DD5E8[eax]
+	movzx esi, byte unchangedPaletteIndex[eax]
 	add ecx, 4
 	mov esi, dword drawPalette[esi*4]
 	inc eax
-	mov dword dword_56EF38[ecx], esi
+	mov dword nextTextureAddress[ecx], esi
 	cmp eax, ebx
 	jl loc_49A228
 
 loc_49A244:
-	mov dword [off_4DD044], word_56EF3C
+	mov dword [rowPalette], conversionPalette
 
 loc_49A24E:
 	cmp dword [esp+30h], 0
@@ -195737,9 +195936,9 @@ loc_49A24E:
 	mov eax, [esp+44h]
 	cmp eax, 0Fh
 	jnz loc_49A411
-	mov edx, word_56EF3C
-	mov eax, dword [off_4DD044]
-	call sub_4996BC
+	mov edx, conversionPalette
+	mov eax, dword [rowPalette]
+	call convertRow32To1555Keyed
 
 loc_49A275:
 	xor ecx, ecx
@@ -195863,27 +196062,27 @@ loc_49A3C6:
 loc_49A3CF:
 	mov eax, [edi]
 	and eax, 0FFh
-	call sub_499C98
+	call getPixelFormatIndex
 	lea edx, 0[eax*8]
 	mov eax, [esp+3Ch]
-	call sub_499C98
+	call getPixelFormatIndex
 	add eax, edx
-	mov eax, dword off_4DD048[eax*4]
+	mov eax, dword rowConvertersKeyed[eax*4]
 	jmp loc_49A174
 
 loc_49A3F9:
-	mov edx, word_56EF3C
+	mov edx, conversionPalette
 	mov eax, [esp+24h]
-	call sub_499CF8
-	mov dword [off_4DD044], eax
+	call getShapePalette32
+	mov dword [rowPalette], eax
 	jmp loc_49A24E
 
 loc_49A411:
 	cmp eax, 10h
 	jnz loc_49A275
-	mov edx, word_56EF3C
-	mov eax, dword [off_4DD044]
-	call sub_499798
+	mov edx, conversionPalette
+	mov eax, dword [rowPalette]
+	call convertRow32To565Keyed
 	jmp loc_49A275
 
 loc_49A42E:
@@ -195892,19 +196091,20 @@ loc_49A42E:
 	jz loc_49A454
 	cmp ecx, 10h
 	jnz loc_49A275
-	mov edx, word_56EF3C
-	mov eax, dword [off_4DD044]
-	call sub_4997F8
+	mov edx, conversionPalette
+	mov eax, dword [rowPalette]
+	call convertRow32To565
 	jmp loc_49A275
 
 loc_49A454:
-	mov edx, word_56EF3C
-	mov eax, dword [off_4DD044]
-	call sub_49971C
+	mov edx, conversionPalette
+	mov eax, dword [rowPalette]
+	call convertRow32To1555
 	jmp loc_49A275
-;sub_49A118 endp
+;convertShape endp
 
-sub_49A4A0: ;SUBROUTINE
+;Draws a shape into the current draw buffer in any size, by nearest pixel and clipped, converted to the format of the buffer first when needed. A negative size mirrors it. eax = shape, edx = x, ebx = y, ecx = width, stack = height
+drawShapeScaled: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -195932,20 +196132,20 @@ sub_49A4A0: ;SUBROUTINE
 	jz loc_49A522
 	cmp dword [cpuHasMmx], 0
 	jz loc_49A5BB
-	mov dword [esp+21Ch], sub_4A9240
+	mov dword [esp+21Ch], stretchShapeRowMmx
 
 loc_49A522:
 	mov edx, [esp+210h]
 	xor eax, eax
 	mov edx, [edx]
-	mov al, byte [byte_4DB25D]
+	mov al, byte [drawPixelType]
 	and edx, 0FFh
 	cmp edx, eax
 	jz loc_49A588
 	mov eax, [esp+210h]
 	mov eax, [eax]
 	and eax, 7Fh
-	mov al, byte byte_4DD7B0[eax]
+	mov al, byte shapeTypeBits[eax]
 	cmp eax, 8
 	jnz loc_49A5CB
 	cmp byte [drawBitsPerPixel], 10h
@@ -195953,10 +196153,10 @@ loc_49A522:
 	mov edx, esp
 	mov eax, [esp+210h]
 	mov ebx, 200h
-	call sub_499DD0
-	mov edx, word_56EF3C
+	call getShapePalette565
+	mov edx, conversionPalette
 	call copyMemory
-	mov dword [esp+21Ch], sub_4A90FE
+	mov dword [esp+21Ch], stretchShapeRowPalette16
 
 loc_49A588:
 	cmp ebp, dword [clipRight]
@@ -195981,7 +196181,7 @@ loc_49A5AF:
 	ret 4
 
 loc_49A5BB:
-	mov dword [esp+21Ch], sub_4A951A
+	mov dword [esp+21Ch], stretchShapeRowFamilySix
 	jmp loc_49A522
 
 loc_49A5CB:
@@ -195989,8 +196189,8 @@ loc_49A5CB:
 	xor edx, edx
 	xor ecx, ecx
 	xor ebx, ebx
-	mov dl, byte [byte_4DB25D]
-	call sub_49A118
+	mov dl, byte [drawPixelType]
+	call convertShape
 	mov [esp+204h], eax
 	mov [esp+210h], eax
 	jmp loc_49A588
@@ -196022,7 +196222,7 @@ loc_49A62D:
 	mov eax, [esp+210h]
 	mov edx, [esp+208h]
 	mov ecx, [esp+220h]
-	call sub_4A96A0
+	call getShapeRowBytes
 	shl edx, 10h
 	mov [esp+214h], eax
 	mov eax, edx
@@ -196105,10 +196305,10 @@ loc_49A741:
 	shl eax, 2
 	mov [esp+200h], eax
 	mov ebx, [esp+200h]
-	mov eax, dword [dword_4DB26C]
+	mov eax, dword [currentDrawBufferRows]
 	shl ebp, 2
 	add ebx, eax
-	mov eax, dword [dword_4DB270]
+	mov eax, dword [currentDrawBufferColumns]
 	add eax, ebp
 	mov ebp, [ebx]
 	mov ebx, [eax]
@@ -196116,7 +196316,7 @@ loc_49A741:
 	add ebp, ebx
 	test eax, eax
 	jnz loc_49A786
-	mov dword [esp+21Ch], sub_4A8F65
+	mov dword [esp+21Ch], stretchShapeRow
 
 loc_49A786:
 	mov eax, [esp+220h]
@@ -196124,13 +196324,13 @@ loc_49A786:
 	mov ebx, [esp+20Ch]
 	push ebx
 	push 0
-	mov eax, dword_5B4F64
+	mov eax, stretchPixelNumbers
 	xor ebx, ebx
-	call sub_4A9700
+	call fillStretchTable
 	mov eax, [esp+210h]
-	mov edx, dword_5B4F64
+	mov edx, stretchPixelNumbers
 	add eax, 10h
-	call sub_4A8C8C
+	call setStretchSource
 
 loc_49A7BA:
 	dec esi
@@ -196146,7 +196346,7 @@ loc_49A7BA:
 	push ebp
 	call dword [esp+228h]
 	add esp, 0Ch
-	mov ebx, dword [dword_4DB268]
+	mov ebx, dword [currentDrawBufferRowBytes]
 	mov eax, [esp+218h]
 	add ebp, ebx
 	add edi, eax
@@ -196183,12 +196383,13 @@ loc_49A831:
 	pop edi
 	pop esi
 	ret 4
-;sub_49A4A0 endp
+;drawShapeScaled endp
 
-sub_49A978: ;SUBROUTINE
+;Converts a row of a YUV picture to 15 or 16 bits per pixel. Each source dword holds two pixels: red and blue difference in the bytes 0 and 1, brightness of the right and left pixel in 2 and 3, 7 bits each. eax = source, edx = destination, ebx = number of dwords. Never used: its only caller drawYCbCrPicture is not called from anywhere
+convertYuvRow: ;SUBROUTINE
 	push ecx
 	push esi
-	mov dword [dword_4DD288], ebx
+	mov dword [yuvDwordsLeft], ebx
 	mov esi, eax
 	push edi
 	push ebp
@@ -196201,10 +196402,10 @@ loc_49A984:
 	shr edi, 18h
 	and eax, 0FF00h
 	shr eax, 8
-	mov ebp, dword dword_56E7C8[ebx*4]
-	mov edi, dword dword_56E3C8[edi*4]
+	mov ebp, dword yuvRedDifferenceTable[ebx*4]
+	mov edi, dword yuvBrightnessTable[edi*4]
 	add esi, 4
-	mov eax, dword dword_56E5C8[eax*4]
+	mov eax, dword yuvBlueDifferenceTable[eax*4]
 	add edi, ebp
 	add ebp, eax
 	add eax, edi
@@ -196214,12 +196415,12 @@ loc_49A984:
 	and ecx, 0FF800h
 	shr ecx, 0Bh
 	and edi, 1FFh
-	mov eax, dword dword_56DF00[eax*4]
+	mov eax, dword yuvRedPixels[eax*4]
 	mov bl, [esi-2]
-	mov ecx, dword dword_56DAE8[ecx*4]
-	mov edi, dword dword_56D560[edi*4]
+	mov ecx, dword yuvGreenPixels[ecx*4]
+	mov edi, dword yuvBluePixels[edi*4]
 	add eax, ecx
-	mov ebx, dword dword_56E3C8[ebx*4]
+	mov ebx, dword yuvBrightnessTable[ebx*4]
 	add eax, edi
 	add ebx, ebp
 	mov ebp, eax
@@ -196229,17 +196430,17 @@ loc_49A984:
 	shr eax, 17h
 	and edi, 1FFh
 	shr ebx, 0Bh
-	mov ecx, dword [dword_4DD288]
-	mov eax, dword dword_56DF00[eax*4]
-	mov edi, dword dword_56D560[edi*4]
-	mov ebx, dword dword_56DAE8[ebx*4]
+	mov ecx, dword [yuvDwordsLeft]
+	mov eax, dword yuvRedPixels[eax*4]
+	mov edi, dword yuvBluePixels[edi*4]
+	mov ebx, dword yuvGreenPixels[ebx*4]
 	add eax, edi
 	add eax, ebx
 	and ebp, 0FFFFh
 	and eax, 0FFFF0000h
 	or eax, ebp
 	dec ecx
-	mov dword [dword_4DD288], ecx
+	mov dword [yuvDwordsLeft], ecx
 	mov [edx], eax
 	lea edx, [edx+4]
 	jnz loc_49A984
@@ -196248,12 +196449,13 @@ loc_49A984:
 	pop esi
 	pop ecx
 	ret
-;sub_49A978 endp
+;convertYuvRow endp
 
-sub_49AA4B: ;SUBROUTINE
+;As convertYuvRow, but writes each pixel twice, so the row gets twice as wide. eax = source, edx = destination, ebx = number of source dwords. Never used, see convertYuvRow
+convertYuvRowDoubled: ;SUBROUTINE
 	push ecx
 	push esi
-	mov dword [dword_4DD288], ebx
+	mov dword [yuvDwordsLeft], ebx
 	mov esi, eax
 	push edi
 	push ebp
@@ -196266,10 +196468,10 @@ loc_49AA57:
 	shr edi, 18h
 	and eax, 0FF00h
 	shr eax, 8
-	mov ebp, dword dword_56E7C8[ebx*4]
-	mov edi, dword dword_56E3C8[edi*4]
+	mov ebp, dword yuvRedDifferenceTable[ebx*4]
+	mov edi, dword yuvBrightnessTable[edi*4]
 	add esi, 4
-	mov eax, dword dword_56E5C8[eax*4]
+	mov eax, dword yuvBlueDifferenceTable[eax*4]
 	add edi, ebp
 	add ebp, eax
 	add eax, edi
@@ -196279,12 +196481,12 @@ loc_49AA57:
 	and ecx, 0FF800h
 	shr ecx, 0Bh
 	and edi, 1FFh
-	mov eax, dword dword_56DF00[eax*4]
+	mov eax, dword yuvRedPixels[eax*4]
 	mov bl, [esi-2]
-	mov ecx, dword dword_56DAE8[ecx*4]
-	mov edi, dword dword_56D560[edi*4]
+	mov ecx, dword yuvGreenPixels[ecx*4]
+	mov edi, dword yuvBluePixels[edi*4]
 	add eax, ecx
-	mov ebx, dword dword_56E3C8[ebx*4]
+	mov ebx, dword yuvBrightnessTable[ebx*4]
 	add eax, edi
 	add ebx, ebp
 	mov [edx], eax
@@ -196294,14 +196496,14 @@ loc_49AA57:
 	shr eax, 17h
 	and edi, 1FFh
 	shr ebx, 0Bh
-	mov ecx, dword [dword_4DD288]
-	mov eax, dword dword_56DF00[eax*4]
-	mov edi, dword dword_56D560[edi*4]
-	mov ebx, dword dword_56DAE8[ebx*4]
+	mov ecx, dword [yuvDwordsLeft]
+	mov eax, dword yuvRedPixels[eax*4]
+	mov edi, dword yuvBluePixels[edi*4]
+	mov ebx, dword yuvGreenPixels[ebx*4]
 	add eax, edi
 	add eax, ebx
 	dec ecx
-	mov dword [dword_4DD288], ecx
+	mov dword [yuvDwordsLeft], ecx
 	mov [edx+4], eax
 	lea edx, [edx+8]
 	jnz loc_49AA57
@@ -196310,14 +196512,15 @@ loc_49AA57:
 	pop esi
 	pop ecx
 	ret
-;sub_49AA4B endp
+;convertYuvRowDoubled endp
 
-sub_49AB12: ;SUBROUTINE
+;As convertYuvRowDoubled, but with the average of two source rows, for the row between them. eax = first row, edx = second row, ebx = destination, ecx = number of source dwords. Never used, see convertYuvRow
+convertYuvRowsAveraged: ;SUBROUTINE
 	push esi
 	push edi
 	mov esi, eax
 	mov edi, edx
-	mov dword [dword_4DD288], ecx
+	mov dword [yuvDwordsLeft], ecx
 	push ebp
 
 loc_49AB1F:
@@ -196336,24 +196539,24 @@ loc_49AB1F:
 	shr ebp, 10h
 	and ecx, 0FFh
 	shr eax, 18h
-	mov edx, dword dword_56E7C8[edx*4]
+	mov edx, dword yuvRedDifferenceTable[edx*4]
 	and ebp, 0FFh
-	mov ecx, dword dword_56E5C8[ecx*4]
+	mov ecx, dword yuvBlueDifferenceTable[ecx*4]
 	add edx, ecx
-	mov eax, dword dword_56E3C8[eax*4]
+	mov eax, dword yuvBrightnessTable[eax*4]
 	add eax, edx
-	mov ebp, dword dword_56E3C8[ebp*4]
+	mov ebp, dword yuvBrightnessTable[ebp*4]
 	add ebp, edx
 	mov edx, eax
 	shr edx, 17h
 	mov ecx, eax
 	shr ecx, 0Bh
 	and eax, 1FFh
-	mov edx, dword dword_56DF00[edx*4]
+	mov edx, dword yuvRedPixels[edx*4]
 	and ecx, 1FFh
-	mov eax, dword dword_56D560[eax*4]
+	mov eax, dword yuvBluePixels[eax*4]
 	add ebx, 8
-	mov ecx, dword dword_56DAE8[ecx*4]
+	mov ecx, dword yuvGreenPixels[ecx*4]
 	add eax, edx
 	add eax, ecx
 	mov edx, ebp
@@ -196362,15 +196565,15 @@ loc_49AB1F:
 	mov eax, ebp
 	and ebp, 1FFh
 	shr eax, 0Bh
-	mov edx, dword dword_56DF00[edx*4]
+	mov edx, dword yuvRedPixels[edx*4]
 	and eax, 1FFh
-	mov ebp, dword dword_56D560[ebp*4]
+	mov ebp, dword yuvBluePixels[ebp*4]
 	add edx, ebp
-	mov ecx, dword [dword_4DD288]
-	mov eax, dword dword_56DAE8[eax*4]
+	mov ecx, dword [yuvDwordsLeft]
+	mov eax, dword yuvGreenPixels[eax*4]
 	add eax, edx
 	dec ecx
-	mov dword [dword_4DD288], ecx
+	mov dword [yuvDwordsLeft], ecx
 	nop
 	mov [ebx-4], eax
 	jnz loc_49AB1F
@@ -196378,9 +196581,10 @@ loc_49AB1F:
 	pop edi
 	pop esi
 	ret
-;sub_49AB12 endp
+;convertYuvRowsAveraged endp
 
-sub_49ABEE: ;SUBROUTINE
+;Makes a YUV row twice as wide, each new pixel is the average of its neighbours. Reads one dword behind the source. eax = source, edx = destination, ebx = number of source dwords. Never used, see convertYuvRow
+widenYuvRow: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -196418,13 +196622,14 @@ loc_49ABF2:
 	pop esi
 	pop ecx
 	ret
-;sub_49ABEE endp
+;widenYuvRow endp
 
-sub_49AC4A: ;SUBROUTINE
+;As widenYuvRow, but with the average of two source rows. Reads one dword behind them. eax = first row, edx = second row, ebx = destination, ecx = number of source dwords. Never used, see convertYuvRow
+widenAveragedYuvRows: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
-	mov dword [dword_4DD288], ecx
+	mov dword [yuvDwordsLeft], ecx
 	mov esi, [eax]
 	mov edi, [edx]
 	add edi, esi
@@ -196432,18 +196637,18 @@ sub_49AC4A: ;SUBROUTINE
 	shr edi, 1
 	add edx, 4
 	and edi, 7F7F7F7Fh
-	mov dword [dword_4DD28C], edi
+	mov dword [averagedYuvDword], edi
 
 loc_49AC6D:
 	mov esi, [eax]
 	mov edi, [edx]
 	add edi, esi
-	mov esi, dword [dword_4DD28C]
+	mov esi, dword [averagedYuvDword]
 	shr edi, 1
 	add ebx, 8
 	and edi, 7F7F7F7Fh
 	mov ecx, esi
-	mov dword [dword_4DD28C], edi
+	mov dword [averagedYuvDword], edi
 	mov ebp, edi
 	shl ecx, 8
 	and edi, 7F7Fh
@@ -196464,16 +196669,16 @@ loc_49AC6D:
 	and ebp, 7F0000h
 	mov [ebx-4], edi
 	or esi, ebp
-	mov ecx, dword [dword_4DD288]
+	mov ecx, dword [yuvDwordsLeft]
 	mov [ebx-8], esi
 	dec ecx
-	mov dword [dword_4DD288], ecx
+	mov dword [yuvDwordsLeft], ecx
 	jnz loc_49AC6D
 	pop ebp
 	pop edi
 	pop esi
 	ret
-;sub_49AC4A endp
+;widenAveragedYuvRows endp
 
 ExitProcess0: ;SUBROUTINE
 	push 0
@@ -196485,20 +196690,22 @@ ExitProcess1: ;SUBROUTINE
 	call ExitProcess_wrap
 ;ExitProcess1 endp
 
-sub_49ADB0: ;SUBROUTINE
-	mov dword [dword_56F344], eax
+;Gives a draw buffer of the screen its pixel memory: byte_lfbSurface with 500h bytes per row. eax = draw buffer. Returns 1
+lockScreenDrawBuffer: ;SUBROUTINE
+	mov dword [lockedScreenDrawBuffer], eax
 	mov dword [eax+20h], byte_lfbSurface
 	mov dword [eax+28h], 500h
-	mov dword [dword_56F340], byte_lfbSurface
+	mov dword [lockedScreenPixels], byte_lfbSurface
 	mov eax, 1
 	ret
-;sub_49ADB0 endp
+;lockScreenDrawBuffer endp
 
-sub_49ADEC: ;SUBROUTINE
-	cmp dword [dword_56F344], 0
+;Clears lockedScreenPixels and lockedScreenDrawBuffer and returns 1. When no screen buffer is locked it gives up the row and column table of the current draw buffer instead
+unlockScreenDrawBuffer: ;SUBROUTINE
+	cmp dword [lockedScreenDrawBuffer], 0
 	jz loc_49B0BC
-	mov dword [dword_56F340], 0
-	mov dword [dword_56F344], 0
+	mov dword [lockedScreenPixels], 0
+	mov dword [lockedScreenDrawBuffer], 0
 	mov eax, 1
 	ret
 
@@ -196506,15 +196713,15 @@ loc_49B0BC:
 	push ecx
 	push edx
 	xor ecx, ecx
-	mov dword [dword_56F340], ecx
-	mov eax, dword [dword_4DB26C]
+	mov dword [lockedScreenPixels], ecx
+	mov eax, dword [currentDrawBufferRows]
 	call releaseRowTable
-	mov eax, dword [dword_4DB270]
+	mov eax, dword [currentDrawBufferColumns]
 	call releaseRowTable
 	pop edx
 	pop ecx
 	ret
-;sub_49ADEC endp
+;unlockScreenDrawBuffer endp
 
 ;Unlocks the locked draw buffer and locks this one, eax = buffer, 0 to only unlock. Result 1 when it can be drawn into
 lockDrawBuffer: ;SUBROUTINE
@@ -196522,7 +196729,7 @@ lockDrawBuffer: ;SUBROUTINE
 	push edx
 	push esi
 	mov ebx, eax
-	cmp dword [dword_56F340], 0
+	cmp dword [lockedScreenPixels], 0
 	jnz loc_49AE5D
 
 loc_49AE2A:
@@ -196547,14 +196754,14 @@ loc_49AE54:
 	ret
 
 loc_49AE5D:
-	call sub_49ADEC
+	call unlockScreenDrawBuffer
 	jmp loc_49AE2A
 
 loc_49AE64:
 	xor edx, edx
 	mov dl, ah
 	mov eax, ebx
-	call sub_49ADB0
+	call lockScreenDrawBuffer
 	pop esi
 	pop edx
 	pop ebx
@@ -196563,14 +196770,15 @@ loc_49AE64:
 loc_49AE73:
 	mov eax, gameWindowRecord
 	mov edx, esi
-	call sub_491C08
+	call lockWindowSurface
 	pop esi
 	pop edx
 	pop ebx
 	ret
 ;lockDrawBuffer endp
 
-sub_49AE90: ;SUBROUTINE
+;Fills the record of a draw buffer of the screen: pixel memory, size, format, row and column table. eax = its number (1 or 2, 0 does nothing, 0FFh describes the surface object), edx = surface object or 0, ebx = draw buffer
+setUpScreenDrawBuffer: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -196601,7 +196809,7 @@ loc_49AEB2:
 	push eax
 	lea edx, [esp+8]
 	mov eax, edi
-	call sub_4921D0
+	call getSurfaceDetails
 	push edi
 	mov edi, [esp+14h]
 	mov ebp, [esp+0Ch]
@@ -196611,7 +196819,7 @@ loc_49AEB2:
 	push ebp
 	mov edx, [esp+0Ch]
 	mov eax, esi
-	call sub_4AC810
+	call initDrawBuffer
 	jmp loc_49AEAA
 
 loc_49AEEF:
@@ -196633,20 +196841,20 @@ loc_49AEEF:
 	mov [ebx+1Eh], al
 	mov eax, dword [screenBitsPerPixel]
 	mov dword [ebx+10h], 0
-	call sub_4ACB80
+	call getShapeTypeForBits
 	mov [ebx+1Dh], al
 	mov ecx, dword [screenHeight]
 	mov edx, [ebx+28h]
 	mov [ebx+34h], edi
 	xor ebx, ebx
 	xor eax, eax
-	call sub_49B174
+	call acquireRowTable
 	mov ebx, 3
 	mov ecx, dword [screenWidth]
 	mov edx, dword [screenBitsPerPixel]
 	mov [esi+2Ch], eax
 	xor eax, eax
-	call sub_49B174
+	call acquireRowTable
 	mov [esi+30h], eax
 	add esp, 18h
 	pop ebp
@@ -196654,9 +196862,10 @@ loc_49AEEF:
 	pop esi
 	pop ecx
 	ret
-;sub_49AE90 endp
+;setUpScreenDrawBuffer endp
 
-sub_49AFA0: ;SUBROUTINE
+;Sets width, height and colour depth of the screen, and makes the memory for row tables empty as long as the graphics are not open. eax = width, 0: 640, edx = height, 0: 480, ebx = bits per pixel, 0: 16
+setScreenSize: ;SUBROUTINE
 	test eax, eax
 	jnz loc_49AFA9
 	mov eax, 280h
@@ -196673,34 +196882,35 @@ loc_49AFB2:
 
 loc_49AFBB:
 	mov dword [screenBitsPerPixel], ebx
-	mov ebx, dword [dword_4DAB94]
+	mov ebx, dword [screenWidthReduction]
 	mov dword [screenWidth], eax
 	sub eax, ebx
-	mov dword [dword_4DAB9C], eax
-	mov eax, dword [dword_4DAB98]
+	mov dword [reducedScreenWidth], eax
+	mov eax, dword [screenHeightReduction]
 	mov dword [screenHeight], edx
 	sub edx, eax
-	mov dword [dword_4DABA0], edx
+	mov dword [reducedScreenHeight], edx
 	cmp dword [graphicsInitialised], 0
-	jz sub_49B0F0
+	jz initRowTableMemory
 	ret
-;sub_49AFA0 endp
+;setScreenSize endp
 
-sub_49B0F0: ;SUBROUTINE
+;Gets the memory for the row tables of the draw buffers on the first call (rowtbl, 3800h dwords), and makes it one free piece, which forgets all tables. Keeps ebx and edx
+initRowTableMemory: ;SUBROUTINE
 	push ebx
 	push edx
-	cmp dword [dword_4DD314], 0
+	cmp dword [rowTableMemory], 0
 	jz loc_49B127
 
 loc_49B0FB:
-	mov edx, dword [dword_4DD310]
-	mov eax, dword [dword_4DD314]
+	mov edx, dword [rowTableMemorySize]
+	mov eax, dword [rowTableMemory]
 	shl edx, 2
 	lea ebx, [eax+edx]
-	mov edx, dword [dword_4DD310]
+	mov edx, dword [rowTableMemorySize]
 	mov dword [eax+4], 0
 	sub edx, 2
-	mov dword [dword_56F348], ebx
+	mov dword [rowTableMemoryEnd], ebx
 	mov [eax], edx
 	pop edx
 	pop ebx
@@ -196708,15 +196918,16 @@ loc_49B0FB:
 
 loc_49B127:
 	mov eax, aRowtbl ; "rowtbl"
-	mov edx, dword [dword_4DD310]
+	mov edx, dword [rowTableMemorySize]
 	mov ebx, dword [allocationFlags]
 	shl edx, 2
 	call allocateMemory
-	mov dword [dword_4DD314], eax
+	mov dword [rowTableMemory], eax
 	jmp loc_49B0FB
-;sub_49B0F0 endp
+;initRowTableMemory endp
 
-sub_49B174: ;SUBROUTINE
+;Returns a table of ecx offsets for a draw buffer, entry i = (start + i * step) >> shift. Shares a table in use with at least as many entries when its first two are start and start + (step >> shift), otherwise takes the first free piece that is large enough. eax = start, edx = step, ebx = shift, ecx = number of entries, returns the address for releaseRowTable or 0
+acquireRowTable: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -196725,8 +196936,8 @@ sub_49B174: ;SUBROUTINE
 	mov [esp], edx
 	mov [esp+4], ebx
 	mov edi, ecx
-	mov eax, dword [dword_4DD314]
-	mov edx, dword [dword_56F348]
+	mov eax, dword [rowTableMemory]
+	mov edx, dword [rowTableMemoryEnd]
 	xor ebx, ebx
 	cmp eax, edx
 	jnb loc_49B1CB
@@ -196750,7 +196961,7 @@ loc_49B1BB:
 	shl ecx, 2
 	add ecx, 8
 	add eax, ecx
-	cmp eax, dword [dword_56F348]
+	cmp eax, dword [rowTableMemoryEnd]
 	jb loc_49B1A1
 
 loc_49B1CB:
@@ -196822,7 +197033,7 @@ loc_49B242:
 	pop edi
 	pop esi
 	ret
-;sub_49B174 endp
+;acquireRowTable endp
 
 ;Gives up one use of a row table of a draw buffer, and merges its memory with free neighbours, eax = table
 releaseRowTable: ;SUBROUTINE
@@ -196848,7 +197059,7 @@ loc_49B261:
 	ret
 
 loc_49B267:
-	mov eax, dword [dword_4DD314]
+	mov eax, dword [rowTableMemory]
 	xor ebx, ebx
 	cmp eax, ecx
 	jnb loc_49B284
@@ -196866,7 +197077,7 @@ loc_49B284:
 	mov edx, [eax]
 	add edx, 2
 	shl edx, 2
-	mov esi, dword [dword_56F348]
+	mov esi, dword [rowTableMemoryEnd]
 	add edx, eax
 	cmp edx, esi
 	jnb loc_49B29E
@@ -196899,7 +197110,8 @@ loc_49B2B9:
 	jmp loc_49B29E
 ;releaseRowTable endp
 
-sub_49B2E0: ;SUBROUTINE
+;Converts a pixel value of the current draw buffer to a colour, the opposite of rgbToPixel. With 8 bits it is looked up in drawPalette, with 15 bits the high byte is FFh when bit 15 is set, with 16 bits when the pixel is not 0. eax = pixel, returns 0xAARRGGBB
+pixelToRgb: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -196985,17 +197197,18 @@ loc_49B37A:
 	pop ecx
 	pop ebx
 	ret
-;sub_49B2E0 endp
+;pixelToRgb endp
 
-sub_49C110: ;SUBROUTINE
+;Fills a table with 40000000h / n + 1 for n from 1 to 3FFh on the first call. Nothing reads the table
+fillUnusedReciprocals: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_4DD394]
+	mov edx, dword [unusedReciprocalsFilled]
 	test edx, edx
 	jnz loc_49C14D
 	push ecx
 	push ebx
 	mov ecx, 4
-	mov dword [dword_56FD80], edx
+	mov dword [unusedReciprocals], edx
 
 loc_49C128:
 	mov edx, 1
@@ -197007,14 +197220,14 @@ loc_49C128:
 	mov dword dword_56FD7C[ecx], eax
 	cmp ecx, 1000h
 	jnz loc_49C128
-	inc dword [dword_4DD394]
+	inc dword [unusedReciprocalsFilled]
 	pop ebx
 	pop ecx
 
 loc_49C14D:
 	pop edx
 	ret
-;sub_49C110 endp
+;fillUnusedReciprocals endp
 
 ;Returns the sine as 16.16 fixed point, eax = angle, 10000h is a full turn
 getSine: ;SUBROUTINE
@@ -197113,7 +197326,8 @@ getCosine: ;SUBROUTINE
 	ret
 ;getCosine endp
 
-sub_49C264: ;SUBROUTINE
+;Returns the length of a vector of three floats in st0. eax = vector
+getFloatVectorLength: ;SUBROUTINE
 	sub esp, 4
 	fld dword [eax]
 	fmul st0, st0
@@ -197126,16 +197340,17 @@ sub_49C264: ;SUBROUTINE
 	fsqrt
 	add esp, 4
 	ret
-;sub_49C264 endp
+;getFloatVectorLength endp
 
-sub_49C2C4: ;SUBROUTINE
+;Returns the cosine in st0. The argument on the stack is a float, 1.0 is a full turn
+getCosineOfTurns: ;SUBROUTINE
 	push eax
 	fld dword [esp+8]
 	fmul qword [dbl_4D0D94]
 	fcos
 	pop eax
 	ret 4
-;sub_49C2C4 endp
+;getCosineOfTurns endp
 
 ;Multiplies points of three floats by a 3x3 matrix, eax = count, edx = points, ebx = matrix, ecx = result
 transformFloatPoints: ;SUBROUTINE
@@ -197191,21 +197406,22 @@ loc_49C4D4:
 	ret
 ;transformFloatPoints endp
 
-sub_49C580: ;SUBROUTINE
+;Reads a whole file into memory of the caller, or copies it from a block that is still in memory from an earlier load and frees that. eax = name, edx = destination, ebx is not used, returns 0 when the file cannot be opened or is empty, otherwise an address
+readWholeFile: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
 	sub esp, 0Ch
 	mov edi, eax
 	mov esi, edx
-	call sub_4A4618
+	call reclaimMemory
 	mov ecx, eax
 	test eax, eax
 	jnz loc_49C5C1
 	mov eax, 190h
 	mov ecx, esp
 	lea edx, [esp+8]
-	call sub_4A5124
+	call waitToReadFile
 	push ebx
 	mov eax, edi
 	lea ebx, [esp+8]
@@ -197238,7 +197454,7 @@ loc_49C5DA:
 	sar edx, 1Fh
 	idiv ecx
 	add eax, 190h
-	call sub_4A5124
+	call waitToReadFile
 	mov edx, esi
 	mov ebx, [esp]
 	mov eax, [esp+8]
@@ -197253,36 +197469,39 @@ loc_49C5DA:
 	pop esi
 	pop ecx
 	ret
-;sub_49C580 endp
+;readWholeFile endp
 
-sub_49C618: ;SUBROUTINE
+;Only calls readWholeFile, with 1 in ebx, which is not used. eax = name, edx = destination, returns 0 when the file cannot be opened or is empty
+readWholeFileInto: ;SUBROUTINE
 	push ebx
 	mov ebx, 1
-	call sub_49C580
+	call readWholeFile
 	pop ebx
 	ret
-;sub_49C618 endp
+;readWholeFileInto endp
 
-sub_49C628: ;SUBROUTINE
+;Only calls readWholeFile, with 0 in ebx, which is not used. eax = name, edx = destination, returns 0 when the file cannot be opened or is empty
+readWholeFilePlain: ;SUBROUTINE
 	push ebx
 	xor ebx, ebx
-	call sub_49C580
+	call readWholeFile
 	pop ebx
 	ret
-;sub_49C628 endp
+;readWholeFilePlain endp
 
-sub_49C890: ;SUBROUTINE
+;Steps through the pages of a memory area, at most the size of the physical memory, but does nothing with them. eax = address, edx = size, ebx is not used
+stepThroughMemoryPages: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
 	sub esp, 4
 	mov esi, dword [memoryPageSize]
 	mov ecx, eax
-	cmp dword [dword_4DD3AC], 0
+	cmp dword [physicalMemorySize], 0
 	jz loc_49C911
 
 loc_49C8AB:
-	mov edi, dword [dword_4DD3AC]
+	mov edi, dword [physicalMemorySize]
 	mov esi, dword [memoryPageSize]
 	cmp edx, edi
 	jle loc_49C8BD
@@ -197339,12 +197558,13 @@ loc_49C904:
 	ret
 
 loc_49C911:
-	call sub_4A47D4
-	mov dword [dword_4DD3AC], eax
+	call getPhysicalMemorySize
+	mov dword [physicalMemorySize], eax
 	jmp loc_49C8AB
-;sub_49C890 endp
+;stepThroughMemoryPages endp
 
-sub_49C948: ;SUBROUTINE
+;Sets up the memory of the game: the lock, one piece from the system for the block records and pool 0 (MB_RAM), tried again with 512 KB less until it succeeds, and pool 3 (MB_VMM) for memory straight from the system. eax = number of block records, edx = size, at most what is free, 0 for all of it, ebx = size to leave free, returns the size of the piece or 0
+initGameMemory: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -197352,14 +197572,14 @@ sub_49C948: ;SUBROUTINE
 	sub esp, 28h
 	mov edi, eax
 	mov esi, edx
-	call sub_4A40A0
+	call getMemoryLock
 	mov dword [memoryLock], eax
-	call sub_4A40C0
+	call enterMemoryLock
 	cmp dword [memoryPageSize], 0
 	jz loc_49CA4A
 
 loc_49C96F:
-	call sub_4A47B0
+	call getFreePageFileSize
 	sub eax, ebx
 	and al, 0F0h
 	mov [esp+24h], eax
@@ -197373,7 +197593,7 @@ loc_49C984:
 
 loc_49C98E:
 	lea eax, [esp+24h]
-	call sub_49CAD4
+	call allocateSystemPages
 	mov dword [gameMemory], eax
 	test eax, eax
 	jnz loc_49C9BA
@@ -197392,7 +197612,7 @@ loc_49C9BA:
 	lea ebp, 0[edi*4]
 	add eax, esi
 	mov edx, edi
-	mov dword [dword_4DB1F4], eax
+	mov dword [gameMemoryEnd], eax
 	mov eax, esi
 	call initBlockRecords
 	push 0
@@ -197401,7 +197621,7 @@ loc_49C9BA:
 	shl ebp, 3
 	mov eax, aMb_ram ; "MB_RAM"
 	push 10h
-	mov ecx, dword [dword_4DB1F4]
+	mov ecx, dword [gameMemoryEnd]
 	mov ebx, dword [gameMemory]
 	push 10h
 	xor edx, edx
@@ -197416,11 +197636,11 @@ loc_49C9BA:
 	xor ecx, ecx
 	xor ebx, ebx
 	call initMemoryPool
-	mov ecx, dword [dword_4DB1F4]
+	mov ecx, dword [gameMemoryEnd]
 	mov edx, dword [gameMemory]
 	mov eax, dword [memoryLock]
 	sub ecx, edx
-	call sub_4A40C8
+	call leaveMemoryLock
 	mov eax, ecx
 
 loc_49CA42:
@@ -197445,17 +197665,19 @@ loc_49CA62:
 	and si, 0FFF0h
 	mov [esp+24h], esi
 	jmp loc_49C984
-;sub_49C948 endp
+;initGameMemory endp
 
-sub_49CABC: ;SUBROUTINE
+;Calls initGameMemory with no memory to leave free. eax = number of block records, edx = size, 0 for all that is free, returns the size of the piece or 0
+initGameMemoryPlain: ;SUBROUTINE
 	push ebx
 	xor ebx, ebx
-	call sub_49C948
+	call initGameMemory
 	pop ebx
 	ret
-;sub_49CABC endp
+;initGameMemoryPlain endp
 
-sub_49CAD4: ;SUBROUTINE
+;Gets zeroed memory from calloc, the size is rounded up to whole memory pages. eax = address of the size, which gets the rounded one, returns the address or 0
+allocateSystemPages: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -197498,9 +197720,10 @@ loc_49CB21:
 	mov eax, [esp+4]
 	mov dword [memoryPageSize], eax
 	jmp loc_49CAEC
-;sub_49CAD4 endp
+;allocateSystemPages endp
 
-sub_49D020: ;SUBROUTINE
+;Opens the graphics unless that is done, then sets up the default palette, timer, processor detection, font, mouse, keyboard, the hook for loaded files and the projection. Returns early when the graphics cannot be opened
+setUpGraphicsAndInput: ;SUBROUTINE
 	push ebx
 	push edx
 	xor eax, eax
@@ -197520,16 +197743,16 @@ loc_49D051:
 	ret
 
 loc_49D069:
-	mov ebx, dword_4DF07C
+	mov ebx, defaultPalette
 	mov edx, 100h
 	xor eax, eax
-	call sub_4A02E8
+	call setPaletteColors
 	mov eax, dword [ticksPerSecond]
 	call setTimerRate
 	call detectCpu
 ;	call sub_487BF4
-	call sub_4B09C0
-	mov eax, dword_4DF380 ; "FNTF"
+	call clearFontStateOnce
+	mov eax, builtInFont ; "FNTF"
 	call selectFont
 	mov eax, 0FF000000h
 	call rgbToPixel
@@ -197537,35 +197760,36 @@ loc_49D069:
 	mov eax, 0FFFFFFFFh
 	call rgbToPixel
 	call setFontColors
-	cmp dword [dword_4DAB60], 0
+	cmp dword [mouseStartOff], 0
 	jnz loc_49D0C6
 	call openMouseJump
 
 loc_49D0C6:
 	push ecx
 	call queueKeysByScanCode
-	call sub_4B0A20
-	mov eax, sub_4A1080
-	call sub_4A1080
+	call chooseScanCodeTable
+	mov eax, defaultRoutineReturnZero
+	call defaultRoutineReturnZero
 	mov eax, readKeyAndRunHotKey
 	mov edx, 14h
 	call setKeyReader
 	call fn_init ; .fn_init(void)
-	call sub_4B0BCC
+	call installLoadedBlockCheck
 	mov eax, 1Eh
 	mov ecx, dword [screenHeight]
 	mov ebx, dword [screenWidth]
-	call sub_4A0704
+	call setFieldOfViewInDegrees
 	xor edx, edx
 	xor eax, eax
-	call sub_4A05A0
+	call setProjectionOrigin
 	pop ecx
 	pop edx
 	pop ebx
 	ret
-;sub_49D020 endp
+;setUpGraphicsAndInput endp
 
-sub_49D180: ;SUBROUTINE
+;Returns the number of the drive of a path, 0 for A, small letters too, or -1 when the second character is no colon. eax = path
+getDriveNumber: ;SUBROUTINE
 	cmp byte [eax+1], 3Ah
 	jz loc_49D18C
 	mov eax, 0FFFFFFFFh
@@ -197583,7 +197807,7 @@ loc_49D18C:
 	sub eax, 41h
 	pop edx
 	ret
-;sub_49D180 endp
+;getDriveNumber endp
 
 strstr_: ;SUBROUTINE
 	push ebx
@@ -198302,25 +198526,28 @@ loc_49D8BB:
 	ret
 ;transposeMatrix endp
 
-sub_49D984: ;SUBROUTINE
+;Loads a file, unpacked when it is packed, or finds it still in memory. eax = name, edx = allocation flags, returns the address of the data or 0
+loadUnpackedFile: ;SUBROUTINE
 	push ebx
 	xor ebx, ebx
-	call sub_49D990
+	call loadUnpackedFileAddress
 	pop ebx
 	ret
-;sub_49D984 endp
+;loadUnpackedFile endp
 
-sub_49D990: ;SUBROUTINE
-	call sub_49D9B8
+;Like loadUnpackedFile, which calls it with 0 in ebx, a value that has no effect on the loading. eax = name, edx = allocation flags, returns the address of the data or 0
+loadUnpackedFileAddress: ;SUBROUTINE
+	call loadUnpackedFileBlock
 	test eax, eax
 	jz locret_49D99B
 	mov eax, [eax]
 
 locret_49D99B:
 	ret
-;sub_49D990 endp
+;loadUnpackedFileAddress endp
 
-sub_49D9B8: ;SUBROUTINE
+;Loads a file, unpacked when getUnpackedSize knows the packing, or finds it still in memory with reclaimMemoryBlock, then calls the hook for loaded files. eax = name, edx = allocation flags, ebx = value that only the hook gets, returns the block record or 0
+loadUnpackedFileBlock: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -198331,13 +198558,13 @@ sub_49D9B8: ;SUBROUTINE
 	mov edi, ebx
 	xor edx, edx
 	mov [esp+8], edx
-	call sub_4A4624
+	call reclaimMemoryBlock
 	mov [esp+10h], eax
 	test eax, eax
 	jz loc_49D9F3
 
 loc_49D9DA:
-	cmp dword [dword_4DDD50], 0
+	cmp dword [fileLoadedHook], 0
 	jnz loc_49DA88
 	mov eax, [esp+10h]
 	add esp, 14h
@@ -198357,7 +198584,7 @@ loc_49D9F3:
 	mov ebp, eax
 	test eax, eax
 	jz loc_49D9DA
-	call sub_49E9A4
+	call getUnpackedSize
 	test eax, eax
 	jnz loc_49DA54
 	test ebp, ebp
@@ -198396,7 +198623,7 @@ loc_49DA54:
 	mov ebx, edi
 	mov edx, eax
 	mov eax, ebp
-	call sub_49E8F0
+	call unpackData
 	mov eax, [esp]
 	call closeFile
 	jmp loc_49D9DA
@@ -198406,7 +198633,7 @@ loc_49DA88:
 	mov eax, [esp+10h]
 	mov ecx, edi
 	mov edx, esi
-	call dword [dword_4DDD50]
+	call dword [fileLoadedHook]
 	mov [esp+10h], eax
 	mov eax, [esp+10h]
 	add esp, 14h
@@ -198415,7 +198642,7 @@ loc_49DA88:
 	pop esi
 	pop ecx
 	ret
-;sub_49D9B8 endp
+;loadUnpackedFileBlock endp
 
 ;Sets the volume of all sounds, eax = volume 0-127
 setMasterVolume: ;SUBROUTINE
@@ -198452,7 +198679,7 @@ loc_49DAE7:
 	cmp dword [ebx], 0
 	jl loc_49DB06
 	mov eax, ecx
-	call sub_4A8BF0
+	call updateVoiceVolume
 	mov edx, [ebx+2Eh]
 	mov eax, ecx
 	sar edx, 18h
@@ -198486,7 +198713,8 @@ loc_49DB23:
 	ret
 ;stopAllSounds endp
 
-sub_49DB40: ;SUBROUTINE
+;Sets kind and strength of the echo. eax = number of the echo, only 0 is allowed, edx = strength 0-7Fh, taken as 0 when the kind is 0, ebx = kind, ecx and one argument on the stack go to +8 and +0Ch of the record at echoKind, returns a negative number on error
+setEcho: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -198531,7 +198759,7 @@ loc_49DB89:
 loc_49DB8F:
 	mov edx, ebp
 	mov eax, esi
-	call sub_49DBA8
+	call setReverbLevel
 	pop ebp
 	pop edi
 	pop esi
@@ -198544,9 +198772,10 @@ loc_49DB9E:
 	pop edi
 	pop esi
 	ret 4
-;sub_49DB40 endp
+;setEcho endp
 
-sub_49DBA8: ;SUBROUTINE
+;Sets the strength of the echo and gives it to all 16 voices with setSoundEchoShare. eax = number of the echo, only 0 is allowed, edx = strength 0-7Fh, returns 0 or -8 for a wrong value
+setReverbLevel: ;SUBROUTINE
 	push edi
 	mov edi, eax
 	test eax, eax
@@ -198581,12 +198810,12 @@ loc_49DBC4:
 loc_49DBDF:
 	imul eax, ecx, 60h
 	mov edx, edi
-	mov ebx, dword dword_59BFE6[esi]
+	mov ebx, dword voiceEchoShares[esi]
 	add esi, 60h
 	sar ebx, 18h
 	mov eax, dword soundVoices[eax]
 	inc ecx
-	call sub_4B0BE0
+	call setSoundEchoShare
 	cmp ecx, 10h
 	jl loc_49DBDF
 	xor eax, eax
@@ -198595,44 +198824,45 @@ loc_49DBDF:
 	pop esi
 	pop edi
 	ret
-;sub_49DBA8 endp
+;setReverbLevel endp
 
-sub_49DC10: ;SUBROUTINE
+;Chooses the next node of the music map and puts its piece of the .mus file into the stream with addStreamPlayerFile. A part that was asked for with requestMusicPart comes first, through the table of the map, otherwise the first follower whose range contains the level of setMusicChoiceLevel, without one the node is repeated. Stops the music update when the new node has no followers and no part is waiting. Returns 0
+queueNextMusicPiece: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
-	cmp word [dword_4DD448], 0
+	cmp word [waitingMusicPart], 0
 	jl loc_49DCE4
-	movsx eax, word [word_4DD3B8]
+	movsx eax, word [currentMusicNode]
 	shl eax, 2
 	mov edx, eax
 	shl eax, 3
 	sub eax, edx
-	mov edx, dword [dword_4DD454]
+	mov edx, dword [musicNodes]
 	add eax, edx
 	xor edx, edx
 	mov dl, [eax]
-	mov eax, dword [dword_4DD450]
+	mov eax, dword [openMusicMapData]
 	mov al, [eax+7]
 	and eax, 0FFh
 	imul eax, edx
-	movsx edx, word [dword_4DD448]
+	movsx edx, word [waitingMusicPart]
 	add eax, edx
-	mov edx, dword [dword_4DD3C0]
+	mov edx, dword [musicPartTable]
 	mov al, [edx+eax]
 	xor ah, ah
-	mov word [word_4DD3B8], ax
-	mov eax, dword [dword_4DD44C]
-	mov dword [dword_4DD448], eax
-	mov word [dword_4DD44C], 0FFFFh
+	mov word [currentMusicNode], ax
+	mov eax, dword [waitingMusicPartTwo]
+	mov dword [waitingMusicPart], eax
+	mov word [waitingMusicPartTwo], 0FFFFh
 	xor ecx, ecx
-	mov word [dword_4DD44C+2], cx
+	mov word [waitingMusicPartTwo+2], cx
 
 loc_49DC84:
-	inc dword [dword_4DD3BC]
-	movsx eax, word [word_4DD3B8]
+	inc dword [musicEndsAwaited]
+	movsx eax, word [currentMusicNode]
 	shl eax, 2
-	mov edx, dword [dword_4DD3C4]
+	mov edx, dword [musicPieceOffsets]
 	mov ecx, 4
 	add eax, edx
 	mov eax, [eax]
@@ -198641,14 +198871,14 @@ loc_49DC84:
 	lea ecx, 20h[ecx*8]
 	shr eax, cl
 	mov edx, eax
-	mov eax, dword_4DD3C8
-	call sub_4959EC
-	movsx eax, word [word_4DD3B8]
+	mov eax, musicDataFileName
+	call addStreamPlayerFile
+	movsx eax, word [currentMusicNode]
 	shl eax, 2
 	mov edx, eax
 	shl eax, 3
 	sub eax, edx
-	mov edx, dword [dword_4DD454]
+	mov edx, dword [musicNodes]
 	cmp byte [edx+eax+1], 0
 	jbe loc_49DD78
 
@@ -198664,18 +198894,18 @@ loc_49DCE4:
 	xor eax, eax
 
 loc_49DCE8:
-	movsx ecx, word [word_4DD3B8]
+	movsx ecx, word [currentMusicNode]
 	imul ecx, 1Ch
-	mov ebx, dword [dword_4DD454]
+	mov ebx, dword [musicNodes]
 	mov cl, [ecx+ebx+1]
 	and ecx, 0FFh
 	cmp edx, ecx
 	jge loc_49DC84
-	movsx ecx, word [word_4DD3B8]
+	movsx ecx, word [currentMusicNode]
 	imul ecx, 1Ch
-	mov ebx, dword [dword_4DD454]
+	mov ebx, dword [musicNodes]
 	add ecx, ebx
-	mov bl, byte [byte_4DD3BA]
+	mov bl, byte [musicChoiceLevel]
 	cmp bl, [ecx+eax+4]
 	jge loc_49DD2E
 
@@ -198685,42 +198915,43 @@ loc_49DD28:
 	jmp loc_49DCE8
 
 loc_49DD2E:
-	movsx ebx, word [word_4DD3B8]
+	movsx ebx, word [currentMusicNode]
 	imul ebx, 1Ch
-	mov ecx, dword [dword_4DD454]
+	mov ecx, dword [musicNodes]
 	add ecx, ebx
-	mov bl, byte [byte_4DD3BA]
+	mov bl, byte [musicChoiceLevel]
 	cmp bl, [ecx+eax+5]
 	jg loc_49DD28
-	movsx edx, word [word_4DD3B8]
+	movsx edx, word [currentMusicNode]
 	shl edx, 2
 	mov ecx, edx
 	shl edx, 3
 	sub edx, ecx
 	mov ecx, edx
-	mov edx, dword [dword_4DD454]
+	mov edx, dword [musicNodes]
 	add edx, ecx
 	mov al, [edx+eax+6]
 	xor ah, ah
-	mov word [word_4DD3B8], ax
+	mov word [currentMusicNode], ax
 	jmp loc_49DC84
 
 loc_49DD78:
-	cmp word [dword_4DD448], 0
+	cmp word [waitingMusicPart], 0
 	jge loc_49DCDE
 	xor ecx, ecx
-	mov dword [dword_4DDA80], ecx
+	mov dword [musicUpdateHook], ecx
 	xor eax, eax
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_49DC10 endp
+;queueNextMusicPiece endp
 
-sub_49DD94: ;SUBROUTINE
+;Queues the next piece of music when the end of the last queued one was read and the sound still waiting is shorter than the limit set by setMusicQueueLimit. Called at every third run of updateSoundVoices
+updateMusicMap: ;SUBROUTINE
 	push edx
-	call sub_496090
-	cmp eax, dword [dword_4DD3BC]
+	call getStreamEndCount
+	cmp eax, dword [musicEndsAwaited]
 	jge loc_49DDA4
 
 loc_49DDA2:
@@ -198729,31 +198960,33 @@ loc_49DDA2:
 
 loc_49DDA4:
 	xor edx, edx
-	mov dx, word [word_4DD3B6]
-	call sub_495C28
+	mov dx, word [musicQueueLimit]
+	call getStreamTimeBuffered
 	cmp eax, edx
 	jge loc_49DDA2
-	call sub_49DC10
+	call queueNextMusicPiece
 	pop edx
 	ret
-;sub_49DD94 endp
+;updateMusicMap endp
 
-sub_49DDC0: ;SUBROUTINE
+;Sets the length of the waiting sound below which the next piece of music is queued. eax = value compared with the result of getStreamTimeBuffered, 0 for the one given to startMusicMap
+setMusicQueueLimit: ;SUBROUTINE
 	test eax, eax
 	jnz loc_49DDCA
-	mov ax, word [word_4DD3B4]
+	mov ax, word [defaultMusicQueueLimit]
 
 loc_49DDCA:
-	mov word [word_4DD3B6], ax
+	mov word [musicQueueLimit], ax
 	ret
-;sub_49DDC0 endp
+;setMusicQueueLimit endp
 
-sub_49DDD4: ;SUBROUTINE
+;Takes a loaded .map file (PFDx, version 0) as the music map and works out where its tables are. eax = address of the file, returns 0 or a negative error: -1 when one is open, -7 wrong kind, -11 wrong version, -10 without the sound library
+openMusicMap: ;SUBROUTINE
 	cmp byte [isSoundLibraryReady], 0
 	jz loc_49DDFF
-	cmp dword [dword_4DD450], 0
+	cmp dword [openMusicMapData], 0
 	jnz loc_49DE05
-	mov dword [dword_4DD450], eax
+	mov dword [openMusicMapData], eax
 	cmp dword [eax], 78444650h
 	jnz loc_49DE0B
 	cmp byte [eax+4], 0
@@ -198779,41 +199012,42 @@ loc_49DE11:
 	push ebx
 	lea edx, [eax+0Ch]
 	xor ecx, ecx
-	mov dword [dword_4DD454], edx
+	mov dword [musicNodes], edx
 	mov cl, [eax+6]
 	shl ecx, 2
 	lea edx, 0[ecx*8]
 	sub edx, ecx
 	mov ecx, edx
-	mov edx, dword [dword_4DD454]
+	mov edx, dword [musicNodes]
 	add edx, ecx
-	mov dword [dword_4DD3C0], edx
+	mov dword [musicPartTable], edx
 	xor edx, edx
 	mov dl, [eax+0Bh]
 	mov al, [eax+7]
 	and eax, 0FFh
 	imul eax, edx
-	mov edx, dword [dword_4DD3C0]
-	mov ebx, sub_49DFEC
+	mov edx, dword [musicPartTable]
+	mov ebx, closeMusicMap
 	add edx, eax
-	mov dword [dword_4DDAA0], ebx
-	mov dword [dword_4DD3C4], edx
+	mov dword [musicShutdownHook], ebx
+	mov dword [musicPieceOffsets], edx
 	xor eax, eax
 	pop ebx
 	pop ecx
 	pop edx
 	ret
-;sub_49DDD4 endp
+;openMusicMap endp
 
-sub_49DE70: ;SUBROUTINE
+;Starts the music of the open music map with the start of the .mus file. eax = stream record, edx = name of the .mus file, bx = length of the waiting sound below which the next piece is queued, returns 0 or -10 without the sound library
+startMusicMap: ;SUBROUTINE
 	push ecx
 	sub esp, 10h
 	mov ecx, edx
 	cmp byte [isSoundLibraryReady], 0
 	jz loc_49DF3F
-	mov dword [dword_4DD458], eax
-	mov word [word_4DD3B4], bx
-	mov word [word_4DD3B6], bx
+	mov dword [musicMapStream], eax
+	mov word [defaultMusicQueueLimit], bx
+	mov word [musicQueueLimit], bx
 	mov edx, 0FFFFFFFFh
 	xor eax, eax
 
@@ -198827,14 +199061,14 @@ loc_49DE9D:
 	push edi
 	push esi
 	xor dh, dh
-	mov byte [byte_4DD3BA], dh
-	mov eax, dword [dword_4DD450]
+	mov byte [musicChoiceLevel], dh
+	mov eax, dword [openMusicMapData]
 	mov al, [eax+5]
 	xor ah, ah
-	mov word [word_4DD3B8], ax
-	call sub_496090
-	mov dword [dword_4DD3BC], eax
-	mov edi, dword_4DD3C8
+	mov word [currentMusicNode], ax
+	call getStreamEndCount
+	mov dword [musicEndsAwaited], eax
+	mov edi, musicDataFileName
 	mov esi, ecx
 	push edi
 
@@ -198852,20 +199086,20 @@ loc_49DEE1:
 
 loc_49DEF9:
 	pop edi
-	inc dword [dword_4DD3BC]
+	inc dword [musicEndsAwaited]
 	lea eax, [esp+8]
 	call initSoundOptions
-	mov eax, dword [dword_4DD458]
+	mov eax, dword [musicMapStream]
 	lea edx, [esp+8]
-	call sub_4958D0
+	call openMusicStream
 	mov eax, ecx
 	xor edx, edx
-	mov ebx, sub_49DDC0
-	call sub_4959EC
-	mov ecx, sub_49DD94
-	mov dword [dword_4DCFE0], ebx
+	mov ebx, setMusicQueueLimit
+	call addStreamPlayerFile
+	mov ecx, updateMusicMap
+	mov dword [streamRequestHook], ebx
 	xor eax, eax
-	mov dword [dword_4DDA80], ecx
+	mov dword [musicUpdateHook], ecx
 	pop esi
 	pop edi
 	add esp, 10h
@@ -198877,9 +199111,10 @@ loc_49DF3F:
 	add esp, 10h
 	pop ecx
 	ret
-;sub_49DE70 endp
+;startMusicMap endp
 
-sub_49DF4C: ;SUBROUTINE
+;Sets the level that decides which follower of a node of the music map comes next. eax = level 0-7Fh, returns 0 or -8 for a wrong value
+setMusicChoiceLevel: ;SUBROUTINE
 	test eax, eax
 	jl loc_49DF55
 	cmp eax, 7Fh
@@ -198890,28 +199125,29 @@ loc_49DF55:
 	ret
 
 loc_49DF5B:
-	mov byte [byte_4DD3BA], al
+	mov byte [musicChoiceLevel], al
 	xor eax, eax
 	ret
-;sub_49DF4C endp
+;setMusicChoiceLevel endp
 
-sub_49DF64: ;SUBROUTINE
+;Asks for a part of the music map to follow the current piece. eax = number of the part, edx = 1: it replaces all parts that wait, otherwise it replaces the waiting one, or comes after it when that was asked for with 1. Returns 0 or a negative error
+requestMusicPart: ;SUBROUTINE
 	push ecx
 	cmp byte [isSoundLibraryReady], 0
 	jz loc_49DFA5
 	test eax, eax
 	jl loc_49DFAC
-	mov ecx, dword [dword_4DD450]
+	mov ecx, dword [openMusicMapData]
 	mov cl, [ecx+7]
 	and ecx, 0FFh
 	cmp eax, ecx
 	jge loc_49DFAC
 	cmp edx, 1
 	jz loc_49DFB3
-	cmp word [dword_4DD448+2], 1
+	cmp word [waitingMusicPart+2], 1
 	jnz loc_49DFD8
-	mov word [dword_4DD44C], ax
-	mov word [dword_4DD44C+2], dx
+	mov word [waitingMusicPartTwo], ax
+	mov word [waitingMusicPartTwo+2], dx
 	xor eax, eax
 	pop ecx
 	ret
@@ -198928,25 +199164,26 @@ loc_49DFAC:
 
 loc_49DFB3:
 	push esi
-	mov word [dword_4DD448], ax
-	mov word [dword_4DD448+2], dx
-	mov word [dword_4DD44C], 0FFFFh
+	mov word [waitingMusicPart], ax
+	mov word [waitingMusicPart+2], dx
+	mov word [waitingMusicPartTwo], 0FFFFh
 	xor esi, esi
-	mov word [dword_4DD44C+2], si
+	mov word [waitingMusicPartTwo+2], si
 	pop esi
 	xor eax, eax
 	pop ecx
 	ret
 
 loc_49DFD8:
-	mov word [dword_4DD448], ax
-	mov word [dword_4DD448+2], dx
+	mov word [waitingMusicPart], ax
+	mov word [waitingMusicPart+2], dx
 	xor eax, eax
 	pop ecx
 	ret
-;sub_49DF64 endp
+;requestMusicPart endp
 
-sub_49DFEC: ;SUBROUTINE
+;Stops the music stream and forgets the music map. Returns 0 or -10 without the sound library
+closeMusicMap: ;SUBROUTINE
 	cmp byte [isSoundLibraryReady], 0
 	jnz loc_49DFFB
 	mov eax, 0FFFFFFF6h
@@ -198954,18 +199191,19 @@ sub_49DFEC: ;SUBROUTINE
 
 loc_49DFFB:
 	push edx
-	call sub_495990
+	call closeStreamPlayer
 	xor edx, edx
 	xor eax, eax
-	mov dword [dword_4DDA80], edx
-	mov dword [dword_4DD450], edx
-	mov dword [dword_4DCFE0], edx
-	mov dword [dword_4DDAA0], edx
+	mov dword [musicUpdateHook], edx
+	mov dword [openMusicMapData], edx
+	mov dword [streamRequestHook], edx
+	mov dword [musicShutdownHook], edx
 	pop edx
 	ret
-;sub_49DFEC endp
+;closeMusicMap endp
 
-sub_49E020: ;SUBROUTINE
+;Sets the pitch of a playing sound in all voices that belong to it, when it differs from the current one and the voice has a pitch range (+42h). eax = sound handle, edx = 0-7Fh, 40h is normal, returns 0 or -8 for an unknown sound. Called under the sound lock
+applySoundPitch: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -199029,7 +199267,7 @@ loc_49E096:
 	mov al, [esp]
 	mov [ecx+33h], al
 	mov eax, ebx
-	call sub_4B0D30
+	call updateVoicePitch
 	mov edx, [ecx+10h]
 	mov eax, ebx
 	sar edx, 10h
@@ -199047,7 +199285,7 @@ loc_49E0B9:
 	mov al, [esp]
 	mov [edx+33h], al
 	mov eax, ecx
-	call sub_4B0D30
+	call updateVoicePitch
 	mov edx, [edx+10h]
 	mov eax, ecx
 	sar edx, 10h
@@ -199060,7 +199298,7 @@ loc_49E0B9:
 	pop ecx
 	pop ebx
 	ret
-;sub_49E020 endp
+;applySoundPitch endp
 
 ;Sets the pitch of a playing sound: eax = sound handle, edx = 0..7Fh, 40h is normal
 setSoundPitch: ;SUBROUTINE
@@ -199086,7 +199324,7 @@ loc_49E110:
 loc_49E117:
 	call enterSoundLock
 	mov eax, ecx
-	call sub_49E020
+	call applySoundPitch
 	mov edx, eax
 	call leaveSoundLock
 	mov eax, edx
@@ -199366,13 +199604,14 @@ loc_49E372:
 	jmp loc_49E339
 ;setSoundPan endp
 
-sub_49E380: ;SUBROUTINE
+;Returns the size of a file, 0 when it cannot be opened. Calls getFileSizeByName with 1 in edx, which has no effect there. eax = name
+getFileSizePlain: ;SUBROUTINE
 	push edx
 	mov edx, 1
 	call getFileSizeByName
 	pop edx
 	ret
-;sub_49E380 endp
+;getFileSizePlain endp
 
 ;Returns the size of a file, 0 when it cannot be opened, eax = name, edx = a value for openFileForReading that nothing reads
 getFileSizeByName: ;SUBROUTINE
@@ -199403,7 +199642,8 @@ loc_49E3C4:
 	ret
 ;getFileSizeByName endp
 
-sub_49E3E0: ;SUBROUTINE
+;Allocates memory of the system (pool 3) with a mark and the size in front and a mark behind (GMEM, GEND), for freeGuardedMemory. eax = size, returns the address or 0
+allocateGuardedMemory: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -199438,18 +199678,19 @@ loc_49E3F1:
 	lea edx, [ecx+esi]
 	mov [ecx-4], esi
 	call copyMemory
-	mov edx, dword [dword_4DD45C]
+	mov edx, dword [guardedMemoryCount]
 	inc edx
 	mov eax, ecx
-	mov dword [dword_4DD45C], edx
+	mov dword [guardedMemoryCount], edx
 	pop esi
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_49E3E0 endp
+;allocateGuardedMemory endp
 
-sub_49E448: ;SUBROUTINE
+;Frees memory of allocateGuardedMemory when the marks in front of it and behind it are intact and the size is between 1 and 1FFFFFFh, otherwise it does nothing. eax = address, returns 1 when it was freed, otherwise 0
+freeGuardedMemory: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -199497,7 +199738,7 @@ loc_49E49E:
 	call copyMemory
 	mov eax, ecx
 	call freeMemory
-	dec dword [dword_4DD45C]
+	dec dword [guardedMemoryCount]
 	mov eax, ebp
 	pop ebp
 	pop edi
@@ -199528,14 +199769,16 @@ loc_49E4E4:
 	pop ecx
 	pop ebx
 	ret
-;sub_49E448 endp
+;freeGuardedMemory endp
 
-sub_49E4F0: ;SUBROUTINE
+;Returns the number of shapes in a shape file. eax = shape file
+getShapeCount: ;SUBROUTINE
 	mov eax, [eax+8]
 	ret
-;sub_49E4F0 endp
+;getShapeCount endp
 
-sub_49E4F4: ;SUBROUTINE
+;Returns the address of a shape by its place in the directory of a shape file, 0 when there are fewer. eax = shape file, edx = number from 0
+getShapeByNumber: ;SUBROUTINE
 	cmp edx, [eax+8]
 	jnb loc_49E4FE
 	add eax, [eax+edx*8+14h]
@@ -199544,9 +199787,10 @@ sub_49E4F4: ;SUBROUTINE
 loc_49E4FE:
 	xor eax, eax
 	ret
-;sub_49E4F4 endp
+;getShapeByNumber endp
 
-sub_49E520: ;SUBROUTINE
+;Finds the palette in a chain of shapes: the first one of type 22h, 23h, 24h, 29h, 2Ah, 2Ch, 2Dh or 2Eh, starting with the shape itself. eax = shape or 0, returns its address or 0
+findShapePalette: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	test eax, eax
@@ -199560,7 +199804,7 @@ loc_49E527:
 loc_49E52B:
 	mov eax, [eax]
 	and eax, 7Fh
-	mov al, byte byte_4DD7B0[eax]
+	mov al, byte shapeTypeBits[eax]
 	test edx, edx
 	jz loc_49E527
 
@@ -199601,9 +199845,10 @@ loc_49E57E:
 	mov eax, edx
 	pop edx
 	ret
-;sub_49E520 endp
+;findShapePalette endp
 
-sub_49E584: ;SUBROUTINE
+;Finds the list of points in the chain of records that follow a shape: the data at +8 of the first record of type 7Ch. eax = shape or 0, returns the address or 0
+findShapePoints: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	test eax, eax
@@ -199617,7 +199862,7 @@ loc_49E58B:
 loc_49E58F:
 	mov eax, [eax]
 	and eax, 7Fh
-	mov al, byte byte_4DD7B0[eax]
+	mov al, byte shapeTypeBits[eax]
 	test edx, edx
 	jz loc_49E58B
 
@@ -199644,7 +199889,7 @@ loc_49E5BF:
 	lea eax, [edx+8]
 	pop edx
 	ret
-;sub_49E584 endp
+;findShapePoints endp
 
 off_49E610: dd loc_49E654
 	dd loc_49E6CE ; jump table for switch statement
@@ -199655,7 +199900,8 @@ off_49E610: dd loc_49E654
 	dd loc_49E6FB
 	dd loc_49E706
 
-sub_49E630: ;SUBROUTINE
+;Returns the angle of a vector, 10000h is a full turn, -8000h to 8000h, 0 = along z, 4000h = along x, like getAngleOfVector but interpolated. eax = x, edx = z
+getPreciseAngleOfVector: ;SUBROUTINE
 	push ecx
 	push esi
 	sub esp, 8
@@ -199704,18 +199950,18 @@ loc_49E677:
 	push edx
 	lea esi, [esp+8]
 	mov edx, 20h
-	call sub_4B1218
+	call shiftLeft64
 	mov edx, [esp+0Ch]
 	push edx
 	mov ebx, [esp+0Ch]
 	push ebx
-	call sub_4B0E94
+	call divide64By32
 	mov esi, eax
 	shr eax, 18h
 	lea edx, 0[eax*4]
 	shr esi, 8
-	mov eax, dword dword_4DFD7C[edx]
-	mov edx, dword dword_4DFD80[edx]
+	mov eax, dword preciseArcTangentTable[edx]
+	mov edx, dword preciseArcTangentNext[edx]
 	and esi, 0FFFFh
 	sub edx, eax
 	imul edx, esi
@@ -199772,7 +200018,7 @@ loc_49E706:
 	pop esi
 	pop ecx
 	ret
-;sub_49E630 endp
+;getPreciseAngleOfVector endp
 
 ;Builds a rotation matrix around the x axis, eax = matrix, edx = angle (10000h is a full turn)
 makeRotationX: ;SUBROUTINE
@@ -199937,7 +200183,8 @@ loc_49E86F:
 	ret
 ;multiplyMatrices endp
 
-sub_49E8F0: ;SUBROUTINE
+;Unpacks data by the kind in its first byte: 10h with sub_4B2824, 30h, 32h and 34h with unpackHuffman, 46h with unpackBytePairs, 4Ah with unpackRunsAndNibbles (bit 0 does not count, the second byte has to be FBh or 32h). eax = packed data, edx = destination, returns 0 for an unknown kind
+unpackData: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -199989,7 +200236,7 @@ loc_49E939:
 loc_49E943:
 	mov ebx, 1
 	mov eax, esi
-	call sub_4B12D0
+	call unpackHuffman
 	mov ebx, eax
 	jmp loc_49E92C
 
@@ -199998,7 +200245,7 @@ loc_49E953:
 	cmp al, 4Ah
 	jnz loc_49E92C
 	mov eax, esi
-	call sub_4B2690
+	call unpackRunsAndNibbles
 	mov ebx, ecx
 	jmp loc_49E92C
 
@@ -200015,16 +200262,17 @@ loc_49E964:
 
 loc_49E978:
 	mov eax, esi
-	call sub_4B29D8
+	call unpackBytePairs
 	mov ebx, eax
 	mov eax, ebx
 	pop edi
 	pop esi
 	pop ecx
 	ret
-;sub_49E8F0 endp
+;unpackData endp
 
-sub_49E9A4: ;SUBROUTINE
+;Returns the size that packed data has after unpacking, big endian in 3 bytes at +2, or 0 when the data is not packed in a way that unpackData knows. eax = data
+getUnpackedSize: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -200092,7 +200340,7 @@ loc_49E9FF:
 	pop ecx
 	pop ebx
 	ret
-;sub_49E9A4 endp
+;getUnpackedSize endp
 
 off_49EA10: dd loc_49EA3B
 	dd loc_49EA57 ; jump table for switch statement
@@ -200399,7 +200647,7 @@ loc_49EC40:
 ;	Attributes: library function static
 
 initrandnext_: ;SUBROUTINE
-	call dword [off_4DED58]
+	call dword [threadDataRoutine]
 	add eax, 0Ch
 	ret
 ;initrandnext_ endp
@@ -200465,7 +200713,8 @@ loc_49F15D:
 	ret
 ;stricmp_ endp
 
-sub_49F978: ;SUBROUTINE
+;Frees rgbToPaletteTable and sets it to 0, does nothing when it is 0
+freeRgbToPaletteTable: ;SUBROUTINE
 	push edx
 	mov edx, dword [rgbToPaletteTable]
 	test edx, edx
@@ -200482,7 +200731,7 @@ loc_49F985:
 	pop ecx
 	pop edx
 	ret
-;sub_49F978 endp
+;freeRgbToPaletteTable endp
 
 ;	Watcom v9-*1.5 32bit NT runtime
 ;	Attributes: library function
@@ -200558,9 +200807,9 @@ initSoundLibrary: ;SUBROUTINE
 loc_49FD14:
 	call createCriticalSection
 	mov dword [dword_59C600], eax
-	call sub_49FDE8
+	call clearSoundState
 	mov eax, ebx
-	call sub_49FE2C
+	call chooseSoundFormat
 	mov edx, ecx
 	call startSoundOutput
 	mov ecx, eax
@@ -200581,7 +200830,8 @@ loc_49FD44:
 	ret
 ;initSoundLibrary endp
 
-sub_49FDE8: ;SUBROUTINE
+;Marks the 16 voices and the 10 sound banks as free, sets soundTicks, the count of the runs of updateSoundVoices, and dword_59C604 to 0 and the master volume to 7Fh
+clearSoundState: ;SUBROUTINE
 	push edx
 	xor eax, eax
 
@@ -200600,14 +200850,15 @@ loc_49FDFF:
 	mov dword dword_59C5AC[eax], edx
 	cmp eax, 50h
 	jnz loc_49FDFF
-	mov dword [dword_59C608], edx
+	mov dword [soundTicks], edx
 	mov dword [dword_59C604], edx
 	mov byte [masterVolume], 7Fh
 	pop edx
 	ret
-;sub_49FDE8 endp
+;clearSoundState endp
 
-sub_49FE2C: ;SUBROUTINE
+;Chooses the mixing format from the abilities of the sound device. eax = wanted bits, -1 for any, edx has no effect. Returns one of 8, 2, 4, 1 and one of 800h, 1000h, 400h, 2000h, 200h, 100h, the first possible in this order, plus 20000h when it is wanted by name and possible, or 0 when nothing that is wanted is possible in one of the groups
+chooseSoundFormat: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -200709,9 +200960,10 @@ loc_49FED2:
 loc_49FEDC:
 	or ah, 1
 	jmp loc_49FE7A
-;sub_49FE2C endp
+;chooseSoundFormat endp
 
-sub_49FEF0: ;SUBROUTINE
+;Returns the resulting volume of the voice that plays the music stream, or streamVolume when it does not play, -10 without the sound library
+getStreamVolume: ;SUBROUTINE
 	cmp byte [isSoundLibraryReady], 0
 	jnz loc_49FEFF
 	mov eax, 0FFFFFFF6h
@@ -200720,7 +200972,7 @@ sub_49FEF0: ;SUBROUTINE
 loc_49FEFF:
 	push edx
 	mov eax, dword [musicSoundHandle]
-	call sub_4B2FD0
+	call getResultingSoundVolume
 	mov edx, eax
 	test eax, eax
 	jl loc_49FF14
@@ -200733,9 +200985,10 @@ loc_49FF14:
 	mov eax, edx
 	pop edx
 	ret
-;sub_49FEF0 endp
+;getStreamVolume endp
 
-sub_4A0170: ;SUBROUTINE
+;Copies entries of drawPalette to the palette of the game window, changes it on the screen with sendWindowPalette and reads it back. Works only when +1Ch of the window record is at most 8 and graphicsInitialised = 7, which nothing sets, so it only counts its calls. eax = window record, 0 for the game window, edx = first entry, ebx = number
+showPalette: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -200744,7 +200997,7 @@ sub_4A0170: ;SUBROUTINE
 	mov ebp, eax
 	mov [esp+7Ch], edx
 	mov esi, ebx
-	inc dword [dword_4DABD8]
+	inc dword [showPaletteCalls]
 	test eax, eax
 	jnz loc_4A0191
 	mov ebp, gameWindowRecord
@@ -200814,12 +201067,12 @@ loc_4A0244:
 	cmp dword [esp+70h], 0
 	jz loc_4A0257
 	mov eax, esp
-	call sub_4A4030
+	call storeDrawBuffers
 	call deselectDrawBuffer
 
 loc_4A0257:
 	mov eax, ebp
-	call sub_491AF0
+	call sendWindowPalette
 	cmp byte [ebp+45Dh], 0
 	jnz loc_4A02BC
 	mov eax, [esp+7Ch]
@@ -200870,16 +201123,17 @@ loc_4A02CE:
 
 loc_4A02D5:
 	mov eax, esp
-	call sub_4A4054
+	call restoreDrawBuffers
 	add esp, 80h
 	pop ebp
 	pop edi
 	pop esi
 	pop ecx
 	ret
-;sub_4A0170 endp
+;showPalette endp
 
-sub_4A02E8: ;SUBROUTINE
+;Sets entries of drawPalette. eax = first entry, edx = number, ebx = colours of 3 bytes: red, green, blue
+setPaletteColors: ;SUBROUTINE
 	push ecx
 	push esi
 	mov esi, eax
@@ -200888,17 +201142,18 @@ sub_4A02E8: ;SUBROUTINE
 	lea edx, 0[esi*4]
 	mov ebx, ecx
 	add edx, drawPalette
-	call sub_4A6B2D
+	call convertRow24To32Bit
 	mov eax, gameWindowRecord
 	mov ebx, ecx
 	mov edx, esi
-	call sub_4A0170
+	call showPalette
 	pop esi
 	pop ecx
 	ret
-;sub_4A02E8 endp
+;setPaletteColors endp
 
-sub_4A03E0: ;SUBROUTINE
+;Copies entries of drawPalette into colours of 3 bytes: red, green, blue. eax = first entry, edx = number, ebx = destination
+getPaletteColors: ;SUBROUTINE
 	push ecx
 	push esi
 	mov esi, edx
@@ -200930,9 +201185,10 @@ loc_4A0414:
 	pop esi
 	pop ecx
 	ret
-;sub_4A03E0 endp
+;getPaletteColors endp
 
-sub_4A04E0: ;SUBROUTINE
+;Returns the arc sine, from a table, up to 0FA00h the nearest entry, above it interpolated, 400h is a full turn, -100h to 100h. eax = sine in 16.16, values outside of -1 to 1 count as -1 and 1
+getArcSine: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -200951,7 +201207,7 @@ loc_4A04E9:
 
 loc_4A04FA:
 	xor eax, eax
-	mov al, byte byte_4E01A4[edx]
+	mov al, byte arcSineTable[edx]
 	test ebx, ebx
 	jz loc_4A0508
 	neg eax
@@ -200986,7 +201242,7 @@ loc_4A052B:
 	jnz loc_4A0558
 	xor eax, eax
 	mov edx, 100h
-	mov al, byte [byte_4E03A3]
+	mov al, byte [arcSineLast]
 	sub edx, eax
 	imul edx, ecx
 	sar edx, 7
@@ -201002,8 +201258,8 @@ loc_4A052B:
 loc_4A0558:
 	push esi
 	xor eax, eax
-	movzx esi, byte byte_4E01A5[edx]
-	mov al, byte byte_4E01A4[edx]
+	movzx esi, byte arcSineNext[edx]
+	mov al, byte arcSineTable[edx]
 	sub esi, eax
 	imul ecx, esi
 	sar ecx, 7
@@ -201016,48 +201272,51 @@ loc_4A0558:
 	pop ecx
 	pop ebx
 	ret
-;sub_4A04E0 endp
+;getArcSine endp
 
-sub_4A0580: ;SUBROUTINE
+;Returns the arc cosine as 100h - getArcSine, 400h is a full turn, 0 to 200h. eax = cosine in 16.16
+getArcCosine: ;SUBROUTINE
 	push edx
 	mov edx, 100h
-	call sub_4A04E0
+	call getArcSine
 	sub edx, eax
 	mov eax, edx
 	pop edx
 	ret
-;sub_4A0580 endp
+;getArcCosine endp
 
-sub_4A05A0: ;SUBROUTINE
+;Sets the upper left corner of the view and its middle from half of its size. eax = x, edx = y
+setProjectionOrigin: ;SUBROUTINE
 	push ecx
-	mov ecx, dword [dword_4DAC0C]
-	mov dword [dword_4DAC14], eax
+	mov ecx, dword [projectionHalfWidth]
+	mov dword [projectionLeft], eax
 	add eax, ecx
-	mov dword [dword_4DAC1C], eax
-	mov eax, dword [dword_4DAC10]
-	mov dword [dword_4DAC18], edx
+	mov dword [projectionMiddlePixelX], eax
+	mov eax, dword [projectionHalfHeight]
+	mov dword [projectionTop], edx
 	add edx, eax
-	mov dword [dword_4DAC20], edx
+	mov dword [projectionMiddlePixelY], edx
 	pop ecx
 	ret
-;sub_4A05A0 endp
+;setProjectionOrigin endp
 
-sub_4A05C8: ;SUBROUTINE
+;Works out the focal lengths of the projection as half the size of the view / tangent of half the field of view. eax = half the horizontal field, 400h is a full turn, edx = half the vertical one, 0: use the horizontal focal length, ebx = width, ecx = height in pixels
+setFieldOfView: ;SUBROUTINE
 	push esi
 	push ebp
 	mov esi, edx
 	mov dword [dword_4DAC34], edx
 	sar ebx, 1
-	mov edx, dword [dword_4DAC14]
-	mov dword [dword_4DAC30], eax
+	mov edx, dword [projectionLeft]
+	mov dword [projectionHalfAngle], eax
 	add edx, ebx
 	sar ecx, 1
-	mov dword [dword_4DAC1C], edx
-	mov edx, dword [dword_4DAC18]
-	mov dword [dword_4DAC0C], ebx
+	mov dword [projectionMiddlePixelX], edx
+	mov edx, dword [projectionTop]
+	mov dword [projectionHalfWidth], ebx
 	add edx, ecx
-	mov dword [dword_4DAC10], ecx
-	mov dword [dword_4DAC20], edx
+	mov dword [projectionHalfHeight], ecx
+	mov dword [projectionMiddlePixelY], edx
 	lea ecx, [eax+100h]
 	shl ch, 7
 	sbb edx, edx
@@ -201069,9 +201328,9 @@ sub_4A05C8: ;SUBROUTINE
 	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
-	mov ebx, dword [dword_4DAC0C]
+	mov ebx, dword [projectionHalfWidth]
 	imul ebx, eax
-	mov eax, dword [dword_4DAC30]
+	mov eax, dword [projectionHalfAngle]
 	shl ah, 7
 	sbb edx, edx
 	add ah, ah
@@ -201102,7 +201361,7 @@ sub_4A05C8: ;SUBROUTINE
 	mov eax, dword quarterSineTable[eax*4]
 	xor eax, edx
 	sub eax, edx
-	mov edx, dword [dword_4DAC10]
+	mov edx, dword [projectionHalfHeight]
 	mov ebx, eax
 	imul ebx, edx
 	mov eax, dword [dword_4DAC34]
@@ -201122,31 +201381,32 @@ sub_4A05C8: ;SUBROUTINE
 	mov eax, ebx
 	sar edx, 1Fh
 	idiv ecx
-	mov dword [dword_4DAC28], eax
+	mov dword [projectionFocalLengthY], eax
 	pop ebp
 	pop esi
 	ret
 
 loc_4A06CF:
-	mov edx, dword [dword_4DAC38]
+	mov edx, dword [projectionHeightFactor]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
 	mov ebp, eax
-	mov edx, dword [dword_4DAC10]
+	mov edx, dword [projectionHalfHeight]
 	neg ebp
-	mov dword [dword_4DAC28], eax
+	mov dword [projectionFocalLengthY], eax
 	mov eax, ebp
-	mov dword [dword_4DAC28], ebp
+	mov dword [projectionFocalLengthY], ebp
 	call getAngleOfVector
 	mov dword [dword_4DAC34], eax
 	pop ebp
 	pop esi
 	ret
-;sub_4A05C8 endp
+;setFieldOfView endp
 
-sub_4A0704: ;SUBROUTINE
+;Calls setFieldOfView with angles in degrees. eax = half the horizontal field of view, edx = half the vertical one, ebx = width, ecx = height in pixels
+setFieldOfViewInDegrees: ;SUBROUTINE
 	push esi
 	push edi
 	mov edi, eax
@@ -201163,13 +201423,14 @@ sub_4A0704: ;SUBROUTINE
 	sar edx, 1Fh
 	idiv edi
 	mov edx, esi
-	call sub_4A05C8
+	call setFieldOfView
 	pop edi
 	pop esi
 	ret
-;sub_4A0704 endp
+;setFieldOfViewInDegrees endp
 
-sub_4A0796: ;SUBROUTINE
+;Binary search, bsearch of the C library. eax = key, edx = sorted array, ebx = number of elements, ecx = size of one, stack = routine that compares, returns the address of the element or 0
+binarySearch: ;SUBROUTINE
 	push esi
 	push edi
 	push es
@@ -201242,9 +201503,10 @@ locret_4A0800:
 	pop edi
 	pop esi
 	ret 4
-;sub_4A0796 endp
+;binarySearch endp
 
-sub_4A080B: ;SUBROUTINE
+;Returns which of three elements is the middle one, for qsort of the C library. eax, edx and ebx = addresses of the elements, ecx = routine that compares
+medianOfThree: ;SUBROUTINE
 	push esi
 	push edi
 	push es
@@ -201296,9 +201558,10 @@ loc_4A084E:
 	pop edi
 	pop esi
 	ret
-;sub_4A080B endp
+;medianOfThree endp
 
-sub_4A0856: ;SUBROUTINE
+;Swaps two elements, for qsort of the C library. esi and edi = their addresses, ecx = size in bytes
+swapElements: ;SUBROUTINE
 	push es
 	push ds
 	pop es
@@ -201329,9 +201592,10 @@ loc_4A0871:
 loc_4A087A:
 	pop es
 	ret
-;sub_4A0856 endp
+;swapElements endp
 
-sub_4A087C: ;SUBROUTINE
+;Sorts an array, qsort of the C library, parts below 16 elements with a Shell sort in steps of 3 and 1. eax = array, edx = number of elements, ebx = size of one, ecx = routine that compares
+quickSort: ;SUBROUTINE
 	push esi
 	push edi
 	push es
@@ -201397,7 +201661,7 @@ loc_4A090A:
 	jz loc_4A091F
 	mov ecx, [ebp-154h]
 	mov esi, ebx
-	call sub_4A0856
+	call swapElements
 	jmp loc_4A0927
 
 loc_4A091F:
@@ -201476,7 +201740,7 @@ loc_4A0985:
 	add ebx, eax
 	mov eax, [ebp-4]
 	add edx, [ebp-28h]
-	call sub_4A080B
+	call medianOfThree
 	mov ebx, [ebp-28h]
 	mov ecx, [ebp-18h]
 	mov [ebp-38h], eax
@@ -201484,7 +201748,7 @@ loc_4A0985:
 	mov eax, edi
 	add ebx, edi
 	sub eax, [ebp-28h]
-	call sub_4A080B
+	call medianOfThree
 	mov ecx, [ebp-18h]
 	mov edi, eax
 	mov edx, esi
@@ -201492,7 +201756,7 @@ loc_4A0985:
 	mov eax, esi
 	sub edx, [ebp-28h]
 	sub eax, [ebp-48h]
-	call sub_4A080B
+	call medianOfThree
 	mov esi, eax
 
 loc_4A0A28:
@@ -201500,7 +201764,7 @@ loc_4A0A28:
 	mov eax, [ebp-38h]
 	mov ebx, esi
 	mov edx, edi
-	call sub_4A080B
+	call medianOfThree
 	mov edi, eax
 
 loc_4A0A39:
@@ -201511,7 +201775,7 @@ loc_4A0A39:
 	jz loc_4A0A56
 	mov ecx, [ebp-154h]
 	mov esi, eax
-	call sub_4A0856
+	call swapElements
 	jmp loc_4A0A6E
 
 loc_4A0A56:
@@ -201554,7 +201818,7 @@ loc_4A0A94:
 	mov ecx, [ebp-154h]
 	mov esi, [ebp-14h]
 	mov edi, ebx
-	call sub_4A0856
+	call swapElements
 	jmp loc_4A0ACE
 
 loc_4A0AC0:
@@ -201588,7 +201852,7 @@ loc_4A0AE2:
 	mov ecx, [ebp-154h]
 	mov edi, [ebp-10h]
 	mov esi, [ebp-8]
-	call sub_4A0856
+	call swapElements
 	jmp loc_4A0B24
 
 loc_4A0B10:
@@ -201619,7 +201883,7 @@ loc_4A0B3B:
 	mov ecx, [ebp-154h]
 	mov edi, [ebp-8]
 	mov esi, ebx
-	call sub_4A0856
+	call swapElements
 	jmp loc_4A0B67
 
 loc_4A0B59:
@@ -201783,30 +202047,32 @@ locret_4A0CA1:
 	pop edi
 	pop esi
 	ret
-;sub_4A087C endp
+;quickSort endp
 
-sub_4A1080: ;SUBROUTINE
+;Does nothing and returns 0, the start value of several addresses of routines such as mouseButtonCallback
+defaultRoutineReturnZero: ;SUBROUTINE
 	xor eax, eax
 	ret
-;sub_4A1080 endp
+;defaultRoutineReturnZero endp
 
-sub_4A1090: ;SUBROUTINE
+;Row routine of blitShape for a shape of another pixel format: converts a row into a buffer on the stack, then draws it from there. eax = source, edx = destination, ebx = number of pixels
+drawConvertedRow: ;SUBROUTINE
 	push ecx
 	push esi
 	sub esp, 1400h
 	mov esi, edx
 	mov ecx, ebx
 	mov edx, esp
-	call dword [dword_571264]
+	call dword [rowConvertRoutine]
 	mov eax, esp
 	mov ebx, ecx
 	mov edx, esi
-	call dword [dword_571260]
+	call dword [rowDrawRoutine]
 	add esp, 1400h
 	pop esi
 	pop ecx
 	ret
-;sub_4A1090 endp
+;drawConvertedRow endp
 
 ;Clips the rectangle of a shape, converts its pixel format when needed, and calls a row routine for each row, also for grabShape and fillRectangle, eax = shape, edx = x, ebx = y, ecx = table of row routines by bits per pixel
 blitShape: ;SUBROUTINE
@@ -201820,14 +202086,14 @@ blitShape: ;SUBROUTINE
 	mov edi, ecx
 	mov eax, [eax]
 	and eax, 7Fh
-	mov al, byte byte_4DD7B0[eax]
-	movzx ebp, byte [byte_4DB25D]
+	mov al, byte shapeTypeBits[eax]
+	movzx ebp, byte [drawPixelType]
 	mov eax, [ecx+18h]
 	xor edx, edx
 	mov ebx, [ecx+20h]
 	mov [esp+8], edx
 	mov [esp+10h], eax
-	mov dword [dword_571264], edx
+	mov dword [rowConvertRoutine], edx
 	test ebx, ebx
 	jz loc_4A10FC
 	mov ebp, ebx
@@ -201846,13 +202112,13 @@ loc_4A10FC:
 loc_4A111D:
 	mov edx, ebp
 	mov eax, esi
-	call sub_499FDC
+	call chooseRowConverter
 	mov [esp+10h], eax
 	test eax, eax
 	jz loc_4A1383
 	cmp dword [edi+1Ch], 2
 	jz loc_4A1143
-	mov dword [dword_571264], eax
+	mov dword [rowConvertRoutine], eax
 	xor eax, eax
 	mov [esp+10h], eax
 
@@ -201863,7 +202129,7 @@ loc_4A1143:
 	mov edx, [esi+4]
 	mov eax, [eax]
 	and eax, 7Fh
-	mov al, byte byte_4DD7B0[eax]
+	mov al, byte shapeTypeBits[eax]
 	inc eax
 	and al, 0FEh
 	sar ebp, 10h
@@ -201874,7 +202140,7 @@ loc_4A1143:
 	mov [esp+4], eax
 	mov eax, esi
 	mov esi, [esp+4]
-	call sub_4A96A0
+	call getShapeRowBytes
 	sub eax, esi
 	mov esi, [esp+24h]
 	mov [esp+20h], eax
@@ -201949,16 +202215,16 @@ loc_4A1208:
 	mov [esp+18h], ebx
 	mov [esp+1Ch], eax
 	mov eax, [esp+24h]
-	mov ebx, dword [dword_4DB26C]
+	mov ebx, dword [currentDrawBufferRows]
 	shl eax, 2
 	add ebx, eax
 	mov eax, [esp+0Ch]
-	mov esi, dword [dword_4DB270]
+	mov esi, dword [currentDrawBufferColumns]
 	shl eax, 2
 	add eax, esi
 	mov esi, [ebx]
 	mov ebx, [eax]
-	mov eax, dword [dword_4DB268]
+	mov eax, dword [currentDrawBufferRowBytes]
 	add esi, ebx
 	mov ebx, [esp+1Ch]
 	sub eax, ebx
@@ -201974,7 +202240,7 @@ loc_4A1208:
 	jnb loc_4A1415
 
 loc_4A1297:
-	cmp dword [dword_571264], 0
+	cmp dword [rowConvertRoutine], 0
 	jnz loc_4A1436
 
 loc_4A12A4:
@@ -202077,7 +202343,7 @@ loc_4A138E:
 	jnz loc_4A13AE
 	mov edx, ebp
 	mov eax, esi
-	call sub_49A118
+	call convertShape
 	mov [esp+8], eax
 	mov esi, eax
 	jmp loc_4A1143
@@ -202090,7 +202356,7 @@ loc_4A13AE:
 	xor ebx, ebx
 	mov edx, ebp
 	mov eax, esi
-	call sub_49A118
+	call convertShape
 	mov [esp+8], eax
 	mov esi, eax
 	jmp loc_4A1143
@@ -202142,8 +202408,8 @@ loc_4A1422:
 
 loc_4A1436:
 	mov eax, [esp+38h]
-	mov ebx, sub_4A1090
-	mov dword [dword_571260], eax
+	mov ebx, drawConvertedRow
+	mov dword [rowDrawRoutine], eax
 	mov [esp+38h], ebx
 	jmp loc_4A12A4
 
@@ -202176,7 +202442,7 @@ loc_4A146C:
 loc_4A148E:
 	cmp dword [esp+20h], 0
 	jnz loc_4A146C
-	cmp dword [esp+38h], sub_4A1090
+	cmp dword [esp+38h], drawConvertedRow
 	jz loc_4A146C
 	mov ebx, ebp
 	imul ebx, edi
@@ -202201,10 +202467,11 @@ loc_4A14C5:
 	ret
 ;blitShape endp
 
-sub_4A14D4: ;SUBROUTINE
+;Copies a row of 8-bit pixels with copyMemoryDwords. eax = source, edx = destination, ebx = number of pixels
+copyRow8Bit: ;SUBROUTINE
 	xchg eax, edx
 	jmp copyMemoryDwords
-;sub_4A14D4 endp
+;copyRow8Bit endp
 
 ;Copies memory with integer registers, eax = destination, edx = source, ebx = size
 copyMemoryDwords: ;SUBROUTINE
@@ -202326,22 +202593,24 @@ loc_4A15C7:
 	jmp loc_4A14E1
 ;copyMemoryDwords endp
 
-sub_4A3DB0: ;SUBROUTINE
+;Returns the milliseconds of GetTicks_wrap, keeps ecx and edx. Nothing calls it
+getMillisecondCount: ;SUBROUTINE
 	push ecx
 	push edx
 	call GetTicks_wrap
 	pop edx
 	pop ecx
 	ret
-;sub_4A3DB0 endp
+;getMillisecondCount endp
 
-sub_4A3DBC: ;SUBROUTINE
+;Thread that waits for the event of the timer and then calls all registered tick routines, until their lock is taken away
+tickRoutineThread: ;SUBROUTINE
 	push ebx
 	push edx
 	push esi
 	push ebp
 	call createEvent
-	mov edx, dword [dword_59BF94]
+	mov edx, dword [tickRoutineLock]
 	mov dword [dword_4DDA70], eax
 	test edx, edx
 	jz loc_4A3E27
@@ -202349,12 +202618,12 @@ sub_4A3DBC: ;SUBROUTINE
 loc_4A3DD4:
 	mov eax, dword [dword_4DDA70]
 	call waitForEvent
-	mov ebx, dword [dword_59BF94]
+	mov ebx, dword [tickRoutineLock]
 	test ebx, ebx
 	jz loc_4A3E1E
 	mov eax, ebx
 	call enterCriticalSection
-	mov esi, dword [dword_59BF60]
+	mov esi, dword [tickRoutines]
 	xor edx, edx
 	test esi, esi
 	jz loc_4A3E14
@@ -202362,18 +202631,18 @@ loc_4A3DD4:
 loc_4A3DFB:
 	mov eax, edx
 	add edx, 4
-	call dword dword_59BF60[eax]
+	call dword tickRoutines[eax]
 	cmp edx, 20h
 	jge loc_4A3E14
-	cmp dword dword_59BF60[edx], 0
+	cmp dword tickRoutines[edx], 0
 	jnz loc_4A3DFB
 
 loc_4A3E14:
-	mov eax, dword [dword_59BF94]
+	mov eax, dword [tickRoutineLock]
 	call leaveCriticalSection
 
 loc_4A3E1E:
-	cmp dword [dword_59BF94], 0
+	cmp dword [tickRoutineLock], 0
 	jnz loc_4A3DD4
 
 loc_4A3E27:
@@ -202386,13 +202655,14 @@ loc_4A3E27:
 	pop edx
 	pop ebx
 	ret
-;sub_4A3DBC endp
+;tickRoutineThread endp
 
-sub_4A3E40: ;SUBROUTINE
+;Ends the thread of the tick routines, deletes their lock and waits until the thread has closed its event, unless the thread calls it itself
+stopTickRoutineThread: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
-	mov edx, dword [dword_59BF94]
+	mov edx, dword [tickRoutineLock]
 	test edx, edx
 	jnz loc_4A3E51
 
@@ -202407,15 +202677,15 @@ loc_4A3E51:
 	mov ecx, edx
 	call enterCriticalSection
 	xor ebx, ebx
-	mov eax, dword_59BF80
+	mov eax, tickRoutineThreadRecord
 	mov edx, dword [dword_4DDA70]
-	mov dword [dword_59BF94], ebx
+	mov dword [tickRoutineLock], ebx
 	call signalEvent
 	mov eax, ecx
 	call leaveCriticalSection
 	mov eax, ecx
 	call deleteCriticalSection
-	mov eax, dword_59BF80
+	mov eax, tickRoutineThreadRecord
 	call isCurrentThread
 	test eax, eax
 	jnz loc_4A3E4D
@@ -202427,65 +202697,67 @@ loc_4A3E90:
 	mov eax, edx
 	call sleepMilliseconds
 	jmp loc_4A3E90
-;sub_4A3E40 endp
+;stopTickRoutineThread endp
 
-sub_4A3EA4: ;SUBROUTINE
+;Creates the lock of the tick routines and starts the thread tickRoutineThread with priority 2, deletes the lock again when that fails
+startTickRoutineThread: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	mov ecx, 0FFFFFFFFh
 	mov ebx, 2
 	call createCriticalSection
-	mov dword [dword_59BF94], eax
+	mov dword [tickRoutineLock], eax
 	call enterCriticalSection
-	push dword_59BF80
+	push tickRoutineThreadRecord
 	xor edx, edx
-	mov eax, sub_4A3DBC
+	mov eax, tickRoutineThread
 	call sub_489AE0
 	test eax, eax
 	jnz loc_4A3EF5
-	mov eax, dword [dword_59BF94]
+	mov eax, dword [tickRoutineLock]
 	xor edx, edx
 	call deleteCriticalSection
-	mov dword [dword_59BF94], edx
+	mov dword [tickRoutineLock], edx
 	pop edx
 	pop ecx
 	pop ebx
 	ret
 
 loc_4A3EF5:
-	mov eax, dword [dword_59BF94]
+	mov eax, dword [tickRoutineLock]
 	call leaveCriticalSection
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_4A3EA4 endp
+;startTickRoutineThread endp
 
-sub_4A3F04: ;SUBROUTINE
+;Registers a routine that a thread of its own calls at every event of the timer, up to 8, a second time has no effect. Starts the thread when it does not run. eax = routine
+addTickRoutine: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	mov ebx, eax
-	mov edx, dword [dword_59BF94]
+	mov edx, dword [tickRoutineLock]
 	mov ecx, 0FFFFFFFFh
 	test edx, edx
 	jz loc_4A3F5E
 
 loc_4A3F18:
-	mov eax, dword [dword_59BF94]
+	mov eax, dword [tickRoutineLock]
 	call enterCriticalSection
 	xor edx, edx
 	xor eax, eax
 
 loc_4A3F26:
-	cmp dword dword_59BF60[edx], 0
+	cmp dword tickRoutines[edx], 0
 	jnz loc_4A3F33
 	test ecx, ecx
 	jl loc_4A3F65
 
 loc_4A3F33:
-	cmp ebx, dword dword_59BF60[edx]
+	cmp ebx, dword tickRoutines[edx]
 	jz loc_4A3F50
 
 loc_4A3F3B:
@@ -202495,10 +202767,10 @@ loc_4A3F3B:
 	jl loc_4A3F26
 	cmp ecx, 0FFFFFFFFh
 	jz loc_4A3F50
-	mov dword dword_59BF60[ecx*4], ebx
+	mov dword tickRoutines[ecx*4], ebx
 
 loc_4A3F50:
-	mov eax, dword [dword_59BF94]
+	mov eax, dword [tickRoutineLock]
 	call leaveCriticalSection
 	pop edx
 	pop ecx
@@ -202506,21 +202778,22 @@ loc_4A3F50:
 	ret
 
 loc_4A3F5E:
-	call sub_4A3EA4
+	call startTickRoutineThread
 	jmp loc_4A3F18
 
 loc_4A3F65:
 	mov ecx, eax
 	jmp loc_4A3F3B
-;sub_4A3F04 endp
+;addTickRoutine endp
 
-sub_4A3F6C: ;SUBROUTINE
+;Removes a routine registered with addTickRoutine, the later ones move up. Ends the thread when none is left. eax = routine
+removeTickRoutine: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	push ebp
 	mov ecx, eax
-	mov edx, dword [dword_59BF94]
+	mov edx, dword [tickRoutineLock]
 	test edx, edx
 	jnz loc_4A3F81
 
@@ -202534,7 +202807,7 @@ loc_4A3F7C:
 loc_4A3F81:
 	mov eax, edx
 	call enterCriticalSection
-	mov ebx, dword [dword_59BF60]
+	mov ebx, dword [tickRoutines]
 	xor edx, edx
 	xor eax, eax
 	cmp ecx, ebx
@@ -202545,33 +202818,33 @@ loc_4A3F96:
 	inc edx
 	cmp eax, 20h
 	jge loc_4A3FA7
-	cmp ecx, dword dword_59BF60[eax]
+	cmp ecx, dword tickRoutines[eax]
 	jnz loc_4A3F96
 
 loc_4A3FA7:
 	cmp edx, 8
 	jge loc_4A3FDC
 	lea eax, 0[edx*4]
-	cmp ecx, dword dword_59BF60[eax]
+	cmp ecx, dword tickRoutines[eax]
 	jnz loc_4A3FDC
 	cmp edx, 7
 	jge loc_4A3FD4
 
 loc_4A3FC0:
 	add eax, 4
-	mov edx, dword dword_59BF60[eax]
+	mov edx, dword tickRoutines[eax]
 	mov dword dword_59BF5C[eax], edx
 	cmp eax, 1Ch
 	jl loc_4A3FC0
 
 loc_4A3FD4:
 	xor ebp, ebp
-	mov dword [dword_59BF7C], ebp
+	mov dword [lastTickRoutine], ebp
 
 loc_4A3FDC:
-	mov eax, dword [dword_59BF94]
+	mov eax, dword [tickRoutineLock]
 	call leaveCriticalSection
-	mov edx, dword [dword_59BF60]
+	mov edx, dword [tickRoutines]
 	xor eax, eax
 	test edx, edx
 
@@ -202580,19 +202853,20 @@ loc_4A3FF0:
 	add eax, 4
 	cmp eax, 20h
 	jge loc_4A4003
-	cmp dword dword_59BF60[eax], 0
+	cmp dword tickRoutines[eax], 0
 	jmp loc_4A3FF0
 
 loc_4A4003:
-	call sub_4A3E40
+	call stopTickRoutineThread
 	pop ebp
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_4A3F6C endp
+;removeTickRoutine endp
 
-sub_4A4030: ;SUBROUTINE
+;Copies currentDrawBuffer and screenDrawBuffer away. eax = target of 70h bytes
+storeDrawBuffers: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -202608,9 +202882,10 @@ sub_4A4030: ;SUBROUTINE
 	pop esi
 	pop ecx
 	ret
-;sub_4A4030 endp
+;storeDrawBuffers endp
 
-sub_4A4054: ;SUBROUTINE
+;Puts currentDrawBuffer and screenDrawBuffer back from a copy made by storeDrawBuffers. eax = the copy
+restoreDrawBuffers: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -202624,7 +202899,7 @@ sub_4A4054: ;SUBROUTINE
 	pop esi
 	pop ecx
 	ret
-;sub_4A4054 endp
+;restoreDrawBuffers endp
 
 ;	Attributes: library function
 
@@ -202641,30 +202916,34 @@ vsprintf_: ;SUBROUTINE
 	ret
 ;vsprintf_ endp
 
-sub_4A40A0: ;SUBROUTINE
-	cmp dword [dword_59BF98], 0
+;Returns the address of the handle of the critical section for the memory routines and creates that on the first call
+getMemoryLock: ;SUBROUTINE
+	cmp dword [memoryLockHandle], 0
 	jz loc_4A40AF
-	mov eax, dword_59BF98
+	mov eax, memoryLockHandle
 	ret
 
 loc_4A40AF:
 	call createCriticalSection
-	mov dword [dword_59BF98], eax
-	mov eax, dword_59BF98
+	mov dword [memoryLockHandle], eax
+	mov eax, memoryLockHandle
 	ret
-;sub_4A40A0 endp
+;getMemoryLock endp
 
-sub_4A40C0: ;SUBROUTINE
+;Enters the critical section of the memory routines. eax = memoryLock, the address of its handle
+enterMemoryLock: ;SUBROUTINE
 	mov eax, [eax]
 	jmp enterCriticalSection
-;sub_4A40C0 endp
+;enterMemoryLock endp
 
-sub_4A40C8: ;SUBROUTINE
+;Leaves the critical section of the memory routines. eax = memoryLock, the address of its handle
+leaveMemoryLock: ;SUBROUTINE
 	mov eax, [eax]
 	jmp leaveCriticalSection
-;sub_4A40C8 endp
+;leaveMemoryLock endp
 
-sub_4A40D0: ;SUBROUTINE
+;Returns the part of a path behind the last backslash, slash or colon. eax = path
+getFileNameOfPath: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -202706,15 +202985,16 @@ loc_4A40F3:
 	pop ecx
 	pop ebx
 	ret
-;sub_4A40D0 endp
+;getFileNameOfPath endp
 
-sub_4A4110: ;SUBROUTINE
+;Writes the guard BEND behind the asked size of a memory block and sets its flag 4000h. eax = block record
+writeBlockGuard: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	mov edx, eax
 	mov eax, dword [memoryLock]
-	call sub_4A40C0
+	call enterMemoryLock
 	or byte [edx+19h], 40h
 	mov ebx, 4
 	mov ecx, [edx+14h]
@@ -202723,14 +203003,15 @@ sub_4A4110: ;SUBROUTINE
 	add eax, ecx
 	call writeBigEndian
 	mov eax, dword [memoryLock]
-	call sub_4A40C8
+	call leaveMemoryLock
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_4A4110 endp
+;writeBlockGuard endp
 
-sub_4A4248: ;SUBROUTINE
+;Moves the movable blocks (flag 8 or 10h) of a memory pool towards its high end to join the free pieces. A block that fits into a free piece may jump over others. eax = block at the upper end of the part, edx = at the lower end, returns 1 when a block was moved
+moveBlocksUp: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -202841,9 +203122,10 @@ loc_4A42ED:
 	mov [esp+4], ebp
 	mov edx, [esi]
 	jmp loc_4A4261
-;sub_4A4248 endp
+;moveBlocksUp endp
 
-sub_4A4358: ;SUBROUTINE
+;Moves the movable blocks (flag 8 or 10h) of a memory pool towards its low end to join the free pieces. A block that fits into a free piece may jump over others. eax = block at the lower end of the part, edx = at the upper end, returns 1 when a block was moved
+moveBlocksDown: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -202948,9 +203230,10 @@ loc_4A43DF:
 	mov edx, [esi+10h]
 	mov ebx, 1
 	jmp loc_4A436D
-;sub_4A4358 endp
+;moveBlocksDown endp
 
-sub_4A4474: ;SUBROUTINE
+;Finds a memory block that may be dropped (flag 8) by its name. eax = name, a path in front of it is left out and 12 characters count, edx = flags with the pool in bits 8-11, returns the block record or 0
+findDroppableBlock: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -202964,7 +203247,7 @@ sub_4A4474: ;SUBROUTINE
 	shl eax, 3
 	add edi, eax
 	mov eax, ecx
-	call sub_4A40D0
+	call getFileNameOfPath
 	mov ecx, [edi]
 	mov edx, [edi+4]
 	mov esi, eax
@@ -203001,9 +203284,10 @@ loc_4A44D0:
 	pop ecx
 	pop ebx
 	ret
-;sub_4A4474 endp
+;findDroppableBlock endp
 
-sub_4A4508: ;SUBROUTINE
+;Makes room in a full memory pool: drops a block with dropMemoryBlock, or when the pool has a next one (+10h, never the case) copies the block to drop into a new one first. eax = flags: pool in bits 8-11, rank in bits 0-2, returns 1 or 0 when there is nothing to drop
+makeRoomInPool: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -203107,7 +203391,7 @@ loc_4A45C8:
 
 loc_4A45D8:
 	mov eax, edi
-	call sub_4A4508
+	call makeRoomInPool
 	test eax, eax
 	jnz loc_4A4597
 	test edx, edx
@@ -203138,19 +203422,21 @@ loc_4A45F3:
 	pop ecx
 	pop ebx
 	ret
-;sub_4A4508 endp
+;makeRoomInPool endp
 
-sub_4A4618: ;SUBROUTINE
-	call sub_4A4624
+;Like reclaimMemoryBlock, but returns the address of the memory. eax = name, returns 0 when it is not found
+reclaimMemory: ;SUBROUTINE
+	call reclaimMemoryBlock
 	test eax, eax
 	jz locret_4A4623
 	mov eax, [eax]
 
 locret_4A4623:
 	ret
-;sub_4A4618 endp
+;reclaimMemory endp
 
-sub_4A4624: ;SUBROUTINE
+;Finds a block that may be dropped by its name, in pool 0 and the pools after it (+10h), and keeps it: clears flag 8 and moves the data into a new block unless it has flag 10h. eax = name, returns the block record or 0
+reclaimMemoryBlock: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -203158,7 +203444,7 @@ sub_4A4624: ;SUBROUTINE
 	push edi
 	mov edi, eax
 	xor edx, edx
-	call sub_4A4474
+	call findDroppableBlock
 	mov esi, eax
 	test eax, eax
 	jnz loc_4A466F
@@ -203168,7 +203454,7 @@ sub_4A4624: ;SUBROUTINE
 loc_4A4641:
 	mov edx, ebx
 	mov eax, edi
-	call sub_4A4474
+	call findDroppableBlock
 	mov esi, eax
 	test eax, eax
 	jnz loc_4A46B1
@@ -203238,9 +203524,10 @@ loc_4A46B1:
 	pop ecx
 	pop ebx
 	ret
-;sub_4A4624 endp
+;reclaimMemoryBlock endp
 
-sub_4A47B0: ;SUBROUTINE
+;Returns the free size of the page file from GlobalMemoryStatus, without bit 31
+getFreePageFileSize: ;SUBROUTINE
 	push ecx
 	push edx
 	sub esp, 20h
@@ -203255,9 +203542,10 @@ sub_4A47B0: ;SUBROUTINE
 	pop edx
 	pop ecx
 	ret
-;sub_4A47B0 endp
+;getFreePageFileSize endp
 
-sub_4A47D4: ;SUBROUTINE
+;Returns the size of the physical memory from GlobalMemoryStatus
+getPhysicalMemorySize: ;SUBROUTINE
 	push ecx
 	push edx
 	sub esp, 20h
@@ -203271,9 +203559,10 @@ sub_4A47D4: ;SUBROUTINE
 	pop edx
 	pop ecx
 	ret
-;sub_4A47D4 endp
+;getPhysicalMemorySize endp
 
-sub_4A48C0: ;SUBROUTINE
+;Releases a sound of a sound bank and sets its entry in the directory of the bank to 0, unless it is neither PATl nor PT. eax = bank number, edx = number of the sound, ebx = passed on, no effect, returns 0 or -8 when there is no such sound
+releaseBankSound: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -203307,7 +203596,7 @@ loc_4A4908:
 	jz loc_4A4939
 	cmp dword [eax], 6C544150h
 	jnz loc_4A4948
-	call sub_4A4968
+	call walkPatlRecords
 
 loc_4A4919:
 	mov edx, eax
@@ -203345,7 +203634,7 @@ loc_4A4948:
 	cmp word [eax], 5450h
 	jnz loc_4A491B
 	mov edx, ebx
-	call sub_4A89B0
+	call markPatchUnprepared
 	jmp loc_4A4919
 
 loc_4A4958:
@@ -203356,9 +203645,10 @@ loc_4A4958:
 	pop esi
 	pop ecx
 	ret
-;sub_4A48C0 endp
+;releaseBankSound endp
 
-sub_4A4968: ;SUBROUTINE
+;Steps through the records of a sound in PATl format and calls returnZero with the sample of each, which has no effect. releaseBankSound calls it when it releases a sound. eax = sound, returns 0
+walkPatlRecords: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -203391,9 +203681,10 @@ loc_4A4980:
 	pop ecx
 	pop ebx
 	ret
-;sub_4A4968 endp
+;walkPatlRecords endp
 
-sub_4A4AD0: ;SUBROUTINE
+;Stops all voices that play a sound of a sound bank and releases it with releaseBankSound. eax = bank number, edx = number of the sound, returns the result of releaseBankSound
+stopAndReleaseBankSound: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -203430,15 +203721,16 @@ loc_4A4B11:
 	mov ebx, esp
 	mov edx, ecx
 	mov eax, esi
-	call sub_4A48C0
+	call releaseBankSound
 	add esp, 0C00h
 	pop esi
 	pop ecx
 	pop ebx
 	ret
-;sub_4A4AD0 endp
+;stopAndReleaseBankSound endp
 
-sub_4A4C20: ;SUBROUTINE
+;Prepares a loaded sound in PATl or PT format for playing: sets the address of each sample, and in PATl format changes the offsets to addresses. Returns -1 when it is done already or of another kind, otherwise the result for the last sample, negative on error. eax = sound, edx = address from which the samples count, ebx = passed on to setTmplSampleAddress or setPtSampleAddress
+preparePatch: ;SUBROUTINE
 	cmp dword [eax], 6C544150h
 	jz loc_4A4B40
 	cmp word [eax], 5450h
@@ -203647,9 +203939,10 @@ loc_4A89A3:
 	pop ebp
 	pop edi
 	ret
-;sub_4A4C20 endp
+;preparePatch endp
 
-sub_4A4C40: ;SUBROUTINE
+;Starts a sound in PATl format: takes the first record whose ranges contain velocity and key, adds its random variation to volume, pitch and left and right, and starts a voice. eax = patch, edx = bank, ebx = key, ecx = velocity, stack = left and right, volume, pitch, -1 in each for the default. Returns the sound handle or a negative error
+playPatlPatch: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -203770,7 +204063,7 @@ loc_4A4D1D:
 	mov eax, [esi+0Eh]
 	sar eax, 18h
 	mov ecx, [esp+0Ch]
-	call sub_4B3E80
+	call randomPlusMinus
 	add ecx, eax
 	mov [esp+0Ch], ecx
 
@@ -203829,19 +204122,19 @@ loc_4A4DA7:
 	jz loc_4A4DF6
 	mov eax, [esi+14h]
 	sar eax, 10h
-	call sub_4B3E80
+	call randomPlusMinus
 	lea edx, [ebx+eax]
 	mov [esp+8], edx
 
 loc_4A4DF6:
 	call enterSoundLock
-	mov ecx, dword_59C610
+	mov ecx, patlSoundHandle
 	mov eax, [esi+4]
 	xor ebx, ebx
 	xor edx, edx
 	mov bl, [esi+8]
 	mov dl, [esi+0Fh]
-	call sub_4A53BC
+	call allocateSoundVoices
 	mov edx, eax
 	mov [esp+4], eax
 	test eax, eax
@@ -203875,7 +204168,7 @@ loc_4A4DF6:
 	mov edx, eax
 	mov eax, [esi+10h]
 	sar eax, 18h
-	call sub_4B3E80
+	call randomPlusMinus
 	add edx, eax
 	cmp edx, ecx
 	jle loc_4A4FEF
@@ -203901,7 +204194,7 @@ loc_4A4E8C:
 	mov al, [esp+28h]
 	mov [ebx+33h], al
 	mov eax, [esp+4]
-	call sub_4B0D30
+	call updateVoicePitch
 	mov eax, [esi+24h]
 	mov [ebx+48h], eax
 	mov eax, [ebx+48h]
@@ -203922,7 +204215,7 @@ loc_4A4E8C:
 	mov [ebx+0Ah], al
 	mov eax, [esp+4]
 	mov byte [ebx+0Bh], 0Fh
-	call sub_4A8BF0
+	call updateVoiceVolume
 	mov ecx, dword [reverbLevel]
 	mov dl, [esi+0Eh]
 	imul edx, ecx
@@ -203946,12 +204239,12 @@ loc_4A4E8C:
 	test eax, eax
 	jge loc_4A4F62
 	mov eax, [esp+4]
-	call sub_4A5678
-	mov dword [dword_59C610], edx
+	call releaseSoundVoice
+	mov dword [patlSoundHandle], edx
 
 loc_4A4F62:
 	call leaveSoundLock
-	mov eax, dword [dword_59C610]
+	mov eax, dword [patlSoundHandle]
 	add esp, 10h
 	pop ebp
 	pop edi
@@ -204016,7 +204309,7 @@ loc_4A4FEF:
 	jge loc_4A4E8C
 	xor edx, edx
 	jmp loc_4A4E8C
-;sub_4A4C40 endp
+;playPatlPatch endp
 
 ;Starts a sound from its patch (PATl or PT format), eax = patch, edx = options, result = sound handle
 playPatch: ;SUBROUTINE
@@ -204025,7 +204318,7 @@ playPatch: ;SUBROUTINE
 	cmp dword [eax], 6C544150h
 	jz loc_4A5023
 	cmp word [eax], 5450h
-	jz sub_4A8524
+	jz playPtPatch
 	mov eax, 0FFFFFFF9h
 	ret
 
@@ -204051,56 +204344,59 @@ loc_4A5023:
 	mov edx, [edx+1]
 	sar ecx, 18h
 	sar edx, 18h
-	call sub_4A4C40
+	call playPatlPatch
 	pop ebx
 	pop ecx
 	ret
 ;playPatch endp
 
-sub_4A5060: ;SUBROUTINE
-	mov dword [dword_59C614], eax
+;Sets fileReadHook, the routine that is asked before a file is read. eax = routine, 0 none
+setFileReadHook: ;SUBROUTINE
+	mov dword [fileReadHook], eax
 	ret
-;sub_4A5060 endp
+;setFileReadHook endp
 
-sub_4A5068: ;SUBROUTINE
+;Asks for permission to read a file: creates fileReadEvent when it does not exist, then clears fileReadAllowed and calls fileReadHook. Without a hook it gives the permission itself. eax = expected reading time in ms, passed to the hook
+requestFileRead: ;SUBROUTINE
 	push edx
 	push edi
 	mov edx, eax
-	cmp dword [dword_4DDAA8], 0
+	cmp dword [fileReadEvent], 0
 	jz loc_4A5091
 
 loc_4A5075:
-	cmp dword [dword_59C614], 0
+	cmp dword [fileReadHook], 0
 	jz loc_4A509D
 	xor edi, edi
 	mov eax, edx
-	mov dword [dword_4DDAA4], edi
-	call dword [dword_59C614]
+	mov dword [fileReadAllowed], edi
+	call dword [fileReadHook]
 	pop edi
 	pop edx
 	ret
 
 loc_4A5091:
 	call createEvent
-	mov dword [dword_4DDAA8], eax
+	mov dword [fileReadEvent], eax
 	jmp loc_4A5075
 
 loc_4A509D:
 	push esi
 	mov esi, 1
-	mov edx, dword [dword_4DDAA8]
+	mov edx, dword [fileReadEvent]
 	xor eax, eax
-	mov dword [dword_4DDAA4], esi
+	mov dword [fileReadAllowed], esi
 	call signalEvent
 	pop esi
 	pop edi
 	pop edx
 	ret
-;sub_4A5068 endp
+;requestFileRead endp
 
-sub_4A50F8: ;SUBROUTINE
+;Gives the permission that requestFileRead asks for: sets fileReadAllowed to 1 and signals fileReadEvent. Does nothing before the event exists
+allowFileRead: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_4DDAA8]
+	mov edx, dword [fileReadEvent]
 	test edx, edx
 	jnz loc_4A5105
 	pop edx
@@ -204110,15 +204406,16 @@ loc_4A5105:
 	push ecx
 	mov ecx, 1
 	xor eax, eax
-	mov dword [dword_4DDAA4], ecx
+	mov dword [fileReadAllowed], ecx
 	call signalEvent
 	pop ecx
 	pop edx
 	ret
-;sub_4A50F8 endp
+;allowFileRead endp
 
-sub_4A5124: ;SUBROUTINE
-	cmp dword [dword_59C614], 0
+;Asks for permission to read a file and waits for it, does nothing without fileReadHook or while ticksPerSecond is 0. eax = expected reading time in ms
+waitToReadFile: ;SUBROUTINE
+	cmp dword [fileReadHook], 0
 	jz locret_4A5136
 	cmp dword [ticksPerSecond], 0
 	jnz loc_4A5137
@@ -204127,11 +204424,12 @@ locret_4A5136:
 	ret
 
 loc_4A5137:
-	call sub_4A5068
-	jmp sub_4A513C
-;sub_4A5124 endp
+	call requestFileRead
+	jmp waitForFileReadPermission
+;waitToReadFile endp
 
-sub_4A513C: ;SUBROUTINE
+;Waits until a file may be read. The main thread runs the periodic tasks and sleeps one tick (1000 / ticksPerSecond ms) at a time until fileReadAllowed is not 0, another thread waits for fileReadEvent. Returns at once when there is no event
+waitForFileReadPermission: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -204145,9 +204443,9 @@ sub_4A513C: ;SUBROUTINE
 	xor ecx, ecx
 
 loc_4A5153:
-	cmp ecx, dword [dword_4DDAA8]
+	cmp ecx, dword [fileReadEvent]
 	jz loc_4A5169
-	mov edi, dword [dword_4DDAA4]
+	mov edi, dword [fileReadAllowed]
 	cmp ecx, edi
 	jz loc_4A50BA
 
@@ -204171,7 +204469,7 @@ loc_4A50BA:
 	jmp loc_4A5153
 
 loc_4A50DA:
-	mov edx, dword [dword_4DDAA8]
+	mov edx, dword [fileReadEvent]
 	test edx, edx
 	jz loc_4A5169
 	mov eax, edx
@@ -204182,27 +204480,28 @@ loc_4A50DA:
 	pop ecx
 	pop ebx
 	ret
-;sub_4A513C endp
+;waitForFileReadPermission endp
 
-sub_4A5170: ;SUBROUTINE
+;One sound tick, called by the sound driver (see connectSoundDriver): counts soundTicks, calls the tick hooks and moves on, for each playing voice with a handle, the pitch table (+5Ch), the volume table (+58h), the volume change (+18h) and the envelope (+48h). Stops a sound whose volume is below 0 or whose envelope has ended, gives the new pitch and volume to the mixer
+updateSoundVoices: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	push esi
 	push edi
 	push ebp
-	inc dword [dword_4DDAB4]
-	inc dword [dword_59C608]
-	cmp dword [dword_4DDA84], 0
+	inc dword [soundTickDepth]
+	inc dword [soundTicks]
+	cmp dword [soundTickHookOne], 0
 	jnz loc_4A52B8
 
 loc_4A5194:
-	cmp dword [dword_4DDA78], 0
+	cmp dword [soundTickHookTwo], 0
 	jz loc_4A51A3
-	call dword [dword_4DDA78]
+	call dword [soundTickHookTwo]
 
 loc_4A51A3:
-	cmp dword [dword_4DDA7C], 0
+	cmp dword [soundTickHookThree], 0
 	jnz loc_4A52C3
 
 loc_4A51B0:
@@ -204227,7 +204526,7 @@ loc_4A51B7:
 
 loc_4A51E5:
 	mov eax, ebx
-	call sub_4B0D30
+	call updateVoicePitch
 	mov edx, [ecx+10h]
 	mov eax, ebx
 	sar edx, 10h
@@ -204294,17 +204593,17 @@ loc_4A527F:
 	add esi, 60h
 	cmp ebx, 10h
 	jl loc_4A51B7
-	cmp dword [dword_4DDA80], 0
+	cmp dword [musicUpdateHook], 0
 	jz loc_4A52AB
 	mov ecx, 3
-	mov eax, dword [dword_59C608]
+	mov eax, dword [soundTicks]
 	xor edx, edx
 	div ecx
 	test edx, edx
 	jz loc_4A534D
 
 loc_4A52AB:
-	dec dword [dword_4DDAB4]
+	dec dword [soundTickDepth]
 	pop ebp
 	pop edi
 	pop esi
@@ -204314,11 +204613,11 @@ loc_4A52AB:
 	ret
 
 loc_4A52B8:
-	call dword [dword_4DDA84]
+	call dword [soundTickHookOne]
 	jmp loc_4A5194
 
 loc_4A52C3:
-	call dword [dword_4DDA7C]
+	call dword [soundTickHookThree]
 	jmp loc_4A51B0
 
 loc_4A52CE:
@@ -204356,7 +204655,7 @@ loc_4A5317:
 	test edi, edi
 	jz loc_4A527F
 	mov eax, ebx
-	call sub_4A8BF0
+	call updateVoiceVolume
 	cmp dword [ecx], 0
 	jl loc_4A527F
 	mov edx, [ecx+2Eh]
@@ -204370,8 +204669,8 @@ loc_4A5344:
 	jmp loc_4A52FF
 
 loc_4A534D:
-	call dword [dword_4DDA80]
-	dec dword [dword_4DDAB4]
+	call dword [musicUpdateHook]
+	dec dword [soundTickDepth]
 	pop ebp
 	pop edi
 	pop esi
@@ -204379,7 +204678,7 @@ loc_4A534D:
 	pop ecx
 	pop ebx
 	ret
-;sub_4A5170 endp
+;updateSoundVoices endp
 
 ;Enters the critical section of the sound library
 enterSoundLock: ;SUBROUTINE
@@ -204396,7 +204695,8 @@ leaveSoundLock: ;SUBROUTINE
 	jmp leaveCriticalSection
 ;leaveSoundLock endp
 
-sub_4A5390: ;SUBROUTINE
+;Tells if a voice is among the first ones of chosenVoices. eax = voice, edx = number of entries to look at, returns 1 or 0
+isVoiceChosen: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ebx, eax
@@ -204406,7 +204706,7 @@ sub_4A5390: ;SUBROUTINE
 	jle loc_4A53AE
 
 loc_4A539C:
-	mov edx, dword (dword_59C614+1)[eax]
+	mov edx, dword (fileReadHook+1)[eax]
 	sar edx, 18h
 	cmp edx, ebx
 	jz loc_4A53B3
@@ -204425,9 +204725,10 @@ loc_4A53B3:
 	pop ecx
 	pop ebx
 	ret
-;sub_4A5390 endp
+;isVoiceChosen endp
 
-sub_4A53BC: ;SUBROUTINE
+;Takes voices for a new sound: free ones first, then the one with the lowest priority, the oldest among equals, when its priority is not above the given one. Stops what they play. eax = allowed voices, one bit each, edx = number of voices, ebx = priority, ecx = address for the new sound handle, returns the first voice, or -9 when there are not enough. Further voices get the handle -1
+allocateSoundVoices: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -204449,15 +204750,15 @@ sub_4A53BC: ;SUBROUTINE
 
 loc_4A53F0:
 	inc eax
-	mov byte (dword_59C614+3)[eax], dl
+	mov byte (fileReadHook+3)[eax], dl
 	cmp eax, esi
 	jl loc_4A53F0
 	nop
 
 loc_4A53FC:
-	mov edi, dword [dword_4DDABC]
+	mov edi, dword [soundHandleSerial]
 	add edi, 20h
-	mov dword [dword_4DDABC], edi
+	mov dword [soundHandleSerial], edi
 	test edi, edi
 	jl loc_4A543A
 
@@ -204485,7 +204786,7 @@ loc_4A5434:
 
 loc_4A543A:
 	xor eax, eax
-	mov dword [dword_4DDABC], eax
+	mov dword [soundHandleSerial], eax
 	jmp loc_4A540F
 
 loc_4A5443:
@@ -204493,12 +204794,12 @@ loc_4A5443:
 	jnz loc_4A5434
 	mov edx, [esp]
 	mov eax, ebx
-	call sub_4A5390
+	call isVoiceChosen
 	test eax, eax
 	jnz loc_4A5434
 	mov eax, [esp]
 	lea ecx, [eax+1]
-	mov byte byte_59C618[eax], bl
+	mov byte chosenVoices[eax], bl
 	mov [esp], ecx
 	cmp ecx, edi
 	jl loc_4A5434
@@ -204538,7 +204839,7 @@ loc_4A54B4:
 loc_4A54BA:
 	mov edx, [esp]
 	mov eax, ebx
-	call sub_4A5390
+	call isVoiceChosen
 	test eax, eax
 	jnz loc_4A54B4
 	mov al, [esi+0Eh]
@@ -204565,7 +204866,7 @@ loc_4A54EB:
 	mov ebx, [esp]
 	mov edi, [esp+18h]
 	lea esi, [ebx+1]
-	mov byte byte_59C618[ebx], al
+	mov byte chosenVoices[ebx], al
 	mov [esp], esi
 	cmp esi, edi
 	jl loc_4A55D7
@@ -204574,14 +204875,14 @@ loc_4A5514:
 	mov eax, [esp]
 	cmp eax, [esp+18h]
 	jnz loc_4A55CC
-	mov ebx, dword [dword_59C614+1]
-	mov eax, dword [dword_4DDABC]
+	mov ebx, dword [fileReadHook+1]
+	mov eax, dword [soundHandleSerial]
 	sar ebx, 18h
 	or eax, ebx
 	mov ebx, [esp+8]
 	mov [ebx], eax
-	mov ebx, dword [dword_59C614+1]
-	mov edi, dword [dword_4DDABC]
+	mov ebx, dword [fileReadHook+1]
+	mov edi, dword [soundHandleSerial]
 	sar ebx, 18h
 	or edi, ebx
 	lea eax, 0[ebx*4]
@@ -204595,7 +204896,7 @@ loc_4A5514:
 	jle loc_4A561F
 
 loc_4A556B:
-	mov eax, dword (dword_59C614+1)[ebx]
+	mov eax, dword (fileReadHook+1)[ebx]
 	sar eax, 18h
 	imul eax, 60h
 	mov edi, soundVoices
@@ -204620,7 +204921,7 @@ loc_4A5590:
 	xor edx, edx
 
 loc_4A55AA:
-	mov eax, dword (dword_59C614+1)[ebx]
+	mov eax, dword (fileReadHook+1)[ebx]
 	sar eax, 18h
 	imul eax, 60h
 	add eax, soundVoices
@@ -204658,7 +204959,7 @@ loc_4A55F1:
 	jmp loc_4A5590
 
 loc_4A5602:
-	mov eax, dword [dword_59C608]
+	mov eax, dword [soundTicks]
 	mov byte [edi+0Ch], 1
 	mov [edi+14h], eax
 	mov al, [esp+10h]
@@ -204674,16 +204975,16 @@ loc_4A561F:
 	mov ecx, [esp]
 
 loc_4A562C:
-	mov ebx, dword [dword_59C614+1]
+	mov ebx, dword [fileReadHook+1]
 	sar ebx, 18h
 	imul ebx, 60h
-	mov dl, byte byte_59C618[eax]
+	mov dl, byte chosenVoices[eax]
 	mov byte (soundVoices+3)[ebx+eax], dl
-	mov ebx, dword (dword_59C614+1)[eax]
+	mov ebx, dword (fileReadHook+1)[eax]
 	sar ebx, 18h
 	imul ebx, 60h
 	mov dword soundVoices[ebx], 0FFFFFFFFh
-	mov dl, byte [byte_59C618]
+	mov dl, byte [chosenVoices]
 	inc eax
 	mov byte byte_59BFF4[ebx], dl
 	cmp eax, ecx
@@ -204694,9 +204995,10 @@ loc_4A562C:
 	pop edi
 	pop esi
 	ret
-;sub_4A53BC endp
+;allocateSoundVoices endp
 
-sub_4A5678: ;SUBROUTINE
+;Sets the state of a voice (+0Ch) to 0 when it has ended. The voice of a sound that has +3Ah set gets state 2 instead while other voices of the sound (+3Bh) are in use, and is freed with the last of them. eax = voice
+releaseSoundVoice: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -204805,7 +205107,7 @@ loc_4A575D:
 	pop ecx
 	pop ebx
 	ret
-;sub_4A5678 endp
+;releaseSoundVoice endp
 
 ;Voice number 0-15 of a sound, negative when it no longer plays, eax = sound handle
 findSoundVoice: ;SUBROUTINE
@@ -204833,7 +205135,8 @@ loc_4A5795:
 	ret
 ;findSoundVoice endp
 
-sub_4A5830: ;SUBROUTINE
+;Draws one character of a font with 4 bits per pixel, each pixel is a shade that is blended with the background by the alpha of fontBlendColors. eax = x, edx = y, ebx = shape of the font, ecx = x in the shape, stack: y in the shape, width, height, bytes per row of the shape
+drawCharacterBlended: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -204855,8 +205158,8 @@ sub_4A5830: ;SUBROUTINE
 	inc eax
 	sar eax, 1
 	mov [esp+10h], eax
-	mov ah, byte [byte_4DB25E]
-	mov ebp, dword [dword_4DD774]
+	mov ah, byte [drawBufferNumber]
+	mov ebp, dword [fontBlendColors]
 	test ah, ah
 	jnz loc_4A5C00
 	mov eax, [esp+24h]
@@ -204896,9 +205199,9 @@ sub_4A5830: ;SUBROUTINE
 loc_4A5915:
 	mov ebx, [esp+18h]
 	mov eax, [esp+24h]
-	mov edx, dword [dword_4DB270]
+	mov edx, dword [currentDrawBufferColumns]
 	mov eax, [edx+eax*4]
-	mov edx, dword [dword_4DB26C]
+	mov edx, dword [currentDrawBufferRows]
 	add eax, [edx+ebx*4]
 	add eax, dword [dword_4DB260]
 	mov esi, eax
@@ -205026,9 +205329,9 @@ loc_4A5A77:
 loc_4A5A84:
 	mov ebx, [esp+18h]
 	mov eax, [esp+24h]
-	mov edx, dword [dword_4DB270]
+	mov edx, dword [currentDrawBufferColumns]
 	mov eax, [edx+eax*4]
-	mov edx, dword [dword_4DB26C]
+	mov edx, dword [currentDrawBufferRows]
 	add eax, [edx+ebx*4]
 	add eax, dword [dword_4DB260]
 	mov esi, eax
@@ -205194,7 +205497,7 @@ loc_4A5C58:
 	mov edx, [esp+20h]
 	mov ebx, [ebp+eax*4+0]
 	mov eax, esi
-	call sub_4B3EE0
+	call blendPixel
 
 loc_4A5C71:
 	mov eax, [esp+48h]
@@ -205215,7 +205518,7 @@ loc_4A5C7F:
 	jmp loc_4A5C24
 
 loc_4A5C9C:
-	mov ebx, dword [dword_4DB268]
+	mov ebx, dword [currentDrawBufferRowBytes]
 	add ecx, ecx
 	sub ebx, ecx
 	push ebx
@@ -205225,7 +205528,7 @@ loc_4A5C9C:
 	mov eax, [esp+1Ch]
 	push eax
 	mov eax, [esp+28h]
-	mov ecx, dword [dword_4DB26C]
+	mov ecx, dword [currentDrawBufferRows]
 	shl eax, 2
 	add ecx, eax
 	mov eax, dword [dword_4DB260]
@@ -205237,7 +205540,7 @@ loc_4A5C9C:
 	push edi
 	add ebp, 40h
 	push ebp
-	call sub_4B416C
+	call blendNibblesTo8BitPixels
 	add esp, 1Ch
 	add esp, 34h
 	pop ebp
@@ -205250,11 +205553,12 @@ loc_4A5CE7:
 	mov eax, [esp+24h]
 	mov edx, [esp+1Ch]
 	add eax, ecx
-	call sub_4B3EE0
+	call blendPixel
 	jmp loc_4A5C58
-;sub_4A5830 endp
+;drawCharacterBlended endp
 
-sub_4A5D00: ;SUBROUTINE
+;Draws one character of a font with 4 bits per pixel without blending: shade 0 is left out, the others take their colour from fontShades. Same arguments as drawCharacterBlended
+drawCharacterOpaque: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -205309,11 +205613,11 @@ loc_4A5D7F:
 	test ebp, ebp
 	jz loc_4A5D9D
 	lea ebx, 0[ebp*4]
-	add ebx, dword_4DD71C
+	add ebx, fontShades
 	mov edx, [esp+18h]
 	mov eax, esi
 	mov ebx, [ebx]
-	call sub_4AD870
+	call drawPixel
 
 loc_4A5D9D:
 	mov ebp, [esp+34h]
@@ -205344,15 +205648,16 @@ loc_4A5DCA:
 loc_4A5DD3:
 	shl ebx, 2
 	mov eax, [esp+1Ch]
-	add ebx, dword_4DD71C
+	add ebx, fontShades
 	mov edx, [esp+14h]
 	add eax, ecx
 	mov ebx, [ebx]
-	call sub_4AD870
+	call drawPixel
 	jmp loc_4A5D7F
-;sub_4A5D00 endp
+;drawCharacterOpaque endp
 
-sub_4A5DF0: ;SUBROUTINE
+;Draws one character of a font with 1 bit per pixel in fontTextColor, clipped, eight pixels at a time with the routine for the bits per pixel of the draw buffer. Same arguments as drawCharacterBlended
+drawCharacterOneBit: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -205367,7 +205672,7 @@ sub_4A5DF0: ;SUBROUTINE
 	cmp al, 8
 	jb loc_4A5FC5
 	ja loc_4A5FB7
-	mov edi, sub_4A63EC
+	mov edi, drawEightPixels8Bit
 
 loc_4A5E24:
 	test edi, edi
@@ -205434,12 +205739,12 @@ loc_4A5E7B:
 	add ebp, [esp+4]
 	mov [esp+1Ch], ebp
 	add edx, [esp+18h]
-	mov ebp, dword [dword_4DB26C]
+	mov ebp, dword [currentDrawBufferRows]
 	shl edx, 2
 	add edx, ebp
 	mov ebp, dword [dword_4DB260]
 	add ebp, [edx]
-	mov edx, dword [dword_4DB270]
+	mov edx, dword [currentDrawBufferColumns]
 	add esi, ecx
 	mov edx, [edx+4]
 	imul edx, esi
@@ -205486,7 +205791,7 @@ loc_4A5F6A:
 loc_4A5F75:
 	mov eax, [esp+48h]
 	mov ecx, [esp+1Ch]
-	mov ebx, dword [dword_4DB268]
+	mov ebx, dword [currentDrawBufferRowBytes]
 	add ecx, eax
 	add ebp, ebx
 	mov [esp+1Ch], ecx
@@ -205494,26 +205799,26 @@ loc_4A5F75:
 
 loc_4A5F8D:
 	ja loc_4A5F99
-	mov edi, sub_4A6430
+	mov edi, drawEightPixels16Bit
 	jmp loc_4A5E24
 
 loc_4A5F99:
 	cmp al, 18h
 	jb loc_4A5FC5
 	ja loc_4A5FA9
-	mov edi, sub_4A6480
+	mov edi, drawEightPixels24Bit
 	jmp loc_4A5E24
 
 loc_4A5FA9:
 	cmp al, 20h
 	jnz loc_4A5FC5
-	mov edi, sub_4A6510
+	mov edi, drawEightPixels32Bit
 	jmp loc_4A5E24
 
 loc_4A5FB7:
 	cmp al, 0Fh
 	jnz loc_4A5FC5
-	mov edi, sub_4A6430
+	mov edi, drawEightPixels16Bit
 	jmp loc_4A5E24
 
 loc_4A5FC5:
@@ -205526,11 +205831,11 @@ loc_4A5FC5:
 loc_4A5FCE:
 	mov bl, [esp+24h]
 	mov al, [ecx]
-	mov edx, dword [dword_4DD714]
+	mov edx, dword [fontTextColor]
 	and al, bl
 	and eax, 0FFh
 	mov ebx, ebp
-	call edi ; sub_4A63EC
+	call edi ; drawEightPixels8Bit
 	mov ebx, eax
 	mov al, 0FFh
 	inc ecx
@@ -205540,10 +205845,10 @@ loc_4A5FEE:
 	dec esi
 	jz loc_4A5F6A
 	xor eax, eax
-	mov edx, dword [dword_4DD714]
+	mov edx, dword [fontTextColor]
 	mov al, [ecx]
 	inc ecx
-	call edi ; sub_4A63EC
+	call edi ; drawEightPixels8Bit
 	mov ebx, eax
 	jmp loc_4A5FEE
 
@@ -205552,14 +205857,15 @@ loc_4A6006:
 	mov ah, [esp+28h]
 	mov cl, [esp+20h]
 	and al, ah
-	mov edx, dword [dword_4DD714]
+	mov edx, dword [fontTextColor]
 	and al, cl
 	and eax, 0FFh
-	call edi ; sub_4A63EC
+	call edi ; drawEightPixels8Bit
 	jmp loc_4A5F75
-;sub_4A5DF0 endp
+;drawCharacterOneBit endp
 
-sub_4A6028: ;SUBROUTINE
+;Fills a table for blending on a draw buffer with 8 bits per pixel: for each of 16 colours, 100h bytes with the palette number that results on each palette colour. eax = 16 colours (alpha, and red, green, blue already multiplied by it), edx = table of 1000h bytes
+buildPaletteBlendTable: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -205696,9 +206002,10 @@ loc_4A61D4:
 	or eax, edx
 	call rgbToPixel
 	jmp loc_4A60D1
-;sub_4A6028 endp
+;buildPaletteBlendTable endp
 
-sub_4A61FC: ;SUBROUTINE
+;Fills the 16 colours at the start of fontBlendColors: alpha from 0 to 0FFh in equal steps, red, green and blue of the text colour multiplied by it. Adds the blend table for up to 8 bits per pixel. eax = text colour as a pixel value
+buildFontBlendColors: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -205706,8 +206013,8 @@ sub_4A61FC: ;SUBROUTINE
 	push edi
 	push ebp
 	sub esp, 18h
-	mov edx, dword [dword_4DD774]
-	call sub_49B2E0
+	mov edx, dword [fontBlendColors]
+	call pixelToRgb
 	mov edi, eax
 	mov ebx, eax
 	and eax, 0FFh
@@ -205775,10 +206082,10 @@ loc_4A624E:
 	ret
 
 loc_4A62DB:
-	mov edx, dword [dword_4DD774]
+	mov edx, dword [fontBlendColors]
 	mov eax, [esp+8]
 	add edx, 40h
-	call sub_4A6028
+	call buildPaletteBlendTable
 	add esp, 18h
 	pop ebp
 	pop edi
@@ -205787,45 +206094,47 @@ loc_4A62DB:
 	pop ecx
 	pop ebx
 	ret
-;sub_4A61FC endp
+;buildFontBlendColors endp
 
-sub_4A62F8: ;SUBROUTINE
-	cmp dword [dword_4DD774], 0
+;Chooses characterDrawRoutine for the current font: 1 bit per pixel, blended or opaque. Allocates fontBlendColors the first time and fills it
+setUpCharacterDrawing: ;SUBROUTINE
+	cmp dword [fontBlendColors], 0
 	jnz loc_4A631A
 	push ecx
 	mov ecx, 1040h
 	mov eax, ecx
-	mov dword [dword_4DD778], ecx
-	call sub_49E3E0
-	mov dword [dword_4DD774], eax
+	mov dword [fontBlendColorsSize], ecx
+	call allocateGuardedMemory
+	mov dword [fontBlendColors], eax
 	pop ecx
 
 loc_4A631A:
-	call sub_4A6354
-	cmp dword [dword_4DD6FC], 1
+	call updateFontBlendColors
+	cmp dword [fontBitsPerPixel], 1
 	jz loc_4A633C
-	cmp dword [dword_4DD700], 0
+	cmp dword [fontBlendingOn], 0
 	jz loc_4A6347
-	mov dword [characterDrawRoutine], sub_4A5830
+	mov dword [characterDrawRoutine], drawCharacterBlended
 	ret
 
 loc_4A633C:
-	mov dword [characterDrawRoutine], sub_4A5DF0
+	mov dword [characterDrawRoutine], drawCharacterOneBit
 	ret
 
 loc_4A6347:
-	mov dword [characterDrawRoutine], sub_4A5D00
+	mov dword [characterDrawRoutine], drawCharacterOpaque
 	ret
-;sub_4A62F8 endp
+;setUpCharacterDrawing endp
 
-sub_4A6354: ;SUBROUTINE
+;Brings fontBlendColors up to date with the colours of the current font: from fontTextColor for a font with 4 bits per pixel when fontBlendingOn is not 0, or a copy of fontShades when copyFontShades is not 0
+updateFontBlendColors: ;SUBROUTINE
 	push ebx
 	push edx
-	cmp dword [dword_4DD798], 0
+	cmp dword [copyFontShades], 0
 	jnz loc_4A6374
-	cmp dword [dword_4DD700], 0
+	cmp dword [fontBlendingOn], 0
 	jz loc_4A6371
-	cmp dword [dword_4DD6FC], 4
+	cmp dword [fontBitsPerPixel], 4
 	jz loc_4A63A2
 
 loc_4A6371:
@@ -205835,27 +206144,28 @@ loc_4A6371:
 
 loc_4A6374:
 	mov ebx, 40h
-	mov eax, dword_4DD71C
-	mov edx, dword [dword_4DD774]
+	mov eax, fontShades
+	mov edx, dword [fontBlendColors]
 	call copyMemory
 	cmp byte [drawBitsPerPixel], 8
 	ja loc_4A6371
-	mov eax, dword [dword_4DD774]
+	mov eax, dword [fontBlendColors]
 	lea edx, [eax+40h]
-	call sub_4A6028
+	call buildPaletteBlendTable
 	pop edx
 	pop ebx
 	ret
 
 loc_4A63A2:
-	mov eax, dword [dword_4DD714]
-	call sub_4A61FC
+	mov eax, dword [fontTextColor]
+	call buildFontBlendColors
 	pop edx
 	pop ebx
 	ret
-;sub_4A6354 endp
+;updateFontBlendColors endp
 
-sub_4A63EC: ;SUBROUTINE
+;Draws up to eight pixels of one colour into a row with 8 bits per pixel. al = one bit for each pixel, the highest one is the left pixel, edx = pixel value, ebx = address, returns the address behind the eight pixels
+drawEightPixels8Bit: ;SUBROUTINE
 	test al, 80h
 	jnz loc_4A6422
 
@@ -205903,9 +206213,10 @@ loc_4A6426:
 	mov [ebx+7], dl
 	lea eax, [ebx+8]
 	ret
-;sub_4A63EC endp
+;drawEightPixels8Bit endp
 
-sub_4A6430: ;SUBROUTINE
+;Draws up to eight pixels of one colour into a row with 15 or 16 bits per pixel. al = one bit for each pixel, the highest one is the left pixel, edx = pixel value, ebx = address, returns the address behind the eight pixels
+drawEightPixels16Bit: ;SUBROUTINE
 	push ecx
 	mov ecx, ebx
 	test al, 80h
@@ -205957,9 +206268,10 @@ loc_4A6475:
 	lea eax, [ecx+10h]
 	pop ecx
 	ret
-;sub_4A6430 endp
+;drawEightPixels16Bit endp
 
-sub_4A6480: ;SUBROUTINE
+;Draws up to eight pixels of one colour into a row with 24 bits per pixel, the highest byte of the colour first. al = one bit for each pixel, the highest one is the left pixel, edx = pixel value, ebx = address, returns the address behind the eight pixels
+drawEightPixels24Bit: ;SUBROUTINE
 	push ecx
 	sub esp, 4
 	mov [esp], edx
@@ -206035,9 +206347,10 @@ loc_4A64FD:
 	add esp, 4
 	pop ecx
 	ret
-;sub_4A6480 endp
+;drawEightPixels24Bit endp
 
-sub_4A6510: ;SUBROUTINE
+;Draws up to eight pixels of one colour into a row with 32 bits per pixel. al = one bit for each pixel, the highest one is the left pixel, edx = pixel value, ebx = address, returns the address behind the eight pixels
+drawEightPixels32Bit: ;SUBROUTINE
 	push ecx
 	mov ecx, ebx
 	test al, 80h
@@ -206089,7 +206402,7 @@ loc_4A654E:
 	lea eax, [ecx+20h]
 	pop ecx
 	ret
-;sub_4A6510 endp
+;drawEightPixels32Bit endp
 
 ;	Attributes: library function
 
@@ -206107,13 +206420,14 @@ malloc_: ;SUBROUTINE
 	ret
 ;malloc_ endp
 
-sub_4A66EC: ;SUBROUTINE
+;Draws a row of palette numbers with 16 bits per pixel through keyedRowPalette, the number 0FFh is see-through. eax = source, edx = target, ebx = number of pixels
+drawKeyedRow8To16Bit: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
 	push ebp
 	mov ebp, ebx
-	mov edi, dword [dword_563F28]
+	mov edi, dword [keyedRowPalette]
 	xor ecx, ecx
 	test edx, 3
 	jz loc_4A6722
@@ -206200,9 +206514,10 @@ loc_4A67A0:
 	pop esi
 	pop ecx
 	ret
-;sub_4A66EC endp
+;drawKeyedRow8To16Bit endp
 
-sub_4A67F8: ;SUBROUTINE
+;Registers a routine for a key in the first free or equal entry of hotKeyRoutines. eax = key code as readKeyCode gives it: a character in the low byte, or 0 there and the extended code in the next byte, edx = routine
+registerHotKey: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -206253,9 +206568,10 @@ loc_4A683D:
 	pop esi
 	pop ecx
 	ret
-;sub_4A67F8 endp
+;registerHotKey endp
 
-sub_4A6860: ;SUBROUTINE
+;Takes the next character of a text with one byte per character. eax = address of the text pointer, which moves on, returns the code
+readCharacterOneByte: ;SUBROUTINE
 	push ecx
 	push edx
 	mov edx, [eax]
@@ -206267,21 +206583,23 @@ sub_4A6860: ;SUBROUTINE
 	pop edx
 	pop ecx
 	ret
-;sub_4A6860 endp
+;readCharacterOneByte endp
 
-sub_4A6874: ;SUBROUTINE
+;Turns a character from 20h to 7Fh into its full-width Shift-JIS code, other values stay as they are. eax = character, returns the code
+toFullWidthCharacter: ;SUBROUTINE
 	cmp eax, 20h
 	jl locret_4A688B
 	cmp eax, 7Fh
 	jg locret_4A688B
-	mov ax, word word_4DDD14[eax*2]
+	mov ax, word fullWidthCharacterCodes[eax*2]
 	and eax, 0FFFFh
 
 locret_4A688B:
 	ret
-;sub_4A6874 endp
+;toFullWidthCharacter endp
 
-sub_4A688C: ;SUBROUTINE
+;Takes the next character of a text with Shift-JIS codes: two bytes when the first one is 80h or higher, otherwise one that becomes its full-width code. eax = address of the text pointer, which moves on, returns the code
+readCharacterTwoByte: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, eax
@@ -206306,15 +206624,16 @@ sub_4A688C: ;SUBROUTINE
 
 loc_4A68B1:
 	and eax, 0FFFFh
-	call sub_4A6874
+	call toFullWidthCharacter
 	mov [ecx], edx
 	and eax, 0FFFFh
 	pop edx
 	pop ecx
 	ret
-;sub_4A688C endp
+;readCharacterTwoByte endp
 
-sub_4A68D0: ;SUBROUTINE
+;Reads a pixel of the current draw buffer. eax = x, edx = y, returns the pixel value, 0 outside the clip rectangle
+readPixel: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -206330,8 +206649,8 @@ sub_4A68D0: ;SUBROUTINE
 	jl loc_4A6930
 	cmp edx, dword [clipBottom]
 	jge loc_4A6930
-	mov eax, dword [dword_4DB26C]
-	mov esi, dword [dword_4DB270]
+	mov eax, dword [currentDrawBufferRows]
+	mov esi, dword [currentDrawBufferColumns]
 	mov edx, [eax+edx*4]
 	mov edi, [esi+ebx*4]
 	mov eax, dword [dword_4DB260]
@@ -206406,9 +206725,10 @@ loc_4A6966:
 	pop ecx
 	pop ebx
 	ret
-;sub_4A68D0 endp
+;readPixel endp
 
-sub_4A6988: ;SUBROUTINE
+;Converts a row of pixels from 16 bits (5 red, 6 green, 5 blue) to 15 bits (5 each). eax = source, edx = target, ebx = number of pixels
+convertRow565To555: ;SUBROUTINE
 	push ecx
 	push esi
 	test edx, 2
@@ -206464,9 +206784,10 @@ loc_4A6A00:
 	pop esi
 	pop ecx
 	ret
-;sub_4A6988 endp
+;convertRow565To555 endp
 
-sub_4A6A03: ;SUBROUTINE
+;Converts a row of pixels from 15 bits (5 red, 5 green, 5 blue) to 16 bits (5, 6, 5). eax = source, edx = target, ebx = number of pixels
+convertRow555To565: ;SUBROUTINE
 	push ecx
 	push esi
 	test edx, 2
@@ -206522,13 +206843,14 @@ loc_4A6A7B:
 	pop esi
 	pop ecx
 	ret
-;sub_4A6A03 endp
+;convertRow555To565 endp
 
-sub_4A6A7E: ;SUBROUTINE
+;Converts a row of palette numbers to pixels of 4 bytes through the table at rowPalette. eax = source, edx = target, ebx = number of pixels, at least 1
+convertRow8To32Bit: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
-	mov edi, dword [off_4DD044]
+	mov edi, dword [rowPalette]
 	xor ecx, ecx
 
 loc_4A6A89:
@@ -206543,9 +206865,10 @@ loc_4A6A89:
 	pop esi
 	pop ecx
 	ret
-;sub_4A6A7E endp
+;convertRow8To32Bit endp
 
-sub_4A6AA0: ;SUBROUTINE
+;Converts a row of palette numbers to pixels of 2 bytes through the table conversionPalette. eax = source, edx = target, ebx = number of pixels
+convertRow8To16Bit: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -206568,13 +206891,13 @@ sub_4A6AA0: ;SUBROUTINE
 	mov dl, [esi+2]
 
 loc_4A6ACD:
-	mov eax, dword (dword_56EF38+2)[eax*2]
+	mov eax, dword (nextTextureAddress+2)[eax*2]
 	lea esi, [esi+4]
-	mov ecx, dword (dword_56EF38+2)[ecx*2]
+	mov ecx, dword (nextTextureAddress+2)[ecx*2]
 	lea edi, [edi+8]
-	mov ax, word word_56EF3C[ebx*2]
+	mov ax, word conversionPalette[ebx*2]
 	mov bl, [esi]
-	mov cx, word word_56EF3C[edx*2]
+	mov cx, word conversionPalette[edx*2]
 	mov dl, [esi+2]
 	mov [edi-8], eax
 	mov [edi-4], ecx
@@ -206592,7 +206915,7 @@ loc_4A6B0B:
 loc_4A6B10:
 	mov dl, [esi]
 	lea esi, [esi+1]
-	mov ax, word word_56EF3C[edx*2]
+	mov ax, word conversionPalette[edx*2]
 	mov [edi], ax
 	lea edi, [edi+2]
 	sub ebp, 1
@@ -206604,9 +206927,10 @@ loc_4A6B28:
 	pop esi
 	pop ecx
 	ret
-;sub_4A6AA0 endp
+;convertRow8To16Bit endp
 
-sub_4A6B2D: ;SUBROUTINE
+;Converts a row of pixels from 3 to 4 bytes: the three colours change their order (the first byte becomes the third) and the fourth byte becomes 0FFh. eax = source, edx = target, ebx = number of pixels
+convertRow24To32Bit: ;SUBROUTINE
 	push ecx
 	push esi
 	lea esi, [eax-1]
@@ -206653,9 +206977,10 @@ loc_4A6B91:
 	pop esi
 	pop ecx
 	ret
-;sub_4A6B2D endp
+;convertRow24To32Bit endp
 
-sub_4A6B94: ;SUBROUTINE
+;Copies a row of 15-bit pixels with the two outer colours (bits 0-4 and 10-14) exchanged, bit 15 and green stay. eax = source, edx = target, ebx = number of pixels
+swapRedBlueRow555: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -206705,9 +207030,10 @@ loc_4A6C01:
 	pop esi
 	pop ecx
 	ret
-;sub_4A6B94 endp
+;swapRedBlueRow555 endp
 
-sub_4A6C05: ;SUBROUTINE
+;Converts a row of pixels of 4 bits, the low half of a byte first, to pixels of 2 bytes through the table conversionPalette. eax = source, edx = target, ebx = number of pixels
+convertRow4To16Bit: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -206729,17 +207055,17 @@ sub_4A6C05: ;SUBROUTINE
 loc_4A6C2A:
 	mov ecx, eax
 	shr ecx, 4
-	mov edx, dword (dword_56EF38+2)[ecx*2]
+	mov edx, dword (nextTextureAddress+2)[ecx*2]
 	lea esi, [esi+2]
 	mov ecx, ebx
 	shr ecx, 4
-	mov ecx, dword (dword_56EF38+2)[ecx*2]
+	mov ecx, dword (nextTextureAddress+2)[ecx*2]
 	lea edi, [edi+8]
 	and eax, 0Fh
-	mov dx, word word_56EF3C[eax*2]
+	mov dx, word conversionPalette[eax*2]
 	mov al, [esi]
 	and ebx, 0Fh
-	mov cx, word word_56EF3C[ebx*2]
+	mov cx, word conversionPalette[ebx*2]
 	mov bl, [esi+1]
 	mov [edi-8], edx
 	mov [edi-4], ecx
@@ -206753,11 +207079,11 @@ loc_4A6C6E:
 loc_4A6C73:
 	mov ecx, eax
 	shr ecx, 4
-	mov edx, dword (dword_56EF38+2)[ecx*2]
+	mov edx, dword (nextTextureAddress+2)[ecx*2]
 	lea esi, [esi+1]
 	lea edi, [edi+4]
 	and eax, 0Fh
-	mov dx, word word_56EF3C[eax*2]
+	mov dx, word conversionPalette[eax*2]
 	mov al, [esi]
 	mov [edi-4], edx
 	sub ebp, 2
@@ -206767,7 +207093,7 @@ loc_4A6C9A:
 	add ebp, 1
 	js loc_4A6CAD
 	and eax, 0Fh
-	mov dx, word word_56EF3C[eax*2]
+	mov dx, word conversionPalette[eax*2]
 	mov [edi], dx
 
 loc_4A6CAD:
@@ -206776,9 +207102,10 @@ loc_4A6CAD:
 	pop esi
 	pop ecx
 	ret
-;sub_4A6C05 endp
+;convertRow4To16Bit endp
 
-sub_4A6EA8: ;SUBROUTINE
+;Tells if the processor has the instruction CPUID, by changing bit 21 of the flags. Returns 200000h when it has, otherwise 0
+hasCpuidInstruction: ;SUBROUTINE
 	push ecx
 	pushf
 	push ebp
@@ -206798,9 +207125,10 @@ sub_4A6EA8: ;SUBROUTINE
 	popf
 	pop ecx
 	ret
-;sub_4A6EA8 endp
+;hasCpuidInstruction endp
 
-sub_4A6EC5: ;SUBROUTINE
+;Runs the instruction CPUID. eax = address for 10h bytes that receive eax, ebx, edx, ecx in this order, edx = number of the question
+runCpuid: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -206820,9 +207148,10 @@ sub_4A6EC5: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_4A6EC5 endp
+;runCpuid endp
 
-sub_4A6EE1: ;SUBROUTINE
+;Tells a Cyrix processor without CPUID by the flags that stay unchanged when 5 is divided by 2. Returns 1 or 0
+isCyrixByDivision: ;SUBROUTINE
 	push ebx
 	push edx
 	xor eax, eax
@@ -206840,7 +207169,7 @@ loc_4A6F02:
 	pop edx
 	pop ebx
 	ret
-;sub_4A6EE1 endp
+;isCyrixByDivision endp
 
 strncat_: ;SUBROUTINE
 	push ecx
@@ -206894,10 +207223,11 @@ nullsub_50: ;SUBROUTINE
 	ret
 ;nullsub_50 endp
 
-sub_4A6F54: ;SUBROUTINE
+;Sets the routine pointers of the mixer, mixInitRoutine8BitMono to leaveMmxRoutine, to the MMX routines and mixSampleShift to 0 when the processor has MMX, otherwise leaves them as they are. Stores the choice in mixerUsesMmx
+chooseMixerRoutines: ;SUBROUTINE
 	push ebp
 	mov eax, dword [cpuHasMmx]
-	mov dword [dword_4DDEE4], eax
+	mov dword [mixerUsesMmx], eax
 	test eax, eax
 	jnz loc_4A6F65
 	pop ebp
@@ -206909,40 +207239,40 @@ loc_4A6F65:
 	push edx
 	push ecx
 	push ebx
-	mov ecx, sub_4B634C
-	mov ebx, sub_4B644C
-	mov esi, sub_4B651C
-	mov edi, sub_4B6610
-	mov ebp, sub_4B66F0
-	mov eax, sub_4B6724
-	mov edx, sub_4B67D4
-	mov dword [off_4DDE8C], ecx
-	mov dword [off_4DDE90], ebx
-	mov dword [off_4DDE94], esi
-	mov dword [off_4DDE98], edi
-	mov dword [off_4DDEBC], ebp
-	mov dword [off_4DDEC0], eax
-	mov dword [off_4DDEC4], edx
-	mov ecx, sub_4B6804
-	mov ebx, sub_4B6884
-	mov esi, sub_4B6BE8
-	mov edi, sub_4B6FDC
-	mov ebp, sub_4B7350
-	mov eax, sub_4B7794
-	mov dword [off_4DDEC8], ecx
-	mov dword [off_4DDECC], ebx
-	mov dword [off_4DDEAC], esi
-	mov dword [off_4DDEB0], edi
-	mov dword [off_4DDEB4], ebp
-	mov dword [off_4DDEB8], eax
-	mov dword [off_4DDE9C], esi
-	mov dword [off_4DDEA0], edi
-	mov dword [off_4DDEA4], ebp
-	mov dword [off_4DDEA8], eax
-	mov edi, sub_4B77D4
+	mov ecx, initMono8BitMixer
+	mov ebx, initStereo8BitMixer
+	mov esi, initMono16BitMixer
+	mov edi, initStereo16BitMixer
+	mov ebp, write16BitMixToMono8Bit
+	mov eax, write16BitMixToStereo8Bit
+	mov edx, write16BitMixToMono16Bit
+	mov dword [mixInitRoutine8BitMono], ecx
+	mov dword [mixInitRoutine8BitStereo], ebx
+	mov dword [mixInitRoutine16BitMono], esi
+	mov dword [mixInitRoutine16BitStereo], edi
+	mov dword [outputRoutine8BitMono], ebp
+	mov dword [outputRoutine8BitStereo], eax
+	mov dword [outputRoutine16BitMono], edx
+	mov ecx, write16BitMixToStereo16Bit
+	mov ebx, clearMixBufferMmx
+	mov esi, initMono8BitResampler
+	mov edi, initStereo8BitResampler
+	mov ebp, initMono16BitResampler
+	mov eax, initStereo16BitResampler
+	mov dword [outputRoutine16BitStereo], ecx
+	mov dword [clearMixBufferRoutine], ebx
+	mov dword [resampleInitHigh8BitMono], esi
+	mov dword [resampleInitHigh8BitStereo], edi
+	mov dword [resampleInitHigh16BitMono], ebp
+	mov dword [resampleInitHigh16BitStereo], eax
+	mov dword [resampleInitLow8BitMono], esi
+	mov dword [resampleInitLow8BitStereo], edi
+	mov dword [resampleInitLow16BitMono], ebp
+	mov dword [resampleInitLow16BitStereo], eax
+	mov edi, clearMmxState
 	xor ebp, ebp
-	mov dword [off_4DDED0], edi
-	mov dword [dword_4DDEE0], ebp
+	mov dword [leaveMmxRoutine], edi
+	mov dword [mixSampleShift], ebp
 	pop ebx
 	pop ecx
 	pop edx
@@ -206950,29 +207280,30 @@ loc_4A6F65:
 	pop edi
 	pop ebp
 	ret
-;sub_4A6F54 endp
+;chooseMixerRoutines endp
 
-sub_4A7028: ;SUBROUTINE
+;Sets up the mixer: decoders, buffers aligned to 8 bytes, routines for the output format, and marks all voices as free. eax = format, bits: 1 8-bit mono, 2 8-bit stereo, 4 16-bit mono, 8 16-bit stereo, 100h 8000 per second, 200h 11025, 400h 16000, 800h 22050, 1000h 32000, 2000h 44100, edx = routine that is called with the voice in eax when a voice ends. Returns 0, -8 for an unknown format
+initMixer: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
 	push edi
 	push ebp
 	sub esp, 4
-	mov ebx, dword [off_4DDED4]
-	mov esi, dword [off_4DDEDC]
-	mov edi, dword [off_4DDED8]
+	mov ebx, dword [mixBufferAddress]
+	mov esi, dword [resampleBufferAddress]
+	mov edi, dword [decodeBufferAddress]
 	mov ecx, eax
 	mov ebp, edx
-	call sub_4B77E0
-	call sub_4B7890
-	call sub_4B79D0
-	call sub_4B7A80
-	mov edi, dword [off_4DDED8]
-	mov esi, dword [off_4DDEDC]
+	call install8BitInitRoutines
+	call install16BitInitRoutines
+	call installAdpcmInitRoutines
+	call installLinearPredictionInitRoutines
+	mov edi, dword [decodeBufferAddress]
+	mov esi, dword [resampleBufferAddress]
 
 loc_4A7066:
-	mov ebx, dword [off_4DDED4]
+	mov ebx, dword [mixBufferAddress]
 	mov dword [esp], 8
 	mov edx, ebx
 	mov eax, ebx
@@ -206994,7 +207325,7 @@ loc_4A7081:
 
 loc_4A7099:
 	inc ebx
-	mov dword [off_4DDED4], ebx
+	mov dword [mixBufferAddress], ebx
 	jmp loc_4A7066
 
 loc_4A70A2:
@@ -207003,38 +207334,38 @@ loc_4A70A2:
 	mov eax, esi
 	sar edx, 1Fh
 	idiv dword [esp]
-	mov dword [off_4DDED4], ebx
-	mov dword [off_4DDEDC], esi
-	mov dword [off_4DDED8], edi
+	mov dword [mixBufferAddress], ebx
+	mov dword [resampleBufferAddress], esi
+	mov dword [decodeBufferAddress], edi
 	test edx, edx
 	jz loc_4A70CC
 	inc esi
 	jmp loc_4A70A2
 
 loc_4A70CC:
-	call sub_4A6F54
-	mov dword [dword_5AF5E0], ebp
+	call chooseMixerRoutines
+	mov dword [mixerVoiceEndRoutine], ebp
 	test cl, 8
 	jz loc_4A7185
 	mov edx, 400h
-	mov edi, dword [off_4DDED8]
-	mov esi, dword [off_4DDEDC]
-	mov eax, dword [off_4DDEC8]
-	mov ebx, dword [off_4DDED4]
+	mov edi, dword [decodeBufferAddress]
+	mov esi, dword [resampleBufferAddress]
+	mov eax, dword [outputRoutine16BitStereo]
+	mov ebx, dword [mixBufferAddress]
 
 loc_4A70FC:
-	mov dword [dword_5AF5E4], eax
-	mov dword [dword_5AF5E8], edx
+	mov dword [mixerOutputRoutine], eax
+	mov dword [outputBlockBytes], edx
 
 loc_4A7107:
 	test ch, 20h
 	jz loc_4A71FC
-	mov dword [dword_5AF5EC], 0AC44h
+	mov dword [mixerOutputRate], 0AC44h
 
 loc_4A711A:
 	xor eax, eax
-	mov dword [off_4DDEDC], esi
-	mov dword [off_4DDED8], edi
+	mov dword [resampleBufferAddress], esi
+	mov dword [decodeBufferAddress], edi
 
 loc_4A7128:
 	add eax, 0DE4h
@@ -207044,18 +207375,18 @@ loc_4A7128:
 	jnz loc_4A7128
 	push 200h
 	push ebx
-	mov dword [off_4DDED4], ebx
-	call dword [off_4DDECC]
+	mov dword [mixBufferAddress], ebx
+	call dword [clearMixBufferRoutine]
 	add esp, 8
 	push 200h
 	mov eax, 1F4h
-	push dword_4DE2E8
-	mov dword [dword_5AF5DC], eax
-	call dword [off_4DDECC]
-	mov ebx, dword [off_4DDED4]
+	push echoMixBuffer
+	mov dword [blocksWithoutEcho], eax
+	call dword [clearMixBufferRoutine]
+	mov ebx, dword [mixBufferAddress]
 	add esp, 8
 	xor eax, eax
-	mov dword [off_4DDED4], ebx
+	mov dword [mixBufferAddress], ebx
 	add esp, 4
 	pop ebp
 	pop edi
@@ -207065,35 +207396,35 @@ loc_4A7128:
 	ret
 
 loc_4A7185:
-	mov edi, dword [off_4DDED8]
-	mov esi, dword [off_4DDEDC]
-	mov ebx, dword [off_4DDED4]
+	mov edi, dword [decodeBufferAddress]
+	mov esi, dword [resampleBufferAddress]
+	mov ebx, dword [mixBufferAddress]
 	test cl, 2
 	jz loc_4A71B5
-	mov eax, dword [off_4DDEC0]
-	mov dword [dword_5AF5E4], eax
-	mov dword [dword_5AF5E8], 200h
+	mov eax, dword [outputRoutine8BitStereo]
+	mov dword [mixerOutputRoutine], eax
+	mov dword [outputBlockBytes], 200h
 	jmp loc_4A7107
 
 loc_4A71B5:
 	test cl, 4
 	jz loc_4A71D4
-	mov eax, dword [off_4DDEC4]
+	mov eax, dword [outputRoutine16BitMono]
 	mov ebp, 200h
-	mov dword [dword_5AF5E4], eax
-	mov dword [dword_5AF5E8], ebp
+	mov dword [mixerOutputRoutine], eax
+	mov dword [outputBlockBytes], ebp
 	jmp loc_4A7107
 
 loc_4A71D4:
 	test cl, 1
 	jz loc_4A71E8
-	mov eax, dword [off_4DDEBC]
+	mov eax, dword [outputRoutine8BitMono]
 	mov edx, 100h
 	jmp loc_4A70FC
 
 loc_4A71E8:
 	mov eax, 0FFFFFFF8h
-	mov dword [off_4DDED4], ebx
+	mov dword [mixBufferAddress], ebx
 	add esp, 4
 	pop ebp
 	pop edi
@@ -207105,38 +207436,38 @@ loc_4A71E8:
 loc_4A71FC:
 	test ch, 10h
 	jz loc_4A7210
-	mov dword [dword_5AF5EC], 7D00h
+	mov dword [mixerOutputRate], 7D00h
 	jmp loc_4A711A
 
 loc_4A7210:
 	test ch, 8
 	jz loc_4A7224
-	mov dword [dword_5AF5EC], 5622h
+	mov dword [mixerOutputRate], 5622h
 	jmp loc_4A711A
 
 loc_4A7224:
 	test ch, 4
 	jz loc_4A7238
-	mov dword [dword_5AF5EC], 3E80h
+	mov dword [mixerOutputRate], 3E80h
 	jmp loc_4A711A
 
 loc_4A7238:
 	test ch, 2
 	jz loc_4A724C
-	mov dword [dword_5AF5EC], 2B11h
+	mov dword [mixerOutputRate], 2B11h
 	jmp loc_4A711A
 
 loc_4A724C:
 	test ch, 1
 	jz loc_4A7260
-	mov dword [dword_5AF5EC], 1F40h
+	mov dword [mixerOutputRate], 1F40h
 	jmp loc_4A711A
 
 loc_4A7260:
 	mov eax, 0FFFFFFF8h
-	mov dword [off_4DDEDC], esi
-	mov dword [off_4DDED8], edi
-	mov dword [off_4DDED4], ebx
+	mov dword [resampleBufferAddress], esi
+	mov dword [decodeBufferAddress], edi
+	mov dword [mixBufferAddress], ebx
 	add esp, 4
 	pop ebp
 	pop edi
@@ -207144,9 +207475,10 @@ loc_4A7260:
 	pop ecx
 	pop ebx
 	ret
-;sub_4A7028 endp
+;initMixer endp
 
-sub_4A734C: ;SUBROUTINE
+;Starts a voice of the mixer. eax = voice, edx = format, 1 8-bit mono, 2 8-bit stereo, 4 16-bit mono, 8 16-bit stereo, ebx = packing, ecx = 1 a sample in memory, 2 a stream, stack: address of the sample, length, loop start, loop end (a loop when above 0), level left, level right, step per output sample 16.16 (at most 8.0), number that chooses the resampling (up to 19h or above), share of the echo. Returns 0, -0Fh for an unknown format or packing, -7 or -0Eh when there is no decoder
+startMixerVoice: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -207167,12 +207499,12 @@ sub_4A734C: ;SUBROUTINE
 	jnz loc_4A73DD
 	test dl, 8
 	jz loc_4A7407
-	mov eax, dword [off_4DDE98]
+	mov eax, dword [mixInitRoutine16BitStereo]
 	mov [esp], eax
 	mov eax, 9
 	cmp edi, 19h
 	jg loc_4A73FF
-	mov edi, dword [off_4DDEA8]
+	mov edi, dword [resampleInitLow16BitStereo]
 
 loc_4A73A5:
 	test ebx, ebx
@@ -207189,7 +207521,7 @@ loc_4A73BD:
 
 loc_4A73BF:
 	shl eax, 2
-	cmp dword dword_4DDE14[eax], 0
+	cmp dword mono8BitSampleInitRoutine[eax], 0
 	jnz loc_4A74ED
 
 loc_4A73CF:
@@ -207201,50 +207533,50 @@ loc_4A73CF:
 	ret 24h
 
 loc_4A73DD:
-	mov eax, dword [off_4DDE94]
+	mov eax, dword [mixInitRoutine16BitMono]
 	mov [esp], eax
 	mov eax, 6
 	cmp edi, 19h
 	jg loc_4A73F7
-	mov edi, dword [off_4DDEA4]
+	mov edi, dword [resampleInitLow16BitMono]
 	jmp loc_4A73A5
 
 loc_4A73F7:
-	mov edi, dword [off_4DDEB4]
+	mov edi, dword [resampleInitHigh16BitMono]
 	jmp loc_4A73A5
 
 loc_4A73FF:
-	mov edi, dword [off_4DDEB8]
+	mov edi, dword [resampleInitHigh16BitStereo]
 	jmp loc_4A73A5
 
 loc_4A7407:
 	test dl, 1
 	jz loc_4A742E
-	mov eax, dword [off_4DDE8C]
+	mov eax, dword [mixInitRoutine8BitMono]
 	mov [esp], eax
 	xor eax, eax
 	cmp edi, 19h
 	jg loc_4A7423
-	mov edi, dword [off_4DDE9C]
+	mov edi, dword [resampleInitLow8BitMono]
 	jmp loc_4A73A5
 
 loc_4A7423:
-	mov edi, dword [off_4DDEAC]
+	mov edi, dword [resampleInitHigh8BitMono]
 	jmp loc_4A73A5
 
 loc_4A742E:
 	test dl, 2
 	jz loc_4A745B
-	mov eax, dword [off_4DDE90]
+	mov eax, dword [mixInitRoutine8BitStereo]
 	mov [esp], eax
 	mov eax, 3
 	cmp edi, 19h
 	jg loc_4A7450
-	mov edi, dword [off_4DDEA0]
+	mov edi, dword [resampleInitLow8BitStereo]
 	jmp loc_4A73A5
 
 loc_4A7450:
-	mov edi, dword [off_4DDEB0]
+	mov edi, dword [resampleInitHigh8BitStereo]
 	jmp loc_4A73A5
 
 loc_4A745B:
@@ -207325,7 +207657,7 @@ loc_4A74ED:
 	push ebx
 	mov eax, [esi+0D60h]
 	mov ebx, [esp+24h]
-	call dword dword_4DDE14[ebp]
+	call dword mono8BitSampleInitRoutine[ebp]
 	cmp dword [esp], 0
 	jz loc_4A73CF
 	lea eax, [esi+0DBCh]
@@ -207354,7 +207686,7 @@ loc_4A74ED:
 	push eax
 	lea eax, [esi+0D64h]
 	push eax
-	call edi ; sub_4B587C
+	call edi ; initStereoPointResampler
 	add esp, 10h
 	cmp dword [esp+2Ch], 80000h
 	jbe loc_4A7597
@@ -207379,7 +207711,7 @@ loc_4A7597:
 	mov [esi+3], al
 	mov eax, esi
 	mov ebx, [esp+28h]
-	call sub_4A7800
+	call updateVoiceEchoLevel
 	push ebx
 	mov edi, [esp+28h]
 	push edi
@@ -207394,9 +207726,10 @@ loc_4A7597:
 	pop edi
 	pop esi
 	ret 24h
-;sub_4A734C endp
+;startMixerVoice endp
 
-sub_4A7600: ;SUBROUTINE
+;Mixes the next samples of a voice one by one while its levels move by 1 per sample to their targets, also into the echo when the voice has a share of it. Ends when the targets are reached or the sample is over. eax = mixer voice, edx = largest number of samples, returns the number mixed
+mixVoiceWithLevelRamp: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -207449,7 +207782,7 @@ loc_4A765D:
 	mov ecx, [esp+0Ch]
 	push ecx
 	call dword [esi+0DB4h]
-	mov ecx, dword [off_4DDED8]
+	mov ecx, dword [decodeBufferAddress]
 	add esp, 8
 	add ecx, 10h
 	mov [esp+4], ecx
@@ -207460,7 +207793,7 @@ loc_4A765D:
 	call dword [esi+0DA8h]
 	test eax, eax
 	jl loc_4A7711
-	mov eax, dword [off_4DDEDC]
+	mov eax, dword [resampleBufferAddress]
 	mov ecx, [esp+4]
 	mov [esp+4], eax
 	lea eax, [esp+4]
@@ -207470,10 +207803,10 @@ loc_4A765D:
 	mov ebx, [esp+14h]
 	push ebx
 	call dword [esi+0DB8h]
-	mov cl, byte [dword_4DDEE0]
+	mov cl, byte [mixSampleShift]
 	mov eax, edi
 	shl eax, cl
-	mov ecx, dword [off_4DDED4]
+	mov ecx, dword [mixBufferAddress]
 	shl eax, 2
 	add esp, 10h
 	add eax, ecx
@@ -207512,11 +207845,11 @@ loc_4A771C:
 	jmp loc_4A764F
 
 loc_4A7727:
-	mov cl, byte [dword_4DDEE0]
+	mov cl, byte [mixSampleShift]
 	mov eax, edi
 	shl eax, cl
 	shl eax, 2
-	add eax, dword_4DE2E8
+	add eax, echoMixBuffer
 	push eax
 	mov ecx, [esp+8]
 	push ecx
@@ -207527,9 +207860,10 @@ loc_4A7727:
 	add esp, 10h
 	inc edi
 	jmp loc_4A762C
-;sub_4A7600 endp
+;mixVoiceWithLevelRamp endp
 
-sub_4A7758: ;SUBROUTINE
+;Ends a voice of the mixer: lets its levels go down to 0 within the next 100h samples, marks it as free and calls mixerVoiceEndRoutine. eax = voice, returns 0, -1 when it is not in use
+stopMixerVoice: ;SUBROUTINE
 	push edx
 	push esi
 	push edi
@@ -207557,14 +207891,14 @@ loc_4A7783:
 	mov eax, esi
 	xor ebx, ebx
 	xor edx, edx
-	call sub_4A7850
+	call setMixerVoiceLevels
 	mov edx, 100h
 	mov eax, edi
-	call sub_4A7600
-	call dword [off_4DDED0]
+	call mixVoiceWithLevelRamp
+	call dword [leaveMmxRoutine]
 	mov eax, esi
 	mov byte [edi], 0
-	call dword [dword_5AF5E0]
+	call dword [mixerVoiceEndRoutine]
 	xor eax, eax
 	pop ebx
 	pop ecx
@@ -207572,9 +207906,10 @@ loc_4A7783:
 	pop esi
 	pop edx
 	ret
-;sub_4A7758 endp
+;stopMixerVoice endp
 
-sub_4A77B8: ;SUBROUTINE
+;Sets the speed of a voice of the mixer. eax = voice, edx = samples to move on per output sample, 16.16, at most 8.0, returns 0, -1 when the voice is not in use
+setMixerVoiceStep: ;SUBROUTINE
 	push ecx
 	mov ecx, edx
 	shl eax, 2
@@ -207605,9 +207940,10 @@ loc_4A77F8:
 	mov eax, 0FFFFFFFFh
 	pop ecx
 	ret
-;sub_4A77B8 endp
+;setMixerVoiceStep endp
 
-sub_4A7800: ;SUBROUTINE
+;Works out the echo level of a voice (+8): the mean of the target levels left and right times the share of the echo (+3) / 80h, and gives it to the echo mixing of the voice. Without a share +8 becomes 0. eax = mixer voice
+updateVoiceEchoLevel: ;SUBROUTINE
 	push edx
 	mov dl, [eax+3]
 	test dl, dl
@@ -207643,9 +207979,10 @@ loc_4A780D:
 	pop ecx
 	pop edx
 	ret
-;sub_4A7800 endp
+;updateVoiceEchoLevel endp
 
-sub_4A7850: ;SUBROUTINE
+;Sets the target levels of a voice of the mixer, mixVoiceWithLevelRamp moves the present ones there. eax = voice, edx = left, ebx = right, returns 0, -1 when the voice is not in use
+setMixerVoiceLevels: ;SUBROUTINE
 	push ecx
 	mov ecx, edx
 	shl eax, 2
@@ -207670,7 +208007,7 @@ loc_4A7880:
 	cmp edx, ebx
 	jge loc_4A78A2
 	mov byte [eax+7], 1
-	call sub_4A7800
+	call updateVoiceEchoLevel
 	xor eax, eax
 	pop ecx
 	ret
@@ -207686,13 +208023,14 @@ loc_4A789C:
 
 loc_4A78A2:
 	mov byte [eax+7], 0FFh
-	call sub_4A7800
+	call updateVoiceEchoLevel
 	xor eax, eax
 	pop ecx
 	ret
-;sub_4A7850 endp
+;setMixerVoiceLevels endp
 
-sub_4A78B0: ;SUBROUTINE
+;Sets the share of the echo (+3) of a voice of the mixer. eax = voice, ebx = share, returns 0, -1 when the voice is not in use
+setMixerVoiceEcho: ;SUBROUTINE
 	shl eax, 2
 	mov edx, eax
 	shl eax, 3
@@ -207708,18 +208046,19 @@ sub_4A78B0: ;SUBROUTINE
 
 loc_4A78D1:
 	mov [eax+3], bl
-	call sub_4A7800
+	call updateVoiceEchoLevel
 	xor eax, eax
 	ret
-;sub_4A78B0 endp
+;setMixerVoiceEcho endp
 
-sub_4A7914: ;SUBROUTINE
+;Adds left and right of 16-bit stereo samples and stores the sums as float. Stack: number of samples, source, target. Clears the MMX state first
+sumStereoToFloat: ;SUBROUTINE
 	push ebx
 	push esi
 	sub esp, 4
 	mov esi, [esp+14h]
 	mov ebx, [esp+18h]
-	call dword [off_4DDED0]
+	call dword [leaveMmxRoutine]
 	mov ecx, [esp+10h]
 	shl ecx, 2
 	add ecx, ebx
@@ -207744,15 +208083,16 @@ loc_4A7954:
 	pop esi
 	pop ebx
 	ret
-;sub_4A7914 endp
+;sumStereoToFloat endp
 
-sub_4A795C: ;SUBROUTINE
+;Adds a float mono signal to both channels of 16-bit stereo samples, with limits at -8000h and 7FFFh. Stack: number of samples, mono signal, stereo samples. Clears the MMX state first
+addFloatToStereo: ;SUBROUTINE
 	push ebx
 	push esi
 	sub esp, 10h
 	mov esi, [esp+20h]
 	mov ebx, [esp+24h]
-	call dword [off_4DDED0]
+	call dword [leaveMmxRoutine]
 	mov ecx, [esp+1Ch]
 	shl ecx, 2
 	add ecx, esi
@@ -207833,9 +208173,10 @@ loc_4A7A2A:
 	pop esi
 	pop ebx
 	ret
-;sub_4A795C endp
+;addFloatToStereo endp
 
-sub_4A7A40: ;SUBROUTINE
+;Mixes one block of all voices, adds the echo and writes it in the output format. The echo is left out after 500 blocks in which no voice went into it. eax = target, edx = number of samples, at most 100h
+mixBlock: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -207867,49 +208208,49 @@ loc_4A7A7F:
 	cmp dword [esp+50h], 0
 	jz loc_4A7C22
 	xor esi, esi
-	mov dword [dword_5AF5DC], esi
+	mov dword [blocksWithoutEcho], esi
 
 loc_4A7A92:
 	mov ebx, [esp+54h]
-	mov edi, dword [dword_4DDEE4]
+	mov edi, dword [mixerUsesMmx]
 	add ebx, ebx
 	test edi, edi
 	jz loc_4A7C40
-	push dword_4DDEE8
-	push dword_4DE2E8
+	push echoSignal
+	push echoMixBuffer
 	mov esi, [esp+5Ch]
 	push esi
-	call sub_4A7914
+	call sumStereoToFloat
 	add esp, 0Ch
 	push ebx
-	push dword_4DE2E8
-	call dword [off_4DDECC]
+	push echoMixBuffer
+	call dword [clearMixBufferRoutine]
 	add esp, 8
-	push dword_4DDEE8
+	push echoSignal
 	push esi
-	call sub_4B7AD0
+	call addEcho
 	add esp, 8
-	mov ebp, dword [off_4DDED4]
+	mov ebp, dword [mixBufferAddress]
 	push ebp
-	push dword_4DDEE8
+	push echoSignal
 	push esi
-	call sub_4A795C
+	call addFloatToStereo
 	add esp, 0Ch
 
 loc_4A7AEF:
 	mov edx, [esp+4Ch]
 	push edx
-	mov ecx, dword [off_4DDED4]
+	mov ecx, dword [mixBufferAddress]
 	push ecx
 	mov ebx, [esp+5Ch]
 	push ebx
-	call dword [dword_5AF5E4]
+	call dword [mixerOutputRoutine]
 	add esp, 0Ch
 	lea eax, [ebx+ebx]
 	push eax
-	mov esi, dword [off_4DDED4]
+	mov esi, dword [mixBufferAddress]
 	push esi
-	call dword [off_4DDECC]
+	call dword [clearMixBufferRoutine]
 	add esp, 8
 	add esp, 64h
 	pop ebp
@@ -207923,7 +208264,7 @@ loc_4A7B26:
 	mov edx, [esp+54h]
 	mov eax, esi
 	mov ebp, [esp+54h]
-	call sub_4A7600
+	call mixVoiceWithLevelRamp
 	mov [esp+5Ch], eax
 	sub ebp, eax
 	jz loc_4A7A7F
@@ -207932,7 +208273,7 @@ loc_4A7B26:
 	push eax
 	mov [esp+60h], eax
 	call dword [edi+0DB4h]
-	mov ecx, dword [off_4DDED8]
+	mov ecx, dword [decodeBufferAddress]
 	add esp, 8
 	add ecx, 10h
 	mov [esp+40h], ecx
@@ -207943,7 +208284,7 @@ loc_4A7B26:
 	call dword [edi+0DA8h]
 	test eax, eax
 	jl loc_4A7C14
-	mov ecx, dword [off_4DDEDC]
+	mov ecx, dword [resampleBufferAddress]
 	mov eax, [esp+40h]
 	mov [esp+40h], ecx
 	lea ecx, [esp+40h]
@@ -207954,10 +208295,10 @@ loc_4A7B26:
 	push edx
 	call dword [edi+0DB8h]
 	add esp, 10h
-	mov cl, byte [dword_4DDEE0]
+	mov cl, byte [mixSampleShift]
 	mov eax, [esp+5Ch]
 	shl eax, cl
-	mov ecx, dword [off_4DDED4]
+	mov ecx, dword [mixBufferAddress]
 	shl eax, 2
 	add eax, ecx
 	push eax
@@ -207972,10 +208313,10 @@ loc_4A7B26:
 	test dl, dl
 	jz loc_4A7A6B
 	mov eax, [esp+5Ch]
-	mov cl, byte [dword_4DDEE0]
+	mov cl, byte [mixSampleShift]
 	shl eax, cl
 	shl eax, 2
-	add eax, dword_4DE2E8
+	add eax, echoMixBuffer
 	push eax
 	mov ebx, [esp+44h]
 	push ebx
@@ -207990,31 +208331,31 @@ loc_4A7B26:
 
 loc_4A7C14:
 	mov eax, [esp+60h]
-	call sub_4A7758
+	call stopMixerVoice
 	jmp loc_4A7A6B
 
 loc_4A7C22:
-	mov ecx, dword [dword_5AF5DC]
+	mov ecx, dword [blocksWithoutEcho]
 	inc ecx
-	mov dword [dword_5AF5DC], ecx
+	mov dword [blocksWithoutEcho], ecx
 	cmp ecx, 1F4h
 	jl loc_4A7A92
 	jmp loc_4A7AEF
 
 loc_4A7C40:
-	push dword_4DDEE8
-	push dword_4DE2E8
+	push echoSignal
+	push echoMixBuffer
 	mov ebp, [esp+5Ch]
 	push ebp
-	call sub_4B7CA0
+	call sumStereoToMono
 	add esp, 0Ch
 	push ebx
-	push dword_4DE2E8
-	call dword [off_4DDECC]
+	push echoMixBuffer
+	call dword [clearMixBufferRoutine]
 	add esp, 8
-	push dword_4DDEE8
+	push echoSignal
 	push ebp
-	call sub_4B7AD0
+	call addEcho
 	add esp, 8
 	lea eax, [esp+44h]
 	push eax
@@ -208022,7 +208363,7 @@ loc_4A7C40:
 	push eax
 	lea eax, [esp+8]
 	push eax
-	call sub_4B4FB8
+	call initMonoFloatMixer
 	add esp, 0Ch
 	push 7Fh
 	push 7Fh
@@ -208030,18 +208371,19 @@ loc_4A7C40:
 	push eax
 	call dword [esp+50h]
 	add esp, 0Ch
-	mov edx, dword [off_4DDED4]
+	mov edx, dword [mixBufferAddress]
 	push edx
-	push dword_4DDEE8
+	push echoSignal
 	push ebp
 	lea eax, [esp+0Ch]
 	push eax
 	call dword [esp+58h]
 	add esp, 10h
 	jmp loc_4A7AEF
-;sub_4A7A40 endp
+;mixBlock endp
 
-sub_4A7CBC: ;SUBROUTINE
+;Called by the sound driver for new output (see connectSoundDriver), mixes in blocks of up to 100h samples. eax = target, edx = number of samples
+fillSoundOutput: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ecx, edx
@@ -208057,8 +208399,8 @@ loc_4A7CC6:
 loc_4A7CD3:
 	mov edx, eax
 	mov eax, ebx
-	call sub_4A7A40
-	mov edx, dword [dword_5AF5E8]
+	call mixBlock
+	mov edx, dword [outputBlockBytes]
 	sub ecx, 100h
 	add ebx, edx
 	test ecx, ecx
@@ -208072,9 +208414,10 @@ loc_4A7CEE:
 loc_4A7CF1:
 	mov eax, ecx
 	jmp loc_4A7CD3
-;sub_4A7CBC endp
+;fillSoundOutput endp
 
-sub_4A7D00: ;SUBROUTINE
+;Number of samples of a delay, raised to the next prime number. eax = samples per second, stack = delay in seconds (float), returns the number
+getPrimeDelayLength: ;SUBROUTINE
 	push ecx
 	push edx
 	push esi
@@ -208124,9 +208467,10 @@ loc_4A7D4D:
 	pop edx
 	pop ecx
 	ret 4
-;sub_4A7D00 endp
+;getPrimeDelayLength endp
 
-sub_4A7D5C: ;SUBROUTINE
+;Clears the four delay lines of the echo and lays them out one behind the other, with delays of 0.1 s, 0.07 s, 0.049 s and 0.0343 s, each raised to a prime number of samples. eax = mixing rate, returns 0, -1 above 22050 per second
+initEchoDelayLines: ;SUBROUTINE
 	push ecx
 	push edx
 	push esi
@@ -208140,19 +208484,19 @@ sub_4A7D5C: ;SUBROUTINE
 loc_4A7D79:
 	add edx, 4
 	xor ecx, ecx
-	mov dword dword_5AF5FC[edx], ecx
+	mov dword echoWritePosition4[edx], ecx
 	cmp edx, 5910h
 	jnz loc_4A7D79
 	push ebx
-	mov ecx, dword_5AF600
+	mov ecx, echoDelayMemory
 	xor edx, edx
 
 loc_4A7D94:
 	add edx, 4
 	push dword [esp+0Ch]
 	mov eax, esi
-	mov dword dword_5B4F2C[edx], ecx
-	call sub_4A7D00
+	mov dword echoLineStart4[edx], ecx
+	call getPrimeDelayLength
 	fld dword flt_4DEAF4[edx]
 	fld1
 	fsubrp st1, st0
@@ -208161,14 +208505,14 @@ loc_4A7D94:
 	fld dword [esp+0Ch]
 	fld st0
 	fmul qword [dbl_4D148C]
-	mov eax, dword dword_5B4F2C[edx]
+	mov eax, dword echoLineStart4[edx]
 	add ecx, ebx
 	sub ebx, 4
-	mov dword dword_5B4F0C[edx], eax
+	mov dword echoDelayMemoryLast[edx], eax
 	add ebx, eax
-	mov dword dword_5B4F1C[edx], eax
-	mov dword dword_5B4F4C[edx], ebx
-	mov dword dword_5AF5EC[edx], ebx
+	mov dword echoReadPosition4[edx], eax
+	mov dword echoFeedback4[edx], ebx
+	mov dword mixerOutputRate[edx], ebx
 	xor ebx, ebx
 	fstp st1
 	mov dword dword_5B4F3C[edx], ebx
@@ -208190,15 +208534,16 @@ loc_4A7E0D:
 	pop edx
 	pop ecx
 	ret
-;sub_4A7D5C endp
+;initEchoDelayLines endp
 
-sub_4A7E20: ;SUBROUTINE
+;Samples to move on per output sample. eax = samples per second of the sound, edx = mixing rate, ebx = pitch in cents, returns the step, 16.16
+getResampleStep: ;SUBROUTINE
 	push ecx
 	sub esp, 8
 	mov ecx, eax
 	mov eax, ebx
 	mov [esp+4], ecx
-	call sub_4B7CD0
+	call centsToFrequencyRatio
 	fild dword [esp+4]
 	fmulp st1, st0
 	mov [esp+4], edx
@@ -208211,9 +208556,10 @@ sub_4A7E20: ;SUBROUTINE
 	add esp, 8
 	pop ecx
 	ret
-;sub_4A7E20 endp
+;getResampleStep endp
 
-sub_4A7E60: ;SUBROUTINE
+;Splits a volume into left and right: both sides are full in the middle, one of them falls towards the other side. eax = left and right 0-7Fh, 40h middle, edx = volume, ebx = address for the level left, ecx = for the level right
+panToLevels: ;SUBROUTINE
 	mov [ebx], edx
 	mov [ecx], edx
 	cmp eax, 40h
@@ -208234,7 +208580,7 @@ loc_4A7E74:
 	sar eax, 6
 	mov [ebx], eax
 	ret
-;sub_4A7E60 endp
+;panToLevels endp
 
 ;Reads a signed number with the highest byte first, eax = address, edx = number of bytes 1-4
 readSignedBigEndian: ;SUBROUTINE
@@ -208294,14 +208640,16 @@ loc_4A7EE1:
 	ret
 ;readSignedBigEndian endp
 
-sub_4A7EF0: ;SUBROUTINE
+;Sets the three fields of a "PT" patch that hold for all its parts: +0 to 1, +90h to 0, +6Ch to 0Fh. eax = fields
+initPatchSoundFields: ;SUBROUTINE
 	mov dword [eax], 1
 	mov dword [eax+90h], 0
 	mov dword [eax+6Ch], 0Fh
 	ret
-;sub_4A7EF0 endp
+;initPatchSoundFields endp
 
-sub_4A7F08: ;SUBROUTINE
+;Sets the fields that belong to one part of a "PT" patch to their defaults (not +0, +6Ch and +90h, see initPatchSoundFields) and the places of all fields to 0. eax = fields, 26h dwords by tag, edx = places, an address by tag
+resetPatchPartFields: ;SUBROUTINE
 	mov dword [eax+4], 0
 	mov dword [eax+8], 7Fh
 	mov dword [eax+0Ch], 0
@@ -208323,7 +208671,7 @@ sub_4A7F08: ;SUBROUTINE
 	mov dword [eax+4Ch], 0
 	mov dword [eax+54h], 0
 	mov dword [eax+5Ch], 0
-	mov dword [eax+64h], dword_4DEB28
+	mov dword [eax+64h], defaultEnvelope
 	mov dword [eax+70h], 7Fh
 	mov dword [eax+74h], 0
 	mov dword [eax+78h], 0
@@ -208342,9 +208690,10 @@ loc_4A7FF8:
 	cmp eax, edx
 	jnz loc_4A7FF8
 	ret
-;sub_4A7F08 endp
+;resetPatchPartFields endp
 
-sub_4A8008: ;SUBROUTINE
+;Turns the offsets of the tables of a "PT" patch (+48h, +54h, +5Ch, +64h, +74h, +80h, 0 none) into addresses. Each counts from the place of its own field. eax = fields, edx = places, returns 0
+resolvePatchTables: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -208413,13 +208762,14 @@ loc_4A806D:
 	pop ecx
 	pop ebx
 	ret
-;sub_4A8008 endp
+;resolvePatchTables endp
 
-sub_4A8084: ;SUBROUTINE
+;Returns the next number from 1 to 0FFh that no voice in use has at +3Bh, for the voices of a new sound
+getFreeVoiceGroup: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
-	mov bh, byte [byte_4DEB30]
+	mov bh, byte [lastVoiceGroup]
 	xor ecx, ecx
 
 loc_4A808F:
@@ -208444,7 +208794,7 @@ loc_4A80A6:
 	jl loc_4A809A
 	xor eax, eax
 	mov al, bh
-	mov byte [byte_4DEB30], bh
+	mov byte [lastVoiceGroup], bh
 	pop edx
 	pop ecx
 	pop ebx
@@ -208453,9 +208803,10 @@ loc_4A80A6:
 loc_4A80BD:
 	inc bh
 	jmp loc_4A8093
-;sub_4A8084 endp
+;getFreeVoiceGroup endp
 
-sub_4A80C4: ;SUBROUTINE
+;Starts one part of a "PT" patch: takes voices, fills the first one from the fields and the options and starts it in the mixer. eax = patch, edx = tags of the sample, ebx = options, ecx = fields, stack: places of the fields, key, velocity, change of the pitch in cents, returns the sound handle or a negative error
+startPatchPart: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -208478,7 +208829,7 @@ sub_4A80C4: ;SUBROUTINE
 	sar eax, 18h
 	mov [esp+8], eax
 	mov eax, ecx
-	call sub_4A8008
+	call resolvePatchTables
 	mov edx, [esp+0Ch]
 	cmp edx, 0FFFFFFFFh
 	jz loc_4A843E
@@ -208507,7 +208858,7 @@ loc_4A8150:
 	jz loc_4A816F
 	mov eax, ebx
 	mov ebp, [esp+14h]
-	call sub_4B3E80
+	call randomPlusMinus
 	add ebp, eax
 	mov [esp+14h], ebp
 
@@ -208545,11 +208896,11 @@ loc_4A81C4:
 	mov dword [esp+10h], 40h
 
 loc_4A81D9:
-	mov ecx, dword_5B4F60
+	mov ecx, lastPatchSoundHandle
 	mov ebx, [esi+18h]
 	mov edx, [esi+2Ch]
 	mov eax, [esi+14h]
-	call sub_4A53BC
+	call allocateSoundVoices
 	mov ebp, eax
 	test eax, eax
 	jl loc_4A8435
@@ -208580,7 +208931,7 @@ loc_4A8245:
 	test ebx, ebx
 	jz loc_4A8257
 	mov eax, ebx
-	call sub_4B3E80
+	call randomPlusMinus
 	add [ecx+10h], ax
 
 loc_4A8257:
@@ -208609,7 +208960,7 @@ loc_4A827B:
 	test ebx, ebx
 	jz loc_4A82A4
 	mov eax, ebx
-	call sub_4B3E80
+	call randomPlusMinus
 	add edx, eax
 
 loc_4A82A4:
@@ -208689,7 +209040,7 @@ loc_4A8372:
 
 loc_4A8391:
 	mov eax, ebp
-	call sub_4B0D30
+	call updateVoicePitch
 	mov al, [esi+6Ch]
 	mov [ecx+0Bh], al
 	mov al, [esi+4Ch]
@@ -208701,7 +209052,7 @@ loc_4A8391:
 	mov ax, [edi]
 	mov [ecx+8], ax
 	mov eax, ebp
-	call sub_4A8BF0
+	call updateVoiceVolume
 	cmp byte [edi+0Bh], 0
 	jz loc_4A84F9
 	xor eax, eax
@@ -208743,7 +209094,7 @@ loc_4A83CB:
 	call startPtVoice
 	test eax, eax
 	jl loc_4A8503
-	mov eax, dword [dword_5B4F60]
+	mov eax, dword [lastPatchSoundHandle]
 
 loc_4A8435:
 	add esp, 1Ch
@@ -208843,17 +209194,18 @@ loc_4A84F9:
 loc_4A8503:
 	mov eax, ebp
 	mov edx, 0FFFFFFFFh
-	call sub_4A5678
-	mov dword [dword_5B4F60], edx
-	mov eax, dword [dword_5B4F60]
+	call releaseSoundVoice
+	mov dword [lastPatchSoundHandle], edx
+	mov eax, dword [lastPatchSoundHandle]
 	add esp, 1Ch
 	pop ebp
 	pop edi
 	pop esi
 	ret 10h
-;sub_4A80C4 endp
+;startPatchPart endp
 
-sub_4A8524: ;SUBROUTINE
+;Starts a sound from a patch in the "PT" format: reads its tags and starts every part whose range of velocity and key fits, each as a sound with its own handle. eax = patch, edx = options, returns the handle of the last part, or a negative error, after which all parts are stopped
+playPtPatch: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -208897,11 +209249,11 @@ loc_4A85B0:
 loc_4A85C4:
 	lea eax, [esp+98h]
 	mov edx, esp
-	call sub_4A7EF0
+	call initPatchSoundFields
 	lea eax, [esp+98h]
-	call sub_4A7F08
+	call resetPatchPartFields
 	call enterSoundLock
-	call sub_4A8084
+	call getFreeVoiceGroup
 	mov [esp+178h], eax
 	mov eax, [esp+18Ch]
 	shl eax, 2
@@ -208965,7 +209317,7 @@ loc_4A8670:
 loc_4A8685:
 	mov edx, esp
 	lea eax, [esp+98h]
-	call sub_4A7F08
+	call resetPatchPartFields
 	inc esi
 	jmp loc_4A8600
 
@@ -208986,7 +209338,7 @@ loc_4A8699:
 	push eax
 	mov edx, [esp+198h]
 	mov eax, [esp+190h]
-	call sub_4A80C4
+	call startPatchPart
 	mov [esp+170h], eax
 	test eax, eax
 	jl loc_4A882D
@@ -208998,7 +209350,7 @@ loc_4A8699:
 	mov [esp+18Ch], eax
 	mov edx, esp
 	lea eax, [esp+98h]
-	call sub_4A7F08
+	call resetPatchPartFields
 	inc esi
 	jmp loc_4A8600
 
@@ -209039,7 +209391,7 @@ loc_4A8768:
 	cmp ebx, 24h
 	jnz loc_4A8761
 	mov eax, [esp+128h]
-	call sub_4B3E80
+	call randomPlusMinus
 	mov [esp+174h], eax
 	add esi, ecx
 	jmp loc_4A8600
@@ -209063,7 +209415,7 @@ loc_4A87A3:
 	push eax
 	mov edx, [esp+198h]
 	mov eax, [esp+190h]
-	call sub_4A80C4
+	call startPatchPart
 	mov [esp+170h], eax
 	test eax, eax
 	jl loc_4A882D
@@ -209156,9 +209508,10 @@ loc_4A88F6:
 	mov eax, [esp+190h]
 	mov byte [eax+3Ah], 1
 	jmp loc_4A889B
-;sub_4A8524 endp
+;playPtPatch endp
 
-sub_4A89B0: ;SUBROUTINE
+;Walks through the fields of a "PT" patch, calls returnZero for each sample description (field 0FDh), and clears bit 0 at +3, which preparePatch set after it had turned the offsets into addresses. eax = patch, edx = passed on to returnZero, returns 0
+markPatchUnprepared: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -209223,14 +209576,15 @@ loc_4A8A18:
 	pop ecx
 	pop ebx
 	ret
-;sub_4A89B0 endp
+;markPatchUnprepared endp
 
-sub_4A8A30: ;SUBROUTINE
+;Works out the levels left and right for a direction with directionToLevels and makes both positive. eax = direction (16 bits, 10000h is a full turn), edx = volume, ebx = where to put the level left, ecx = where to put the level right
+getLevelsForAzimuth: ;SUBROUTINE
 	push esi
 	push edi
 	mov esi, ebx
 	mov edi, ecx
-	call sub_4B7D50
+	call directionToLevels
 	mov edx, [esi]
 	test edx, edx
 	jl loc_4A8A4A
@@ -209257,9 +209611,10 @@ loc_4A8A58:
 	pop edi
 	pop esi
 	ret
-;sub_4A8A30 endp
+;getLevelsForAzimuth endp
 
-sub_4A8A60: ;SUBROUTINE
+;Works out the levels left and right for a direction with directionToLevels. Each keeps the sign of the level before, and one of the two changes its sign when the direction goes from the front half to the back half (4000h to 0BFFFh) or back, so that both have the same sign in front and opposite signs behind. eax = direction, edx = volume, ebx = where to put left, ecx = where to put right, stack = level left before, level right before
+getSignedLevelsForAzimuth: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -209268,7 +209623,7 @@ sub_4A8A60: ;SUBROUTINE
 	mov [esp], eax
 	mov edi, ebx
 	mov esi, ecx
-	call sub_4B7D50
+	call directionToLevels
 	mov edx, [esp+14h]
 	test edx, edx
 	jl loc_4A8B15
@@ -209424,9 +209779,10 @@ loc_4A8BD1:
 	pop edi
 	pop esi
 	ret 8
-;sub_4A8A60 endp
+;getSignedLevelsForAzimuth endp
 
-sub_4A8BF0: ;SUBROUTINE
+;Works out the resulting volume of a voice (+31h): volume (+22h) * velocity volume (+30h) * envelope (+2Ah) * masterVolume / 7Fh^3, then times the entry +3Eh of the table at +58h / 7Fh, then looked up in the table at +4Ch, each only when the table exists. eax = voice
+updateVoiceVolume: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -209442,7 +209798,7 @@ sub_4A8BF0: ;SUBROUTINE
 	mov edx, [ecx+28h]
 	sar edx, 10h
 	imul eax, edx
-	mov edx, dword [dword_59C608+2]
+	mov edx, dword [soundTicks+2]
 	sar edx, 18h
 	imul edx, eax
 	mov ebx, 1F417Fh
@@ -209492,15 +209848,17 @@ loc_4A8C79:
 	pop ecx
 	pop ebx
 	ret
-;sub_4A8BF0 endp
+;updateVoiceVolume endp
 
-sub_4A8C8C: ;SUBROUTINE
-	mov dword [dword_4DEB3C], eax
-	mov dword [dword_4DEB38], edx
+;Sets the source of the routines that stretch a row of a shape: eax = address of the pixels (stretchSourcePixels), edx = table with the source pixel for each target pixel (stretchPixelTable)
+setStretchSource: ;SUBROUTINE
+	mov dword [stretchSourcePixels], eax
+	mov dword [stretchPixelTable], edx
 	ret
-;sub_4A8C8C endp
+;setStretchSource endp
 
-sub_4A8F65: ;SUBROUTINE
+;Draws one row of a stretched shape of the same pixel format, used while cpuIsFamilySix is 0, 8 bits per pixel in groups of 4 bytes. Stack = offset of the target from dword_4DB260, offset of the source row from stretchSourcePixels, number of pixels
+stretchShapeRow: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -209508,8 +209866,8 @@ sub_4A8F65: ;SUBROUTINE
 	mov esi, [esp+18h]
 	mov edi, [esp+14h]
 	mov ecx, [esp+1Ch]
-	mov edx, dword [dword_4DEB38]
-	add esi, dword [dword_4DEB3C]
+	mov edx, dword [stretchPixelTable]
+	add esi, dword [stretchSourcePixels]
 	add edi, dword [dword_4DB260]
 	mov ebx, [edx+0Ch]
 	cmp byte [drawBitsPerPixel], 8
@@ -209656,9 +210014,10 @@ loc_4A90E9:
 	lea edi, [edi+4]
 	jns loc_4A90E9
 	jmp loc_4A9089
-;sub_4A8F65 endp
+;stretchShapeRow endp
 
-sub_4A90FE: ;SUBROUTINE
+;Draws one row of a stretched shape with 8 bits per pixel into a buffer with 16, colours from conversionPalette. Stack as in stretchShapeRow
+stretchShapeRowPalette16: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -209666,8 +210025,8 @@ sub_4A90FE: ;SUBROUTINE
 	mov esi, [esp+18h]
 	mov edi, [esp+14h]
 	mov ebp, [esp+1Ch]
-	mov edx, dword [dword_4DEB38]
-	add esi, dword [dword_4DEB3C]
+	mov edx, dword [stretchPixelTable]
+	add esi, dword [stretchSourcePixels]
 	add edi, dword [dword_4DB260]
 	mov ebx, [edx]
 	sub ebp, 1
@@ -209678,7 +210037,7 @@ sub_4A90FE: ;SUBROUTINE
 loc_4A912B:
 	mov al, [ebx+esi]
 	mov ebx, [edx+4]
-	mov cx, word word_56EF3C[eax*2]
+	mov cx, word conversionPalette[eax*2]
 	sub ebp, 1
 	mov [edi], cx
 	lea edx, [edx+4]
@@ -209691,17 +210050,18 @@ loc_4A9147:
 	pop esi
 	pop ebx
 	ret
-;sub_4A90FE endp
+;stretchShapeRowPalette16 endp
 
-sub_4A9240: ;SUBROUTINE
+;Draws one row of a stretched shape of the same pixel format with MMX for 8 and 16 bits per pixel. Stack as in stretchShapeRow
+stretchShapeRowMmx: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
 	push ebp
 	mov esi, [esp+18h]
 	mov edi, [esp+14h]
-	mov edx, dword [dword_4DEB38]
-	add esi, dword [dword_4DEB3C]
+	mov edx, dword [stretchPixelTable]
+	add esi, dword [stretchSourcePixels]
 	add edi, dword [dword_4DB260]
 	mov ebx, [edx]
 	xor eax, eax
@@ -209946,17 +210306,18 @@ loc_4A9500:
 	lea edi, [edi+4]
 	jns loc_4A9500
 	jmp loc_4A939C
-;sub_4A9240 endp
+;stretchShapeRowMmx endp
 
-sub_4A951A: ;SUBROUTINE
+;Draws one row of a stretched shape of the same pixel format, chosen for processors of family six without MMX, 8 bits per pixel are put together with shifts. Stack as in stretchShapeRow
+stretchShapeRowFamilySix: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
 	push ebp
 	mov esi, [esp+18h]
 	mov edi, [esp+14h]
-	mov edx, dword [dword_4DEB38]
-	add esi, dword [dword_4DEB3C]
+	mov edx, dword [stretchPixelTable]
+	add esi, dword [stretchSourcePixels]
 	add edi, dword [dword_4DB260]
 	mov ebx, [edx]
 	xor eax, eax
@@ -210097,9 +210458,10 @@ loc_4A967A:
 	lea edi, [edi+4]
 	jns loc_4A967A
 	jmp loc_4A9641
-;sub_4A951A endp
+;stretchShapeRowFamilySix endp
 
-sub_4A96A0: ;SUBROUTINE
+;Number of bytes in a row of a shape: width * bits per pixel (15 counts as 16), rounded up to whole bytes, to an even number of bytes for types 40h to 4Fh. eax = shape
+getShapeRowBytes: ;SUBROUTINE
 	push ecx
 	push edx
 	mov edx, eax
@@ -210117,7 +210479,7 @@ loc_4A96B9:
 	mov eax, edx
 	mov eax, [eax]
 	and eax, 7Fh
-	mov al, byte byte_4DD7B0[eax]
+	mov al, byte shapeTypeBits[eax]
 	mov ecx, eax
 	cmp eax, 0Fh
 	jnz loc_4A96D2
@@ -210148,9 +210510,10 @@ loc_4A96F4:
 	pop edx
 	pop ecx
 	ret
-;sub_4A96A0 endp
+;getShapeRowBytes endp
 
-sub_4A9700: ;SUBROUTINE
+;Fills a table with the numbers of the source pixels along a line: (y >> 16) * width + (x >> 16), x and y grow by a step for each entry. eax = table, edx = x (16.16), ebx = y (16.16), ecx = step of x, stack = step of y, width of the source, number of entries (rounded up to an even number)
+fillStretchTable: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -210206,7 +210569,7 @@ loc_4A9774:
 	ret 0Ch
 
 loc_4A977D:
-	call sub_4AD9F0
+	call getHighestBit
 	mov [esp+8], eax
 
 loc_4A9786:
@@ -210244,12 +210607,13 @@ loc_4A9786:
 	pop edi
 	pop esi
 	ret 0Ch
-;sub_4A9700 endp
+;fillStretchTable endp
 
-sub_4A9CF0: ;SUBROUTINE
-	mov eax, dword [lpTlsValue]
+;C runtime: returns the address of the data record that doStart made, the same one for every thread. Called through threadDataRoutine
+getSingleThreadData: ;SUBROUTINE
+	mov eax, dword [singleThreadData]
 	ret
-;sub_4A9CF0 endp
+;getSingleThreadData endp
 
 ;	Attributes: library function
 
@@ -210489,7 +210853,8 @@ loc_4AB7D7:
 	jmp loc_4AB705
 ;copyMemoryMmx endp
 
-sub_4AC810: ;SUBROUTINE
+;Fills the record of a draw buffer, with the whole area as clip window and its tables of rows and columns. eax = record, edx = width, ebx = height, ecx = bytes per row, stack = bits per pixel (0: as the screen), address of the pixels, surface object
+initDrawBuffer: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -210523,7 +210888,7 @@ loc_4AC833:
 	mov [esi+18h], ebx
 	mov eax, ecx
 	mov [esi+1Ch], cl
-	call sub_4ACB80
+	call getShapeTypeForBits
 	mov edx, ebp
 	mov [esi+1Dh], al
 	mov eax, [esp+18h]
@@ -210533,22 +210898,23 @@ loc_4AC833:
 	xor ebx, ebx
 	mov [esi+34h], eax
 	xor eax, eax
-	call sub_49B174
+	call acquireRowTable
 	mov ebx, 3
 	mov edx, [esp]
 	mov ecx, edi
 	mov [esi+2Ch], eax
 	xor eax, eax
-	call sub_49B174
+	call acquireRowTable
 	mov [esi+30h], eax
 	add esp, 4
 	pop ebp
 	pop edi
 	pop esi
 	ret 0Ch
-;sub_4AC810 endp
+;initDrawBuffer endp
 
-sub_4AC934: ;SUBROUTINE
+;Gives a draw buffer a new pixel memory, makes its row table again when the bytes per row differ, and limits the clip window to the size of the buffer. eax = draw buffer, 0 for the current one, edx = bytes per row, ebx = address of the pixels
+setDrawBufferPixels: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -210574,7 +210940,7 @@ loc_4AC95B:
 	xor ebx, ebx
 	xor eax, eax
 	mov [esi+28h], edx
-	call sub_49B174
+	call acquireRowTable
 	mov [esi+2Ch], eax
 
 loc_4AC96D:
@@ -210634,9 +211000,10 @@ loc_4AC9BE:
 	pop esi
 	pop ecx
 	ret
-;sub_4AC934 endp
+;setDrawBufferPixels endp
 
-sub_4AC9C8: ;SUBROUTINE
+;Releases the row and column tables of a draw buffer and frees its record, which stays when it is screenDrawBuffer or secondScreenDrawBuffer. Does not touch the surface at +34h. eax = draw buffer
+freeDrawBufferRecord: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -210678,7 +211045,7 @@ loc_4ACA0D:
 	pop ecx
 	pop ebx
 	ret
-;sub_4AC9C8 endp
+;freeDrawBufferRecord endp
 
 ;	Attributes: library function
 
@@ -210780,7 +211147,8 @@ locret_4ACB72:
 	ret
 ;__STOSD endp
 
-sub_4ACB80: ;SUBROUTINE
+;Shape type for a number of bits per pixel: 1 79h, 4 7Ah, 8 7Bh, 15 7Eh, 16 78h, 24 7Fh, 32 7Dh, 0 for any other. eax = bits per pixel
+getShapeTypeForBits: ;SUBROUTINE
 	push edx
 	xor edx, edx
 	cmp eax, 0Fh
@@ -210842,9 +211210,10 @@ loc_4ACBE2:
 	mov eax, edx
 	pop edx
 	ret
-;sub_4ACB80 endp
+;getShapeTypeForBits endp
 
-sub_4ACBEC: ;SUBROUTINE
+;First pass of the inverse cosine transform of a film block: turns 8 coefficients into 8 values, 24h bytes apart from movieTransformTarget on. When only the first one is not 0 it is copied to all. esi = coefficients, changes all registers
+transformMovieRowFirstPass: ;SUBROUTINE
 	mov ebx, [esi+14h]
 	mov eax, [esi+0Ch]
 	mov ecx, [esi+4]
@@ -210878,7 +211247,7 @@ sub_4ACBEC: ;SUBROUTINE
 	fmul dword [flt_4E28BC]
 	fxch st1
 	fmul dword [flt_4E28C4]
-	imul dword [dword_4E28B8]
+	imul dword [movieTransformRootHalf]
 	fadd st1, st0
 	fsubp st2, st0
 	fadd dword [flt_4E28C8]
@@ -210903,9 +211272,9 @@ sub_4ACBEC: ;SUBROUTINE
 	sub eax, ebx
 	lea ebx, [ecx+edx]
 	sub ecx, edx
-	imul dword [dword_4E28B8]
+	imul dword [movieTransformRootHalf]
 	shl edx, 1
-	mov edi, dword [dword_4E28A4]
+	mov edi, dword [movieTransformTarget]
 	add esi, edx
 	mov ebp, dword [dbl_4E28A8+4]
 	lea eax, [ecx+edx]
@@ -210935,7 +211304,7 @@ sub_4ACBEC: ;SUBROUTINE
 
 loc_4ACD23:
 	mov eax, [esi]
-	mov edi, dword [dword_4E28A4]
+	mov edi, dword [movieTransformTarget]
 	mov [edi], eax
 	mov [edi+24h], eax
 	mov [edi+48h], eax
@@ -210945,9 +211314,10 @@ loc_4ACD23:
 	mov [edi+0D8h], eax
 	mov [edi+0FCh], eax
 	ret
-;sub_4ACBEC endp
+;transformMovieRowFirstPass endp
 
-sub_4ACD4F: ;SUBROUTINE
+;Second pass of the inverse cosine transform of a film block: turns 8 values of the first pass into 8 samples next to each other at movieTransformTarget. esi = values, changes all registers
+transformMovieRowSecondPass: ;SUBROUTINE
 	mov ebx, [esi+14h]
 	mov eax, [esi+0Ch]
 	mov ecx, [esi+4]
@@ -210969,7 +211339,7 @@ sub_4ACD4F: ;SUBROUTINE
 	fmul dword [flt_4E28BC]
 	fxch st1
 	fmul dword [flt_4E28C4]
-	imul dword [dword_4E28B8]
+	imul dword [movieTransformRootHalf]
 	fadd st1, st0
 	fsubp st2, st0
 	fadd dword [flt_4E28C8]
@@ -210994,9 +211364,9 @@ sub_4ACD4F: ;SUBROUTINE
 	sub eax, ebx
 	lea ebx, [ecx+edx]
 	sub ecx, edx
-	imul dword [dword_4E28B8]
+	imul dword [movieTransformRootHalf]
 	shl edx, 1
-	mov edi, dword [dword_4E28A4]
+	mov edi, dword [movieTransformTarget]
 	add esi, edx
 	mov ebp, dword [dbl_4E28A8+4]
 	lea eax, [ecx+edx]
@@ -211023,9 +211393,10 @@ sub_4ACD4F: ;SUBROUTINE
 	mov [edi+18h], eax
 	mov [edi+1Ch], edx
 	ret
-;sub_4ACD4F endp
+;transformMovieRowSecondPass endp
 
-sub_4ACE59: ;SUBROUTINE
+;Inverse cosine transform of the 8x8 coefficients in movieCoefficients, result in 16.16. eax = where to put the samples (dwords), edx = distance of the rows in dwords
+inverseTransformMovieBlock: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -211033,86 +211404,87 @@ sub_4ACE59: ;SUBROUTINE
 	push ebp
 	push eax
 	shl edx, 2
-	mov dword [dword_4E28A0], edx
-	mov esi, dword_4E29EC
-	mov dword [dword_4E28A4], dword_4E28CC
-	call sub_4ACBEC
-	mov esi, dword_4E2A0C
-	mov dword [dword_4E28A4], dword_4E28D0
-	call sub_4ACBEC
-	mov esi, dword_4E2A2C
-	mov dword [dword_4E28A4], dword_4E28D4
-	call sub_4ACBEC
-	mov esi, dword_4E2A4C
-	mov dword [dword_4E28A4], dword_4E28D8
-	call sub_4ACBEC
-	mov esi, dword_4E2A6C
-	mov dword [dword_4E28A4], dword_4E28DC
-	call sub_4ACBEC
-	mov esi, dword_4E2A8C
-	mov dword [dword_4E28A4], dword_4E28E0
-	call sub_4ACBEC
-	mov esi, dword_4E2AAC
-	mov dword [dword_4E28A4], dword_4E28E4
-	call sub_4ACBEC
-	mov esi, dword_4E2ACC
-	mov dword [dword_4E28A4], dword_4E28E8
-	call sub_4ACBEC
+	mov dword [movieTransformRowBytes], edx
+	mov esi, movieCoefficients
+	mov dword [movieTransformTarget], movieTransformValues
+	call transformMovieRowFirstPass
+	mov esi, movieCoefficientsRowOne
+	mov dword [movieTransformTarget], movieTransformValuesColumnOne
+	call transformMovieRowFirstPass
+	mov esi, movieCoefficientsRowTwo
+	mov dword [movieTransformTarget], movieTransformValuesColumnTwo
+	call transformMovieRowFirstPass
+	mov esi, movieCoefficientsRowThree
+	mov dword [movieTransformTarget], movieTransformValuesColumnThree
+	call transformMovieRowFirstPass
+	mov esi, movieCoefficientsRowFour
+	mov dword [movieTransformTarget], movieTransformValuesColumnFour
+	call transformMovieRowFirstPass
+	mov esi, movieCoefficientsRowFive
+	mov dword [movieTransformTarget], movieTransformValuesColumnFive
+	call transformMovieRowFirstPass
+	mov esi, movieCoefficientsRowSix
+	mov dword [movieTransformTarget], movieTransformValuesColumnSix
+	call transformMovieRowFirstPass
+	mov esi, movieCoefficientsRowSeven
+	mov dword [movieTransformTarget], movieTransformValuesColumnSeven
+	call transformMovieRowFirstPass
 	pop eax
-	mov esi, dword_4E28CC
-	mov dword [dword_4E28A4], eax
-	call sub_4ACD4F
-	mov eax, dword [dword_4E28A4]
-	mov edx, dword [dword_4E28A0]
+	mov esi, movieTransformValues
+	mov dword [movieTransformTarget], eax
+	call transformMovieRowSecondPass
+	mov eax, dword [movieTransformTarget]
+	mov edx, dword [movieTransformRowBytes]
 	add eax, edx
-	mov esi, dword_4E28F0
-	mov dword [dword_4E28A4], eax
-	call sub_4ACD4F
-	mov eax, dword [dword_4E28A4]
-	mov edx, dword [dword_4E28A0]
+	mov esi, movieTransformValuesRowOne
+	mov dword [movieTransformTarget], eax
+	call transformMovieRowSecondPass
+	mov eax, dword [movieTransformTarget]
+	mov edx, dword [movieTransformRowBytes]
 	add eax, edx
-	mov esi, dword_4E2914
-	mov dword [dword_4E28A4], eax
-	call sub_4ACD4F
-	mov eax, dword [dword_4E28A4]
-	mov edx, dword [dword_4E28A0]
+	mov esi, movieTransformValuesRowTwo
+	mov dword [movieTransformTarget], eax
+	call transformMovieRowSecondPass
+	mov eax, dword [movieTransformTarget]
+	mov edx, dword [movieTransformRowBytes]
 	add eax, edx
-	mov esi, dword_4E2938
-	mov dword [dword_4E28A4], eax
-	call sub_4ACD4F
-	mov eax, dword [dword_4E28A4]
-	mov edx, dword [dword_4E28A0]
+	mov esi, movieTransformValuesRowThree
+	mov dword [movieTransformTarget], eax
+	call transformMovieRowSecondPass
+	mov eax, dword [movieTransformTarget]
+	mov edx, dword [movieTransformRowBytes]
 	add eax, edx
-	mov esi, dword_4E295C
-	mov dword [dword_4E28A4], eax
-	call sub_4ACD4F
-	mov eax, dword [dword_4E28A4]
-	mov edx, dword [dword_4E28A0]
+	mov esi, movieTransformValuesRowFour
+	mov dword [movieTransformTarget], eax
+	call transformMovieRowSecondPass
+	mov eax, dword [movieTransformTarget]
+	mov edx, dword [movieTransformRowBytes]
 	add eax, edx
-	mov esi, dword_4E2980
-	mov dword [dword_4E28A4], eax
-	call sub_4ACD4F
-	mov eax, dword [dword_4E28A4]
-	mov edx, dword [dword_4E28A0]
+	mov esi, movieTransformValuesRowFive
+	mov dword [movieTransformTarget], eax
+	call transformMovieRowSecondPass
+	mov eax, dword [movieTransformTarget]
+	mov edx, dword [movieTransformRowBytes]
 	add eax, edx
-	mov esi, dword_4E29A4
-	mov dword [dword_4E28A4], eax
-	call sub_4ACD4F
-	mov eax, dword [dword_4E28A4]
-	mov edx, dword [dword_4E28A0]
+	mov esi, movieTransformValuesRowSix
+	mov dword [movieTransformTarget], eax
+	call transformMovieRowSecondPass
+	mov eax, dword [movieTransformTarget]
+	mov edx, dword [movieTransformRowBytes]
 	add eax, edx
-	mov esi, dword_4E29C8
-	mov dword [dword_4E28A4], eax
-	call sub_4ACD4F
+	mov esi, movieTransformValuesRowSeven
+	mov dword [movieTransformTarget], eax
+	call transformMovieRowSecondPass
 	pop ebp
 	pop edi
 	pop esi
 	pop ecx
 	pop ebx
 	ret
-;sub_4ACE59 endp
+;inverseTransformMovieBlock endp
 
-sub_4ACFE4: ;SUBROUTINE
+;Unpacks the variable length codes of a picture of a film into 16-bit codes. Each block starts with 10 bits for the first coefficient, then come codes with a run of zeros (high 6 bits) and a level (low 10 bits), 0FE00h ends it. 1FFh instead of a first coefficient ends the picture. eax = packed data, edx = destination
+unpackMovieCodes: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -211150,7 +211522,7 @@ loc_4AD033:
 
 loc_4AD035:
 	shr edx, 13h
-	mov eax, dword dword_56475C[edx*4]
+	mov eax, dword movieCodeTable[edx*4]
 	test eax, 200000h
 	jz loc_4AD0A7
 	test eax, 10000h
@@ -211191,7 +211563,7 @@ loc_4AD07A:
 loc_4AD09B:
 	mov edx, ebx
 	shr edx, 17h
-	mov eax, dword dword_56C75C[edx*4]
+	mov eax, dword movieLongCodeTable[edx*4]
 
 loc_4AD0A7:
 	mov [edi], ax
@@ -211226,9 +211598,10 @@ loc_4AD0EA:
 	pop esi
 	pop ecx
 	ret
-;sub_4ACFE4 endp
+;unpackMovieCodes endp
 
-sub_4AD0F4: ;SUBROUTINE
+;Turns the codes of one film block into 64 coefficients in movieCoefficients: places them by movieCoefficientOrder, multiplies them with movieCoefficientFactors and fills the rest with 0. eax = codes, returns the number of 16-bit codes read with the end mark, 2 when only the first coefficient is there
+readMovieBlock: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -211243,8 +211616,8 @@ sub_4AD0F4: ;SUBROUTINE
 	mov ecx, 1
 	sar eax, 16h
 	mov edi, 3Fh
-	imul dword [dword_56CF5C]
-	mov dword [dword_4E29EC], eax
+	imul dword [movieCoefficientFactors]
+	mov dword [movieCoefficients], eax
 	xor ebp, ebp
 
 loc_4AD120:
@@ -211254,35 +211627,35 @@ loc_4AD120:
 	cmp eax, 0FE00h
 	jz loc_4AD164
 	mov edx, eax
-	mov bl, byte byte_4DEF20[edi]
+	mov bl, byte movieCoefficientOrder[edi]
 	shr edx, 0Ah
 	jz loc_4AD14D
 
 loc_4AD13B:
 	dec edi
 	dec edx
-	mov dword dword_4E29EC[ebx*4], ebp
+	mov dword movieCoefficients[ebx*4], ebp
 	nop
-	mov bl, byte byte_4DEF20[edi]
+	mov bl, byte movieCoefficientOrder[edi]
 	jnz loc_4AD13B
 
 loc_4AD14D:
 	shl eax, 16h
 	sar eax, 16h
 	dec edi
-	imul dword dword_56CF5C[ebx*4]
-	mov dword dword_4E29EC[ebx*4], eax
+	imul dword movieCoefficientFactors[ebx*4]
+	mov dword movieCoefficients[ebx*4], eax
 	jmp loc_4AD120
 
 loc_4AD164:
-	mov bl, byte byte_4DEF20[edi]
+	mov bl, byte movieCoefficientOrder[edi]
 
 loc_4AD16A:
 	dec edi
 	js loc_4AD17D
-	mov dword dword_4E29EC[ebx*4], ebp
+	mov dword movieCoefficients[ebx*4], ebp
 	nop
-	mov bl, byte byte_4DEF20[edi]
+	mov bl, byte movieCoefficientOrder[edi]
 	jmp loc_4AD16A
 
 loc_4AD17D:
@@ -211294,9 +211667,10 @@ loc_4AD17D:
 	pop ecx
 	pop ebx
 	ret
-;sub_4AD0F4 endp
+;readMovieBlock endp
 
-sub_4AD186: ;SUBROUTINE
+;Writes a row of 16 pixels of a film, 4 bytes for two pixels: colour sample of the first block, colour sample of the second block, brightness of the second pixel, brightness of the first. eax = 16 brightness samples, edx = 8 colour samples, those of the second block follow 100h bytes later, ebx = destination. Samples are 16.16 and go through movieSampleTable, returns 0
+packMoviePixelRow: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -211312,12 +211686,12 @@ sub_4AD186: ;SUBROUTINE
 	mov bl, [edi+102h]
 	mov cl, [esi+6]
 	mov dl, [edi+2]
-	mov al, byte byte_56D05C[eax]
-	mov bl, byte byte_56D05C[ebx]
+	mov al, byte movieSampleTable[eax]
+	mov bl, byte movieSampleTable[ebx]
 	shl eax, 8
-	mov cl, byte byte_56D05C[ecx]
+	mov cl, byte movieSampleTable[ecx]
 	shl ebx, 8
-	mov dl, byte byte_56D05C[edx]
+	mov dl, byte movieSampleTable[edx]
 	or eax, ecx
 	or ebx, edx
 	shl eax, 10h
@@ -211329,12 +211703,12 @@ sub_4AD186: ;SUBROUTINE
 	mov bl, [edi+106h]
 	mov cl, [esi+0Eh]
 	mov dl, [edi+6]
-	mov al, byte byte_56D05C[eax]
-	mov bl, byte byte_56D05C[ebx]
+	mov al, byte movieSampleTable[eax]
+	mov bl, byte movieSampleTable[ebx]
 	shl eax, 8
-	mov cl, byte byte_56D05C[ecx]
+	mov cl, byte movieSampleTable[ecx]
 	shl ebx, 8
-	mov dl, byte byte_56D05C[edx]
+	mov dl, byte movieSampleTable[edx]
 	or eax, ecx
 	or ebx, edx
 	shl eax, 10h
@@ -211346,12 +211720,12 @@ sub_4AD186: ;SUBROUTINE
 	mov bl, [edi+10Ah]
 	mov cl, [esi+16h]
 	mov dl, [edi+0Ah]
-	mov al, byte byte_56D05C[eax]
-	mov bl, byte byte_56D05C[ebx]
+	mov al, byte movieSampleTable[eax]
+	mov bl, byte movieSampleTable[ebx]
 	shl eax, 8
-	mov cl, byte byte_56D05C[ecx]
+	mov cl, byte movieSampleTable[ecx]
 	shl ebx, 8
-	mov dl, byte byte_56D05C[edx]
+	mov dl, byte movieSampleTable[edx]
 	or eax, ecx
 	or ebx, edx
 	shl eax, 10h
@@ -211363,12 +211737,12 @@ sub_4AD186: ;SUBROUTINE
 	mov bl, [edi+10Eh]
 	mov cl, [esi+1Eh]
 	mov dl, [edi+0Eh]
-	mov al, byte byte_56D05C[eax]
-	mov bl, byte byte_56D05C[ebx]
+	mov al, byte movieSampleTable[eax]
+	mov bl, byte movieSampleTable[ebx]
 	shl eax, 8
-	mov cl, byte byte_56D05C[ecx]
+	mov cl, byte movieSampleTable[ecx]
 	shl ebx, 8
-	mov dl, byte byte_56D05C[edx]
+	mov dl, byte movieSampleTable[edx]
 	or eax, ecx
 	or ebx, edx
 	shl eax, 10h
@@ -211380,12 +211754,12 @@ sub_4AD186: ;SUBROUTINE
 	mov bl, [edi+112h]
 	mov cl, [esi+26h]
 	mov dl, [edi+12h]
-	mov al, byte byte_56D05C[eax]
-	mov bl, byte byte_56D05C[ebx]
+	mov al, byte movieSampleTable[eax]
+	mov bl, byte movieSampleTable[ebx]
 	shl eax, 8
-	mov cl, byte byte_56D05C[ecx]
+	mov cl, byte movieSampleTable[ecx]
 	shl ebx, 8
-	mov dl, byte byte_56D05C[edx]
+	mov dl, byte movieSampleTable[edx]
 	or eax, ecx
 	or ebx, edx
 	shl eax, 10h
@@ -211397,12 +211771,12 @@ sub_4AD186: ;SUBROUTINE
 	mov bl, [edi+116h]
 	mov cl, [esi+2Eh]
 	mov dl, [edi+16h]
-	mov al, byte byte_56D05C[eax]
-	mov bl, byte byte_56D05C[ebx]
+	mov al, byte movieSampleTable[eax]
+	mov bl, byte movieSampleTable[ebx]
 	shl eax, 8
-	mov cl, byte byte_56D05C[ecx]
+	mov cl, byte movieSampleTable[ecx]
 	shl ebx, 8
-	mov dl, byte byte_56D05C[edx]
+	mov dl, byte movieSampleTable[edx]
 	or eax, ecx
 	or ebx, edx
 	shl eax, 10h
@@ -211414,12 +211788,12 @@ sub_4AD186: ;SUBROUTINE
 	mov bl, [edi+11Ah]
 	mov cl, [esi+36h]
 	mov dl, [edi+1Ah]
-	mov al, byte byte_56D05C[eax]
-	mov bl, byte byte_56D05C[ebx]
+	mov al, byte movieSampleTable[eax]
+	mov bl, byte movieSampleTable[ebx]
 	shl eax, 8
-	mov cl, byte byte_56D05C[ecx]
+	mov cl, byte movieSampleTable[ecx]
 	shl ebx, 8
-	mov dl, byte byte_56D05C[edx]
+	mov dl, byte movieSampleTable[edx]
 	or eax, ecx
 	or ebx, edx
 	shl eax, 10h
@@ -211431,12 +211805,12 @@ sub_4AD186: ;SUBROUTINE
 	mov bl, [edi+11Eh]
 	mov cl, [esi+3Eh]
 	mov dl, [edi+1Eh]
-	mov al, byte byte_56D05C[eax]
-	mov bl, byte byte_56D05C[ebx]
+	mov al, byte movieSampleTable[eax]
+	mov bl, byte movieSampleTable[ebx]
 	shl eax, 8
-	mov cl, byte byte_56D05C[ecx]
+	mov cl, byte movieSampleTable[ecx]
 	shl ebx, 8
-	mov dl, byte byte_56D05C[edx]
+	mov dl, byte movieSampleTable[edx]
 	or eax, ecx
 	or ebx, edx
 	shl eax, 10h
@@ -211449,9 +211823,10 @@ sub_4AD186: ;SUBROUTINE
 	pop esi
 	pop ecx
 	ret
-;sub_4AD186 endp
+;packMoviePixelRow endp
 
-sub_4AD390: ;SUBROUTINE
+;Opens a file for reading and returns its block size and size. eax = name, edx = where to put the handle (0 when it fails), ebx = where to put 0, ecx = where to put the size, stack = where to put the block size, a value without effect. Returns 1, or 0 when it fails
+openFileAndGetSize: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -211460,7 +211835,7 @@ sub_4AD390: ;SUBROUTINE
 	mov esi, edx
 	mov [esp], ebx
 	mov ebp, ecx
-	call sub_49D180
+	call getDriveNumber
 	mov edx, 205h
 	jmp loc_4AD3BB
 
@@ -211506,25 +211881,28 @@ loc_4AD408:
 	pop edi
 	pop esi
 	ret 8
-;sub_4AD390 endp
+;openFileAndGetSize endp
 
-sub_4AD420: ;SUBROUTINE
+;Opens a file for a stream with openFileAndGetSize. eax = name, edx = where to put the handle, ebx = where to put 0, ecx = where to put the size, stack = where to put the block size. Returns 1, or 0 when it fails
+openStreamFile: ;SUBROUTINE
 	push esi
 	push 1
 	mov esi, [esp+0Ch]
 	push esi
-	call sub_4AD390
+	call openFileAndGetSize
 	pop esi
 	ret 4
-;sub_4AD420 endp
+;openStreamFile endp
 
 ;	Attributes: thunk
 
-sub_4AD44C: ;SUBROUTINE
+;Closes a file opened by openStreamFile, jumps to closeFileHandle. eax = file handle
+closeStreamFile: ;SUBROUTINE
 	jmp closeFileHandle
-;sub_4AD44C endp
+;closeStreamFile endp
 
-sub_4AD454: ;SUBROUTINE
+;Reads whole blocks from the present position of a file. eax = file handle, edx = destination, ebx = number of blocks, ecx has no effect. Returns the number of bytes read, 0 when the file is not open
+readFileBlocks: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -211568,17 +211946,19 @@ loc_4AD481:
 	pop edi
 	pop esi
 	ret
-;sub_4AD454 endp
+;readFileBlocks endp
 
-sub_4AD4AC: ;SUBROUTINE
+;Reads blocks of a stream with readFileBlocks. eax = file handle, edx = destination, ebx = number of blocks, returns the number of bytes read
+readStreamBlocks: ;SUBROUTINE
 	push ecx
 	mov ecx, 1
-	call sub_4AD454
+	call readFileBlocks
 	pop ecx
 	ret
-;sub_4AD4AC endp
+;readStreamBlocks endp
 
-sub_4AD4DC: ;SUBROUTINE
+;Sets the position in a file and returns the one it really got, seekFile rounds down to a whole block. eax = file handle, edx = position
+seekFileAndGetPosition: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	call seekFile
@@ -211586,9 +211966,10 @@ sub_4AD4DC: ;SUBROUTINE
 	call getFilePosition
 	pop ecx
 	ret
-;sub_4AD4DC endp
+;seekFileAndGetPosition endp
 
-sub_4AD510: ;SUBROUTINE
+;Fills a sound format record of 8 bytes from the first sound of a "PATl" patch whose offsets are not yet addresses: echo share 0, bits per sample (+1), packing (+2), channels (+3), samples per second (+4). eax = patch, edx = record, returns 0
+getPatlSoundFormat: ;SUBROUTINE
 	push ecx
 	lea ecx, [eax+0Ch]
 	mov eax, [eax+0Ch]
@@ -211606,9 +211987,10 @@ sub_4AD510: ;SUBROUTINE
 	xor eax, eax
 	pop ecx
 	ret
-;sub_4AD510 endp
+;getPatlSoundFormat endp
 
-sub_4AD540: ;SUBROUTINE
+;Fills a sound format record of 8 bytes from a "PATl" or "PT" patch: for "PT" the fields 13h (+0, echo share), 81h (+1, bits per sample), 83h (+2, packing), 82h (+3, channels) and 84h (+4, samples per second), 0 for a field that is not there. eax = patch, edx = record, returns 0
+getPatchSoundFormat: ;SUBROUTINE
 	push ecx
 	push edi
 	mov edi, edx
@@ -211652,7 +212034,7 @@ loc_4AD58A:
 
 loc_4AD591:
 	mov edx, edi
-	call sub_4AD510
+	call getPatlSoundFormat
 	pop edi
 	pop ecx
 	ret
@@ -211767,9 +212149,10 @@ loc_4AD669:
 	pop edi
 	pop ecx
 	ret
-;sub_4AD540 endp
+;getPatchSoundFormat endp
 
-sub_4AD690: ;SUBROUTINE
+;Cuts a line to the clip rectangle of the current draw buffer, the two ends can change places. eax, edx = addresses of x and y of one end, ebx, ecx = addresses of x and y of the other. Returns 1 when something is left, 0 when nothing is
+clipLineToWindow: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -211969,9 +212352,10 @@ loc_4AD864:
 	pop edi
 	pop esi
 	ret
-;sub_4AD690 endp
+;clipLineToWindow endp
 
-sub_4AD870: ;SUBROUTINE
+;Draws one pixel in the current draw buffer when it is inside the clip rectangle. eax = x, edx = y, ebx = pixel value
+drawPixel: ;SUBROUTINE
 	push ecx
 	push esi
 	sub esp, 4
@@ -211986,10 +212370,10 @@ sub_4AD870: ;SUBROUTINE
 	jl loc_4AD8E0
 	cmp ecx, dword [clipBottom]
 	jge loc_4AD8E0
-	mov eax, dword [dword_4DB26C]
+	mov eax, dword [currentDrawBufferRows]
 	shl ecx, 2
 	add ecx, eax
-	mov ebx, dword [dword_4DB270]
+	mov ebx, dword [currentDrawBufferColumns]
 	mov eax, [esp]
 	mov ecx, [ecx]
 	mov esi, [ebx+eax*4]
@@ -212054,12 +212438,12 @@ loc_4AD907:
 loc_4AD915:
 	mov ebx, 3
 	mov eax, ecx
-	call sub_48C06F
+	call writeLittleEndian
 	add esp, 4
 	pop esi
 	pop ecx
 	ret
-;sub_4AD870 endp
+;drawPixel endp
 
 ;	Attributes: library function
 
@@ -212111,7 +212495,8 @@ modf_: ;SUBROUTINE
 	ret 0Ch
 ;modf_ endp
 
-sub_4AD9F0: ;SUBROUTINE
+;Number of the highest bit that is set, for a negative number the highest bit that is 0, 3Fh for 0 and -1. eax = number
+getHighestBit: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, eax
@@ -212166,9 +212551,10 @@ loc_4ADA3D:
 	pop edx
 	pop ecx
 	ret
-;sub_4AD9F0 endp
+;getHighestBit endp
 
-sub_4ADAC0: ;SUBROUTINE
+;Converts a palette with 3 bytes of 6 bits per colour (red, green, blue) to 4 bytes (blue, green, red, 0FFh), the last byte is 0 for colour 0FFh. eax = number of colours, edx = source, ebx = destination
+convertPalette18To32: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -212229,9 +212615,10 @@ loc_4ADB36:
 loc_4ADB3B:
 	mov eax, 0FFh
 	jmp loc_4ADAE1
-;sub_4ADAC0 endp
+;convertPalette18To32 endp
 
-sub_4ADBB4: ;SUBROUTINE
+;Converts a palette with 3 bytes per colour (red, green, blue) to 4 bytes (blue, green, red, 0FFh), the last byte is 0 for colour 0FFh. eax = number of colours, edx = source, ebx = destination
+convertPalette24To32: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -212273,10 +212660,11 @@ loc_4ADBFC:
 	xor edi, edi
 	mov [esp], edi
 	jmp loc_4ADBD3
-;sub_4ADBB4 endp
+;convertPalette24To32 endp
 
-sub_4B09C0: ;SUBROUTINE
-	cmp dword [dword_4DF37C], 0
+;Sets the 0B4h bytes of currentFontState to 0 at the first call, later calls do nothing
+clearFontStateOnce: ;SUBROUTINE
+	cmp dword [fontStateCleared], 0
 	jz loc_4B09CA
 	ret
 
@@ -212287,13 +212675,14 @@ loc_4B09CA:
 	mov eax, currentFontState
 	mov ecx, 1
 	call clearMemory
-	mov dword [dword_4DF37C], ecx
+	mov dword [fontStateCleared], ecx
 	pop ecx
 	pop edx
 	ret
-;sub_4B09C0 endp
+;clearFontStateOnce endp
 
-sub_4B0A20: ;SUBROUTINE
+;Makes scanCodeTable point to specialKeyboardScanCodes for a keyboard of type 7 with subtype 0D01h to 0D04h. Returns 1 then, else 0
+chooseScanCodeTable: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -212317,31 +212706,32 @@ loc_4B0A4A:
 	ret
 
 loc_4B0A50:
-	mov edx, dword_4DFBF0
+	mov edx, specialKeyboardScanCodes
 	mov eax, 1
 	mov dword [scanCodeTable], edx
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_4B0A20 endp
+;chooseScanCodeTable endp
 
 ;	Attributes: library function static
 
 ;	void .fn_init(void)
 fn_init: ;SUBROUTINE
 	push edx
-	mov edx, sub_4BB6F4
+	mov edx, pauseHotKey
 	mov eax, 10h
-	call sub_4A67F8
-	mov edx, sub_4BB528
+	call registerHotKey
+	mov edx, askExitHotKey
 	mov eax, 18h
-	call sub_4A67F8
+	call registerHotKey
 	pop edx
 	ret
 ;fn_init endp
 
-sub_4B0AA0: ;SUBROUTINE
+;Tells if a memory block ends with a checksum trailer of 12 bytes, which starts with "CRCF". eax = block, returns 1 or 0
+hasCrcTrailer: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -212386,9 +212776,10 @@ loc_4B0AC0:
 	pop ecx
 	pop ebx
 	ret
-;sub_4B0AA0 endp
+;hasCrcTrailer endp
 
-sub_4B0B04: ;SUBROUTINE
+;Compares the checksum in the last 4 bytes of a memory block with the one that calculateCrc16 works out for the block without its trailer of 12 bytes. eax = block, returns 0 when they differ, 1 when they match or there is no trailer
+isBlockCrcRight: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -212402,7 +212793,7 @@ sub_4B0B04: ;SUBROUTINE
 	mov edi, eax
 	mov eax, edx
 	mov esi, 1
-	call sub_4B0AA0
+	call hasCrcTrailer
 	test eax, eax
 	jnz loc_4B0B33
 
@@ -212426,7 +212817,7 @@ loc_4B0B33:
 	lea edx, [edi-0Ch]
 	mov ecx, eax
 	mov eax, ebx
-	call sub_48EBE0
+	call calculateCrc16
 	cmp ecx, eax
 	jz loc_4B0B2B
 	xor esi, esi
@@ -212437,9 +212828,10 @@ loc_4B0B33:
 	pop ecx
 	pop ebx
 	ret
-;sub_4B0B04 endp
+;isBlockCrcRight endp
 
-sub_4B0B68: ;SUBROUTINE
+;Checks a loaded memory block: with a right checksum the trailer is cut off, with a wrong one the block is freed. A block without a trailer stays unless crcTrailerRequired is set. eax = block, ecx = passed on to resizeMemoryBlock, returns the block or 0
+checkLoadedBlock: ;SUBROUTINE
 	push esi
 	push edi
 	mov esi, eax
@@ -212453,11 +212845,11 @@ loc_4B0B70:
 	ret
 
 loc_4B0B75:
-	call sub_4B0AA0
+	call hasCrcTrailer
 	mov edi, eax
 	test eax, eax
 	jnz loc_4B0BA2
-	cmp dword [dword_4DFC74], 0
+	cmp dword [crcTrailerRequired], 0
 	jz loc_4B0B70
 	mov eax, esi
 	call getBlockSize
@@ -212475,26 +212867,28 @@ loc_4B0B90:
 
 loc_4B0BA2:
 	mov eax, esi
-	call sub_4B0B04
+	call isBlockCrcRight
 	mov edi, eax
 	test eax, eax
 	jz loc_4B0B90
 	mov eax, esi
 	call getBlockSize
-	sub eax, dword [dword_4DFC70]
+	sub eax, dword [crcTrailerSize]
 	mov ebx, ecx
 	mov edx, eax
 	mov eax, esi
 	call resizeMemoryBlock
 	jmp loc_4B0B90
-;sub_4B0B68 endp
+;checkLoadedBlock endp
 
-sub_4B0BCC: ;SUBROUTINE
-	mov dword [dword_4DDD50], sub_4B0B68
+;Sets fileLoadedHook to checkLoadedBlock, so that the checksum of loaded files is checked
+installLoadedBlockCheck: ;SUBROUTINE
+	mov dword [fileLoadedHook], checkLoadedBlock
 	ret
-;sub_4B0BCC endp
+;installLoadedBlockCheck endp
 
-sub_4B0BE0: ;SUBROUTINE
+;Sets the share of the echo (+39h) of a sound and gives its voice its own share (+38h) * this one * reverbLevel / 7Fh^2. With several voices (+3Bh) only the first gets ebx, each later one gets the result of the one before in its place. eax = sound handle, edx = number of the echo, only 0, ebx = share 0-127. Returns 0 or a negative error
+setSoundEchoShare: ;SUBROUTINE
 	push ecx
 	push esi
 	push ebp
@@ -212628,9 +213022,10 @@ loc_4B0CE4:
 	pop esi
 	pop ecx
 	ret
-;sub_4B0BE0 endp
+;setSoundEchoShare endp
 
-sub_4B0D30: ;SUBROUTINE
+;Works out the resulting pitch of a voice in cents (+12h): its base (+10h), plus its pitch (+33h, through the table at +54h when there is one) - 40h times the range (+42h) / 40h, plus the entry +3Fh of the table at +5Ch - 40h times the depth (+40h) / 40h. eax = voice
+updateVoicePitch: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -212684,9 +213079,10 @@ loc_4B0D96:
 loc_4B0D9E:
 	mov cl, [eax+33h]
 	jmp loc_4B0D64
-;sub_4B0D30 endp
+;updateVoicePitch endp
 
-sub_4B0E94: ;SUBROUTINE
+;Divides a 64-bit number by a 32-bit number without signs, bit by bit. Stack = low half, high half, divisor, returns the quotient, which is right only when the high half is below the divisor and the divisor is not above 80000000h
+divide64By32: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -212721,9 +213117,10 @@ loc_4B0EC1:
 	pop ecx
 	pop ebx
 	ret 0Ch
-;sub_4B0E94 endp
+;divide64By32 endp
 
-sub_4B1218: ;SUBROUTINE
+;Extends a signed number to 64 bits and shifts it to the left. eax = number, edx = number of bits, esi = where to put the 8 bytes of the result, returns that address
+shiftLeft64: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edi
@@ -212776,9 +213173,10 @@ loc_4B125C:
 	pop ecx
 	pop ebx
 	ret
-;sub_4B1218 endp
+;shiftLeft64 endp
 
-sub_4B12D0: ;SUBROUTINE
+;Unpacks data with Huffman codes and runs of equal bytes, kinds 30FBh, 32FBh (each byte is the difference to the one before) and 34FBh (difference of differences), 3 more bytes follow the kind when its bit 100h is set, then the unpacked size in 3 bytes. eax = packed data, 0 for none, edx = destination, ebx = 1 (0 would skip reading the code tables). Returns the unpacked size
+unpackHuffman: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -214232,14 +214630,15 @@ loc_4B2651:
 	pop esi
 	pop ecx
 	ret
-;sub_4B12D0 endp
+;unpackHuffman endp
 
 off_4B2680: dd loc_4B271D
 	dd loc_4B277F ; jump table for switch statement
 	dd loc_4B278B
 	dd loc_4B27B2
 
-sub_4B2690: ;SUBROUTINE
+;Unpacks data of kind 4AFBh: 3 bytes size (big endian; only 2 bytes after the head 4B31h), then blocks with a count in the low 6 bits of the first byte and the kind in the top 2: 0 copies bytes, 1 repeats a new byte, 2 repeats the byte of the last block of kind 1, 3 writes one byte and then half bytes joined with its upper half. eax = packed data, edx = destination, returns the unpacked size
+unpackRunsAndNibbles: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -214404,7 +214803,7 @@ loc_4B2818:
 	test ebp, ebp
 	jg loc_4B27DD
 	jmp loc_4B274F ; jumptable 004B2716 default case
-;sub_4B2690 endp
+;unpackRunsAndNibbles endp
 
 sub_4B2824: ;SUBROUTINE
 	push ebp
@@ -214568,50 +214967,52 @@ loc_4B297C:
 	jmp loc_4B28BB
 ;sub_4B2824 endp
 
-sub_4B2990: ;SUBROUTINE
+;Writes the unpacked form of one byte for unpackBytePairs: the byte itself when its mark in the table at pairByteKinds is 0, otherwise the two bytes it stands for, each treated the same way. al = byte
+writePairByte: ;SUBROUTINE
 	push ecx
 	push edx
 
 loc_4B2992:
 	xor edx, edx
-	mov ecx, dword [dword_5B9450]
+	mov ecx, dword [pairByteKinds]
 	mov dl, al
 	cmp byte [ecx+edx], 0
 	jnz loc_4B29B5
-	mov edx, dword [dword_5B9440]
+	mov edx, dword [pairUnpackDestination]
 	inc edx
 	mov [edx-1], al
-	mov dword [dword_5B9440], edx
+	mov dword [pairUnpackDestination], edx
 	pop edx
 	pop ecx
 	ret
 
 loc_4B29B5:
-	mov eax, dword [dword_5B9444]
+	mov eax, dword [pairFirstBytes]
 	mov al, [edx+eax]
 	and eax, 0FFh
-	call sub_4B2990
-	mov eax, dword [dword_5B944C]
+	call writePairByte
+	mov eax, dword [pairSecondBytes]
 	mov al, [edx+eax]
 	and eax, 0FFh
 	jmp loc_4B2992
-;sub_4B2990 endp
+;writePairByte endp
 
-sub_4B29D8: ;SUBROUTINE
+;Unpacks data of kind 46FBh or 47FBh, in which a byte can stand for a pair of bytes: after the head (47FBh: 3 more bytes are skipped) 3 bytes size (big endian), an escape byte, the number of pairs, 3 bytes for each pair (the byte, first, second), then the data. A byte after the escape byte is taken as it is, 0 there ends the data. eax = packed data, edx = destination, returns the unpacked size, 0 with eax = 0
+unpackBytePairs: ;SUBROUTINE
 	push ecx
 	push esi
 	push ebp
 	sub esp, 304h
-	mov dword [dword_5B9440], edx
+	mov dword [pairUnpackDestination], edx
 	xor edx, edx
 	mov [esp+300h], edx
 	lea edx, [esp+200h]
-	mov dword [dword_5B9450], edx
+	mov dword [pairByteKinds], edx
 	mov edx, esp
-	mov dword [dword_5B9444], edx
+	mov dword [pairFirstBytes], edx
 	lea edx, [esp+100h]
 	mov ecx, eax
-	mov dword [dword_5B944C], edx
+	mov dword [pairSecondBytes], edx
 	test eax, eax
 	jz loc_4B2B61
 	xor edx, edx
@@ -214646,7 +215047,7 @@ loc_4B2A39:
 	xor edx, edx
 
 loc_4B2A72:
-	mov eax, dword [dword_5B9450]
+	mov eax, dword [pairByteKinds]
 	lea esi, [eax+edx]
 	inc edx
 	mov byte [esi], 0
@@ -214666,7 +215067,7 @@ loc_4B2A72:
 
 loc_4B2A9D:
 	xor edx, edx
-	mov ebx, dword [dword_5B9444]
+	mov ebx, dword [pairFirstBytes]
 	mov dl, [ecx]
 	lea esi, [ecx+1]
 	lea edi, [ebx+edx]
@@ -214674,10 +215075,10 @@ loc_4B2A9D:
 	mov bl, [esi]
 	mov esi, ecx
 	mov [edi], bl
-	mov edi, dword [dword_5B944C]
+	mov edi, dword [pairSecondBytes]
 	mov bl, [esi]
 	mov [edx+edi], bl
-	mov ebx, dword [dword_5B9450]
+	mov ebx, dword [pairByteKinds]
 	inc eax
 	inc ecx
 	mov byte [edx+ebx], 0FFh
@@ -214685,24 +215086,24 @@ loc_4B2A9D:
 	jl loc_4B2A9D
 
 loc_4B2AD4:
-	mov dword [dword_5B9448], ecx
+	mov dword [pairUnpackSource], ecx
 	pop ebx
 	pop edi
 
 loc_4B2ADC:
-	mov ecx, dword [dword_5B9448]
+	mov ecx, dword [pairUnpackSource]
 	xor edx, edx
-	mov eax, dword [dword_5B9450]
+	mov eax, dword [pairByteKinds]
 	mov dl, [ecx]
 	mov al, [edx+eax]
 	inc ecx
 	test al, al
 	jnz loc_4B2B11
-	mov eax, dword [dword_5B9440]
+	mov eax, dword [pairUnpackDestination]
 	inc eax
-	mov dword [dword_5B9448], ecx
+	mov dword [pairUnpackSource], ecx
 	mov [eax-1], dl
-	mov dword [dword_5B9440], eax
+	mov dword [pairUnpackDestination], eax
 	jmp loc_4B2ADC
 
 loc_4B2B09:
@@ -214710,46 +215111,46 @@ loc_4B2B09:
 	jmp loc_4B2A39
 
 loc_4B2B11:
-	mov dword [dword_5B9448], ecx
+	mov dword [pairUnpackSource], ecx
 	jl loc_4B2B38
 	xor edx, edx
 	mov dl, [ecx]
 	inc ecx
 	test edx, edx
 	jz loc_4B2B61
-	mov eax, dword [dword_5B9440]
+	mov eax, dword [pairUnpackDestination]
 	inc eax
-	mov dword [dword_5B9448], ecx
+	mov dword [pairUnpackSource], ecx
 	mov [eax-1], dl
-	mov dword [dword_5B9440], eax
+	mov dword [pairUnpackDestination], eax
 	jmp loc_4B2ADC
 
 loc_4B2B38:
-	mov eax, dword [dword_5B9444]
+	mov eax, dword [pairFirstBytes]
 	mov al, [edx+eax]
 	and eax, 0FFh
-	call sub_4B2990
-	mov eax, dword [dword_5B944C]
+	call writePairByte
+	mov eax, dword [pairSecondBytes]
 	mov al, [edx+eax]
 	and eax, 0FFh
-	call sub_4B2990
+	call writePairByte
 	jmp loc_4B2ADC
 
 loc_4B2B61:
 	mov eax, [esp+300h]
-	mov dword [dword_5B9448], ecx
+	mov dword [pairUnpackSource], ecx
 	add esp, 304h
 	pop ebp
 	pop esi
 	pop ecx
 	ret
-;sub_4B29D8 endp
+;unpackBytePairs endp
 
 ;	Attributes: library function
 
 stackavail_: ;SUBROUTINE
 	push edx
-	call dword [off_4DED58]
+	call dword [threadDataRoutine]
 	mov edx, eax
 	mov eax, esp
 	sub eax, [edx]
@@ -214757,7 +215158,8 @@ stackavail_: ;SUBROUTINE
 	ret
 ;stackavail_ endp
 
-sub_4B2D3C: ;SUBROUTINE
+;C runtime, marked __GRO at its call in cMain: writes one dword into each page (1000h bytes) of the given number of bytes below the current stack place, esp itself stays. Argument on the stack, removed by the routine: number of bytes
+touchStackPages: ;SUBROUTINE
 	push eax
 	push ebx
 	mov eax, [esp+0Ch]
@@ -214771,7 +215173,7 @@ loc_4B2D47:
 	pop ebx
 	pop eax
 	ret 4
-;sub_4B2D3C endp
+;touchStackPages endp
 
 start: ;SUBROUTINE
 %ifdef SWAP_WINDOW_AND_GL_THREAD
@@ -214799,22 +215201,23 @@ runWindowThread:
 doStart: ;SUBROUTINE
 	call WrapperInit
 	sub esp, 8
-	mov eax, dword [dword_4E0950]
+	mov eax, dword [threadDataSize]
 	add eax, 3
 	and al, 0FCh
 	xor edx, edx
 	sub esp, eax
 	mov ecx, esp
-	mov ebx, dword [dword_4E0950]
+	mov ebx, dword [threadDataSize]
 	mov eax, ecx
 	call memset_
-	mov eax, dword [dword_4E0950]
+	mov eax, dword [threadDataSize]
 	mov [ecx+0F0h], eax
-	mov dword [lpTlsValue], ecx
-	jmp sub_4BB81E
+	mov dword [singleThreadData], ecx
+	jmp cMain
 ;doStart endp
 
-sub_4B2FD0: ;SUBROUTINE
+;Returns the resulting volume (+31h of the voice) of a sound. eax = handle, returns -0Ah when the sound library is not ready, -8 when the sound does not play
+getResultingSoundVolume: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	cmp byte [isSoundLibraryReady], 0
@@ -214845,9 +215248,10 @@ loc_4B300F:
 	mov eax, 0FFFFFFF8h
 	pop edx
 	ret
-;sub_4B2FD0 endp
+;getResultingSoundVolume endp
 
-sub_4B3E80: ;SUBROUTINE
+;Returns a random number from -eax up to just below eax, made with gameRandom. eax above 10000h counts as 10000h, a negative eax gives 0
+randomPlusMinus: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	cmp eax, 10000h
@@ -214871,9 +215275,10 @@ loc_4B3EA5:
 loc_4B3EAC:
 	xor edx, eax
 	jmp loc_4B3E8E
-;sub_4B3E80 endp
+;randomPlusMinus endp
 
-sub_4B3EE0: ;SUBROUTINE
+;Draws one pixel over the old one in the current draw buffer, when it is inside the clip rectangle: the old pixel is weakened by the opacity and the colour is added. eax = x, edx = y, ebx = colour: bits 24-31 opacity, 16-23 red, 8-15 green, 0-7 blue, already multiplied by the opacity
+blendPixel: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -214892,7 +215297,7 @@ sub_4B3EE0: ;SUBROUTINE
 	jge loc_4B3F3E
 	cmp byte [drawBitsPerPixel], 10h
 	jnz loc_4B3F1F
-	cmp byte [byte_4DB25E], 0
+	cmp byte [drawBufferNumber], 0
 	jz loc_4B3F46
 
 loc_4B3F1F:
@@ -214915,9 +215320,9 @@ loc_4B3F3E:
 loc_4B3F46:
 	mov ebx, esi
 	mov eax, edi
-	mov edx, dword [dword_4DB270]
+	mov edx, dword [currentDrawBufferColumns]
 	mov eax, [edx+eax*4]
-	mov edx, dword [dword_4DB26C]
+	mov edx, dword [currentDrawBufferRows]
 	add eax, [edx+ebx*4]
 	add eax, dword [dword_4DB260]
 	mov ebx, ecx
@@ -214976,7 +215381,7 @@ loc_4B3FE4:
 	mov edx, esi
 	mov ebx, eax
 	mov eax, edi
-	call sub_4AD870
+	call drawPixel
 	add esp, 18h
 	pop ebp
 	pop edi
@@ -215002,8 +215407,8 @@ loc_4B3FFE:
 	mov edx, esi
 	mov ecx, eax
 	mov eax, edi
-	call sub_4A68D0
-	call sub_49B2E0
+	call readPixel
+	call pixelToRgb
 	mov edx, eax
 	sar edx, 18h
 	and edx, 0FFh
@@ -215081,7 +215486,7 @@ loc_4B40F9:
 	mov ebx, eax
 	mov edx, esi
 	mov eax, edi
-	call sub_4AD870
+	call drawPixel
 	add esp, 18h
 	pop ebp
 	pop edi
@@ -215120,9 +215525,10 @@ loc_4B4154:
 	adc eax, edx
 	add eax, ecx
 	jmp loc_4B40F9
-;sub_4B3EE0 endp
+;blendPixel endp
 
-sub_4B416C: ;SUBROUTINE
+;Draws a picture of 4 bits per pixel over 8 bit pixels with a table of 100h bytes for each of its values: new pixel = table[value * 100h + old pixel], upper half of a byte first. Arguments on the stack: table, source, destination, source bytes per row, rows, bytes to skip after a row of the source, of the destination
+blendNibblesTo8BitPixels: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -215231,9 +215637,10 @@ loc_4B4276:
 	pop esi
 	pop ebx
 	ret
-;sub_4B416C endp
+;blendNibblesTo8BitPixels endp
 
-sub_4B4FB8: ;SUBROUTINE
+;Prepares a mixer record for mono float samples: keeps the two places for routine addresses (+8 mixing, +0Ch levels) and writes setMonoFloatMixerLevels into the second one. Arguments on the stack: mixer record, place for the address of the mixing routine, place for that of the routine that sets the levels
+initMonoFloatMixer: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	push eax
@@ -215243,14 +215650,15 @@ sub_4B4FB8: ;SUBROUTINE
 	mov [esi+8], eax
 	mov eax, [ebp+10h]
 	mov [esi+0Ch], eax
-	mov dword [eax], sub_4B4FD6
+	mov dword [eax], setMonoFloatMixerLevels
 	pop esi
 	pop eax
 	leave
 	ret
-;sub_4B4FB8 endp
+;initMonoFloatMixer endp
 
-sub_4B4FD6: ;SUBROUTINE
+;Sets the levels of a mixer record for mono float samples: left / 127 to +0, right / 127 to +4, and chooses the mixing routine by whether each level is 0, 7Fh or between. Arguments on the stack: mixer record, left and right level 0-7Fh
+setMonoFloatMixerLevels: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	push eax
@@ -215278,7 +215686,7 @@ sub_4B4FD6: ;SUBROUTINE
 	jz loc_4B5029
 	cmp ebx, 7Fh
 	jz loc_4B5048
-	mov dword [ecx], sub_4B5066
+	mov dword [ecx], mixMonoFloatScaled
 	jmp loc_4B5060
 
 loc_4B5022:
@@ -215292,27 +215700,27 @@ loc_4B5029:
 	jmp loc_4B5040
 
 loc_4B5030:
-	mov dword [ecx], sub_4B5369
+	mov dword [ecx], mixMonoFloatSilent
 	jmp loc_4B5060
 
 loc_4B5038:
-	mov dword [ecx], sub_4B50F6
+	mov dword [ecx], mixMonoFloatFull
 	jmp loc_4B5060
 
 loc_4B5040:
-	mov dword [ecx], sub_4B52E3
+	mov dword [ecx], mixMonoFloatScaledRight
 	jmp loc_4B5060
 
 loc_4B5048:
-	mov dword [ecx], sub_4B525E
+	mov dword [ecx], mixMonoFloatScaledLeft
 	jmp loc_4B5060
 
 loc_4B5050:
-	mov dword [ecx], sub_4B51E1
+	mov dword [ecx], mixMonoFloatRightOnly
 	jmp loc_4B5060
 
 loc_4B5058:
-	mov dword [ecx], sub_4B5165
+	mov dword [ecx], mixMonoFloatLeftOnly
 	jmp loc_4B5060
 
 loc_4B5060:
@@ -215322,9 +215730,10 @@ loc_4B5060:
 	pop eax
 	leave
 	ret
-;sub_4B4FD6 endp
+;setMonoFloatMixerLevels endp
 
-sub_4B5066: ;SUBROUTINE
+;Adds mono float samples to a stereo float buffer: both sides multiplied by their factors (+0 left, +4 right). Arguments on the stack: mixer record, number of frames, source, destination (one float per frame)
+mixMonoFloatScaled: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -215391,9 +215800,10 @@ loc_4B50EF:
 	popa
 	leave
 	ret
-;sub_4B5066 endp
+;mixMonoFloatScaled endp
 
-sub_4B50F6: ;SUBROUTINE
+;Adds mono float samples to a stereo float buffer: both at full level, without a factor. Arguments on the stack: mixer record, number of frames, source, destination (one float per frame)
+mixMonoFloatFull: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -215444,9 +215854,10 @@ loc_4B5162:
 	popa
 	leave
 	ret
-;sub_4B50F6 endp
+;mixMonoFloatFull endp
 
-sub_4B5165: ;SUBROUTINE
+;Adds mono float samples to a stereo float buffer: only the left side, multiplied by its factor (+0), the right level is 0. Arguments on the stack: mixer record, number of frames, source, destination (one float per frame)
+mixMonoFloatLeftOnly: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -215504,9 +215915,10 @@ loc_4B51DC:
 	popa
 	leave
 	ret
-;sub_4B5165 endp
+;mixMonoFloatLeftOnly endp
 
-sub_4B51E1: ;SUBROUTINE
+;Adds mono float samples to a stereo float buffer: only the right side, multiplied by its factor (+4), the left level is 0. Arguments on the stack: mixer record, number of frames, source, destination (one float per frame)
+mixMonoFloatRightOnly: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -215564,9 +215976,10 @@ loc_4B5259:
 	popa
 	leave
 	ret
-;sub_4B51E1 endp
+;mixMonoFloatRightOnly endp
 
-sub_4B525E: ;SUBROUTINE
+;Adds mono float samples to a stereo float buffer: the left side multiplied by its factor (+0), the right one at full level. Arguments on the stack: mixer record, number of frames, source, destination (one float per frame)
+mixMonoFloatScaledLeft: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -215628,9 +216041,10 @@ loc_4B52DE:
 	popa
 	leave
 	ret
-;sub_4B525E endp
+;mixMonoFloatScaledLeft endp
 
-sub_4B52E3: ;SUBROUTINE
+;Adds mono float samples to a stereo float buffer: the right side multiplied by its factor (+4), the left one at full level. Arguments on the stack: mixer record, number of frames, source, destination (one float per frame)
+mixMonoFloatScaledRight: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -215692,16 +216106,18 @@ loc_4B5364:
 	popa
 	leave
 	ret
-;sub_4B52E3 endp
+;mixMonoFloatScaledRight endp
 
-sub_4B5369: ;SUBROUTINE
+;Mixing routine for mono float samples when both levels are 0: does nothing
+mixMonoFloatSilent: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	leave
 	ret
-;sub_4B5369 endp
+;mixMonoFloatSilent endp
 
-sub_4B5370: ;SUBROUTINE
+;Prepares a mixer record for stereo float samples: keeps the two places for routine addresses (+8 mixing, +0Ch levels) and writes setStereoFloatMixerLevels into the second one. Arguments on the stack: mixer record, place for the address of the mixing routine, place for that of the routine that sets the levels
+initStereoFloatMixer: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	push eax
@@ -215711,14 +216127,15 @@ sub_4B5370: ;SUBROUTINE
 	mov [esi+8], eax
 	mov eax, [ebp+10h]
 	mov [esi+0Ch], eax
-	mov dword [eax], sub_4B538E
+	mov dword [eax], setStereoFloatMixerLevels
 	pop esi
 	pop eax
 	leave
 	ret
-;sub_4B5370 endp
+;initStereoFloatMixer endp
 
-sub_4B538E: ;SUBROUTINE
+;Sets the levels of a mixer record for stereo float samples: left / 127 to +0, right / 127 to +4, and chooses the mixing routine by whether each level is 0, 7Fh or between. Arguments on the stack: mixer record, left and right level 0-7Fh
+setStereoFloatMixerLevels: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	push eax
@@ -215746,7 +216163,7 @@ sub_4B538E: ;SUBROUTINE
 	jz loc_4B53E1
 	cmp ebx, 7Fh
 	jz loc_4B5400
-	mov dword [ecx], sub_4B541E
+	mov dword [ecx], mixStereoFloatScaled
 	jmp loc_4B5418
 
 loc_4B53DA:
@@ -215760,27 +216177,27 @@ loc_4B53E1:
 	jmp loc_4B53F8
 
 loc_4B53E8:
-	mov dword [ecx], sub_4B572B
+	mov dword [ecx], mixStereoFloatSilent
 	jmp loc_4B5418
 
 loc_4B53F0:
-	mov dword [ecx], sub_4B54B0
+	mov dword [ecx], mixStereoFloatFull
 	jmp loc_4B5418
 
 loc_4B53F8:
-	mov dword [ecx], sub_4B56A3
+	mov dword [ecx], mixStereoFloatScaledRight
 	jmp loc_4B5418
 
 loc_4B5400:
-	mov dword [ecx], sub_4B561C
+	mov dword [ecx], mixStereoFloatScaledLeft
 	jmp loc_4B5418
 
 loc_4B5408:
-	mov dword [ecx], sub_4B559D
+	mov dword [ecx], mixStereoFloatRightOnly
 	jmp loc_4B5418
 
 loc_4B5410:
-	mov dword [ecx], sub_4B5521
+	mov dword [ecx], mixStereoFloatLeftOnly
 	jmp loc_4B5418
 
 loc_4B5418:
@@ -215790,9 +216207,10 @@ loc_4B5418:
 	pop eax
 	leave
 	ret
-;sub_4B538E endp
+;setStereoFloatMixerLevels endp
 
-sub_4B541E: ;SUBROUTINE
+;Adds stereo float samples to a stereo float buffer: both sides multiplied by their factors (+0 left, +4 right). Arguments on the stack: mixer record, number of frames, source, destination (two floats per frame, left and right)
+mixStereoFloatScaled: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -215859,9 +216277,10 @@ loc_4B54A9:
 	popa
 	leave
 	ret
-;sub_4B541E endp
+;mixStereoFloatScaled endp
 
-sub_4B54B0: ;SUBROUTINE
+;Adds stereo float samples to a stereo float buffer: both at full level, without a factor. Arguments on the stack: mixer record, number of frames, source, destination (two floats per frame, left and right)
+mixStereoFloatFull: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -215912,9 +216331,10 @@ loc_4B551E:
 	popa
 	leave
 	ret
-;sub_4B54B0 endp
+;mixStereoFloatFull endp
 
-sub_4B5521: ;SUBROUTINE
+;Adds stereo float samples to a stereo float buffer: only the left side, multiplied by its factor (+0), the right level is 0. Arguments on the stack: mixer record, number of frames, source, destination (two floats per frame, left and right)
+mixStereoFloatLeftOnly: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -215972,9 +216392,10 @@ loc_4B5598:
 	popa
 	leave
 	ret
-;sub_4B5521 endp
+;mixStereoFloatLeftOnly endp
 
-sub_4B559D: ;SUBROUTINE
+;Adds stereo float samples to a stereo float buffer: only the right side, multiplied by its factor (+4), the left level is 0. Arguments on the stack: mixer record, number of frames, source, destination (two floats per frame, left and right)
+mixStereoFloatRightOnly: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -216032,9 +216453,10 @@ loc_4B5617:
 	popa
 	leave
 	ret
-;sub_4B559D endp
+;mixStereoFloatRightOnly endp
 
-sub_4B561C: ;SUBROUTINE
+;Adds stereo float samples to a stereo float buffer: the left side multiplied by its factor (+0), the right one at full level. Arguments on the stack: mixer record, number of frames, source, destination (two floats per frame, left and right)
+mixStereoFloatScaledLeft: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -216096,9 +216518,10 @@ loc_4B569E:
 	popa
 	leave
 	ret
-;sub_4B561C endp
+;mixStereoFloatScaledLeft endp
 
-sub_4B56A3: ;SUBROUTINE
+;Adds stereo float samples to a stereo float buffer: the right side multiplied by its factor (+4), the left one at full level. Arguments on the stack: mixer record, number of frames, source, destination (two floats per frame, left and right)
+mixStereoFloatScaledRight: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -216160,16 +216583,18 @@ loc_4B5726:
 	popa
 	leave
 	ret
-;sub_4B56A3 endp
+;mixStereoFloatScaledRight endp
 
-sub_4B572B: ;SUBROUTINE
+;Mixing routine for stereo float samples when both levels are 0: does nothing
+mixStereoFloatSilent: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	leave
 	ret
-;sub_4B572B endp
+;mixStereoFloatSilent endp
 
-sub_4B5730: ;SUBROUTINE
+;Prepares a resampler record for mono float samples without blending between them: clears place (+0) and mark (+0Ch), and writes the addresses of setMonoPointStep, countMonoPointInput and resampleMonoPoint into the three given places, which it keeps at +10h to +18h. Arguments on the stack: resampler record, places for the routines that set the step, count the input and resample. Returns 0
+initMonoPointResampler: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	push esi
@@ -216177,21 +216602,22 @@ sub_4B5730: ;SUBROUTINE
 	mov dword [esi], 0
 	mov dword [esi+0Ch], 0
 	mov eax, [ebp+0Ch]
-	mov dword [eax], sub_4B5770
+	mov dword [eax], setMonoPointStep
 	mov [esi+10h], eax
 	mov eax, [ebp+10h]
-	mov dword [eax], sub_4B5785
+	mov dword [eax], countMonoPointInput
 	mov [esi+14h], eax
 	mov eax, [ebp+14h]
-	mov dword [eax], sub_4B57CB
+	mov dword [eax], resampleMonoPoint
 	mov [esi+18h], eax
 	pop esi
 	mov eax, 0
 	leave
 	ret
-;sub_4B5730 endp
+;initMonoPointResampler endp
 
-sub_4B5770: ;SUBROUTINE
+;Sets the step (+4) of a resampler record for mono float samples without blending. Arguments on the stack: resampler record, source frames per output frame, 16.16. Returns 0
+setMonoPointStep: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	push esi
@@ -216202,9 +216628,10 @@ sub_4B5770: ;SUBROUTINE
 	mov eax, 0
 	leave
 	ret
-;sub_4B5770 endp
+;setMonoPointStep endp
 
-sub_4B5785: ;SUBROUTINE
+;Returns how many source frames the mono resampler without blending needs for its next call. Arguments on the stack: resampler record, frames to make
+countMonoPointInput: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	push esi
@@ -216244,9 +216671,10 @@ loc_4B57B5:
 	pop esi
 	leave
 	ret
-;sub_4B5785 endp
+;countMonoPointInput endp
 
-sub_4B57CB: ;SUBROUTINE
+;Resamples mono float samples without blending: each output frame is a copy of the source frame at its place. With a step of 1.0 nothing is copied, the address of the source replaces that of the destination. Arguments on the stack: resampler record, frames to make, source, place with the address of the destination
+resampleMonoPoint: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	push esi
@@ -216275,7 +216703,7 @@ loc_4B57EA:
 	shl ecx, 2
 	mov eax, [esi+8]
 	add ecx, edi
-	mov dword [dword_4E0520], eax
+	mov dword [monoPointKeptSample], eax
 	mov eax, [esi+0Ch]
 	mov esi, [ebp+10h]
 	push ebp
@@ -216289,7 +216717,7 @@ loc_4B57EA:
 	mov esi, 0
 
 loc_4B5825:
-	mov eax, dword [dword_4E0520]
+	mov eax, dword [monoPointKeptSample]
 	mov [edi], eax
 	add edx, ebp
 	adc esi, ebx
@@ -216328,9 +216756,10 @@ loc_4B586E:
 	pop esi
 	leave
 	ret
-;sub_4B57CB endp
+;resampleMonoPoint endp
 
-sub_4B587C: ;SUBROUTINE
+;Prepares a resampler record for stereo float samples without blending between them: clears place (+0) and mark (+10h), and writes the addresses of setStereoPointStep, countStereoPointInput and resampleStereoPoint into the three given places, which it keeps at +14h to +1Ch. Arguments on the stack: resampler record, places for the routines that set the step, count the input and resample. Returns 0
+initStereoPointResampler: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	push esi
@@ -216338,21 +216767,22 @@ sub_4B587C: ;SUBROUTINE
 	mov dword [esi], 0
 	mov dword [esi+10h], 0
 	mov eax, [ebp+0Ch]
-	mov dword [eax], sub_4B58BC
+	mov dword [eax], setStereoPointStep
 	mov [esi+14h], eax
 	mov eax, [ebp+10h]
-	mov dword [eax], sub_4B58D1
+	mov dword [eax], countStereoPointInput
 	mov [esi+18h], eax
 	mov eax, [ebp+14h]
-	mov dword [eax], sub_4B5917
+	mov dword [eax], resampleStereoPoint
 	mov [esi+1Ch], eax
 	pop esi
 	mov eax, 0
 	leave
 	ret
-;sub_4B587C endp
+;initStereoPointResampler endp
 
-sub_4B58BC: ;SUBROUTINE
+;Sets the step (+4) of a resampler record for stereo float samples without blending. Arguments on the stack: resampler record, source frames per output frame, 16.16. Returns 0
+setStereoPointStep: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	push esi
@@ -216363,9 +216793,10 @@ sub_4B58BC: ;SUBROUTINE
 	mov eax, 0
 	leave
 	ret
-;sub_4B58BC endp
+;setStereoPointStep endp
 
-sub_4B58D1: ;SUBROUTINE
+;Returns how many source frames the stereo resampler without blending needs for its next call. Arguments on the stack: resampler record, frames to make
+countStereoPointInput: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	push esi
@@ -216405,9 +216836,10 @@ loc_4B5901:
 	pop esi
 	leave
 	ret
-;sub_4B58D1 endp
+;countStereoPointInput endp
 
-sub_4B5917: ;SUBROUTINE
+;Resamples stereo float samples without blending: each output frame is a copy of the source frame at its place. With a step of 1.0 nothing is copied, the address of the source replaces that of the destination. Arguments on the stack: resampler record, frames to make, source, place with the address of the destination
+resampleStereoPoint: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	push esi
@@ -216436,9 +216868,9 @@ loc_4B5936:
 	shl ecx, 3
 	mov eax, [esi+8]
 	add ecx, edi
-	mov dword [dword_4E0528], eax
+	mov dword [stereoPointKeptLeft], eax
 	mov eax, [esi+0Ch]
-	mov dword [dword_4E052C], eax
+	mov dword [stereoPointKeptRight], eax
 	mov eax, [esi+10h]
 	mov esi, [ebp+10h]
 	push ebp
@@ -216452,9 +216884,9 @@ loc_4B5936:
 	mov esi, 0
 
 loc_4B5979:
-	mov eax, dword [dword_4E0528]
+	mov eax, dword [stereoPointKeptLeft]
 	mov [edi], eax
-	mov eax, dword [dword_4E052C]
+	mov eax, dword [stereoPointKeptRight]
 	mov [edi+4], eax
 	add edx, ebp
 	adc esi, ebx
@@ -216464,7 +216896,7 @@ loc_4B5979:
 	pop esi
 
 loc_4B5995:
-	mov dword [dword_4E0524], esp
+	mov dword [stereoPointSavedStack], esp
 	nop
 
 loc_4B599C:
@@ -216477,7 +216909,7 @@ loc_4B599C:
 	add edi, 8
 	cmp edi, ecx
 	jl loc_4B599C
-	mov esp, dword [dword_4E0524]
+	mov esp, dword [stereoPointSavedStack]
 	shr edx, 10h
 	pop ebp
 	mov esi, [ebp+8]
@@ -216500,9 +216932,10 @@ loc_4B59E5:
 	pop esi
 	leave
 	ret
-;sub_4B5917 endp
+;resampleStereoPoint endp
 
-sub_4B59F0: ;SUBROUTINE
+;Returns how many source frames the resampler of mono float samples needs for its next call when the step is above 1.0, and sets the place at which the call after that starts (+16h). Arguments on the stack: resampler record, frames to make
+countFasterMonoFloatInput: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -216536,14 +216969,16 @@ loc_4B5A1D:
 	pop esi
 	pop ebx
 	ret
-;sub_4B59F0 endp
+;countFasterMonoFloatInput endp
 
-sub_4B5A38: ;SUBROUTINE
+;Returns how many source frames the resampler of mono float samples needs for its next call when the step is 1.0: as many as it makes. Arguments on the stack: resampler record, frames to make
+countUnchangedMonoFloatInput: ;SUBROUTINE
 	mov eax, [esp+8]
 	ret
-;sub_4B5A38 endp
+;countUnchangedMonoFloatInput endp
 
-sub_4B5A40: ;SUBROUTINE
+;Returns how many source frames the resampler of mono float samples needs for its next call when the step is below 1.0, less those kept from the last call (+14h, +15h). Arguments on the stack: resampler record, frames to make
+countSlowerMonoFloatInput: ;SUBROUTINE
 	push ebx
 	mov edx, [esp+8]
 	mov eax, [esp+0Ch]
@@ -216565,9 +217000,10 @@ loc_4B5A61:
 	sub eax, edx
 	pop ebx
 	ret
-;sub_4B5A40 endp
+;countSlowerMonoFloatInput endp
 
-sub_4B5A6C: ;SUBROUTINE
+;Resamples mono float samples with a step above 1.0, each output frame is a blend of two neighbours. The last source frame of the previous call (+10h) is first written in front of the source, when +15h is set. Arguments on the stack: resampler record, frames to make, source, place with the address of the destination
+resampleFasterMonoFloat: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -216651,22 +217087,24 @@ loc_4B5B05:
 	push ebp
 	push esi
 	push edi
-	call sub_4BBDB4
+	call interpolateMonoFloat
 	add esp, 1Ch
 	mov eax, [esp+10h]
 	shr eax, 10h
 	mov [ebx+4], eax
 	jmp loc_4B5A96
-;sub_4B5A6C endp
+;resampleFasterMonoFloat endp
 
-sub_4B5B40: ;SUBROUTINE
+;Resampling routine for mono float samples when the step is 1.0: copies nothing, the address of the source replaces that of the destination. Arguments on the stack: resampler record, frames to make, source, place with the address of the destination
+passMonoFloatThrough: ;SUBROUTINE
 	mov edx, [esp+10h]
 	mov eax, [esp+0Ch]
 	mov [edx], eax
 	ret
-;sub_4B5B40 endp
+;passMonoFloatThrough endp
 
-sub_4B5B4C: ;SUBROUTINE
+;Resamples mono float samples with a step below 1.0, each output frame is a blend of two neighbours. The frames kept from the previous call (+10h when +15h is set, +0Ch when +14h is set) are first written in front of the source. Arguments on the stack: resampler record, frames to make, source, place with the address of the destination
+resampleSlowerMonoFloat: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -216709,7 +217147,7 @@ loc_4B5B7D:
 	push ebp
 	push esi
 	push edi
-	call sub_4BBDB4
+	call interpolateMonoFloat
 	add esp, 1Ch
 	mov eax, [esp+10h]
 	shr eax, 10h
@@ -216775,9 +217213,10 @@ loc_4B5C40:
 	pop esi
 	pop ebx
 	ret
-;sub_4B5B4C endp
+;resampleSlowerMonoFloat endp
 
-sub_4B5C50: ;SUBROUTINE
+;Sets the step (+8) of a resampler record for mono float samples and chooses its counting and resampling routines: step above, at or below 1.0. The state is cleared unless the step stays the same or on the same side of 1.0. Arguments on the stack: resampler record, source frames per output frame, 16.16. Returns 0
+setMonoFloatStep: ;SUBROUTINE
 	push ebx
 	push esi
 	mov ecx, [esp+0Ch]
@@ -216795,9 +217234,9 @@ loc_4B5C6F:
 	jb loc_4B5CC5
 	jbe loc_4B5CDC
 	mov edx, [eax+1Ch]
-	mov dword [edx], sub_4B59F0
+	mov dword [edx], countFasterMonoFloatInput
 	mov eax, [eax+20h]
-	mov dword [eax], sub_4B5A6C
+	mov dword [eax], resampleFasterMonoFloat
 	xor eax, eax
 	pop esi
 	pop ebx
@@ -216822,9 +217261,9 @@ loc_4B5CAA:
 
 loc_4B5CC5:
 	mov edx, [eax+1Ch]
-	mov dword [edx], sub_4B5A40
+	mov dword [edx], countSlowerMonoFloatInput
 	mov eax, [eax+20h]
-	mov dword [eax], sub_4B5B4C
+	mov dword [eax], resampleSlowerMonoFloat
 	xor eax, eax
 	pop esi
 	pop ebx
@@ -216832,16 +217271,17 @@ loc_4B5CC5:
 
 loc_4B5CDC:
 	mov edx, [eax+1Ch]
-	mov dword [edx], sub_4B5A38
+	mov dword [edx], countUnchangedMonoFloatInput
 	mov eax, [eax+20h]
-	mov dword [eax], sub_4B5B40
+	mov dword [eax], passMonoFloatThrough
 	xor eax, eax
 	pop esi
 	pop ebx
 	ret
-;sub_4B5C50 endp
+;setMonoFloatStep endp
 
-sub_4B5CF4: ;SUBROUTINE
+;Prepares a resampler record for mono float samples with blending between neighbours: clears its state (the start place +16h becomes 1), keeps the three given places at +18h to +20h and writes the address of setMonoFloatStep into the first one. Arguments on the stack: resampler record, places for the routines that set the step, count the input and resample. Returns 0
+initMonoFloatResampler: ;SUBROUTINE
 	mov eax, [esp+4]
 	mov dword [eax], 0
 	mov dword [eax+4], 0
@@ -216856,12 +217296,13 @@ sub_4B5CF4: ;SUBROUTINE
 	mov edx, [esp+10h]
 	mov [eax+20h], edx
 	mov eax, [eax+18h]
-	mov dword [eax], sub_4B5C50
+	mov dword [eax], setMonoFloatStep
 	xor eax, eax
 	ret
-;sub_4B5CF4 endp
+;initMonoFloatResampler endp
 
-sub_4B5D40: ;SUBROUTINE
+;Returns how many source frames the resampler of stereo float samples needs for its next call when the step is above 1.0, and sets the place at which the call after that starts (+1Eh). Arguments on the stack: resampler record, frames to make
+countFasterStereoFloatInput: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -216895,14 +217336,16 @@ loc_4B5D6D:
 	pop esi
 	pop ebx
 	ret
-;sub_4B5D40 endp
+;countFasterStereoFloatInput endp
 
-sub_4B5D88: ;SUBROUTINE
+;Returns how many source frames the resampler of stereo float samples needs for its next call when the step is 1.0: as many as it makes. Arguments on the stack: resampler record, frames to make
+countUnchangedStereoFloatInput: ;SUBROUTINE
 	mov eax, [esp+8]
 	ret
-;sub_4B5D88 endp
+;countUnchangedStereoFloatInput endp
 
-sub_4B5D90: ;SUBROUTINE
+;Returns how many source frames the resampler of stereo float samples needs for its next call when the step is below 1.0, less those kept from the last call (+1Ch, +1Dh). Arguments on the stack: resampler record, frames to make
+countSlowerStereoFloatInput: ;SUBROUTINE
 	push ebx
 	mov edx, [esp+8]
 	mov eax, [esp+0Ch]
@@ -216924,9 +217367,10 @@ loc_4B5DB1:
 	sub eax, edx
 	pop ebx
 	ret
-;sub_4B5D90 endp
+;countSlowerStereoFloatInput endp
 
-sub_4B5DBC: ;SUBROUTINE
+;Resamples stereo float samples with a step above 1.0, each output frame is a blend of two neighbours. The last source frame of the previous call (+14h and +18h) is first written in front of the source, when +1Dh is set. Arguments on the stack: resampler record, frames to make, source, place with the address of the destination
+resampleFasterStereoFloat: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -217024,22 +217468,24 @@ loc_4B5E8B:
 	push ebp
 	push esi
 	push edi
-	call sub_4BBEA4
+	call interpolateStereoFloat
 	add esp, 1Ch
 	mov eax, [esp+10h]
 	shr eax, 10h
 	mov [ebx+4], eax
 	jmp loc_4B5DEE
-;sub_4B5DBC endp
+;resampleFasterStereoFloat endp
 
-sub_4B5EC4: ;SUBROUTINE
+;Resampling routine for stereo float samples when the step is 1.0: copies nothing, the address of the source replaces that of the destination. Arguments on the stack: resampler record, frames to make, source, place with the address of the destination
+passStereoFloatThrough: ;SUBROUTINE
 	mov edx, [esp+10h]
 	mov eax, [esp+0Ch]
 	mov [edx], eax
 	ret
-;sub_4B5EC4 endp
+;passStereoFloatThrough endp
 
-sub_4B5ED0: ;SUBROUTINE
+;Resamples stereo float samples with a step below 1.0, each output frame is a blend of two neighbours. The frames kept from the previous call (+14h and +18h when +1Dh is set, +0Ch and +10h when +1Ch is set) are first written in front of the source. Arguments on the stack: resampler record, frames to make, source, place with the address of the destination
+resampleSlowerStereoFloat: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -217086,7 +217532,7 @@ loc_4B5F0A:
 	push ebp
 	push esi
 	push edi
-	call sub_4BBEA4
+	call interpolateStereoFloat
 	add esp, 1Ch
 	mov eax, [esp+10h]
 	shr eax, 10h
@@ -217166,9 +217612,10 @@ loc_4B5FF9:
 	pop esi
 	pop ebx
 	ret
-;sub_4B5ED0 endp
+;resampleSlowerStereoFloat endp
 
-sub_4B600C: ;SUBROUTINE
+;Sets the step (+8) of a resampler record for stereo float samples and chooses its counting and resampling routines: step above, at or below 1.0. The state is cleared unless the step stays the same or on the same side of 1.0. Arguments on the stack: resampler record, source frames per output frame, 16.16. Returns 0
+setStereoFloatStep: ;SUBROUTINE
 	push ebx
 	push esi
 	mov ecx, [esp+0Ch]
@@ -217186,9 +217633,9 @@ loc_4B602B:
 	jb loc_4B6081
 	jbe loc_4B6098
 	mov edx, [eax+24h]
-	mov dword [edx], sub_4B5D40
+	mov dword [edx], countFasterStereoFloatInput
 	mov eax, [eax+28h]
-	mov dword [eax], sub_4B5DBC
+	mov dword [eax], resampleFasterStereoFloat
 	xor eax, eax
 	pop esi
 	pop ebx
@@ -217213,9 +217660,9 @@ loc_4B6066:
 
 loc_4B6081:
 	mov edx, [eax+24h]
-	mov dword [edx], sub_4B5D90
+	mov dword [edx], countSlowerStereoFloatInput
 	mov eax, [eax+28h]
-	mov dword [eax], sub_4B5ED0
+	mov dword [eax], resampleSlowerStereoFloat
 	xor eax, eax
 	pop esi
 	pop ebx
@@ -217223,16 +217670,17 @@ loc_4B6081:
 
 loc_4B6098:
 	mov edx, [eax+24h]
-	mov dword [edx], sub_4B5D88
+	mov dword [edx], countUnchangedStereoFloatInput
 	mov eax, [eax+28h]
-	mov dword [eax], sub_4B5EC4
+	mov dword [eax], passStereoFloatThrough
 	xor eax, eax
 	pop esi
 	pop ebx
 	ret
-;sub_4B600C endp
+;setStereoFloatStep endp
 
-sub_4B60B0: ;SUBROUTINE
+;Prepares a resampler record for stereo float samples with blending between neighbours: clears its state (the start place +1Eh becomes 0), keeps the three given places at +20h to +28h and writes the address of setStereoFloatStep into the first one. Arguments on the stack: resampler record, places for the routines that set the step, count the input and resample. Returns 0
+initStereoFloatResampler: ;SUBROUTINE
 	mov eax, [esp+4]
 	mov dword [eax], 0
 	mov dword [eax+4], 0
@@ -217246,12 +217694,13 @@ sub_4B60B0: ;SUBROUTINE
 	mov edx, [esp+10h]
 	mov [eax+28h], edx
 	mov eax, [eax+20h]
-	mov dword [eax], sub_4B600C
+	mov dword [eax], setStereoFloatStep
 	xor eax, eax
 	ret
-;sub_4B60B0 endp
+;initStereoFloatResampler endp
 
-sub_4B60F0: ;SUBROUTINE
+;Turns a stereo float mix into unsigned 8 bit mono: average of left and right / 100h, limited. Overwrites the left sample of each frame of the source. Arguments on the stack: number of frames, source, destination
+writeFloatMixToMono8Bit: ;SUBROUTINE
 	push ebx
 	sub esp, 8
 	mov ecx, [esp+14h]
@@ -217306,9 +217755,10 @@ loc_4B6156:
 	add esp, 8
 	pop ebx
 	ret
-;sub_4B60F0 endp
+;writeFloatMixToMono8Bit endp
 
-sub_4B6170: ;SUBROUTINE
+;Turns a stereo float mix into unsigned 8 bit stereo: each sample is limited to 16 bits and its upper byte is used. The source is overwritten. Arguments on the stack: number of frames, source, destination
+writeFloatMixToStereo8Bit: ;SUBROUTINE
 	push ebx
 	sub esp, 8
 	mov ecx, [esp+14h]
@@ -217362,9 +217812,10 @@ loc_4B61CE:
 	add esp, 8
 	pop ebx
 	ret
-;sub_4B6170 endp
+;writeFloatMixToStereo8Bit endp
 
-sub_4B61F0: ;SUBROUTINE
+;Turns a stereo float mix into 16 bit mono: average of left and right, limited. Overwrites the left sample of each frame of the source. Arguments on the stack: number of frames, source, destination
+writeFloatMixToMono16Bit: ;SUBROUTINE
 	push ebx
 	sub esp, 8
 	mov ecx, [esp+14h]
@@ -217418,9 +217869,10 @@ loc_4B625F:
 	add esp, 8
 	pop ebx
 	ret
-;sub_4B61F0 endp
+;writeFloatMixToMono16Bit endp
 
-sub_4B6270: ;SUBROUTINE
+;Turns a stereo float mix into 16 bit stereo, each sample limited. The source is overwritten. Arguments on the stack: number of frames, source, destination
+writeFloatMixToStereo16Bit: ;SUBROUTINE
 	push ebx
 	sub esp, 8
 	mov ecx, [esp+14h]
@@ -217471,9 +217923,10 @@ loc_4B62D4:
 	add esp, 8
 	pop ebx
 	ret
-;sub_4B6270 endp
+;writeFloatMixToStereo16Bit endp
 
-sub_4B62E4: ;SUBROUTINE
+;Fills a buffer with zeros. Arguments on the stack: buffer, number of dwords
+clearMixBuffer: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	push eax
@@ -217522,9 +217975,10 @@ loc_4B6346:
 	pop eax
 	leave
 	ret
-;sub_4B62E4 endp
+;clearMixBuffer endp
 
-sub_4B634C: ;SUBROUTINE
+;Prepares a mixer record for signed 8 bit mono samples (MMX): writes the address of mixMono8Bit into the first given place and of setMono8BitMixerLevels into the second and keeps the places at +10h and +14h. Arguments on the stack: mixer record, place for the address of the mixing routine, place for that of the routine that sets the levels
+initMono8BitMixer: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	push eax
@@ -217532,17 +217986,18 @@ sub_4B634C: ;SUBROUTINE
 	mov esi, [ebp+8]
 	mov eax, [ebp+0Ch]
 	mov [esi+10h], eax
-	mov dword [eax], sub_4B63A9
+	mov dword [eax], mixMono8Bit
 	mov eax, [ebp+10h]
 	mov [esi+14h], eax
-	mov dword [eax], sub_4B6370
+	mov dword [eax], setMono8BitMixerLevels
 	pop esi
 	pop eax
 	leave
 	ret
-;sub_4B634C endp
+;initMono8BitMixer endp
 
-sub_4B6370: ;SUBROUTINE
+;Sets the levels of a mixer record for signed 8 bit mono samples (MMX): left * 100h four times as 16 bit numbers at +0, right * 100h four times at +8. Arguments on the stack: mixer record, left and right level 0-7Fh
+setMono8BitMixerLevels: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	push eax
@@ -217568,9 +218023,10 @@ sub_4B6370: ;SUBROUTINE
 	pop eax
 	leave
 	ret
-;sub_4B6370 endp
+;setMono8BitMixerLevels endp
 
-sub_4B63A9: ;SUBROUTINE
+;Adds signed 8 bit mono samples to a 16 bit stereo buffer, limited (MMX): sample as 16 bits * level / 100h, so the highest level gives half of the full volume. Arguments on the stack: mixer record, number of frames, source, destination
+mixMono8Bit: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -217636,9 +218092,10 @@ loc_4B6417:
 	popa
 	leave
 	ret
-;sub_4B63A9 endp
+;mixMono8Bit endp
 
-sub_4B644C: ;SUBROUTINE
+;Prepares a mixer record for signed 8 bit stereo samples (MMX): writes the address of mixStereo8Bit into the first given place and of setStereo8BitMixerLevels into the second and keeps the places at +8 and +0Ch. Arguments on the stack: mixer record, place for the address of the mixing routine, place for that of the routine that sets the levels
+initStereo8BitMixer: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	push eax
@@ -217646,17 +218103,18 @@ sub_4B644C: ;SUBROUTINE
 	mov esi, [ebp+8]
 	mov eax, [ebp+0Ch]
 	mov [esi+8], eax
-	mov dword [eax], sub_4B6493
+	mov dword [eax], mixStereo8Bit
 	mov eax, [ebp+10h]
 	mov [esi+0Ch], eax
-	mov dword [eax], sub_4B6470
+	mov dword [eax], setStereo8BitMixerLevels
 	pop esi
 	pop eax
 	leave
 	ret
-;sub_4B644C endp
+;initStereo8BitMixer endp
 
-sub_4B6470: ;SUBROUTINE
+;Sets the levels of a mixer record for signed 8 bit stereo samples (MMX): left * 100h and right * 100h, twice in turn, as 16 bit numbers from +0. Arguments on the stack: mixer record, left and right level 0-7Fh
+setStereo8BitMixerLevels: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	push eax
@@ -217675,9 +218133,10 @@ sub_4B6470: ;SUBROUTINE
 	pop eax
 	leave
 	ret
-;sub_4B6470 endp
+;setStereo8BitMixerLevels endp
 
-sub_4B6493: ;SUBROUTINE
+;Adds signed 8 bit stereo samples to a 16 bit stereo buffer, limited (MMX): sample as 16 bits * level / 100h, so the highest level gives half of the full volume. Arguments on the stack: mixer record, number of frames, source, destination
+mixStereo8Bit: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -217735,9 +218194,10 @@ loc_4B64F2:
 	popa
 	leave
 	ret
-;sub_4B6493 endp
+;mixStereo8Bit endp
 
-sub_4B651C: ;SUBROUTINE
+;Prepares a mixer record for 16 bit mono samples (MMX): writes the address of mixMono16Bit into the first given place and of setMono16BitMixerLevels into the second and keeps the places at +10h and +14h. Arguments on the stack: mixer record, place for the address of the mixing routine, place for that of the routine that sets the levels
+initMono16BitMixer: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	push eax
@@ -217745,17 +218205,18 @@ sub_4B651C: ;SUBROUTINE
 	mov esi, [ebp+8]
 	mov eax, [ebp+0Ch]
 	mov [esi+10h], eax
-	mov dword [eax], sub_4B6579
+	mov dword [eax], mixMono16Bit
 	mov eax, [ebp+10h]
 	mov [esi+14h], eax
-	mov dword [eax], sub_4B6540
+	mov dword [eax], setMono16BitMixerLevels
 	pop esi
 	pop eax
 	leave
 	ret
-;sub_4B651C endp
+;initMono16BitMixer endp
 
-sub_4B6540: ;SUBROUTINE
+;Sets the levels of a mixer record for 16 bit mono samples (MMX): left * 100h four times as 16 bit numbers at +0, right * 100h four times at +8. Arguments on the stack: mixer record, left and right level 0-7Fh
+setMono16BitMixerLevels: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	push eax
@@ -217781,9 +218242,10 @@ sub_4B6540: ;SUBROUTINE
 	pop eax
 	leave
 	ret
-;sub_4B6540 endp
+;setMono16BitMixerLevels endp
 
-sub_4B6579: ;SUBROUTINE
+;Adds 16 bit mono samples to a 16 bit stereo buffer, limited (MMX): sample as 16 bits * level / 100h, so the highest level gives half of the full volume. Arguments on the stack: mixer record, number of frames, source, destination
+mixMono16Bit: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -217847,9 +218309,10 @@ loc_4B65DD:
 	popa
 	leave
 	ret
-;sub_4B6579 endp
+;mixMono16Bit endp
 
-sub_4B6610: ;SUBROUTINE
+;Prepares a mixer record for 16 bit stereo samples (MMX): writes the address of mixStereo16Bit into the first given place and of setStereo16BitMixerLevels into the second and keeps the places at +8 and +0Ch. Arguments on the stack: mixer record, place for the address of the mixing routine, place for that of the routine that sets the levels
+initStereo16BitMixer: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	push eax
@@ -217857,17 +218320,18 @@ sub_4B6610: ;SUBROUTINE
 	mov esi, [ebp+8]
 	mov eax, [ebp+0Ch]
 	mov [esi+8], eax
-	mov dword [eax], sub_4B6657
+	mov dword [eax], mixStereo16Bit
 	mov eax, [ebp+10h]
 	mov [esi+0Ch], eax
-	mov dword [eax], sub_4B6634
+	mov dword [eax], setStereo16BitMixerLevels
 	pop esi
 	pop eax
 	leave
 	ret
-;sub_4B6610 endp
+;initStereo16BitMixer endp
 
-sub_4B6634: ;SUBROUTINE
+;Sets the levels of a mixer record for 16 bit stereo samples (MMX): left * 100h and right * 100h, twice in turn, as 16 bit numbers from +0. Arguments on the stack: mixer record, left and right level 0-7Fh
+setStereo16BitMixerLevels: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	push eax
@@ -217886,9 +218350,10 @@ sub_4B6634: ;SUBROUTINE
 	pop eax
 	leave
 	ret
-;sub_4B6634 endp
+;setStereo16BitMixerLevels endp
 
-sub_4B6657: ;SUBROUTINE
+;Adds 16 bit stereo samples to a 16 bit stereo buffer, limited (MMX): sample as 16 bits * level / 100h, so the highest level gives half of the full volume. Arguments on the stack: mixer record, number of frames, source, destination
+mixStereo16Bit: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -217950,9 +218415,10 @@ loc_4B66CF:
 	popa
 	leave
 	ret
-;sub_4B6657 endp
+;mixStereo16Bit endp
 
-sub_4B66F0: ;SUBROUTINE
+;Turns a 16 bit stereo mix into unsigned 8 bit mono: upper byte of left + right, limited (MMX). Arguments on the stack: number of frames, source, destination
+write16BitMixToMono8Bit: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -217974,9 +218440,10 @@ loc_4B66FD:
 	popa
 	leave
 	ret
-;sub_4B66F0 endp
+;write16BitMixToMono8Bit endp
 
-sub_4B6724: ;SUBROUTINE
+;Turns a 16 bit stereo mix into unsigned 8 bit stereo: each sample doubled, limited, upper byte (MMX). Works on 10h frames at a time. Arguments on the stack: number of frames, source, destination
+write16BitMixToStereo8Bit: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -217984,7 +218451,7 @@ sub_4B6724: ;SUBROUTINE
 	mov edi, [ebp+10h]
 	shl ecx, 1
 	mov esi, [ebp+0Ch]
-	mov ebx, byte_4E0530
+	mov ebx, unsignedSampleMask
 
 loc_4B6738:
 	movq mm0, qword [esi+ecx*2-8]
@@ -218029,9 +218496,10 @@ loc_4B6738:
 	popa
 	leave
 	ret
-;sub_4B6724 endp
+;write16BitMixToStereo8Bit endp
 
-sub_4B67D4: ;SUBROUTINE
+;Turns a 16 bit stereo mix into 16 bit mono: left + right, limited (MMX). Arguments on the stack: number of frames, source, destination
+write16BitMixToMono16Bit: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -218052,9 +218520,10 @@ loc_4B67E1:
 	popa
 	leave
 	ret
-;sub_4B67D4 endp
+;write16BitMixToMono16Bit endp
 
-sub_4B6804: ;SUBROUTINE
+;Turns a 16 bit stereo mix into the 16 bit stereo output: each sample doubled, limited (MMX). Works on 10h frames at a time. Arguments on the stack: number of frames, source, destination
+write16BitMixToStereo16Bit: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -218093,9 +218562,10 @@ loc_4B6814:
 	popa
 	leave
 	ret
-;sub_4B6804 endp
+;write16BitMixToStereo16Bit endp
 
-sub_4B6884: ;SUBROUTINE
+;Fills a buffer with zeros (MMX) and ends the use of MMX (emms). Arguments on the stack: buffer, number of dwords
+clearMixBufferMmx: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	push ecx
@@ -218135,9 +218605,10 @@ loc_4B68D4:
 	emms
 	leave
 	ret
-;sub_4B6884 endp
+;clearMixBufferMmx endp
 
-sub_4B68E0: ;SUBROUTINE
+;Returns how many source frames the resampler of signed 8 bit mono samples needs for its next call when the step is above 1.0, and sets the place at which the call after that starts (+10h). Arguments on the stack: resampler record, frames to make
+countFasterMono8BitInput: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -218171,14 +218642,16 @@ loc_4B690D:
 	pop esi
 	pop ebx
 	ret
-;sub_4B68E0 endp
+;countFasterMono8BitInput endp
 
-sub_4B6928: ;SUBROUTINE
+;Returns how many source frames the resampler of signed 8 bit mono samples needs for its next call when the step is 1.0: as many as it makes. Arguments on the stack: resampler record, frames to make
+countUnchangedMono8BitInput: ;SUBROUTINE
 	mov eax, [esp+8]
 	ret
-;sub_4B6928 endp
+;countUnchangedMono8BitInput endp
 
-sub_4B6930: ;SUBROUTINE
+;Returns how many source frames the resampler of signed 8 bit mono samples needs for its next call when the step is below 1.0, less those kept from the last call (+0Eh, +0Fh). Arguments on the stack: resampler record, frames to make
+countSlowerMono8BitInput: ;SUBROUTINE
 	push ebx
 	mov edx, [esp+8]
 	mov eax, [esp+0Ch]
@@ -218200,9 +218673,10 @@ loc_4B6951:
 	sub eax, edx
 	pop ebx
 	ret
-;sub_4B6930 endp
+;countSlowerMono8BitInput endp
 
-sub_4B695C: ;SUBROUTINE
+;Resamples signed 8 bit mono samples with a step above 1.0, each output frame is a blend of two neighbours. The last source frame of the previous call (+0Dh) is first written in front of the source, when +0Fh is set. Arguments on the stack: resampler record, frames to make, source, place with the address of the destination
+resampleFasterMono8Bit: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -218285,22 +218759,24 @@ loc_4B69F6:
 	push ebp
 	push esi
 	push edi
-	call sub_4BBF34
+	call interpolateMono8Bit
 	add esp, 1Ch
 	mov eax, [esp]
 	shr eax, 10h
 	mov [ebx+4], eax
 	jmp loc_4B6984
-;sub_4B695C endp
+;resampleFasterMono8Bit endp
 
-sub_4B6A30: ;SUBROUTINE
+;Resampling routine for signed 8 bit mono samples when the step is 1.0: copies nothing, the address of the source replaces that of the destination. Arguments on the stack: resampler record, frames to make, source, place with the address of the destination
+passMono8BitThrough: ;SUBROUTINE
 	mov edx, [esp+10h]
 	mov eax, [esp+0Ch]
 	mov [edx], eax
 	ret
-;sub_4B6A30 endp
+;passMono8BitThrough endp
 
-sub_4B6A3C: ;SUBROUTINE
+;Resamples signed 8 bit mono samples with a step below 1.0, each output frame is a blend of two neighbours. The frames kept from the previous call (+0Dh when +0Fh is set, +0Ch when +0Eh is set) are first written in front of the source. Arguments on the stack: resampler record, frames to make, source, place with the address of the destination
+resampleSlowerMono8Bit: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -218343,7 +218819,7 @@ loc_4B6A6A:
 	push ebp
 	push esi
 	push edi
-	call sub_4BBF34
+	call interpolateMono8Bit
 	add esp, 1Ch
 	mov eax, [esp]
 	shr eax, 10h
@@ -218411,9 +218887,10 @@ loc_4B6B32:
 	pop esi
 	pop ebx
 	ret
-;sub_4B6A3C endp
+;resampleSlowerMono8Bit endp
 
-sub_4B6B44: ;SUBROUTINE
+;Sets the step (+8) of a resampler record for signed 8 bit mono samples and chooses its counting and resampling routines: step above, at or below 1.0. The state is cleared unless the step stays the same or on the same side of 1.0. Arguments on the stack: resampler record, source frames per output frame, 16.16. Returns 0
+setMono8BitStep: ;SUBROUTINE
 	push ebx
 	push esi
 	mov ecx, [esp+0Ch]
@@ -218431,9 +218908,9 @@ loc_4B6B63:
 	jb loc_4B6BB9
 	jbe loc_4B6BD0
 	mov edx, [eax+18h]
-	mov dword [edx], sub_4B68E0
+	mov dword [edx], countFasterMono8BitInput
 	mov eax, [eax+1Ch]
-	mov dword [eax], sub_4B695C
+	mov dword [eax], resampleFasterMono8Bit
 	xor eax, eax
 	pop esi
 	pop ebx
@@ -218458,9 +218935,9 @@ loc_4B6B9E:
 
 loc_4B6BB9:
 	mov edx, [eax+18h]
-	mov dword [edx], sub_4B6930
+	mov dword [edx], countSlowerMono8BitInput
 	mov eax, [eax+1Ch]
-	mov dword [eax], sub_4B6A3C
+	mov dword [eax], resampleSlowerMono8Bit
 	xor eax, eax
 	pop esi
 	pop ebx
@@ -218468,16 +218945,17 @@ loc_4B6BB9:
 
 loc_4B6BD0:
 	mov edx, [eax+18h]
-	mov dword [edx], sub_4B6928
+	mov dword [edx], countUnchangedMono8BitInput
 	mov eax, [eax+1Ch]
-	mov dword [eax], sub_4B6A30
+	mov dword [eax], passMono8BitThrough
 	xor eax, eax
 	pop esi
 	pop ebx
 	ret
-;sub_4B6B44 endp
+;setMono8BitStep endp
 
-sub_4B6BE8: ;SUBROUTINE
+;Prepares a resampler record for signed 8 bit mono samples with blending between neighbours: clears its state (the start place +10h becomes 1), keeps the three given places at +14h to +1Ch and writes the address of setMono8BitStep into the first one. Arguments on the stack: resampler record, places for the routines that set the step, count the input and resample. Returns 0
+initMono8BitResampler: ;SUBROUTINE
 	mov eax, [esp+4]
 	mov dword [eax], 0
 	mov dword [eax+4], 0
@@ -218492,12 +218970,13 @@ sub_4B6BE8: ;SUBROUTINE
 	mov edx, [esp+10h]
 	mov [eax+1Ch], edx
 	mov eax, [eax+14h]
-	mov dword [eax], sub_4B6B44
+	mov dword [eax], setMono8BitStep
 	xor eax, eax
 	ret
-;sub_4B6BE8 endp
+;initMono8BitResampler endp
 
-sub_4B6C30: ;SUBROUTINE
+;Returns how many source frames the resampler of signed 8 bit stereo samples needs for its next call when the step is above 1.0, and sets the place at which the call after that starts (+12h). Arguments on the stack: resampler record, frames to make
+countFasterStereo8BitInput: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -218531,14 +219010,16 @@ loc_4B6C5D:
 	pop esi
 	pop ebx
 	ret
-;sub_4B6C30 endp
+;countFasterStereo8BitInput endp
 
-sub_4B6C78: ;SUBROUTINE
+;Returns how many source frames the resampler of signed 8 bit stereo samples needs for its next call when the step is 1.0: as many as it makes. Arguments on the stack: resampler record, frames to make
+countUnchangedStereo8BitInput: ;SUBROUTINE
 	mov eax, [esp+8]
 	ret
-;sub_4B6C78 endp
+;countUnchangedStereo8BitInput endp
 
-sub_4B6C80: ;SUBROUTINE
+;Returns how many source frames the resampler of signed 8 bit stereo samples needs for its next call when the step is below 1.0, less those kept from the last call (+10h, +11h). Arguments on the stack: resampler record, frames to make
+countSlowerStereo8BitInput: ;SUBROUTINE
 	push ebx
 	mov edx, [esp+8]
 	mov eax, [esp+0Ch]
@@ -218560,9 +219041,10 @@ loc_4B6CA1:
 	sub eax, edx
 	pop ebx
 	ret
-;sub_4B6C80 endp
+;countSlowerStereo8BitInput endp
 
-sub_4B6CAC: ;SUBROUTINE
+;Resamples signed 8 bit stereo samples with a step above 1.0, each output frame is a blend of two neighbours. The last source frame of the previous call (+0Eh and +0Fh) is first written in front of the source, when +11h is set. Arguments on the stack: resampler record, frames to make, source, place with the address of the destination
+resampleFasterStereo8Bit: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -218669,22 +219151,24 @@ loc_4B6D9A:
 	push ebp
 	push esi
 	push edi
-	call sub_4BBFB4
+	call interpolateStereo8Bit
 	add esp, 1Ch
 	mov eax, [esp]
 	shr eax, 10h
 	mov [ebx+4], eax
 	jmp loc_4B6CDC
-;sub_4B6CAC endp
+;resampleFasterStereo8Bit endp
 
-sub_4B6DD4: ;SUBROUTINE
+;Resampling routine for signed 8 bit stereo samples when the step is 1.0: copies nothing, the address of the source replaces that of the destination. Arguments on the stack: resampler record, frames to make, source, place with the address of the destination
+passStereo8BitThrough: ;SUBROUTINE
 	mov edx, [esp+10h]
 	mov eax, [esp+0Ch]
 	mov [edx], eax
 	ret
-;sub_4B6DD4 endp
+;passStereo8BitThrough endp
 
-sub_4B6DE0: ;SUBROUTINE
+;Resamples signed 8 bit stereo samples with a step below 1.0, each output frame is a blend of two neighbours. The frames kept from the previous call (+0Eh and +0Fh when +11h is set, +0Ch and +0Dh when +10h is set) are first written in front of the source. Arguments on the stack: resampler record, frames to make, source, place with the address of the destination
+resampleSlowerStereo8Bit: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -218730,7 +219214,7 @@ loc_4B6E14:
 	push ebp
 	push esi
 	push edi
-	call sub_4BBFB4
+	call interpolateStereo8Bit
 	add esp, 1Ch
 	mov eax, [esp]
 	shr eax, 10h
@@ -218822,9 +219306,10 @@ loc_4B6F25:
 	pop esi
 	pop ebx
 	ret
-;sub_4B6DE0 endp
+;resampleSlowerStereo8Bit endp
 
-sub_4B6F38: ;SUBROUTINE
+;Sets the step (+8) of a resampler record for signed 8 bit stereo samples and chooses its counting and resampling routines: step above, at or below 1.0. The state is cleared unless the step stays the same or on the same side of 1.0. Arguments on the stack: resampler record, source frames per output frame, 16.16. Returns 0
+setStereo8BitStep: ;SUBROUTINE
 	push ebx
 	push esi
 	mov ecx, [esp+0Ch]
@@ -218842,9 +219327,9 @@ loc_4B6F57:
 	jb loc_4B6FAD
 	jbe loc_4B6FC4
 	mov edx, [eax+18h]
-	mov dword [edx], sub_4B6C30
+	mov dword [edx], countFasterStereo8BitInput
 	mov eax, [eax+1Ch]
-	mov dword [eax], sub_4B6CAC
+	mov dword [eax], resampleFasterStereo8Bit
 	xor eax, eax
 	pop esi
 	pop ebx
@@ -218869,9 +219354,9 @@ loc_4B6F92:
 
 loc_4B6FAD:
 	mov edx, [eax+18h]
-	mov dword [edx], sub_4B6C80
+	mov dword [edx], countSlowerStereo8BitInput
 	mov eax, [eax+1Ch]
-	mov dword [eax], sub_4B6DE0
+	mov dword [eax], resampleSlowerStereo8Bit
 	xor eax, eax
 	pop esi
 	pop ebx
@@ -218879,16 +219364,17 @@ loc_4B6FAD:
 
 loc_4B6FC4:
 	mov edx, [eax+18h]
-	mov dword [edx], sub_4B6C78
+	mov dword [edx], countUnchangedStereo8BitInput
 	mov eax, [eax+1Ch]
-	mov dword [eax], sub_4B6DD4
+	mov dword [eax], passStereo8BitThrough
 	xor eax, eax
 	pop esi
 	pop ebx
 	ret
-;sub_4B6F38 endp
+;setStereo8BitStep endp
 
-sub_4B6FDC: ;SUBROUTINE
+;Prepares a resampler record for signed 8 bit stereo samples with blending between neighbours: clears its state (the start place +12h becomes 0), keeps the three given places at +14h to +1Ch and writes the address of setStereo8BitStep into the first one. Arguments on the stack: resampler record, places for the routines that set the step, count the input and resample. Returns 0
+initStereo8BitResampler: ;SUBROUTINE
 	mov eax, [esp+4]
 	mov dword [eax], 0
 	mov dword [eax+4], 0
@@ -218902,12 +219388,13 @@ sub_4B6FDC: ;SUBROUTINE
 	mov edx, [esp+10h]
 	mov [eax+1Ch], edx
 	mov eax, [eax+14h]
-	mov dword [eax], sub_4B6F38
+	mov dword [eax], setStereo8BitStep
 	xor eax, eax
 	ret
-;sub_4B6FDC endp
+;initStereo8BitResampler endp
 
-sub_4B7020: ;SUBROUTINE
+;Returns how many source frames the resampler of 16 bit mono samples needs for its next call when the step is above 1.0, and sets the place at which the call after that starts (+12h). Arguments on the stack: resampler record, frames to make
+countFasterMono16BitInput: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -218941,14 +219428,16 @@ loc_4B704D:
 	pop esi
 	pop ebx
 	ret
-;sub_4B7020 endp
+;countFasterMono16BitInput endp
 
-sub_4B7068: ;SUBROUTINE
+;Returns how many source frames the resampler of 16 bit mono samples needs for its next call when the step is 1.0: as many as it makes. Arguments on the stack: resampler record, frames to make
+countUnchangedMono16BitInput: ;SUBROUTINE
 	mov eax, [esp+8]
 	ret
-;sub_4B7068 endp
+;countUnchangedMono16BitInput endp
 
-sub_4B7070: ;SUBROUTINE
+;Returns how many source frames the resampler of 16 bit mono samples needs for its next call when the step is below 1.0, less those kept from the last call (+10h, +11h). Arguments on the stack: resampler record, frames to make
+countSlowerMono16BitInput: ;SUBROUTINE
 	push ebx
 	mov edx, [esp+8]
 	mov eax, [esp+0Ch]
@@ -218970,9 +219459,10 @@ loc_4B7091:
 	sub eax, edx
 	pop ebx
 	ret
-;sub_4B7070 endp
+;countSlowerMono16BitInput endp
 
-sub_4B709C: ;SUBROUTINE
+;Resamples 16 bit mono samples with a step above 1.0, each output frame is a blend of two neighbours. The last source frame of the previous call (+0Eh) is first written in front of the source, when +11h is set. Arguments on the stack: resampler record, frames to make, source, place with the address of the destination
+resampleFasterMono16Bit: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -219058,22 +219548,24 @@ loc_4B714E:
 	push ebp
 	push esi
 	push edi
-	call sub_4BC054
+	call interpolateMono16Bit
 	add esp, 1Ch
 	mov eax, [esp]
 	shr eax, 10h
 	mov [ebx+4], eax
 	jmp loc_4B70CC
-;sub_4B709C endp
+;resampleFasterMono16Bit endp
 
-sub_4B7188: ;SUBROUTINE
+;Stands in for resampling when the step is 1, mono samples of 16 bits: hands back the address of the source samples. Stack: resampler record, number of samples, source, where the address of the result goes
+passMono16BitThrough: ;SUBROUTINE
 	mov edx, [esp+10h]
 	mov eax, [esp+0Ch]
 	mov [edx], eax
 	ret
-;sub_4B7188 endp
+;passMono16BitThrough endp
 
-sub_4B7194: ;SUBROUTINE
+;Resamples mono samples of 16 bits with a step below 1, linear interpolation. The last source sample (+0Eh) and, when it is needed again, the one before it (+0Ch) are kept and put in front of the next source. Stack: resampler record, number of output samples, source with room for 2 samples before it, address of the destination address
+resampleSlowerMono16Bit: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -219116,7 +219608,7 @@ loc_4B71C6:
 	push ebp
 	push esi
 	push edi
-	call sub_4BC054
+	call interpolateMono16Bit
 	add esp, 1Ch
 	mov eax, [esp]
 	shr eax, 10h
@@ -219185,9 +219677,10 @@ loc_4B729A:
 	pop esi
 	pop ebx
 	ret
-;sub_4B7194 endp
+;resampleSlowerMono16Bit endp
 
-sub_4B72AC: ;SUBROUTINE
+;Sets the step (+8, source samples per output sample in 16.16) of a resampler for mono samples of 16 bits and hands out the routines for a step above 1, of 1 or below 1 through +18h and +1Ch. Starts again at position 0 when the step changes between these cases. Stack: resampler record, step, returns 0
+setMono16BitStep: ;SUBROUTINE
 	push ebx
 	push esi
 	mov ecx, [esp+0Ch]
@@ -219205,9 +219698,9 @@ loc_4B72CB:
 	jb loc_4B7321
 	jbe loc_4B7338
 	mov edx, [eax+18h]
-	mov dword [edx], sub_4B7020
+	mov dword [edx], countFasterMono16BitInput
 	mov eax, [eax+1Ch]
-	mov dword [eax], sub_4B709C
+	mov dword [eax], resampleFasterMono16Bit
 	xor eax, eax
 	pop esi
 	pop ebx
@@ -219232,9 +219725,9 @@ loc_4B7306:
 
 loc_4B7321:
 	mov edx, [eax+18h]
-	mov dword [edx], sub_4B7070
+	mov dword [edx], countSlowerMono16BitInput
 	mov eax, [eax+1Ch]
-	mov dword [eax], sub_4B7194
+	mov dword [eax], resampleSlowerMono16Bit
 	xor eax, eax
 	pop esi
 	pop ebx
@@ -219242,16 +219735,17 @@ loc_4B7321:
 
 loc_4B7338:
 	mov edx, [eax+18h]
-	mov dword [edx], sub_4B7068
+	mov dword [edx], countUnchangedMono16BitInput
 	mov eax, [eax+1Ch]
-	mov dword [eax], sub_4B7188
+	mov dword [eax], passMono16BitThrough
 	xor eax, eax
 	pop esi
 	pop ebx
 	ret
-;sub_4B72AC endp
+;setMono16BitStep endp
 
-sub_4B7350: ;SUBROUTINE
+;Starts a resampler record for mono samples of 16 bits in the MMX mixer: position and fraction 0, no kept samples. Keeps three addresses: where the routine goes that sets the step (+14h), that counts the source samples (+18h), that resamples (+1Ch). Puts setMono16BitStep into the first, the step itself is not set. Stack: record, the three addresses, returns 0
+initMono16BitResampler: ;SUBROUTINE
 	mov eax, [esp+4]
 	mov dword [eax], 0
 	mov dword [eax+4], 0
@@ -219266,12 +219760,13 @@ sub_4B7350: ;SUBROUTINE
 	mov edx, [esp+10h]
 	mov [eax+1Ch], edx
 	mov eax, [eax+14h]
-	mov dword [eax], sub_4B72AC
+	mov dword [eax], setMono16BitStep
 	xor eax, eax
 	ret
-;sub_4B7350 endp
+;initMono16BitResampler endp
 
-sub_4B73A0: ;SUBROUTINE
+;Returns how many new source samples a resampler with a step above 1 needs for a number of output samples, stereo of 16 bits. Notes in +16h where the next block starts, counted from the last sample of this one. Stack: resampler record, number of output samples
+countFasterStereo16BitInput: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -219305,14 +219800,16 @@ loc_4B73CD:
 	pop esi
 	pop ebx
 	ret
-;sub_4B73A0 endp
+;countFasterStereo16BitInput endp
 
-sub_4B73E8: ;SUBROUTINE
+;Returns how many source samples a resampler with a step of 1 needs, the number of output samples itself. Stack: resampler record, number of output samples
+countUnchangedStereo16BitInput: ;SUBROUTINE
 	mov eax, [esp+8]
 	ret
-;sub_4B73E8 endp
+;countUnchangedStereo16BitInput endp
 
-sub_4B73F0: ;SUBROUTINE
+;Returns how many new source samples a resampler with a step below 1 needs for a number of output samples, stereo of 16 bits. One less when a sample is kept (+14h). Stack: resampler record, number of output samples
+countSlowerStereo16BitInput: ;SUBROUTINE
 	push ebx
 	mov edx, [esp+8]
 	mov eax, [esp+0Ch]
@@ -219334,9 +219831,10 @@ loc_4B7411:
 	sub eax, edx
 	pop ebx
 	ret
-;sub_4B73F0 endp
+;countSlowerStereo16BitInput endp
 
-sub_4B741C: ;SUBROUTINE
+;Resamples stereo samples of 16 bits with a step above 1, linear interpolation. The last source sample (+10h, +12h) is kept and put in front of the next source. Stack: resampler record, number of output samples, source with room for 1 sample before it, address of the destination address
+resampleFasterStereo16Bit: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -219449,22 +219947,24 @@ loc_4B7528:
 	push ebp
 	push esi
 	push edi
-	call sub_4BC0D4
+	call interpolateStereo16Bit
 	add esp, 1Ch
 	mov eax, [esp]
 	shr eax, 10h
 	mov [ebx+4], eax
 	jmp loc_4B744C
-;sub_4B741C endp
+;resampleFasterStereo16Bit endp
 
-sub_4B7560: ;SUBROUTINE
+;Stands in for resampling when the step is 1, stereo samples of 16 bits: hands back the address of the source samples. Stack: resampler record, number of samples, source, where the address of the result goes
+passStereo16BitThrough: ;SUBROUTINE
 	mov edx, [esp+10h]
 	mov eax, [esp+0Ch]
 	mov [edx], eax
 	ret
-;sub_4B7560 endp
+;passStereo16BitThrough endp
 
-sub_4B756C: ;SUBROUTINE
+;Resamples stereo samples of 16 bits with a step below 1, linear interpolation. The last source sample (+10h, +12h) and, when it is needed again, the one before it (+0Ch, +0Eh) are kept and put in front of the next source. Stack: resampler record, number of output samples, source with room for 2 samples before it, address of the destination address
+resampleSlowerStereo16Bit: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -219510,7 +220010,7 @@ loc_4B75A8:
 	push ebp
 	push esi
 	push edi
-	call sub_4BC0D4
+	call interpolateStereo16Bit
 	add esp, 1Ch
 	mov eax, [esp]
 	shr eax, 10h
@@ -219608,9 +220108,10 @@ loc_4B76DF:
 	pop esi
 	pop ebx
 	ret
-;sub_4B756C endp
+;resampleSlowerStereo16Bit endp
 
-sub_4B76F0: ;SUBROUTINE
+;Sets the step (+8, source samples per output sample in 16.16) of a resampler for stereo samples of 16 bits and hands out the routines for a step above 1, of 1 or below 1 through +1Ch and +20h. Starts again at position 0 when the step changes between these cases. Stack: resampler record, step, returns 0
+setStereo16BitStep: ;SUBROUTINE
 	push ebx
 	push esi
 	mov ecx, [esp+0Ch]
@@ -219628,9 +220129,9 @@ loc_4B770F:
 	jb loc_4B7765
 	jbe loc_4B777C
 	mov edx, [eax+1Ch]
-	mov dword [edx], sub_4B73A0
+	mov dword [edx], countFasterStereo16BitInput
 	mov eax, [eax+20h]
-	mov dword [eax], sub_4B741C
+	mov dword [eax], resampleFasterStereo16Bit
 	xor eax, eax
 	pop esi
 	pop ebx
@@ -219655,9 +220156,9 @@ loc_4B774A:
 
 loc_4B7765:
 	mov edx, [eax+1Ch]
-	mov dword [edx], sub_4B73F0
+	mov dword [edx], countSlowerStereo16BitInput
 	mov eax, [eax+20h]
-	mov dword [eax], sub_4B756C
+	mov dword [eax], resampleSlowerStereo16Bit
 	xor eax, eax
 	pop esi
 	pop ebx
@@ -219665,16 +220166,17 @@ loc_4B7765:
 
 loc_4B777C:
 	mov edx, [eax+1Ch]
-	mov dword [edx], sub_4B73E8
+	mov dword [edx], countUnchangedStereo16BitInput
 	mov eax, [eax+20h]
-	mov dword [eax], sub_4B7560
+	mov dword [eax], passStereo16BitThrough
 	xor eax, eax
 	pop esi
 	pop ebx
 	ret
-;sub_4B76F0 endp
+;setStereo16BitStep endp
 
-sub_4B7794: ;SUBROUTINE
+;Starts a resampler record for stereo samples of 16 bits in the MMX mixer: position and fraction 0, no kept samples. Keeps three addresses: where the routine goes that sets the step (+18h), that counts the source samples (+1Ch), that resamples (+20h). Puts setStereo16BitStep into the first, the step itself is not set. Stack: record, the three addresses, returns 0
+initStereo16BitResampler: ;SUBROUTINE
 	mov eax, [esp+4]
 	mov dword [eax], 0
 	mov dword [eax+4], 0
@@ -219688,17 +220190,19 @@ sub_4B7794: ;SUBROUTINE
 	mov edx, [esp+10h]
 	mov [eax+20h], edx
 	mov eax, [eax+18h]
-	mov dword [eax], sub_4B76F0
+	mov dword [eax], setStereo16BitStep
 	xor eax, eax
 	ret
-;sub_4B7794 endp
+;initStereo16BitResampler endp
 
-sub_4B77D4: ;SUBROUTINE
+;Ends the use of the MMX registers with the instruction emms, so that floating point works again
+clearMmxState: ;SUBROUTINE
 	emms
 	ret
-;sub_4B77D4 endp
+;clearMmxState endp
 
-sub_4B77E0: ;SUBROUTINE
+;Puts the routines that open a source of samples of 8 bits into the table from mono8BitSampleInitRoutine on, those of the MMX mixer when cpuHasMmx is set, otherwise those that give floats. Without MMX it also calls fillSigned8BitSampleFloats. Returns 0
+install8BitInitRoutines: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -219707,18 +220211,18 @@ sub_4B77E0: ;SUBROUTINE
 	push ebp
 	cmp dword [cpuHasMmx], 0
 	jz loc_4B783A
-	mov edx, sub_4BC170
-	mov ecx, sub_4BC190
-	mov ebx, sub_4BC1C0
-	mov esi, sub_4BC1E0
-	mov edi, sub_4BC200
-	mov ebp, sub_4BC230
-	mov dword [dword_4DDE14], edx
-	mov dword [dword_4DDE18], ecx
-	mov dword [dword_4DDE1C], ebx
-	mov dword [dword_4DDE20], esi
-	mov dword [dword_4DDE24], edi
-	mov dword [dword_4DDE28], ebp
+	mov edx, initMono8BitSampleMmx
+	mov ecx, initMono8BitLoopMmx
+	mov ebx, initMono8BitStreamMmx
+	mov esi, initStereo8BitSampleMmx
+	mov edi, initStereo8BitLoopMmx
+	mov ebp, initStereo8BitStreamMmx
+	mov dword [mono8BitSampleInitRoutine], edx
+	mov dword [mono8BitLoopInitRoutine], ecx
+	mov dword [mono8BitStreamInitRoutine], ebx
+	mov dword [stereo8BitSampleInitRoutine], esi
+	mov dword [stereo8BitLoopInitRoutine], edi
+	mov dword [stereo8BitStreamInitRoutine], ebp
 	xor eax, eax
 	pop ebp
 	pop edi
@@ -219729,19 +220233,19 @@ sub_4B77E0: ;SUBROUTINE
 	ret
 
 loc_4B783A:
-	call sub_4BC250
-	mov ecx, sub_4BC280
-	mov ebx, sub_4BC2A0
-	mov esi, sub_4BC2D0
-	mov edi, sub_4BC2F0
-	mov ebp, sub_4BC310
-	mov eax, sub_4BC340
-	mov dword [dword_4DDE14], ecx
-	mov dword [dword_4DDE18], ebx
-	mov dword [dword_4DDE1C], esi
-	mov dword [dword_4DDE20], edi
-	mov dword [dword_4DDE24], ebp
-	mov dword [dword_4DDE28], eax
+	call fillSigned8BitSampleFloats
+	mov ecx, initMono8BitSampleFloat
+	mov ebx, initMono8BitLoopFloat
+	mov esi, initMono8BitStreamFloat
+	mov edi, initStereo8BitSampleFloat
+	mov ebp, initStereo8BitLoopFloat
+	mov eax, initStereo8BitStreamFloat
+	mov dword [mono8BitSampleInitRoutine], ecx
+	mov dword [mono8BitLoopInitRoutine], ebx
+	mov dword [mono8BitStreamInitRoutine], esi
+	mov dword [stereo8BitSampleInitRoutine], edi
+	mov dword [stereo8BitLoopInitRoutine], ebp
+	mov dword [stereo8BitStreamInitRoutine], eax
 	xor eax, eax
 	pop ebp
 	pop edi
@@ -219750,9 +220254,10 @@ loc_4B783A:
 	pop ecx
 	pop ebx
 	ret
-;sub_4B77E0 endp
+;install8BitInitRoutines endp
 
-sub_4B7890: ;SUBROUTINE
+;Puts the routines that open a source of samples of 16 bits into the table from mono8BitSampleInitRoutine on, those of the MMX mixer when cpuHasMmx is set, otherwise those that give floats. Returns 0
+install16BitInitRoutines: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -219761,18 +220266,18 @@ sub_4B7890: ;SUBROUTINE
 	cmp dword [cpuHasMmx], 0
 	jz loc_4B78EA
 	push edx
-	mov edx, sub_4BC360
-	mov ecx, sub_4BC380
-	mov ebx, sub_4BC3B0
-	mov esi, sub_4BC3D0
-	mov edi, sub_4BC3F0
-	mov ebp, sub_4BC420
-	mov dword [dword_4DDE2C], edx
-	mov dword [dword_4DDE30], ecx
-	mov dword [dword_4DDE34], ebx
-	mov dword [dword_4DDE38], esi
-	mov dword [dword_4DDE3C], edi
-	mov dword [dword_4DDE40], ebp
+	mov edx, initMono16BitSampleMmx
+	mov ecx, initMono16BitLoopMmx
+	mov ebx, initMono16BitStreamMmx
+	mov esi, initStereo16BitSampleMmx
+	mov edi, initStereo16BitLoopMmx
+	mov ebp, initStereo16BitStreamMmx
+	mov dword [mono16BitSampleInitRoutine], edx
+	mov dword [mono16BitLoopInitRoutine], ecx
+	mov dword [mono16BitStreamInitRoutine], ebx
+	mov dword [stereo16BitSampleInitRoutine], esi
+	mov dword [stereo16BitLoopInitRoutine], edi
+	mov dword [stereo16BitStreamInitRoutine], ebp
 	pop edx
 	xor eax, eax
 	pop ebp
@@ -219783,18 +220288,18 @@ sub_4B7890: ;SUBROUTINE
 	ret
 
 loc_4B78EA:
-	mov ecx, sub_4BC440
-	mov ebx, sub_4BC460
-	mov esi, sub_4BC490
-	mov edi, sub_4BC4B0
-	mov ebp, sub_4BC4D0
-	mov eax, sub_4BC500
-	mov dword [dword_4DDE2C], ecx
-	mov dword [dword_4DDE30], ebx
-	mov dword [dword_4DDE34], esi
-	mov dword [dword_4DDE38], edi
-	mov dword [dword_4DDE3C], ebp
-	mov dword [dword_4DDE40], eax
+	mov ecx, initMono16BitSampleFloat
+	mov ebx, initMono16BitLoopFloat
+	mov esi, initMono16BitStreamFloat
+	mov edi, initStereo16BitSampleFloat
+	mov ebp, initStereo16BitLoopFloat
+	mov eax, initStereo16BitStreamFloat
+	mov dword [mono16BitSampleInitRoutine], ecx
+	mov dword [mono16BitLoopInitRoutine], ebx
+	mov dword [mono16BitStreamInitRoutine], esi
+	mov dword [stereo16BitSampleInitRoutine], edi
+	mov dword [stereo16BitLoopInitRoutine], ebp
+	mov dword [stereo16BitStreamInitRoutine], eax
 	xor eax, eax
 	pop ebp
 	pop edi
@@ -219802,9 +220307,10 @@ loc_4B78EA:
 	pop ecx
 	pop ebx
 	ret
-;sub_4B7890 endp
+;install16BitInitRoutines endp
 
-sub_4B7940: ;SUBROUTINE
+;Fills the table at flt_5B9464: signed 4 bit number times 1000h, shifted right by 0-0Ch, as float
+fillAdpcmFloatDeltas: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -219841,9 +220347,10 @@ loc_4B7959:
 	pop esi
 	pop ebx
 	ret
-;sub_4B7940 endp
+;fillAdpcmFloatDeltas endp
 
-sub_4B798C: ;SUBROUTINE
+;Fills the table at adpcmMmxDeltas: signed 4 bit number times 1000h, shifted right by 0-0Ch, times 100h
+fillAdpcmMmxDeltas: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -219877,9 +220384,10 @@ loc_4B79A2:
 	pop esi
 	pop ebx
 	ret
-;sub_4B798C endp
+;fillAdpcmMmxDeltas endp
 
-sub_4B79D0: ;SUBROUTINE
+;Puts the routines that open a source of samples in packing 7 (ADPCM) into the table from mono8BitSampleInitRoutine on, those of the MMX mixer when cpuHasMmx is set, otherwise those that give floats. First fills the table of differences with fillAdpcmMmxDeltas or fillAdpcmFloatDeltas. Returns 0
+installAdpcmInitRoutines: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -219888,19 +220396,19 @@ sub_4B79D0: ;SUBROUTINE
 	push ebp
 	cmp dword [cpuHasMmx], 0
 	jz loc_4B7A2F
-	call sub_4B798C
-	mov edx, sub_4BC6A8
-	mov ecx, sub_4BCAF8
-	mov ebx, sub_4BCD40
-	mov esi, sub_4BCF54
-	mov edi, sub_4BD458
-	mov ebp, sub_4BD66C
-	mov dword [dword_4DDE44], edx
-	mov dword [dword_4DDE48], ecx
-	mov dword [dword_4DDE4C], ebx
-	mov dword [dword_4DDE50], esi
-	mov dword [dword_4DDE54], edi
-	mov dword [dword_4DDE58], ebp
+	call fillAdpcmMmxDeltas
+	mov edx, initMonoAdpcmSampleMmx
+	mov ecx, initMonoAdpcmLoopMmx
+	mov ebx, initMonoAdpcmStreamMmx
+	mov esi, initStereoAdpcmSampleMmx
+	mov edi, initStereoAdpcmLoopMmx
+	mov ebp, initStereoAdpcmStreamMmx
+	mov dword [monoAdpcmSampleInitRoutine], edx
+	mov dword [monoAdpcmLoopInitRoutine], ecx
+	mov dword [monoAdpcmStreamInitRoutine], ebx
+	mov dword [stereoAdpcmSampleInitRoutine], esi
+	mov dword [stereoAdpcmLoopInitRoutine], edi
+	mov dword [stereoAdpcmStreamInitRoutine], ebp
 	xor eax, eax
 	pop ebp
 	pop edi
@@ -219911,19 +220419,19 @@ sub_4B79D0: ;SUBROUTINE
 	ret
 
 loc_4B7A2F:
-	call sub_4B7940
-	mov ecx, sub_4BD848
-	mov ebx, sub_4BDC7C
-	mov esi, sub_4BDE94
-	mov edi, sub_4BE088
-	mov ebp, sub_4BE564
-	mov eax, sub_4BE770
-	mov dword [dword_4DDE44], ecx
-	mov dword [dword_4DDE48], ebx
-	mov dword [dword_4DDE4C], esi
-	mov dword [dword_4DDE50], edi
-	mov dword [dword_4DDE54], ebp
-	mov dword [dword_4DDE58], eax
+	call fillAdpcmFloatDeltas
+	mov ecx, initMonoAdpcmSampleFloat
+	mov ebx, initMonoAdpcmLoopFloat
+	mov esi, initMonoAdpcmStreamFloat
+	mov edi, initStereoAdpcmSampleFloat
+	mov ebp, initStereoAdpcmLoopFloat
+	mov eax, initStereoAdpcmStreamFloat
+	mov dword [monoAdpcmSampleInitRoutine], ecx
+	mov dword [monoAdpcmLoopInitRoutine], ebx
+	mov dword [monoAdpcmStreamInitRoutine], esi
+	mov dword [stereoAdpcmSampleInitRoutine], edi
+	mov dword [stereoAdpcmLoopInitRoutine], ebp
+	mov dword [stereoAdpcmStreamInitRoutine], eax
 	xor eax, eax
 	pop ebp
 	pop edi
@@ -219932,17 +220440,18 @@ loc_4B7A2F:
 	pop ecx
 	pop ebx
 	ret
-;sub_4B79D0 endp
+;installAdpcmInitRoutines endp
 
-sub_4B7A80: ;SUBROUTINE
+;Puts the routines that open a source of samples in packing 8 and 9 into the table from mono8BitSampleInitRoutine on, those of the MMX mixer when cpuHasMmx is set, otherwise those that give floats. Returns 0
+installLinearPredictionInitRoutines: ;SUBROUTINE
 	push edi
 	cmp dword [cpuHasMmx], 0
 	jz loc_4B7AA9
-	mov edi, sub_4BE944
-	mov eax, sub_4BEB18
-	mov dword [dword_4DDE74], edi
-	mov dword [dword_4DDE80], edi
-	mov dword [dword_4DDE88], eax
+	mov edi, initLinearPredictionSampleMmx
+	mov eax, initLinearPredictionStreamMmx
+	mov dword [unusedLinearPredictionInitRoutine], edi
+	mov dword [linearPredictionSampleInitRoutine], edi
+	mov dword [linearPredictionStreamInitRoutine], eax
 	xor eax, eax
 	pop edi
 	ret
@@ -219950,46 +220459,47 @@ sub_4B7A80: ;SUBROUTINE
 loc_4B7AA9:
 	push esi
 	push ecx
-	mov ecx, sub_4BECB8
-	mov esi, sub_4BEEC0
-	mov dword [dword_4DDE74], ecx
-	mov dword [dword_4DDE80], ecx
-	mov dword [dword_4DDE88], esi
+	mov ecx, initLinearPredictionSampleFloat
+	mov esi, initLinearPredictionStreamFloat
+	mov dword [unusedLinearPredictionInitRoutine], ecx
+	mov dword [linearPredictionSampleInitRoutine], ecx
+	mov dword [linearPredictionStreamInitRoutine], esi
 	pop ecx
 	pop esi
 	xor eax, eax
 	pop edi
 	ret
-;sub_4B7A80 endp
+;installLinearPredictionInitRoutines endp
 
-sub_4B7AD0: ;SUBROUTINE
+;Echo of the mixer, mono floats: each sample goes through four delay lines one after another. A line stores its input plus gain times the value read for the sample before, and gives the value read now minus gain times the value stored. A low-pass filter follows the second and the fourth. Stack: number of samples, buffer, which is changed in place
+addEcho: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
 	mov ecx, [ebp+8]
 	mov edi, [ebp+0Ch]
-	mov edx, dword [dword_5B4F50]
-	mov eax, dword [dword_5AF5F0]
-	mov ebx, dword [dword_5B4F10]
+	mov edx, dword [echoLineEnd1]
+	mov eax, dword [echoWritePosition1]
+	mov ebx, dword [echoReadPosition1]
 	add eax, 4
 	add ebx, 4
 
 loc_4B7AF1:
 	cmp eax, edx
 	jl loc_4B7AFA
-	mov eax, dword [dword_5B4F20]
+	mov eax, dword [echoLineStart1]
 
 loc_4B7AFA:
 	cmp ebx, edx
 	jl loc_4B7B04
-	mov ebx, dword [dword_5B4F20]
+	mov ebx, dword [echoLineStart1]
 
 loc_4B7B04:
 	fld dword [edi]
 	fadd dword [flt_5B4F40]
 	fld dword [ebx]
-	mov dword [dword_5AF5F0], eax
-	mov dword [dword_5B4F10], ebx
+	mov dword [echoWritePosition1], eax
+	mov dword [echoReadPosition1], ebx
 	fmul dword [flt_4DEB18]
 	fxch st1
 	fst dword [eax]
@@ -219997,25 +220507,25 @@ loc_4B7B04:
 	fxch st1
 	fstp dword [flt_5B4F40]
 	fsubr dword [ebx]
-	mov edx, dword [dword_5B4F54]
-	mov eax, dword [dword_5AF5F4]
-	mov ebx, dword [dword_5B4F14]
+	mov edx, dword [echoLineEnd2]
+	mov eax, dword [echoWritePosition2]
+	mov ebx, dword [echoReadPosition2]
 	add eax, 4
 	add ebx, 4
 	cmp eax, edx
 	jl loc_4B7B53
-	mov eax, dword [dword_5B4F24]
+	mov eax, dword [echoLineStart2]
 
 loc_4B7B53:
 	cmp ebx, edx
 	jl loc_4B7B5D
-	mov ebx, dword [dword_5B4F24]
+	mov ebx, dword [echoLineStart2]
 
 loc_4B7B5D:
 	fadd dword [flt_5B4F44]
 	fld dword [ebx]
-	mov dword [dword_5AF5F4], eax
-	mov dword [dword_5B4F14], ebx
+	mov dword [echoWritePosition2], eax
+	mov dword [echoReadPosition2], ebx
 	fmul dword [flt_4DEB1C]
 	fxch st1
 	fst dword [eax]
@@ -220027,27 +220537,27 @@ loc_4B7B5D:
 	fmul dword [flt_4DEAFC]
 	fxch st1
 	fmul dword [flt_4DEB0C]
-	mov eax, dword [dword_5AF5F8]
-	mov ebx, dword [dword_5B4F18]
-	mov edx, dword [dword_5B4F58]
+	mov eax, dword [echoWritePosition3]
+	mov ebx, dword [echoReadPosition3]
+	mov edx, dword [echoLineEnd3]
 	faddp st1, st0
 	add eax, 4
 	add ebx, 4
 	cmp eax, edx
 	jl loc_4B7BC0
-	mov eax, dword [dword_5B4F28]
+	mov eax, dword [echoLineStart3]
 
 loc_4B7BC0:
 	cmp ebx, edx
 	jl loc_4B7BCA
-	mov ebx, dword [dword_5B4F28]
+	mov ebx, dword [echoLineStart3]
 
 loc_4B7BCA:
 	fst dword [flt_4DEAEC]
 	fadd dword [flt_5B4F48]
 	fld dword [ebx]
-	mov dword [dword_5AF5F8], eax
-	mov dword [dword_5B4F18], ebx
+	mov dword [echoWritePosition3], eax
+	mov dword [echoReadPosition3], ebx
 	fmul dword [flt_4DEB20]
 	fxch st1
 	fst dword [eax]
@@ -220055,39 +220565,39 @@ loc_4B7BCA:
 	fxch st1
 	fstp dword [flt_5B4F48]
 	fsubr dword [ebx]
-	mov edx, dword [dword_5B4F5C]
-	mov eax, dword [dword_5AF5FC]
-	mov ebx, dword [dword_5B4F1C]
+	mov edx, dword [echoLineEnd4]
+	mov eax, dword [echoWritePosition4]
+	mov ebx, dword [echoReadPosition4]
 	add eax, 4
 	add ebx, 4
 	cmp eax, edx
 	jl loc_4B7C1D
-	mov eax, dword [dword_5B4F2C]
+	mov eax, dword [echoLineStart4]
 
 loc_4B7C1D:
 	cmp ebx, edx
 	jl loc_4B7C27
-	mov ebx, dword [dword_5B4F2C]
+	mov ebx, dword [echoLineStart4]
 
 loc_4B7C27:
-	fadd dword [dword_5B4F4C]
+	fadd dword [echoFeedback4]
 	fld dword [ebx]
-	mov dword [dword_5AF5FC], eax
-	mov dword [dword_5B4F1C], ebx
+	mov dword [echoWritePosition4], eax
+	mov dword [echoReadPosition4], ebx
 	fmul dword [flt_4DEB24]
 	fxch st1
 	fst dword [eax]
 	fmul dword [flt_4DEB24]
 	fxch st1
-	fstp dword [dword_5B4F4C]
+	fstp dword [echoFeedback4]
 	fsubr dword [ebx]
 	fld dword [flt_4DEAF4]
 	fmul dword [flt_4DEB04]
 	fxch st1
 	fmul dword [flt_4DEB14]
-	mov edx, dword [dword_5B4F50]
-	mov eax, dword [dword_5AF5F0]
-	mov ebx, dword [dword_5B4F10]
+	mov edx, dword [echoLineEnd1]
+	mov eax, dword [echoWritePosition1]
+	mov ebx, dword [echoReadPosition1]
 	faddp st1, st0
 	add eax, 4
 	add ebx, 4
@@ -220099,9 +220609,10 @@ loc_4B7C27:
 	popa
 	leave
 	ret
-;sub_4B7AD0 endp
+;addEcho endp
 
-sub_4B7CA0: ;SUBROUTINE
+;Adds left and right of stereo floats. Stack: number of samples, source, destination (mono floats)
+sumStereoToMono: ;SUBROUTINE
 	mov edx, [esp+8]
 	mov eax, [esp+0Ch]
 	mov ecx, [esp+4]
@@ -220122,9 +220633,10 @@ loc_4B7CB5:
 
 locret_4B7CC8:
 	ret
-;sub_4B7CA0 endp
+;sumStereoToMono endp
 
-sub_4B7CD0: ;SUBROUTINE
+;Returns in st0 by which factor a pitch changes the frequency, 2 to the power of cents / 1200. eax = pitch in cents, can be negative
+centsToFrequencyRatio: ;SUBROUTINE
 	push ecx
 	push edx
 	sub esp, 4
@@ -220184,9 +220696,10 @@ loc_4B7D2C:
 	cmp edx, eax
 	jg loc_4B7CF8
 	jmp loc_4B7D1D
-;sub_4B7CD0 endp
+;centsToFrequencyRatio endp
 
-sub_4B7D50: ;SUBROUTINE
+;Levels for a sound from a direction: left = volume * (1 - sine), right = volume * (1 + sine), not above 7Fh. eax = direction (10000h is a full turn), edx = volume, ebx = where the left level goes, ecx = the right one
+directionToLevels: ;SUBROUTINE
 	push esi
 	push edi
 	mov edi, edx
@@ -220232,9 +220745,10 @@ loc_4B7DAC:
 	pop edi
 	pop esi
 	ret
-;sub_4B7D50 endp
+;directionToLevels endp
 
-sub_4B83A9: ;SUBROUTINE
+;Watcom runtime (__AccessSemaphore): enters the lock of a semaphore record, which the same thread may do several times. Initializes its critical section the first time. eax = record: critical section, 1 when initialized, thread that owns it, count. Nothing calls it but itself
+accessSemaphore: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -220247,8 +220761,8 @@ sub_4B83A9: ;SUBROUTINE
 	jz loc_4B8402
 	cmp dword [ebx+4], 0
 	jnz loc_4B83F5
-	mov eax, dword_5B9D94
-	call sub_4B83A9
+	mov eax, initSemaphore
+	call accessSemaphore
 	cmp dword [ebx+4], 0
 	jnz loc_4B83EB
 	push eax ; lpCriticalSection
@@ -220257,8 +220771,8 @@ sub_4B83A9: ;SUBROUTINE
 	mov dword [ebx+4], 1
 
 loc_4B83EB:
-	mov eax, dword_5B9D94
-	call sub_4B840F
+	mov eax, initSemaphore
+	call releaseSemaphore
 
 loc_4B83F5:
 	mov eax, [ebx]
@@ -220273,9 +220787,10 @@ loc_4B8402:
 	pop ecx
 	pop ebx
 	ret
-;sub_4B83A9 endp
+;accessSemaphore endp
 
-sub_4B840F: ;SUBROUTINE
+;Watcom runtime (__ReleaseSemaphore): counts a semaphore record down (+0Ch) and leaves its critical section at 0. eax = record
+releaseSemaphore: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -220298,30 +220813,33 @@ loc_4B8431:
 	pop ecx
 	pop ebx
 	ret
-;sub_4B840F endp
+;releaseSemaphore endp
 
-sub_4BB2C0: ;SUBROUTINE
+;Copies the part of the screen at a position into the pixels of a draw buffer. eax = draw buffer, edx = x, ebx = y
+grabScreenToDrawBuffer: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
-	call unknown_libname_4 ; Watcom v9-*1.5 32bit NT runtime
+	call selectScreenDrawBuffer
 	mov eax, [ecx+20h]
 	call grabShape
 	pop ecx
 	ret
-;sub_4BB2C0 endp
+;grabScreenToDrawBuffer endp
 
-sub_4BB2D4: ;SUBROUTINE
+;Copies the pixels of a draw buffer to a position on the screen, then selects no draw buffer. eax = draw buffer, edx = x, ebx = y
+putDrawBufferOnScreen: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
-	call unknown_libname_4 ; Watcom v9-*1.5 32bit NT runtime
+	call selectScreenDrawBuffer
 	mov eax, [ecx+20h]
 	call copyShape
 	call deselectDrawBuffer
 	pop ecx
 	ret
-;sub_4BB2D4 endp
+;putDrawBufferOnScreen endp
 
-sub_4BB2EC: ;SUBROUTINE
+;Shows a text in a black box with a red frame on the screen, waits for a key press and puts the old picture back. eax = text, edx = x, ebx = y, ecx = width, stack: height, mask of the bits from the routine in off_4DAC48 that count as an answer. Returns 1 for the key y or when bit 0 of them is set, otherwise 0
+askInTextBox: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -220332,11 +220850,11 @@ sub_4BB2EC: ;SUBROUTINE
 	mov ebp, ebx
 	mov [esp+138h], ecx
 	mov eax, 0FFFFFFFFh
-	call sub_4A1080
+	call defaultRoutineReturnZero
 	mov [esp+130h], eax
 	xor eax, eax
 	mov edx, [esp+150h]
-	call sub_4A1080
+	call defaultRoutineReturnZero
 	mov eax, [esp+138h]
 	mov ecx, dword [allocationFlags]
 	mov ebx, dword [screenBitsPerPixel]
@@ -220344,10 +220862,10 @@ sub_4BB2EC: ;SUBROUTINE
 	mov esi, eax
 	mov [esp+134h], eax
 	lea eax, [esp+0B4h]
-	call sub_4A4030
+	call storeDrawBuffers
 	mov eax, esp
 	call storeFontState
-	mov eax, dword_4DF380 ; "FNTF"
+	mov eax, builtInFont ; "FNTF"
 	call selectFont
 	mov eax, [esp+150h]
 	add eax, ebp
@@ -220361,7 +220879,7 @@ sub_4BB2EC: ;SUBROUTINE
 	mov [esp+12Ch], eax
 	mov ecx, eax
 	mov eax, screenDrawBuffer
-	call sub_4C0B80
+	call setDrawBufferClipWindow
 	call dword [off_4DAC40]
 	mov eax, esi
 	mov edx, [esp+13Ch]
@@ -220369,8 +220887,8 @@ sub_4BB2EC: ;SUBROUTINE
 	mov ebx, ebp
 	mov eax, esi
 	mov ecx, [esp+150h]
-	call sub_4BB2C0
-	call unknown_libname_4 ; Watcom v9-*1.5 32bit NT runtime
+	call grabScreenToDrawBuffer
+	call selectScreenDrawBuffer
 	mov eax, 0FF000000h
 	mov ebx, [esp+138h]
 	call rgbToPixel
@@ -220388,17 +220906,17 @@ sub_4BB2EC: ;SUBROUTINE
 	mov eax, [esp+140h]
 	sub ebx, 5
 	add eax, 4
-	call sub_4C0BE0
+	call drawRectangleOutline
 	mov eax, 0FFFFFFFFh
 	xor edx, edx
 	call rgbToPixel
 	call setFontColors
 	mov eax, [esp+12Ch]
 	lea edx, [ebp+9]
-	call sub_4C0CDC
+	call drawTextCentredOnScreen
 	call dword [off_4DAC44]
 	mov eax, screenDrawBuffer
-	call sub_4C0D30
+	call resetDrawBufferClipWindow
 	call deselectDrawBuffer
 
 loc_4BB45C:
@@ -220433,21 +220951,21 @@ loc_4BB491:
 	push eax
 	mov ebx, ebp
 	mov eax, screenDrawBuffer
-	call sub_4C0B80
+	call setDrawBufferClipWindow
 	call dword [off_4DAC3C]
 	mov edx, [esp+13Ch]
 	mov eax, [esp+134h]
 	mov ebx, ebp
-	call sub_4BB2D4
+	call putDrawBufferOnScreen
 	call dword [off_4DAC44]
 	mov eax, esp
 	call restoreFontState
 	lea eax, [esp+0B4h]
-	call sub_4A4054
+	call restoreDrawBuffers
 	mov eax, [esp+134h]
 	call freeDrawBuffer
 	mov eax, [esp+130h]
-	call sub_4A1080
+	call defaultRoutineReturnZero
 	mov eax, esi
 	add esp, 140h
 	pop ebp
@@ -220459,9 +220977,10 @@ loc_4BB518:
 	test esi, esi
 	jnz loc_4BB481
 	jmp loc_4BB466
-;sub_4BB2EC endp
+;askInTextBox endp
 
-sub_4BB528: ;SUBROUTINE
+;Hot key 18h (Ctrl+X): asks "Exit (Y/N)" in the middle of the screen and ends the program when the answer is yes
+askExitHotKey: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -220490,7 +221009,7 @@ loc_4BB544:
 	lea edx, [eax-50h]
 	mov ecx, 0A0h
 	mov eax, aExitYN ; "Exit (Y/N)"
-	call sub_4BB2EC
+	call askInTextBox
 	test eax, eax
 	jnz loc_4BB597
 	pop edx
@@ -220507,9 +221026,10 @@ loc_4BB581:
 
 loc_4BB597:
 	jmp ExitProcess0
-;sub_4BB528 endp
+;askExitHotKey endp
 
-sub_4BB6F4: ;SUBROUTINE
+;Hot key 10h (Ctrl+P): shows "PAUSE - PRESS ANY KEY TO RESUME" in the middle of the screen until a key is pressed
+pauseHotKey: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -220529,24 +221049,25 @@ sub_4BB6F4: ;SUBROUTINE
 	lea edx, [eax-90h]
 	mov ecx, 120h
 	mov eax, aPausePressAnyK ; "PAUSE - PRESS ANY KEY TO RESUME"
-	call sub_4BB2EC
+	call askInTextBox
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_4BB6F4 endp
+;pauseHotKey endp
 
-sub_4BB81E: ;SUBROUTINE
+;Watcom runtime (__CMain): reserves an extra stack of alternateStackSize bytes when the stack has room for it, calls main_ and ends the program with its result
+cMain: ;SUBROUTINE
 	mov ebp, esp
-	mov edx, dword [dword_4DDAEC]
+	mov edx, dword [alternateStackSize]
 	add edx, 3
 	and dl, 0FCh
 	call stackavail_
 	cmp edx, eax
 	jnb loc_4BB84D
 	push edx
-	call sub_4B2D3C ; __GRO
-	mov eax, dword [dword_4DDAEC]
+	call touchStackPages ; __GRO
+	mov eax, dword [alternateStackSize]
 	add eax, 3
 	and al, 0FCh
 	sub esp, eax
@@ -220557,15 +221078,16 @@ loc_4BB84D:
 	xor eax, eax
 
 loc_4BB84F:
-	mov edx, dword [dword_4DDAEC]
+	mov edx, dword [alternateStackSize]
 	add eax, edx
-	mov dword [dword_4DDAF0], eax
+	mov dword [alternateStackPointer], eax
 	call main_
 	push eax
 	call ExitProcess_wrap ;Koniec programu
-;sub_4BB81E endp
+;cMain endp
 
-sub_4BBDB4: ;SUBROUTINE
+;Inner loop of resampling: interpolates linearly between neighbouring source samples, mono floats. Stack: number of output samples, source, destination, address of the position, address of the fraction (upper 16 bits), whole part of the step, fraction of the step (upper 16 bits). Position and fraction are brought up to date
+interpolateMonoFloat: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -220577,7 +221099,7 @@ sub_4BBDB4: ;SUBROUTINE
 	mov edx, [ebp+20h]
 	mov ebx, [ebp+18h]
 	mov ebx, [ebx]
-	mov dword [dword_4E09DC], ebx
+	mov dword [monoFloatFraction], ebx
 	mov ebp, [ebp+14h]
 	mov ebp, [ebp+0]
 	cmp ecx, 1
@@ -220585,14 +221107,14 @@ sub_4BBDB4: ;SUBROUTINE
 	sub ecx, 1
 
 loc_4BBDE1:
-	fild dword [dword_4E09DC+2]
+	fild dword [monoFloatFraction+2]
 	fld dword [esi+ebp*4]
 	fld dword [esi+ebp*4+4]
 	add edi, 8
 	add ebx, edx
 	adc ebp, eax
-	mov dword [dword_4E09DC], ebx
-	fild dword [dword_4E09DC+2]
+	mov dword [monoFloatFraction], ebx
+	fild dword [monoFloatFraction+2]
 	fld dword [esi+ebp*4]
 	fld dword [esi+ebp*4+4]
 	fxch st5
@@ -220617,7 +221139,7 @@ loc_4BBDE1:
 	fxch st1
 	faddp st2, st0
 	adc ebp, eax
-	mov dword [dword_4E09DC], ebx
+	mov dword [monoFloatFraction], ebx
 	fstp dword [edi-8]
 	fstp dword [edi-4]
 	sub ecx, 2
@@ -220627,7 +221149,7 @@ loc_4BBDE1:
 loc_4BBE58:
 	cmp ecx, 0
 	jle loc_4BBE93
-	fild dword [dword_4E09DC+2]
+	fild dword [monoFloatFraction+2]
 	fld dword [flt_4E09D4]
 	fxch st1
 	fmul dword [flt_4E09D8]
@@ -220639,7 +221161,7 @@ loc_4BBE58:
 	add ebx, edx
 	adc ebp, eax
 	add edi, 4
-	mov dword [dword_4E09DC], ebx
+	mov dword [monoFloatFraction], ebx
 	fstp dword [edi-4]
 	sub ecx, 1
 	jg loc_4BBE58
@@ -220654,9 +221176,10 @@ loc_4BBE93:
 	popa
 	leave
 	ret
-;sub_4BBDB4 endp
+;interpolateMonoFloat endp
 
-sub_4BBEA4: ;SUBROUTINE
+;Inner loop of resampling: interpolates linearly between neighbouring source samples, stereo floats. Stack: number of output samples, source, destination, address of the position, address of the fraction (upper 16 bits), whole part of the step, fraction of the step (upper 16 bits). Position and fraction are brought up to date
+interpolateStereoFloat: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -220668,7 +221191,7 @@ sub_4BBEA4: ;SUBROUTINE
 	mov edx, [ebp+20h]
 	mov ebx, [ebp+18h]
 	mov ebx, [ebx]
-	mov dword [dword_4E09EC], ebx
+	mov dword [stereoFloatFraction], ebx
 	mov ebp, [ebp+14h]
 	mov ebp, [ebp+0]
 	jmp loc_4BBED1
@@ -220678,7 +221201,7 @@ loc_4BBECB:
 	fstp dword [edi-4]
 
 loc_4BBED1:
-	fild dword [dword_4E09EC+2]
+	fild dword [stereoFloatFraction+2]
 	fld dword [flt_4E09E4]
 	fld dword [esi+ebp*8]
 	fxch st2
@@ -220695,7 +221218,7 @@ loc_4BBED1:
 	add ebx, edx
 	fmulp st2, st0
 	adc ebp, eax
-	mov dword [dword_4E09EC], ebx
+	mov dword [stereoFloatFraction], ebx
 	fmulp st3, st0
 	fxch st3
 	faddp st1, st0
@@ -220714,9 +221237,10 @@ loc_4BBED1:
 	popa
 	leave
 	ret
-;sub_4BBEA4 endp
+;interpolateStereoFloat endp
 
-sub_4BBF34: ;SUBROUTINE
+;Inner loop of resampling: interpolates linearly between neighbouring source samples, mono samples of 8 bits with MMX. Stack: number of output samples, source, destination, address of the position, address of the fraction (upper 16 bits), whole part of the step, fraction of the step (upper 16 bits). Position and fraction are brought up to date
+interpolateMono8Bit: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -220770,9 +221294,10 @@ loc_4BBF7D:
 	popa
 	leave
 	ret
-;sub_4BBF34 endp
+;interpolateMono8Bit endp
 
-sub_4BBFB4: ;SUBROUTINE
+;Inner loop of resampling: interpolates linearly between neighbouring source samples, stereo samples of 8 bits with MMX. Stack: number of output samples, source, destination, address of the position, address of the fraction (upper 16 bits), whole part of the step, fraction of the step (upper 16 bits). Position and fraction are brought up to date
+interpolateStereo8Bit: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -220833,9 +221358,10 @@ loc_4BC011:
 	popa
 	leave
 	ret
-;sub_4BBFB4 endp
+;interpolateStereo8Bit endp
 
-sub_4BC054: ;SUBROUTINE
+;Inner loop of resampling: interpolates linearly between neighbouring source samples, mono samples of 16 bits with MMX. Stack: number of output samples, source, destination, address of the position, address of the fraction (upper 16 bits), whole part of the step, fraction of the step (upper 16 bits). Position and fraction are brought up to date
+interpolateMono16Bit: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -220889,9 +221415,10 @@ loc_4BC09D:
 	popa
 	leave
 	ret
-;sub_4BC054 endp
+;interpolateMono16Bit endp
 
-sub_4BC0D4: ;SUBROUTINE
+;Inner loop of resampling: interpolates linearly between neighbouring source samples, stereo samples of 16 bits with MMX. Stack: number of output samples, source, destination, address of the position, address of the fraction (upper 16 bits), whole part of the step, fraction of the step (upper 16 bits). Position and fraction are brought up to date
+interpolateStereo16Bit: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -220950,21 +221477,23 @@ loc_4BC131:
 	popa
 	leave
 	ret
-;sub_4BC0D4 endp
+;interpolateStereo16Bit endp
 
-sub_4BC170: ;SUBROUTINE
+;Opens a sample that plays once, mono, 8 bits, read as they are for the MMX mixer: fills the source record and gives the routine that reads it. eax = source record, edx = data, ebx = length in samples, stack: not used, where the read routine goes, where the routine that tells the position goes. Returns the size of the record
+initMono8BitSampleMmx: ;SUBROUTINE
 	push esi
 	mov ecx, [esp+10h]
 	push ecx
 	mov esi, [esp+10h]
 	push esi
 	mov ecx, 1
-	call sub_4C1C38
+	call initPcmSampleMmx
 	pop esi
 	ret 0Ch
-;sub_4BC170 endp
+;initMono8BitSampleMmx endp
 
-sub_4BC190: ;SUBROUTINE
+;Opens a sample that repeats, mono, 8 bits, read as they are for the MMX mixer: fills the source record and gives the routine that reads it. eax = source record, edx = data, ecx = first sample of the loop, stack: last sample of the loop, where the read routine goes, a place that gets 0 (no routine for the position). Returns the size of the record
+initMono8BitLoopMmx: ;SUBROUTINE
 	push esi
 	mov ebx, ecx
 	mov ecx, [esp+8]
@@ -220973,33 +221502,36 @@ sub_4BC190: ;SUBROUTINE
 	mov esi, [esp+0Ch]
 	push esi
 	push 1
-	call sub_4C1D04
+	call initPcmLoopMmx
 	pop esi
 	ret 0Ch
-;sub_4BC190 endp
+;initMono8BitLoopMmx endp
 
-sub_4BC1C0: ;SUBROUTINE
+;Opens a stream, mono, 8 bits, read as they are for the MMX mixer: fills the source record and gives the routine that reads it, which fetches the pieces through nextStreamBlockRoutine. eax = source record, stack: not used, where the read routine goes, a place that gets 0 (no routine for the position). Returns the size of the record
+initMono8BitStreamMmx: ;SUBROUTINE
 	mov ebx, [esp+8]
 	mov edx, [esp+0Ch]
 	mov dword [edx], 0
 	mov edx, 1
-	call sub_4C1E5C
+	call initPcmStreamMmx
 	ret 0Ch
-;sub_4BC1C0 endp
+;initMono8BitStreamMmx endp
 
-sub_4BC1E0: ;SUBROUTINE
+;Opens a sample that plays once, stereo, 8 bits, read as they are for the MMX mixer: fills the source record and gives the routine that reads it. eax = source record, edx = data, ebx = length in samples, stack: not used, where the read routine goes, where the routine that tells the position goes. Returns the size of the record
+initStereo8BitSampleMmx: ;SUBROUTINE
 	push esi
 	mov ecx, [esp+10h]
 	push ecx
 	mov esi, [esp+10h]
 	push esi
 	mov ecx, 2
-	call sub_4C1C38
+	call initPcmSampleMmx
 	pop esi
 	ret 0Ch
-;sub_4BC1E0 endp
+;initStereo8BitSampleMmx endp
 
-sub_4BC200: ;SUBROUTINE
+;Opens a sample that repeats, stereo, 8 bits, read as they are for the MMX mixer: fills the source record and gives the routine that reads it. eax = source record, edx = data, ecx = first sample of the loop, stack: last sample of the loop, where the read routine goes, a place that gets 0 (no routine for the position). Returns the size of the record
+initStereo8BitLoopMmx: ;SUBROUTINE
 	push esi
 	mov ebx, ecx
 	mov ecx, [esp+8]
@@ -221008,21 +221540,23 @@ sub_4BC200: ;SUBROUTINE
 	mov esi, [esp+0Ch]
 	push esi
 	push 2
-	call sub_4C1D04
+	call initPcmLoopMmx
 	pop esi
 	ret 0Ch
-;sub_4BC200 endp
+;initStereo8BitLoopMmx endp
 
-sub_4BC230: ;SUBROUTINE
+;Opens a stream, stereo, 8 bits, read as they are for the MMX mixer: fills the source record and gives the routine that reads it, which fetches the pieces through nextStreamBlockRoutine. eax = source record, stack: not used, where the read routine goes, a place that gets 0 (no routine for the position). Returns the size of the record
+initStereo8BitStreamMmx: ;SUBROUTINE
 	mov ebx, [esp+8]
 	mov edx, [esp+0Ch]
 	mov dword [edx], 0
 	mov edx, 2
-	call sub_4C1E5C
+	call initPcmStreamMmx
 	ret 0Ch
-;sub_4BC230 endp
+;initStereo8BitStreamMmx endp
 
-sub_4BC250: ;SUBROUTINE
+;Fills the table at signed8BitSampleFloats: for each signed sample of 8 bits its value times 256 as float
+fillSigned8BitSampleFloats: ;SUBROUTINE
 	sub esp, 4
 	mov eax, 0FFFFFF80h
 	fld qword [dbl_4D1D6C]
@@ -221034,15 +221568,16 @@ loc_4BC25E:
 	fmul st0, st1
 	mov dl, al
 	inc eax
-	fstp dword dword_5BA4E4[edx*4]
+	fstp dword signed8BitSampleFloats[edx*4]
 	cmp eax, 7Fh
 	jle loc_4BC25E
 	fstp st0
 	add esp, 4
 	ret
-;sub_4BC250 endp
+;fillSigned8BitSampleFloats endp
 
-sub_4BC280: ;SUBROUTINE
+;Opens a sample that plays once, mono, 8 bits, turned into floats when read: fills the source record and gives the routine that reads it. eax = source record, edx = data, ebx = length in samples, stack: not used, where the read routine goes, where the routine that tells the position goes. Returns the size of the record
+initMono8BitSampleFloat: ;SUBROUTINE
 	push esi
 	mov ecx, [esp+10h]
 	push ecx
@@ -221050,12 +221585,13 @@ sub_4BC280: ;SUBROUTINE
 	push esi
 	push 0
 	xor ecx, ecx
-	call sub_4C1F6C
+	call initPcmSampleFloat
 	pop esi
 	ret 0Ch
-;sub_4BC280 endp
+;initMono8BitSampleFloat endp
 
-sub_4BC2A0: ;SUBROUTINE
+;Opens a sample that repeats, mono, 8 bits, turned into floats when read: fills the source record and gives the routine that reads it. eax = source record, edx = data, ecx = first sample of the loop, stack: last sample of the loop, where the read routine goes, a place that gets 0 (no routine for the position). Returns the size of the record
+initMono8BitLoopFloat: ;SUBROUTINE
 	push esi
 	mov ebx, ecx
 	mov ecx, [esp+8]
@@ -221065,22 +221601,24 @@ sub_4BC2A0: ;SUBROUTINE
 	push esi
 	push 0
 	push 0
-	call sub_4C2040
+	call initPcmLoopFloat
 	pop esi
 	ret 0Ch
-;sub_4BC2A0 endp
+;initMono8BitLoopFloat endp
 
-sub_4BC2D0: ;SUBROUTINE
+;Opens a stream, mono, 8 bits, turned into floats when read: fills the source record and gives the routine that reads it, which fetches the pieces through nextStreamBlockRoutine. eax = source record, stack: not used, where the read routine goes, a place that gets 0 (no routine for the position). Returns the size of the record
+initMono8BitStreamFloat: ;SUBROUTINE
 	mov ecx, [esp+8]
 	mov edx, [esp+0Ch]
 	xor ebx, ebx
 	mov dword [edx], 0
 	xor edx, edx
-	call sub_4C21CC
+	call initPcmStreamFloat
 	ret 0Ch
-;sub_4BC2D0 endp
+;initMono8BitStreamFloat endp
 
-sub_4BC2F0: ;SUBROUTINE
+;Opens a sample that plays once, stereo, 8 bits, turned into floats when read: fills the source record and gives the routine that reads it. eax = source record, edx = data, ebx = length in samples, stack: not used, where the read routine goes, where the routine that tells the position goes. Returns the size of the record
+initStereo8BitSampleFloat: ;SUBROUTINE
 	push esi
 	mov ecx, [esp+10h]
 	push ecx
@@ -221088,12 +221626,13 @@ sub_4BC2F0: ;SUBROUTINE
 	push esi
 	push 1
 	xor ecx, ecx
-	call sub_4C1F6C
+	call initPcmSampleFloat
 	pop esi
 	ret 0Ch
-;sub_4BC2F0 endp
+;initStereo8BitSampleFloat endp
 
-sub_4BC310: ;SUBROUTINE
+;Opens a sample that repeats, stereo, 8 bits, turned into floats when read: fills the source record and gives the routine that reads it. eax = source record, edx = data, ecx = first sample of the loop, stack: last sample of the loop, where the read routine goes, a place that gets 0 (no routine for the position). Returns the size of the record
+initStereo8BitLoopFloat: ;SUBROUTINE
 	push esi
 	mov ebx, ecx
 	mov ecx, [esp+8]
@@ -221103,34 +221642,37 @@ sub_4BC310: ;SUBROUTINE
 	push esi
 	push 1
 	push 0
-	call sub_4C2040
+	call initPcmLoopFloat
 	pop esi
 	ret 0Ch
-;sub_4BC310 endp
+;initStereo8BitLoopFloat endp
 
-sub_4BC340: ;SUBROUTINE
+;Opens a stream, stereo, 8 bits, turned into floats when read: fills the source record and gives the routine that reads it, which fetches the pieces through nextStreamBlockRoutine. eax = source record, stack: not used, where the read routine goes, a place that gets 0 (no routine for the position). Returns the size of the record
+initStereo8BitStreamFloat: ;SUBROUTINE
 	mov ecx, [esp+8]
 	mov edx, [esp+0Ch]
 	mov ebx, 1
 	mov dword [edx], 0
 	xor edx, edx
-	call sub_4C21CC
+	call initPcmStreamFloat
 	ret 0Ch
-;sub_4BC340 endp
+;initStereo8BitStreamFloat endp
 
-sub_4BC360: ;SUBROUTINE
+;Opens a sample that plays once, mono, 16 bits, read as they are for the MMX mixer: fills the source record and gives the routine that reads it. eax = source record, edx = data, ebx = length in samples, stack: not used, where the read routine goes, where the routine that tells the position goes. Returns the size of the record
+initMono16BitSampleMmx: ;SUBROUTINE
 	push esi
 	mov ecx, [esp+10h]
 	push ecx
 	mov esi, [esp+10h]
 	push esi
 	mov ecx, 2
-	call sub_4C1C38
+	call initPcmSampleMmx
 	pop esi
 	ret 0Ch
-;sub_4BC360 endp
+;initMono16BitSampleMmx endp
 
-sub_4BC380: ;SUBROUTINE
+;Opens a sample that repeats, mono, 16 bits, read as they are for the MMX mixer: fills the source record and gives the routine that reads it. eax = source record, edx = data, ecx = first sample of the loop, stack: last sample of the loop, where the read routine goes, a place that gets 0 (no routine for the position). Returns the size of the record
+initMono16BitLoopMmx: ;SUBROUTINE
 	push esi
 	mov ebx, ecx
 	mov ecx, [esp+8]
@@ -221139,33 +221681,36 @@ sub_4BC380: ;SUBROUTINE
 	mov esi, [esp+0Ch]
 	push esi
 	push 2
-	call sub_4C1D04
+	call initPcmLoopMmx
 	pop esi
 	ret 0Ch
-;sub_4BC380 endp
+;initMono16BitLoopMmx endp
 
-sub_4BC3B0: ;SUBROUTINE
+;Opens a stream, mono, 16 bits, read as they are for the MMX mixer: fills the source record and gives the routine that reads it, which fetches the pieces through nextStreamBlockRoutine. eax = source record, stack: not used, where the read routine goes, a place that gets 0 (no routine for the position). Returns the size of the record
+initMono16BitStreamMmx: ;SUBROUTINE
 	mov ebx, [esp+8]
 	mov edx, [esp+0Ch]
 	mov dword [edx], 0
 	mov edx, 2
-	call sub_4C1E5C
+	call initPcmStreamMmx
 	ret 0Ch
-;sub_4BC3B0 endp
+;initMono16BitStreamMmx endp
 
-sub_4BC3D0: ;SUBROUTINE
+;Opens a sample that plays once, stereo, 16 bits, read as they are for the MMX mixer: fills the source record and gives the routine that reads it. eax = source record, edx = data, ebx = length in samples, stack: not used, where the read routine goes, where the routine that tells the position goes. Returns the size of the record
+initStereo16BitSampleMmx: ;SUBROUTINE
 	push esi
 	mov ecx, [esp+10h]
 	push ecx
 	mov esi, [esp+10h]
 	push esi
 	mov ecx, 4
-	call sub_4C1C38
+	call initPcmSampleMmx
 	pop esi
 	ret 0Ch
-;sub_4BC3D0 endp
+;initStereo16BitSampleMmx endp
 
-sub_4BC3F0: ;SUBROUTINE
+;Opens a sample that repeats, stereo, 16 bits, read as they are for the MMX mixer: fills the source record and gives the routine that reads it. eax = source record, edx = data, ecx = first sample of the loop, stack: last sample of the loop, where the read routine goes, a place that gets 0 (no routine for the position). Returns the size of the record
+initStereo16BitLoopMmx: ;SUBROUTINE
 	push esi
 	mov ebx, ecx
 	mov ecx, [esp+8]
@@ -221174,21 +221719,23 @@ sub_4BC3F0: ;SUBROUTINE
 	mov esi, [esp+0Ch]
 	push esi
 	push 4
-	call sub_4C1D04
+	call initPcmLoopMmx
 	pop esi
 	ret 0Ch
-;sub_4BC3F0 endp
+;initStereo16BitLoopMmx endp
 
-sub_4BC420: ;SUBROUTINE
+;Opens a stream, stereo, 16 bits, read as they are for the MMX mixer: fills the source record and gives the routine that reads it, which fetches the pieces through nextStreamBlockRoutine. eax = source record, stack: not used, where the read routine goes, a place that gets 0 (no routine for the position). Returns the size of the record
+initStereo16BitStreamMmx: ;SUBROUTINE
 	mov ebx, [esp+8]
 	mov edx, [esp+0Ch]
 	mov dword [edx], 0
 	mov edx, 4
-	call sub_4C1E5C
+	call initPcmStreamMmx
 	ret 0Ch
-;sub_4BC420 endp
+;initStereo16BitStreamMmx endp
 
-sub_4BC440: ;SUBROUTINE
+;Opens a sample that plays once, mono, 16 bits, turned into floats when read: fills the source record and gives the routine that reads it. eax = source record, edx = data, ebx = length in samples, stack: not used, where the read routine goes, where the routine that tells the position goes. Returns the size of the record
+initMono16BitSampleFloat: ;SUBROUTINE
 	push esi
 	mov ecx, [esp+10h]
 	push ecx
@@ -221196,12 +221743,13 @@ sub_4BC440: ;SUBROUTINE
 	push esi
 	push 0
 	mov ecx, 1
-	call sub_4C1F6C
+	call initPcmSampleFloat
 	pop esi
 	ret 0Ch
-;sub_4BC440 endp
+;initMono16BitSampleFloat endp
 
-sub_4BC460: ;SUBROUTINE
+;Opens a sample that repeats, mono, 16 bits, turned into floats when read: fills the source record and gives the routine that reads it. eax = source record, edx = data, ecx = first sample of the loop, stack: last sample of the loop, where the read routine goes, a place that gets 0 (no routine for the position). Returns the size of the record
+initMono16BitLoopFloat: ;SUBROUTINE
 	push esi
 	mov ebx, ecx
 	mov ecx, [esp+8]
@@ -221211,22 +221759,24 @@ sub_4BC460: ;SUBROUTINE
 	push esi
 	push 0
 	push 1
-	call sub_4C2040
+	call initPcmLoopFloat
 	pop esi
 	ret 0Ch
-;sub_4BC460 endp
+;initMono16BitLoopFloat endp
 
-sub_4BC490: ;SUBROUTINE
+;Opens a stream, mono, 16 bits, turned into floats when read: fills the source record and gives the routine that reads it, which fetches the pieces through nextStreamBlockRoutine. eax = source record, stack: not used, where the read routine goes, a place that gets 0 (no routine for the position). Returns the size of the record
+initMono16BitStreamFloat: ;SUBROUTINE
 	mov ecx, [esp+8]
 	mov edx, [esp+0Ch]
 	xor ebx, ebx
 	mov dword [edx], 0
 	mov edx, 1
-	call sub_4C21CC
+	call initPcmStreamFloat
 	ret 0Ch
-;sub_4BC490 endp
+;initMono16BitStreamFloat endp
 
-sub_4BC4B0: ;SUBROUTINE
+;Opens a sample that plays once, stereo, 16 bits, turned into floats when read: fills the source record and gives the routine that reads it. eax = source record, edx = data, ebx = length in samples, stack: not used, where the read routine goes, where the routine that tells the position goes. Returns the size of the record
+initStereo16BitSampleFloat: ;SUBROUTINE
 	push esi
 	mov ecx, [esp+10h]
 	push ecx
@@ -221234,12 +221784,13 @@ sub_4BC4B0: ;SUBROUTINE
 	push esi
 	push 1
 	mov ecx, 1
-	call sub_4C1F6C
+	call initPcmSampleFloat
 	pop esi
 	ret 0Ch
-;sub_4BC4B0 endp
+;initStereo16BitSampleFloat endp
 
-sub_4BC4D0: ;SUBROUTINE
+;Opens a sample that repeats, stereo, 16 bits, turned into floats when read: fills the source record and gives the routine that reads it. eax = source record, edx = data, ecx = first sample of the loop, stack: last sample of the loop, where the read routine goes, a place that gets 0 (no routine for the position). Returns the size of the record
+initStereo16BitLoopFloat: ;SUBROUTINE
 	push esi
 	mov ebx, ecx
 	mov ecx, [esp+8]
@@ -221249,27 +221800,30 @@ sub_4BC4D0: ;SUBROUTINE
 	push esi
 	push 1
 	push 1
-	call sub_4C2040
+	call initPcmLoopFloat
 	pop esi
 	ret 0Ch
-;sub_4BC4D0 endp
+;initStereo16BitLoopFloat endp
 
-sub_4BC500: ;SUBROUTINE
+;Opens a stream, stereo, 16 bits, turned into floats when read: fills the source record and gives the routine that reads it, which fetches the pieces through nextStreamBlockRoutine. eax = source record, stack: not used, where the read routine goes, a place that gets 0 (no routine for the position). Returns the size of the record
+initStereo16BitStreamFloat: ;SUBROUTINE
 	mov ecx, [esp+8]
 	mov edx, [esp+0Ch]
 	mov ebx, 1
 	mov dword [edx], 0
 	mov edx, ebx
-	call sub_4C21CC
+	call initPcmStreamFloat
 	ret 0Ch
-;sub_4BC500 endp
+;initStereo16BitStreamFloat endp
 
-sub_4BC520: ;SUBROUTINE
+;Returns how many samples of a mono ADPCM source have been decoded (+18h). eax = source record
+getMonoAdpcmPositionMmx: ;SUBROUTINE
 	mov eax, [eax+18h]
 	ret
-;sub_4BC520 endp
+;getMonoAdpcmPositionMmx endp
 
-sub_4BC524: ;SUBROUTINE
+;Decodes the next samples of a mono ADPCM sample that plays once to samples of 16 bits, silence after its last block. What is left of the last block of 28 is kept for the next call (+1Ch, +1Eh). eax = source record, edx = number of samples, ebx = address of the destination address, returns -1 when the last block had been decoded before (samples kept from it are not played), otherwise 0
+readMonoAdpcmSampleMmx: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -221389,7 +221943,7 @@ loc_4BC5F2:
 	add edx, eax
 	push ebx
 	mov [ebx+8], edx
-	call sub_4C2200
+	call decodeMonoAdpcm16Bit
 	add [ebx+18h], edi
 	mov eax, [ebx]
 	mov edx, [ebx+18h]
@@ -221467,9 +222021,10 @@ loc_4BC683:
 	pop esi
 	pop ecx
 	ret
-;sub_4BC524 endp
+;readMonoAdpcmSampleMmx endp
 
-sub_4BC6A8: ;SUBROUTINE
+;Opens a sample that plays once, mono, packing 7 (ADPCM), decoded to samples of 16 bits: fills the source record and gives the routine that reads it. eax = source record, edx = data, ebx = length in samples, stack: not used, where the read routine goes, where the routine that tells the position goes. Returns the size of the record
+initMonoAdpcmSampleMmx: ;SUBROUTINE
 	mov dword [eax+18h], 0
 	mov word [eax+1Ch], 0
 	mov word [eax+6], 0
@@ -221477,14 +222032,15 @@ sub_4BC6A8: ;SUBROUTINE
 	mov [eax+10h], edx
 	mov [eax+14h], ebx
 	mov eax, [esp+8]
-	mov dword [eax], sub_4BC524
+	mov dword [eax], readMonoAdpcmSampleMmx
 	mov eax, [esp+0Ch]
-	mov dword [eax], sub_4BC520
+	mov dword [eax], getMonoAdpcmPositionMmx
 	mov eax, 54h
 	ret 0Ch
-;sub_4BC6A8 endp
+;initMonoAdpcmSampleMmx endp
 
-sub_4BC6F0: ;SUBROUTINE
+;Takes decoded mono samples (samples of 16 bits) that were kept and moves the rest to the front. eax = number of kept samples, edx = kept samples, ebx = number wanted, ecx = address of the destination address, which moves on. Returns how many were taken
+takeMonoKeptSamplesMmx: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -221539,9 +222095,10 @@ loc_4BC748:
 	pop edi
 	pop esi
 	ret
-;sub_4BC6F0 endp
+;takeMonoKeptSamplesMmx endp
 
-sub_4BC758: ;SUBROUTINE
+;Decodes the next samples of a mono ADPCM sample inside its loop to samples of 16 bits. At the end of the loop (+20h) it goes back to the block with the start (+1Ch) and the predictor saved for it (+94h, +96h). eax = source record, edx = number of samples, ebx = address of the destination address, returns 0
+readMonoAdpcmLoopMmx: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -221575,7 +222132,7 @@ loc_4BC776:
 	add edx, eax
 	push esi
 	mov [esi+8], edx
-	call sub_4C2200
+	call decodeMonoAdpcm16Bit
 	mov edx, [esi+18h]
 	sub edi, 1Ch
 	add edx, 1Ch
@@ -221605,7 +222162,7 @@ loc_4BC7D9:
 	mov eax, [esi+22h]
 	mov edx, ebp
 	sar eax, 10h
-	call sub_4BC6F0
+	call takeMonoKeptSamplesMmx
 	mov bx, [esi+24h]
 	sub ebx, eax
 	sub edi, eax
@@ -221626,7 +222183,7 @@ loc_4BC7FA:
 	add edx, eax
 	push esi
 	mov [esi+8], edx
-	call sub_4C2200
+	call decodeMonoAdpcm16Bit
 	add dword [esi+18h], 1Ch
 	mov bx, [esi+20h]
 	mov ax, [esi+18h]
@@ -221667,7 +222224,7 @@ loc_4BC7FA:
 	mov [esi+8], edx
 	push esi
 	mov [esi+0Ch], eax
-	call sub_4C2200
+	call decodeMonoAdpcm16Bit
 	mov ebx, [esi+18h]
 	add ebx, 1Ch
 	mov edx, [esi+1Ch]
@@ -221729,9 +222286,10 @@ loc_4BC90E:
 	pop esi
 	pop ecx
 	ret
-;sub_4BC758 endp
+;readMonoAdpcmLoopMmx endp
 
-sub_4BC940: ;SUBROUTINE
+;Decodes the next samples of a mono ADPCM sample that repeats, up to the block with the start of its loop, to samples of 16 bits. There it saves the predictor (+94h, +96h) and hands over to readMonoAdpcmLoopMmx. eax = source record, edx = number of samples, ebx = address of the destination address, returns 0
+readMonoAdpcmBeforeLoopMmx: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -221843,7 +222401,7 @@ loc_4BCA0A:
 	add edx, eax
 	push esi
 	mov [esi+8], edx
-	call sub_4C2200
+	call decodeMonoAdpcm16Bit
 	add esp, 4
 	mov ecx, [esi+18h]
 	mov eax, [esi]
@@ -221880,13 +222438,13 @@ loc_4BCA60:
 	mov [esi+96h], ax
 	mov eax, [esi+98h]
 	mov ecx, [esp+4]
-	mov dword [eax], sub_4BC758
+	mov dword [eax], readMonoAdpcmLoopMmx
 	test ecx, ecx
 	jle loc_4BCABB
 	lea ebx, [esi+0Ch]
 	mov edx, ecx
 	mov eax, esi
-	call sub_4BC758
+	call readMonoAdpcmLoopMmx
 
 loc_4BCABB:
 	xor eax, eax
@@ -221915,9 +222473,10 @@ loc_4BCACC:
 	add edx, 2
 	mov [esp+8], ecx
 	jmp loc_4BCA60
-;sub_4BC940 endp
+;readMonoAdpcmBeforeLoopMmx endp
 
-sub_4BCAF8: ;SUBROUTINE
+;Opens a sample that repeats, mono, packing 7 (ADPCM), decoded to samples of 16 bits: fills the source record and gives the routine that reads it. eax = source record, edx = data, ecx = first sample of the loop, stack: last sample of the loop, where the read routine goes, a place that gets 0 (no routine for the position). Returns the size of the record
+initMonoAdpcmLoopMmx: ;SUBROUTINE
 	mov dword [eax+18h], 0
 	mov word [eax+24h], 0
 	mov word [eax+6], 0
@@ -221930,13 +222489,14 @@ sub_4BCAF8: ;SUBROUTINE
 	mov edx, [esp+8]
 	mov [eax+98h], edx
 	mov eax, [esp+0Ch]
-	mov dword [edx], sub_4BC940
+	mov dword [edx], readMonoAdpcmBeforeLoopMmx
 	mov dword [eax], 0
 	mov eax, 9Ch
 	ret 0Ch
-;sub_4BCAF8 endp
+;initMonoAdpcmLoopMmx endp
 
-sub_4BCB50: ;SUBROUTINE
+;Decodes the next samples of a mono ADPCM stream to samples of 16 bits. Gets the next piece from nextStreamBlockRoutine, its first 8 bytes hold the predictor, and gives silence when there is none. eax = source record, edx = number of samples, ebx = address of the destination address, returns -1 when the stream had ended before, otherwise 0
+readMonoAdpcmStreamMmx: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -221997,7 +222557,7 @@ loc_4BCBD8:
 	add edx, eax
 	push esi
 	mov [esi+8], edx
-	call sub_4C2200
+	call decodeMonoAdpcm16Bit
 	add esp, 4
 	mov edx, [esi+18h]
 	mov eax, [esp+10h]
@@ -222036,7 +222596,7 @@ loc_4BCC39:
 	mov eax, [esi+1Ah]
 	mov ebx, edi
 	sar eax, 10h
-	call sub_4BC6F0
+	call takeMonoKeptSamplesMmx
 	mov [esp+10h], eax
 	mov bx, [esi+1Ch]
 	sub ebx, [esp+10h]
@@ -222059,7 +222619,7 @@ loc_4BCC62:
 	add edx, eax
 	push esi
 	mov [esi+8], edx
-	call sub_4C2200
+	call decodeMonoAdpcm16Bit
 	mov ebx, [esi+18h]
 	add ebx, 1Ch
 	mov edx, [esi+14h]
@@ -222078,7 +222638,7 @@ loc_4BCC62:
 loc_4BCCB7:
 	mov eax, [esp+0Ch]
 	mov edx, ebp
-	call dword [dword_4DCFDC]
+	call dword [nextStreamBlockRoutine]
 	mov ebx, [esi+10h]
 	test ebx, ebx
 	jz loc_4BCCEE
@@ -222126,9 +222686,10 @@ loc_4BCD0B:
 	pop edi
 	pop esi
 	ret
-;sub_4BCB50 endp
+;readMonoAdpcmStreamMmx endp
 
-sub_4BCD40: ;SUBROUTINE
+;Opens a stream, mono, packing 7 (ADPCM), decoded to samples of 16 bits: fills the source record and gives the routine that reads it, which fetches the pieces through nextStreamBlockRoutine. eax = source record, stack: not used, where the read routine goes, a place that gets 0 (no routine for the position). Returns the size of the record
+initMonoAdpcmStreamMmx: ;SUBROUTINE
 	mov dword [eax+10h], 1
 	mov dword [eax+18h], 0
 	mov word [eax+1Ch], 0
@@ -222136,19 +222697,21 @@ sub_4BCD40: ;SUBROUTINE
 	mov word [eax+4], 0
 	mov [eax+14h], ebx
 	mov eax, [esp+8]
-	mov dword [eax], sub_4BCB50
+	mov dword [eax], readMonoAdpcmStreamMmx
 	mov eax, [esp+0Ch]
 	mov dword [eax], 0
 	mov eax, 54h
 	ret 0Ch
-;sub_4BCD40 endp
+;initMonoAdpcmStreamMmx endp
 
-sub_4BCD80: ;SUBROUTINE
+;Returns how many samples of a stereo ADPCM source have been decoded (+1Ch). eax = source record
+getStereoAdpcmPositionMmx: ;SUBROUTINE
 	mov eax, [eax+1Ch]
 	ret
-;sub_4BCD80 endp
+;getStereoAdpcmPositionMmx endp
 
-sub_4BCD84: ;SUBROUTINE
+;Decodes the next samples of a stereo ADPCM sample that plays once to samples of 16 bits, silence after its last block. What is left of the last block of 28 is kept for the next call (+20h, +24h). eax = source record, edx = number of samples, ebx = address of the destination address, returns -1 when the last block had been decoded before (samples kept from it are not played), otherwise 0
+readStereoAdpcmSampleMmx: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -222276,7 +222839,7 @@ loc_4BCE6A:
 	add edx, eax
 	push ebx
 	mov [ebx+0Ch], edx
-	call sub_4C22F0
+	call decodeStereoAdpcm16Bit
 	add esp, 4
 	mov edx, [ebx+1Ch]
 	mov eax, [esp]
@@ -222375,9 +222938,10 @@ loc_4BCF2C:
 	pop esi
 	pop ecx
 	ret
-;sub_4BCD84 endp
+;readStereoAdpcmSampleMmx endp
 
-sub_4BCF54: ;SUBROUTINE
+;Opens a sample that plays once, stereo, packing 7 (ADPCM), decoded to samples of 16 bits: fills the source record and gives the routine that reads it. eax = source record, edx = data, ebx = length in samples, stack: not used, where the read routine goes, where the routine that tells the position goes. Returns the size of the record
+initStereoAdpcmSampleMmx: ;SUBROUTINE
 	mov dword [eax+1Ch], 0
 	mov word [eax+20h], 0
 	mov word [eax+6], 0
@@ -222387,14 +222951,15 @@ sub_4BCF54: ;SUBROUTINE
 	mov [eax+14h], edx
 	mov [eax+18h], ebx
 	mov eax, [esp+8]
-	mov dword [eax], sub_4BCD84
+	mov dword [eax], readStereoAdpcmSampleMmx
 	mov eax, [esp+0Ch]
-	mov dword [eax], sub_4BCD80
+	mov dword [eax], getStereoAdpcmPositionMmx
 	mov eax, 90h
 	ret 0Ch
-;sub_4BCF54 endp
+;initStereoAdpcmSampleMmx endp
 
-sub_4BCFA0: ;SUBROUTINE
+;Takes decoded stereo samples (samples of 16 bits) that were kept and moves the rest to the front. eax = number of kept samples, edx = kept samples, ebx = number wanted, ecx = address of the destination address, which moves on. Returns how many were taken
+takeStereoKeptSamplesMmx: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -222453,9 +223018,10 @@ loc_4BD00C:
 	pop edi
 	pop esi
 	ret
-;sub_4BCFA0 endp
+;takeStereoKeptSamplesMmx endp
 
-sub_4BD01C: ;SUBROUTINE
+;Decodes the next samples of a stereo ADPCM sample inside its loop to samples of 16 bits. At the end of the loop (+24h) it goes back to the block with the start (+20h) and the predictor saved for it (+108h to +10Eh). eax = source record, edx = number of samples, ebx = address of the destination address, returns 0
+readStereoAdpcmLoopMmx: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -222489,7 +223055,7 @@ loc_4BD03A:
 	add edx, eax
 	push esi
 	mov [esi+0Ch], edx
-	call sub_4C22F0
+	call decodeStereoAdpcm16Bit
 	mov eax, [esi+1Ch]
 	sub edi, 1Ch
 	add eax, 1Ch
@@ -222519,7 +223085,7 @@ loc_4BD0A5:
 	mov eax, [esi+26h]
 	mov edx, ebp
 	sar eax, 10h
-	call sub_4BCFA0
+	call takeStereoKeptSamplesMmx
 	mov bx, [esi+28h]
 	sub ebx, eax
 	sub edi, eax
@@ -222540,7 +223106,7 @@ loc_4BD0C6:
 	add edx, eax
 	push esi
 	mov [esi+0Ch], edx
-	call sub_4C22F0
+	call decodeStereoAdpcm16Bit
 	add dword [esi+1Ch], 1Ch
 	mov bx, [esi+24h]
 	mov ax, [esi+1Ch]
@@ -222585,7 +223151,7 @@ loc_4BD0C6:
 	mov [esi+0Ch], edx
 	push esi
 	mov [esi+10h], eax
-	call sub_4C22F0
+	call decodeStereoAdpcm16Bit
 	mov ebx, [esi+1Ch]
 	add ebx, 1Ch
 	mov edx, [esi+20h]
@@ -222659,9 +223225,10 @@ loc_4BD1FE:
 	pop esi
 	pop ecx
 	ret
-;sub_4BD01C endp
+;readStereoAdpcmLoopMmx endp
 
-sub_4BD24C: ;SUBROUTINE
+;Decodes the next samples of a stereo ADPCM sample that repeats, up to the block with the start of its loop, to samples of 16 bits. There it saves the predictor (+108h to +10Eh) and hands over to readStereoAdpcmLoopMmx. eax = source record, edx = number of samples, ebx = address of the destination address, returns 0
+readStereoAdpcmBeforeLoopMmx: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -222781,7 +223348,7 @@ loc_4BD33F:
 	add edx, eax
 	push esi
 	mov [esi+0Ch], edx
-	call sub_4C22F0
+	call decodeStereoAdpcm16Bit
 	add esp, 4
 	mov edi, [esi+1Ch]
 	add edi, [esp+4]
@@ -222820,13 +223387,13 @@ loc_4BD398:
 	mov ax, [esi+8]
 	mov [esi+10Eh], ax
 	mov eax, [esi+110h]
-	mov dword [eax], sub_4BD01C
+	mov dword [eax], readStereoAdpcmLoopMmx
 	test ebp, ebp
 	jle loc_4BD405
 	lea ebx, [esi+10h]
 	mov edx, ebp
 	mov eax, esi
-	call sub_4BD01C
+	call readStereoAdpcmLoopMmx
 
 loc_4BD405:
 	xor edx, edx
@@ -222864,9 +223431,10 @@ loc_4BD425:
 	mov [esp], edi
 	test eax, eax
 	jmp loc_4BD398
-;sub_4BD24C endp
+;readStereoAdpcmBeforeLoopMmx endp
 
-sub_4BD458: ;SUBROUTINE
+;Opens a sample that repeats, stereo, packing 7 (ADPCM), decoded to samples of 16 bits: fills the source record and gives the routine that reads it. eax = source record, edx = data, ecx = first sample of the loop, stack: last sample of the loop, where the read routine goes, a place that gets 0 (no routine for the position). Returns the size of the record
+initStereoAdpcmLoopMmx: ;SUBROUTINE
 	mov dword [eax+1Ch], 0
 	mov word [eax+28h], 0
 	mov word [eax+6], 0
@@ -222881,13 +223449,14 @@ sub_4BD458: ;SUBROUTINE
 	mov edx, [esp+8]
 	mov [eax+110h], edx
 	mov eax, [esp+0Ch]
-	mov dword [edx], sub_4BD24C
+	mov dword [edx], readStereoAdpcmBeforeLoopMmx
 	mov dword [eax], 0
 	mov eax, 114h
 	ret 0Ch
-;sub_4BD458 endp
+;initStereoAdpcmLoopMmx endp
 
-sub_4BD4B0: ;SUBROUTINE
+;Decodes the next samples of a stereo ADPCM stream to samples of 16 bits. Gets the next piece from nextStreamBlockRoutine, its first 8 bytes hold the predictor, and gives silence when there is none. eax = source record, edx = number of samples, ebx = address of the destination address, returns -1 when the stream had ended before, otherwise 0
+readStereoAdpcmStreamMmx: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -222929,7 +223498,7 @@ loc_4BD4E7:
 	add edx, eax
 	push esi
 	mov [esi+0Ch], edx
-	call sub_4C22F0
+	call decodeStereoAdpcm16Bit
 	mov ebx, [esi+1Ch]
 	sub edi, 1Ch
 	add ebx, 1Ch
@@ -222964,7 +223533,7 @@ loc_4BD559:
 	mov edx, [esp+0Ch]
 	mov eax, ebx
 	mov ebx, edi
-	call sub_4BCFA0
+	call takeStereoKeptSamplesMmx
 	mov edx, [esi+20h]
 	sub edx, eax
 	sub edi, eax
@@ -222984,7 +223553,7 @@ loc_4BD576:
 	add edx, eax
 	push esi
 	mov [esi+0Ch], edx
-	call sub_4C22F0
+	call decodeStereoAdpcm16Bit
 	mov eax, [esi+1Ch]
 	add eax, ebx
 	mov edx, [esi+18h]
@@ -223002,7 +223571,7 @@ loc_4BD576:
 loc_4BD5C1:
 	mov eax, [esp+8]
 	mov edx, ebp
-	call dword [dword_4DCFDC]
+	call dword [nextStreamBlockRoutine]
 	mov ebx, [esi+14h]
 	test ebx, ebx
 	jz loc_4BD608
@@ -223061,9 +223630,10 @@ loc_4BD62D:
 	pop edi
 	pop esi
 	ret
-;sub_4BD4B0 endp
+;readStereoAdpcmStreamMmx endp
 
-sub_4BD66C: ;SUBROUTINE
+;Opens a stream, stereo, packing 7 (ADPCM), decoded to samples of 16 bits: fills the source record and gives the routine that reads it, which fetches the pieces through nextStreamBlockRoutine. eax = source record, stack: not used, where the read routine goes, a place that gets 0 (no routine for the position). Returns the size of the record
+initStereoAdpcmStreamMmx: ;SUBROUTINE
 	mov dword [eax+14h], 1
 	mov dword [eax+1Ch], 0
 	mov dword [eax+20h], 0
@@ -223073,19 +223643,21 @@ sub_4BD66C: ;SUBROUTINE
 	mov word [eax+8], 0
 	mov [eax+18h], ebx
 	mov eax, [esp+8]
-	mov dword [eax], sub_4BD4B0
+	mov dword [eax], readStereoAdpcmStreamMmx
 	mov eax, [esp+0Ch]
 	mov dword [eax], 0
 	mov eax, 90h
 	ret 0Ch
-;sub_4BD66C endp
+;initStereoAdpcmStreamMmx endp
 
-sub_4BD6C0: ;SUBROUTINE
+;Returns how many samples of a mono ADPCM source have been decoded (+1Ch). eax = source record
+getMonoAdpcmPositionFloat: ;SUBROUTINE
 	mov eax, [eax+1Ch]
 	ret
-;sub_4BD6C0 endp
+;getMonoAdpcmPositionFloat endp
 
-sub_4BD6C4: ;SUBROUTINE
+;Decodes the next samples of a mono ADPCM sample that plays once to floats, silence after its last block. What is left of the last block of 28 is kept for the next call (+20h, +24h). eax = source record, edx = number of samples, ebx = address of the destination address, returns -1 when the last block had been decoded before (samples kept from it are not played), otherwise 0
+readMonoAdpcmSampleFloat: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -223207,7 +223779,7 @@ loc_4BD78B:
 	add edx, eax
 	push ebx
 	mov [ebx+0Ch], edx
-	call sub_4C2580
+	call decodeMonoAdpcmFloat
 	mov edx, [ebx+1Ch]
 	add edx, ebp
 	mov eax, [ebx]
@@ -223286,9 +223858,10 @@ loc_4BD825:
 	pop esi
 	pop ecx
 	ret
-;sub_4BD6C4 endp
+;readMonoAdpcmSampleFloat endp
 
-sub_4BD848: ;SUBROUTINE
+;Opens a sample that plays once, mono, packing 7 (ADPCM), decoded to floats: fills the source record and gives the routine that reads it. eax = source record, edx = data, ebx = length in samples, stack: not used, where the read routine goes, where the routine that tells the position goes. Returns the size of the record
+initMonoAdpcmSampleFloat: ;SUBROUTINE
 	mov dword [eax+1Ch], 0
 	mov dword [eax+20h], 0
 	mov dword [eax+4], 0
@@ -223296,14 +223869,15 @@ sub_4BD848: ;SUBROUTINE
 	mov [eax+14h], edx
 	mov [eax+18h], ebx
 	mov eax, [esp+8]
-	mov dword [eax], sub_4BD6C4
+	mov dword [eax], readMonoAdpcmSampleFloat
 	mov eax, [esp+0Ch]
-	mov dword [eax], sub_4BD6C0
+	mov dword [eax], getMonoAdpcmPositionFloat
 	mov eax, 90h
 	ret 0Ch
-;sub_4BD848 endp
+;initMonoAdpcmSampleFloat endp
 
-sub_4BD890: ;SUBROUTINE
+;Takes decoded mono samples (floats) that were kept and moves the rest to the front. eax = number of kept samples, edx = kept samples, ebx = number wanted, ecx = address of the destination address, which moves on. Returns how many were taken
+takeMonoKeptSamplesFloat: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -223356,9 +223930,10 @@ loc_4BD8E0:
 	pop edi
 	pop esi
 	ret
-;sub_4BD890 endp
+;takeMonoKeptSamplesFloat endp
 
-sub_4BD8EC: ;SUBROUTINE
+;Decodes the next samples of a mono ADPCM sample inside its loop to floats. At the end of the loop (+24h) it goes back to the block with the start (+20h) and the predictor saved for it (+108h, +10Ch). eax = source record, edx = number of samples, ebx = address of the destination address, returns 0
+readMonoAdpcmLoopFloat: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -223393,7 +223968,7 @@ loc_4BD90A:
 	add edx, eax
 	push esi
 	mov [esi+0Ch], edx
-	call sub_4C2580
+	call decodeMonoAdpcmFloat
 	mov eax, [esi+1Ch]
 	sub edi, 1Ch
 	add eax, 1Ch
@@ -223422,7 +223997,7 @@ loc_4BD971:
 	mov ebx, edi
 	mov edx, ebp
 	mov ecx, [esp+74h]
-	call sub_4BD890
+	call takeMonoKeptSamplesFloat
 	mov edx, [esi+28h]
 	sub edx, eax
 	sub edi, eax
@@ -223443,7 +224018,7 @@ loc_4BD98C:
 	add edx, eax
 	push esi
 	mov [esi+0Ch], edx
-	call sub_4C2580
+	call decodeMonoAdpcmFloat
 	mov edx, [esi+1Ch]
 	add edx, 1Ch
 	mov ecx, [esi+24h]
@@ -223485,7 +224060,7 @@ loc_4BD98C:
 	mov [esi+0Ch], edx
 	push esi
 	mov [esi+10h], eax
-	call sub_4C2580
+	call decodeMonoAdpcmFloat
 	mov edx, [esi+1Ch]
 	add edx, 1Ch
 	mov ecx, [esi+20h]
@@ -223543,9 +224118,10 @@ loc_4BDA8B:
 	pop esi
 	pop ecx
 	ret
-;sub_4BD8EC endp
+;readMonoAdpcmLoopFloat endp
 
-sub_4BDAB8: ;SUBROUTINE
+;Decodes the next samples of a mono ADPCM sample that repeats, up to the block with the start of its loop, to floats. There it saves the predictor (+108h, +10Ch) and hands over to readMonoAdpcmLoopFloat. eax = source record, edx = number of samples, ebx = address of the destination address, returns 0
+readMonoAdpcmBeforeLoopFloat: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -223662,7 +224238,7 @@ loc_4BDB89:
 	add edx, eax
 	push esi
 	mov [esi+0Ch], edx
-	call sub_4C2580
+	call decodeMonoAdpcmFloat
 	add esp, 4
 	mov ecx, [esi+1Ch]
 	mov eax, [esp]
@@ -223700,13 +224276,13 @@ loc_4BDBE4:
 	fstp dword [esi+108h]
 	mov edx, [esi+8]
 	mov [esi+10Ch], edx
-	mov dword [eax], sub_4BD8EC
+	mov dword [eax], readMonoAdpcmLoopFloat
 	test ebp, ebp
 	jle loc_4BDC39
 	lea ebx, [esi+10h]
 	mov edx, ebp
 	mov eax, esi
-	call sub_4BD8EC
+	call readMonoAdpcmLoopFloat
 
 loc_4BDC39:
 	xor eax, eax
@@ -223740,9 +224316,10 @@ loc_4BDC55:
 	fstp dword [edi+2Ch]
 	test eax, eax
 	jmp loc_4BDBE4
-;sub_4BDAB8 endp
+;readMonoAdpcmBeforeLoopFloat endp
 
-sub_4BDC7C: ;SUBROUTINE
+;Opens a sample that repeats, mono, packing 7 (ADPCM), decoded to floats: fills the source record and gives the routine that reads it. eax = source record, edx = data, ecx = first sample of the loop, stack: last sample of the loop, where the read routine goes, a place that gets 0 (no routine for the position). Returns the size of the record
+initMonoAdpcmLoopFloat: ;SUBROUTINE
 	mov dword [eax+1Ch], 0
 	mov dword [eax+28h], 0
 	mov dword [eax+4], 0
@@ -223755,13 +224332,14 @@ sub_4BDC7C: ;SUBROUTINE
 	mov edx, [esp+8]
 	mov [eax+110h], edx
 	mov eax, [esp+0Ch]
-	mov dword [edx], sub_4BDAB8
+	mov dword [edx], readMonoAdpcmBeforeLoopFloat
 	mov dword [eax], 0
 	mov eax, 114h
 	ret 0Ch
-;sub_4BDC7C endp
+;initMonoAdpcmLoopFloat endp
 
-sub_4BDCD0: ;SUBROUTINE
+;Decodes the next samples of a mono ADPCM stream to floats. Gets the next piece from nextStreamBlockRoutine, its first 8 bytes hold the predictor, and gives silence when there is none. eax = source record, edx = number of samples, ebx = address of the destination address, returns -1 when the stream had ended before, otherwise 0
+readMonoAdpcmStreamFloat: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -223819,7 +224397,7 @@ loc_4BDD4C:
 	add edx, eax
 	push esi
 	mov [esi+0Ch], edx
-	call sub_4C2580
+	call decodeMonoAdpcmFloat
 	mov edx, [esi+1Ch]
 	sub edi, ebx
 	add edx, ebx
@@ -223856,7 +224434,7 @@ loc_4BDDA5:
 	mov eax, ebx
 	mov ecx, ebp
 	mov ebx, edi
-	call sub_4BD890
+	call takeMonoKeptSamplesFloat
 	mov ecx, [esi+20h]
 	sub ecx, eax
 	sub edi, eax
@@ -223878,7 +224456,7 @@ loc_4BDDC0:
 	add edx, eax
 	push esi
 	mov [esi+0Ch], edx
-	call sub_4C2580
+	call decodeMonoAdpcmFloat
 	mov edx, [esi+1Ch]
 	mov eax, 1Ch
 	add edx, 1Ch
@@ -223896,7 +224474,7 @@ loc_4BDDC0:
 loc_4BDE14:
 	mov edx, [esp+4]
 	mov eax, [esp+0Ch]
-	call dword [dword_4DCFDC]
+	call dword [nextStreamBlockRoutine]
 	mov eax, [esi+14h]
 	test eax, eax
 	jnz loc_4BDE46
@@ -223944,9 +224522,10 @@ loc_4BDE66:
 	pop edi
 	pop esi
 	ret
-;sub_4BDCD0 endp
+;readMonoAdpcmStreamFloat endp
 
-sub_4BDE94: ;SUBROUTINE
+;Prepares the state for reading a mono ADPCM stream (packing 7) as floats: no block yet (+14h is 1), position and kept samples 0, read routine readMonoAdpcmStreamFloat, no position routine (0). eax = state, ebx = length, stack = unused loop end, address for the read routine, address for the position routine. Returns the size of the state 90h
+initMonoAdpcmStreamFloat: ;SUBROUTINE
 	mov dword [eax+14h], 1
 	mov dword [eax+1Ch], 0
 	mov dword [eax+20h], 0
@@ -223954,19 +224533,21 @@ sub_4BDE94: ;SUBROUTINE
 	mov dword [eax+8], 0
 	mov [eax+18h], ebx
 	mov eax, [esp+8]
-	mov dword [eax], sub_4BDCD0
+	mov dword [eax], readMonoAdpcmStreamFloat
 	mov eax, [esp+0Ch]
 	mov dword [eax], 0
 	mov eax, 90h
 	ret 0Ch
-;sub_4BDE94 endp
+;initMonoAdpcmStreamFloat endp
 
-sub_4BDEE0: ;SUBROUTINE
+;Returns the position in frames (+24h) of a stereo ADPCM sound read by readStereoAdpcmSampleFloat, eax = state
+getStereoAdpcmPositionFloat: ;SUBROUTINE
 	mov eax, [eax+24h]
 	ret
-;sub_4BDEE0 endp
+;getStereoAdpcmPositionFloat endp
 
-sub_4BDEE4: ;SUBROUTINE
+;Reads frames of a stereo ADPCM sound (packing 7) that plays once, as float pairs: first the kept ones (+2Ch), then whole blocks of 28 decoded by decodeStereoAdpcmFloat, zeros after the last block, and keeps the frames that were decoded too many. eax = state, edx = frames, ebx = address of the output pointer. Returns 0, or -1 when the position is already at the end
+readStereoAdpcmSampleFloat: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -224091,7 +224672,7 @@ loc_4BDFB7:
 	add edx, eax
 	push ebx
 	mov [ebx+14h], edx
-	call sub_4C2668
+	call decodeStereoAdpcmFloat
 	mov edx, [ebx+24h]
 	add edx, edi
 	mov eax, [ebx]
@@ -224183,9 +224764,10 @@ loc_4BE066:
 	pop esi
 	pop ecx
 	ret
-;sub_4BDEE4 endp
+;readStereoAdpcmSampleFloat endp
 
-sub_4BE088: ;SUBROUTINE
+;Prepares the state for reading a stereo ADPCM sound once as floats with readStereoAdpcmSampleFloat. eax = state, edx = data, ebx = length in frames, stack = unused loop end, address for the read routine, address for the position routine. Returns the size of the state 104h
+initStereoAdpcmSampleFloat: ;SUBROUTINE
 	mov dword [eax+24h], 0
 	mov dword [eax+28h], 0
 	mov dword [eax+4], 0
@@ -224195,14 +224777,15 @@ sub_4BE088: ;SUBROUTINE
 	mov [eax+1Ch], edx
 	mov [eax+20h], ebx
 	mov eax, [esp+8]
-	mov dword [eax], sub_4BDEE4
+	mov dword [eax], readStereoAdpcmSampleFloat
 	mov eax, [esp+0Ch]
-	mov dword [eax], sub_4BDEE0
+	mov dword [eax], getStereoAdpcmPositionFloat
 	mov eax, 104h
 	ret 0Ch
-;sub_4BE088 endp
+;initStereoAdpcmSampleFloat endp
 
-sub_4BE0E0: ;SUBROUTINE
+;Copies frames (pairs of floats) from a buffer to the output, moves the output pointer on and moves the frames that are left to the start of the buffer. eax = frames in the buffer, edx = buffer, ebx = frames wanted, ecx = address of the output pointer. Returns the number copied
+takeStereoKeptSamplesFloat: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -224260,9 +224843,10 @@ loc_4BE144:
 	pop edi
 	pop esi
 	ret
-;sub_4BE0E0 endp
+;takeStereoKeptSamplesFloat endp
 
-sub_4BE150: ;SUBROUTINE
+;Reads frames of a looped stereo ADPCM sound as float pairs once the start of the loop was reached: at the loop end (+2Ch) it goes back to the block with the loop start (+28h) and takes the decoder samples kept for it (+1ECh). eax = state, edx = frames, ebx = address of the output pointer. Returns 0
+readStereoAdpcmLoopFloat: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -224296,7 +224880,7 @@ loc_4BE174:
 	add edx, eax
 	push esi
 	mov [esi+14h], edx
-	call sub_4C2668
+	call decodeStereoAdpcmFloat
 	mov eax, [esi+24h]
 	sub edi, 1Ch
 	add eax, 1Ch
@@ -224328,7 +224912,7 @@ loc_4BE1E5:
 	mov eax, [esi+2Eh]
 	mov edx, ebp
 	sar eax, 10h
-	call sub_4BE0E0
+	call takeStereoKeptSamplesFloat
 	mov bx, [esi+30h]
 	sub ebx, eax
 	sub edi, eax
@@ -224349,7 +224933,7 @@ loc_4BE209:
 	add edx, eax
 	push esi
 	mov [esi+14h], edx
-	call sub_4C2668
+	call decodeStereoAdpcmFloat
 	add dword [esi+24h], 1Ch
 	mov bx, [esi+2Ch]
 	mov ax, [esi+24h]
@@ -224394,7 +224978,7 @@ loc_4BE209:
 	mov [esi+14h], edx
 	push esi
 	mov [esi+18h], eax
-	call sub_4C2668
+	call decodeStereoAdpcmFloat
 	mov ebx, [esi+24h]
 	add ebx, 1Ch
 	mov edx, [esi+28h]
@@ -224456,9 +225040,10 @@ loc_4BE344:
 	inc edi
 	mov [esi+30h], cx
 	jmp loc_4BE1D0
-;sub_4BE150 endp
+;readStereoAdpcmLoopFloat endp
 
-sub_4BE37C: ;SUBROUTINE
+;Reads frames of a looped stereo ADPCM sound as float pairs up to the block with the loop start, there keeps the decoder samples (+1ECh) and puts readStereoAdpcmLoopFloat in its place as read routine. eax = state, edx = frames, ebx = address of the output pointer. Returns 0
+readStereoAdpcmBeforeLoopFloat: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -224578,7 +225163,7 @@ loc_4BE45A:
 	add edx, eax
 	push esi
 	mov [esi+14h], edx
-	call sub_4C2668
+	call decodeStereoAdpcmFloat
 	add esp, 4
 	mov ecx, [esi+24h]
 	mov eax, [esi]
@@ -224620,13 +225205,13 @@ loc_4BE4AC:
 	mov [esi+1F4h], edx
 	mov edx, [esi+10h]
 	mov [esi+1F8h], edx
-	mov dword [eax], sub_4BE150
+	mov dword [eax], readStereoAdpcmLoopFloat
 	test ecx, ecx
 	jle loc_4BE516
 	lea ebx, [esi+18h]
 	mov edx, ecx
 	mov eax, esi
-	call sub_4BE150
+	call readStereoAdpcmLoopFloat
 
 loc_4BE516:
 	xor edx, edx
@@ -224662,9 +225247,10 @@ loc_4BE529:
 	mov [esp+4], ecx
 	test eax, eax
 	jmp loc_4BE4AC
-;sub_4BE37C endp
+;readStereoAdpcmBeforeLoopFloat endp
 
-sub_4BE564: ;SUBROUTINE
+;Prepares the state for reading a looped stereo ADPCM sound as floats, starting with readStereoAdpcmBeforeLoopFloat. eax = state, edx = data, ebx = length, ecx = first frame of the loop, stack = last frame of the loop, address for the read routine, address for the position routine (set to 0). Returns the size of the state 200h
+initStereoAdpcmLoopFloat: ;SUBROUTINE
 	mov dword [eax+24h], 0
 	mov word [eax+30h], 0
 	mov dword [eax+4], 0
@@ -224679,13 +225265,14 @@ sub_4BE564: ;SUBROUTINE
 	mov edx, [esp+8]
 	mov [eax+1FCh], edx
 	mov eax, [esp+0Ch]
-	mov dword [edx], sub_4BE37C
+	mov dword [edx], readStereoAdpcmBeforeLoopFloat
 	mov dword [eax], 0
 	mov eax, 200h
 	ret 0Ch
-;sub_4BE564 endp
+;initStereoAdpcmLoopFloat endp
 
-sub_4BE5C0: ;SUBROUTINE
+;Reads frames of a stereo ADPCM stream as float pairs, asks nextStreamBlockRoutine for the next block at the end of one and takes the 4 first decoder samples from its 8 byte head, zeros when there is no block. eax = state, edx = frames, ebx = address of the output pointer. Returns 0, or -1 when the stream has no data (+1Ch is 0)
+readStereoAdpcmStreamFloat: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -224727,7 +225314,7 @@ loc_4BE5F7:
 	add edx, eax
 	push esi
 	mov [esi+14h], edx
-	call sub_4C2668
+	call decodeStereoAdpcmFloat
 	mov ebx, [esi+24h]
 	sub edi, 1Ch
 	add ebx, 1Ch
@@ -224762,7 +225349,7 @@ loc_4BE669:
 	mov edx, [esp+8]
 	mov eax, ebx
 	mov ebx, edi
-	call sub_4BE0E0
+	call takeStereoKeptSamplesFloat
 	mov edx, [esi+28h]
 	sub edx, eax
 	sub edi, eax
@@ -224782,7 +225369,7 @@ loc_4BE686:
 	add edx, eax
 	push esi
 	mov [esi+14h], edx
-	call sub_4C2668
+	call decodeStereoAdpcmFloat
 	mov eax, [esi+24h]
 	add eax, ebx
 	mov edx, [esi+20h]
@@ -224800,7 +225387,7 @@ loc_4BE686:
 loc_4BE6D1:
 	mov eax, [esp+0Ch]
 	mov edx, ebp
-	call dword [dword_4DCFDC]
+	call dword [nextStreamBlockRoutine]
 	mov ebx, [esi+1Ch]
 	test ebx, ebx
 	jz loc_4BE712
@@ -224860,9 +225447,10 @@ loc_4BE738:
 	pop edi
 	pop esi
 	ret
-;sub_4BE5C0 endp
+;readStereoAdpcmStreamFloat endp
 
-sub_4BE770: ;SUBROUTINE
+;Prepares the state for reading a stereo ADPCM stream as floats with readStereoAdpcmStreamFloat: no block yet (+1Ch is 1). eax = state, ebx = length, stack = unused loop end, address for the read routine, address for the position routine. Returns the size of the state 104h
+initStereoAdpcmStreamFloat: ;SUBROUTINE
 	mov dword [eax+1Ch], 1
 	mov dword [eax+24h], 0
 	mov dword [eax+28h], 0
@@ -224872,19 +225460,21 @@ sub_4BE770: ;SUBROUTINE
 	mov dword [eax+10h], 0
 	mov [eax+20h], ebx
 	mov eax, [esp+8]
-	mov dword [eax], sub_4BE5C0
+	mov dword [eax], readStereoAdpcmStreamFloat
 	mov eax, [esp+0Ch]
 	mov dword [eax], 0
 	mov eax, 104h
 	ret 0Ch
-;sub_4BE770 endp
+;initStereoAdpcmStreamFloat endp
 
-sub_4BE7C0: ;SUBROUTINE
+;Returns the position in samples (+0D4Ch) of a sound read by readLinearPredictionSampleMmx, eax = state
+getLinearPredictionPositionMmx: ;SUBROUTINE
 	mov eax, [eax+0D4Ch]
 	ret
-;sub_4BE7C0 endp
+;getLinearPredictionPositionMmx endp
 
-sub_4BE7C8: ;SUBROUTINE
+;Converts floats to which 12582912 was added to 16 bit samples: the low 17 bits of the float are the number, limited to 16 bits. eax = floats, edx = output, ebx = count
+convertBiasedFloatsTo16Bit: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -224925,9 +225515,10 @@ loc_4BE80B:
 loc_4BE80F:
 	mov eax, 8000h
 	jmp loc_4BE7FC
-;sub_4BE7C8 endp
+;convertBiasedFloatsTo16Bit endp
 
-sub_4BE818: ;SUBROUTINE
+;Reads samples of a mono sound packed with linear prediction (packing 8 or 9) that plays once, as 16 bit numbers, decodes blocks of 1B0h samples with decodeLinearPredictionBlock and writes zeros after the end. eax = state, edx = samples, ebx = address of the output pointer (not moved). Returns 0, or -1 when the position is already at the end
+readLinearPredictionSampleMmx: ;SUBROUTINE
 	push ecx
 	push edi
 	push ebp
@@ -224967,7 +225558,7 @@ loc_4BE86B:
 	mov edx, ecx
 	add eax, ebx
 	mov ebx, esi
-	call sub_4BE7C8
+	call convertBiasedFloatsTo16Bit
 	lea eax, [esi+esi]
 	add ecx, eax
 	mov eax, [edi+0D48h]
@@ -224983,7 +225574,7 @@ loc_4BE8B1:
 	mov edx, 1
 	mov eax, edi
 	mov esi, 1B0h
-	call sub_4C3400
+	call decodeLinearPredictionBlock
 	mov dword [edi+0D48h], 1B0h
 	cmp ebp, esi
 	jge loc_4BE8D2
@@ -224997,7 +225588,7 @@ loc_4BE8D2:
 	mov edx, ecx
 	add eax, ebx
 	mov ebx, esi
-	call sub_4BE7C8
+	call convertBiasedFloatsTo16Bit
 	lea eax, [esi+esi]
 	add ecx, eax
 	mov eax, [edi+0D48h]
@@ -225041,27 +225632,29 @@ loc_4BE938:
 	pop edi
 	pop ecx
 	ret
-;sub_4BE818 endp
+;readLinearPredictionSampleMmx endp
 
-sub_4BE944: ;SUBROUTINE
+;Starts the decoder (startLinearPredictionDecoder) and prepares the state for reading a sound packed with linear prediction once as 16 bit samples with readLinearPredictionSampleMmx. eax = state, edx = data, ebx = length in samples, stack = unused loop end, address for the read routine, address for the position routine. Returns the size of the state 0D50h
+initLinearPredictionSampleMmx: ;SUBROUTINE
 	push esi
 	mov esi, eax
 	mov eax, edx
 	mov edx, esi
-	call sub_4C3314
+	call startLinearPredictionDecoder
 	mov dword [esi+0D48h], 0
 	mov dword [esi+0D4Ch], 0
 	mov eax, [esp+0Ch]
 	mov [esi+0D44h], ebx
-	mov dword [eax], sub_4BE818
+	mov dword [eax], readLinearPredictionSampleMmx
 	mov eax, [esp+10h]
-	mov dword [eax], sub_4BE7C0
+	mov dword [eax], getLinearPredictionPositionMmx
 	mov eax, 0D50h
 	pop esi
 	ret 0Ch
-;sub_4BE944 endp
+;initLinearPredictionSampleMmx endp
 
-sub_4BE990: ;SUBROUTINE
+;Reads samples of a stream packed with linear prediction as 16 bit numbers, asks nextStreamBlockRoutine for the next block at the end of one: first byte 0 goes on with the decoder as it is, another value starts it again. Silence when there is no block. eax = state, edx = samples, ebx = address of the output pointer (not moved). Returns 0, or -1 when the stream has no data
+readLinearPredictionStreamMmx: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -225112,7 +225705,7 @@ loc_4BEA0C:
 	mov ebx, esi
 	add eax, edx
 	mov edx, ebp
-	call sub_4BE7C8
+	call convertBiasedFloatsTo16Bit
 	mov ebx, [ecx+0D4Ch]
 	add ebx, esi
 	lea eax, [esi+esi]
@@ -225146,7 +225739,7 @@ loc_4BEA5E:
 loc_4BEA6B:
 	mov edx, [esp+8]
 	mov eax, [esp]
-	call dword [dword_4DCFDC]
+	call dword [nextStreamBlockRoutine]
 	test eax, eax
 	jnz loc_4BEAA7
 	mov ebx, [ecx+0D44h]
@@ -225158,7 +225751,7 @@ loc_4BEA6B:
 	jz loc_4BEAD1
 	lea eax, [ebx+1]
 	mov edx, ecx
-	call sub_4C3314
+	call startLinearPredictionDecoder
 	mov dword [ecx+0D4Ch], 0
 	jmp loc_4BE9E1
 
@@ -225191,12 +225784,13 @@ loc_4BEAD1:
 loc_4BEAFD:
 	mov edx, 1
 	mov eax, ecx
-	call sub_4C3400
+	call decodeLinearPredictionBlock
 	mov dword [ecx+0D50h], 1B0h
 	jmp loc_4BE9EE
-;sub_4BE990 endp
+;readLinearPredictionStreamMmx endp
 
-sub_4BEB18: ;SUBROUTINE
+;Prepares the state for reading a stream packed with linear prediction as 16 bit samples with readLinearPredictionStreamMmx: no block yet (+0D44h is 1). eax = state, stack = unused loop end, address for the read routine, address for the position routine. Returns the size of the state 0D54h
+initLinearPredictionStreamMmx: ;SUBROUTINE
 	mov dword [eax+0D44h], 1
 	mov dword [eax+0D48h], 0
 	mov dword [eax+0D4Ch], 0
@@ -225204,17 +225798,19 @@ sub_4BEB18: ;SUBROUTINE
 	mov eax, [esp+0Ch]
 	mov dword [eax], 0
 	mov eax, [esp+8]
-	mov dword [eax], sub_4BE990
+	mov dword [eax], readLinearPredictionStreamMmx
 	mov eax, 0D54h
 	ret 0Ch
-;sub_4BEB18 endp
+;initLinearPredictionStreamMmx endp
 
-sub_4BEB60: ;SUBROUTINE
+;Returns the position in samples (+0D4Ch) of a sound read by readLinearPredictionSampleFloat, eax = state
+getLinearPredictionPositionFloat: ;SUBROUTINE
 	mov eax, [eax+0D4Ch]
 	ret
-;sub_4BEB60 endp
+;getLinearPredictionPositionFloat endp
 
-sub_4BEB68: ;SUBROUTINE
+;Copies floats, eax = from, edx = to, ebx = count
+copyFloats: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	xor eax, eax
@@ -225233,9 +225829,10 @@ loc_4BEB71:
 loc_4BEB84:
 	pop ecx
 	ret
-;sub_4BEB68 endp
+;copyFloats endp
 
-sub_4BEB88: ;SUBROUTINE
+;Reads samples of a mono sound packed with linear prediction (packing 8 or 9) that plays once, as floats, decodes blocks of 1B0h samples with decodeLinearPredictionBlock and writes zeros after the end. eax = state, edx = samples, ebx = address of the output pointer (not moved). Returns 0, or -1 when the position is already at the end
+readLinearPredictionSampleFloat: ;SUBROUTINE
 	push ecx
 	push edi
 	push ebp
@@ -225275,7 +225872,7 @@ loc_4BEBDB:
 	mov edx, ecx
 	add eax, ebx
 	mov ebx, esi
-	call sub_4BEB68
+	call copyFloats
 	lea eax, 0[esi*4]
 	add ecx, eax
 	mov eax, [edi+0D48h]
@@ -225291,7 +225888,7 @@ loc_4BEC25:
 	mov eax, edi
 	xor edx, edx
 	mov esi, 1B0h
-	call sub_4C3400
+	call decodeLinearPredictionBlock
 	mov dword [edi+0D48h], 1B0h
 	cmp ebp, esi
 	jge loc_4BEC43
@@ -225305,7 +225902,7 @@ loc_4BEC43:
 	mov edx, ecx
 	add eax, ebx
 	mov ebx, esi
-	call sub_4BEB68
+	call copyFloats
 	lea eax, 0[esi*4]
 	add ecx, eax
 	mov eax, [edi+0D48h]
@@ -225348,27 +225945,29 @@ loc_4BECAF:
 	pop edi
 	pop ecx
 	ret
-;sub_4BEB88 endp
+;readLinearPredictionSampleFloat endp
 
-sub_4BECB8: ;SUBROUTINE
+;Starts the decoder (startLinearPredictionDecoder) and prepares the state for reading a sound packed with linear prediction once as floats with readLinearPredictionSampleFloat. eax = state, edx = data, ebx = length in samples, stack = unused loop end, address for the read routine, address for the position routine. Returns the size of the state 0D50h
+initLinearPredictionSampleFloat: ;SUBROUTINE
 	push esi
 	mov esi, eax
 	mov eax, edx
 	mov edx, esi
-	call sub_4C3314
+	call startLinearPredictionDecoder
 	mov dword [esi+0D48h], 0
 	mov dword [esi+0D4Ch], 0
 	mov eax, [esp+0Ch]
 	mov [esi+0D44h], ebx
-	mov dword [eax], sub_4BEB88
+	mov dword [eax], readLinearPredictionSampleFloat
 	mov eax, [esp+10h]
-	mov dword [eax], sub_4BEB60
+	mov dword [eax], getLinearPredictionPositionFloat
 	mov eax, 0D50h
 	pop esi
 	ret 0Ch
-;sub_4BECB8 endp
+;initLinearPredictionSampleFloat endp
 
-sub_4BED00: ;SUBROUTINE
+;Reads samples of a stream packed with linear prediction as floats, asks nextStreamBlockRoutine for the next block at the end of one: first byte 0 goes on with the decoder as it is, another value starts it again. Silence when there is no block. eax = state, edx = samples, ebx = address of the output pointer (not moved). Returns 0, or -1 when the stream has no data
+readLinearPredictionStreamFloat: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -225469,7 +226068,7 @@ loc_4BEDFF:
 loc_4BEE0C:
 	mov edx, [esp+0Ch]
 	mov eax, [esp+8]
-	call dword [dword_4DCFDC]
+	call dword [nextStreamBlockRoutine]
 	test eax, eax
 	jnz loc_4BEE49
 	mov ebx, [ebp+0D44h]
@@ -225481,7 +226080,7 @@ loc_4BEE0C:
 	jz loc_4BEE78
 	lea eax, [ebx+1]
 	mov edx, ebp
-	call sub_4C3314
+	call startLinearPredictionDecoder
 	mov dword [ebp+0D4Ch], 0
 	jmp loc_4BED5E
 
@@ -225515,25 +226114,27 @@ loc_4BEE78:
 loc_4BEEA5:
 	mov eax, ebp
 	xor edx, edx
-	call sub_4C3400
+	call decodeLinearPredictionBlock
 	mov dword [ebp+0D50h], 1B0h
 	jmp loc_4BED6B
-;sub_4BED00 endp
+;readLinearPredictionStreamFloat endp
 
-sub_4BEEC0: ;SUBROUTINE
+;Prepares the state for reading a stream packed with linear prediction as floats with readLinearPredictionStreamFloat: no block yet (+0D44h is 1). eax = state, stack = unused loop end, address for the read routine, address for the position routine. Returns the size of the state 0D54h
+initLinearPredictionStreamFloat: ;SUBROUTINE
 	mov dword [eax+0D44h], 1
 	mov dword [eax+0D48h], 0
 	mov dword [eax+0D4Ch], 0
 	mov dword [eax+0D50h], 0
 	mov eax, [esp+8]
-	mov dword [eax], sub_4BED00
+	mov dword [eax], readLinearPredictionStreamFloat
 	mov eax, [esp+0Ch]
 	mov dword [eax], 0
 	mov eax, 0D54h
 	ret 0Ch
-;sub_4BEEC0 endp
+;initLinearPredictionStreamFloat endp
 
-sub_4C0B80: ;SUBROUTINE
+;Sets the clip window (+0Ch to +18h) of a draw buffer, limited to its size. eax = draw buffer, edx = left, ebx = top, ecx = right, stack = bottom
+setDrawBufferClipWindow: ;SUBROUTINE
 	push esi
 	push edi
 	mov edi, [esp+0Ch]
@@ -225598,9 +226199,10 @@ loc_4C0BCD:
 loc_4C0BD1:
 	xor edi, edi
 	jmp loc_4C0BA5
-;sub_4C0B80 endp
+;setDrawBufferClipWindow endp
 
-sub_4C0BE0: ;SUBROUTINE
+;Draws the outline of a rectangle, one pixel wide, both corners included. eax and edx = x and y of a corner, ebx and ecx = x and y of the opposite one, stack = pixel colour
+drawRectangleOutline: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -225667,9 +226269,10 @@ loc_4C0C7C:
 	mov esi, ebx
 	mov [esp+8], eax
 	jmp loc_4C0BF8
-;sub_4C0BE0 endp
+;drawRectangleOutline endp
 
-sub_4C0CDC: ;SUBROUTINE
+;Draws a text in the middle of the width of the screen and restores the text position. eax = text, edx = y
+drawTextCentredOnScreen: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -225696,9 +226299,10 @@ sub_4C0CDC: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_4C0CDC endp
+;drawTextCentredOnScreen endp
 
-sub_4C0D30: ;SUBROUTINE
+;Sets the clip window of a draw buffer to its whole size, eax = draw buffer
+resetDrawBufferClipWindow: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -225707,19 +226311,21 @@ sub_4C0D30: ;SUBROUTINE
 	push edx
 	xor ebx, ebx
 	xor edx, edx
-	call sub_4C0B80
+	call setDrawBufferClipWindow
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_4C0D30 endp
+;resetDrawBufferClipWindow endp
 
-sub_4C1BA0: ;SUBROUTINE
+;Returns the position in frames (+4) of a sound read by readPcmSampleMmx, eax = state
+getPcmPositionMmx: ;SUBROUTINE
 	mov eax, [eax+4]
 	ret
-;sub_4C1BA0 endp
+;getPcmPositionMmx endp
 
-sub_4C1BA4: ;SUBROUTINE
+;Gives frames of an unpacked sound that plays once without converting them: changes the output pointer to the place in the sound, or copies the last frames to the output and fills up with zeros when the sound ends. eax = state, edx = frames, ebx = address of the output pointer. Returns 0, or -1 when the position is already at the end
+readPcmSampleMmx: ;SUBROUTINE
 	push ebp
 	sub esp, 4
 	mov ebp, eax
@@ -225792,23 +226398,25 @@ loc_4C1BE7:
 	add esp, 4
 	pop ebp
 	ret
-;sub_4C1BA4 endp
+;readPcmSampleMmx endp
 
-sub_4C1C38: ;SUBROUTINE
+;Prepares the state for reading an unpacked sound once with readPcmSampleMmx. eax = state, edx = data, ebx = length in frames, ecx = bytes per frame (1, 2 or 4), stack = address for the read routine, address for the position routine. Returns the size of the state 10h
+initPcmSampleMmx: ;SUBROUTINE
 	mov dword [eax+4], 0
 	mov [eax], edx
 	sar ecx, 1
 	mov [eax+8], ebx
 	mov [eax+0Ch], ecx
 	mov eax, [esp+4]
-	mov dword [eax], sub_4C1BA4
+	mov dword [eax], readPcmSampleMmx
 	mov eax, [esp+8]
-	mov dword [eax], sub_4C1BA0
+	mov dword [eax], getPcmPositionMmx
 	mov eax, 10h
 	ret 8
-;sub_4C1C38 endp
+;initPcmSampleMmx endp
 
-sub_4C1C70: ;SUBROUTINE
+;Gives frames of a looped unpacked sound without converting them: changes the output pointer to the place in the sound, or copies to the output and goes back to the loop start (+8) when the loop end (+0Ch) is passed. eax = state, edx = frames, ebx = address of the output pointer. Returns 0
+readPcmLoopMmx: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -225885,9 +226493,10 @@ loc_4C1CF9:
 	pop esi
 	pop ecx
 	ret
-;sub_4C1C70 endp
+;readPcmLoopMmx endp
 
-sub_4C1D04: ;SUBROUTINE
+;Prepares the state for reading a looped unpacked sound with readPcmLoopMmx. eax = state, edx = data, ebx = first frame of the loop, ecx = last frame of the loop, stack = bytes per frame (1, 2 or 4), address for the read routine. Returns the size of the state 14h
+initPcmLoopMmx: ;SUBROUTINE
 	mov dword [eax+4], 0
 	mov [eax], edx
 	mov [eax+8], ebx
@@ -225896,12 +226505,13 @@ sub_4C1D04: ;SUBROUTINE
 	sar edx, 1
 	mov [eax+10h], edx
 	mov eax, [esp+8]
-	mov dword [eax], sub_4C1C70
+	mov dword [eax], readPcmLoopMmx
 	mov eax, 14h
 	ret 8
-;sub_4C1D04 endp
+;initPcmLoopMmx endp
 
-sub_4C1D30: ;SUBROUTINE
+;Gives frames of an unpacked stream without converting them: changes the output pointer to the place in the block, or copies to the output and asks nextStreamBlockRoutine for the next block when one ends, zeros when there is none. eax = state, edx = frames, ebx = address of the output pointer. Returns 0, or -1 when the stream has no data (+0 is 0)
+readPcmStreamMmx: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -226000,7 +226610,7 @@ loc_4C1DFF:
 loc_4C1E09:
 	mov edx, [esp]
 	mov eax, ebp
-	call dword [dword_4DCFDC]
+	call dword [nextStreamBlockRoutine]
 	test eax, eax
 	jnz loc_4C1E26
 	cmp dword [ebp+0], 0
@@ -226028,25 +226638,28 @@ loc_4C1E26:
 loc_4C1E52:
 	mov edx, esi
 	jmp loc_4C1D91
-;sub_4C1D30 endp
+;readPcmStreamMmx endp
 
-sub_4C1E5C: ;SUBROUTINE
+;Prepares the state for reading an unpacked stream with readPcmStreamMmx: no block yet (+0 is 1). eax = state, edx = bytes per frame (1, 2 or 4), ebx = address for the read routine. Returns the size of the state 10h
+initPcmStreamMmx: ;SUBROUTINE
 	mov dword [eax], 1
 	mov dword [eax+4], 0
 	sar edx, 1
 	mov dword [eax+8], 0
 	mov [eax+0Ch], edx
 	mov eax, 10h
-	mov dword [ebx], sub_4C1D30
+	mov dword [ebx], readPcmStreamMmx
 	ret
-;sub_4C1E5C endp
+;initPcmStreamMmx endp
 
-sub_4C1E90: ;SUBROUTINE
+;Returns the position in frames (+4) of a sound read by readPcmSampleFloat, eax = state
+getPcmPositionFloat: ;SUBROUTINE
 	mov eax, [eax+4]
 	ret
-;sub_4C1E90 endp
+;getPcmPositionFloat endp
 
-sub_4C1E94: ;SUBROUTINE
+;Reads frames of an unpacked 8 or 16 bit sound that plays once as floats, zeros after the end. eax = state, edx = frames, ebx = address of the output pointer. Returns 0, or -1 when the position is already at the end
+readPcmSampleFloat: ;SUBROUTINE
 	push ecx
 	push esi
 	push ebp
@@ -226075,7 +226688,7 @@ sub_4C1E94: ;SUBROUTINE
 	push edx
 	shl esi, cl
 	push esi
-	call sub_4C40A8
+	call convert16BitSamplesToFloat
 
 loc_4C1ED3:
 	add esp, 0Ch
@@ -226105,7 +226718,7 @@ loc_4C1EE6:
 	push edx
 	shl esi, cl
 	push esi
-	call sub_4C4114
+	call convert8BitSamplesToFloat
 	jmp loc_4C1ED3
 
 loc_4C1F02:
@@ -226125,7 +226738,7 @@ loc_4C1F02:
 	push edx
 	shl eax, cl
 	push eax
-	call sub_4C40A8
+	call convert16BitSamplesToFloat
 
 loc_4C1F27:
 	add esp, 0Ch
@@ -226160,11 +226773,12 @@ loc_4C1F4D:
 	push edx
 	shl eax, cl
 	push eax
-	call sub_4C4114
+	call convert8BitSamplesToFloat
 	jmp loc_4C1F27
-;sub_4C1E94 endp
+;readPcmSampleFloat endp
 
-sub_4C1F6C: ;SUBROUTINE
+;Prepares the state for reading an unpacked sound once as floats with readPcmSampleFloat. eax = state, edx = data, ebx = length in frames, ecx = 1 for 16 bits and 0 for 8, stack = 1 for stereo and 0 for mono, address for the read routine, address for the position routine. Returns the size of the state 1Ch
+initPcmSampleFloat: ;SUBROUTINE
 	push esi
 	mov esi, [esp+8]
 	mov dword [eax+4], 0
@@ -226177,15 +226791,16 @@ sub_4C1F6C: ;SUBROUTINE
 	mov [eax+10h], edx
 	mov [eax+18h], esi
 	mov eax, [esp+0Ch]
-	mov dword [eax], sub_4C1E94
+	mov dword [eax], readPcmSampleFloat
 	mov eax, [esp+10h]
-	mov dword [eax], sub_4C1E90
+	mov dword [eax], getPcmPositionFloat
 	mov eax, 1Ch
 	pop esi
 	ret 0Ch
-;sub_4C1F6C endp
+;initPcmSampleFloat endp
 
-sub_4C1FB0: ;SUBROUTINE
+;Reads frames of a looped unpacked 8 or 16 bit sound as floats, goes back to the loop start (+8) after the loop end (+0Ch). eax = state, edx = frames, ebx = address of the output pointer. Returns 0
+readPcmLoopFloat: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -226219,7 +226834,7 @@ loc_4C1FD0:
 	mov eax, esi
 	shl eax, cl
 	push eax
-	call sub_4C40A8
+	call convert16BitSamplesToFloat
 
 loc_4C1FF1:
 	add esp, 0Ch
@@ -226262,11 +226877,12 @@ loc_4C2022:
 	mov eax, esi
 	shl eax, cl
 	push eax
-	call sub_4C4114
+	call convert8BitSamplesToFloat
 	jmp loc_4C1FF1
-;sub_4C1FB0 endp
+;readPcmLoopFloat endp
 
-sub_4C2040: ;SUBROUTINE
+;Prepares the state for reading a looped unpacked sound as floats with readPcmLoopFloat. eax = state, edx = data, ebx = first frame of the loop, ecx = last frame of the loop, stack = 1 for 16 bits and 0 for 8, 1 for stereo and 0 for mono, address for the read routine. Returns the size of the state 20h
+initPcmLoopFloat: ;SUBROUTINE
 	push esi
 	mov esi, [esp+0Ch]
 	mov dword [eax+4], 0
@@ -226282,13 +226898,14 @@ sub_4C2040: ;SUBROUTINE
 	mov edx, [esp+8]
 	mov [eax+18h], edx
 	mov eax, [esp+10h]
-	mov dword [eax], sub_4C1FB0
+	mov dword [eax], readPcmLoopFloat
 	mov eax, 20h
 	pop esi
 	ret 0Ch
-;sub_4C2040 endp
+;initPcmLoopFloat endp
 
-sub_4C2080: ;SUBROUTINE
+;Reads frames of an unpacked 8 or 16 bit stream as floats, asks nextStreamBlockRoutine for the next block when one ends, zeros when there is none. eax = state, edx = frames, ebx = address of the output pointer. Returns 0, or -1 when the stream has no data (+0 is 0)
+readPcmStreamFloat: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -226335,7 +226952,7 @@ loc_4C20C4:
 	mov eax, ebx
 	shl eax, cl
 	push eax
-	call sub_4C40A8
+	call convert16BitSamplesToFloat
 
 loc_4C20E9:
 	add esp, 0Ch
@@ -226370,7 +226987,7 @@ loc_4C2109:
 	push edx
 	shl eax, cl
 	push eax
-	call sub_4C40A8
+	call convert16BitSamplesToFloat
 	add esp, 0Ch
 	add [esi+8], edi
 
@@ -226395,7 +227012,7 @@ loc_4C213A:
 	push edx
 	shl eax, cl
 	push eax
-	call sub_4C4114
+	call convert8BitSamplesToFloat
 	add esp, 0Ch
 	add [esi+8], edi
 	xor eax, eax
@@ -226409,7 +227026,7 @@ loc_4C213A:
 loc_4C2165:
 	mov edx, [esp]
 	mov eax, esi
-	call dword [dword_4DCFDC]
+	call dword [nextStreamBlockRoutine]
 	test eax, eax
 	jnz loc_4C2181
 	cmp dword [esi], 0
@@ -226446,11 +227063,12 @@ loc_4C21A9:
 	mov eax, ebx
 	shl eax, cl
 	push eax
-	call sub_4C4114
+	call convert8BitSamplesToFloat
 	jmp loc_4C20E9
-;sub_4C2080 endp
+;readPcmStreamFloat endp
 
-sub_4C21CC: ;SUBROUTINE
+;Prepares the state for reading an unpacked stream as floats with readPcmStreamFloat: no block yet (+0 is 1). eax = state, edx = 1 for 16 bits and 0 for 8, ebx = 1 for stereo and 0 for mono, ecx = address for the read routine. Returns the size of the state 1Ch
+initPcmStreamFloat: ;SUBROUTINE
 	push esi
 	mov dword [eax], 1
 	mov dword [eax+4], 0
@@ -226462,12 +227080,13 @@ sub_4C21CC: ;SUBROUTINE
 	mov [eax+10h], esi
 	mov [eax+18h], ebx
 	mov eax, 1Ch
-	mov dword [ecx], sub_4C2080
+	mov dword [ecx], readPcmStreamFloat
 	pop esi
 	ret
-;sub_4C21CC endp
+;initPcmStreamFloat endp
 
-sub_4C2200: ;SUBROUTINE
+;Decodes blocks of mono ADPCM (15 bytes each) to 28 samples of 16 bits with MMX, limited to 16 bits, until the count is 0 or less. Stack = decoder state: +0 samples left, +4 the sample before the last one, +6 the last sample, +8 source, +0Ch output
+decodeMonoAdpcm16Bit: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -226489,8 +227108,8 @@ loc_4C2223:
 	sub dword [esi], 1Ch
 	shr eax, 4
 	add ebx, 38h
-	movd mm1, dword dword_4E0558[eax*4]
-	movd mm2, dword dword_4E0568[eax*4]
+	movd mm1, dword adpcmFirstNibbleFactors[eax*4]
+	movd mm2, dword adpcmSecondNibbleFactors[eax*4]
 	mov al, [edi]
 	mov ecx, 0FFFFFFF2h
 	and eax, 0Fh
@@ -226502,7 +227121,7 @@ loc_4C2259:
 	movq mm6, mm3
 	shr dl, 4
 	pmaddwd mm6, mm1
-	movd mm0, dword dword_5B9864[eax+edx*4]
+	movd mm0, dword adpcmMmxDeltas[eax+edx*4]
 	paddd mm6, mm0
 	movd ebp, mm6
 	cmp ebp, 7FFF00h
@@ -226518,7 +227137,7 @@ loc_4C2287:
 	psrlq mm6, 20h
 	movq mm3, mm6
 	pmaddwd mm6, mm2
-	movd mm0, dword dword_5B9864[eax+edx*4]
+	movd mm0, dword adpcmMmxDeltas[eax+edx*4]
 	paddd mm6, mm0
 	movd ebp, mm6
 	cmp ebp, 7FFF00h
@@ -226557,9 +227176,10 @@ loc_4C22E3:
 loc_4C22E8:
 	movq mm6, mm5
 	jmp loc_4C22BC
-;sub_4C2200 endp
+;decodeMonoAdpcm16Bit endp
 
-sub_4C22F0: ;SUBROUTINE
+;Decodes blocks of stereo ADPCM (30 bytes each) to 28 pairs of 16 bit samples, limited to 16 bits, until the count is 0 or less. Stack = decoder state: +0 frames left, +4 and +6 the last but one and the last sample of the first channel, +8 and +0Ah of the second, +0Ch source, +10h output
+decodeStereoAdpcm16Bit: ;SUBROUTINE
 	push ebx
 	push esi
 	push edi
@@ -226594,13 +227214,13 @@ loc_4C2325:
 	and edx, 0FFh
 	mov [esp+28h], edx
 	mov edx, [esp+24h]
-	mov ecx, dword dword_4E0AFC[edx*4]
-	mov edx, dword dword_4E0B0C[edx*4]
+	mov ecx, dword adpcmLastSampleFactors[edx*4]
+	mov edx, dword adpcmEarlierSampleFactors[edx*4]
 	mov [esp+14h], edx
 	mov edx, [esp+28h]
 	mov [esp+20h], ecx
-	mov ecx, dword dword_4E0AFC[edx*4]
-	mov edx, dword dword_4E0B0C[edx*4]
+	mov ecx, dword adpcmLastSampleFactors[edx*4]
+	mov edx, dword adpcmEarlierSampleFactors[edx*4]
 	mov [esp+1Ch], edx
 	xor edx, edx
 	mov dl, [eax+1]
@@ -226764,9 +227384,10 @@ loc_4C256B:
 	jle loc_4C24D2
 	mov eax, 7FFFh
 	jmp loc_4C24D2
-;sub_4C22F0 endp
+;decodeStereoAdpcm16Bit endp
 
-sub_4C2580: ;SUBROUTINE
+;Decodes blocks of mono ADPCM (15 bytes each) to 28 floats until the count is 0 or less. Stack = decoder state: +0 samples left, +4 the last sample, +8 the one before it, +0Ch source (not moved), +10h output
+decodeMonoAdpcmFloat: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -226774,9 +227395,9 @@ sub_4C2580: ;SUBROUTINE
 	mov edi, [esi+0Ch]
 	mov ebx, [esi+10h]
 	mov edx, [esi+4]
-	mov dword [dword_4E0B1C], edx
+	mov dword [monoAdpcmLastSample], edx
 	mov edx, [esi+8]
-	mov dword [dword_4E0B20], edx
+	mov dword [monoAdpcmEarlierSample], edx
 
 loc_4C259F:
 	cmp dword [esi], 0
@@ -226793,11 +227414,11 @@ loc_4C259F:
 	add edi, 1
 	xor edx, edx
 	mov ecx, 0FFFFFFF2h
-	fld dword [dword_4E0B20]
+	fld dword [monoAdpcmEarlierSample]
 	fmul st0, st2
-	fld dword [dword_4E0B1C]
-	fld dword [dword_4E0B1C]
-	fld dword [dword_4E0B20]
+	fld dword [monoAdpcmLastSample]
+	fld dword [monoAdpcmLastSample]
+	fld dword [monoAdpcmEarlierSample]
 	add edi, 0Eh
 	add ebx, 70h
 
@@ -226829,25 +227450,26 @@ loc_4C25F2:
 	fxch st2
 	inc ecx
 	jl loc_4C25F2
-	fstp dword [dword_4E0B20]
+	fstp dword [monoAdpcmEarlierSample]
 	fstp st0
-	fstp dword [dword_4E0B1C]
+	fstp dword [monoAdpcmLastSample]
 	fcompp
 	fstp st0
 	jmp loc_4C259F
 
 loc_4C264F:
-	mov edx, dword [dword_4E0B1C]
+	mov edx, dword [monoAdpcmLastSample]
 	mov [esi+4], edx
-	mov edx, dword [dword_4E0B20]
+	mov edx, dword [monoAdpcmEarlierSample]
 	mov [esi+8], edx
 	mov [esi+10h], ebx
 	popa
 	leave
 	ret
-;sub_4C2580 endp
+;decodeMonoAdpcmFloat endp
 
-sub_4C2668: ;SUBROUTINE
+;Decodes blocks of stereo ADPCM (30 bytes each) to 28 pairs of floats until the count is 0 or less. Stack = decoder state: +0 frames left, +4 and +8 the last and the last but one sample of the first channel, +0Ch and +10h of the second, +14h source (not moved), +18h output
+decodeStereoAdpcmFloat: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -226855,13 +227477,13 @@ sub_4C2668: ;SUBROUTINE
 	mov edi, [esi+14h]
 	mov ebp, [esi+18h]
 	mov edx, [esi+4]
-	mov dword [dword_4E0B24], edx
+	mov dword [adpcmFirstChannelLastSample], edx
 	mov edx, [esi+8]
-	mov dword [dword_4E0B28], edx
+	mov dword [adpcmFirstChannelEarlierSample], edx
 	mov edx, [esi+0Ch]
-	mov dword [dword_4E0B2C], edx
+	mov dword [adpcmSecondChannelLastSample], edx
 	mov edx, [esi+10h]
-	mov dword [dword_4E0B30], edx
+	mov dword [adpcmSecondChannelEarlierSample], edx
 
 loc_4C2699:
 	cmp dword [esi], 0
@@ -226890,13 +227512,13 @@ loc_4C2699:
 	mov esi, ebx
 
 loc_4C26EE:
-	fld dword [dword_4E0B24]
+	fld dword [adpcmFirstChannelLastSample]
 	fmul st0, st1
-	fld dword [dword_4E0B2C]
+	fld dword [adpcmSecondChannelLastSample]
 	fmul st0, st4
-	fld dword [dword_4E0B28]
+	fld dword [adpcmFirstChannelEarlierSample]
 	fmul st0, st4
-	fld dword [dword_4E0B30]
+	fld dword [adpcmSecondChannelEarlierSample]
 	fmul st0, st7
 	fxch st1
 	faddp st3, st0
@@ -226911,16 +227533,16 @@ loc_4C26EE:
 	fadd dword flt_5B9464[esi+ebx*4]
 	fxch st1
 	fst dword [ebp+0]
-	fstp dword [dword_4E0B28]
+	fstp dword [adpcmFirstChannelEarlierSample]
 	fst dword [ebp+4]
-	fstp dword [dword_4E0B30]
-	fld dword [dword_4E0B28]
+	fstp dword [adpcmSecondChannelEarlierSample]
+	fld dword [adpcmFirstChannelEarlierSample]
 	fmul st0, st1
-	fld dword [dword_4E0B30]
+	fld dword [adpcmSecondChannelEarlierSample]
 	fmul st0, st4
-	fld dword [dword_4E0B24]
+	fld dword [adpcmFirstChannelLastSample]
 	fmul st0, st4
-	fld dword [dword_4E0B2C]
+	fld dword [adpcmSecondChannelLastSample]
 	fmul st0, st7
 	fxch st1
 	faddp st3, st0
@@ -226935,9 +227557,9 @@ loc_4C26EE:
 	fadd dword flt_5B9464[esi+ebx*4]
 	fxch st1
 	fst dword [ebp+8]
-	fstp dword [dword_4E0B24]
+	fstp dword [adpcmFirstChannelLastSample]
 	fst dword [ebp+0Ch]
-	fstp dword [dword_4E0B2C]
+	fstp dword [adpcmSecondChannelLastSample]
 	add edi, 2
 	add ebp, 10h
 	sub ecx, 2
@@ -226951,26 +227573,27 @@ loc_4C26EE:
 
 loc_4C27B9:
 	mov [esi+18h], ebp
-	mov edx, dword [dword_4E0B24]
+	mov edx, dword [adpcmFirstChannelLastSample]
 	mov [esi+4], edx
-	mov edx, dword [dword_4E0B28]
+	mov edx, dword [adpcmFirstChannelEarlierSample]
 	mov [esi+8], edx
-	mov edx, dword [dword_4E0B2C]
+	mov edx, dword [adpcmSecondChannelLastSample]
 	mov [esi+0Ch], edx
-	mov edx, dword [dword_4E0B30]
+	mov edx, dword [adpcmSecondChannelEarlierSample]
 	mov [esi+10h], edx
 	popa
 	leave
 	ret
-;sub_4C2668 endp
+;decodeStereoAdpcmFloat endp
 
-sub_4C27F0: ;SUBROUTINE
+;Takes up to 8 bits from a bit stream, lowest first, and adds the next byte when fewer than 8 are left. eax = bit reader: +0 next byte, +4 bits, +8 number of bits, edx = bits to take. Returns their value
+takeBits: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
 	push edi
 	mov ecx, [eax+4]
-	mov ebx, dword dword_4E0B34[edx*4]
+	mov ebx, dword lowBitMasks[edx*4]
 	mov esi, [eax+4]
 	mov edi, [eax+8]
 	and ebx, ecx
@@ -227009,9 +227632,10 @@ loc_4C281E:
 	pop ecx
 	pop ebx
 	ret
-;sub_4C27F0 endp
+;takeBits endp
 
-sub_4C284C: ;SUBROUTINE
+;Skips up to 8 bits of a bit stream and adds the next byte when fewer than 8 are left. eax = bit reader as for takeBits, edx = bits to skip
+skipBits: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -227051,14 +227675,15 @@ loc_4C286C:
 	pop ecx
 	pop ebx
 	ret
-;sub_4C284C endp
+;skipBits endp
 
 off_4C2898: dd loc_4C28D0
 	dd loc_4C2A21 ; jump table for switch statement
 	dd loc_4C28D0
 	dd loc_4C2A35
 
-sub_4C28A8: ;SUBROUTINE
+;Reads the pulses for 108 samples of linear prediction from the bit stream as floats. eax = decoder state, edx = 0: one or two bits for 0, -2 or 2, otherwise codes of variable length with runs of zeros, ebx = output, ecx = step in samples (1, or 2 for every second sample)
+readPredictionPulses: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -227084,7 +227709,7 @@ loc_4C28D0:
 	mov dword [ebp+ecx*4+0], 0
 
 loc_4C28DF:
-	call sub_4C284C
+	call skipBits
 
 loc_4C28E4:
 	add ecx, edi ; jumptable 004C28C9 default case
@@ -227107,19 +227732,19 @@ loc_4C28F9:
 	and eax, 0FFh
 	shl edx, 8
 	xor ebx, ebx
-	mov bl, byte byte_4E0C58[edx+eax]
+	mov bl, byte pulseCodeEntries[edx+eax]
 	imul eax, ebx, 0Ch
 	mov [esp+4], eax
-	mov eax, dword dword_4E0E58[eax]
+	mov eax, dword pulseCodes[eax]
 	mov edx, [esp+4]
 	mov [esp], eax
-	mov edx, dword dword_4E0E5C[edx]
+	mov edx, dword pulseCodeLengths[edx]
 	mov eax, esi
-	call sub_4C284C
+	call skipBits
 	cmp ebx, 3
 	jle loc_4C2952
 	mov edx, [esp+4]
-	mov eax, dword dword_4E0E60[edx]
+	mov eax, dword pulseCodeValues[edx]
 	mov [ebp+ecx*4+0], eax
 	add ecx, edi
 
@@ -227140,7 +227765,7 @@ loc_4C2952:
 loc_4C295C:
 	mov edx, 1
 	mov eax, esi
-	call sub_4C27F0
+	call takeBits
 	cmp eax, 1
 	jnz loc_4C29CD
 	add ebx, eax
@@ -227149,7 +227774,7 @@ loc_4C295C:
 loc_4C2971:
 	mov edx, 6
 	mov eax, esi
-	call sub_4C27F0
+	call takeBits
 	add eax, 7
 	mov [esp+8], eax
 	imul eax, edi
@@ -227187,7 +227812,7 @@ loc_4C29AE:
 loc_4C29CD:
 	mov edx, 1
 	mov eax, esi
-	call sub_4C27F0
+	call takeBits
 	lea edx, 0[ecx*4]
 	add edx, ebp
 	cmp eax, 1
@@ -227229,9 +227854,10 @@ loc_4C2A35:
 	mov eax, esi
 	mov dword [ebp+ecx*4+0], 40000000h
 	jmp loc_4C28DF
-;sub_4C28A8 endp
+;readPredictionPulses endp
 
-sub_4C2A4C: ;SUBROUTINE
+;Works out every second one of 108 floats from the three known neighbours on each side with the factors 0.597, -0.115 and 0.018, eax = first float to fill in
+fillSkippedPulses: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	lea edx, [eax+1B0h]
@@ -227260,9 +227886,10 @@ loc_4C2A67:
 	fstp st0
 	pop edx
 	ret
-;sub_4C2A4C endp
+;fillSkippedPulses endp
 
-sub_4C2A98: ;SUBROUTINE
+;Turns 12 reflection factors of a linear prediction filter into its 12 direct factors for the last 12 samples, newest first. eax = reflection factors, edx = output
+convertReflectionFactors: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -227346,9 +227973,10 @@ loc_4C2B3C:
 	pop ecx
 	pop ebx
 	ret
-;sub_4C2A98 endp
+;convertReflectionFactors endp
 
-sub_4C2B58: ;SUBROUTINE
+;Turns the pulses in the output block (+684h) into sound: adds to each sample the 12 before it (+144h) times the filter factors made from the reflection factors (+114h). eax = decoder state, edx = first sample, ebx = number of groups of 12 samples, ecx = 0 for plain floats, otherwise 12582912 is added to each result for convertBiasedFloatsTo16Bit
+applyPredictionFilter: ;SUBROUTINE
 	push esi
 	push edi
 	sub esp, 34h
@@ -227361,7 +227989,7 @@ sub_4C2B58: ;SUBROUTINE
 loc_4C2B6D:
 	mov edx, esp
 	lea eax, [esi+114h]
-	call sub_4C2A98
+	call convertReflectionFactors
 	lea eax, 0[edi*4]
 	lea edx, [esi+684h]
 	add eax, edx
@@ -227860,16 +228488,17 @@ loc_4C3301:
 loc_4C3307:
 	mov dword [esp+30h], 4B400000h
 	jmp loc_4C2B6D
-;sub_4C2B58 endp
+;applyPredictionFilter endp
 
-sub_4C3314: ;SUBROUTINE
+;Starts the decoder of sounds packed with linear prediction: reads the head (one flag, limit for the kind of pulse codes, first of the 64 pulse levels and the ratio from one to the next) and clears the reflection factors, the last 12 samples and the past pulses. eax = data, edx = decoder state
+startLinearPredictionDecoder: ;SUBROUTINE
 	push ebx
 	push esi
 	sub esp, 8
 	mov esi, eax
 	mov ebx, edx
 	push ecx
-	call dword [off_4DDED0]
+	call dword [leaveMmxRoutine]
 	xor eax, eax
 	mov edx, 1
 	mov al, [esi]
@@ -227878,17 +228507,17 @@ sub_4C3314: ;SUBROUTINE
 	mov [ebx+4], eax
 	mov eax, ebx
 	mov [ebx], esi
-	call sub_4C27F0
+	call takeBits
 	mov edx, 4
 	mov [ebx+0Ch], eax
 	mov eax, ebx
-	call sub_4C27F0
+	call takeBits
 	mov edx, 20h
 	sub edx, eax
 	mov eax, ebx
 	mov [ebx+10h], edx
 	mov edx, 4
-	call sub_4C27F0
+	call takeBits
 	xor edx, edx
 	inc eax
 	mov [esp+8], edx
@@ -227900,7 +228529,7 @@ sub_4C3314: ;SUBROUTINE
 	mov edx, 6
 	mov eax, ebx
 	fstp dword [ebx+14h]
-	call sub_4C27F0
+	call takeBits
 	mov [esp+4], eax
 	fild qword [esp+4]
 	fmul qword [dbl_4D1E78]
@@ -227938,9 +228567,10 @@ loc_4C33E7:
 	pop esi
 	pop ebx
 	ret
-;sub_4C3314 endp
+;startLinearPredictionDecoder endp
 
-sub_4C3400: ;SUBROUTINE
+;Decodes one block of 1B0h samples packed with linear prediction to +684h: reads 12 filter factors, then for each quarter the distance and level of the repeated past pulses and the new pulses, and applies the filter. eax = decoder state, edx = 0 for plain floats, 1 for floats that convertBiasedFloatsTo16Bit converts
+decodeLinearPredictionBlock: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -227949,10 +228579,10 @@ sub_4C3400: ;SUBROUTINE
 	sub esp, 230h
 	mov esi, eax
 	mov [esp+214h], edx
-	call dword [off_4DDED0]
+	call dword [leaveMmxRoutine]
 	mov edx, 6
 	mov eax, esi
-	call sub_4C27F0
+	call takeBits
 	mov ecx, [esi+10h]
 	mov edx, eax
 	cmp eax, ecx
@@ -227971,7 +228601,7 @@ loc_4C3438:
 loc_4C345F:
 	mov edx, ebx
 	mov eax, esi
-	call sub_4C27F0
+	call takeBits
 	fld dword flt_4E0B58[eax*4]
 	fsub dword [edi+114h]
 	fmul qword [dbl_4D1E88]
@@ -227987,7 +228617,7 @@ loc_4C345F:
 loc_4C3498:
 	mov edx, ebx
 	mov eax, esi
-	call sub_4C27F0
+	call takeBits
 	fld dword flt_4E0B98[eax*4]
 	fsub dword [edi+114h]
 	fmul qword [dbl_4D1E88]
@@ -228003,13 +228633,13 @@ loc_4C3498:
 loc_4C34D2:
 	mov edx, 8
 	mov eax, esi
-	call sub_4C27F0
+	call takeBits
 	mov edx, [esp+220h]
 	sub edx, eax
 	mov [esp+22Ch], edx
 	mov eax, esi
 	mov edx, 4
-	call sub_4C27F0
+	call takeBits
 	xor edx, edx
 	mov [esp+208h], eax
 	mov [esp+20Ch], edx
@@ -228018,7 +228648,7 @@ loc_4C34D2:
 	mov eax, esi
 	mov edx, 6
 	fstp dword [esp+224h]
-	call sub_4C27F0
+	call takeBits
 	mov eax, [esi+eax*4+14h]
 	mov ecx, [esi+0Ch]
 	mov [esp+228h], eax
@@ -228028,7 +228658,7 @@ loc_4C34D2:
 	lea ebx, [esp+14h]
 	mov edx, ebp
 	mov eax, esi
-	call sub_4C28A8
+	call readPredictionPulses
 
 loc_4C3552:
 	mov edx, [esp+22Ch]
@@ -228083,7 +228713,7 @@ loc_4C35D9:
 	mov ebx, 1
 	mov eax, esi
 	xor edx, edx
-	call sub_4C2B58
+	call applyPredictionFilter
 	mov eax, esi
 	xor edx, edx
 
@@ -228099,7 +228729,7 @@ loc_4C360E:
 	mov ebx, 1
 	mov edx, 0Ch
 	mov eax, esi
-	call sub_4C2B58
+	call applyPredictionFilter
 	mov edx, esi
 	xor eax, eax
 
@@ -228115,7 +228745,7 @@ loc_4C3646:
 	mov ebx, 1
 	mov edx, 18h
 	mov eax, esi
-	call sub_4C2B58
+	call applyPredictionFilter
 	mov edx, esi
 	xor eax, eax
 
@@ -228131,7 +228761,7 @@ loc_4C367E:
 	mov ebx, 21h
 	mov edx, 24h
 	mov eax, esi
-	call sub_4C2B58
+	call applyPredictionFilter
 	add esp, 230h
 	pop ebp
 	pop edi
@@ -228147,13 +228777,13 @@ loc_4C36BE:
 loc_4C36C5:
 	mov edx, 1
 	mov eax, esi
-	call sub_4C27F0
+	call takeBits
 	mov edx, 1
 	mov ecx, eax
 	mov [esp+218h], eax
 	mov eax, esi
 	lea ebx, [esp+14h]
-	call sub_4C27F0
+	call takeBits
 	shl ecx, 2
 	mov [esp+210h], eax
 	mov [esp+21Ch], ecx
@@ -228161,7 +228791,7 @@ loc_4C36C5:
 	add ebx, ecx
 	mov ecx, 2
 	mov eax, esi
-	call sub_4C28A8
+	call readPredictionPulses
 	cmp dword [esp+210h], 0
 	jz loc_4C3739
 	mov edx, [esp+21Ch]
@@ -228198,16 +228828,17 @@ loc_4C374E:
 	lea eax, [esp+18h]
 	shl edx, 2
 	sub eax, edx
-	call sub_4C2A4C
+	call fillSkippedPulses
 	fld dword [esp+228h]
 	fld st0
 	fmul qword [dbl_4D1E98]
 	fstp st1
 	fstp dword [esp+228h]
 	jmp loc_4C3552
-;sub_4C3400 endp
+;decodeLinearPredictionBlock endp
 
-sub_4C40A8: ;SUBROUTINE
+;Converts signed 16 bit samples to floats of the same value. Stack = count, samples, output
+convert16BitSamplesToFloat: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -228256,9 +228887,10 @@ loc_4C4111:
 	popa
 	leave
 	ret
-;sub_4C40A8 endp
+;convert16BitSamplesToFloat endp
 
-sub_4C4114: ;SUBROUTINE
+;Converts signed 8 bit samples to floats of 256 times the value, by the table signed8BitSampleFloats. Stack = count, samples, output
+convert8BitSamplesToFloat: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	pusha
@@ -228276,14 +228908,14 @@ loc_4C412D:
 	mov dl, [edi+1]
 	add edi, 4
 	add ebp, 10h
-	mov ebx, dword dword_5BA4E4[eax*4]
-	mov esi, dword dword_5BA4E4[edx*4]
+	mov ebx, dword signed8BitSampleFloats[eax*4]
+	mov esi, dword signed8BitSampleFloats[edx*4]
 	mov al, [edi-2]
 	mov dl, [edi-1]
 	mov [ebp-10h], ebx
 	mov [ebp-0Ch], esi
-	mov ebx, dword dword_5BA4E4[eax*4]
-	mov esi, dword dword_5BA4E4[edx*4]
+	mov ebx, dword signed8BitSampleFloats[eax*4]
+	mov esi, dword signed8BitSampleFloats[edx*4]
 	mov [ebp-8], ebx
 	mov [ebp-4], esi
 	sub ecx, 4
@@ -228296,7 +228928,7 @@ loc_4C416E:
 	mov al, [edi]
 	add edi, 1
 	add ebp, 4
-	mov ebx, dword dword_5BA4E4[eax*4]
+	mov ebx, dword signed8BitSampleFloats[eax*4]
 	mov [ebp-4], ebx
 	sub ecx, 1
 	jg loc_4C416E
@@ -228305,7 +228937,7 @@ loc_4C418A:
 	popa
 	leave
 	ret
-;sub_4C4114 endp
+;convert8BitSamplesToFloat endp
 
 ;	DInput data
 off_4C4B50: dd dword_4E2838
@@ -228418,7 +229050,8 @@ joystickDataFormat: dd 18h, 10h, 1, 50h, 2Ch ;DirectInput data format (DIDATAFOR
 	dd off_4C4BE0
 
 
-sub_cockpit_preload: ;SUBROUTINE
+;Hands the number of the car whose dashboard is shown (dashboardCar) and the colour of the local racer to the C++ code that loads the cockpit
+preloadDashboardCockpit: ;SUBROUTINE
 	push edx
 	mov edx, dword [localRacer]
 	shl edx, 6
@@ -228430,9 +229063,10 @@ sub_cockpit_preload: ;SUBROUTINE
 	add esp, 8
 	pop edx
 	ret
-;sub_cockpit_preload endp
+;preloadDashboardCockpit endp
 
-sub_cockpit_prepare: ;SUBROUTINE
+;Hands the state of cameraCar (speed, engine speed, steering, gear), the camera mode, lookingBack, mirrorShown and the colour to the C++ code of the cockpit for this frame, which fills cockpitState. Without a car the number of the car is -1
+prepareCockpitFrame: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -228452,7 +229086,7 @@ sub_cockpit_prepare: ;SUBROUTINE
 	shl eax, 6
 	mov eax, dword carSetupColor[eax]
 	push eax
-	push dword_cockpitState
+	push cockpitState
 	mov eax, [ebp+2ECh]
 	test eax, eax
 	jz loc_cockpit_prepare_no_rpm_max
@@ -228486,7 +229120,7 @@ loc_cockpit_prepare_have_rpm_max:
 loc_cockpit_prepare_no_car:
 	mov edi, 0FFFFFFFFh
 	push 0
-	push dword_cockpitState
+	push cockpitState
 	push 0
 	push 0
 	push 0
@@ -228509,12 +229143,13 @@ loc_cockpit_prepare_done:
 	pop ecx
 	pop ebx
 	ret
-;sub_cockpit_prepare endp
+;prepareCockpitFrame endp
 
-sub_cockpit_draw: ;SUBROUTINE
+;Draws the cockpit by the C++ code
+drawCockpitOverlay: ;SUBROUTINE
 	call cockpit_draw_wrap
 	ret
-;sub_cockpit_draw endp
+;drawCockpitOverlay endp
 
 section .data
 
@@ -229628,55 +230263,55 @@ aEagame_08x_04x: db 'EAGAME.%08x.%04x%04x.%02x%02x%02x%02x.%02x%02x%02x%02x',0
 aNetsrvr: db 'NETSRVR',0
 aEac_ea_com: db 'eac.ea.com',0
 aDxDxD: db '%dx%dx%d',0
-dbl_4D05A0: dq -0.5
-dbl_4D05A8: dq 0.5
-dbl_4D05B0: dq -0.3441
-dbl_4D05B8: dq 1.772
-dbl_4D05C0: dq 1.402
-dbl_4D05C8: dq -0.7141
-dbl_4D05D0: dq 0.5
+dbl_4D05A0: dq -0.5 ;minusOneHalf: -0.5, added by roundToInteger to negative numbers before the fraction is cut off
+dbl_4D05A8: dq 0.5 ;oneHalf: 0.5, added by roundToInteger to the other numbers before the fraction is cut off
+dbl_4D05B0: dq -0.3441 ;cbToGreen: -0.3441, part of the blue colour difference Cb in green
+dbl_4D05B8: dq 1.772 ;cbToBlue: 1.772, part of the blue colour difference Cb in blue
+dbl_4D05C0: dq 1.402 ;crToRed: 1.402, part of the red colour difference Cr in red
+dbl_4D05C8: dq -0.7141 ;crToGreen: -0.7141, part of the red colour difference Cr in green
+dbl_4D05D0: dq 0.5 ;colorDifferenceOffset: 0.5, added to a colour difference from -64 to 63 before the factors of buildYCbCrTables
 aCdbuffer: db 'CDBUFFER',0
 aCdstream: db 'CDSTREAM',0
 aStream: db 'STREAM',0
-dword_4D070C: dd 0
+emptyFileName: dd 0 ;Empty text, given as file name by the requests of a chunk stream that go on in the open file
 aSeccdstream: db 'SECCDSTREAM',0
 dbl_4D07E8: dq -1.0
 aDtoD: db '%dto%d',0
 aRowtbl: db 'rowtbl',0
-dbl_4D0D94: dq 6.283184714
+dbl_4D0D94: dq 6.283184714 ;twoPi: 2 * pi, turns into radians
 aMb_ram: db 'MB_RAM',0
 aMb_vmm: db 'MB_VMM',0
 aGalloc: db 'galloc',0
 aGmem: db 'GMEM',0
 aGend: db 'GEND',0
 aGfre: db 'GFRE',0
-dbl_4D1484: dq 1.2582912e7
-dbl_4D148C: dq 0.7
-flt_4D1494: dd 65536.0
+dbl_4D1484: dq 1.2582912e7 ;floatToIntegerBias: 12582912.0 (3 * 2^22): added to a float it leaves the whole number in the low bits
+dbl_4D148C: dq 0.7 ;echoDelayRatio: 0.7, each delay line of the echo is this much shorter than the one before
+flt_4D1494: dd 65536.0 ;resampleStepOne: 65536.0, 1.0 as a step in 16.16
 aCrcf: db 'CRCF',0
 	db 'd',0Ah,0
-dbl_4D1818: dq 0.000015258
-dbl_4D1820: dq 0.000015258
-dbl_4D1828: dq 0.000015258
-dbl_4D1830: dq 0.000015258
-dbl_4D1838: dq 0.001953125
-dbl_4D1840: dq 1.2582912e7
-dbl_4D1848: dq 1.2582912e7
-dbl_4D1850: dq 0.5
-dbl_4D1858: dq 1.2582912e7
-dbl_4D1860: dq 1.2582912e7
+dbl_4D1818: dq 0.000015258 ;monoFasterFractionScale: 1/10000h, turns the fraction of the place in the source (16 bits) into the weight of the next sample in resampleFasterMonoFloat
+dbl_4D1820: dq 0.000015258 ;monoSlowerFractionScale: 1/10000h, turns the fraction of the place in the source (16 bits) into the weight of the next sample in resampleSlowerMonoFloat
+dbl_4D1828: dq 0.000015258 ;stereoFasterFractionScale: 1/10000h, turns the fraction of the place in the source (16 bits) into the weight of the next sample in resampleFasterStereoFloat
+dbl_4D1830: dq 0.000015258 ;stereoSlowerFractionScale: 1/10000h, turns the fraction of the place in the source (16 bits) into the weight of the next sample in resampleSlowerStereoFloat
+dbl_4D1838: dq 0.001953125 ;mono8BitMixScale: 1/200h, makes the average of left and right as an 8 bit number in writeFloatMixToMono8Bit
+dbl_4D1840: dq 1.2582912e7 ;mono8BitRoundingNumber: 1.5 * 2^23, added to a sample so that the low bits of the float hold it as a whole number, in writeFloatMixToMono8Bit
+dbl_4D1848: dq 1.2582912e7 ;stereo8BitRoundingNumber: 1.5 * 2^23, added to a sample so that the low bits of the float hold it as a whole number, in writeFloatMixToStereo8Bit
+dbl_4D1850: dq 0.5 ;mono16BitMixScale: 0.5, makes the average of left and right in writeFloatMixToMono16Bit
+dbl_4D1858: dq 1.2582912e7 ;mono16BitRoundingNumber: 1.5 * 2^23, added to a sample so that the low bits of the float hold it as a whole number, in writeFloatMixToMono16Bit
+dbl_4D1860: dq 1.2582912e7 ;stereo16BitRoundingNumber: 1.5 * 2^23, added to a sample so that the low bits of the float hold it as a whole number, in writeFloatMixToStereo16Bit
 aExitYN: db 'Exit (Y/N)',0
 aPausePressAnyK: db 'PAUSE - PRESS ANY KEY TO RESUME',0
-dbl_4D1D6C: dq 256.0
-dbl_4D1E58: dq 0.59738597
-dbl_4D1E60: dq -0.11459156
-dbl_4D1E68: dq 0.01803268
-dbl_4D1E70: dq 8.0
-dbl_4D1E78: dq 0.001
-dbl_4D1E80: dq 1.04
-dbl_4D1E88: dq 0.25
-dbl_4D1E90: dq 0.06666666666666667
-dbl_4D1E98: dq 0.5
+dbl_4D1D6C: dq 256.0 ;signed8BitSampleScale: Factor from a sample of 8 bits to the size of one of 16 bits
+dbl_4D1E58: dq 0.59738597 ;nearPulseFactor: Linear prediction, filling in a skipped pulse: factor for the sum of the neighbours at a distance of 1 sample
+dbl_4D1E60: dq -0.11459156 ;middlePulseFactor: Linear prediction, filling in a skipped pulse: factor for the sum of the neighbours at a distance of 3 samples
+dbl_4D1E68: dq 0.01803268 ;farPulseFactor: Linear prediction, filling in a skipped pulse: factor for the sum of the neighbours at a distance of 5 samples
+dbl_4D1E70: dq 8.0 ;firstPulseLevelStep: Linear prediction: the lowest pulse level is this times 1 to 16
+dbl_4D1E78: dq 0.001 ;pulseLevelRatioStep: Linear prediction: step of the ratio between two pulse levels, times 0 to 63 and added to dbl_4D1E80
+dbl_4D1E80: dq 1.04 ;lowestPulseLevelRatio: Linear prediction: lowest ratio between two pulse levels
+dbl_4D1E88: dq 0.25 ;reflectionFactorQuarter: Linear prediction: the reflection factors change to the new ones in 4 steps of a quarter
+dbl_4D1E90: dq 0.06666666666666667 ;repeatedPulseLevelStep: Linear prediction: 1/15, turns the 4 bit level of the repeated past pulses into 0 to 1
+dbl_4D1E98: dq 0.5 ;filledPulseLevelFactor: Linear prediction: the pulse level is halved when the skipped pulses are filled in by fillSkippedPulses
 byte_4D1FA4: db 1
 	db 2, 4, 8
 	db 10h, 20h
@@ -233223,7 +233858,7 @@ largestFreeBlockAtStart: dd 0 ;Size of the largest free piece of memory pool 0 w
 newPlayersRefused: dd 0 ;1: no further computer may join the network game
 joinDeadline: dd 0FFFFFFFh ;tickCount up to which the host waits for the connection of a new player, 0FFFFFFFh none
 networkServiceIndex: dd 0 ;Index of the chosen entry in the list networkServiceList, while the list is built the number of entries so far
-networkSessionOpened: dd 0 ;1 once the session of the chosen network service was opened (sub_48B0B4), 0 after it was closed
+networkSessionOpened: dd 0 ;1 once the session of the chosen network service was opened (openNetworkSession), 0 after it was closed
 networkServiceList: dd 0 ;Address of the list of network services to choose from, 0: no list. Up to 10 entries of 24h bytes: +0 name, +0Fh 0 for the own TCP and 1 for any other service, +10h number of the service (10h bytes)
 ownTcpAvailable: dd 0 ;Result of registerTcpService: 1 when the own TCP can be offered in networkServiceList
 foundNetworkGameCount: dw 0 ;Number of games in foundNetworkGames, at most 20. listNetworkGames returns the address of this, the address of the list is at +4
@@ -233381,16 +234016,16 @@ messageHandlerLock: dd 0 ;Critical section for the table of window message handl
 scanCodeTable: dd 0 ;Address of a table that changes the scan codes of special keyboards, 0 for none
 	times 5 dd 0
 graphicsInitialised: dd 0 ;1 after initGraphics has set up the graphics window and the draw buffers of the screen, 0 after shutDownGraphics
-dword_4DAB60: dd 0
+mouseStartOff: dd 0 ;0: setUpGraphicsAndInput opens the mouse. Nothing sets it
 screenWidth: dd 0 ;width of the screen picture, 640
 screenHeight: dd 0 ;height of the screen picture, 480
 screenBitsPerPixel: dd 0 ;Colour depth of the screen, also the default of a new draw buffer
 graphicsFlags: dd 45h ;Flags, 45h at the start. Bit 0: initGraphics opens the window in mode 1, otherwise 0. Bit 2 is set while the menus run, nothing tests it
 screenBufferCount: dd 2 ;2: number of draw buffers of the screen that initGraphics sets up
-dword_4DAB94: dd 0
-dword_4DAB98: dd 0
-dword_4DAB9C: dd 140h
-dword_4DABA0: dd 0C8h
+screenWidthReduction: dd 0 ;Taken off the screen width for reducedScreenWidth, 0, nothing sets it
+screenHeightReduction: dd 0 ;Taken off the screen height for reducedScreenHeight, 0, nothing sets it
+reducedScreenWidth: dd 140h ;Screen width minus screenWidthReduction, nothing reads it
+reducedScreenHeight: dd 0C8h ;Screen height minus screenHeightReduction, nothing reads it
 cpuIsPentium: dd 0 ;CPU family 5 or later
 cpuIsFamilySix: dd 0 ;1 when the family of the processor is 6 or higher
 cpuHasMmx: dd 0
@@ -233403,8 +234038,8 @@ cpuIsAmd: dd 0 ;1 when the processor is from AMD
 ticksPerSecond: dd 64h ;Set by setTimerRate, 0 when the timer does not work
 	dd 2E9Ch
 unusedDrawBuffer: dd 0 ;Draw buffer that initGraphics frees when it is not 0. Nothing sets it
-dword_4DABD8: dd 0
-dword_4DABDC: dd 0
+showPaletteCalls: dd 0 ;Number of calls of showPalette, written, never read
+surfaceLockFailed: dd 0 ;1 after lockWindowSurface could not lock a surface, 0 after it worked and after unlockWindowSurface. Nothing reads it
 dword_4DABE0: dd 9C40h
 dummyDrawBuffer: dd 0 ;Draw buffer of 8x8 pixels, takes the drawing when the wanted one cannot be used
 allocationFlags: dd 0 ;Flags for the memory that many library routines (network, films, draw buffers, file reading) allocate, see allocateMemory: 20h (take it from the other end of the pool) while the network is set up or a connection is made, otherwise 0
@@ -233412,26 +234047,26 @@ lastLoadedFileSize: dd 0 ;Size of the last loaded file, written, never read
 showAbortSource: dd 1 ;1: abortWithMessage also tells the source file and line, main_ sets it to 0
 abortGraphicsHook: dd 0 ;Routine called by abortWithMessage to leave the graphics mode, 0 for none
 abortTimerHook: dd 0 ;Routine called by abortWithMessage to stop the timer callbacks, 0 for none
-dword_4DAC0C: dd 0A0h
-dword_4DAC10: dd 64h
-dword_4DAC14: dd 0
-dword_4DAC18: dd 0
-dword_4DAC1C: dd 0A0h
-dword_4DAC20: dd 64h
+projectionHalfWidth: dd 0A0h ;Half the width of the view in pixels
+projectionHalfHeight: dd 64h ;Half the height of the view in pixels
+projectionLeft: dd 0 ;x of the left edge of the view in pixels
+projectionTop: dd 0 ;y of the upper edge of the view in pixels
+projectionMiddlePixelX: dd 0A0h ;x of the middle of the view in pixels, whole number
+projectionMiddlePixelY: dd 64h ;y of the middle of the view in pixels, whole number
 projectionFocalLength: dd 0 ;Half the width of the view / tangent of half the field of view, in pixels, whole number, updateCameraTrackside sets a larger one for a distant target. Above 1F4h particles have a size on the screen that does not depend on their distance
-dword_4DAC28: dd 0
-dword_4DAC30: dd 0
+projectionFocalLengthY: dd 0 ;Vertical focal length, negative, in pixels, whole number, see projectionFocalLength
+projectionHalfAngle: dd 0 ;Half the horizontal field of view, 400h is a full turn
 dword_4DAC34: dd 0
-dword_4DAC38: dd 10000h
-off_4DAC3C: dd sub_4A1080
-off_4DAC40: dd sub_4A1080
-off_4DAC44: dd sub_4A1080
-off_4DAC48: dd sub_4A1080
-mouseButtonCallback: dd sub_4A1080 ;Called with the button bits in eax when a mouse button was pressed
-	dd sub_4A1080
-	dd sub_4A1080
-	dd sub_4A1080
-	dd sub_4A1080
+projectionHeightFactor: dd 10000h ;16.16, always 1.0: factor from the horizontal to the vertical focal length when setFieldOfView gets no vertical field of view
+off_4DAC3C: dd defaultRoutineReturnZero
+off_4DAC40: dd defaultRoutineReturnZero
+off_4DAC44: dd defaultRoutineReturnZero
+off_4DAC48: dd defaultRoutineReturnZero
+mouseButtonCallback: dd defaultRoutineReturnZero ;Called with the button bits in eax when a mouse button was pressed
+	dd defaultRoutineReturnZero
+	dd defaultRoutineReturnZero
+	dd defaultRoutineReturnZero
+	dd defaultRoutineReturnZero
 rgbToPaletteTable: dd 0 ;Pointer to a palette entry for each 15-bit colour, 0: not built, nothing builds it
 paletteEntryUsable: db 1 ;One byte per palette entry: 1 when findNearestPaletteColor may choose it
 	times 3 db 1
@@ -233458,7 +234093,7 @@ alphaRowShapeType: dd 7Dh ;+20h of the table of row routines of drawShapeAlpha: 
 timeoutEnd: dd 0 ;tickCount at which the wait set by startTimeout is over
 lastTicksAsked: dd 0 ;tickCount at the last getTicksSinceLastCall
 off_4DADB4: dd copyRow4Bit
-	dd sub_4A14D4
+	dd copyRow8Bit
 	dd copyRow16Bit
 	dd copyRow16Bit
 	dd copyRow24Bit
@@ -233475,16 +234110,16 @@ abortCallerLine: dd 0 ;Line in abortCallerFile, nothing sets it
 isAborting: dd 0 ;1 once abortWithMessage has begun, keeps it from running twice
 off_4DB1EC: dd memoryPools
 	dd 0
-dword_4DB1F4: dd 0
-gameMemory: dd 0 ;Address of the game memory, which sub_49C948 allocates: first the block records of 28h bytes, then the pool MB_RAM. 0 before that
+gameMemoryEnd: dd 0 ;End of the game memory that starts at gameMemory
+gameMemory: dd 0 ;Address of the game memory, which initGameMemory allocates: first the block records of 28h bytes, then the pool MB_RAM. 0 before that
 	dd 0
 nextBlockNumber: dd 0 ;Serial number of the next memory block
 memoryCompactionOn: dd 1 ;1: movable memory blocks are moved together before memory is allocated or the free memory is worked out
 lowestFreeMemoryOn: dd 0 ;1: trackLowestFreeMemory works, 0: it only returns 0
-	dd sub_4A1080 ;?
-off_4DB210: dd sub_4A1080
-off_4DB214: dd sub_4A1080
-	dd sub_4A1080
+	dd defaultRoutineReturnZero ;?
+off_4DB210: dd defaultRoutineReturnZero
+off_4DB214: dd defaultRoutineReturnZero
+	dd defaultRoutineReturnZero
 grabPixelRowRoutines: dd grabPixelRow4Bit ;Row routines of grabShape for blitShape: 4, 8, 15, 16, 24 and 32 bits per pixel
 	dd bcopy_
 	dd grabPixelRow16Bit
@@ -233500,14 +234135,14 @@ clipTop: dd 0
 clipRight: dd 280h
 clipBottom: dd 1E0h
 drawBitsPerPixel: db 8 ;Of the current draw buffer: 4, 8, 15, 16, 24 or 32
-byte_4DB25D: db 7Bh
-byte_4DB25E: db 0
+drawPixelType: db 7Bh ;Shape type of the pixels of the current draw buffer, +1Dh of currentDrawBuffer
+drawBufferNumber: db 0 ;+1Eh of currentDrawBuffer: number of the screen buffer, 1 or 2, 0FFh for one that initDrawBuffer described with a memory of its own or a surface object, 0 counts as no screen buffer
 	db 0
 dword_4DB260: dd 0A0000h
 	dd 0
-dword_4DB268: dd 280h
-dword_4DB26C: dd 0
-dword_4DB270: dd 0
+currentDrawBufferRowBytes: dd 280h ;+28h of currentDrawBuffer: bytes per row
+currentDrawBufferRows: dd 0 ;+2Ch of currentDrawBuffer: address of the table with the offset of each row, 4 bytes each, counted from the address at +20h
+currentDrawBufferColumns: dd 0 ;+30h of currentDrawBuffer: address of the table with the offset of each column in a row, 4 bytes each
 surfaceLocked: dd 0 ;Not 0 would mean that a DirectDraw surface is locked: openPacketConnection then stops the game with a message when it gets a connection, and blitShape always copies row by row. Nothing sets it
 screenDrawBuffer: dd 444E4957h, 280h, 1E0h ;First draw buffer of the screen, the second one follows at secondScreenDrawBuffer
 	times 2 dd 0
@@ -233706,67 +234341,67 @@ quarterSineTable: dd 0 ;sin in 16.16 for 0 to 90 degrees in 256 parts
 	dd 0FFFBh, 0FFFEh, 10000h
 packetLogLevel: dd 0 ;Events up to this level (1 to 5) go to logPacket, nothing sets it
 connectionTimeout: dd 190h ;Updates without a valid packet after which a connection of the packet layer ends, a network game sets 3E8h
-dword_4DBAC0: dd 0
-dword_4DBAC4: dd 0
+connectionListsReady: dd 0 ;1 once activeConnections and closedConnections are initialized
+updatedConnectionCount: dd 0 ;Number of open connections whose driver has an update routine
 	dd 0
-dword_4DBACC: dd 1C2h
-dword_4DBAD0: dd 64h
-dword_4DBAD4: dd 0
+sessionSilenceLimit: dd 1C2h ;Packet sessions: updates without a sign of life after which the host or a player counts as lost, 450
+sessionSignInterval: dd 64h ;Packet sessions: updates from one sign of life that the host sends to the next, 100
+requestRepeatTicks: dd 0 ;Ticks between two sendings of the same request of a packet session, a tenth of ticksPerSecond, rounded up
 dword_4DBAD8: dd 0
 networkServiceCount: dd 0 ;Entries in use in the lists networkServices and networkSessionDrivers
-dword_4DBAE0: dd 0
+sessionListReady: dd 0 ;1 once the list of open network sessions (openNetworkSessions) is initialized
 packetLogLock: dd 0 ;Critical section for packetLog, nothing creates it
 packetLog: dd 0 ;Pointer to a ring of 40h byte records, 0: no log, nothing sets it
 packetLogIsPrinted: dd 0 ;1: logPacket also prints the events with printDebugText, nothing sets it
 byte_4DBAF0: db 3Ah
 	times 3 db 0
-dword_4DBAF4: dd 1
-dword_4DBAF8: dd 0
-dword_4DBAFC: dd 0
-dword_4DBB00: times 2 dd 0
-	dd sub_48D188
-	dd sub_48D21C
-	dd sub_48D2AC
-	dd sub_48D380
-	dd sub_48D474
-	dd sub_48D514
-	dd sub_48D658
-	dd sub_48D680
-	dd sub_48D6D4
-	dd sub_48D78C
-	dd sub_48D8B0
-	dd sub_48DB90
-	dd sub_48DC0C
-off_4DBB3C: dd sub_48DC84
-	dd sub_48DD00
-	dd sub_48DD7C
-	dd sub_48DDC4
-	dd sub_48DDE0
-	dd sub_48DDF0
-	dd sub_48DEF4
-word_4DBB58: dw 102h
+nextSessionRequestNumber: dd 1 ;Number for the next request of a packet session, from 1, the answer carries the same number
+sessionRequestDeadline: dd 0 ;totalTicks at which the wait for the answer to a request or search of a packet session ends
+packetSessionCount: dd 0 ;Number of open packet sessions, the service and updatePacketSessions run while it is not 0
+packetSessionDriver: times 2 dd 0 ;Session routines for sessions whose connections use the packet layer, the same table as tcpSessionDriver: +0 kind (0), +4 none, from +8 on 13 addresses of routines. Nothing refers to it and only tcpSessionDriver gets into networkSessionDrivers, so the packet sessions never run in this version
+	dd openPacketSession
+	dd closePacketSession
+	dd findPacketGames
+	dd joinPacketGame
+	dd getPacketGameDescription
+	dd createPacketGame
+	dd setPacketGameDescription
+	dd closePacketGame
+	dd reopenPacketGame
+	dd leavePacketGame
+	dd listPacketPlayers
+	dd removePacketPlayer
+	dd connectPacketSession
+packetLinkRoutines: dd connectPacketLink ;Link routines for the packet layer over the service of a packet session: +0 connect, +4 disconnect, +8 is connected, +0Ch room to send, +10h is readable, +14h read, +18h write, +1Ch largest packet, +1Eh smallest size of the data, +1Fh 1: packets are kept apart
+	dd disconnectPacketLink
+	dd isPacketLinkConnected
+	dd getPacketLinkRoom
+	dd isPacketLinkReadable
+	dd readPacketLink
+	dd writePacketLink
+packetLinkLargestPacket: dw 102h ;+1Ch of the link routines at packetLinkRoutines: largest packet in bytes
 	dw 1B0h
-off_4DBB5C: dd aEac_ea_com
-dword_4DBB60: dd 3E80h
+gameServerName: dd aEac_ea_com ;Address of the name of the computer that serves the list of TCP games, eac.ea.com
+gameServerPort: dd 3E80h ;TCP port of the game server, 16000
 dword_4DBB64: dd 0
 dword_4DBB68: dd 0
 tcpSessionDriver: dd 1 ;Session routines for TCP/IP, see networkSessionDrivers: +0 the number 1, from +4 on 14 addresses of routines
-	dd sub_48E2C0
-	dd sub_48E2C8
-	dd sub_48E350
-	dd sub_48E394
-	dd sub_48E438
-	dd sub_48E50C
-	dd sub_48E5A0
-	dd sub_48E6D0
-	dd sub_48E75C
-	dd sub_48E7F0
-	dd sub_48E844
-	dd sub_48E8B4
-	dd sub_48EB44
-	dd sub_48EBB8
-dword_4DBBA8: dd 0
-word_4DBBAC: dw 0
+	dd returnOneTcpSession
+	dd openTcpSession
+	dd closeTcpSession
+	dd findServerGames
+	dd joinServerGame
+	dd getServerGameDescription
+	dd createServerGame
+	dd setServerGameDescription
+	dd closeServerGame
+	dd reopenServerGame
+	dd leaveServerGame
+	dd listGamePlayers
+	dd removeGamePlayer
+	dd openSessionConnection
+tcpSessionLargestPacket: dd 0 ;Result of starting the service for a TCP session: largest packet in bytes, 0 on failure
+crc16Table: dw 0 ;Table of 256 entries for calculateCrc16: CRC-16 of each byte value, polynomial 0A001h
 	dw 0C0C1h
 	dd 140C181h, 3C0C301h, 0C2410280h, 6C0C601h, 0C7410780h
 	dd 0C5C10500h, 440C481h, 0CC0CC01h, 0CD410D80h, 0CFC10F00h
@@ -233794,25 +234429,25 @@ word_4DBBAC: dw 0
 	dd 8EC14E00h, 4F408F81h, 4DC08D01h, 8C414C80h, 84C14400h
 	dd 45408581h, 47C08701h, 86414680h, 42C08201h, 83414380h
 	dd 81C14100h, 40408081h
-dword_4DBDAC: dd 0
-dword_4DBDB0: dd 2
+debugTextLock: dd 0 ;Critical section of printDebugText, created at its first use, 0 before
+debugTextLevel: dd 2 ;The debug text routines do nothing when this is below 2. It is 2 and nothing sets it
 	dd 0
-dword_4DBDB8: dd 0B0000h
-dword_4DBDBC: dd 780h
-byte_4DBDC0: db 0
-byte_4DBDC1: db 7
-byte_4DBDC2: db 8
+debugTextMemory: dd 0B0000h ;Address of the debug text screen, 80 x 25 characters of 2 bytes (character, colour): 0B0000h, where a PC has the memory of a monochrome text screen
+debugTextPosition: dd 780h ;Place of the next character of the debug text as offset in bytes on its screen, 0A0h bytes per row
+debugTextTopRow: db 0 ;First row of the debug text screen that scrolls, the rows above it stay. 0, nothing sets it
+debugTextColor: db 7 ;Colour byte stored with each character of the debug text, set by 0Eh and the byte after it in the text
+debugTextTabWidth: db 8 ;Distance of the tab stops of the debug text in characters, 8
 	dd 0
-dword_4DBF28: dd 0
-dword_4DBF2C: dd 0
-dword_4DBF30: dd 1
-dword_4DBF34: dd 0
-word_4DBF38: dw 2
+lastSurfaceLockTime: dd 0 ;How long the last surface was locked, in units of GetTicks_wrap, -1 after a lock that failed. Nothing reads it
+longestSurfaceLockTime: dd 0 ;Longest time that a surface was locked, in units of GetTicks_wrap
+lastSurfaceLockWorked: dd 1 ;1 when the last try of lockWindowSurface to lock a surface worked, 0 when it failed
+surfaceLockStart: dd 0 ;Value of GetTicks_wrap at the last try to lock a surface
+movieCodeLengths: dw 2 ;Film decoder, 60h records of 10h bytes, one per code word, +0: length of the code word in bits
 	dw 0
-word_4DBF3C: dw 0FE00h
+movieCodeValues: dw 0FE00h ;Film decoder, +4 of the records at movieCodeLengths: 16-bit code, low 10 bits the signed coefficient, above them the number of zeros before it, 0FE00h ends a block
 	dw 0
 	dd 1
-dword_4DBF44: dd 8000h
+movieCodeWords: dd 8000h ;Film decoder, +0Ch of the records at movieCodeLengths: code word, its first bit is bit 15
 	dd 3
 	times 2 dd 1
 	dd 0C000h, 3, 3FFh, 0
@@ -233901,12 +234536,12 @@ dword_4DBF44: dd 8000h
 	dd 178h, 0Dh, 5401h, 0
 	dd 160h, 0Dh, 57FFh, 0
 	dd 168h
-word_4DC538: dw 6
+movieLongCodeLengths: dw 6 ;Film decoder, 80h records of 10h bytes for the code words that start with 8 zero bits, +0: length of the rest in bits
 	dw 0
-word_4DC53C: dw 0Ch
+movieLongCodeValues: dw 0Ch ;Film decoder, +4 of the records at movieLongCodeLengths: 16-bit code as at movieCodeValues
 	dw 0
 	dd 1
-dword_4DC544: dd 0D000h
+movieLongCodeWords: dd 0D000h ;Film decoder, +0Ch of the records at movieLongCodeLengths: code word after the 8 zero bits, its first bit is bit 15
 	dd 6, 3F4h, 0
 	dd 0D400h, 6, 0Dh, 0
 	dd 0C800h, 6, 3F3h, 0
@@ -234032,7 +234667,7 @@ dword_4DC544: dd 0D000h
 	dd 1C80h, 9, 7C01h, 0
 	dd 1B00h, 9, 7FFFh, 0
 	dd 1B80h
-dword_4DCD38: dd 10h
+movieQuantisationMatrix: dd 10h ;Film decoder: 64 steps for the coefficients of a block, the standard matrix of MPEG-1 but with 10h in the first place, which is not used
 	dd 10h, 13h, 16h, 1Ah, 1Bh, 1Dh, 22h
 	times 2 dd 10h
 	dd 16h
@@ -234044,236 +234679,236 @@ dword_4DCD38: dd 10h
 	dd 1Ah, 1Bh, 1Dh, 20h, 23h, 28h, 30h, 1Ah, 1Bh, 1Dh, 20h
 	dd 23h, 28h, 30h, 3Ah, 1Ah, 1Bh, 1Dh, 22h, 26h, 2Eh, 38h
 	dd 45h, 1Bh, 1Dh, 23h, 26h, 2Eh, 38h, 45h, 53h
-dword_4DCE38: dd 8
-dword_4DCE3C: dd 0DAh
-dword_4DCE40: dd 12Ch
+streamRequestLimit: dd 8 ;Number of requests (9Ch bytes each) that are allocated with a chunk stream, 8
+reducedReadTimePerByte: dd 0DAh ;Result of measureReadSpeed: 4/5 of the milliseconds per byte when reading the first file (16.16), 0DAh at most, 1 when it is below 0A3h. Nothing reads it
+secondFileReadTime: dd 12Ch ;Result of measureReadSpeed: milliseconds that the piece of the second file took. Nothing reads it
 	times 2 dd 0
-dword_4DCE4C: dd 0
-dword_4DCE50: dd 0
-dword_4DCE54: dd 0
-dword_4DCE58: dd 0
-dword_4DCE5C: dd 0
-dword_4DCE60: dd 0
-dword_4DCE64: dd 0
+mainStream: dd 0 ;The chunk stream whose thread reads the files, set by startStreamThread, 0 none. It has the requests, free ones at +74h, and the second streams of linkSecondStream hang behind it at +70h
+chunkTargetStream: dd 0 ;Chunk stream that gets the chunk being read, chunkStreamThread also uses it to go through all streams
+streamEndCount: dd 0 ;Number of sound files of the stream that were read to their end (chunk SCEl)
+playerStream: dd 0 ;Stream from which the stream player takes its chunks
+firstStreamBlock: dd 0 ;First waiting sound block of the stream, 0 none. The very last block stays here while it plays. Blocks: next +0, bytes +4, samples +8, sound +0Ch
+lastStreamBlock: dd 0 ;Last waiting sound block of the stream, 0 none
+lastTakenStreamBlock: dd 0 ;Sound block that left the list of waiting ones last, given back to the stream when the next one leaves it. 0 none. It is the one that plays, except when the mixer has the very last block, which stays at firstStreamBlock
 dword_4DCE68: dd 0
-musicSoundHandle: dd 0 ;Sound handle of the music stream, negative when it does not play
-dword_4DCE70: dd 0
-dword_4DCE74: dd 0
-dword_4DCE78: dd 0
-dword_4DCE7C: times 17h dd 0
-byte_4DCED8: db 0
-byte_4DCED9: db 0
-byte_4DCEDA: db 0
-byte_4DCEDB: db 0
-byte_4DCEDC: db 0
-byte_4DCEDD: db 0
-streamVolume: db 0 ;0-127
-byte_4DCEDF: db 0
-byte_4DCEE0: db 0
-byte_4DCEE1: db 0
-word_4DCEE2: dw 0
-byte_4DCEE4: db 0
-byte_4DCEE5: db 0
-byte_4DCEE6: db 0
+musicSoundHandle: dd 0 ;Sound handle of the music stream or of the sound of a film, negative when it does not play
+streamBlocksPlayed: dd 0 ;Number of sound blocks that have left the list of waiting ones since the stream started
+streamBlocksWaiting: dd 0 ;Number of sound blocks between firstStreamBlock and lastStreamBlock
+streamBytesWaiting: dd 0 ;Bytes of the waiting sound blocks, nothing uses it
+streamPatch: times 17h dd 0 ;Patch from the head of the sound file that plays or comes next (chunk SCHl)
+streamPatchLoaded: db 0 ;1 after the head of a sound file was read, 0 after the voice started. Nothing reads it
+streamPlayerState: db 0 ;0 idle, 1 collects blocks before playing, 2 plays, 3 plays the rest of the old sound because the next file has another format
+streamWaitsAtEnd: db 0 ;Not 0: at the end of a file the voice goes on with silence until new blocks come, 0: it ends
+streamBlocksPerSecond: db 0 ;Sound blocks that the stream plays in a second, +0Bh of its voice: 0Fh, but a patch of the PT format can give another number
+streamStartsItself: db 0 ;1: the voice starts when enough blocks wait (openMusicStream), 0: playPrebufferedStream starts it
+streamVoice: db 0 ;Voice number of the stream, 0-15
+streamVolume: db 0 ;0-127, playMovie passes -1, which becomes the default 7Fh
+streamPan: db 0 ;Left and right of the stream, as +7 of the sound options, -1 the default
+streamPitch: db 0 ;Pitch of the stream, as +9 of the sound options, -1 the default
+streamReverb: db 0 ;Share of the reverb of the stream, as +0Ah of the sound options, -1 the default
+streamStartFailures: dw 0 ;Failed attempts to start the voice of the stream since the last success, nothing uses it
+streamTaskAdded: db 0 ;1 while runStreamPlayer is among the periodic tasks
+streamFilesRequested: db 0 ;Number of queued sound files whose head has not been read yet
+streamFilesStarted: db 0 ;Number of sound files whose head is read but whose blocks are not all played
 byte_4DCEE7: db 0
-byte_4DCEE8: db 0
-byte_4DCEE9: db 0
-byte_4DCEEA: db 0
-byte_4DCEEB: db 0
-dword_4DCEEC: dd 0
-dword_4DCEF0: dd 0
+streamFormatKnown: db 0 ;1 after the first head of a sound file: only then a new format is compared with the one before
+streamSilenceState: db 0 ;0 the last block is new, 1 the mixer has the last block already, 2 that block is filled with silence and repeated
+playedFileIndex: db 0 ;Place in streamFileBlocks of the file that plays, 0-13h
+readFileIndex: db 0 ;Place in streamFileBlocks of the file that was read last, 0-13h
+streamBlocksCollected: dd 0 ;Number of sound blocks read in state 1, before the voice starts
+streamBlocksToStart: dd 0 ;Number of sound blocks that are collected before the voice starts
 dword_4DCEF4: dd 0
-dword_4DCEF8: dd 0
+streamFileBlocks: dd 0 ;Ring of 14h numbers: sound blocks of each queued file that are still to be played
 	times 13h dd 0
-dword_4DCF48: dd 0
-dword_4DCF4C: times 2 dd 0
-dword_4DCF54: times 2 dd 0
-byte_4DCF5C: db 0, 0
+streamTimeWanted: dd 0 ;Milliseconds of sound that requestStreamBuffered waits for, 0 none
+lastStreamFormat: times 2 dd 0 ;Sample format (8 bytes, getPatchSoundFormat) of the head before the one in streamFormat
+streamFormat: times 2 dd 0 ;Sample format (8 bytes, getPatchSoundFormat) of the head that was read last
+lastStreamFile: db 0, 0 ;Name of the file queued last, 80h bytes, empty after a stop
 	dw 0
 	times 1Eh dd 0
 	times 3 db 0
-byte_4DCFDB: db 0
-dword_4DCFDC: dd 0
-dword_4DCFE0: dd 0
-dword_4DCFE4: dd 0
+lastStreamFileEnd: db 0 ;Last byte of lastStreamFile, always 0
+nextStreamBlockRoutine: dd 0 ;Routine that gives the readers of sound streams the next block, set to getNextStreamBlock by resetStreamPlayer. eax = where to put the address of the data, 0 when there is none, edx = where to put its length. Returns 0 when the block is to be played; otherwise the readers of unpacked sound and of linear prediction give silence, those of ADPCM look at the address only
+streamRequestHook: dd 0 ;Routine called with the milliseconds wanted when sound has to be read ahead, and with 0 when that is done. 0 none
+glideState: dd 0 ;Bit 0: Glide is started and a card is selected, bit 1: its window is open
 clearColor: dd 0 ;Colour that clearRenderBuffer fills the picture with
 clearDepth: dd 0FFFFh ;Depth value that clearRenderBuffer fills the depth buffer with
 selectedRenderBuffer: dd 0 ;0: front, 1: back, written, never read
 swapInterval: dd 1 ;Screen refreshes to wait for at a buffer swap
-dword_4DCFF8: dd 0
-byte_4DD000: db 0
+lastTexture: dd 0 ;Texture made last by createTexture, the older ones follow at +24h, 0 none
+glideResolutions: db 0 ;Resolution numbers for grSstWinOpen, openGlideWindow takes one by index
 	db 7, 8, 0
 	dd 4030201h, 0A090605h
 	db 0Bh
-byte_4DD01D: db 0
+glideTextureFormats: db 0 ;Glide number of a texture format, by the format given to createTexture
 	dw 500h
 	dd 0A0Bh, 0E040Ch
-dword_4DD028: dd 0
-flt_4DD02C: dd 255.0
-flt_4DD030: dd 65536.0
-flt_4DD034: dd 786432.0
+textureCombineOn: dd 0 ;1 while the card combines texture and colour, 0 while it draws plain colour
+flt_4DD02C: dd 255.0 ;textureCoordinateScale: Factor of the texture coordinates for Glide, which count to 255
+flt_4DD030: dd 65536.0 ;glideDepthScale: Factor of the depth value for Glide
+flt_4DD034: dd 786432.0 ;subpixelSnap: 3 * 2^18, added to x and y: the float then keeps only 1/16 of a pixel
 	dd 0
-dword_4DD03C: dd 0
+transparentPixelValue: dd 0 ;15 or 16-bit pixel value that becomes fully transparent in 32 bits, 0, nothing changes it
 	dd 1
-off_4DD044: dd drawPalette
-off_4DD048: dd sub_499540
-	dd sub_4995A4
-	dd sub_4A6C05
-	dd sub_4A6C05
-	dd sub_4995A4
-	dd sub_4995A4
-	dd sub_4995A4
-	dd sub_4A6C05
-	dd sub_49954C
+rowPalette: dd drawPalette ;Address of the 32-bit palette with which the row converters to 24 and 32 bits read shapes of up to 8 bits. conversionPalette is made from it for 15 and 16 bits
+rowConvertersKeyed: dd copyPixelRow4Bit ;8 x 8 routines that convert a row of pixels, source format * 8 + target format (getPixelFormatIndex). From 32 to 15 or 16 bits a low alpha becomes 0
+	dd convertRow4To8
+	dd convertRow4To16Bit
+	dd convertRow4To16Bit
+	dd convertRow4To8
+	dd convertRow4To8
+	dd convertRow4To8
+	dd convertRow4To16Bit
+	dd convertRow8To4
 	dd copyMemory
-	dd sub_4A6AA0
-	dd sub_4A6AA0
-	dd sub_499900
-	dd sub_4A6A7E
-	dd sub_4A6A7E
-	dd sub_4A6AA0
-	dd sub_4A6A03
-	dd sub_4A6A03
-	dd sub_499770
-	dd sub_4A6A03
-	dd sub_4A6A03
-	dd sub_499A18
-	dd sub_499A18
-	dd sub_4A6B94
-	dd sub_4995EC
-	dd sub_4995EC
-	dd sub_4A6988
-	dd sub_499770
-	dd sub_499948
-	dd sub_499A88
-	dd sub_499A88
-	dd sub_4A6988
-	dd sub_499BFC
-	dd sub_499BFC
-	dd sub_499BFC
-	dd sub_499BFC
-	dd sub_4999B0
-	dd sub_499BFC
-	dd sub_499BFC
-	dd sub_499BFC
-	dd sub_499798
-	dd sub_499798
-	dd sub_4996BC
-	dd sub_499798
-	dd sub_4999C8
-	dd sub_499C48
-	dd sub_499844
-	dd sub_4996BC
-	dd sub_499B00
-	dd sub_499B00
-	dd sub_499B00
-	dd sub_499B00
-	dd sub_499B00
-	dd sub_499B00
-	dd sub_499770
-	dd sub_499B00
-	dd sub_4A6B94
-	dd sub_4A6B94
-	dd sub_4A6B94
-	dd sub_4A6B94
-	dd sub_4A6B94
-	dd sub_4A6B94
-	dd sub_4A6B94
-	dd sub_499770
-off_4DD148: dd sub_499540
-	dd sub_4995A4
-	dd sub_4A6C05
-	dd sub_4A6C05
-	dd sub_4995A4
-	dd sub_4995A4
-	dd sub_4995A4
-	dd sub_4A6C05
-	dd sub_49954C
+	dd convertRow8To16Bit
+	dd convertRow8To16Bit
+	dd convertRow8To24
+	dd convertRow8To32Bit
+	dd convertRow8To32Bit
+	dd convertRow8To16Bit
+	dd convertRow555To565
+	dd convertRow555To565
+	dd copyPixelRow16Bit
+	dd convertRow555To565
+	dd convertRow555To565
+	dd convertRow555To32
+	dd convertRow555To32
+	dd swapRedBlueRow555
+	dd convertRow565ToPalette
+	dd convertRow565ToPalette
+	dd convertRow565To555
+	dd copyPixelRow16Bit
+	dd convertRow565To24
+	dd convertRow565To32
+	dd convertRow565To32
+	dd convertRow565To555
+	dd convertRow24To32
+	dd convertRow24To32
+	dd convertRow24To32
+	dd convertRow24To32
+	dd copyPixelRow24Bit
+	dd convertRow24To32
+	dd convertRow24To32
+	dd convertRow24To32
+	dd convertRow32To565Keyed
+	dd convertRow32To565Keyed
+	dd convertRow32To1555Keyed
+	dd convertRow32To565Keyed
+	dd convertRow32To24
+	dd copyPixelRow32Bit
+	dd convertRow32To4444
+	dd convertRow32To1555Keyed
+	dd convertRow4444To32
+	dd convertRow4444To32
+	dd convertRow4444To32
+	dd convertRow4444To32
+	dd convertRow4444To32
+	dd convertRow4444To32
+	dd copyPixelRow16Bit
+	dd convertRow4444To32
+	dd swapRedBlueRow555
+	dd swapRedBlueRow555
+	dd swapRedBlueRow555
+	dd swapRedBlueRow555
+	dd swapRedBlueRow555
+	dd swapRedBlueRow555
+	dd swapRedBlueRow555
+	dd copyPixelRow16Bit
+rowConverters: dd copyPixelRow4Bit ;8 x 8 routines that convert a row of pixels, source format * 8 + target format (getPixelFormatIndex), the alpha is not tested
+	dd convertRow4To8
+	dd convertRow4To16Bit
+	dd convertRow4To16Bit
+	dd convertRow4To8
+	dd convertRow4To8
+	dd convertRow4To8
+	dd convertRow4To16Bit
+	dd convertRow8To4
 	dd copyMemory
-	dd sub_4A6AA0
-	dd sub_4A6AA0
-	dd sub_499900
-	dd sub_4A6A7E
-	dd sub_4A6A7E
-	dd sub_4A6AA0
-	dd sub_4A6A03
-	dd sub_4A6A03
-	dd sub_499770
-	dd sub_4A6A03
-	dd sub_4A6A03
-	dd sub_499A18
-	dd sub_499A18
-	dd sub_4A6B94
-	dd sub_4995EC
-	dd sub_4995EC
-	dd sub_4A6988
-	dd sub_499770
-	dd sub_499948
-	dd sub_499A88
-	dd sub_499A88
-	dd sub_4A6988
-	dd sub_499BFC
-	dd sub_499BFC
-	dd sub_499BFC
-	dd sub_499BFC
-	dd sub_4999B0
-	dd sub_499BFC
-	dd sub_499BFC
-	dd sub_499BFC
-	dd sub_4997F8
-	dd sub_4997F8
-	dd sub_49971C
-	dd sub_4997F8
-	dd sub_4999C8
-	dd sub_499C48
-	dd sub_499844
-	dd sub_49971C
-	dd sub_499B00
-	dd sub_499B00
-	dd sub_499B00
-	dd sub_499B00
-	dd sub_499B00
-	dd sub_499B00
-	dd sub_499770
-	dd sub_499B00
-	dd sub_4A6B94
-	dd sub_4A6B94
-	dd sub_4A6B94
-	dd sub_4A6B94
-	dd sub_4A6B94
-	dd sub_4A6B94
-	dd sub_4A6B94
-	dd sub_499770
-byte_4DD248: db 7Ah
+	dd convertRow8To16Bit
+	dd convertRow8To16Bit
+	dd convertRow8To24
+	dd convertRow8To32Bit
+	dd convertRow8To32Bit
+	dd convertRow8To16Bit
+	dd convertRow555To565
+	dd convertRow555To565
+	dd copyPixelRow16Bit
+	dd convertRow555To565
+	dd convertRow555To565
+	dd convertRow555To32
+	dd convertRow555To32
+	dd swapRedBlueRow555
+	dd convertRow565ToPalette
+	dd convertRow565ToPalette
+	dd convertRow565To555
+	dd copyPixelRow16Bit
+	dd convertRow565To24
+	dd convertRow565To32
+	dd convertRow565To32
+	dd convertRow565To555
+	dd convertRow24To32
+	dd convertRow24To32
+	dd convertRow24To32
+	dd convertRow24To32
+	dd copyPixelRow24Bit
+	dd convertRow24To32
+	dd convertRow24To32
+	dd convertRow24To32
+	dd convertRow32To565
+	dd convertRow32To565
+	dd convertRow32To1555
+	dd convertRow32To565
+	dd convertRow32To24
+	dd copyPixelRow32Bit
+	dd convertRow32To4444
+	dd convertRow32To1555
+	dd convertRow4444To32
+	dd convertRow4444To32
+	dd convertRow4444To32
+	dd convertRow4444To32
+	dd convertRow4444To32
+	dd convertRow4444To32
+	dd copyPixelRow16Bit
+	dd convertRow4444To32
+	dd swapRedBlueRow555
+	dd swapRedBlueRow555
+	dd swapRedBlueRow555
+	dd swapRedBlueRow555
+	dd swapRedBlueRow555
+	dd swapRedBlueRow555
+	dd swapRedBlueRow555
+	dd copyPixelRow16Bit
+rowConverterResults: db 7Ah ;Shape type that each routine of rowConverters really writes, 8 x 8 bytes. Another type than the wanted one means that a further step is needed
 	db 7Bh, 7Eh, 78h
 	dd 7E7B7B7Bh, 787E7B7Ah, 7E7D7D7Fh, 787E7878h, 427D7D78h
 	dd 787E7B7Bh, 7E7D7D7Fh, 7D7D7D7Dh, 7D7D7D7Fh, 787E7878h
 	dd 7E6D7D7Fh, 7D7D7D7Dh, 7D6D7D7Dh, 7E7E7E7Eh, 427E7E7Eh
-dword_4DD288: dd 0
-dword_4DD28C: dd 0
-dword_4DD310: dd 3800h
-dword_4DD314: dd 0
-dword_4DD394: dd 0
+yuvDwordsLeft: dd 0 ;Counter of the YUV row routines except widenYuvRow: source dwords still to do
+averagedYuvDword: dd 0 ;widenAveragedYuvRows: average of the two source dwords at the current place
+rowTableMemorySize: dd 3800h ;Size of the memory for the row tables of the draw buffers, in dwords, 3800h
+rowTableMemory: dd 0 ;Address of the memory with the row tables of the draw buffers, 0 before initRowTableMemory. Pieces that follow each other: length in dwords, number of users (0 free), entries
+unusedReciprocalsFilled: dd 0 ;1 after fillUnusedReciprocals has filled its table
 memoryPageSize: dd 0 ;Page size of the system from GetSystemInfo, 0: not asked yet
-dword_4DD3AC: dd 0
+physicalMemorySize: dd 0 ;Size of the physical memory, 0: not asked yet
 dword_4DD3B0: dd 1
-word_4DD3B4: dw 0
-word_4DD3B6: dw 0
-word_4DD3B8: dw 0
-byte_4DD3BA: db 0
+defaultMusicQueueLimit: dw 0 ;Music map: length of the waiting sound below which the next piece is queued, as given to startMusicMap, 1500 in the game
+musicQueueLimit: dw 0 ;Music map: limit in use, compared with the result of getStreamTimeBuffered, see defaultMusicQueueLimit
+currentMusicNode: dw 0 ;Number of the node of the music map whose piece was queued last
+musicChoiceLevel: db 0 ;Level 0-7Fh that has to lie in the range of a follower of a music node for it to come next
 	db 0
-dword_4DD3BC: dd 0
-dword_4DD3C0: dd 0
-dword_4DD3C4: dd 0
-dword_4DD3C8: times 1Fh dd 0
+musicEndsAwaited: dd 0 ;Count of ends of pieces, as returned by getStreamEndCount, from which the next piece of music is queued: one more than before with each queued piece
+musicPartTable: dd 0 ;Address of the table of the music map with the node for each row (+0 of the current node) and each part
+musicPieceOffsets: dd 0 ;Address of the table of the music map with the offset of the piece of each node in the .mus file, 4 bytes, big endian
+musicDataFileName: times 1Fh dd 0 ;Name of the .mus file that plays
 word_4DD444: dw 0
 word_4DD446: dw 0
-dword_4DD448: dd 0
-dword_4DD44C: dd 0
-dword_4DD450: dd 0
-dword_4DD454: dd 0
-dword_4DD458: dd 0
-dword_4DD45C: dd 0
+waitingMusicPart: dd 0 ;Low word: part of the music map asked for with requestMusicPart, -1 none. High word: 1 when it was asked for to replace all others
+waitingMusicPartTwo: dd 0 ;The part that follows waitingMusicPart, in the same form
+openMusicMapData: dd 0 ;Address of the .map file in use (PFDx), 0 none
+musicNodes: dd 0 ;Address of the nodes of the music map, 1Ch bytes each
+musicMapStream: dd 0 ;Stream record that plays the music map
+guardedMemoryCount: dd 0 ;Number of pieces of memory from allocateGuardedMemory that are not freed yet, written, never read
 identityMatrix: dd 10000h ;3x3 in 16.16
 	times 3 dd 0
 	dd 10000h
@@ -234294,7 +234929,7 @@ squareRootOffsets: dd 98h ;Second table of the approximate square root, by the h
 	dd 1302Ch, 1AE2Ah, 26058h, 35C54h, 4C0B0h, 6B8A8h, 98161h
 	dd 0D7151h, 1302C2h, 1AE2A2h, 260583h, 35C544h, 4C0B06h
 	dd 6B8A88h, 98160Ch
-byte_4DD5E8: db 0
+unchangedPaletteIndex: db 0 ;The numbers 0 to 0FFh, convertShape looks up palette numbers in it
 	db 1, 2, 3
 	dd 7060504h, 0B0A0908h, 0F0E0D0Ch, 13121110h, 17161514h
 	dd 1B1A1918h, 1F1E1D1Ch, 23222120h, 27262524h, 2B2A2928h
@@ -234314,32 +234949,32 @@ textX: dd 0 ;x of the next text
 textY: dd 0 ;y of the next text
 fontOriginX: dd 0 ;x of the origin of the current font, added to the text position (+10h of the font, signed)
 fontOriginY: dd 0 ;y of the origin of the current font (+11h of the font)
-dword_4DD6FC: dd 0
-dword_4DD700: dd 0
+fontBitsPerPixel: dd 0 ;Bits per pixel of the shape of the current font. 1 and 4 have their own way of drawing
+fontBlendingOn: dd 0 ;Not 0: characters with 4 bits per pixel are blended, 0: drawn opaque. selectFont sets it to 1, nothing sets it back to 0
 fontLineHeightPartOne: dd 0 ;First part of the line height of the current font (+12h of the font)
 fontLineHeightPartTwo: dd 0 ;Second part of the line height of the current font (+13h of the font)
 fontLineHeight: dd 0 ;Height of a line of the current font in pixels, the sum of its two parts
 dword_4DD710: dd 0
-dword_4DD714: dd 0
-dword_4DD718: dd 0
-dword_4DD71C: times 10h dd 0
+fontTextColor: dd 0 ;Text colour of the current font as a pixel value
+fontBackgroundColor: dd 0 ;Background colour of the current font as a pixel value. setFontColors writes fontShades through this label + 4
+fontShades: times 10h dd 0 ;The 16 colours of the current font from background to text colour, as pixel values
 fontCharacterCount: dd 0 ;Number of entries in fontCharacters
 fontShapeRowBytes: dd 0 ;Bytes in a row of fontShape
 dword_4DD764: dd 0
 dword_4DD768: dd 0
 fontCharacters: dd 0 ;Character records of the current font, 11 bytes each, sorted by code
 fontShape: dd 0 ;Shape with the picture of all characters of the current font
-dword_4DD774: dd 0
-dword_4DD778: dd 0
-characterDrawRoutine: dd 0 ;Routine that draws one character of a text, set by sub_4A62F8
+fontBlendColors: dd 0 ;Address of 1040h bytes: 16 colours by shade for blending a character (alpha in the top byte, the colours already multiplied by it), then the table of buildPaletteBlendTable
+fontBlendColorsSize: dd 0 ;Size of fontBlendColors, 1040h, never read by name
+characterDrawRoutine: dd 0 ;Routine that draws one character of a text, set by setUpCharacterDrawing
 beforeTextHook: dd 0 ;Routine that drawText calls before a text, 0: none. Nothing sets it
 afterTextHook: dd 0 ;Routine that drawText calls after a text, 0: none. Nothing sets it
-textCharacterReader: dd 0 ;Routine that takes the next character of a text: sub_4A6860 for one byte, sub_4A688C for one or two bytes
+textCharacterReader: dd 0 ;Routine that takes the next character of a text: readCharacterOneByte for one byte, readCharacterTwoByte for one or two bytes
 characterOffsetHook: dd 0 ;Routine that drawText calls for each character, 0: none. selectFont clears it, nothing else sets it
 kerningPairCount: dd 0 ;Number of entries in kerningPairs. Nothing sets it
 kerningPairs: dd 0 ;Address of records of 8 bytes: character before (word), character (+2, word), extra distance (+4, signed byte). 0: none, nothing sets another value
-dword_4DD798: dd 0
-byte_4DD7B0: db 0
+copyFontShades: dd 0 ;Not 0: updateFontBlendColors copies fontShades instead of working out the blend colours. Only 0 is ever stored
+shapeTypeBits: db 0 ;Bits per pixel for the low 7 bits of a shape type, 80h bytes, 0 for numbers without an entry
 	db 0
 	dw 0
 	times 7 dd 0
@@ -234354,32 +234989,32 @@ dword_4DDA70: dd 0
 isSoundLibraryReady: db 0
 	db 10h
 	times 2 db 0
-dword_4DDA78: dd 0
-dword_4DDA7C: dd 0
-dword_4DDA80: dd 0
-dword_4DDA84: dd 0
+soundTickHookTwo: dd 0 ;Routine called second in every sound tick, 0 none. Nothing sets it
+soundTickHookThree: dd 0 ;Routine called third in every sound tick, before the voices, 0 none. Nothing sets it
+musicUpdateHook: dd 0 ;Routine called after the voices in every third sound tick, 0 none: updateMusicMap while a music map plays
+soundTickHookOne: dd 0 ;Routine called first in every sound tick, 0 none. Nothing sets it
 dword_4DDA8C: dd 0
-dword_4DDA90: dd 0
+closeStreamHook: dd 0 ;closeStreamPlayer while a stream is open, otherwise 0. shutDownSoundLibrary calls it
 dword_4DDA94: dd 0
 dword_4DDA98: dd 0
 dword_4DDA9C: dd 0
-dword_4DDAA0: dd 0
-dword_4DDAA4: dd 0
-dword_4DDAA8: dd 0
+musicShutdownHook: dd 0 ;Routine called by shutDownSoundLibrary, closeMusicMap while a music map is open, 0 for none
+fileReadAllowed: dd 0 ;1: the file that requestFileRead asked for may be read, 0 until then
+fileReadEvent: dd 0 ;Event that is signalled when a file may be read, 0 until the first request
 	times 2 dd 0
-dword_4DDAB4: dd 0
+soundTickDepth: dd 0 ;Number of calls of updateSoundVoices that are running, never read
 soundLockDepth: dd 0 ;How often the sound lock is held, written, never read
-dword_4DDABC: dd 0
+soundHandleSerial: dd 0 ;Serial part of the sound handles, grows by 20h with each call of allocateSoundVoices and starts again at 0 when it gets negative. The low 5 bits of a handle are the voice
 	dd 0
-dword_4DDAEC: dd 0
-dword_4DDAF0: dd 0
+alternateStackSize: dd 0 ;Watcom runtime (__ASTACKSIZ): bytes of extra stack that cMain reserves, 0 here
+alternateStackPointer: dd 0 ;Watcom runtime (__ASTACKPTR): upper end of the extra stack, set by cMain, nothing reads it
 hotKeyByCharacter: times 80h db 0 ;For each key code below 80h the number of its routine in hotKeyRoutines, counted from 1, 0: none
 hotKeyByExtendedCode: times 86h db 0 ;The same for keys without a character, by the high byte of the key code, higher values count as 84h
 hotKeysFree: dd 1 ;1 while no hot key routine runs, keeps one from running inside another
-hotKeyRoutines: times 31h dd 0 ;Routines of the hot keys, registered by sub_4A67F8
+hotKeyRoutines: times 31h dd 0 ;Routines of the hot keys, registered by registerHotKey
 	dw 0
-word_4DDD14: times 1Eh dw 0
-dword_4DDD50: dd 0
+fullWidthCharacterCodes: times 1Eh dw 0 ;Shift-JIS codes of the full-width characters by character, 2 bytes each. Only 20h to 7Fh are used, they begin 40h bytes further on, behind fileLoadedHook
+fileLoadedHook: dd 0 ;Routine called after a file was loaded into a memory block, 0 none, installLoadedBlockCheck sets checkLoadedBlock. eax = block, edx = name, ebx = allocation flags, ecx = the value that the loading routine got in ebx, returns the block or 0
 	dd 81498140h, 81948167h, 81938190h, 81668195h, 816A8169h
 	dd 817B8196h, 817C8143h, 815E8144h, 8250824Fh, 82528251h
 	dd 82548253h, 82568255h, 82588257h, 81478146h, 81818183h
@@ -234390,77 +235025,77 @@ dword_4DDD50: dd 0
 	dd 82878286h, 82898288h, 828B828Ah, 828D828Ch, 828F828Eh
 	dd 82918290h, 82938292h, 82958294h, 82978296h, 82998298h
 	dd 816F829Ah, 81708162h, 81A68160h
-dword_4DDE14: dd 0
-dword_4DDE18: dd 0
-dword_4DDE1C: dd 0
-dword_4DDE20: dd 0
-dword_4DDE24: dd 0
-dword_4DDE28: dd 0
-dword_4DDE2C: dd 0
-dword_4DDE30: dd 0
-dword_4DDE34: dd 0
-dword_4DDE38: dd 0
-dword_4DDE3C: dd 0
-dword_4DDE40: dd 0
-dword_4DDE44: dd 0
-dword_4DDE48: dd 0
-dword_4DDE4C: dd 0
-dword_4DDE50: dd 0
-dword_4DDE54: dd 0
-dword_4DDE58: dd 0
+mono8BitSampleInitRoutine: dd 0 ;First of a table of 1Eh routines that prepare a sound source, startMixerVoice reads it with an index: 3 for each kind of sample (plays once, loop, stream), in the order 8 bits mono and stereo, 16 bits mono and stereo, packing 7 mono and stereo, packing 2 mono and stereo (never filled, 0), one kind that is never chosen, packing 8 and 9 mono. This entry: 8 bits, mono, plays once
+mono8BitLoopInitRoutine: dd 0 ;Routine that opens a sample that repeats, mono, 8 bits (entry 1h of the table from mono8BitSampleInitRoutine on)
+mono8BitStreamInitRoutine: dd 0 ;Routine that opens a stream, mono, 8 bits (entry 2h of the table from mono8BitSampleInitRoutine on)
+stereo8BitSampleInitRoutine: dd 0 ;Routine that opens a sample that plays once, stereo, 8 bits (entry 3h of the table from mono8BitSampleInitRoutine on)
+stereo8BitLoopInitRoutine: dd 0 ;Routine that opens a sample that repeats, stereo, 8 bits (entry 4h of the table from mono8BitSampleInitRoutine on)
+stereo8BitStreamInitRoutine: dd 0 ;Routine that opens a stream, stereo, 8 bits (entry 5h of the table from mono8BitSampleInitRoutine on)
+mono16BitSampleInitRoutine: dd 0 ;Routine that opens a sample that plays once, mono, 16 bits (entry 6h of the table from mono8BitSampleInitRoutine on)
+mono16BitLoopInitRoutine: dd 0 ;Routine that opens a sample that repeats, mono, 16 bits (entry 7h of the table from mono8BitSampleInitRoutine on)
+mono16BitStreamInitRoutine: dd 0 ;Routine that opens a stream, mono, 16 bits (entry 8h of the table from mono8BitSampleInitRoutine on)
+stereo16BitSampleInitRoutine: dd 0 ;Routine that opens a sample that plays once, stereo, 16 bits (entry 9h of the table from mono8BitSampleInitRoutine on)
+stereo16BitLoopInitRoutine: dd 0 ;Routine that opens a sample that repeats, stereo, 16 bits (entry Ah of the table from mono8BitSampleInitRoutine on)
+stereo16BitStreamInitRoutine: dd 0 ;Routine that opens a stream, stereo, 16 bits (entry Bh of the table from mono8BitSampleInitRoutine on)
+monoAdpcmSampleInitRoutine: dd 0 ;Routine that opens a sample that plays once, mono, packing 7 (ADPCM) (entry Ch of the table from mono8BitSampleInitRoutine on)
+monoAdpcmLoopInitRoutine: dd 0 ;Routine that opens a sample that repeats, mono, packing 7 (ADPCM) (entry Dh of the table from mono8BitSampleInitRoutine on)
+monoAdpcmStreamInitRoutine: dd 0 ;Routine that opens a stream, mono, packing 7 (ADPCM) (entry Eh of the table from mono8BitSampleInitRoutine on)
+stereoAdpcmSampleInitRoutine: dd 0 ;Routine that opens a sample that plays once, stereo, packing 7 (ADPCM) (entry Fh of the table from mono8BitSampleInitRoutine on)
+stereoAdpcmLoopInitRoutine: dd 0 ;Routine that opens a sample that repeats, stereo, packing 7 (ADPCM) (entry 10h of the table from mono8BitSampleInitRoutine on)
+stereoAdpcmStreamInitRoutine: dd 0 ;Routine that opens a stream, stereo, packing 7 (ADPCM) (entry 11h of the table from mono8BitSampleInitRoutine on)
 	times 6 dd 0
-dword_4DDE74: dd 0
+unusedLinearPredictionInitRoutine: dd 0 ;Entry 18h of the table from mono8BitSampleInitRoutine on: the same routine as linearPredictionSampleInitRoutine, startMixerVoice never chooses this entry
 	times 2 dd 0
-dword_4DDE80: dd 0
+linearPredictionSampleInitRoutine: dd 0 ;Routine that opens a sample that plays once, mono, 16 bits, packing 8 or 9 (entry 1Bh of the table from mono8BitSampleInitRoutine on). There is none for a loop
 	dd 0
-dword_4DDE88: dd 0
-off_4DDE8C: dd sub_4B4FB8
-off_4DDE90: dd sub_4B5370
-off_4DDE94: dd sub_4B4FB8
-off_4DDE98: dd sub_4B5370
-off_4DDE9C: dd sub_4B5730
-off_4DDEA0: dd sub_4B587C
-off_4DDEA4: dd sub_4B5730
-off_4DDEA8: dd sub_4B587C
-off_4DDEAC: dd sub_4B5CF4
-off_4DDEB0: dd sub_4B60B0
-off_4DDEB4: dd sub_4B5CF4
-off_4DDEB8: dd sub_4B60B0
-off_4DDEBC: dd sub_4B60F0
-off_4DDEC0: dd sub_4B6170
-off_4DDEC4: dd sub_4B61F0
-off_4DDEC8: dd sub_4B6270
-off_4DDECC: dd sub_4B62E4
-off_4DDED0: dd nullsub_50
-off_4DDED4: dd dword_59C61C
-off_4DDED8: dd dword_59D634
-off_4DDEDC: dd dword_59CE24
-dword_4DDEE0: dd 1
-dword_4DDEE4: dd 0
-dword_4DDEE8: times 100h dd 0
-dword_4DE2E8: times 201h dd 0
-flt_4DEAEC: dd 0.0
+linearPredictionStreamInitRoutine: dd 0 ;Routine that opens a stream, mono, 16 bits, packing 8 or 9 (entry 1Dh of the table from mono8BitSampleInitRoutine on)
+mixInitRoutine8BitMono: dd initMonoFloatMixer ;Routine that sets up the mixing of an 8-bit mono voice
+mixInitRoutine8BitStereo: dd initStereoFloatMixer ;Routine that sets up the mixing of an 8-bit stereo voice
+mixInitRoutine16BitMono: dd initMonoFloatMixer ;Routine that sets up the mixing of a 16-bit mono voice
+mixInitRoutine16BitStereo: dd initStereoFloatMixer ;Routine that sets up the mixing of a 16-bit stereo voice
+resampleInitLow8BitMono: dd initMonoPointResampler ;Routine that sets up the resampling of an 8-bit mono voice for a resampling number up to 19h
+resampleInitLow8BitStereo: dd initStereoPointResampler ;Routine that sets up the resampling of an 8-bit stereo voice for a resampling number up to 19h
+resampleInitLow16BitMono: dd initMonoPointResampler ;Routine that sets up the resampling of a 16-bit mono voice for a resampling number up to 19h
+resampleInitLow16BitStereo: dd initStereoPointResampler ;Routine that sets up the resampling of a 16-bit stereo voice for a resampling number up to 19h
+resampleInitHigh8BitMono: dd initMonoFloatResampler ;Routine that sets up the resampling of an 8-bit mono voice for a resampling number above 19h
+resampleInitHigh8BitStereo: dd initStereoFloatResampler ;Routine that sets up the resampling of an 8-bit stereo voice for a resampling number above 19h
+resampleInitHigh16BitMono: dd initMonoFloatResampler ;Routine that sets up the resampling of a 16-bit mono voice for a resampling number above 19h
+resampleInitHigh16BitStereo: dd initStereoFloatResampler ;Routine that sets up the resampling of a 16-bit stereo voice for a resampling number above 19h
+outputRoutine8BitMono: dd writeFloatMixToMono8Bit ;Routine that writes the mixed block as 8-bit mono samples
+outputRoutine8BitStereo: dd writeFloatMixToStereo8Bit ;Routine that writes the mixed block as 8-bit stereo samples
+outputRoutine16BitMono: dd writeFloatMixToMono16Bit ;Routine that writes the mixed block as 16-bit mono samples
+outputRoutine16BitStereo: dd writeFloatMixToStereo16Bit ;Routine that writes the mixed block as 16-bit stereo samples
+clearMixBufferRoutine: dd clearMixBuffer ;Routine that clears a mix buffer, stack: address, number of dwords
+leaveMmxRoutine: dd nullsub_50 ;Routine that ends the use of the MMX registers, so that floating point works again: clearMmxState (emms) with MMX, otherwise one that does nothing
+mixBufferAddress: dd mixBuffer ;Address of the buffer in which the voices are mixed, mixBuffer rounded up to 8 bytes
+decodeBufferAddress: dd decodeBuffer ;Address of the buffer for the decoded samples of one voice, decodeBuffer rounded up to 8 bytes. The samples start at +10h
+resampleBufferAddress: dd resampleBuffer ;Address of the buffer for the resampled samples of one voice, resampleBuffer rounded up to 8 bytes
+mixSampleShift: dd 1 ;Stereo samples of the mix buffers have 4 bytes shifted left by this: 1 for two floats, 0 for two 16-bit numbers with MMX
+mixerUsesMmx: dd 0 ;Not 0: the mixer works with MMX routines and 16-bit mix buffers, copy of cpuHasMmx
+echoSignal: times 100h dd 0 ;100h floats: sum of left and right of echoMixBuffer, addEcho turns it into the echo in place
+echoMixBuffer: times 201h dd 0 ;Second mix buffer, 100h stereo samples: the voices with their share of the echo
+flt_4DEAEC: dd 0.0 ;echoLowPassOutput2: Echo: last output of the low-pass filter after the second delay line
 	dd 0
-flt_4DEAF4: dd 0.0
+flt_4DEAF4: dd 0.0 ;echoLowPassOutput4: Echo: last output of the low-pass filter after the fourth delay line
 	dd 0
-flt_4DEAFC: dd 0.75
+flt_4DEAFC: dd 0.75 ;echoDampingKept2: Echo: share of its last output in the low-pass filter after the second delay line, 0.75
 	dd 0
-flt_4DEB04: dd 0.75
+flt_4DEB04: dd 0.75 ;echoDampingKept4: Echo: share of its last output in the low-pass filter after the fourth delay line, 0.75
 	dd 0
-flt_4DEB0C: dd 0.0
+flt_4DEB0C: dd 0.0 ;echoDampingInput2: Echo: share of the input in the low-pass filter after the second delay line, initEchoDelayLines sets it to 1 minus flt_4DEAFC
 	dd 0
-flt_4DEB14: dd 0.0
-flt_4DEB18: dd 0.5
-flt_4DEB1C: dd 0.5
-flt_4DEB20: dd 0.60000002
-flt_4DEB24: dd 0.60000002
-dword_4DEB28: dd 7FFFFFFFh, 7Fh
-byte_4DEB30: db 0
+flt_4DEB14: dd 0.0 ;echoDampingInput4: Echo: share of the input in the low-pass filter after the fourth delay line, initEchoDelayLines sets it to 1 minus flt_4DEB04
+flt_4DEB18: dd 0.5 ;echoGain1: Echo: gain of the first delay line, for what goes back into the line and for the input that is subtracted from its output
+flt_4DEB1C: dd 0.5 ;echoGain2: Echo: gain of the second delay line, for what goes back into the line and for the input that is subtracted from its output
+flt_4DEB20: dd 0.60000002 ;echoGain3: Echo: gain of the third delay line, for what goes back into the line and for the input that is subtracted from its output
+flt_4DEB24: dd 0.60000002 ;echoGain4: Echo: gain of the fourth delay line, for what goes back into the line and for the input that is subtracted from its output
+defaultEnvelope: dd 7FFFFFFFh, 7Fh ;Envelope of a "PT" patch without one: a single step with the longest time (7FFFFFFFh) to level 7Fh
+lastVoiceGroup: db 0 ;Number that getFreeVoiceGroup gave last
 	times 3 db 0
-dword_4DEB38: dd 0
-dword_4DEB3C: dd 0
-off_4DED58: dd sub_4A9CF0
-byte_4DEF20: db 0
+stretchPixelTable: dd 0 ;Address of a table with the number of the source pixel in its row for each pixel of a stretched row
+stretchSourcePixels: dd 0 ;Address of the pixels of the shape that is drawn stretched
+threadDataRoutine: dd getSingleThreadData ;C runtime: address of the routine that returns the data record of the thread, always getSingleThreadData. strtok_ keeps its position there at +10h
+movieCoefficientOrder: db 0 ;Places of the coefficients of a film block in the order of the codes, 64 bytes from the last to the first: entry 3Fh is the place of the first one after the start
 	db 3Fh, 37h, 3Eh
 	dd 272F363Dh, 3B3C352Eh, 1F262D34h, 2C251E17h, 32393A33h
 	dd 161D242Bh, 150E070Fh, 312A231Ch, 22293038h, 60D141Bh
@@ -234498,7 +235133,7 @@ _IsTable: db 0, 1, 1, 1, 1, 1, 1, 1
 	db 0, 0, 0, 0, 0, 0, 0, 0
 	db 0, 0, 0, 0, 0, 0, 0, 0
 	dd 0
-dword_4DF07C: dd 0
+defaultPalette: dd 0 ;Palette set at the start, 256 colours of 3 bytes: red, green, blue
 	dd 0A800A800h, 0A8A80000h, 0A80000A8h, 54A8A800h, 0A8A8A800h
 	dd 54545454h, 0FC54FC54h, 0FCFC5454h, 0FC5454FCh
 	times 2 dd 0FCFCFC54h
@@ -234538,8 +235173,8 @@ dword_4DF07C: dd 0
 	dd 88808080h, 90908888h, 98989890h, 0A8A0A0A0h, 0B0B0A8A8h
 	dd 0B8B8B8B0h, 0C8C0C0C0h, 0D0D0C8C8h, 0D8D8D8D0h, 0E8E0E0E0h
 	dd 0F0F0E8E8h, 0FFFFFFF0h
-dword_4DF37C: dd 0
-dword_4DF380: db 'FNTF'
+fontStateCleared: dd 0 ;1 after clearFontStateOnce has cleared currentFontState
+builtInFont: db 'FNTF'
 	dd 86Dh
 	dd 6F0064h
 	dd 0
@@ -234646,7 +235281,7 @@ dword_4DF380: db 'FNTF'
 	times 2 dd 0
 	dd 10000000h, 0
 	dd 0FFh
-dword_4DFBF0: dd 4030201h, 8070605h, 0C0B0A09h, 0F0E2B00h, 13121110h
+specialKeyboardScanCodes: dd 4030201h, 8070605h, 0C0B0A09h, 0F0E2B00h, 13121110h ;Scan code to use for each of the 80h scan codes of a keyboard of type 7 with subtype 0D01h to 0D04h
 	dd 17161514h, 1A291918h, 201F1E1Ch, 24232221h, 28272625h
 	dd 2E2D2C1Bh, 3231302Fh, 353433h, 49510039h, 4B485352h
 	dd 4F47504Dh, 4847464Ah, 4C4B3749h, 504F4E4Dh, 520051h
@@ -234655,8 +235290,8 @@ dword_4DFBF0: dd 4030201h, 8070605h, 0C0B0A09h, 0F0E2B00h, 13121110h
 	dd 3C3B0000h, 403F3E3Dh, 44434241h, 0
 	dd 38003A2Ah, 1Dh
 	times 2 dd 0
-dword_4DFC70: dd 0Ch
-dword_4DFC74: dd 0
+crcTrailerSize: dd 0Ch ;Size of the checksum trailer that is cut off a loaded file, 12 bytes
+crcTrailerRequired: dd 0 ;1 would free a loaded file without a checksum trailer. Nothing sets it
 arcTangentTable: db 0 ;Angle (400h = full turn) for the ratio of the shorter to the longer side, 257 entries
 	times 2 db 1
 	db 2
@@ -234673,8 +235308,8 @@ arcTangentTable: db 0 ;Angle (400h = full turn) for the ratio of the shorter to 
 	dd 6F6E6E6Eh, 7070706Fh, 72717171h, 73737372h, 75747474h
 	dd 76767675h, 78777777h, 79797878h, 7A7A7A79h, 7C7B7B7Bh
 	dd 7D7D7C7Ch, 7E7E7E7Dh, 807F7F7Fh, 80h
-dword_4DFD7C: dd 0
-dword_4DFD80: dd 29h
+preciseArcTangentTable: dd 0 ;Arc tangent of n / 100h for n from 0 to 100h, 10000h is a full turn
+preciseArcTangentNext: dd 29h ;Second entry of preciseArcTangentTable, read with the same index to interpolate
 	dd 51h, 7Ah, 0A3h, 0CCh, 0F4h, 11Dh, 146h, 16Fh, 197h
 	dd 1C0h, 1E9h, 211h, 23Ah, 262h, 28Bh, 2B4h, 2DCh, 305h
 	dd 32Dh, 356h, 37Eh, 3A7h, 3CFh, 3F7h, 420h, 448h, 470h
@@ -234707,8 +235342,8 @@ dword_4DFD80: dd 29h
 	dd 1EC5h, 1EDBh, 1EF0h, 1F06h, 1F1Bh, 1F30h, 1F45h, 1F5Ah
 	dd 1F6Fh, 1F84h, 1F99h, 1FAEh, 1FC3h, 1FD7h, 1FECh
 	times 2 dd 2000h
-byte_4E01A4: db 0
-byte_4E01A5: db 0
+arcSineTable: db 0 ;Arc sine of n / 200h for n from 0 to 1FFh, 400h is a full turn
+arcSineNext: db 0 ;Second entry of arcSineTable, read with the same index to interpolate
 	dw 101h
 	dd 2020201h, 4030303h, 5040404h, 6060505h, 7070706h, 9080808h
 	dd 0A0A0909h, 0B0B0B0Ah, 0C0C0C0Bh, 0E0D0D0Dh, 0F0F0E0Eh
@@ -234736,28 +235371,28 @@ byte_4E01A5: db 0
 	dd 0BEBEBDBCh, 0C2C1C0BFh, 0C5C4C3C3h, 0C9C8C7C6h, 0CDCCCBCAh
 	dd 0D1D0CFCEh, 0D6D5D3D2h, 0DBDAD8D7h, 0E1E0DEDDh, 0E9E7E5E3h
 	db 0ECh, 0EEh, 0F2h
-byte_4E03A3: db 0F6h
+arcSineLast: db 0F6h ;Last entry of arcSineTable, interpolated up to 100h
 	dd 0
-flt_4E0518: dd 0.0078740148
-flt_4E051C: dd 0.0078740148
-dword_4E0520: dd 0
-dword_4E0524: dd 0
-dword_4E0528: dd 0
-dword_4E052C: dd 0
-byte_4E0530: times 8 db 80h
-flt_4E0538: dd 0.0
+flt_4E0518: dd 0.0078740148 ;monoFloatLevelScale: 1/127, turns a level 0-7Fh of the mono float mixer into a factor
+flt_4E051C: dd 0.0078740148 ;stereoFloatLevelScale: 1/127, turns a level 0-7Fh of the stereo float mixer into a factor
+monoPointKeptSample: dd 0 ;resampleMonoPoint: float sample kept from the last call (+8 of the resampler record)
+stereoPointSavedStack: dd 0 ;resampleStereoPoint: stack pointer, saved while esp is used for the samples
+stereoPointKeptLeft: dd 0 ;resampleStereoPoint: left float sample kept from the last call (+8 of the resampler record)
+stereoPointKeptRight: dd 0 ;resampleStereoPoint: right float sample kept from the last call (+0Ch of the resampler record)
+unsignedSampleMask: times 8 db 80h ;8 bytes 80h: turns signed 8 bit samples into unsigned ones (exclusive or)
+flt_4E0538: dd 0.0 ;adpcmLastSampleFloatFactors: ADPCM: 4 factors for the last sample as floats
 	dd 0.9375
 	dd 1.796875
 	dd 1.53125
-flt_4E0548: dd 0.0
+flt_4E0548: dd 0.0 ;adpcmEarlierSampleFloatFactors: ADPCM: 4 factors for the sample before the last one as floats
 	dd 0.0
 	dd -0.8125
 	dd -0.859375
-dword_4E0558: dd 0
+adpcmFirstNibbleFactors: dd 0 ;ADPCM with MMX, for the high nibble of a byte: 4 pairs of 16 bit factors times 256, for the last but one sample (low word) and the last one (high word)
 	dd 0F00000h, 1CCFF30h, 188FF24h
-dword_4E0568: dd 0
+adpcmSecondNibbleFactors: dd 0 ;ADPCM with MMX, for the low nibble of a byte: 4 pairs of 16 bit factors times 256, for the last sample (low word) and the last but one (high word)
 	dd 0F0h, 0FF3001CCh, 0FF240188h
-flt_4E0578: dd 1.000578
+flt_4E0578: dd 1.000578 ;centsPowerFactors: 13 factors, number n is 2 to the power of (2^n / 1200): the change of the frequency for 1, 2, 4 ... 1000h cents
 	dd 1.001156
 	dd 1.002313
 	dd 1.004632
@@ -234770,33 +235405,33 @@ flt_4E0578: dd 1.000578
 	dd 1.80667
 	dd 3.2640581
 	dd 10.654074
-dword_4E0950: dd 0F4h
-flt_4E09D4: dd 1.0
-flt_4E09D8: dd 0.000015258
-dword_4E09DC: dd 0E90020h
+threadDataSize: dd 0F4h ;Size in bytes of the thread data of the C runtime, which doStart clears on the stack and whose address it keeps in singleThreadData
+flt_4E09D4: dd 1.0 ;monoFloatOne: Resampling of mono floats: 1.0, from which the share of the second sample is taken away
+flt_4E09D8: dd 0.000015258 ;monoFloatFractionScale: Resampling of mono floats: 1/10000h, turns a fraction of 16 bits into 0 to 1
+monoFloatFraction: dd 0E90020h ;Resampling of mono floats: fraction of the position in the upper 16 bits. Read as a dword from +2 on, which gives 0-0FFFFh because the next dword is 0
 	dd 0
-flt_4E09E4: dd 1.0
-flt_4E09E8: dd 0.000015258
-dword_4E09EC: dd 0E90020h
+flt_4E09E4: dd 1.0 ;stereoFloatOne: Resampling of stereo floats: 1.0, from which the share of the second sample is taken away
+flt_4E09E8: dd 0.000015258 ;stereoFloatFractionScale: Resampling of stereo floats: 1/10000h, turns a fraction of 16 bits into 0 to 1
+stereoFloatFraction: dd 0E90020h ;Resampling of stereo floats: fraction of the position in the upper 16 bits. Read as a dword from +2 on, which gives 0-0FFFFh because the next dword is 0
 	dd 0
-dword_4E0AFC: dd 0
+adpcmLastSampleFactors: dd 0 ;ADPCM: 4 factors for the last sample, times 256, used by decodeStereoAdpcm16Bit
 	dd 0F0h, 1CCh, 188h
-dword_4E0B0C: dd 0
+adpcmEarlierSampleFactors: dd 0 ;ADPCM: 4 factors for the sample before the last one, times 256, used by decodeStereoAdpcm16Bit
 	dd 0
 	dd 0FFFFFF30h, 0FFFFFF24h
-dword_4E0B1C: dd 0
-dword_4E0B20: dd 0
-dword_4E0B24: dd 0
-dword_4E0B28: dd 0
-dword_4E0B2C: dd 0
-dword_4E0B30: dd 0
-dword_4E0B34: dd 0
+monoAdpcmLastSample: dd 0 ;Float: last sample while decodeMonoAdpcmFloat decodes mono ADPCM
+monoAdpcmEarlierSample: dd 0 ;Float: sample before the last one while decodeMonoAdpcmFloat decodes mono ADPCM
+adpcmFirstChannelLastSample: dd 0 ;Float: last sample of the first channel while decodeStereoAdpcmFloat decodes stereo ADPCM
+adpcmFirstChannelEarlierSample: dd 0 ;Float: sample before the last one of the first channel while decodeStereoAdpcmFloat decodes stereo ADPCM
+adpcmSecondChannelLastSample: dd 0 ;Float: last sample of the second channel while decodeStereoAdpcmFloat decodes stereo ADPCM
+adpcmSecondChannelEarlierSample: dd 0 ;Float: sample before the last one of the second channel while decodeStereoAdpcmFloat decodes stereo ADPCM
+lowBitMasks: dd 0 ;Masks for the lowest 0 to 8 bits, 9 entries, used by takeBits
 	dd 1, 3, 7, 0Fh, 1Fh, 3Fh, 7Fh, 0FFh
-flt_4E0B58: dd 0.0
+flt_4E0B58: dd 0.0 ;reflectionFactorValues: Values of the 6 bit codes for the first 4 reflection factors of linear prediction, 64 floats, the last 48 under flt_4E0B98
 	dd 0BF7F2CB6h, 0BF7D8612h, 0BF7BDF7Fh, 0BF7A38EBh, 0BF789247h
 	dd 0BF76EBB3h, 0BF75450Fh, 0BF739E7Ch, 0BF6E45E5h, 0BF67AB75h
 	dd 0BF611117h, 0BF5A76A7h, 0BF53DC38h, 0BF4D41D9h, 0BF46A769h
-flt_4E0B98: dd -0.75019801
+flt_4E0B98: dd -0.75019801 ;smallReflectionFactorValues: Entry 16 of the table that starts at flt_4E0B58. The first 32 floats from here are the values of the 5 bit codes for reflection factors 5 to 12, -0.75 to 0.72
 	dd 0BF39729Bh, 0BF32D82Ch, 0BF2BAEBCh, 0BF1E79EEh, 0BF11450Fh
 	dd 0BF041041h, 0BEEDB6E5h, 0BED34D27h, 0BEB8E38Ah, 0BE9E79EEh
 	dd 0BE841052h, 0BE534D27h, 0BE1E79EEh, 0BDD34D6Ah, 0BD534CE4h
@@ -234808,7 +235443,7 @@ flt_4E0B98: dd -0.75019801
 	dd 3F611117h, 3F67AB75h, 3F6E45E5h, 3F739E7Ch, 3F75450Fh
 	dd 3F76EBB3h, 3F789247h, 3F7A38EBh, 3F7BDF7Fh, 3F7D8612h
 	dd 3F7F2CB6h
-byte_4E0C58: db 4
+pulseCodeEntries: db 4 ;Two tables of 256 bytes, by the next 8 bits of the stream: number of the entry in pulseCodes. The entry before chooses the table
 	db 6, 5, 9
 	dd 0D050604h, 0A050604h, 11050604h, 9050604h, 0E050604h
 	dd 0A050604h, 15050604h, 9050604h, 0D050604h, 0A050604h
@@ -234836,9 +235471,9 @@ byte_4E0C58: db 4
 	dd 14080C04h, 10070B04h, 1C080C04h, 0F070B04h, 13080C04h
 	dd 10070B04h, 18080C04h, 0F070B04h, 14080C04h, 10070B04h
 	dd 3080C04h
-dword_4E0E58: dd 1
-dword_4E0E5C: dd 8
-dword_4E0E60: dd 0
+pulseCodes: dd 1 ;Codes of variable length for the pulses of linear prediction, 29 records of 12 bytes: table of pulseCodeEntries for the next code, +4 length in bits, +8 value as float. 0 and 1: a large value follows, 2 and 3: a run of zeros
+pulseCodeLengths: dd 8 ;+4 of the records of pulseCodes: length of the code in bits
+pulseCodeValues: dd 0 ;+8 of the records of pulseCodes: value of the pulse as float
 	dd 1, 7
 	times 2 dd 0
 	dd 8
@@ -234885,40 +235520,40 @@ dword_4E2878: dd 0A36D02F5h, 11CFC9F3h, 4544C7BFh, 5453h
 dword_4E2888: dd 0A36D02F4h, 11CFC9F3h, 4544C7BFh, 5453h ; GUID_RxAxis
 ;</GUID>
 	times 2 dd 0
-dword_4E28A0: dd 0
-dword_4E28A4: dd 0
-dbl_4E28A8: dq 0.0
-dbl_4E28B0: dq 0.0
-dword_4E28B8: dd 5A82799Ah
-flt_4E28BC: dd 0.54119611
-flt_4E28C0: dd 1.306563
-flt_4E28C4: dd 0.38268343
-flt_4E28C8: dd 6.7553994e15
-dword_4E28CC: dd 0
-dword_4E28D0: dd 0
-dword_4E28D4: dd 0
-dword_4E28D8: dd 0
-dword_4E28DC: dd 0
-dword_4E28E0: dd 0
-dword_4E28E4: dd 0
-dword_4E28E8: times 2 dd 0
-dword_4E28F0: times 9 dd 0
-dword_4E2914: times 9 dd 0
-dword_4E2938: times 9 dd 0
-dword_4E295C: times 9 dd 0
-dword_4E2980: times 9 dd 0
-dword_4E29A4: times 9 dd 0
-dword_4E29C8: times 9 dd 0
-dword_4E29EC: dd 0
+movieTransformRowBytes: dd 0 ;Distance in bytes between the rows of samples that inverseTransformMovieBlock writes
+movieTransformTarget: dd 0 ;Address where the next pass of the inverse cosine transform writes
+dbl_4E28A8: dq 0.0 ;movieTransformScratchOne: Two dwords of scratch for the inverse cosine transform, also takes the rounded double
+dbl_4E28B0: dq 0.0 ;movieTransformScratchTwo: Two dwords of scratch for the inverse cosine transform, also takes the rounded double
+movieTransformRootHalf: dd 5A82799Ah ;Factor of the inverse cosine transform: root of 1/2 as a fraction of 80000000h
+flt_4E28BC: dd 0.54119611 ;movieTransformFactorTwo: Factor of the inverse cosine transform: root of 2 * sin(22.5 degrees)
+flt_4E28C0: dd 1.306563 ;movieTransformFactorOne: Factor of the inverse cosine transform: root of 2 * cos(22.5 degrees)
+flt_4E28C4: dd 0.38268343 ;movieTransformFactorThree: Factor of the inverse cosine transform: sin(22.5 degrees)
+flt_4E28C8: dd 6.7553994e15 ;movieTransformRounding: 1.5 * 2^52, added to a double so that its low dword is the rounded whole number
+movieTransformValues: dd 0 ;Values between the two passes of the inverse cosine transform, 8 rows of 9 dwords (the ninth is not used), here row 0
+movieTransformValuesColumnOne: dd 0 ;Value 1 of row 0 of movieTransformValues: first value that the first pass makes from row 1 of movieCoefficients
+movieTransformValuesColumnTwo: dd 0 ;Value 2 of row 0 of movieTransformValues: first value that the first pass makes from row 2 of movieCoefficients
+movieTransformValuesColumnThree: dd 0 ;Value 3 of row 0 of movieTransformValues: first value that the first pass makes from row 3 of movieCoefficients
+movieTransformValuesColumnFour: dd 0 ;Value 4 of row 0 of movieTransformValues: first value that the first pass makes from row 4 of movieCoefficients
+movieTransformValuesColumnFive: dd 0 ;Value 5 of row 0 of movieTransformValues: first value that the first pass makes from row 5 of movieCoefficients
+movieTransformValuesColumnSix: dd 0 ;Value 6 of row 0 of movieTransformValues: first value that the first pass makes from row 6 of movieCoefficients
+movieTransformValuesColumnSeven: times 2 dd 0 ;Value 7 of row 0 of movieTransformValues: first value that the first pass makes from row 7 of movieCoefficients
+movieTransformValuesRowOne: times 9 dd 0 ;Row 1 of movieTransformValues, 9 dwords
+movieTransformValuesRowTwo: times 9 dd 0 ;Row 2 of movieTransformValues, 9 dwords
+movieTransformValuesRowThree: times 9 dd 0 ;Row 3 of movieTransformValues, 9 dwords
+movieTransformValuesRowFour: times 9 dd 0 ;Row 4 of movieTransformValues, 9 dwords
+movieTransformValuesRowFive: times 9 dd 0 ;Row 5 of movieTransformValues, 9 dwords
+movieTransformValuesRowSix: times 9 dd 0 ;Row 6 of movieTransformValues, 9 dwords
+movieTransformValuesRowSeven: times 9 dd 0 ;Row 7 of movieTransformValues, 9 dwords
+movieCoefficients: dd 0 ;Film decoder: the 64 coefficients of the block being decoded, 8 rows of 8 dwords. This label holds row 0, the other rows follow
 	times 7 dd 0
-dword_4E2A0C: times 8 dd 0
-dword_4E2A2C: times 8 dd 0
-dword_4E2A4C: times 8 dd 0
-dword_4E2A6C: times 8 dd 0
-dword_4E2A8C: times 8 dd 0
-dword_4E2AAC: times 8 dd 0
-dword_4E2ACC: times 8 dd 0
-dword_4E2AEC: dd 2000h
+movieCoefficientsRowOne: times 8 dd 0 ;Row 1 of movieCoefficients, 8 dwords
+movieCoefficientsRowTwo: times 8 dd 0 ;Row 2 of movieCoefficients, 8 dwords
+movieCoefficientsRowThree: times 8 dd 0 ;Row 3 of movieCoefficients, 8 dwords
+movieCoefficientsRowFour: times 8 dd 0 ;Row 4 of movieCoefficients, 8 dwords
+movieCoefficientsRowFive: times 8 dd 0 ;Row 5 of movieCoefficients, 8 dwords
+movieCoefficientsRowSix: times 8 dd 0 ;Row 6 of movieCoefficients, 8 dwords
+movieCoefficientsRowSeven: times 8 dd 0 ;Row 7 of movieCoefficients, 8 dwords
+movieTransformFactors: dd 2000h ;Film decoder: 64 factors for the coefficients of a block that are multiplied into movieCoefficientFactors, 2000h for the first one
 	dd 1712h, 187Eh, 1B37h, 2000h, 28BAh, 3B21h, 73FCh, 1712h
 	dd 10A2h, 11A8h, 139Fh, 1712h, 1D5Dh, 2AA1h, 539Fh, 187Eh
 	dd 11A8h, 12BFh, 14D4h, 187Eh, 1F2Ch, 2D41h, 58C5h, 1B37h
@@ -235199,13 +235834,13 @@ movieLateFrames: dd ? ;Number of frames of the film that were at least two behin
 movieStopRequested: dd ? ;1: the film has to stop, because of a key or because nothing came for two seconds. Result of playMovie
 movieFramesShown: dd ? ;Number of frames of the film shown so far
 movieTileColumns: dd ? ;Number of columns of 64 pixels in a frame of the film, rounded up
-movieSoundStartResult: dd ? ;Answer of sub_495780, which starts the sound of a film, written but not read again
+movieSoundStartResult: dd ? ;Answer of prebufferStream, which starts the sound of a film, written but not read again
 movieHeight: dd ? ;Height of the film in pixels
 movieProgressTick: dd ? ;tickCount at the last progress of the film, two seconds later it is stopped
 movieFrame: dd ? ;Address of the decoded frame of the film, 2 bytes per pixel
 movieWidth: dd ? ;Width of the film in pixels
-movieFrameCodes: dd ? ;Address of the unpacked 16-bit codes of a frame of the film, input of the block decoder sub_492A40
-movieSoundPosition: dd ? ;Highest answer of sub_4958A0 so far, compared with movieFramesShown to keep picture and sound together
+movieFrameCodes: dd ? ;Address of the unpacked 16-bit codes of a frame of the film, input of the block decoder decodeMovieBlock
+movieSoundPosition: dd ? ;Highest answer of getStreamBlocksPlayed so far, compared with movieFramesShown to keep picture and sound together
 menuLayerShapes: dd ? ;Shape that was last uploaded into each of the two menu layers
 menuLayerShapeTwo: dd ? ;Entry 1 of menuLayerShapes, set to 0 to force an upload
 mainMenuPictureTops: dd ? ;y of the upper edge of the six small pictures beside the items of the main menu that show what is chosen, 0: not shown. In the order game type, race type, track, car of player one, car of player two, opponents. The first two belong to the first item
@@ -236370,7 +237005,7 @@ networkRaceDigitalThrottles: dd ? ;From +2 on eight words by player: 1 = the acc
 lastNetworkDigitalThrottles: dd ? ;Last two words of networkRaceDigitalThrottles (players 7 and 8). networkRaceDigitalBrakes is read through this label too
 networkRaceDigitalBrakes: dw ? ;Eight words by player: 1 = the brake moves gradually
 	times 4 dd ?
-gameMemorySize: dd ? ;Size of the game memory in bytes, as sub_49CABC returned it. Not read
+gameMemorySize: dd ? ;Size of the game memory in bytes, as initGameMemoryPlain returned it. Not read
 	times 2 dd ?
 threeLetterNameBuffer: times 2 dd ? ;4 bytes, copyThreeLetterNames copies every name of threeLetterNames here in turn, the last one stays. Never read
 	times 2 db ?
@@ -236945,7 +237580,7 @@ dword_563800: dd ?
 dword_563804: dd ?
 	times 3Eh dd ?
 gameWindowRecord: times 4 dd ? ;Record of the game window, also used by the draw buffers: +454h window handle, +45Dh mode given to openGameWindow, +474h gameWindowActive
-gameWindowMemory: dd ? ;+10h of the record of the game window: address of memory that sub_491964 frees when the window is closed, 0 for none
+gameWindowMemory: dd ? ;+10h of the record of the game window: address of memory that releaseWindowDirectDraw frees when the window is closed, 0 for none
 	times 110h dd ?
 gameWindowHandle: dd ? ;+454h of the record of the game window: its handle (HWND), 0 without a window
 	dd ?
@@ -236956,13 +237591,13 @@ gameWindowActive: dd ? ;+474h of the record of the game window: set to 1 when th
 memoryPools: dd ? ;16 records of 18h bytes: first and last block record, two alignment masks, flags of the pool to try next, guard bytes after a block
 lastPoolBlocks: dd ? ;+4 of the first record of memoryPools: last block of the pool, one every 18h bytes, 0 for an unused pool
 	times 50h dd ? ;?
-memoryLock: dd ? ;Pointer to the critical section of the memory routines
+memoryLock: dd ? ;Address of the variable that holds the critical section of the memory routines
 freeBlockRecords: dd ? ;List of unused memory block records, linked at +20h
 	dd ?
 lowestFreeMemory: dd ? ;Smallest size so far of the largest free piece of memory pool 0. It starts at 0, so it stays 0
 asyncReaderState: dd ? ;Pointer to the state of the background file reader: event (0: not running), stop flag (+4), file (+8), four lists of requests (+1Ch free, +38h, +54h done, +70h waiting)
 asyncReaderThreadRecord: times 5 dd ? ;Thread record of the background file reader, 5 dwords: handle, stack size (+4), priority (+8), 0, number of the thread (+10h)
-dword_563F28: dd ?
+keyedRowPalette: dd ? ;Address of the palette that drawShapeKeyed uses for 16 bits per pixel, 4 bytes for each colour, the low 2 are the pixel value
 	dd ?
 findDirectoryLength: dd ? ;Length of the directory at the start of findFilePattern
 ;	const CHAR findFilePattern
@@ -236978,7 +237613,7 @@ voiceSampleRates: dw ? ;Voice sample table, 16 records of 10h bytes for the voic
 voiceSampleBits: db ? ;Voice sample table: bits per sample, 8 or 10h
 voiceSampleChannels: db ? ;Voice sample table: 1 mono, 2 stereo
 voiceSampleFormats: db ? ;Voice sample table: packing of the samples, 0 none
-voicePanModes: dd ? ;Voice sample table, four bytes: 0 or 1 (the levels can become negative, sub_4A8A60), 1 = left and right count and 0 = the direction counts (+1), not seen in use (+2), level left (+3)
+voicePanModes: dd ? ;Voice sample table, four bytes: 0 or 1 (the levels can become negative, getSignedLevelsForAzimuth), 1 = left and right count and 0 = the direction counts (+1), not seen in use (+2), level left (+3)
 voiceRightLevels: db ? ;Voice sample table: level right, kept for pan mode 1
 voiceAzimuths: dw ? ;Voice sample table: direction of the sound, 10000h is a full turn
 voiceSampleLengths: dd ? ;Voice sample table: length of the sample, 0 for a stream
@@ -236990,144 +237625,144 @@ soundFormatInUse: dd ? ;Format of the running sound output, for its restart when
 mainThreadHandle: dd ? ;Handle of the main thread, set by rememberMainThread
 mainThreadId: dd ? ;Number of the main thread in Windows
 mainThreadRemembered: dd ? ;1 when rememberMainThread has run
-dword_56426C: dd ?
+lastMainThreadError: dd ? ;Last Windows error that rememberLastError found on the main thread, nothing reads it
 closedConnections: times 7 dd ? ;Linked list of the network connections that were lost or closed and still have their buffers
 activeConnections: times 9 dd ? ;Linked list of the open network connections
 networkSessionDrivers: dd ? ;Session routines that belong to each entry of networkServices, 8 addresses
 	times 7 dd ?
 networkServices: dd ? ;Up to 8 addresses of network service records: +0 name, +4 number of 16 bytes, +14h on routines
 	times 7 dd ?
-dword_564364: times 6 dd ?
-dword_56437C: dd ?
+openNetworkSessions: times 6 dd ? ;Linked list of the open network sessions, its lock (+18h) is the next variable
+networkSessionListLock: dd ? ;+18h of the list of open network sessions: its critical section, also taken to change the number of links of a session (+0A8h)
 packetLogSize: dd ? ;Size of packetLog in records
 packetLogStart: dd ? ;Index of the oldest record in packetLog
 packetLogCount: dd ? ;Records in use in packetLog
-dword_56438C: dd ?
-dword_564390: dd ?
-dword_564394: dd ?
+packetLinkReceiveRoutine: dd ? ;Routine that a packet link calls when there is something to read, set by connectPacketLink, one for all links
+gameServerConnection: dd ? ;Connection to the game server, a connection record of which 50h bytes are used. The next variables up to gameServerSession are its fields
+gameServerConnectionOpen: dd ? ;+4 of the connection to the game server: 0 not connected
 	times 3 dd ?
-dword_5643A4: dd ?
+gameServerWaitRoutine: dd ? ;+14h of the connection to the game server: routine asked while it is being opened. Gets the address gameListRequest+8, where the code is missing
 	times 2 dd ?
-dword_5643B0: dd ?
+gameServerMessageRoutine: dd ? ;+20h of the connection to the game server: routine for a received message, storeServerMessage
 	times 2 dd ?
-dword_5643C0: times 6 dd ?
-dword_5643D8: dd ?
+gameServerAddress: times 6 dd ? ;+30h of the connection to the game server: its address, 14h bytes, then the socket (+44h)
+gameServerSession: dd ? ;+48h of the connection to the game server: the session it was opened for
 	dd ?
-dword_5643E0: dd ?
-dword_5643E4: dd ?
-dword_5643E8: dd ?
+gameServerTaskActive: dd ? ;1 while the periodic task serveServerConnection is registered, nothing reads it
+gameServerConnectDeadline: dd ? ;Time in milliseconds (GetTicks_wrap) until which the connection to the game server may take, nothing in the code that is left reads it
+gameServerLastUse: dd ? ;Time in milliseconds (GetTicks_wrap) of the last request to the game server or its answer
 	dd ?
-dword_5643F0: dd ?
-dword_5643F4: dd ?
-dword_5643F8: times 5 dd ?
-dword_56440C: dd ?
+receivedServerMessageSize: dd ? ;Size of the message of the game server in receivedServerMessage, 0 none
+receivedServerMessage: dd ? ;Message of the game server, 0ACh bytes up to byte_5644A0: +0 code, 0EAh and three letters. The next variables are its fields
+receivedServerAddress: times 5 dd ? ;+4 of the message of the game server: address of the game, 14h bytes. When a player wants to join it goes back to the server with the answer
+receivedServerResult: dd ? ;+18h of the message of the game server: result of joining a game, high byte first, above 0 when joined
 dword_564410: times 3 dd ?
-dword_56441C: times 11h dd ?
-dword_564460: dd ?
+receivedServerDescription: times 11h dd ? ;+28h of the message of the game server: description of a game (34h bytes), or the record of the player who wants to join
+receivedServerPlayerMask: dd ? ;+6Ch of the message of the game server: one bit for each player of the game, 40h bytes up to byte_5644A0
 	times 5 dd ?
-dword_564478: dd ?
+receivedServerJoinNumber: dd ? ;+84h of the message of the game server when a player wants to join: number that goes to the routine +14h of the session in ebx and back to the server with the answer
 	times 9 dd ?
 byte_5644A0: db ?
 	times 3 db ?
 	times 0Eh dd ?
-dword_56455C: times 8 dd ?
-dword_56457C: times 8 dd ?
-dword_56459C: times 8 dd ?
-dword_5645BC: times 8 dd ?
-dword_5645DC: times 8 dd ?
-dword_5645FC: times 8 dd ?
-dword_56461C: times 8 dd ?
-dword_56463C: times 8 dd ?
-dword_56465C: times 3Fh dd ?
+movieRedBlock: times 8 dd ? ;Film decoder: 8x8 values (16.16) of the red colour difference Cr for 16x16 pixels. This label holds row 0, the other rows and then those of Cb follow
+movieRedBlockRow1: times 8 dd ? ;Film decoder: row 1 of the 8x8 values of the red colour difference Cr
+movieRedBlockRow2: times 8 dd ? ;Film decoder: row 2 of the 8x8 values of the red colour difference Cr
+movieRedBlockRow3: times 8 dd ? ;Film decoder: row 3 of the 8x8 values of the red colour difference Cr
+movieRedBlockRow4: times 8 dd ? ;Film decoder: row 4 of the 8x8 values of the red colour difference Cr
+movieRedBlockRow5: times 8 dd ? ;Film decoder: row 5 of the 8x8 values of the red colour difference Cr
+movieRedBlockRow6: times 8 dd ? ;Film decoder: row 6 of the 8x8 values of the red colour difference Cr
+movieRedBlockRow7: times 8 dd ? ;Film decoder: row 7 of the 8x8 values of the red colour difference Cr
+movieBlueBlock: times 3Fh dd ? ;Film decoder: 8x8 values (16.16) of the blue colour difference Cb for 16x16 pixels, its last value is at dword_564758
 dword_564758: dd ?
-dword_56475C: dd ?
+movieCodeTable: dd ? ;Film decoder, 2000h entries by the next 13 bits of a packed picture: low word the 16-bit code, high word how many bits it takes; 21h there means that the code follows as 16 plain bits after 6 bits, 20h that it stands in movieLongCodeTable. The last entry is at dword_56C758
 	times 1FFEh dd ?
 dword_56C758: dd ?
-dword_56C75C: dd ?
+movieLongCodeTable: dd ? ;Film decoder, 200h entries by the 9 bits after 8 zero bits: low word the 16-bit code, high word how many of the 9 bits it takes. The last entry is at dword_56CF58
 	times 1FEh dd ?
 dword_56CF58: dd ?
-dword_56CF5C: dd ?
+movieCoefficientFactors: dd ? ;Film decoder: 64 factors for the coefficients of a block. setMovieQuantisation works them out from the scale of each picture, only the first one does not depend on it
 	times 3Fh dd ?
-byte_56D05C: db ?
+movieSampleTable: db ? ;Film decoder, 100h bytes by the low byte of a decoded value: the value (-80h to 7Eh) limited to -40h to 3Fh, plus 40h. The last entry, for 7Fh, is never set
 	times 3 db ?
 	times 3Fh dd ?
-dword_56D15C: times 8 dd ?
-dword_56D17C: times 8 dd ?
-dword_56D19C: times 10h dd ?
-dword_56D1DC: times 10h dd ?
-dword_56D21C: times 10h dd ?
-dword_56D25C: times 10h dd ?
-dword_56D29C: times 10h dd ?
-dword_56D2DC: times 10h dd ?
-dword_56D31C: times 10h dd ?
-dword_56D35C: times 8 dd ?
-dword_56D37C: times 8 dd ?
-dword_56D39C: times 10h dd ?
-dword_56D3DC: times 10h dd ?
-dword_56D41C: times 10h dd ?
-dword_56D45C: times 10h dd ?
-dword_56D49C: times 10h dd ?
-dword_56D4DC: times 10h dd ?
-dword_56D51C: times 10h dd ?
-dword_56D55C: dd ?
-dword_56D560: dd ?
+movieBrightness: times 8 dd ? ;Film decoder: 16x16 values (16.16) of the brightness Y, decoded as four blocks of 8x8. This label holds the left half of row 0, the upper left block starts here
+movieBrightnessRight: times 8 dd ? ;Film decoder: right half of row 0 of the brightness Y, the upper right block starts here
+movieBrightnessRow1: times 10h dd ? ;Film decoder: row 1 of the 16x16 values of the brightness Y
+movieBrightnessRow2: times 10h dd ? ;Film decoder: row 2 of the 16x16 values of the brightness Y
+movieBrightnessRow3: times 10h dd ? ;Film decoder: row 3 of the 16x16 values of the brightness Y
+movieBrightnessRow4: times 10h dd ? ;Film decoder: row 4 of the 16x16 values of the brightness Y
+movieBrightnessRow5: times 10h dd ? ;Film decoder: row 5 of the 16x16 values of the brightness Y
+movieBrightnessRow6: times 10h dd ? ;Film decoder: row 6 of the 16x16 values of the brightness Y
+movieBrightnessRow7: times 10h dd ? ;Film decoder: row 7 of the 16x16 values of the brightness Y
+movieBrightnessRow8: times 8 dd ? ;Film decoder: left half of row 8 of the brightness Y, the lower left block starts here
+movieBrightnessRow8Right: times 8 dd ? ;Film decoder: right half of row 8 of the brightness Y, the lower right block starts here
+movieBrightnessRow9: times 10h dd ? ;Film decoder: row 9 of the 16x16 values of the brightness Y
+movieBrightnessRow10: times 10h dd ? ;Film decoder: row 10 of the 16x16 values of the brightness Y
+movieBrightnessRow11: times 10h dd ? ;Film decoder: row 11 of the 16x16 values of the brightness Y
+movieBrightnessRow12: times 10h dd ? ;Film decoder: row 12 of the 16x16 values of the brightness Y
+movieBrightnessRow13: times 10h dd ? ;Film decoder: row 13 of the 16x16 values of the brightness Y
+movieBrightnessRow14: times 10h dd ? ;Film decoder: row 14 of the 16x16 values of the brightness Y
+movieBrightnessRow15: times 10h dd ? ;Film decoder: row 15 of the 16x16 values of the brightness Y
+movieTablesReady: dd ? ;1 when buildMovieTables has built the tables of the film decoder
+yuvBluePixels: dd ? ;Blue part of a 15 or 16-bit pixel by bits 0 to 8 of the sum described at yuvBrightnessTable, 162h entries, twice in each: rounded to the nearest in the low word and down in the high one
 	times 0AFh dd ?
 dword_56D820: dd ?
 	times 0B1h dd ?
-dword_56DAE8: dd ?
+yuvGreenPixels: dd ? ;Green part of a 15 or 16-bit pixel by bits 11 to 19 of the sum described at yuvBrightnessTable, 106h entries, twice in each as at yuvBluePixels
 	times 81h dd ?
 dword_56DCF0: dd ?
 	times 83h dd ?
-dword_56DF00: dd ?
+yuvRedPixels: dd ? ;Red part of a 15 or 16-bit pixel by bits 23 to 31 of the sum described at yuvBrightnessTable, 132h entries, twice in each as at yuvBluePixels
 	times 98h dd ?
 dword_56E164: dd ?
 	times 98h dd ?
-dword_56E3C8: dd ?
+yuvBrightnessTable: dd ? ;128 entries by the 7-bit brightness of a pixel: its part in the sum for three colours, where bits 0 to 8 become the index in yuvBluePixels (blue), bits 11 to 19 in yuvGreenPixels (green) and bits 23 to 31 in yuvRedPixels (red), with an offset that keeps them positive
 	times 7Fh dd ?
-dword_56E5C8: dd ?
+yuvBlueDifferenceTable: dd ? ;128 entries by the 7-bit blue difference: its part in the sum described at yuvBrightnessTable, 1.772 for blue and -0.3441 for green. The last one is at dword_56E7C4
 	times 7Eh dd ?
 dword_56E7C4: dd ?
-dword_56E7C8: dd ?
+yuvRedDifferenceTable: dd ? ;128 entries by the 7-bit red difference: its part in the sum described at yuvBrightnessTable, 1.402 for red and -0.7141 for green
 	times 7Fh dd ?
-dword_56E9C8: dd ?
-dword_56E9CC: dd ?
-dword_56E9D0: dd ?
+yCbCrTablesBits: dd ? ;Bits per pixel for which buildYCbCrTables has built its tables, 0 before
+readTimePerByte: dd ? ;Result of measureReadSpeed: milliseconds per byte when reading the first file (16.16), at least 1
+readBytesPerSecond: dd ? ;Result of measureReadSpeed: speed of reading the first file in bytes per second
 	times 2 dd ?
 flt_56E9DC: dd ?
-dword_56E9E0: dd ?
+byteToFloat: dd ? ;The numbers 0 to 0FFh as floats, for the colours of Glide vertices
 	times 0FFh dd ?
-dword_56EEA4: dd ?
+graphicsCardCount: dd ? ;First field of the record that grSstQueryHardware fills: number of graphics cards. The grSstQueryHardware of this port does not fill it, so it stays 0
 	times 24h dd ?
-dword_56EF38: dd ?
-word_56EF3C: dw ?
+nextTextureAddress: dd ? ;Address in the texture memory of the card where the next texture goes
+conversionPalette: dw ? ;Palette with which the shape drawn or converted now is brought to more than 8 bits per pixel: 16-bit entries for 15 and 16 bits, otherwise 4 bytes each, room for 100h colours
 	dw ?
 	times 100h dd ?
-dword_56F340: dd ?
-dword_56F344: dd ?
-dword_56F348: dd ?
+lockedScreenPixels: dd ? ;Pixel memory of the locked draw buffer of the screen, 0 when none is locked
+lockedScreenDrawBuffer: dd ? ;Draw buffer of the screen that lockScreenDrawBuffer locked, 0 none
+rowTableMemoryEnd: dd ? ;End of the memory at rowTableMemory
 	times 8 dd ?
 	times 3 db ?
 	times 282h dd ?
 dword_56FD7C: dd ?
-dword_56FD80: dd ?
+unusedReciprocals: dd ? ;Table of 400h dwords: 0, then 40000000h / n + 1 for n from 1 on. Nothing reads it
 	times 401h dd ?
 lastArchiveFileSize: times 2 dd ? ;Size of the file found last in an archive, never read
 dword_570E38: dd ?
 
 drawPalette: dd ? ;256 colours of 4 bytes: blue, green, red, unused
 	times 0FFh dd ?
-dword_571260: dd ?
-dword_571264: dd ?
+rowDrawRoutine: dd ? ;Routine that drawConvertedRow calls with the converted row
+rowConvertRoutine: dd ? ;Routine that drawConvertedRow calls to convert a row to the pixel format of the row routine, 0: blitShape converts no single rows
 
 dword_59BF5C: dd ?
-dword_59BF60: dd ?
+tickRoutines: dd ? ;8 routines that tickRoutineThread calls at every event of the timer, 0 free, without gaps
 	times 6 dd ?
-dword_59BF7C: dd ?
-dword_59BF80: times 5 dd ?
-dword_59BF94: dd ?
-dword_59BF98: dd ?
+lastTickRoutine: dd ? ;Last of the 8 entries of tickRoutines, cleared when one is removed
+tickRoutineThreadRecord: times 5 dd ? ;Thread record of the thread of the tick routines
+tickRoutineLock: dd ? ;Critical section for tickRoutines, 0 while the thread does not run and to tell it to end
+memoryLockHandle: dd ? ;Critical section of the memory routines, 0: not created yet. memoryLock holds the address of this variable
 	dd ?
-echoKind: dd ? ;Kind of the echo for setUpEchoForKind, 14h from setUpTunnelEcho. Start of a record of 10h bytes that sub_49DB40 fills, +4 is reverbLevel
+echoKind: dd ? ;Kind of the echo for setUpEchoForKind, 14h from setUpTunnelEcho. Start of a record of 10h bytes that setEcho fills, +4 is reverbLevel
 reverbLevel: dd ? ;0-127, raised in tunnels, each voice takes its own share of it
 	times 2 dd ?
 soundVoices: dd ? ;16 records of 60h bytes: sound handle (negative: none), state (+0Ch, 1: plays), volume in 16.16 (+20h), group of voices that belong to one sound (+3Bh, 0: none)
@@ -237139,7 +237774,7 @@ soundVoiceStates: dd ? ;State of each voice, field +0Ch of soundVoices: 0 free
 	times 2 db ?
 voiceResultingVolumes: dd ? ;+2Eh of soundVoices, 60h bytes each: a dword whose top byte (+31h) is the resulting volume of the voice, every user of this label reads only that byte
 	dd ?
-dword_59BFE6: dd ?
+voiceEchoShares: dd ? ;+36h of soundVoices, 60h bytes each: a dword whose top byte (+39h) is the share of the echo of the voice, only that byte is read
 	db ?
 byte_59BFEB: db ?
 	times 2 dd ?
@@ -237153,71 +237788,71 @@ soundBankSampleBases: dd ? ;Second field of soundBanks: address that the offsets
 	times 12h dd ?
 dword_59C600: dd ?
 dword_59C604: dd ?
-dword_59C608: dd ?
+soundTicks: dd ? ;Number of sound ticks (runs of updateSoundVoices) since the start of the sound library, start time of the voices (+14h)
 	db ?
 masterVolume: db ? ;Volume of all sounds, 0-127
 	times 2 db ?
-dword_59C610: dd ?
-dword_59C614: dd ?
-byte_59C618: db ?
+patlSoundHandle: dd ? ;Handle of the sound that playPatlPatch started last, or a negative error
+fileReadHook: dd ? ;Routine that is called with the expected reading time in ms in eax before a file is read, 0 none. It lets the reader go on with allowFileRead. The music stream sets requestStreamBuffered
+chosenVoices: db ? ;Voices that allocateSoundVoices has chosen for a new sound, one byte each, 0FFh none. The code also reads it through fileReadHook + 1 and writes it through fileReadHook + 3
 	times 3 db ?
-dword_59C61C: times 202h dd ?
-dword_59CE24: times 204h dd ?
-dword_59D634: times 0A73h dd ?
+mixBuffer: times 202h dd ? ;Memory of the buffer in which the voices are mixed, 100h stereo samples of up to 8 bytes, used through mixBufferAddress
+resampleBuffer: times 204h dd ? ;Memory for the resampled samples of one voice, used through resampleBufferAddress
+decodeBuffer: times 0A73h dd ? ;Start of the memory for the decoded samples of one voice, used through decodeBufferAddress
 dword_5A0000: times 26Eh dd ?
 byte_5A09B8: db ?
 	times 3 db ?
 	times 378h dd ?
 dword_5A179C: times 3790h dd ?
-dword_5AF5DC: dd ?
-dword_5AF5E0: dd ?
-dword_5AF5E4: dd ?
-dword_5AF5E8: dd ?
-dword_5AF5EC: dd ?
-dword_5AF5F0: dd ?
-dword_5AF5F4: dd ?
-dword_5AF5F8: dd ?
-dword_5AF5FC: dd ?
-dword_5AF600: times 1643h dd ?
-dword_5B4F0C: dd ?
-dword_5B4F10: dd ?
-dword_5B4F14: dd ?
-dword_5B4F18: dd ?
-dword_5B4F1C: dd ?
-dword_5B4F20: dd ?
-dword_5B4F24: dd ?
-dword_5B4F28: dd ?
-dword_5B4F2C: dd ?
+blocksWithoutEcho: dd ? ;Mixed blocks since a voice last went into the echo. From 500 on the echo is left out, which is the value at the start
+mixerVoiceEndRoutine: dd ? ;Routine that the mixer calls when a voice ends, eax = voice: releaseSoundVoice
+mixerOutputRoutine: dd ? ;Routine that writes a mixed block in the output format, one of outputRoutine8BitMono to outputRoutine16BitStereo
+outputBlockBytes: dd ? ;Bytes of 100h samples in the output format
+mixerOutputRate: dd ? ;Samples per second of the output from the format bits, never read. initEchoDelayLines writes the write positions of the delay lines through this label + 4
+echoWritePosition1: dd ? ;Echo: address of the float written last in the first delay line
+echoWritePosition2: dd ? ;Echo: address of the float written last in the second delay line
+echoWritePosition3: dd ? ;Echo: address of the float written last in the third delay line
+echoWritePosition4: dd ? ;Echo: address of the float written last in the fourth delay line. initEchoDelayLines also clears echoDelayMemory through this label + 4
+echoDelayMemory: times 1643h dd ? ;Memory of the four delay lines of the echo, floats. 5910h bytes with the next label
+echoDelayMemoryLast: dd ? ;Last dword of the memory of the delay lines. initEchoDelayLines writes the read positions through this label + 4
+echoReadPosition1: dd ? ;Echo: address of the float read last in the first delay line
+echoReadPosition2: dd ? ;Echo: address of the float read last in the second delay line
+echoReadPosition3: dd ? ;Echo: address of the float read last in the third delay line
+echoReadPosition4: dd ? ;Echo: address of the float read last in the fourth delay line. initEchoDelayLines writes the starts of the lines through this label + 4
+echoLineStart1: dd ? ;Echo: address of the first float of the first delay line
+echoLineStart2: dd ? ;Echo: address of the first float of the second delay line
+echoLineStart3: dd ? ;Echo: address of the first float of the third delay line
+echoLineStart4: dd ? ;Echo: address of the first float of the fourth delay line. initEchoDelayLines keeps a copy of the four starts in the 4 dwords behind it, through this label + 4
 	times 3 dd ?
 dword_5B4F3C: dd ?
-flt_5B4F40: dd ?
-flt_5B4F44: dd ?
-flt_5B4F48: dd ?
-dword_5B4F4C: dd ?
-dword_5B4F50: dd ?
-dword_5B4F54: dd ?
-dword_5B4F58: dd ?
-dword_5B4F5C: dd ?
-dword_5B4F60: dd ?
-dword_5B4F64: times 610h dd ?
-lpTlsValue: dd ?
-dword_5B9440: dd ?
-dword_5B9444: dd ?
-dword_5B9448: dd ?
-dword_5B944C: dd ?
-dword_5B9450: dd ?
+flt_5B4F40: dd ? ;echoFeedback1: Echo: float, value read last from the first delay line times its gain, is added to the next sample that goes into the line
+flt_5B4F44: dd ? ;echoFeedback2: Echo: float, value read last from the second delay line times its gain, is added to the next sample that goes into the line
+flt_5B4F48: dd ? ;echoFeedback3: Echo: float, value read last from the third delay line times its gain, is added to the next sample that goes into the line
+echoFeedback4: dd ? ;Echo: float, value read last from the fourth delay line times its gain, is added to the next sample that goes into the line
+echoLineEnd1: dd ? ;Echo: address of the last float of the first delay line, a position that reaches it goes back to the start
+echoLineEnd2: dd ? ;Echo: address of the last float of the second delay line, a position that reaches it goes back to the start
+echoLineEnd3: dd ? ;Echo: address of the last float of the third delay line, a position that reaches it goes back to the start
+echoLineEnd4: dd ? ;Echo: address of the last float of the fourth delay line, a position that reaches it goes back to the start
+lastPatchSoundHandle: dd ? ;Handle that startPatchPart last got for a new sound, -1 after startPtVoice could not start it
+stretchPixelNumbers: times 610h dd ? ;The table that stretchPixelTable points to, room for 610h pixels in a row
+singleThreadData: dd ? ;Address of the data record of the C runtime that doStart puts on the stack, every thread gets the same one
+pairUnpackDestination: dd ? ;unpackBytePairs: address at which the next unpacked byte is written
+pairFirstBytes: dd ? ;unpackBytePairs: address of a table of 100h bytes, for each byte the first one of the pair it stands for
+pairUnpackSource: dd ? ;unpackBytePairs: address of the next packed byte
+pairSecondBytes: dd ? ;unpackBytePairs: address of a table of 100h bytes, for each byte the second one of the pair it stands for
+pairByteKinds: dd ? ;unpackBytePairs: address of a table of 100h bytes, for each byte 0: stands for itself, 1: escape byte, 0FFh: stands for a pair
 flt_5B9460: dd ?
-flt_5B9464: dd ?
+flt_5B9464: dd ? ;adpcmFloatDeltas: ADPCM: what a nibble adds to the sample as float, 13 rows of 16 by shift and nibble: signed nibble * 1000h shifted right by the number of the row. Filled through the label 4 bytes before
 	times 0FEh dd ?
 dword_5B9860: dd ?
-dword_5B9864: dd ?
+adpcmMmxDeltas: dd ? ;ADPCM with MMX: what a nibble adds to the sample, times 100h, 13 rows of 16 by shift and nibble as in flt_5B9464. Filled through the label 4 bytes before
 	times 0FFh dd ?
-dword_5B9D94: dd ?
+initSemaphore: dd ? ;Watcom runtime (InitSemaphore): semaphore record that guards the initializing of the others, see accessSemaphore: critical section, 1 when initialized, thread that owns it, count
 	times 2 dd ?
-dword_5BA4E4: dd ?
+signed8BitSampleFloats: dd ? ;256 floats by the byte of an 8 bit sample: the signed value times 256, filled in by fillSigned8BitSampleFloats
 	times 0FFh dd ?
 byte_nightMode: db ?
-dword_cockpitState: times 16 dd ?
+cockpitState: times 16 dd ? ;16 numbers from the C++ code of the cockpit, set by prepareCockpitFrame: +0 the cockpit is shown, +4 it has a mirror, +8 x, +0Ch y, +10h width and +14h height of the mirror, +18h a second mirror and +1Ch to +28h its place
 dword_extraDraw: dd ? ;1 while a frame is drawn between two physics steps: effects that advance with every frame wait
 byte_cameraModeSaved: db ?
 byte_lfbSurface: times 96000h db ? ; scratch target for legacy software 2D draws
