@@ -28,13 +28,14 @@ its generated name.
 
 | | Named | Of | Share |
 |---|---|---|---|
-| Routines | 844 | 2370 | 36% |
-| Variables | 914 | 3674 | 25% |
+| Routines | 1312 | 2370 | 55% |
+| Variables | 1562 | 3674 | 43% |
 
 Named so far: the race loop, timing, cameras, drawing of the track, cars, weather, horizon and HUD, race sound, replay,
-pause menu, the menus and their settings, the library routines for memory, files, pictures, text and sound, and the
-upper layers of the car physics, computer drivers, traffic, collisions with the roadside and force feedback.
-Still to do: the deeper layers of the physics and of the computer drivers, collisions between cars, and network play.
+pause menu, the menus and their settings, the library routines for memory, files, pictures, text and sound, the car
+physics, computer drivers, traffic, collisions with the roadside and between cars, force feedback, car models and
+colours, the result screens, tournament, knockout and records, and network play down to the TCP layer.
+Still to do: the rest of the menus, input devices, movies, and the lower layers of the libraries.
 The record layouts worked out so far: [docs/records.md](docs/records.md).
 
 Cross-platform wrapper for Need For Speed™ II SE with OpenGL 2.0 / OpenGL ES 2.0 rendering and TCP multiplayer.
