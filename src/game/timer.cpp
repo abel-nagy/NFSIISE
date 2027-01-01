@@ -16,7 +16,7 @@ extern void* dword_4DDA70;
 extern void* dword_5637CC;
 extern void* dword_5637D8;
 extern void* dword_4DB1B0;
-extern void* dword_5637A0;
+extern void* timerPeriod;
 
 namespace {
 
@@ -49,7 +49,7 @@ Uint32 timerCallback(void* userdata, SDL_TimerID timerId, Uint32 interval)
     static std::uint32_t remainder = 0;
     std::int32_t delay = 1;
 
-    const std::uint32_t period = guestWord(dword_5637A0);
+    const std::uint32_t period = guestWord(timerPeriod);
     if (period == 655360)
     {
         delay = 1;
