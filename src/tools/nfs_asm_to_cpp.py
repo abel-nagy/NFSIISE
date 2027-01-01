@@ -451,7 +451,7 @@ class Instruction:
             if reg_size is None:
                 # Convert trailing hex numbers ending with 'h'.
                 name = operand.name
-                h_idx = name.find("h")
+                h_idx = name.rfind("h")  # the last one: a name may hold an h too
                 n = 0
                 while h_idx > 0:
                     d = name[h_idx - 1].lower()
