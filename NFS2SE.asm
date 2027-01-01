@@ -36,6 +36,8 @@ extern movie_frame_draw_wrap
 extern view_chunk_list_wrap
 extern polygon_without_area_wrap
 extern terrain_load_wrap
+extern sharper_textures_wrap
+extern sharpen_track_pictures_wrap
 extern horizon_points_wrap
 extern horizon_node_wrap
 extern horizon_vertex_wrap
@@ -89844,6 +89846,7 @@ loc_446FA7:
 	mov edx, dword [trackTextures]
 	mov dword [trackPictureCount], eax
 	mov eax, dword [trackPictureFile]
+	call sharpenTrackPictures
 	call loadArchiveTextures
 	mov ebx, trackTextureStore
 	mov eax, dword [trackPictureCount]
@@ -89869,6 +89872,49 @@ loc_446FA7:
 	pop edx
 	ret
 ;setUpTrackTextures endp
+
+;Adds the detail of the pictures of the software version to those of the loaded track, if the option is on, eax = picture file. Returns the picture file to use, which is not freed with freeMemory when it is another one
+sharpenTrackPictures: ;SUBROUTINE
+	push ebx
+	push ecx
+	push edx
+	push esi
+	mov esi, eax
+	call sharper_textures_wrap
+	test eax, eax
+	jz loc_keep_pictures
+	mov ebx, dword [trackPath]
+	mov eax, aPathGamedataTracksPc
+	mov dword [trackPath], eax
+	mov eax, a0_qfs ; "0.qfs"
+	cmp dword [trackMirrored], 0
+	jz loc_picture_name_ready
+	mov eax, a0m_qfs ; "0m.qfs"
+
+loc_picture_name_ready:
+	call makeTrackFileName
+	xor edx, edx
+	call sub_488058
+	mov dword [trackPath], ebx
+	test eax, eax
+	jz loc_keep_pictures
+	mov ebx, eax
+	push ebx ;Pictures of the software version
+	push esi ;Pictures of the 3dfx version
+	call sharpen_track_pictures_wrap
+	add esp, 8
+	mov esi, eax
+	mov eax, ebx
+	call freeMemory
+
+loc_keep_pictures:
+	mov eax, esi
+	pop esi
+	pop edx
+	pop ecx
+	pop ebx
+	ret
+;sharpenTrackPictures endp
 
 ;Loads the picture file of the track, 0.qfs or for a mirrored track 0m.qfs, and remembers the track in loadedTrackFile
 loadTrackPictures: ;SUBROUTINE
@@ -228980,6 +229026,7 @@ aBugUnknownPktI: db 'BUG: unknown pkt index <%d>',0
 aPathGamedataSimAi: db '.\gamedata\sim\ai\',0
 aPathGamedataSimCardata: db '.\gamedata\sim\cardata\',0
 aPathGamedataTracksSe: db '.\gamedata\tracks\se\',0
+aPathGamedataTracksPc: db '.\gamedata\tracks\pc\',0
 aPathGamedataTmptrk: db '.\gamedata\tmptrk\',0
 aPathGamedataTracksDataPc: db '.\gamedata\tracks\data\pc\',0
 aPathGamedataTracksSpeeds: db '.\gamedata\tracks\speeds\',0
