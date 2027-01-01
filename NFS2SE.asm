@@ -78904,7 +78904,7 @@ loc_43F6FC:
 	ret
 ;updateHiddenTrafficCar endp
 
-;Brings a traffic or police car that removeTrafficCar took off the road back into use near a player, in a random driving direction. eax = car
+;Brings a traffic car that removeTrafficCar took off the road back into use near a player, in a random driving direction. eax = car
 returnHiddenCar: ;SUBROUTINE
 	push ebx
 	push ecx
@@ -100795,7 +100795,7 @@ loc_44F010:
 
 resetOffsetStarts: times 8 dd 0 ;Zeros: two vectors of 0Ch bytes, start values of the local offset from the track point, the first in putCarBackOnRoad, the second in resetCarByButton. The two dwords behind them are not used
 
-;Sorts carsAlongTrack by track point, turns the list round when trackBackwards is set and stores the place of each car in it (+1F0h), then sorts carsByProgress by the track points driven (+6), the leader first. Both sorts leave out the last entry of the list
+;Sorts carsAlongTrack by track point, turns the list round when trackBackwards is set and stores the place of each car in it (+1F0h), then goes once through carsByProgress: a car with fewer track points driven (+6) than the car behind it goes to the very front, the others stay, so that list is not really sorted. Both loops leave out the last entry of the list
 sortCarsByTrackAndProgress: ;SUBROUTINE
 	push ebx
 	push ecx
@@ -233603,7 +233603,7 @@ mirrorSuppressed: dd 0 ;1: in single player the mirror is not drawn and the cars
 replayLength: dd 0 ;Steps in the replay
 replayCameraModes: dd 0Ah ;cameraMode of every choice of the camera button, 10: changes by itself
 	dd 4, 6, 5, 7, 2, 3, 1, 0
-replayAutoCameraModes: dd 4 ;Modes of the 6 automatic cameras in their order. The second and the fifth change when the car goes the wrong way
+replayAutoCameraModes: dd 4 ;Modes of the 6 automatic cameras in their order. The second and the fifth change when the car faces the wrong way
 secondReplayAutoCameraMode: dd 6 ;Second entry of replayAutoCameraModes: 6, or 2 when the car faced the wrong way (+288h not 0) at the last change of camera
 	dd 7, 5
 fifthReplayAutoCameraMode: dd 6 ;Fifth entry of replayAutoCameraModes: 6, or 2 when the car faced the wrong way (+288h not 0) at the last change of camera
@@ -236279,7 +236279,7 @@ oncomingCarScores: dd ? ;Row 18 of laneScores, this label is the own lane, the l
 	dd ?
 laneUpdateSeconds: dd ? ;laneUpdateInterval in seconds, 16.16, nothing reads it
 trafficCarLimit: dd ? ;Highest number of traffic cars on the track at the same time, by track
-trafficLongestWait: dd ? ;Upper end of the random wait before a traffic or police car may come back on the track, in 1/32 s, by track
+trafficLongestWait: dd ? ;Upper end of the random wait before a hidden traffic car may come back on the track, in 1/32 s, by track
 laneUpdateInterval: dd ? ;Time between two lane choices of the car being handled, in 1/32 s, by its distance to the players
 laneUpdateRate: dd ? ;Lane choices per second for the car being handled, nothing reads it
 speedGlueReciprocal: dd ? ;16.16, 1 / speedGlueStrength, used for factors below 1.0
@@ -236288,7 +236288,7 @@ accelerationGlueReciprocal: dd ? ;16.16, 1 / accelerationGlueStrength, used for 
 speedGlueStrength: dd ? ;16.16, multiplies the speed factor of opponents more than 30 track points from the leading player when it is 1.0 or more. Product of factors from trafcfg.dat for the kind of race
 leadingPlayerCarNumber: dd ? ;Car number (+1E8h) of leadingPlayerCar, nothing uses it
 accelerationGlueStrength: dd ? ;16.16, multiplies the acceleration factor of opponents when it is 1.0 or more. Product of factors from trafcfg.dat for the kind of race
-hiddenTrafficCount: dd ? ;Traffic and police cars that are off the track at the moment
+hiddenTrafficCount: dd ? ;Traffic cars that are off the track at the moment
 leadingPlayerCar: dd ? ;Car of the player farthest ahead in the race
 trafficDrivingSide: dd ? ;Side of the road for cars that drive along the track points: 1 lanes 7 and up (along the side direction), -1 lanes 6 and down, by track
 sidewaysSpeedLookAhead: dd ? ;Nearby computer cars: track points ahead of the car at which the side direction for its sideways speed (+538h) is taken. Half of it before a bend when the car is on the inner side of its steer target, 0 for traffic slower than 20 m/s
@@ -236352,7 +236352,7 @@ animationThirdSetting: dd ? ;Last field of animationSlots (+14h), 18h bytes apar
 lastAnimationThirdSetting: dd ? ;animationThirdSetting of the last of the 32 animationSlots. Also the base in front of animationFiles for the loop of loadAnimations from +4 on
 animationFiles: dd ? ;Up to 7 loaded .can files
 	times 6 dd ?
-soundListeners: times 3Ch dd ? ;Two records of 78h bytes: +0 camera mode, +4 step of the last choice, then three sound sources of 24h bytes: own car at +0Ch, other cars at +30h and +54h. Source: +0 car, +4 distance, +8 Doppler factor, +0Ch change of distance, +10h step, +1Ch engine channel, +20h horn sounds
+soundListeners: times 3Ch dd ? ;Two records of 78h bytes: +0 camera mode, +4 step of the last choice, then three sound sources of 24h bytes: own car at +0Ch, other cars at +30h and +54h. Source: +0 car, +4 distance, +8 Doppler factor, +0Ch change of distance times 32, +10h step, +1Ch engine channel, +20h horn sounds
 honkPause: dd ? ;Negative length of the pause between honks
 honksLeft: dd ? ;Honks of the other car still to come
 honkingCar: dd ? ;Other car whose horn sounds, or 0
@@ -236537,7 +236537,7 @@ modelTextureFiles: dd ? ;Address of the loaded texture file for each car model, 
 carPalettes: dd ? ;Numbers of the palettes of the cars, three colour variants for each car
 	times 2Eh dd ?
 lastCarPalette: dd ? ;Last of the 48 entries of carPalettes. Also the base in front of carsByProgress for a loop that starts at +4
-carsByProgress: dd ? ;Pointers to all cars, sorted by the track points driven (+6) with the leader first. sortCarsByTrackAndProgress leaves the last entry out of the sorting
+carsByProgress: dd ? ;Pointers to all cars. sortCarsByTrackAndProgress goes through them by the track points driven (+6), but compares each car only with the one behind it: a car with fewer goes to the very front, the others stay. So the list is not really sorted. The loop leaves out the last entry
 secondCarByProgress: dd ? ;Second entry of carsByProgress. Also a base for the loop of sortCarsByTrackAndProgress: it reads the car behind the one to be placed through it, and puts that one a place behind an index from -1 on
 thirdCarByProgress: dd ? ;Third entry of carsByProgress. sortCarsByTrackAndProgress moves cars one place back through it, with an index from -4 on
 	times 0Ch dd ?
@@ -236549,7 +236549,7 @@ thirdCarAlongTrack: dd ? ;Third entry of carsAlongTrack. sortCarsByTrackAndProgr
 kindEightCars: dd ? ;Pointers to the cars of kind 8 in the setup (+4), which get the flag 20h at +1F4h, 16 entries. Filled by addCarToLists but never read
 	times 0Eh dd ?
 lastKindEightCar: dd ? ;Last of the 16 entries of kindEightCars. Also the base in front of allCars for the loop of resetCarsToStart from +4 on
-allCars: dd ? ;Pointers to every car: racers, traffic and police
+allCars: dd ? ;Pointers to every car: racers and traffic, then the loose objects of the track
 	times 0Fh dd ?
 carTextureFiles: dd ? ;Address of the loaded texture file for each car, by the number of the car
 	times 0Fh dd ?
