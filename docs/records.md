@@ -2110,7 +2110,7 @@ Proof: `startPatchPart`, `allocateSoundVoices`, `updateVoiceVolume`, `updateSoun
 
 ## Mixer voice
 
-`dword_5A179C`, 10h records of 0DE4h bytes: what the mixer needs for each [sound voice](#sound-voice). The mixer has two sets of routines, one that works with
+`mixerVoices`, 10h records of 0DE4h bytes: what the mixer needs for each [sound voice](#sound-voice). The mixer has two sets of routines, one that works with
 numbers of 16 bits when `cpuHasMmx` is set and one that works with floats.
 
 | Offset | Size | Meaning |

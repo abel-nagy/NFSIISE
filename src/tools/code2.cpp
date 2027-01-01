@@ -628,12 +628,12 @@ extern "C" void wrap_stdcall4(Game &game, void (*func)(Game &), void *arg0, int3
 
 /* External variables (as pointers) */
 
-#undef dword_4DDA70
-#undef dword_5637CC
-#undef dword_5637D8
-#undef dword_4DB1B0
+#undef tickRoutineEvent
+#undef timerEventThreadEvent
+#undef timerTickEvent
+#undef timerTickBlocked
 #undef timerPeriod
-#undef dword_557540
+#undef joystickAxisValues
 #undef mousePositionX
 #undef mousePositionY
 #undef inControlAssignMode
@@ -643,31 +643,31 @@ extern "C" void wrap_stdcall4(Game &game, void (*func)(Game &), void *arg0, int3
 /* _data/_bss live in the arena, which only exists after initArena(), so these
  * exported pointers cannot be link-time constants.  Entrypoint fills them in
  * before any game code (or wrapper) can use them. */
-void *dword_4DDA70, *dword_5637CC, *dword_5637D8;
-void *dword_4DB1B0, *timerPeriod;
-void *dword_557540;
+void *tickRoutineEvent, *timerEventThreadEvent, *timerTickEvent;
+void *timerTickBlocked, *timerPeriod;
+void *joystickAxisValues;
 void *mousePositionX, *mousePositionY;
 void *inControlAssignMode;
 void *inPauseMenu;
 
 static void initGuestVariables()
 {
-    dword_4DDA70 = (void *)&_data.dword_4DDA70;
-    dword_5637CC = (void *)&_bss.dword_5637CC;
-    dword_5637D8 = (void *)&_bss.dword_5637D8;
-    dword_4DB1B0 = (void *)&_data.dword_4DB1B0;
+    tickRoutineEvent = (void *)&_data.tickRoutineEvent;
+    timerEventThreadEvent = (void *)&_bss.timerEventThreadEvent;
+    timerTickEvent = (void *)&_bss.timerTickEvent;
+    timerTickBlocked = (void *)&_data.timerTickBlocked;
     timerPeriod = (void *)&_bss.timerPeriod;
-    dword_557540 = (void *)&_bss.dword_557540;
+    joystickAxisValues = (void *)&_bss.joystickAxisValues;
     mousePositionX = (void *)&_bss.mousePositionX;
     mousePositionY = (void *)&_bss.mousePositionY;
     inControlAssignMode = (void *)&_data.inControlAssignMode;
     inPauseMenu = (void *)&_bss.inPauseMenu;
 }
 #else
-void *dword_4DDA70 = (void *)&_data.dword_4DDA70, *dword_5637CC = (void *)&_bss.dword_5637CC, *dword_5637D8 = (void *)&_bss.dword_5637D8;
-void *dword_4DB1B0 = (void *)&_data.dword_4DB1B0, *timerPeriod = (void *)&_bss.timerPeriod;
+void *tickRoutineEvent = (void *)&_data.tickRoutineEvent, *timerEventThreadEvent = (void *)&_bss.timerEventThreadEvent, *timerTickEvent = (void *)&_bss.timerTickEvent;
+void *timerTickBlocked = (void *)&_data.timerTickBlocked, *timerPeriod = (void *)&_bss.timerPeriod;
 
-void *dword_557540 = (void *)&_bss.dword_557540;
+void *joystickAxisValues = (void *)&_bss.joystickAxisValues;
 
 void *mousePositionX = (void *)&_bss.mousePositionX;
 void *mousePositionY = (void *)&_bss.mousePositionY;
@@ -677,14 +677,14 @@ void *inControlAssignMode = (void *)&_data.inControlAssignMode;
 void *inPauseMenu = (void *)&_bss.inPauseMenu;
 #endif
 
-/* Sound engine critical section (dword_59C600).  It is initialized by the
+/* Sound engine critical section (soundLock).  It is initialized by the
  * game before audio starts and protects the sound state that the guest mixer
  * also touches.  Returning a host pointer works in both 32-bit and 64-bit
  * builds. */
 extern "C" void *nfsSoundSection()
 {
     uint32_t section = 0;
-    memcpy(&section, resolve((uint32_t)dword_59C600), sizeof(section));
+    memcpy(&section, resolve((uint32_t)soundLock), sizeof(section));
 #if NFS_GUEST64
     return section != 0 ? Guest::ptrOf(section) : nullptr;
 #else

@@ -12,10 +12,10 @@
 
 /* The generated game exports these as pointers to the guest's 32-bit cells
  * (the same layout in 32-bit and 64-bit host builds). */
-extern void* dword_4DDA70;
-extern void* dword_5637CC;
-extern void* dword_5637D8;
-extern void* dword_4DB1B0;
+extern void* tickRoutineEvent;
+extern void* timerEventThreadEvent;
+extern void* timerTickEvent;
+extern void* timerTickBlocked;
 extern void* timerPeriod;
 
 namespace {
@@ -71,17 +71,17 @@ Uint32 timerCallback(void* userdata, SDL_TimerID timerId, Uint32 interval)
         }
     }
 
-    const std::uint32_t timerEvent = guestWord(dword_5637CC);
+    const std::uint32_t timerEvent = guestWord(timerEventThreadEvent);
     if (timerEvent != 0)
     {
         SetEvent_wrap(guestEvent(timerEvent));
     }
-    const std::uint32_t wakeEvent = guestWord(dword_5637D8);
-    if (wakeEvent != 0 && guestWord(dword_4DB1B0) == 0)
+    const std::uint32_t wakeEvent = guestWord(timerTickEvent);
+    if (wakeEvent != 0 && guestWord(timerTickBlocked) == 0)
     {
         SetEvent_wrap(guestEvent(wakeEvent));
     }
-    const std::uint32_t gameEvent = guestWord(dword_4DDA70);
+    const std::uint32_t gameEvent = guestWord(tickRoutineEvent);
     if (gameEvent != 0)
     {
         SetEvent_wrap(guestEvent(gameEvent));
@@ -105,7 +105,7 @@ std::int32_t stopTimerInternal(bool wake)
 
     if (wake)
     {
-        const std::uint32_t wakeEvent = guestWord(dword_5637D8);
+        const std::uint32_t wakeEvent = guestWord(timerTickEvent);
         if (wakeEvent != 0)
         {
             SetEvent_wrap(guestEvent(wakeEvent));
