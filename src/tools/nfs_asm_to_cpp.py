@@ -184,6 +184,8 @@ EXTERNS = {
     "hud_node_end_wrap": (0, CDECL, frozenset(), frozenset(), False, False),
     "hud_start_lights_begin_wrap": (2, CDECL, frozenset(), frozenset(), False, False),
     "hud_start_lights_end_wrap": (0, CDECL, frozenset(), frozenset(), False, False),
+    "sharper_textures_wrap": (0, CDECL, frozenset(), frozenset(), False, False),
+    "sharpen_track_pictures_wrap": (2, CDECL, frozenset(), frozenset((0, 1)), True, False),
     "terrain_load_wrap": (5, CDECL, frozenset(), frozenset((1, 3, 4)), False, False),
     "view_chunk_list_wrap": (4, CDECL, frozenset(), frozenset((0, 1)), False, False),
     "movie_frame_draw_wrap": (3, CDECL, frozenset(), frozenset((0,)), False, False),

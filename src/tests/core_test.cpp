@@ -7,6 +7,7 @@
 #include "game/frame_blend.hpp"
 #include "game/movie.hpp"
 #include "game/texture.hpp"
+#include "game/track_pictures.hpp"
 #include "game/terrain.hpp"
 #include "game/widescreen.hpp"
 #include "glide/batch_textures.hpp"
@@ -1261,6 +1262,138 @@ TEST(TextureConversionTest, KeepsPalettedIndicesOrUsesPalette)
     EXPECT_TRUE(result.transparent);
     EXPECT_EQ(readWord(colorDestination, 0x10), 0xC104);
     EXPECT_EQ(readWord(colorDestination, 0x12), 0);
+}
+
+namespace {
+
+/* A picture file: every entry is a whole shape with its header. */
+std::vector<std::uint8_t> makePictureFile(const std::vector<std::vector<std::uint8_t>>& shapes)
+{
+    std::vector<std::uint8_t> file(16 + 8 * shapes.size(), 0);
+    writeDword(file, 8, static_cast<std::uint32_t>(shapes.size()));
+    for (std::size_t index = 0; index < shapes.size(); ++index)
+    {
+        writeDword(file, 16 + 8 * index + 4, static_cast<std::uint32_t>(file.size()));
+        file.insert(file.end(), shapes[index].begin(), shapes[index].end());
+    }
+    writeDword(file, 4, static_cast<std::uint32_t>(file.size()));
+    return file;
+}
+
+/* Left half dark and right half bright red, as in the 3dfx version. The first column can be transparent. */
+std::vector<std::uint8_t> makeGlidePicture(int size, bool transparentEdge = false)
+{
+    std::vector<std::uint8_t> pixels(static_cast<std::size_t>(size * size) * 2);
+    for (int index = 0; index < size * size; ++index)
+    {
+        const int x = index % size;
+        const int red = x < size / 2 ? 8 : 24;
+        writeWord(pixels, static_cast<std::size_t>(index) * 2, static_cast<std::uint16_t>(transparentEdge && x == 0 ? 0x07C0 : red << 11));
+    }
+    return makeShape(0x78, static_cast<std::uint16_t>(size), static_cast<std::uint16_t>(size), pixels);
+}
+
+/* The same halves in grey, with stripes of one row as the finer detail. Mirrored swaps the halves. */
+std::vector<std::uint8_t> makeSoftwarePicture(int size, bool transparentEdge = false, bool mirrored = false)
+{
+    std::vector<std::uint8_t> pixels(static_cast<std::size_t>(size * size));
+    for (int index = 0; index < size * size; ++index)
+    {
+        const int x = index % size;
+        const bool dark = (x < size / 2) != mirrored;
+        pixels[static_cast<std::size_t>(index)] = static_cast<std::uint8_t>(
+            transparentEdge && x < 2 ? 0xFF : (dark ? 30 : 90) + (index / size % 2 == 0 ? 10 : -10));
+    }
+    return makeShape(0x7B, static_cast<std::uint16_t>(size), static_cast<std::uint16_t>(size), pixels);
+}
+
+/* Entry i is the grey i * 2. */
+std::vector<std::uint8_t> makeGreyPalette()
+{
+    std::vector<std::uint8_t> colors(128 * 3);
+    for (std::size_t index = 0; index < colors.size(); ++index)
+    {
+        colors[index] = static_cast<std::uint8_t>(index / 3 * 2);
+    }
+    std::vector<std::uint8_t> shape = makeShape(0x24, 128, 1, colors);
+    return shape;
+}
+
+/* Puts one pair behind the eight pictures of the horizon and returns the resulting shape. */
+std::vector<std::uint8_t> sharpenPair(const std::vector<std::uint8_t>& glide, const std::vector<std::uint8_t>& software)
+{
+    std::vector<std::vector<std::uint8_t>> glideShapes(8, makeGlidePicture(8));
+    std::vector<std::vector<std::uint8_t>> softwareShapes(8, makeSoftwarePicture(16));
+    glideShapes.push_back(glide);
+    softwareShapes.push_back(software);
+    softwareShapes.push_back(makeGreyPalette());
+    std::vector<std::uint8_t> softwareFile = makePictureFile(softwareShapes);
+    std::copy_n("!pal", 4, softwareFile.begin() + 16 + 8 * 9);
+    const std::vector<std::uint8_t> file = nfs::game::sharpenTrackPictures(makePictureFile(glideShapes), softwareFile);
+    if (file.empty())
+    {
+        return {};
+    }
+    EXPECT_EQ(readWord(file, 8), 9);
+    /* The horizon keeps its pictures. */
+    const std::size_t first = readWord(file, 16 + 4);
+    EXPECT_EQ(readWord(file, first + 4), 8);
+    const std::size_t offset = readWord(file, 16 + 8 * 8 + 4);
+    return {file.begin() + static_cast<std::ptrdiff_t>(offset), file.end()};
+}
+
+}
+
+TEST(TrackPicturesTest, TakesDetailFromTheSoftwarePictureAndColourFromTheGlideOne)
+{
+    const std::vector<std::uint8_t> shape = sharpenPair(makeGlidePicture(8), makeSoftwarePicture(16));
+    ASSERT_GE(shape.size(), 16U + 16 * 16 * 2);
+    EXPECT_EQ(shape[0], 0x78);
+    EXPECT_EQ(readWord(shape, 4), 16);
+    EXPECT_EQ(readWord(shape, 6), 16);
+
+    int bright[2] = {};
+    int dark = 0;
+    for (std::size_t y = 4; y < 12; ++y)
+    {
+        for (std::size_t x = 0; x < 4; ++x)
+        {
+            bright[y % 2] += readWord(shape, 16 + (y * 16 + 12 + x) * 2) >> 11;
+            dark += readWord(shape, 16 + (y * 16 + x) * 2) >> 11;
+        }
+    }
+    EXPECT_GT(bright[0], bright[1] + 16);
+    EXPECT_NEAR((bright[0] + bright[1]) / 32.0, 24.0, 1.0);
+    EXPECT_NEAR(dark / 32.0, 8.0, 1.0);
+}
+
+TEST(TrackPicturesTest, TakesTheOutlineFromTheSoftwarePicture)
+{
+    const std::vector<std::uint8_t> shape = sharpenPair(makeGlidePicture(8, true), makeSoftwarePicture(16, true));
+    ASSERT_GE(shape.size(), 16U + 16 * 16 * 2);
+    for (std::size_t index = 0; index < 16 * 16; ++index)
+    {
+        EXPECT_EQ(readWord(shape, 16 + index * 2) == 0x07C0, index % 16 < 2);
+    }
+}
+
+TEST(TrackPicturesTest, KeepsPicturesWithoutALargerPartnerOfTheSameThing)
+{
+    EXPECT_TRUE(sharpenPair(makeGlidePicture(16), makeSoftwarePicture(16)).empty());
+    EXPECT_TRUE(sharpenPair(makeGlidePicture(8), makeSoftwarePicture(16, false, true)).empty());
+    EXPECT_TRUE(sharpenPair(makeGlidePicture(8, true), makeSoftwarePicture(16)).empty());
+}
+
+TEST(TrackPicturesTest, RefusesDamagedFiles)
+{
+    const std::vector<std::uint8_t> glide = makePictureFile(std::vector<std::vector<std::uint8_t>>(9, makeGlidePicture(8)));
+    std::vector<std::uint8_t> software = makePictureFile(std::vector<std::vector<std::uint8_t>>(9, makeSoftwarePicture(16)));
+    EXPECT_TRUE(nfs::game::sharpenTrackPictures(glide, software).empty()); /* No palette */
+    writeDword(software, 16 + 8 * 8 + 4, 0x7FFFFFF0);
+    EXPECT_TRUE(nfs::game::sharpenTrackPictures(glide, software).empty());
+    EXPECT_TRUE(nfs::game::sharpenTrackPictures(glide, {}).empty());
+    writeDword(software, 8, 0x10000000);
+    EXPECT_TRUE(nfs::game::sharpenTrackPictures(software, software).empty());
 }
 
 namespace {
@@ -2684,6 +2817,7 @@ TEST(ConfigTest, Defaults)
     EXPECT_TRUE(config.vsync);
     EXPECT_FALSE(config.supersampling);
     EXPECT_TRUE(config.smoothMotion);
+    EXPECT_TRUE(config.sharperTextures);
     EXPECT_FALSE(config.trackWindowFocus);
     EXPECT_EQ(config.network.port, 1030);
     EXPECT_EQ(config.joystick.axes[0][0], 0);
@@ -2742,6 +2876,7 @@ start_fullscreen = false
 vsync = false
 supersampling = true
 smooth_motion = false
+sharper_textures = false
 
 [input]
 track_window_focus = true
@@ -2769,6 +2904,7 @@ port = 4000
     EXPECT_FALSE(config.vsync);
     EXPECT_TRUE(config.supersampling);
     EXPECT_FALSE(config.smoothMotion);
+    EXPECT_FALSE(config.sharperTextures);
     EXPECT_TRUE(config.trackWindowFocus);
     EXPECT_TRUE(config.joystick.applyDeadzone);
     EXPECT_TRUE(config.joystick.disableAxesInMenu);
@@ -2829,6 +2965,7 @@ TEST(ConfigTest, SerializedDefaultsRoundTrip)
     EXPECT_EQ(config.vsync, defaults.vsync);
     EXPECT_EQ(config.supersampling, defaults.supersampling);
     EXPECT_EQ(config.smoothMotion, defaults.smoothMotion);
+    EXPECT_EQ(config.sharperTextures, defaults.sharperTextures);
     EXPECT_EQ(config.trackWindowFocus, defaults.trackWindowFocus);
     EXPECT_TRUE(config.joystick.axes == defaults.joystick.axes);
     EXPECT_TRUE(config.joystick.dpadButtons == defaults.joystick.dpadButtons);

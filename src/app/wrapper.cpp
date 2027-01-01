@@ -73,6 +73,7 @@ std::int32_t g_vsync = 1;
 std::atomic<std::int32_t> g_displayMode{DISPLAY_MODE_WIDESCREEN};
 bool g_startFullscreen = true;
 bool g_smoothMotion = true;
+bool g_sharperTextures = true;
 bool g_supersampling = false;
 bool g_windowResized = false;
 std::atomic<float> g_refreshRate{0.0F};
