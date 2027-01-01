@@ -69,6 +69,21 @@ In the pictures the left half is upstream and the right half is this fork, at th
   light and texture are worked out. They are a fifth to two fifths of the triangles, most of them in the mirror.
 - Together these about halve the CPU time of a frame: from 10-15 ms to 4-8 ms in a 3440x1440 window on a Ryzen 7 7700X.
 
+## Numbers restored from the original program
+
+The disassembly that upstream is built from took three plain numbers for addresses, because they fall into the
+address range of the program. The built game then used the address of a label instead of the number, and that
+address moves whenever variables are added. The relocation table of the original `NFS2SEA.EXE` shows that they are
+numbers, and a search of the whole program with that table found no other such place.
+
+- 80.0 m/s as a speed limit of the simulation physics (`updateSimulationCarPhysics`): above it a term that follows
+  the turning speed of the car is multiplied by 1.5. Upstream and earlier builds of this fork used about 81.6, so
+  the physics differs from them between 288 and 294 km/h in simulation mode.
+- 80.0 as the distance of middle track detail (`initTrackView`) and of car detail in one camera mode
+  (`selectVisibleCars`), and 90.0 as the distance up to which an effect of hits and body sway is applied
+  (`updateHitsAndBodySway`).
+- 5551212 as a return value of `loadSettings` that nothing reads.
+
 ## How it is built
 
 - The game code is still the original, translated from `src/asm/NFS2SE.asm`. The changes are hooks from that code
