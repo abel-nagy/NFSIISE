@@ -1,14 +1,21 @@
 ## Working mode
-- **Git**: `Claude commits`, in parts that make sense, without being asked. Push only when asked.
+- **Git**: `Claude commits + pushes`, in parts that make sense, without being asked. Branches are Claude's to manage: see Branches.
 - **Tests**: `tdd`. Configure once with `cmake -S src -B build/work -G Ninja -DNFS_BUILD_TESTS=ON -DSDL3_DIR=$PWD/build/sdl3-devel/usr/lib64/cmake/SDL3`, then build target `nfs2se_core_test` and run it with HOME set to an empty temp dir. The build the user plays with: `cmake --build build/release --target nfs2se`.
 - **Sandbox off for**: `build/devtools/race.sh`, `batch.sh`, `keys.sh` (headless game runs), and `git commit` (signing needs the key).
 - **Visibility**: `public`.
 - **Models**: opus is the minimum for subagents, for gathering too. Never haiku or sonnet: game code is too intricate, and their work has to be revisited.
 - **Priorities**: 1. the original behaviour stays intact (see Rules); 2. how the game looks and feels to play. Staying close to upstream and learning value do not count.
 
+## Branches
+- `master` mirrors upstream: never commit to it. `main` is our version: finished, checked work only.
+- A piece of work gets its own branch off `main`, named after its topic. When it is done and checked, merge it into `main` with a merge commit, push, and delete the branch here and on the fork.
+- Submodule `src/asm` lives in the same fork, as branch `asm`. Work in it goes on `asm-<topic>` and is fast-forwarded into `asm` when the topic merges into `main`. Commit and push it before the main repo. No `git submodule update --force` with uncommitted work in it.
+- `enhanced-graphics` is the baseline of `mkdbg.sh old`: keep it.
+- `~/src/NFSIISE-master` is a second worktree on `master`, with the build behind the user's "original game" launcher.
+
 ## Rules
 - `origin` is upstream: never push there. The fork is the remote `fork`.
-- Submodule `src/asm` lives in the same fork: commit and push it before the main repo. No `git submodule update --force` with uncommitted work in it.
+- `README.md` states how the game differs from upstream, briefly, with a link to `docs/` for detail and pictures. Update both when a change is one a player can see.
 - `~/.nfs2se` is the user's real configuration: never write to it, and never stop a game you did not start.
 - No rewrite from scratch. The game code stays the generated C++ from `src/asm/NFS2SE.asm`; a part that a task has to understand is rewritten as readable, named C++ in `src/game` and checked against the generated version it replaces.
 - Split screen, Monolithic Studios (track file 8), physics, lap times and network play must behave as before.
