@@ -200,9 +200,9 @@ emptyTextInput: times 0Ch dd 0 ;32h zero bytes that askForText copies over its t
 	times 2 db 0
 emptyNameInput: dw 0 ;32h zero bytes that askForPlayerName copies over its text buffer
 	times 0Ch dd 0
-dword_401074: dd 534F4A59h
+yesKeysUpperCase: dd 534F4A59h ;Keys that answer yes in askYesNo, one capital letter by menu language: Y, J, O, S, S, J (English, German, French, Spanish, Italian, Swedish), 6 bytes with the two behind it
 	db 53h, 4Ah
-word_40107A: dw 6A79h
+yesKeysLowerCase: dw 6A79h ;As yesKeysUpperCase in small letters: y, j, o, s, s, j, 6 bytes with the dword behind it
 	dd 6A73736Fh
 
 ;Sets the time a message box stays (messageBoxTicks) back to 350 timer ticks
@@ -1033,7 +1033,7 @@ askYesNo: ;SUBROUTINE
 	lea edi, [esp+8]
 	mov eax, 2FAh
 	mov ecx, 348h
-	mov esi, dword_401074
+	mov esi, yesKeysUpperCase
 	xor ebx, ebx
 	mov [esp+28h], edx
 	mov [esp+30h], bx
@@ -1041,7 +1041,7 @@ askYesNo: ;SUBROUTINE
 	movsw
 	mov [esp+24h], edx
 	mov edi, esp
-	mov esi, word_40107A
+	mov esi, yesKeysLowerCase
 	mov edx, aCNfs2seFront_1 ; "c:\\nfs2se\\frontend\\common\\Dialog.c"
 	mov ebx, 20h
 	movsd
@@ -5879,7 +5879,7 @@ loc_4050FA:
 	mov ebx, 1
 	call playMenuSound
 	mov al, 1
-	mov dword [dword_4D209C], ebx
+	mov dword [slotCheatRefreshDue], ebx
 	mov byte [slotCarCheat], al
 	inc ecx
 	add esi, 4
@@ -7128,7 +7128,7 @@ buildRaceSettingsList: ;SUBROUTINE
 loc_405DF3:
 	add eax, 4
 	xor edx, edx
-	mov dword dword_4E54B4[eax], edx
+	mov dword unusedRaceListBase[eax], edx
 	cmp eax, 40h
 	jnz loc_405DF3
 	push esi
@@ -9889,7 +9889,7 @@ loc_407FA7:
 	inc eax
 	mov bl, [ecx+edx+278h]
 	add edx, 684h
-	mov byte byte_512ACF[eax], bl
+	mov byte tournamentGridPlacesBase[eax], bl
 	cmp eax, 8
 	jl loc_407FA7
 
@@ -10485,7 +10485,7 @@ resetGraphicsSettings: ;SUBROUTINE
 	mov byte [worldViewShiftSetting], dl
 	mov byte [detailLevel], dl ;Level of detail (max)
 	mov byte [displayMode], 3 ;Display mode (any aspect ratio)
-	mov byte [byte_512DB1], 1 ;Display mode config marker
+	mov byte [displayModeStored], 1 ;Display mode config marker
 	mov eax, 1
 	mov dword [showMirrorOnce], eax
 	mov byte [horizonSetting], dl ;Horizon
@@ -10696,9 +10696,9 @@ loc_408974:
 	mov byte [detailLevel], al
 
 loc_408980:
-	cmp byte [byte_512DB1], 1
+	cmp byte [displayModeStored], 1
 	jz loc_40899A
-	mov byte [byte_512DB1], 1
+	mov byte [displayModeStored], 1
 	mov byte [displayMode], 3 ;Migrate old car detail value to display mode
 	jmp loc_4089A4
 
@@ -11154,19 +11154,19 @@ loc_408F9E:
 	add ebx, 0Ch
 	cmp ecx, 2
 	jl loc_408F99
-	mov esi, dword_4C81B8
+	mov esi, defaultPhoneNumberText
 	xor dh, dh
 	mov edi, phoneNumber
 	mov byte [worldViewSizeSetting], dh
 	mov byte [worldViewShiftSetting], dh
 	mov byte [detailLevel], dh
 	mov byte [displayMode], 3 ;Display mode (any aspect ratio)
-	mov byte [byte_512DB1], 1 ;Display mode config marker
+	mov byte [displayModeStored], 1 ;Display mode config marker
 	mov byte [horizonSetting], dh
 	call resetControls
 	mov al, 3
 	mov byte [playerReady], dh
-	mov byte [byte_512F44], al
+	mov byte [serialPortSetting], al
 	call setDefaultPlayerNames
 	push edi
 
@@ -11184,7 +11184,7 @@ loc_409014:
 
 loc_40902C:
 	pop edi
-	mov esi, dword_4C81B8
+	mov esi, defaultPhoneNumberText
 	mov edi, phoneNumberName
 	push edi
 
@@ -15101,7 +15101,7 @@ runMainSubmenu: ;SUBROUTINE
 	xor ecx, ecx
 	mov [esp], edx
 	mov dword [mousePointerShown], ecx
-	mov dword [dword_4D2420], ebx
+	mov dword [unusedSubmenuMark], ebx
 	call openMenu
 	call refreshMenuItems
 	mov ebx, 270Fh
@@ -15109,7 +15109,7 @@ runMainSubmenu: ;SUBROUTINE
 	xor edx, edx
 	mov word [shownChoicePicture], bx
 	call setDisabledTextColor
-	mov ebp, dword [dword_4D243C]
+	mov ebp, dword [lastSubmenuAnswer]
 	mov [esp+1Ch], dx
 	cmp ebp, audioMenu
 	jz loc_40C274
@@ -15137,7 +15137,7 @@ runMainSubmenu: ;SUBROUTINE
 	xor edx, edx
 	mov eax, [eax+20h]
 	call uploadMenuLayer
-	cmp dword [dword_4D243C], trackInfoMenu
+	cmp dword [lastSubmenuAnswer], trackInfoMenu
 	jnz loc_40C25E
 	mov edx, aBlk6 ; "blk6"
 	mov eax, dword [menuArt]
@@ -15153,7 +15153,7 @@ loc_40C25E:
 	call darkenMenuCardLayer
 
 loc_40C274:
-	mov ecx, dword [dword_4D243C]
+	mov ecx, dword [lastSubmenuAnswer]
 	cmp ecx, carSetupMenuOne
 	jnz loc_40C75D
 
@@ -15165,7 +15165,7 @@ loc_40C286:
 	call uploadMenuLayer
 
 loc_40C29F:
-	cmp dword [dword_4D243C], creditsMenu
+	cmp dword [lastSubmenuAnswer], creditsMenu
 	jnz loc_40C2DD
 	mov eax, dword [selectedPictureTurnPending+2]
 	sar eax, 10h
@@ -15301,10 +15301,10 @@ loc_40C494:
 	test bx, bx
 	jz loc_40C64C
 	call refreshMenuItems
-	cmp dword [dword_4D209C], 0
+	cmp dword [slotCheatRefreshDue], 0
 	jz loc_40C4C6
 	xor edx, edx
-	mov dword [dword_4D209C], edx
+	mov dword [slotCheatRefreshDue], edx
 	cmp esi, playerOneMenu
 	jnz loc_40C80F
 
@@ -15715,7 +15715,7 @@ loc_40CA53:
 
 loc_40CA58:
 	mov edx, 1
-	mov dword [dword_4D243C], ebp
+	mov dword [lastSubmenuAnswer], ebp
 	mov eax, ebp
 	mov dword [mousePointerShown], edx
 	add esp, 20h
@@ -16639,7 +16639,7 @@ loc_40D63E:
 	call uploadMenuLayer
 	xor edx, edx
 	mov ecx, 1
-	mov dword [dword_4D2420], edx
+	mov dword [unusedSubmenuMark], edx
 	call getTicksSinceLastCall
 	mov dword [mousePointerShown], ecx
 	test edi, edi
@@ -21146,7 +21146,7 @@ loc_410C4E:
 	jnz loc_41053C ; jumptable 00410535 cases 0,1,6,15,17,18,22,23
 	xor eax, eax
 	mov esi, phoneNumber
-	mov al, byte [byte_512F44]
+	mov al, byte [serialPortSetting]
 	lea edi, [esp+58h]
 	mov [esp+54h], eax
 	push edi
@@ -21329,8 +21329,8 @@ loc_410E43:
 	xor bh, bh
 	xor cl, cl
 	mov dword [tournamentRecord], edi
-	mov byte [byte_4E5D26], bh
-	mov byte [byte_4E5A7A], cl
+	mov byte [raceTypeInMenuBackup], bh
+	mov byte [raceTypeInSubmenuBackup], cl
 	pop ecx
 	pop edi
 	mov eax, edx
@@ -27627,14 +27627,14 @@ resetResultScreenFlags: ;SUBROUTINE
 	mov byte [tournamentPointsPending], ah
 	mov byte [knockoutResultPending], ah
 	mov byte [knockoutNarrationPending], ah
-	mov byte [byte_4D76C6], cl
+	mov byte [unusedResultScreenFlagOne], cl
 	mov byte [raceSummaryPending], ah
-	mov word [word_4D4200], dx
+	mov word [unusedResultScreenValue], dx
 	mov word [personalStatsPending], bx
 	xor ch, ch
 	xor al, al
-	mov byte [byte_4D76C7], ch
-	mov byte [byte_4D76C8], al
+	mov byte [unusedResultScreenFlagTwo], ch
+	mov byte [unusedResultScreenFlagThree], al
 	pop edx
 	pop ecx
 	pop ebx
@@ -34335,7 +34335,7 @@ off_41B888: dd a3_2
 	dd a4_0 ; "4.0"
 	dd a4_7 ; "4.7"
 	dd a4_5 ; "4.5"
-dword_41B8A8: dd 0A200A2h, 0A300A3h, 0A400A3h, 0A300A4h
+trackInfoTextIds: dd 0A200A2h, 0A300A3h, 0A400A3h, 0A300A4h ;Number of the menu text that runTrackInfo draws at x 268h, y 3Fh, for each of the 8 tracks, 16 bits each: 0A2h to 0A4h
 raceRecordsLanguageArt: dd aEngl_2 ;Name of the picture with the texts of runRaceTrackRecords by menu language
 	dd aGerm_1 ; "germ"
 	dd aFren_1 ; "fren"
@@ -34978,7 +34978,7 @@ runTrackInfo: ;SUBROUTINE
 	mov [esp+1B4h], edx
 	lea edi, [esp+18Ch]
 	xor ecx, ecx
-	mov esi, dword_41B8A8
+	mov esi, trackInfoTextIds
 	mov [esp+1C0h], ecx
 	xor ecx, ecx
 	movsd
@@ -35014,7 +35014,7 @@ loc_41C26C:
 	xor eax, eax
 	call setTitleShapeByName
 	mov edx, [esp+1B0h]
-	mov dword [dword_4D2420], edi
+	mov dword [unusedSubmenuMark], edi
 	test edx, edx
 	jnz loc_41C740
 	mov eax, [esp+1C4h]
@@ -41772,11 +41772,11 @@ createDirectInput: ;SUBROUTINE
 
 loc_422540:
 	add eax, 5Ch
-	mov dword dword_4E732C[eax], ecx
-	mov dword dword_4E7330[eax], ecx
-	mov byte byte_4E7334[eax], cl
+	mov dword joystickButtonCountBase[eax], ecx
+	mov dword joystickAxisMaskBase[eax], ecx
+	mov byte joystickKindBase[eax], cl
 	add edx, 4
-	mov byte byte_4E7335[eax], cl
+	mov byte joystickNameBase[eax], cl
 	mov dword forceEffectSecondAxisOffset[edx], ecx
 	cmp edx, 40h
 	jnz loc_422540
@@ -43522,7 +43522,7 @@ loc_4236E5:
 	jnz loc_4236DB
 	push edi
 	push esi
-	mov esi, dword_4C9BA4
+	mov esi, deletedPhoneNumberText
 	mov edi, phoneNumber
 	push edi
 
@@ -43851,7 +43851,7 @@ loc_423A15:
 ;savePhoneNumberFile endp
 
 sub_423B70: ;SUBROUTINE
-	mov eax, dword [dword_4E8960]
+	mov eax, dword [unwrittenModemValue]
 	ret
 ;sub_423B70 endp
 
@@ -43972,7 +43972,7 @@ loc_423CBF:
 	movsx edx, di
 	cmp ecx, edx
 	jge loc_423D79
-	mov edx, dword dword_4E8AA6[eax]
+	mov edx, dword menuMouseAreaTops[eax]
 	sar edx, 10h
 	cmp esi, edx
 	jg loc_423CDD
@@ -43983,15 +43983,15 @@ loc_423CD7:
 	jmp loc_423CBF
 
 loc_423CDD:
-	mov edx, dword (dword_4E8964+2)[eax]
+	mov edx, dword (menuMouseAreaBottomsBase+2)[eax]
 	sar edx, 10h
 	cmp esi, edx
 	jge loc_423CD7
-	mov edx, dword dword_4E8A56[eax]
+	mov edx, dword menuMouseAreaLefts[eax]
 	sar edx, 10h
 	cmp ebx, edx
 	jle loc_423CD7
-	mov edx, dword dword_4E8A06[eax]
+	mov edx, dword menuMouseAreaRights[eax]
 	sar edx, 10h
 	cmp ebx, edx
 	jge loc_423CD7
@@ -43999,7 +43999,7 @@ loc_423CDD:
 	mov dword [menuMouseY], esi
 	mov word [menuMouseAreaCount], di
 	mov edx, [ebp+8]
-	mov eax, dword dword_4E89B6[eax]
+	mov eax, dword menuMouseAreaItems[eax]
 	sar edx, 10h
 	sar eax, 10h
 	cmp eax, edx
@@ -44026,7 +44026,7 @@ loc_423D4A:
 	mov edx, 2Dh
 	mov eax, 1
 	call playMenuSound
-	mov ax, word (dword_4E89B6+2)[ecx*2]
+	mov ax, word (menuMouseAreaItems+2)[ecx*2]
 	mov ecx, 1
 	mov [ebp+0Ah], ax
 	mov ebx, dword [menuMouseX]
@@ -44255,11 +44255,11 @@ loc_423F92:
 	mov ecx, dword [menuArtPath]
 	push ecx
 	push aSmouse_fsh ; "%smouse.fsh"
-	push dword_4E8B0C
+	push mousePointerArtPath
 	call sprintf_
 	add esp, 0Ch
 	mov edx, 20h
-	mov eax, dword_4E8B0C
+	mov eax, mousePointerArtPath
 	call loadFile
 	mov dword [mouseArt], eax
 	jmp loc_423EBB
@@ -44268,11 +44268,11 @@ loc_423FC4:
 	ja loc_424072
 	test byte [edx+2], 1
 	jnz loc_423F55
-	mov eax, dword [byte_4E8C04]
+	mov eax, dword [mousePointerArtPathEnd]
 	mov ecx, [esp+100h]
 	sar eax, 10h
 	add edx, 4
-	mov word (dword_4E89B6+2)[eax*2], cx
+	mov word (menuMouseAreaItems+2)[eax*2], cx
 	mov eax, dword [menuArt]
 	call findShape
 	mov ecx, eax
@@ -44287,19 +44287,19 @@ loc_424007:
 	sar edx, 14h
 	add edx, edi
 	mov esi, edx
-	mov edx, dword [byte_4E8C04]
+	mov edx, dword [mousePointerArtPathEnd]
 	sar edx, 10h
-	mov word (dword_4E8AA6+2)[edx*2], si
+	mov word (menuMouseAreaTops+2)[edx*2], si
 	add si, [ecx+6]
 	add eax, esi
-	mov word word_4E8968[edx*2], ax
+	mov word menuMouseAreaBottoms[edx*2], ax
 	mov eax, [ecx+0Ch]
 	shl eax, 14h
 	sar eax, 14h
-	mov word (dword_4E8A56+2)[edx*2], ax
+	mov word (menuMouseAreaLefts+2)[edx*2], ax
 	add ax, [ecx+4]
 	mov di, word [menuMouseAreaCount]
-	mov word (dword_4E8A06+2)[edx*2], ax
+	mov word (menuMouseAreaRights+2)[edx*2], ax
 	cmp di, 28h
 	jge loc_423F55
 	mov eax, edi
@@ -44310,10 +44310,10 @@ loc_424007:
 loc_424072:
 	cmp al, 2
 	jnz loc_423F55
-	mov eax, dword [byte_4E8C04]
+	mov eax, dword [mousePointerArtPathEnd]
 	sar eax, 10h
 	mov ecx, [esp+100h]
-	mov word (dword_4E89B6+2)[eax*2], cx
+	mov word (menuMouseAreaItems+2)[eax*2], cx
 	mov eax, [edx]
 	sar eax, 10h
 	mov edi, esp
@@ -44338,19 +44338,19 @@ loc_4240B8:
 	mov eax, [edx]
 	sar eax, 10h
 	call getTextY
-	mov ecx, dword [byte_4E8C04]
+	mov ecx, dword [mousePointerArtPathEnd]
 	sar ecx, 10h
-	mov word (dword_4E8AA6+2)[ecx*2], ax
+	mov word (menuMouseAreaTops+2)[ecx*2], ax
 	mov eax, [edx]
 	sar eax, 10h
 	call getTextFont
-	mov si, word (dword_4E8AA6+2)[ecx*2]
+	mov si, word (menuMouseAreaTops+2)[ecx*2]
 	mov ecx, eax
-	mov eax, dword [byte_4E8C04]
+	mov eax, dword [mousePointerArtPathEnd]
 	add ecx, esi
 	sar eax, 10h
 	add ecx, 0Ch
-	mov word word_4E8968[eax*2], cx
+	mov word menuMouseAreaBottoms[eax*2], cx
 	mov eax, [edx]
 	sar eax, 10h
 	call getTextFont
@@ -44365,48 +44365,48 @@ loc_42411F:
 	mov eax, [edx]
 	sar eax, 10h
 	call getTextX
-	mov ecx, dword [byte_4E8C04]
+	mov ecx, dword [mousePointerArtPathEnd]
 	sar ecx, 10h
 	add eax, 0Ch
-	mov word (dword_4E8A06+2)[ecx*2], ax
+	mov word (menuMouseAreaRights+2)[ecx*2], ax
 	mov eax, esp
 	call getTextWidth
-	mov cx, word (dword_4E8A06+2)[ecx*2]
+	mov cx, word (menuMouseAreaRights+2)[ecx*2]
 	sub ecx, eax
-	mov eax, dword [byte_4E8C04]
+	mov eax, dword [mousePointerArtPathEnd]
 	sar eax, 10h
 	sub ecx, 0Ch
-	mov word (dword_4E8A56+2)[eax*2], cx
+	mov word (menuMouseAreaLefts+2)[eax*2], cx
 
 loc_424163:
 	cmp byte [edx+9], 12h
 	jnz loc_42417B
-	mov eax, dword [byte_4E8C04]
+	mov eax, dword [mousePointerArtPathEnd]
 	sar eax, 10h
-	add word (dword_4E8A06+2)[eax*2], 12Ch
+	add word (menuMouseAreaRights+2)[eax*2], 12Ch
 
 loc_42417B:
 	cmp byte [edx+9], 0Dh
 	jnz loc_424193
-	mov eax, dword [byte_4E8C04]
+	mov eax, dword [mousePointerArtPathEnd]
 	sar eax, 10h
-	add word (dword_4E8A06+2)[eax*2], 0F0h
+	add word (menuMouseAreaRights+2)[eax*2], 0F0h
 
 loc_424193:
 	cmp dword [edx+0Ch], 0
 	jz loc_4241B0
 	test byte [edx+8], 8
 	jnz loc_4241B0
-	mov eax, dword [byte_4E8C04]
+	mov eax, dword [mousePointerArtPathEnd]
 	sar eax, 10h
-	add word (dword_4E8A06+2)[eax*2], 78h
+	add word (menuMouseAreaRights+2)[eax*2], 78h
 
 loc_4241B0:
 	cmp byte [edx+9], 5
 	jnz loc_4241C7
-	mov eax, dword [byte_4E8C04]
+	mov eax, dword [mousePointerArtPathEnd]
 	sar eax, 10h
-	add word (dword_4E8A06+2)[eax*2], 6Eh
+	add word (menuMouseAreaRights+2)[eax*2], 6Eh
 
 loc_4241C7:
 	mov ax, word [menuMouseAreaCount]
@@ -44423,16 +44423,16 @@ loc_4241E6:
 	mov eax, [edx]
 	sar eax, 10h
 	call getTextX
-	mov ecx, dword [byte_4E8C04]
+	mov ecx, dword [mousePointerArtPathEnd]
 	sar ecx, 10h
-	mov word (dword_4E8A56+2)[ecx*2], ax
+	mov word (menuMouseAreaLefts+2)[ecx*2], ax
 	mov eax, esp
 	call getTextWidth
-	mov cx, word (dword_4E8A56+2)[ecx*2]
+	mov cx, word (menuMouseAreaLefts+2)[ecx*2]
 	add ecx, eax
-	mov eax, dword [byte_4E8C04]
+	mov eax, dword [mousePointerArtPathEnd]
 	sar eax, 10h
-	mov word (dword_4E8A06+2)[eax*2], cx
+	mov word (menuMouseAreaRights+2)[eax*2], cx
 	jmp loc_424163
 
 loc_424230:
@@ -47282,7 +47282,7 @@ loc_42677F:
 	ret
 ;runPersonalStats endp
 
-dword_4267B0: dd 0
+mousePointerQuadIndices: dd 0 ;Vertex order 0, 1, 2, 3 of the rectangle of the mouse pointer, drawMousePointer hands a copy to drawQuads
 	dd 1, 2, 3
 
 ;Draws the mouse pointer, eax = x, edx = y
@@ -47292,7 +47292,7 @@ drawMousePointer: ;SUBROUTINE
 	push edi
 	sub esp, 18h
 	mov edi, esp
-	mov esi, dword_4267B0
+	mov esi, mousePointerQuadIndices
 	mov ecx, dword [mousePointerTexture]
 	movsd
 	movsd
@@ -52144,7 +52144,7 @@ loc_42A070:
 	add eax, edx
 	mov dword [viewClipBottom], eax
 	mov eax, dword [viewClipBottom]
-	mov dword [dword_4EC650], eax
+	mov dword [unusedRoadViewBottom], eax
 
 loc_42A092:
 	mov eax, dword [drawOriginY]
@@ -52201,7 +52201,7 @@ loc_42A0D4:
 	call getRoadViewBottom
 	mov cl, byte [worldViewShiftY]
 	sar eax, cl
-	mov dword [dword_4EC650], eax
+	mov dword [unusedRoadViewBottom], eax
 	pop edi
 	jmp loc_42A092
 
@@ -52588,7 +52588,7 @@ applyPaletteEntry: ;SUBROUTINE
 	mov al, [eax+8]
 	and eax, 0FFh
 	shl eax, 0Ah
-	add eax, dword_545944
+	add eax, carPaletteColours
 	cmp eax, dword [selectedPalette]
 	jnz loc_42CD29
 	ret
@@ -56424,7 +56424,7 @@ loc_42D04C:
 	movsd
 	mov esi, [esp+74h]
 	lea edi, [esp+24h]
-	lea esi, dword dword_4EF39C[esi]
+	lea esi, dword cloudDomePointsRest[esi]
 	movsd
 	movsd
 	movsd
@@ -56461,7 +56461,7 @@ loc_42D0A4:
 	mov esi, [esp+78h]
 	mov ecx, 0Ch
 	lea edi, [edi+0B4h]
-	lea esi, dword dword_4EC900[esi]
+	lea esi, dword fogTablesRest[esi]
 	rep movsd
 	mov esi, [esp+30h]
 	mov edi, [esp+8]
@@ -57236,14 +57236,14 @@ loadClouds: ;SUBROUTINE
 	xor ah, ah
 	mov dl, 1
 	mov byte [trackHasClouds], ah
-	mov byte [byte_4EFC42], dl
-	mov byte [byte_4EFC44], dl
-	mov byte [byte_4EFC43], dl
-	mov byte [byte_4EFC45], dl
-	mov byte [byte_4EFC48], ah
+	mov byte [trackFile2HasClouds], dl
+	mov byte [trackFile4HasClouds], dl
+	mov byte [trackFile3HasClouds], dl
+	mov byte [trackFile5HasClouds], dl
+	mov byte [trackFile8HasClouds], ah
 	mov eax, dword [trackFileNumber]
-	mov byte [byte_4EFC46], dl
-	mov byte [byte_4EFC47], dl
+	mov byte [trackFile6HasClouds], dl
+	mov byte [trackFile7HasClouds], dl
 	mov al, byte trackHasClouds[eax]
 	mov edx, dword [trackPath]
 	push edx
@@ -58168,7 +58168,7 @@ projectHorizonPoints: ;SUBROUTINE
 	mov esi, eax
 	mov ebx, edx
 	push dword [trackFileNumber] ;Track file
-	push dword_4D5268 ;Place of the view on the screen
+	push horizonScreenOffset ;Place of the view on the screen
 	push projectionScaleX ;Scale and middle of the projection
 	push dword [horizonFlatDistance] ;Distance for flat projection
 	push dword [horizonRadius] ;Radius of the horizon
@@ -58187,7 +58187,7 @@ loc_42E66C:
 	mov [eax-4], ecx
 	cmp edx, 44h
 	jnz loc_42E66C
-	mov ecx, dword_4D5268
+	mov ecx, horizonScreenOffset
 	mov eax, 11h
 	mov edx, esi
 	call projectPoints
@@ -58616,7 +58616,7 @@ loc_42EBEC:
 	jnz loc_42EBEC
 	mov eax, dword [skyBaseBlue]
 	mov edx, dword [blackHorizon]
-	mov dword [dword_4EF434], eax
+	mov dword [lastSkyBaseColour], eax
 	test edx, edx
 	jz loc_42ECCC
 	xor dl, dl
@@ -58945,13 +58945,13 @@ loc_42F16F:
 	add edx, 4
 	mov dword [pauseQuadX1], ecx
 	mov dword [pauseQuadX2], eax
-	mov ecx, dword dword_4D4C00[edx]
+	mov ecx, dword pauseChatYsBase[edx]
 	mov dword [pauseQuadX3], eax
 	sub ecx, 0Ah
 	mov eax, 81h
 	mov dword [pauseQuadY1], ecx
 	mov dword [pauseQuadY2], ecx
-	mov ecx, dword dword_4D4C00[edx]
+	mov ecx, dword pauseChatYsBase[edx]
 	mov dword [pauseQuadX4], eax
 	sub ecx, 9
 	mov eax, esi
@@ -58965,7 +58965,7 @@ loc_42F16F:
 	mov byte [pauseQuadBlue], bh
 	mov byte [pauseQuadAlpha], ah
 	mov dword [pauseQuadX1], ecx
-	mov ecx, dword dword_4D4C00[edx]
+	mov ecx, dword pauseChatYsBase[edx]
 	mov eax, 0CBh
 	sub ecx, 9
 	mov dword [pauseQuadX2], eax
@@ -58973,7 +58973,7 @@ loc_42F16F:
 	mov eax, 81h
 	mov dword [pauseQuadY1], ecx
 	mov dword [pauseQuadY2], ecx
-	mov ecx, dword dword_4D4C00[edx]
+	mov ecx, dword pauseChatYsBase[edx]
 	mov dword [pauseQuadX4], eax
 	add ecx, 2
 	mov eax, esi
@@ -58983,7 +58983,7 @@ loc_42F16F:
 	mov eax, 203h
 	mov byte [pauseQuadAlpha], bl
 	mov byte [pauseQuadRed], bl
-	mov ecx, dword dword_4D4C00[edx]
+	mov ecx, dword pauseChatYsBase[edx]
 	mov byte [pauseQuadGreen], bl
 	sub ecx, 0Ah
 	mov byte [pauseQuadBlue], bl
@@ -58994,7 +58994,7 @@ loc_42F16F:
 	mov ecx, dword [pauseQuadY1]
 	mov dword [pauseQuadX4], ebp
 	mov dword [pauseQuadY2], ecx
-	mov ecx, dword dword_4D4C00[edx]
+	mov ecx, dword pauseChatYsBase[edx]
 	mov dword [pauseQuadX3], eax
 	sub ecx, 9
 	mov eax, esi
@@ -59005,7 +59005,7 @@ loc_42F16F:
 	mov eax, 203h
 	mov byte [pauseQuadRed], bh
 	mov byte [pauseQuadAlpha], cl
-	mov ecx, dword dword_4D4C00[edx]
+	mov ecx, dword pauseChatYsBase[edx]
 	mov byte [pauseQuadGreen], bh
 	sub ecx, 9
 	mov byte [pauseQuadBlue], bh
@@ -59016,7 +59016,7 @@ loc_42F16F:
 	mov ecx, dword [pauseQuadY1]
 	mov dword [pauseQuadX4], ebp
 	mov dword [pauseQuadY2], ecx
-	mov ecx, dword dword_4D4C00[edx]
+	mov ecx, dword pauseChatYsBase[edx]
 	mov dword [pauseQuadX3], eax
 	add ecx, 2
 	mov eax, esi
@@ -59343,7 +59343,7 @@ loc_42F806:
 	mov ecx, dword [pauseQuadY1]
 	mov eax, 203h
 	mov dword [pauseQuadY2], ecx
-	mov ecx, dword dword_4D4C00[edx]
+	mov ecx, dword pauseChatYsBase[edx]
 	mov dword [pauseQuadX3], eax
 	add ecx, 2
 	mov eax, esi
@@ -63065,7 +63065,7 @@ setClipLimits: ;SUBROUTINE
 loc_433ABD:
 	add eax, 20h
 	xor ecx, ecx
-	mov dword dword_4EFCF0[eax], ecx
+	mov dword clippedVertexFlagsBase[eax], ecx
 	cmp eax, 1900h
 	jnz loc_433ABD
 	pop edx
@@ -67878,7 +67878,7 @@ loc_437AF7:
 	add eax, 18h
 	xor bl, bl
 	inc edx
-	mov byte byte_50127D[eax], bl
+	mov byte lastLensSplatAngleHighPlayer2[eax], bl
 	cmp edx, ebp
 	jl loc_437AF7
 	nop
@@ -68360,7 +68360,7 @@ loc_437FC2:
 	idiv ebx
 	mov edi, dword [weatherRange]
 	sub edx, edi
-	mov dword dword_505D80[ecx], edx
+	mov dword weatherDropXPlayer2[ecx], edx
 	call gameRandom
 	shl eax, 10h
 	mov edx, eax
@@ -68369,7 +68369,7 @@ loc_437FC2:
 	idiv ebp
 	mov eax, dword [weatherBottom]
 	add edx, eax
-	mov dword dword_505D84[ecx], edx
+	mov dword weatherDropYPlayer2[ecx], edx
 	call gameRandom
 	mov edx, eax
 	mov ebx, dword [weatherRange]
@@ -68379,18 +68379,18 @@ loc_437FC2:
 	sar edx, 1Fh
 	idiv ebx
 	add ecx, 18h
-	mov dword dword_501274[ecx], esi
-	mov dword dword_501278[ecx], esi
-	mov dword dword_505D74[ecx], esi
-	mov dword dword_505D78[ecx], esi
+	mov dword lastLensSplatTimeLeftPlayer2[ecx], esi
+	mov dword lastLensSplatSizePlayer2[ecx], esi
+	mov dword lastWeatherDropTailXPlayer1[ecx], esi
+	mov dword lastWeatherDropTailYPlayer1[ecx], esi
 	xor ah, ah
-	mov byte byte_50127D[ecx], ah
-	mov byte byte_505D7D[ecx], ah
+	mov byte lastLensSplatAngleHighPlayer2[ecx], ah
+	mov byte lastWeatherDropHasTailPlayer1[ecx], ah
 	mov ebx, dword [weatherRange]
-	mov byte byte_50127C[ecx], ah
+	mov byte lastLensSplatAnglePlayer2[ecx], ah
 	sub edx, ebx
-	mov byte byte_505D7C[ecx], ah
-	mov dword dword_505D70[ecx], edx
+	mov byte lastWeatherDropHiddenPlayer1[ecx], ah
+	mov dword lastWeatherDropZPlayer1[ecx], edx
 	cmp ecx, 4B00h
 	jnz loc_437FC2
 	xor ecx, ecx
@@ -68398,8 +68398,8 @@ loc_437FC2:
 
 loc_4380E7:
 	add ecx, 14h
-	mov dword dword_5010E4[ecx], eax
-	mov dword dword_500F54[ecx], eax
+	mov dword lastLensSplatTimeLeftPlayer1[ecx], eax
+	mov dword lensSplatTimeLeftBase[ecx], eax
 	cmp ecx, 190h
 	jnz loc_4380E7
 	pop ebp
@@ -74884,9 +74884,9 @@ loc_43C9C4:
 	mov dword [carAheadLanePlus1], ebx
 	mov dword [carAheadOwnLane], ebx
 	mov dword [carAheadLaneMinus1], ebx
-	mov dword [dword_50A964], ebx
-	mov dword [dword_50A960], ebx
-	mov dword [dword_50A95C], ebx
+	mov dword [unusedDriverValueThree], ebx
+	mov dword [unusedDriverValueTwo], ebx
+	mov dword [unusedDriverValueOne], ebx
 	mov dword [followSpeedPlus1], ebx
 	mov dword [followSpeedOwn], ebx
 	mov dword [followSpeedMinus1], ebx
@@ -78875,7 +78875,7 @@ loc_43F6C8:
 	jmp loc_43F693
 
 loc_43F6CC:
-	mov esi, dword [dword_511E38]
+	mov esi, dword [kindEightCarCount]
 	mov eax, dword [trafficCarCount]
 	mov edi, dword [hiddenTrafficCount]
 	sub eax, esi
@@ -80075,7 +80075,7 @@ loc_44038B:
 	shl eax, 8
 	test edx, edx
 	jz loc_4403BD
-	mov edx, dword dword_4D58DC[ebx]
+	mov edx, dword computerCarArcadeAccelerationFactors[ebx]
 
 loc_4403A1:
 	imul edx
@@ -80872,7 +80872,7 @@ loc_440BDB:
 	mov ebx, 0FFFFFFFFh
 	xor ecx, ecx
 	mov dword animationStartStep[eax], ebx
-	mov dword dword_50AE1C[eax], ecx
+	mov dword unusedAnimationValue[eax], ecx
 	mov dword animationSlots[eax], ecx
 	mov eax, 1
 	pop ebx
@@ -80890,7 +80890,7 @@ setAnimationPlayback: ;SUBROUTINE
 	sub eax, edx
 	mov dword animationPlayMode[eax*8], esi
 	mov dword animationFlags[eax*8], ebx
-	mov dword dword_50AE28[eax*8], ecx
+	mov dword animationThirdSetting[eax*8], ecx
 	pop esi
 	ret
 ;setAnimationPlayback endp
@@ -80935,7 +80935,7 @@ loc_440C6E:
 	mov dword animationPlayMode[eax], ebx
 	xor edi, edi
 	mov dword animationFlags[eax], esi
-	mov dword dword_50AE28[eax], edi
+	mov dword animationThirdSetting[eax], edi
 	mov eax, edx
 	pop esi
 	pop edi
@@ -81025,7 +81025,7 @@ loadAnimations: ;SUBROUTINE
 loc_440D43:
 	add ecx, 4
 	xor edx, edx
-	mov dword dword_50B110[ecx], edx
+	mov dword lastAnimationThirdSetting[ecx], edx
 	cmp ecx, 1Ch
 	jnz loc_440D43
 	push edx
@@ -81086,9 +81086,9 @@ clearAnimationSlots: ;SUBROUTINE
 loc_440DC9:
 	add eax, 18h
 	xor edx, edx
-	mov dword dword_50AE00[eax], ecx
-	mov dword dword_50AE04[eax], edx
-	mov dword dword_50ADFC[eax], edx
+	mov dword trafficTrack8OneWay[eax], ecx
+	mov dword trafficTrack8Side[eax], edx
+	mov dword trafficTrack8LongestWait[eax], edx
 	cmp eax, 300h
 	jnz loc_440DC9
 	pop edx
@@ -83369,15 +83369,15 @@ loc_4425EB:
 	mov edx, ecx
 
 loc_4425F9:
-	mov dword [dword_50B484], edx
+	mov dword [otherCarDistanceChange], edx
 	cmp edx, 28h
 	jle loc_44260E
-	mov dword [dword_50B484], 28h
+	mov dword [otherCarDistanceChange], 28h
 
 loc_44260E:
 	cmp edi, 1
 	jnz loc_442628
-	mov edx, dword [dword_50B484]
+	mov edx, dword [otherCarDistanceChange]
 	imul edx, eax
 	mov ecx, 28h
 	mov eax, edx
@@ -83389,7 +83389,7 @@ loc_442628:
 	jnz loc_44264A
 	cmp esi, 4
 	jnz loc_44268D
-	mov ecx, dword [dword_4D5BEC]
+	mov ecx, dword [trafficEngineVolumeOne]
 	mov edx, eax
 	sub edx, ecx
 	test edx, edx
@@ -83398,7 +83398,7 @@ loc_442628:
 loc_442640:
 	cmp edx, 10h
 	jle loc_442686
-	mov eax, dword [dword_4D5BEC]
+	mov eax, dword [trafficEngineVolumeOne]
 
 loc_44264A:
 	test eax, eax
@@ -83432,13 +83432,13 @@ loc_442682:
 	jmp loc_442640
 
 loc_442686:
-	mov dword [dword_4D5BEC], eax
+	mov dword [trafficEngineVolumeOne], eax
 	jmp loc_44264A
 
 loc_44268D:
 	cmp esi, 5
 	jnz loc_44264A
-	mov ecx, dword [dword_4D5BF0]
+	mov ecx, dword [trafficEngineVolumeTwo]
 	mov edx, eax
 	sub edx, ecx
 	test edx, edx
@@ -83447,7 +83447,7 @@ loc_44268D:
 loc_4426A0:
 	cmp edx, 10h
 	jle loc_4426B0
-	mov eax, dword [dword_4D5BF0]
+	mov eax, dword [trafficEngineVolumeTwo]
 	jmp loc_44264A
 
 loc_4426AC:
@@ -83455,7 +83455,7 @@ loc_4426AC:
 	jmp loc_4426A0
 
 loc_4426B0:
-	mov dword [dword_4D5BF0], eax
+	mov dword [trafficEngineVolumeTwo], eax
 	jmp loc_44264A
 
 loc_4426B7:
@@ -87054,10 +87054,10 @@ loc_444FE2:
 	xor ecx, ecx
 	xor edx, edx
 	mov eax, dword [generalSoundBank]
-	mov dword [dword_50B248], ebp
+	mov dword [idleEngineSoundNumber1], ebp
 	call playSound
 	mov dword [speedNoiseSound1], eax
-	mov dword [dword_50B288], edi
+	mov dword [speedNoiseSoundNumber1], edi
 
 loc_445043:
 	cmp dword [playMode], 1
@@ -87077,7 +87077,7 @@ loc_445071:
 	mov edi, dword [use3dSound]
 	xor esi, esi
 	mov dword [loadedEngineSound2], eax
-	mov dword [dword_50B240], esi
+	mov dword [loadedEngineSoundNumber2], esi
 	test edi, edi
 	jz loc_445121
 	push 40h
@@ -87091,7 +87091,7 @@ loc_4450A1:
 	mov ebp, 1
 	mov dword [idleEngineSound2], eax
 	mov eax, dword [use3dSound]
-	mov dword [dword_50B250], ebp
+	mov dword [idleEngineSoundNumber2], ebp
 	test eax, eax
 	jz loc_44512D
 	push 40h
@@ -87104,7 +87104,7 @@ loc_4450D2:
 	call playSound
 	xor edx, edx
 	mov dword [speedNoiseSound2], eax
-	mov dword [dword_50B290], edx
+	mov dword [speedNoiseSoundNumber2], edx
 
 loc_4450ED:
 	pop ebp
@@ -87943,7 +87943,7 @@ loc_445807:
 
 loc_44581F:
 	pop edi
-	mov edi, dword_50B3FC
+	mov edi, playerCarBankName
 	mov esi, [esp+edx*4+64h]
 	push edi
 
@@ -88539,26 +88539,26 @@ loc_445E16:
 	xor bl, bl
 
 loc_445E1C:
-	cmp bl, byte [byte_4D5A05]
+	cmp bl, byte [raceMusicChoiceLevel]
 	jz loc_445E33
 	xor eax, eax
 	mov al, bl
 	call setMusicChoiceLevel
-	mov byte [byte_4D5A05], bl
+	mov byte [raceMusicChoiceLevel], bl
 
 loc_445E33:
 	cmp dword [esi+58Ch], 0
 	jz loc_44619E
-	cmp byte [byte_4D5BE2], 0
+	cmp byte [crashMusicRequested], 0
 	jnz loc_44619E
 	mov edx, 1
 	mov bl, 1
 	mov eax, edx
-	mov byte [byte_4D5BE2], bl
+	mov byte [crashMusicRequested], bl
 	call requestMusicPart
 	xor eax, eax
 	xor edx, edx
-	mov al, byte [byte_4D5A04]
+	mov al, byte [raceMusicPart]
 	call requestMusicPart
 
 loc_445E6F:
@@ -88568,7 +88568,7 @@ loc_445E6F:
 	mov bl, al
 	cmp edi, 7
 	jnz loc_4461DB
-	cmp byte [byte_4D5A04], 2
+	cmp byte [raceMusicPart], 2
 	jnz loc_4461DB
 	cmp dword [esi+288h], 0
 	jnz loc_4461C5
@@ -88832,10 +88832,10 @@ loc_446182:
 loc_44619E:
 	cmp dword [esi+58Ch], 0
 	jnz loc_445E6F
-	cmp byte [byte_4D5BE2], 0
+	cmp byte [crashMusicRequested], 0
 	jz loc_445E6F
 	xor dh, dh
-	mov byte [byte_4D5BE2], dh
+	mov byte [crashMusicRequested], dh
 	jmp loc_445E6F
 
 loc_4461C5:
@@ -88851,7 +88851,7 @@ loc_4461DB:
 	jnz loc_44624E
 
 loc_4461ED:
-	mov cl, byte [byte_4D5A04]
+	mov cl, byte [raceMusicPart]
 	cmp bl, cl
 	jbe loc_4462B1
 	xor eax, eax
@@ -88863,12 +88863,12 @@ loc_4461ED:
 	jnz loc_4462B1
 
 loc_44620E:
-	cmp bl, byte [byte_4D5A04]
+	cmp bl, byte [raceMusicPart]
 	jz loc_445EC3
 	xor eax, eax
 	xor edx, edx
 	mov al, bl
-	mov byte [byte_4D5A04], bl
+	mov byte [raceMusicPart], bl
 	call requestMusicPart
 	mov esp, ebp
 	pop ebp
@@ -88881,7 +88881,7 @@ loc_44620E:
 
 loc_446234:
 	xor eax, eax
-	mov byte [byte_4D5A04], dl
+	mov byte [raceMusicPart], dl
 	mov al, dl
 	xor edx, edx
 	call requestMusicPart
@@ -88907,7 +88907,7 @@ loc_446260:
 	jnz loc_4462CA
 
 loc_446272:
-	mov ch, byte [byte_4D5A04]
+	mov ch, byte [raceMusicPart]
 	cmp bl, ch
 	jnb loc_4462E9
 	xor eax, eax
@@ -88919,12 +88919,12 @@ loc_446272:
 	jnz loc_4462E9
 
 loc_44628B:
-	cmp bl, byte [byte_4D5A04]
+	cmp bl, byte [raceMusicPart]
 	jz loc_445EC3
 	xor eax, eax
 	xor edx, edx
 	mov al, bl
-	mov byte [byte_4D5A04], bl
+	mov byte [raceMusicPart], bl
 	call requestMusicPart
 	mov esp, ebp
 	pop ebp
@@ -88938,7 +88938,7 @@ loc_44628B:
 loc_4462B1:
 	xor edx, edx
 	xor eax, eax
-	mov dl, byte [byte_4D5A04]
+	mov dl, byte [raceMusicPart]
 	mov al, bl
 	sub edx, eax
 	cmp edx, 1
@@ -88962,7 +88962,7 @@ loc_4462CA:
 loc_4462E9:
 	xor eax, eax
 	xor edx, edx
-	mov al, byte [byte_4D5A04]
+	mov al, byte [raceMusicPart]
 	mov dl, bl
 	sub edx, eax
 	cmp edx, 1
@@ -89047,23 +89047,23 @@ loc_4463AF:
 loc_4463BA:
 	inc eax
 	add edx, 4
-	mov byte byte_50B383[eax], cl
-	mov byte byte_50B35B[eax], cl
-	mov byte byte_50B3B3[eax], cl
-	mov dword dword_50B3D8[edx], ecx
-	mov dword dword_50B360[edx], ecx
-	mov dword dword_50B3B8[edx], ebx
-	mov byte byte_50B313[eax], cl
+	mov byte lastEngineLoadEnd[eax], cl
+	mov byte lastAmbienceTargetVolumeEnd[eax], cl
+	mov byte lastBestLapSpeechHandleEnd[eax], cl
+	mov dword eighthPlayerLapStartStep[edx], ecx
+	mov dword bestLapSpeechPlayingRest[edx], ecx
+	mov dword announcedLapsRest[edx], ebx
+	mov byte lastAmbienceVolumeEnd[eax], cl
 	cmp eax, 8
 	jl loc_4463BA
 	mov cl, 2
 	xor dh, dh
 	mov eax, dword [lapRecordSteps]
-	mov byte [byte_4D5A0D], dh
-	mov byte [byte_4D5A0E], dh
+	mov byte [unusedRaceSoundByteOne], dh
+	mov byte [unusedRaceSoundByteTwo], dh
 	mov dword [bestLapSteps], eax
-	mov byte [byte_4D5A04], cl
-	mov byte [byte_4D5A05], dh
+	mov byte [raceMusicPart], cl
+	mov byte [raceMusicChoiceLevel], dh
 	mov al, 1
 	mov byte [tunnelEchoOn], dh
 	mov byte [raceMusicOn], al
@@ -89418,7 +89418,7 @@ loc_44688F:
 	lea eax, 0[edx*4]
 	sub eax, edx
 	xor ebx, ebx
-	mov eax, dword byte_51149D[eax]
+	mov eax, dword lastTrackTextureByteOne[eax]
 	mov edx, 2
 	sar eax, 18h
 	call setAnimationPlayback
@@ -89492,10 +89492,10 @@ resetHitChunkObjects: ;SUBROUTINE
 
 loc_446985:
 	add eax, 3
-	mov byte byte_51149D[eax], dl
+	mov byte lastTrackTextureByteOne[eax], dl
 	xor dh, dh
-	mov byte byte_51149E[eax], dh
-	mov byte byte_51149F[eax], dh
+	mov byte lastTrackTextureByteTwo[eax], dh
+	mov byte lastTrackTextureByteThree[eax], dh
 	cmp eax, 300h
 	jnz loc_446985
 	pop edx
@@ -89755,11 +89755,11 @@ resetTrackViews: ;SUBROUTINE
 	xor ecx, ecx
 	xor eax, eax
 	mov dword [trackViewCount], ecx
-	mov dword [dword_50DF98], edx
+	mov dword [trackViewsResetMark], edx
 
 loc_446D2D:
 	add eax, 0C0h
-	mov dword dword_50DEE0[eax], ebx
+	mov dword roadMarkingVertex781End[eax], ebx
 	cmp eax, 300h
 	jnz loc_446D2D
 	pop edx
@@ -91741,7 +91741,7 @@ loc_44850F:
 	shl eax, 2
 	cmp edx, eax
 	jl loc_4485A0
-	mov ecx, word_50CC90
+	mov ecx, roadMarkingVertices
 	mov ebx, [esp+34h]
 	push esi
 	mov edx, eax
@@ -91830,7 +91830,7 @@ loc_4485A0:
 	mov [esp+58h], edi
 	mov edi, [esp+54h]
 	sub edi, [esp+58h]
-	mov word word_50CC90[ebx], di
+	mov word roadMarkingVertices[ebx], di
 	mov di, [eax+2]
 	add edi, 10h
 	add edi, [esp+44h]
@@ -91839,7 +91839,7 @@ loc_4485A0:
 	mov [esp+54h], edi
 	mov edi, [esp+50h]
 	sub edi, [esp+54h]
-	mov word word_50CC92[ebx], di
+	mov word roadMarkingVertexY[ebx], di
 	mov di, [eax+4]
 	add edi, [esp+48h]
 	mov [esp+4Ch], edi
@@ -91847,7 +91847,7 @@ loc_4485A0:
 	mov [esp+50h], edi
 	mov edi, [esp+4Ch]
 	sub edi, [esp+50h]
-	mov word word_50CC94[ebx], di
+	mov word roadMarkingVertexZ[ebx], di
 	mov edi, [esp+40h]
 	mov bx, [eax]
 	add ebx, edi
@@ -91857,7 +91857,7 @@ loc_4485A0:
 	add ebx, edi
 	mov edi, [esp+58h]
 	sub ebx, edi
-	mov word word_50CC90[ecx], bx
+	mov word roadMarkingVertices[ecx], bx
 	mov bx, [eax+2]
 	mov edi, [esp+44h]
 	add ebx, 10h
@@ -91866,7 +91866,7 @@ loc_4485A0:
 	add ebx, edi
 	mov edi, [esp+54h]
 	sub ebx, edi
-	mov word word_50CC92[ecx], bx
+	mov word roadMarkingVertexY[ecx], bx
 	mov ebx, [esp+48h]
 	mov ax, [eax+4]
 	add eax, ebx
@@ -91876,7 +91876,7 @@ loc_4485A0:
 	sub eax, edi
 
 loc_4486EF:
-	mov word word_50CC94[ecx], ax
+	mov word roadMarkingVertexZ[ecx], ax
 	lea ebp, [edx+3]
 	imul ebp, 6
 	add dword [esp+10h], 4
@@ -91906,7 +91906,7 @@ loc_4486EF:
 	mov [esp+54h], edi
 	mov edi, [esp+4Ch]
 	add edi, [esp+54h]
-	mov word word_50CC90[ebx], di
+	mov word roadMarkingVertices[ebx], di
 	mov di, [eax+2]
 	add edi, 10h
 	add edi, [esp+44h]
@@ -91915,7 +91915,7 @@ loc_4486EF:
 	mov [esp+4Ch], edi
 	mov edi, [esp+50h]
 	add edi, [esp+4Ch]
-	mov word word_50CC92[ebx], di
+	mov word roadMarkingVertexY[ebx], di
 	mov di, [eax+4]
 	add edi, [esp+48h]
 	mov [esp+58h], edi
@@ -91923,7 +91923,7 @@ loc_4486EF:
 	mov [esp+50h], edi
 	mov edi, [esp+58h]
 	add edi, [esp+50h]
-	mov word word_50CC94[ebx], di
+	mov word roadMarkingVertexZ[ebx], di
 	mov edi, [esp+40h]
 	mov bx, [eax]
 	add ebx, edi
@@ -91933,7 +91933,7 @@ loc_4486EF:
 	add ebx, edi
 	mov edi, [esp+54h]
 	add ebx, edi
-	mov word word_50CC90[ebp], bx
+	mov word roadMarkingVertices[ebp], bx
 	mov bx, [eax+2]
 	mov edi, [esp+44h]
 	add ebx, 10h
@@ -91942,7 +91942,7 @@ loc_4486EF:
 	add ebx, edi
 	mov edi, [esp+4Ch]
 	add ebx, edi
-	mov word word_50CC92[ebp], bx
+	mov word roadMarkingVertexY[ebp], bx
 	mov ebx, [esp+48h]
 	mov ax, [eax+4]
 	add eax, ebx
@@ -91950,7 +91950,7 @@ loc_4486EF:
 	mov ecx, [esp+50h]
 	add eax, ebx
 	add eax, ecx
-	mov word word_50CC94[ebp], ax
+	mov word roadMarkingVertexZ[ebp], ax
 	add edx, 2
 	jmp loc_44850F
 
@@ -91959,7 +91959,7 @@ loc_44881F:
 	mov [esp+58h], edi
 	mov di, [eax]
 	sub edi, [esp+58h]
-	mov word word_50CC90[ebx], di
+	mov word roadMarkingVertices[ebx], di
 	mov di, [eax+2]
 	add edi, 10h
 	mov [esp+50h], edi
@@ -91967,17 +91967,17 @@ loc_44881F:
 	mov [esp+54h], edi
 	mov edi, [esp+50h]
 	sub edi, [esp+54h]
-	mov word word_50CC92[ebx], di
+	mov word roadMarkingVertexY[ebx], di
 	movsx di, byte [esp+0Ch]
 	mov [esp+50h], edi
 	mov di, [eax+4]
 	sub edi, [esp+50h]
-	mov word word_50CC94[ebx], di
+	mov word roadMarkingVertexZ[ebx], di
 	movsx bx, byte [ebp+0]
 	add bx, [eax]
 	mov edi, [esp+58h]
 	sub ebx, edi
-	mov word word_50CC90[ecx], bx
+	mov word roadMarkingVertices[ecx], bx
 	mov bx, [eax+2]
 	add ebx, 10h
 	mov [esp+4Ch], ebx
@@ -91986,7 +91986,7 @@ loc_44881F:
 	add ebx, edi
 	mov edi, [esp+54h]
 	sub ebx, edi
-	mov word word_50CC92[ecx], bx
+	mov word roadMarkingVertexY[ecx], bx
 	movsx bx, byte [ebp+2]
 	mov ax, [eax+4]
 	add eax, ebx
@@ -91999,7 +91999,7 @@ loc_4488C2:
 	mov [esp+4Ch], edi
 	mov di, [eax]
 	add edi, [esp+4Ch]
-	mov word word_50CC90[ebx], di
+	mov word roadMarkingVertices[ebx], di
 	mov di, [eax+2]
 	add edi, 10h
 	mov [esp+50h], edi
@@ -92007,30 +92007,30 @@ loc_4488C2:
 	mov [esp+54h], edi
 	mov edi, [esp+50h]
 	add edi, [esp+54h]
-	mov word word_50CC92[ebx], di
+	mov word roadMarkingVertexY[ebx], di
 	movsx di, byte [esp+3Eh]
 	mov [esp+50h], edi
 	mov di, [eax+4]
 	add edi, [esp+50h]
-	mov word word_50CC94[ebx], di
+	mov word roadMarkingVertexZ[ebx], di
 	movsx bx, byte [ecx]
 	add bx, [eax]
 	mov edi, [esp+4Ch]
 	add ebx, edi
-	mov word word_50CC90[ebp], bx
+	mov word roadMarkingVertices[ebp], bx
 	mov bx, [eax+2]
 	movsx di, byte [ecx+1]
 	add ebx, 10h
 	add ebx, edi
 	mov edi, [esp+54h]
 	add ebx, edi
-	mov word word_50CC92[ebp], bx
+	mov word roadMarkingVertexY[ebp], bx
 	movsx bx, byte [ecx+2]
 	mov cx, [eax+4]
 	mov edi, [esp+50h]
 	add ebx, ecx
 	add ebx, edi
-	mov word word_50CC94[ebp], bx
+	mov word roadMarkingVertexZ[ebp], bx
 	add edx, 2
 	jmp loc_44850F
 
@@ -92039,7 +92039,7 @@ loc_448966:
 	jz loc_448594
 	xor edx, edx
 	mov dl, [ebx+2]
-	mov dword dword_50B6B0[eax], edx
+	mov dword roadMarkings[eax], edx
 	xor edx, edx
 	mov dl, [ebx]
 	imul edx, 6
@@ -92048,7 +92048,7 @@ loc_448966:
 	sar ecx, 10h
 	movsx edx, word [edx]
 	add edx, ecx
-	mov dword dword_50B6B8[eax], edx
+	mov dword roadMarkingFlags[eax], edx
 	xor edx, edx
 	mov dl, [ebx+3]
 	mov ebp, [esp+18h]
@@ -92122,16 +92122,16 @@ loc_448966:
 	or edx, ebp
 	add eax, 1Ch
 	or edx, ecx
-	mov dword dword_50B698[eax], edx
+	mov dword trackObjectModel122[eax], edx
 	lea edx, [esi+30h]
-	mov dword dword_50B6A0[eax], edx
-	mov dword dword_50B6A4[eax], esi
+	mov dword trackObjectModel124[eax], edx
+	mov dword trackObjectModel125[eax], esi
 	lea edx, [esi+60h]
 	inc edi
-	mov dword dword_50B6A8[eax], edx
+	mov dword trackObjectModel126[eax], edx
 	lea edx, [esi+90h]
 	add ebx, 4
-	mov dword dword_50B6AC[eax], edx
+	mov dword trackObjectModel127[eax], edx
 	mov edx, [esp+1Ch]
 	inc edx
 	add esi, 0C0h
@@ -92139,7 +92139,7 @@ loc_448966:
 	jmp loc_448581
 
 loc_448AAA:
-	mov edx, dword_50B6B0
+	mov edx, roadMarkings
 	mov eax, [esp+1Ch]
 	call addRoadMarkings
 	pop edi
@@ -92592,11 +92592,11 @@ loc_449165:
 	cmp eax, 1
 	jnz loc_449214
 	mov ecx, trackTextureTable
-	mov ebx, dword_50DF50
+	mov ebx, unusedTrackViewMemory
 	mov edx, 10h
 	call initTrackView
 	mov ecx, trackTextureTable2
-	mov ebx, dword_50DF74
+	mov ebx, unusedTrackViewMemory2
 	mov edx, 20h
 	mov eax, 2
 
@@ -92630,7 +92630,7 @@ loc_4491EC:
 
 loc_449214:
 	mov ecx, trackTextureTable
-	mov ebx, dword_50DF50
+	mov ebx, unusedTrackViewMemory
 	mov edx, 10h
 	xor eax, eax
 	call initTrackView
@@ -92638,7 +92638,7 @@ loc_449214:
 	mov dword [trackViews+0B4h], 3FFFFFFFh ;No polygon limit
 	mov dword [trackViews+0B8h], 12Ch ;The whole track
 	mov ecx, trackTextureTable2
-	mov ebx, dword_50DF74
+	mov ebx, unusedTrackViewMemory2
 	mov edx, 10h
 	mov eax, 3
 	jmp loc_4491BE
@@ -95484,33 +95484,33 @@ horizontalDistanceSquared: ;SUBROUTINE
 	ret
 ;horizontalDistanceSquared endp
 
-dword_44B0E0: dd 0
+recoveryCameraOffset: dd 0 ;Place of the camera of updateCameraCrashRecovery from the car, along the axes of the track at the car (+118h), 16.16 m: 0 sideways, 3 up, -10 forward. The last one is turned round when only one of cameraRecoveryWrongWay and trackBackwards is set
 	dd 30000h, 0FFF60000h
-dword_44B0EC: dd 0, 4CCCh, 8000h
-dword_44B0F8: dd 0
+cockpitCameraOffset: dd 0, 4CCCh, 8000h ;Place of the camera of mode 0 from the car, along the axes of the car, 16.16 m: 0 sideways, 0.3 up, 0.5 forward. The height is multiplied by how upright the target car is (+100h, cosine)
+inCarCameraOffset: dd 0 ;Place of the camera of mode 1 from the car, along the axes of the car, 16.16 m: 0 sideways, 0.6 up, 0 forward. The height is multiplied by how upright the target car is (+100h, cosine)
 	dd 9999h, 0
-dword_44B104: dd 0
+nearChaseCameraOffset: dd 0 ;Place of the camera of mode 3 from the car, along the axes of the car, 16.16 m: 0 sideways, 1.05 up, -4.85 forward. nearChaseCameraExtraHeights is added to the height, and from model 0Fh on a quarter of the height and a quarter of the length of the car
 	db 0CCh
 	db 0Ch, 1, 0
 	dd 0FFFB2667h
-dword_44B110: dd 0
+chaseCameraOffset: dd 0 ;Place of the camera of mode 2 from the car, along the axes of the car, 16.16 m: 0 sideways, 2 up, -6 forward. Its speed moves the camera up to 6 m further back, and from model 0Fh on a quarter of the height and a quarter of the length of the car are added
 	dd 20000h, 0FFFA0000h
-dword_44B11C: dd 30000h, 14CCCh, 0FFFC199Ah
-dword_44B128: dd 0
+besideCameraOffset: dd 30000h, 14CCCh, 0FFFC199Ah ;Place of the camera of mode 7 from the car, along the axes of the car, 16.16 m: 3 sideways, 1.3 up, -3.9 forward. When looking back the last one is turned round
+aboveCameraOffset: dd 0 ;Place of the camera of mode 8 from the car, along the axes of the track data, 16.16 m: x 0, y 15, z -2
 	dd 0F0000h, 0FFFE0000h
-dword_44B134: dd 40000h, 0A0000h, 140000h, 280000h, 3C0000h, 500000h
+alongTrackCameraStartSpeeds: dd 40000h, 0A0000h, 140000h, 280000h, 3C0000h, 500000h ;The same eight speeds as alongTrackCameraClassSpeeds, for startCameraAlongTrack. It starts to compare at the second one, so above 4 m/s its speed class is one lower than that of updateCameraAlongTrack
 	dd 700000h, 8C0000h
-dword_44B154: dd 40000h, 0A0000h, 140000h, 280000h, 3C0000h, 500000h
+alongTrackCameraClassSpeeds: dd 40000h, 0A0000h, 140000h, 280000h, 3C0000h, 500000h ;Eight speeds along the track, 16.16 m/s: 4, 10, 20, 40, 60, 80, 112, 140. updateCameraAlongTrack takes as the speed class of the camera of mode 6 the number of the first one that is not below the speed of the car
 	dd 700000h, 8C0000h
-dword_44B174: dd 40h, 20h, 10h, 8, 6, 4, 3, 2
-dword_44B194: times 3 dd 0
+alongTrackCameraPointSteps: dd 40h, 20h, 10h, 8, 6, 4, 3, 2 ;Steps in which the camera of mode 6 goes from one track point to the next, by alongTrackCameraSpeedClass: 40h, 20h, 10h, 8, 6, 4, 3, 2
+initialCameraGroundPlace: times 3 dd 0 ;Place on the ground (80h bytes) that initCameras copies to cameraGroundPlace of every camera: all 0 except the track point (+0Ch), which is 2
 	dd 2
 	times 1Ch dd 0
-dword_44B214: dd 30201h, 70605h, 0
+defaultNextCameraModes: dd 30201h, 70605h, 0 ;Start values of nextCameraMode, 13 bytes: 1, 2, 3, 0, 5, 6, 7, 0, 0, 0, 0, 0, 6. initCameras puts 4 after mode 3 while C and the right Shift key are held, 8 after mode 3 with B and the right Shift key, and with all three keys 4 after mode 3 and 8 after mode 7
 	db 6
-byte_44B221: db 1, 2, 3
+defaultNextCameraModesAfterFinish: db 1, 2, 3 ;Start values of nextCameraModeAfterFinish, 13 bytes: 1, 2, 3, 4, 5, 6, 7, 1, 4, 4, 4, 4, 4
 	dd 7060504h, 4040401h, 404h
-dword_44B230: dd 0
+cameraAimUpAxis: dd 0 ;Upward direction (0, 1, 0) in 16.16 with which aimCameraAtTargetCar starts to turn a camera to its car. The last number is not used
 	dd 10000h
 	times 2 dd 0
 
@@ -95727,7 +95727,7 @@ loc_44B4CE:
 	mov ebx, 32h
 	shl eax, 4
 	mov esi, dword [playMode]
-	mov dword dword_4D5D70[eax], ebx
+	mov dword cameraSlowFollowSteps[eax], ebx
 	cmp esi, 1
 	jz loc_44B504
 	cmp dword [raceKind], 0
@@ -95855,7 +95855,7 @@ loc_44B638:
 	shl ecx, 4
 	add ecx, eax
 	shl ecx, 4
-	mov dword dword_4D5D70[ecx], 32h
+	mov dword cameraSlowFollowSteps[ecx], 32h
 	pop edi
 	pop esi
 	pop ecx
@@ -96202,7 +96202,7 @@ aimCameraAtTargetCar: ;SUBROUTINE
 	mov [esp+14h], eax
 	mov [esp+18h], edx
 	mov edi, esp
-	mov esi, dword_44B230
+	mov esi, cameraAimUpAxis
 	movsd
 	movsd
 	movsd
@@ -97467,24 +97467,24 @@ loc_44C85B:
 	push ebx
 	mov ecx, 20h
 	lea edi, [esp+8]
-	mov esi, dword_44B194
-	movzx ebp, byte [byte_4DB322]
+	mov esi, initialCameraGroundPlace
+	movzx ebp, byte [cKeyState]
 	mov ebx, eax
 	xor edx, edx
 	rep movsd
-	mov dl, byte [byte_4DB32A]
+	mov dl, byte [rightShiftKeyState]
 	lea edi, [esp+88h]
-	mov esi, dword_44B214
+	mov esi, defaultNextCameraModes
 	and ebp, edx
 	xor ecx, ecx
 	movsd
 	movsd
 	movsd
 	movsb
-	mov cl, byte [byte_4DB324]
+	mov cl, byte [bKeyState]
 	lea edi, [esp+98h]
 	and ecx, edx
-	mov esi, byte_44B221
+	mov esi, defaultNextCameraModesAfterFinish
 	mov [esp+0A8h], ecx
 	xor edx, edx
 	movsd
@@ -97525,7 +97525,7 @@ loc_44C8C7:
 	xor ecx, ecx
 	mov dword cameraPitch[eax], ecx
 	lea esi, [esp+8]
-	lea edi, dword dword_4D5CC8[eax]
+	lea edi, dword cameraGroundPlace[eax]
 	mov dword cameraTilt[eax], ecx
 	mov ecx, 20h
 	rep movsd
@@ -97546,20 +97546,20 @@ loc_44C98E:
 	add eax, 110h
 	mov ecx, 0FFFFFFFFh
 	xor esi, esi
-	mov dword dword_4D5C44[eax], ecx
-	mov dword dword_4D5C48[eax], esi
-	mov dword dword_4D5C4C[eax], esi
+	mov dword cameraAnimationSlotBase[eax], ecx
+	mov dword cameraFinishSeenBase[eax], esi
+	mov dword cameraOrbitWaitStepsBase[eax], esi
 	mov dword groundSearchSteps[eax], esi
-	mov dword dword_4D5C54[eax], esi
-	mov dword dword_4D5C58[eax], esi
-	mov dword dword_4D5C5C[eax], esi
-	mov dword dword_4D5C60[eax], esi
-	mov dword dword_4D5C64[eax], esi
-	mov dword dword_4D5C68[eax], esi
+	mov dword groundSearchStep1[eax], esi
+	mov dword groundSearchStep2[eax], esi
+	mov dword groundSearchStep3[eax], esi
+	mov dword groundSearchStep4[eax], esi
+	mov dword groundSearchStep5[eax], esi
+	mov dword groundSearchStep6[eax], esi
 	mov edi, 1
-	mov dword dword_4D5C6C[eax], esi
+	mov dword groundSearchStep7[eax], esi
 	add edx, edi
-	mov dword dword_4D5C70[eax], edi
+	mov dword tracksideCameraZoomsBase[eax], edi
 	cmp edx, ebx
 	jle loc_44C8BD
 
@@ -97580,9 +97580,9 @@ loc_44CA0B:
 loc_44CA0F:
 	inc esi
 	mov al, [esp+esi+7Fh]
-	mov byte byte_5118D8[esi], al
+	mov byte nextCameraModeAfterFinishLast[esi], al
 	mov al, [esp+esi+8Fh]
-	mov byte byte_5118CB[esi], al
+	mov byte savedProjectionScaleXHigh[esi], al
 	cmp esi, 0Dh
 	jl loc_44CA0F
 	mov edx, 1Eh
@@ -97590,11 +97590,11 @@ loc_44CA0F:
 	xor edi, edi
 	call setTracksideCameraPlaces
 	mov dword [alongTrackCameraSteps], edi
-	mov dword [dword_4D5E98], edi
+	mov dword [alongTrackCameraSteps2], edi
 	mov dword [alongTrackCameraPosition], edi
-	mov dword [dword_4D5EA0], edi
+	mov dword [alongTrackCameraPosition2], edi
 	mov dword [alongTrackCameraSpeedClass], edi
-	mov dword [dword_4D5EA8], edi
+	mov dword [alongTrackCameraSpeedClass2], edi
 	add esp, 0A4h
 	pop ebp
 	pop edi
@@ -97943,7 +97943,7 @@ loc_44CE0F:
 	mov dword cameraTiltsWithCar[edi], ebx
 	mov dword cameraAimsAtTarget[edi], ebp
 	mov dword cameraKeptInBounds[edi], ebx
-	mov dword dword_4D5D64[edi], ebp
+	mov dword unusedCameraFlag[edi], ebp
 	add esp, 24h
 	pop ebp
 	pop edi
@@ -97965,13 +97965,13 @@ updateCameraAlongTrack: ;SUBROUTINE
 	mov ebx, eax
 	mov ecx, 8
 	mov edi, esp
-	mov esi, dword_44B154
+	mov esi, alongTrackCameraClassSpeeds
 	shl eax, 4
 	rep movsd
 	add eax, ebx
 	mov ecx, 8
 	lea edi, [esp+20h]
-	mov esi, dword_44B174
+	mov esi, alongTrackCameraPointSteps
 	shl eax, 4
 	rep movsd
 	mov edx, dword [replayPaused]
@@ -98134,7 +98134,7 @@ loc_44CFCD:
 	mov ebp, [ecx+8]
 	add edx, ebp
 	mov dword cameraPositionZ[eax], edx
-	mov edx, dword dword_4D5CD4[eax]
+	mov edx, dword cameraGroundTrackPoint[eax]
 	lea eax, 0[edx*8]
 	add eax, edx
 	mov edx, [esp+4Ch]
@@ -98288,7 +98288,7 @@ loc_44D260:
 	mov dword cameraAimsAtTarget[eax], edi
 	mov dword cameraKeptInBounds[eax], ebx
 	mov ecx, dword cameraPositionY[eax]
-	mov dword dword_4D5D64[eax], edi
+	mov dword unusedCameraFlag[eax], edi
 	add ecx, edx
 	mov dword cameraPositionY[eax], ecx
 
@@ -98476,7 +98476,7 @@ startCameraAlongTrack: ;SUBROUTINE
 	mov ecx, 8
 	mov edi, esp
 	shl eax, 4
-	mov esi, dword_44B134
+	mov esi, alongTrackCameraStartSpeeds
 	add eax, ebx
 	rep movsd
 	shl eax, 4
@@ -98562,7 +98562,7 @@ updateCameraAbove: ;SUBROUTINE
 	shl eax, 4
 	mov edi, esp
 	add eax, edx
-	mov esi, dword_44B128
+	mov esi, aboveCameraOffset
 	shl eax, 4
 	movsd
 	movsd
@@ -98585,7 +98585,7 @@ updateCameraAbove: ;SUBROUTINE
 	mov esi, [esp+8]
 	mov dword cameraKeptInBounds[eax], edi
 	add edx, esi
-	mov dword dword_4D5D64[eax], edi
+	mov dword unusedCameraFlag[eax], edi
 	mov dword cameraPositionZ[eax], edx
 	mov dword cameraAimsAtTarget[eax], 1
 	add esp, 0Ch
@@ -98611,7 +98611,7 @@ updateCameraBesideCar: ;SUBROUTINE
 	add ecx, eax
 	lea edi, [esp+0Ch]
 	shl ecx, 4
-	mov esi, dword_44B11C
+	mov esi, besideCameraOffset
 	mov edx, dword cameraCar[ecx]
 	movsd
 	movsd
@@ -98629,7 +98629,7 @@ loc_44D600:
 	shl ecx, 4
 	add ecx, eax
 	shl ecx, 4
-	mov dword dword_4D5D6C[ecx], edx
+	mov dword cameraRecoveryWrongWay[ecx], edx
 	mov ebx, dword cameraCar[ecx]
 	mov edx, dword cameraPosition[ecx]
 	mov ebp, [ebx+9Ch]
@@ -98692,7 +98692,7 @@ loc_44D698:
 	mov ebp, [esp+8]
 	mov dword cameraKeptInBounds[ecx], ebx
 	add eax, ebp
-	mov dword dword_4D5D64[ecx], ebx
+	mov dword unusedCameraFlag[ecx], ebx
 	mov dword cameraPositionZ[ecx], eax
 	xor eax, eax
 	mov dword cameraPitch[ecx], eax
@@ -98876,7 +98876,7 @@ loc_44D880:
 	mov ebx, 1
 	mov dword cameraAimsAtTarget[ebp], eax
 	mov dword cameraKeptInBounds[ebp], ebx
-	mov dword dword_4D5D64[ebp], ebx
+	mov dword unusedCameraFlag[ebp], ebx
 	add esp, 30h
 	pop ebp
 	pop edi
@@ -99092,7 +99092,7 @@ loc_44DAFB:
 	mov dword cameraTiltsWithCar[ebp], esi
 	mov dword cameraAimsAtTarget[ebp], esi
 	mov dword cameraKeptInBounds[ebp], esi
-	mov dword dword_4D5D64[ebp], esi
+	mov dword unusedCameraFlag[ebp], esi
 	pop ecx
 	add esp, 84h
 	pop ebp
@@ -99167,7 +99167,7 @@ updateCameraTrackside: ;SUBROUTINE
 	shl eax, 4
 	add eax, ebp
 	shl eax, 4
-	mov edx, dword dword_4D5CD4[eax]
+	mov edx, dword cameraGroundTrackPoint[eax]
 	mov ecx, dword cameraCar[eax]
 	lea eax, 0[edx*8]
 	add eax, edx
@@ -99220,7 +99220,7 @@ loc_44DCEF:
 	mov edx, dword cameraTilt[eax]
 	neg edx
 	mov dword cameraTilt[eax], edx
-	xor byte dword_4D5D80[eax], 1
+	xor byte tracksideCameraZooms[eax], 1
 
 loc_44DD1A:
 	push esi
@@ -99271,7 +99271,7 @@ loc_44DD72:
 	shl eax, 4
 	add eax, ebp
 	shl eax, 4
-	cmp dword dword_4D5D80[eax], 0
+	cmp dword tracksideCameraZooms[eax], 0
 	jz loc_44DE48
 	cmp esi, 60000h
 	jle loc_44DE48
@@ -99322,7 +99322,7 @@ loc_44DE48:
 	mov dword cameraAimsAtTarget[eax], edi
 	mov dword cameraKeptInBounds[eax], ebx
 	mov edx, [esp+20h]
-	mov dword dword_4D5D64[eax], edi
+	mov dword unusedCameraFlag[eax], edi
 	mov dword cameraTracksidePlace[eax], edx
 	pop esi
 	add esp, 24h
@@ -99441,7 +99441,7 @@ updateCameraCarReset: ;SUBROUTINE
 	sub eax, 100h
 	mov edx, 32h
 	mov dword cameraOrbitAngle[ecx], eax
-	mov dword dword_4D5D70[ecx], edx
+	mov dword cameraSlowFollowSteps[ecx], edx
 	test byte [esi+14h], 1
 	jz loc_44E091
 	mov esi, 1
@@ -99505,7 +99505,7 @@ loc_44DF95:
 	mov dword cameraTilt[ecx], edx
 	mov dword cameraAimsAtTarget[ecx], esi
 	mov dword cameraKeptInBounds[ecx], esi
-	mov dword dword_4D5D64[ecx], esi
+	mov dword unusedCameraFlag[ecx], esi
 	add esp, 20h
 	pop ebp
 	pop edi
@@ -99540,7 +99540,7 @@ loc_44E0BB:
 	xor ebx, ebx
 	shl esi, 4
 	mov edi, dword [pauseOrbitByHand]
-	mov dword dword_4D5D5C[esi], ebx
+	mov dword cameraOrbitWaitSteps[esi], ebx
 	test edi, edi
 	jnz loc_44E213
 	cmp dword [pauseOrbitDirection], 0FFFFFFFFh
@@ -99614,7 +99614,7 @@ loc_44E0EF:
 	mov edx, [esp+14h]
 	mov dword cameraKeptInBounds[esi], ebp
 	add eax, edx
-	mov dword dword_4D5D64[esi], ebp
+	mov dword unusedCameraFlag[esi], ebp
 	mov dword cameraPositionZ[esi], eax
 	add esp, 20h
 	pop ebp
@@ -99674,7 +99674,7 @@ loc_44E2A7:
 	shl esi, 4
 	add esi, eax
 	shl esi, 4
-	mov dword dword_4D5D6C[esi], ebx
+	mov dword cameraRecoveryWrongWay[esi], ebx
 	mov ebx, dword cameraCar[esi]
 	mov edx, dword cameraPosition[esi]
 	mov ecx, [ebx+9Ch]
@@ -99706,15 +99706,15 @@ loc_44E319:
 	mov ebx, dword cameraRecoverySteps[edx]
 	test ebx, ebx
 	jg loc_44E473
-	mov ebx, dword dword_4D5D5C[edx]
+	mov ebx, dword cameraOrbitWaitSteps[edx]
 	lea ecx, [ebx+1]
-	mov dword dword_4D5D5C[edx], ecx
+	mov dword cameraOrbitWaitSteps[edx], ecx
 	cmp ebx, 1
 	jle loc_44E35A
 	mov edi, dword cameraOrbitAngle[edx]
 	xor esi, esi
 	inc edi
-	mov dword dword_4D5D5C[edx], esi
+	mov dword cameraOrbitWaitSteps[edx], esi
 	mov dword cameraOrbitAngle[edx], edi
 
 loc_44E35A:
@@ -99783,7 +99783,7 @@ loc_44E35A:
 	mov ecx, [esp+8]
 	mov dword cameraKeptInBounds[esi], ebp
 	add eax, ecx
-	mov dword dword_4D5D64[esi], ebp
+	mov dword unusedCameraFlag[esi], ebp
 	mov dword cameraPositionZ[esi], eax
 
 loc_44E462:
@@ -99825,7 +99825,7 @@ updateCameraChase: ;SUBROUTINE
 	mov ebp, eax
 	mov edx, 3333h
 	lea edi, [esp+0Ch]
-	mov esi, dword_44B110
+	mov esi, chaseCameraOffset
 	shl eax, 4
 	mov ebx, dword [replayPaused]
 	add eax, ebp
@@ -99854,7 +99854,7 @@ loc_44E4D5:
 	mov dword cameraAimsAtTarget[eax], esi
 	mov dword cameraKeptInBounds[eax], esi
 	mov edx, dword cameraCar[eax]
-	mov dword dword_4D5D64[eax], esi
+	mov dword unusedCameraFlag[eax], esi
 	cmp dword [edx+100h], 0E666h
 	jge loc_44E565
 	cmp dword cameraRecoverySteps[eax], 0
@@ -99868,7 +99868,7 @@ loc_44E541:
 	shl eax, 4
 	add eax, ebp
 	shl eax, 4
-	mov dword dword_4D5D6C[eax], edx
+	mov dword cameraRecoveryWrongWay[eax], edx
 
 loc_44E551:
 	mov eax, ebp
@@ -99956,7 +99956,7 @@ loc_44E613:
 	mov edi, esp
 	call rotateVector
 	lea esi, dword cameraOffset[ecx]
-	mov edx, dword dword_4D5D70[ecx]
+	mov edx, dword cameraSlowFollowSteps[ecx]
 	movsd
 	movsd
 	movsd
@@ -99965,7 +99965,7 @@ loc_44E613:
 	mov ebx, 1999h
 	lea esi, [edx-1]
 	mov [esp+24h], ebx
-	mov dword dword_4D5D70[ecx], esi
+	mov dword cameraSlowFollowSteps[ecx], esi
 
 loc_44E676:
 	mov eax, [esp+18h]
@@ -100130,7 +100130,7 @@ updateCameraNearChase: ;SUBROUTINE
 	mov ebp, eax
 	mov edx, 1999h
 	lea edi, [esp+0Ch]
-	mov esi, dword_44B104
+	mov esi, nearChaseCameraOffset
 	shl eax, 4
 	mov ebx, dword [replayPaused]
 	add eax, ebp
@@ -100159,7 +100159,7 @@ loc_44E865:
 	mov dword cameraAimsAtTarget[eax], esi
 	mov dword cameraKeptInBounds[eax], esi
 	mov edx, dword cameraCar[eax]
-	mov dword dword_4D5D64[eax], esi
+	mov dword unusedCameraFlag[eax], esi
 	cmp dword [edx+100h], 0E666h
 	jge loc_44E8F5
 	cmp dword cameraRecoverySteps[eax], 0
@@ -100173,7 +100173,7 @@ loc_44E8D1:
 	shl eax, 4
 	add eax, ebp
 	shl eax, 4
-	mov dword dword_4D5D6C[eax], edx
+	mov dword cameraRecoveryWrongWay[eax], edx
 
 loc_44E8E1:
 	mov eax, ebp
@@ -100198,7 +100198,7 @@ loc_44E8F5:
 
 loc_44E923:
 	mov edi, [esp+10h]
-	mov eax, dword dword_4D5EB4[eax*4]
+	mov eax, dword nearChaseCameraExtraHeights[eax*4]
 	add edi, eax
 	mov [esp+10h], edi
 	mov eax, [ecx+21Ch]
@@ -100233,7 +100233,7 @@ loc_44E968:
 	mov edi, esp
 	call rotateVector
 	lea esi, dword cameraOffset[ecx]
-	mov eax, dword dword_4D5D70[ecx]
+	mov eax, dword cameraSlowFollowSteps[ecx]
 	movsd
 	movsd
 	movsd
@@ -100242,7 +100242,7 @@ loc_44E968:
 	mov edx, 1999h
 	lea ebx, [eax-1]
 	mov [esp+24h], edx
-	mov dword dword_4D5D70[ecx], ebx
+	mov dword cameraSlowFollowSteps[ecx], ebx
 
 loc_44E9C1:
 	mov eax, [esp+18h]
@@ -100371,14 +100371,14 @@ updateCameraInCar: ;SUBROUTINE
 	sub esp, 18h
 	mov ebp, eax
 	mov edi, esp
-	mov esi, dword_44B0F8
+	mov esi, inCarCameraOffset
 	mov edx, ebp
 	shl edx, 4
 	add edx, ebp
 	shl edx, 4
 	cmp byte cameraMode[edx], 0
 	jnz loc_44EB25
-	mov esi, dword_44B0EC
+	mov esi, cockpitCameraOffset
 
 loc_44EB25:
 	movsd
@@ -100458,7 +100458,7 @@ loc_44EBF9:
 	mov eax, 1
 	mov dword cameraAimsAtTarget[esi], ebp
 	mov dword cameraKeptInBounds[esi], eax
-	mov dword dword_4D5D64[esi], ebp
+	mov dword unusedCameraFlag[esi], ebp
 	add esp, 18h
 	pop ebp
 	pop edi
@@ -100489,7 +100489,7 @@ updateCameraCrashRecovery: ;SUBROUTINE
 	mov ecx, eax
 	mov edi, esp
 	shl ecx, 4
-	mov esi, dword_44B0E0
+	mov esi, recoveryCameraOffset
 	add ecx, eax
 	mov edx, dword [trackBackwards]
 	shl ecx, 4
@@ -100497,7 +100497,7 @@ updateCameraCrashRecovery: ;SUBROUTINE
 	movsd
 	movsd
 	mov eax, dword cameraCar[ecx]
-	mov ecx, dword dword_4D5D6C[ecx]
+	mov ecx, dword cameraRecoveryWrongWay[ecx]
 	mov [esp+24h], eax
 	xor ecx, edx
 	jz loc_44EC8D
@@ -100562,7 +100562,7 @@ loc_44EC8D:
 	mov ebx, dword cameraOffsetZ[ecx]
 	mov eax, [eax+0A4h]
 	add eax, ebx
-	mov esi, dword dword_4D5D6C[ecx]
+	mov esi, dword cameraRecoveryWrongWay[ecx]
 	mov dword cameraPositionZ[ecx], eax
 	test esi, esi
 	jz loc_44EDC2
@@ -100603,7 +100603,7 @@ loc_44EDD5:
 	mov dword cameraTiltsWithCar[ecx], ebp
 	mov dword cameraAimsAtTarget[ecx], eax
 	mov dword cameraKeptInBounds[ecx], eax
-	mov dword dword_4D5D64[ecx], eax
+	mov dword unusedCameraFlag[ecx], eax
 	add esp, 28h
 	pop ebp
 	pop edi
@@ -100614,7 +100614,7 @@ loc_44EDD5:
 	ret
 
 loc_44EE13:
-	mov dword dword_4D5D70[ecx], 32h
+	mov dword cameraSlowFollowSteps[ecx], 32h
 	jmp loc_44EDD5
 ;updateCameraCrashRecovery endp
 
@@ -100703,22 +100703,22 @@ loc_44EEE0:
 	ret
 
 loc_44EF00:
-	fld dword [byte_5118C8]
+	fld dword [savedProjectionScaleX]
 	fld dword [flt_5118C4]
 	fld dword [flt_5118B8]
 	fld dword [flt_5118B4]
-	mov eax, dword [dword_5118AC]
+	mov eax, dword [savedProjectionFocalLength]
 	fxch st3
 	fstp dword [projectionScaleX]
 	mov dword [projectionFocalLength], eax
-	mov eax, dword [dword_5118B0]
+	mov eax, dword [savedProjectionFocalLengthY]
 	fxch st1
 	fstp dword [projectionScaleY]
 	mov dword [projectionFocalLengthY], eax
-	mov eax, dword [dword_5118C0]
+	mov eax, dword [savedProjectionMiddlePixelX]
 	fstp dword [projectionMiddleX]
 	mov dword [projectionMiddlePixelX], eax
-	mov eax, dword [dword_5118BC]
+	mov eax, dword [savedProjectionMiddlePixelY]
 	fstp dword [projectionMiddleY]
 	mov dword [projectionMiddlePixelY], eax
 	pop edx
@@ -100750,20 +100750,20 @@ loc_44EF81:
 	mov bh, 9
 	mov ecx, dword [projectionFocalLength]
 	fxch st3
-	fstp dword [byte_5118C8]
+	fstp dword [savedProjectionScaleX]
 	fxch st1
 	fstp dword [flt_5118C4]
 	fstp dword [flt_5118B8]
-	mov dword [dword_5118AC], ecx
+	mov dword [savedProjectionFocalLength], ecx
 	mov ecx, dword [projectionFocalLengthY]
 	fstp dword [flt_5118B4]
-	mov dword [dword_5118B0], ecx
+	mov dword [savedProjectionFocalLengthY], ecx
 	mov ecx, dword [projectionMiddlePixelX]
 	mov byte cameraMode[eax], bh
-	mov dword [dword_5118C0], ecx
+	mov dword [savedProjectionMiddlePixelX], ecx
 	mov ecx, dword [projectionMiddlePixelY]
 	mov eax, edx
-	mov dword [dword_5118BC], ecx
+	mov dword [savedProjectionMiddlePixelY], ecx
 	call setViewProjection
 	mov edx, [edx+4]
 	mov eax, edx
@@ -100793,7 +100793,7 @@ loc_44F010:
 	ret
 ;setUpView endp
 
-dword_44F050: times 8 dd 0
+resetOffsetStarts: times 8 dd 0 ;Zeros: two vectors of 0Ch bytes, start values of the local offset from the track point, the first in putCarBackOnRoad, the second in resetCarByButton. The two dwords behind them are not used
 
 ;Sorts carsAlongTrack by track point, turns the list round when trackBackwards is set and stores the place of each car in it (+1F0h), then sorts carsByProgress by the track points driven (+6), the leader first. Both sorts leave out the last entry of the list
 sortCarsByTrackAndProgress: ;SUBROUTINE
@@ -100827,13 +100827,13 @@ loc_44F0AB:
 	jge loc_44F0C4
 	sub eax, 4
 	dec ecx
-	mov dword dword_511AD0[eax], edx
+	mov dword thirdCarAlongTrack[eax], edx
 	test eax, eax
 	jge loc_44F0AB
 
 loc_44F0C4:
 	inc esi
-	mov dword dword_511ACC[ecx*4], ebp
+	mov dword secondCarAlongTrack[ecx*4], ebp
 	mov ecx, [esp+54h]
 	add edi, 4
 	cmp esi, ecx
@@ -100910,7 +100910,7 @@ loc_44F171:
 	mov ebx, ebp
 
 loc_44F191:
-	mov ecx, dword dword_511A8C[ebx]
+	mov ecx, dword secondCarByProgress[ebx]
 	mov cx, [ecx+6]
 	and ecx, 0FFFFh
 	cmp esi, ecx
@@ -100921,7 +100921,7 @@ loc_44F1A5:
 	mov ebx, [esp+50h]
 	add ebp, 4
 	inc edi
-	mov dword dword_511A8C[edx*4], eax
+	mov dword secondCarByProgress[edx*4], eax
 	cmp edi, ebx
 	jl loc_44F171
 
@@ -100937,9 +100937,9 @@ loc_44F1BC:
 
 loc_44F1C6:
 	sub eax, 4
-	mov ecx, dword dword_511A8C[eax]
+	mov ecx, dword secondCarByProgress[eax]
 	dec edx
-	mov dword dword_511A90[eax], ecx
+	mov dword thirdCarByProgress[eax], ecx
 	test eax, eax
 	jge loc_44F191
 	jmp loc_44F1A5
@@ -101522,13 +101522,13 @@ loc_44F895:
 loc_44F8A4:
 	xor eax, eax
 	xor edx, edx
-	mov al, byte [byte_4DB32A]
-	mov dl, byte [byte_4DB316]
+	mov al, byte [rightShiftKeyState]
+	mov dl, byte [gKeyState]
 	and eax, edx
 	xor edx, edx
 	test eax, edx
 	jz loc_44F8D2
-	mov dword [dword_4D5EF4], 41h
+	mov dword [arcadeSlopeGravityLimit], 41h
 	pop ebp
 	pop edi
 	pop esi
@@ -101538,7 +101538,7 @@ loc_44F8A4:
 	ret
 
 loc_44F8D2:
-	mov dword [dword_4D5EF4], 1999h
+	mov dword [arcadeSlopeGravityLimit], 1999h
 	pop ebp
 	pop edi
 	pop esi
@@ -101583,7 +101583,7 @@ loadCarTextureFiles: ;SUBROUTINE
 loc_44F923:
 	add ebx, 4
 	xor edx, edx
-	mov dword dword_5118E4[ebx], edx
+	mov dword lastNextCameraModes[ebx], edx
 	cmp ebx, 0E0h
 	jnz loc_44F923
 	mov [esp+100h], edx
@@ -101828,7 +101828,7 @@ loc_44FBF4:
 	mov eax, edx
 	add ecx, 4
 	call readUdffNumber
-	mov dword dword_511DA8[ecx], eax
+	mov dword catchUpDistanceFour[ecx], eax
 	cmp ecx, esi
 	jnz loc_44FBF4
 	add ebx, 74h
@@ -101859,7 +101859,7 @@ resetCarsToStart: ;SUBROUTINE
 
 loc_44FC58:
 	add eax, 4
-	mov ecx, dword dword_511B44[eax]
+	mov ecx, dword lastKindEightCar[eax]
 	mov dword lastCarByProgress[eax], ecx
 	mov dword lastCarPalette[eax], ecx
 	cmp eax, ebx
@@ -104735,7 +104735,7 @@ resetCarByButton: ;SUBROUTINE
 	sub esp, 14h
 	mov ebp, eax
 	mov edi, esp
-	mov esi, (dword_44F050+0Ch)
+	mov esi, (resetOffsetStarts+0Ch)
 	mov edx, dword [trackBackwards]
 	movsd
 	movsd
@@ -104936,7 +104936,7 @@ putCarBackOnRoad: ;SUBROUTINE
 	mov ebp, eax
 	mov [esp+1Ch], edx
 	mov edi, esp
-	mov esi, dword_44F050
+	mov esi, resetOffsetStarts
 	mov edx, dword [trackBackwards]
 	movsd
 	movsd
@@ -105619,13 +105619,13 @@ loc_452D07:
 	jz loc_452D39
 	mov dword computerCars[ebx*4], edx
 	or byte [edx+1F4h], 2
-	mov eax, dword [dword_511E38]
-	mov dword dword_511B08[eax*4], edx
+	mov eax, dword [kindEightCarCount]
+	mov dword kindEightCars[eax*4], edx
 	or byte [edx+1F4h], 20h
-	mov eax, dword [dword_511E38]
+	mov eax, dword [kindEightCarCount]
 	inc eax
 	inc ebx
-	mov dword [dword_511E38], eax
+	mov dword [kindEightCarCount], eax
 
 loc_452D39:
 	test cl, 10h
@@ -105711,7 +105711,7 @@ clearCarLists: ;SUBROUTINE
 	mov dword [playerCarCount], edx
 	mov dword [opponentCount], edx
 	mov dword [trafficCarCount], edx
-	mov dword [dword_511E38], edx
+	mov dword [kindEightCarCount], edx
 	mov dword [allCarCount], edx
 	pop edx
 	ret
@@ -106451,7 +106451,7 @@ loc_4536F6:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov edx, dword [dword_4D5EF4]
+	mov edx, dword [arcadeSlopeGravityLimit]
 	cmp eax, edx
 	jg loc_45375B
 	cmp dword [arcadeDriving], 0
@@ -108227,7 +108227,7 @@ loc_454CD8:
 	mov [esp+5Ch], eax
 	cmp esi, edi
 	jge loc_454ED5
-	cmp dword [dword_4D6280], 0
+	cmp dword [noBackOutByDistance], 0
 	jnz loc_454ED5
 	lea eax, [esp+18h]
 	call getVectorLength
@@ -108452,7 +108452,7 @@ loc_454ED5:
 	add eax, esi
 	cmp eax, edx
 	jle loc_454F72
-	cmp dword [dword_4D6284], 0
+	cmp dword [noBackOutByCosine], 0
 	jnz loc_454F72
 	lea eax, [esp+18h]
 	call getVectorLength
@@ -108467,12 +108467,12 @@ loc_454ED5:
 	jmp loc_454D2F
 
 loc_454F72:
-	cmp dword [dword_4D6288], 0
+	cmp dword [backOutByDistanceAndCosine], 0
 	jz loc_454FB5
-	cmp eax, dword [dword_4D62C0]
+	cmp eax, dword [jointBackOutCosine]
 	jle loc_454FB5
 	mov eax, [esp+5Ch]
-	cmp eax, dword [dword_4D62B8]
+	cmp eax, dword [jointBackOutDistance]
 	jge loc_454FB5
 	lea eax, [esp+18h]
 	call getVectorLength
@@ -108489,7 +108489,7 @@ loc_454F72:
 loc_454FB5:
 	test ecx, ecx
 	jnz loc_454D2F
-	cmp dword [dword_4D628C], 0
+	cmp dword [noPushApartByCentres], 0
 	jnz loc_454D2F
 	lea edi, [esp+3Ch]
 	lea esi, [esp+30h]
@@ -110328,7 +110328,7 @@ collideCarWithSurface: ;SUBROUTINE
 loc_45649E:
 	xor eax, eax
 	mov edx, [ebp+0C4h]
-	mov dword [dword_4D6268], eax
+	mov dword [lastSurfaceHitImpulse], eax
 	mov eax, [ecx]
 	mov ebx, [ebp+108h]
 	imul edx
@@ -110858,7 +110858,7 @@ loc_456A91:
 	mov [esp+1Ch], ebx
 	mov esi, [esp+20h]
 	add esi, [ebp+0B0h]
-	mov edi, dword_511F58
+	mov edi, lastSurfaceHitPointVelocity
 	mov [esp+20h], esi
 	lea esi, [esp+18h]
 	movsd
@@ -111400,7 +111400,7 @@ loc_457123:
 	test eax, eax
 	jle loc_4573D3
 	mov edx, [esp+18h]
-	mov dword [dword_4D6268], eax
+	mov dword [lastSurfaceHitImpulse], eax
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -113273,7 +113273,7 @@ clearUsedCarColors: ;SUBROUTINE
 loc_4586A3:
 	inc eax
 	xor dl, dl
-	mov byte byte_511F63[eax], dl
+	mov byte lastSurfaceHitPointVelocityEnd[eax], dl
 	cmp eax, 59h
 	jl loc_4586A3
 	pop edx
@@ -113486,7 +113486,7 @@ loc_4588F9:
 	shl edx, 3
 	sbb eax, edx
 	sar eax, 3
-	mov edx, dword [dword_512A35]
+	mov edx, dword [stepSteeringInTopByte]
 	shl eax, 3
 	sar edx, 18h
 	mov [ecx+2D5h], al
@@ -114193,11 +114193,11 @@ loc_4591F9:
 	mov edx, hudMaxRpm
 	mov eax, esi
 	call getMaxRpmAndTopSpeed
-	push dword_512068
-	push dword_512064
+	push hudSidewaysAcceleration
+	push hudForwardAcceleration
 	mov ecx, hudSpeed
 	mov ebx, hudGear
-	push dword_512060
+	push hudSteering
 	mov edx, hudRpm
 	mov eax, esi
 	call getCarInstrumentValues
@@ -114663,7 +114663,7 @@ loc_45977E:
 	xor eax, eax
 	mov ebx, dword [replayState]
 	mov dword [wrongWayStateTwo], eax
-	mov dword [dword_512018], eax
+	mov dword [unusedHudField], eax
 	mov dword [wrongWayState], eax
 	cmp ebx, 2
 	jge loc_45979F
@@ -116964,8 +116964,8 @@ loc_45B548:
 	ret
 ;applyRaceSettings endp
 
-dword_45B560: times 3 dd 0
-dword_45B56C: times 5 dd 0
+rotationResultStart: times 3 dd 0 ;Zeros: start value of the local vector in rotatePointsToView that receives the turned zero vector and is then the offset added to each point
+rotationZeroVector: times 5 dd 0 ;Zeros: the vector that rotatePointsToView turns with the matrix of the view to get the offset for its points, so the offset is always 0. Three dwords, the two behind them are not used
 
 ;Lists the sky and horizon of a view. eax = view, esi = resulting list
 listHorizon: ;SUBROUTINE
@@ -117257,12 +117257,12 @@ rotatePointsToView: ;SUBROUTINE
 	mov [esp+18h], edx
 	mov ebp, ebx
 	mov edi, esp
-	mov esi, dword_45B560
+	mov esi, rotationResultStart
 	movsd
 	movsd
 	movsd
 	lea edi, [esp+0Ch]
-	mov esi, dword_45B56C
+	mov esi, rotationZeroVector
 	movsd
 	movsd
 	movsd
@@ -117539,7 +117539,7 @@ readPlayerStepInput: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, eax
-	mov edx, (dword_512A35+3)
+	mov edx, (stepSteeringInTopByte+3)
 	call getStepInput
 	xor edx, edx
 	mov al, byte [stepButtons]
@@ -117583,7 +117583,7 @@ loc_45BAF9:
 	jz loc_45BB23
 	test ebx, ebx
 	jnz loc_45BB42
-	mov edx, dword_512A30
+	mov edx, localInputPacket
 	mov eax, dword [localRacer]
 	call queueInput
 	pop edx
@@ -117591,12 +117591,12 @@ loc_45BAF9:
 	ret
 
 loc_45BB23:
-	mov edx, dword_512A30
+	mov edx, localInputPacket
 	xor eax, eax
 	call queueInput
 	test eax, eax
 	jz loc_45BAED
-	mov edx, byte_512A34
+	mov edx, secondLocalInputPacket
 	mov eax, ebx
 	call queueInput
 	pop edx
@@ -117604,7 +117604,7 @@ loc_45BB23:
 	ret
 
 loc_45BB42:
-	mov eax, dword_512A30
+	mov eax, localInputPacket
 	call sendLocalInput
 	pop edx
 	pop ebx
@@ -117622,7 +117622,7 @@ sampleControls: ;SUBROUTINE
 	sub esp, 4
 	call pollJoysticks
 	mov ecx, controlBindings
-	mov edi, dword_512A30
+	mov edi, localInputPacket
 	mov edx, controlKinds
 	xor ebp, ebp
 	mov [esp], edx
@@ -117798,7 +117798,7 @@ loc_45BD0D:
 loc_45BD1E:
 	inc eax
 	xor dl, dl
-	mov byte byte_5127BF[eax], dl
+	mov byte horizonBottomHigh[eax], dl
 	cmp eax, 2
 	jl loc_45BD1E
 	xor eax, eax
@@ -117806,8 +117806,8 @@ loc_45BD1E:
 
 loc_45BD30:
 	add eax, 4
-	mov dword dword_5127C4[eax], edx
-	mov dword dword_512844[eax], edx
+	mov dword beforeExtraControlHistory[eax], edx
+	mov dword lastExtraControlHistory[eax], edx
 	cmp eax, 80h
 	jnz loc_45BD30
 	mov eax, controlBindings
@@ -122301,7 +122301,7 @@ resetPauseMenu: ;SUBROUTINE
 	push edx
 	push esi
 	push edi
-	mov dword [dword_512AC0], 1
+	mov dword [pauseMenuMainPageOpened], 1
 	mov edx, dword [raceMusicVolume]
 	mov eax, edx
 	xor ecx, ecx
@@ -122424,11 +122424,11 @@ loc_45FA97:
 	cmp byte [musicIsSong], 0
 	jnz loc_45FAE9
 	xor eax, eax
-	mov al, byte [byte_4D5A05]
+	mov al, byte [raceMusicChoiceLevel]
 	call setMusicChoiceLevel
 	xor eax, eax
 	xor edx, edx
-	mov al, byte [byte_4D5A04]
+	mov al, byte [raceMusicPart]
 	call requestMusicPart
 
 loc_45FAE9:
@@ -122505,7 +122505,7 @@ loc_45FB7D:
 	mov ebp, 1
 	mov dword [pauseMenuPage], eax
 	mov dword [pauseMenuItem], edx
-	mov dword [dword_512AC0], ebp
+	mov dword [pauseMenuMainPageOpened], ebp
 	jmp loc_45FA97
 
 loc_45FBBF:
@@ -122548,7 +122548,7 @@ loc_45FC08:
 	mov ecx, 1
 	mov dword [pauseMenuPage], ebx
 	mov dword [pauseMenuItem], esi
-	mov dword [dword_512AC0], ecx
+	mov dword [pauseMenuMainPageOpened], ecx
 	jmp loc_45FA97
 
 loc_45FC4B:
@@ -122831,7 +122831,7 @@ loc_45FF41:
 	ret
 ;updatePauseMenu endp
 
-dword_45FF70: times 4 dd 0
+wallTestShiftStart: times 4 dd 0 ;Zeros: start value of the local vector by which checkWallAtCarCorners moves the corners ahead, which stays 0 up to 40 m/s. Three dwords, the one behind them is not used
 
 ;Returns how far a car is to the side of its track point, 16.16 with sign, measured along the first axis of the ground (+118h): eax = car
 getCarSideOffset: ;SUBROUTINE
@@ -124358,7 +124358,7 @@ checkWallAtCarCorners: ;SUBROUTINE
 	movsd
 	mov ecx, 2
 	lea edi, [esp+8Ch]
-	mov esi, dword_45FF70
+	mov esi, wallTestShiftStart
 	xor edx, edx
 	xor ebp, ebp
 	movsd
@@ -128136,7 +128136,7 @@ initNetworkGame: ;SUBROUTINE
 loc_463EA5:
 	add eax, 2
 	xor edx, edx
-	mov word word_513422[eax], dx
+	mov word playerListReceivedHigh[eax], dx
 	cmp eax, 14h
 	jnz loc_463EA5
 	xor eax, eax
@@ -128784,11 +128784,11 @@ loc_464535:
 	ret
 ;readPersonalities endp
 
-dword_4646A0: times 2 dd 10000h
+arcadeSlideTurnTables: times 2 dd 10000h ;Arcade: two tables of 6 numbers in 16.16 by the slide state without sign (+2F4h, 0 to 5). First the factor of arcadeSlideTurnSpeed, then from +18h on the largest change of the speed of turn +30Ch per update
 	dd 9999h, 0E666h, 18000h, 10000h
 	times 2 dd 1999h
 	dd 51Eh, 0CCCh, 1999h, 0
-dword_4646D0: dd 1999h, 10000h
+arcadeSideSlipTables: dd 1999h, 10000h ;Arcade: two tables of 6 numbers in 16.16 by the slide state without sign (+2F4h, 0 to 5). First the largest change of the sideways speed +310h per update, raised in some cases, then from +18h on the factor of the sideways speed that a turn causes
 	times 2 dd 4CCCh
 	dd 8000h
 	times 2 dd 0
@@ -130227,11 +130227,11 @@ updateArcadeSideSlip: ;SUBROUTINE
 	mov ebx, eax
 	mov ecx, 6
 	mov edi, esp
-	mov esi, dword_4646D0
+	mov esi, arcadeSideSlipTables
 	rep movsd
 	mov ecx, 6
 	lea edi, [esp+18h]
-	mov esi, (dword_4646D0+18h)
+	mov esi, (arcadeSideSlipTables+18h)
 	rep movsd
 	mov eax, [eax+21Ch]
 	xor ebp, ebp
@@ -131236,11 +131236,11 @@ updateArcadeSteering: ;SUBROUTINE
 	mov ebp, eax
 	mov ecx, 6
 	mov edi, esp
-	mov esi, dword_4646A0
+	mov esi, arcadeSlideTurnTables
 	rep movsd
 	mov ecx, 6
 	lea edi, [esp+18h]
-	mov esi, (dword_4646A0+18h)
+	mov esi, (arcadeSlideTurnTables+18h)
 	rep movsd
 	mov edx, [eax+2ECh]
 	mov eax, [edx+12Ch]
@@ -131348,7 +131348,7 @@ loc_4663CE:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov dword [dword_4D84FC], eax
+	mov dword [arcadeSlideTurnSpeed], eax
 	mov eax, [ebp+2ECh]
 	mov edx, [eax+0F0h]
 	shl edx, 10h
@@ -131406,7 +131406,7 @@ loc_466461:
 	mov eax, 10000h
 
 loc_466486:
-	mov ecx, dword [dword_4D84FC]
+	mov ecx, dword [arcadeSlideTurnSpeed]
 	mov edx, eax
 	mov eax, ecx
 
@@ -131415,7 +131415,7 @@ loc_466490:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov dword [dword_4D84FC], eax
+	mov dword [arcadeSlideTurnSpeed], eax
 	mov edx, 30A3h
 	mov eax, dword [gravityAlongRight]
 	imul edx
@@ -131554,7 +131554,7 @@ loc_466626:
 
 loc_466641:
 	mov edx, [esp+eax*4]
-	mov eax, dword [dword_4D84FC]
+	mov eax, dword [arcadeSlideTurnSpeed]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -139883,9 +139883,9 @@ drawCars: ;SUBROUTINE
 	mov eax, dword [localRacer]
 	xor edx, edx
 	mov eax, dword playerCars[eax*4]
-	mov dword [dword_4D9548], edx
+	mov dword [unusedCarDrawingValue], edx
 	call getGroundLight
-	mov word [word_4D9530], ax
+	mov word [localCarGroundLight], ax
 	mov eax, edi
 	call selectVisibleCars
 	mov eax, dword [viewedPlayer]
@@ -139914,7 +139914,7 @@ loc_46C769:
 
 loc_46C781:
 	mov eax, dword [stepCounter]
-	mov dword [dword_4D928C], eax
+	mov dword [lastCarDrawingStep], eax
 	add esp, 8
 	pop ebp
 	pop edi
@@ -139981,7 +139981,7 @@ selectVisibleCars: ;SUBROUTINE
 	mov dword [bestCarCount], edx
 	mov dword [middleCarCount], edx
 	mov dword [simpleCarCount], edx
-	mov dword [dword_5222B8], edx
+	mov dword [unusedCarDetailValue], edx
 	mov dword [carPolygonEstimate], edx
 	mov [esp+18h], eax
 	mov [esp+10h], ebx
@@ -140198,7 +140198,7 @@ loc_46CA26:
 	shr eax, 10h
 	adc eax, edx
 	add eax, esi
-	mov dword dword_51364C[ebx], eax
+	mov dword carEdgeTestFirst[ebx], eax
 	mov eax, [esp]
 	mov edx, [ecx+50h]
 	imul edx
@@ -140220,8 +140220,8 @@ loc_46CA26:
 	shr eax, 10h
 	adc eax, edx
 	add eax, esi
-	mov edx, dword dword_51364C[ebx]
-	mov dword dword_513650[ebx], eax
+	mov edx, dword carEdgeTestFirst[ebx]
+	mov dword carEdgeTestSecond[ebx], eax
 	xor eax, eax
 	xor esi, esi
 	mov [esp+1Ch], eax
@@ -140234,7 +140234,7 @@ loc_46CB0F:
 	jle loc_46CB84
 
 loc_46CB17:
-	mov eax, dword dword_51364C[ebx]
+	mov eax, dword carEdgeTestFirst[ebx]
 	test eax, eax
 	jle loc_46CB9C
 	mov edx, eax
@@ -140253,7 +140253,7 @@ loc_46CB3C:
 loc_46CB44:
 	cmp dword carViewDepth[ebx], 0A0000h
 	jge loc_46CB6A
-	mov eax, dword dword_51364C[ebx]
+	mov eax, dword carEdgeTestFirst[ebx]
 	test eax, eax
 	jle loc_46CBCE
 
@@ -140275,7 +140275,7 @@ loc_46CB7E:
 	jmp loc_46CB0F
 
 loc_46CB84:
-	mov eax, dword dword_513650[ebx]
+	mov eax, dword carEdgeTestSecond[ebx]
 	test eax, eax
 	jle loc_46CB98
 
@@ -140294,7 +140294,7 @@ loc_46CB9C:
 	jmp loc_46CB27
 
 loc_46CBA2:
-	mov eax, dword dword_513650[ebx]
+	mov eax, dword carEdgeTestSecond[ebx]
 	test eax, eax
 	jle loc_46CBC8
 	mov edx, eax
@@ -140372,15 +140372,15 @@ assignCarDetail: ;SUBROUTINE
 loc_46CC72:
 	xor ebp, ebp
 	mov ebx, dword carDetail[eax]
-	mov dword dword_513664[eax], ebp
+	mov dword carShineWanted[eax], ebp
 	test ebx, ebx
 	jl loc_46CCEA
 	cmp dword carViewDepth[eax], 6E0000h
 	jg loc_46CD3E
-	mov dword dword_51365C[eax], 8
+	mov dword unusedCarDepthNumber[eax], 8
 
 loc_46CC9E:
-	cmp dword [dword_512248], 0
+	cmp dword [raceCarShineOff], 0
 	jnz loc_46CCCA
 	mov ebx, dword allCars[edx]
 	mov ebx, [ebx+21Ch]
@@ -140388,7 +140388,7 @@ loc_46CC9E:
 	jg loc_46CCCA
 	cmp esi, dword carViewDepth[eax]
 	jle loc_46CCCA
-	mov dword dword_513664[eax], 1
+	mov dword carShineWanted[eax], 1
 
 loc_46CCCA:
 	mov ebp, [esp]
@@ -140435,7 +140435,7 @@ loc_46CCFF:
 	ret
 
 loc_46CD3E:
-	mov dword dword_51365C[eax], 9
+	mov dword unusedCarDepthNumber[eax], 9
 	jmp loc_46CC9E
 
 loc_46CD4D:
@@ -140477,14 +140477,14 @@ loc_46CC50_max:
 
 loc_46CC50_max_loop:
 	mov ebx, dword carDetail[eax]
-	mov dword dword_513664[eax], 0
+	mov dword carShineWanted[eax], 0
 	test ebx, ebx
 	jl loc_46CC50_max_next
 	mov ebx, dword allCars[edx]
 	mov ebx, [ebx+21Ch]
 	cmp dword [ebx], 0Fh
 	jg loc_46CC50_max_clear
-	mov dword dword_513664[eax], 1
+	mov dword carShineWanted[eax], 1
 
 loc_46CC50_max_clear:
 	mov dword carDetail[eax], 0
@@ -140520,7 +140520,7 @@ drawCar: ;SUBROUTINE
 	mov eax, ebx
 	shl eax, 5
 	mov edx, dword carDetail[eax]
-	mov eax, dword dword_51365C[eax]
+	mov eax, dword unusedCarDepthNumber[eax]
 	mov [esp+9Ch], edx
 	call clearMarkingDepthShift
 	cmp dword [arcadeDriving], 1
@@ -140661,8 +140661,8 @@ loc_46CFA3:
 loc_46CFEA:
 	mov edx, [esp+98h]
 	shl edx, 5
-	mov ebx, dword dword_513664[edx]
-	mov dword [dword_4D9288], eax
+	mov ebx, dword carShineWanted[edx]
+	mov dword [drawShinyPartsOnly], eax
 	test ebx, ebx
 	jz loc_46D28F
 	mov edx, [esp+0A0h]
@@ -140683,9 +140683,9 @@ loc_46D02D:
 	call drawTransformNode
 	xor edx, edx
 	lea esi, [esp+78h]
-	mov dword [dword_4D9284], edx
-	mov dword [dword_4D9280], edx
-	mov dword [dword_4D9288], edx
+	mov dword [unusedCarDrawValue], edx
+	mov dword [unusedPartListSwitch], edx
+	mov dword [drawShinyPartsOnly], edx
 	mov dword [carShineOn], edx
 	call makeEmptyDrawList
 	lea edx, [esp+78h]
@@ -140977,7 +140977,7 @@ loc_46D413:
 	add edx, 14h
 	mov bx, word carPartOrder[eax]
 	add eax, 2
-	mov word word_4D863E[edx], bx
+	mov word carPartOrderEnd[edx], bx
 	cmp eax, ecx
 	jnz loc_46D413
 	mov eax, [esp+8Ch]
@@ -141396,7 +141396,7 @@ loc_46DA8B:
 	lea eax, 0[edx*4]
 	sub eax, edx
 	mov edx, [esp+8Ch]
-	mov eax, dword dword_4D9290[eax*4]
+	mov eax, dword unusedCarModelNumbers[eax*4]
 	mov [edx+628h], eax
 	mov edx, [edx+21Ch]
 	mov edx, [edx]
@@ -142429,7 +142429,7 @@ shakeWheels: ;SUBROUTINE
 	push ebp
 	mov esi, eax
 	mov eax, dword [stepCounter]
-	mov ecx, dword [dword_4D928C]
+	mov ecx, dword [lastCarDrawingStep]
 	xor edi, edi
 	cmp eax, ecx
 	jz loc_46E6EE
@@ -142649,7 +142649,7 @@ loc_46E89C:
 
 loc_46E8AC:
 	mov edx, dword [stepCounter]
-	cmp edx, dword [dword_4D928C]
+	cmp edx, dword [lastCarDrawingStep]
 	jz loc_46E8C0
 	inc dword [ecx+648h]
 
@@ -143347,9 +143347,9 @@ loc_46F056:
 	mov eax, [esp+14A8h]
 	mov dword carPartNormals[edx], eax
 	mov eax, [esp+14ACh]
-	mov dword dword_51384C[edx], eax
+	mov dword carPartNormalsY[edx], eax
 	mov eax, [esp+14B0h]
-	mov dword dword_513850[edx], eax
+	mov dword carPartNormalsZ[edx], eax
 
 loc_46F097:
 	mov eax, [esp+14D0h]
@@ -144324,13 +144324,13 @@ drawView: ;SUBROUTINE
 	mov eax, dword [drawMemory]
 	mov dword [currentView], esi
 	mov dword [viewedPlayer], edx
-	mov dword [dword_522344], ebx
+	mov dword [viewShiftX], ebx
 	mov dword [drawMemoryNext], eax
 	mov eax, [esp+1Ch]
 	xor edx, edx
-	mov dword [dword_52234C], eax
+	mov dword [unusedViewShift], eax
 	mov eax, currentView
-	mov dword [dword_522348], ecx
+	mov dword [viewShiftY], ecx
 	call setUpView
 	cmp esi, 3 ; switch 4 cases
 	ja loc_46F9DD ; jumptable 0046F9C5 default case
@@ -144954,8 +144954,8 @@ loc_46FFA0:
 	lea eax, 0[ecx*4]
 	xor esi, esi
 	add eax, ecx
-	mov dword [dword_4D9588], edx
-	mov dword [dword_4D9594], edx
+	mov dword [secondReplayAutoCameraMode], edx
+	mov dword [fifthReplayAutoCameraMode], edx
 	mov dword replayCutWaiting[eax*4], esi
 
 loc_46FFDC:
@@ -144990,8 +144990,8 @@ loc_470012:
 
 loc_470025:
 	mov ebp, 6
-	mov dword [dword_4D9588], ebp
-	mov dword [dword_4D9594], ebp
+	mov dword [secondReplayAutoCameraMode], ebp
+	mov dword [fifthReplayAutoCameraMode], ebp
 	jmp loc_46FFDC
 
 loc_470038:
@@ -145138,14 +145138,14 @@ loc_4701AA:
 
 loc_4701B2:
 	xor ebp, ebp
-	mov eax, dword [dword_5227A4]
+	mov eax, dword [replayButtonDelay]
 	mov dword [replayCameraChanged], ebp
 	test eax, eax
 	jle loc_4701E0
 	lea esi, [eax-1]
 
 loc_4701C6:
-	mov dword [dword_5227A4], esi
+	mov dword [replayButtonDelay], esi
 
 loc_4701CC:
 	cmp dword [replayPaused], 0 ; jumptable 00470284 default case
@@ -145206,7 +145206,7 @@ loc_470254:
 	call isActionPressed
 	test eax, eax
 	jz loc_4701CC ; jumptable 00470284 default case
-	mov dword [dword_5227A4], 8
+	mov dword [replayButtonDelay], 8
 	mov edx, dword [replayButton]
 	cmp edx, 3 ; switch 4 cases
 	ja loc_4701CC ; jumptable 00470284 default case
@@ -145293,7 +145293,7 @@ loc_470365:
 	xor ebp, ebp
 	mov dword replayCameraChoice[ecx], edi
 	mov eax, ebx
-	mov dword dword_5227A4[ecx], ebp
+	mov dword replayButtonDelay[ecx], ebp
 	sub edx, 200h
 	mov dword replayCameraChanged[ecx], ebp
 	add ebx, edi
@@ -145418,7 +145418,7 @@ loc_47049E:
 	mov ecx, 2
 	mov dword [replayFileLength], eax
 	mov eax, esp
-	mov dword [dword_5227F4], ecx
+	mov dword [replayFileRaceKind], ecx
 	call saveFile
 	add esp, 3Ch
 	pop edi
@@ -145499,13 +145499,13 @@ loc_470592:
 	mov bl, byte replayBlock[ecx+eax]
 	sub bl, 40h
 	shl bl, 2
-	mov byte [dword_512A35+3], bl
-	mov bl, byte byte_5223B0[ecx+eax]
+	mov byte [stepSteeringInTopByte+3], bl
+	mov bl, byte replayBlockAccelerator[ecx+eax]
 	shl bl, 3
 	mov byte [stepAccelerator], bl
-	mov bl, byte byte_5223D0[ecx+eax]
+	mov bl, byte replayBlockBrake[ecx+eax]
 	shl bl, 3
-	mov al, byte byte_5223F0[ecx+eax]
+	mov al, byte replayBlockButtons[ecx+eax]
 	mov byte [stepBrake], bl
 	mov byte [stepButtons], al
 	jmp loc_470513
@@ -145517,7 +145517,7 @@ loc_4705ED:
 	mov byte [stepAccelerator], bh
 	mov byte [stepBrake], bh
 	mov byte [stepButtons], bh
-	mov byte [dword_512A35+3], bh
+	mov byte [stepSteeringInTopByte+3], bh
 	jmp loc_470513
 
 loc_470615:
@@ -145555,7 +145555,7 @@ recordInput: ;SUBROUTINE
 	push esi
 	mov ebx, eax
 	call readPlayerStepInput
-	mov edx, dword [dword_512A35]
+	mov edx, dword [stepSteeringInTopByte]
 	sar edx, 18h
 	mov eax, edx
 	sar edx, 1Fh
@@ -145577,17 +145577,17 @@ recordInput: ;SUBROUTINE
 	sar eax, 3
 	xor edx, edx
 	mov dl, byte [stepBrake]
-	mov byte byte_5223B0[esi+ebx], al
+	mov byte replayBlockAccelerator[esi+ebx], al
 	mov eax, edx
 	sar edx, 1Fh
 	shl edx, 3
 	sbb eax, edx
 	sar eax, 3
 	lea edx, [ebx+1]
-	mov byte byte_5223D0[esi+ebx], al
+	mov byte replayBlockBrake[esi+ebx], al
 	mov al, byte [stepButtons]
 	mov dword replayBlockPosition[ecx], edx
-	mov byte byte_5223F0[esi+ebx], al
+	mov byte replayBlockButtons[esi+ebx], al
 	cmp edx, 20h
 	jz loc_470704
 	pop esi
@@ -145980,7 +145980,7 @@ loc_470B1F:
 loc_470B28:
 	add eax, 14h
 	mov dword replayButton[eax], ecx
-	mov dword dword_5227A4[eax], ecx
+	mov dword replayButtonDelay[eax], ecx
 	mov dword replayCameraChanged[eax], ecx
 	mov dword replayCameraToSet[eax], ecx
 	mov dword replayCameraChoice[eax], ebx
@@ -145993,7 +145993,7 @@ loc_470B28:
 loc_470B52:
 	add eax, 4
 	xor esi, esi
-	mov dword dword_52236C[eax], esi
+	mov dword unpackedReplayRowEnd[eax], esi
 	cmp eax, 20h
 	jnz loc_470B52
 	mov dword [replayState], edx
@@ -146011,7 +146011,7 @@ loc_470B6C:
 	mov dword [replayPauseButton], ecx
 	mov dword [replayExitButton], ecx
 	mov dword [replayButton], ecx
-	mov dword [dword_5227A4], ecx
+	mov dword [replayButtonDelay], ecx
 	mov dword [replayCameraChanged], ecx
 	mov dword [replayReadPosition], ecx
 	cmp edx, 4
@@ -146106,7 +146106,7 @@ loc_470C82:
 	inc eax
 	mov bl, [esi+2]
 	inc ecx
-	mov byte (dword_52234C+3)[eax], bl
+	mov byte (unusedViewShift+3)[eax], bl
 	cmp ecx, edi
 	jl loc_470C82
 
@@ -146118,7 +146118,7 @@ loc_470C94:
 	jl loc_470C6E
 
 loc_470C99:
-	mov eax, dword_522350
+	mov eax, unpackedReplayRow
 	add esp, 4
 	pop ebp
 	pop edi
@@ -146131,7 +146131,7 @@ loc_470C99:
 loc_470CA8:
 	inc eax
 	inc edx
-	mov byte (dword_52234C+3)[eax], cl
+	mov byte (unusedViewShift+3)[eax], cl
 	jmp loc_470C94
 ;unpackRunLengths endp
 
@@ -146173,10 +146173,10 @@ loc_470CE4:
 loc_470D00:
 	cmp ecx, 20h
 	jl loc_470CCE
-	mov byte [byte_540D98], al
+	mov byte [packedReplayRow], al
 	xor bl, bl
-	mov byte byte_540D98[eax], bl
-	mov eax, byte_540D98
+	mov byte packedReplayRow[eax], bl
+	mov eax, packedReplayRow
 	pop edi
 	pop esi
 	pop edx
@@ -147383,10 +147383,10 @@ loc_471D6B:
 	cmp ebx, edx
 	jnz loc_471DBA
 	call handleReplayControls
-	cmp dword [dword_5227A4], 4
+	cmp dword [replayButtonDelay], 4
 	jnz loc_471DBA
 	mov eax, dword [replayExitButton]
-	mov dword [dword_5227A4], edx
+	mov dword [replayButtonDelay], edx
 	mov dword [raceOver], eax
 	cmp edx, eax
 	jz loc_471F5B
@@ -147512,7 +147512,7 @@ loc_471F06:
 	mov eax, 19h
 	mov edx, ebx
 	call isActionPressed
-	mov dword [dword_5128CC], eax
+	mov dword [secondPlayerLookingBack], eax
 
 loc_471F30:
 	cmp ebp, dword [playMode]
@@ -149735,7 +149735,7 @@ loc_4738B2:
 	add edx, 80h
 	xor ah, ah
 	inc ebx
-	mov byte byte_541F24[edx], ah
+	mov byte queuedInputsEnd[edx], ah
 	cmp ebx, ebp
 	jl loc_4738B2
 
@@ -150045,10 +150045,10 @@ loc_473BC5:
 
 loc_473BDA:
 	add eax, 4
-	mov byte byte_540FA1[eax], bl
-	mov byte byte_540FA2[eax], bl
+	mov byte maxClientInputLeadByteOne[eax], bl
+	mov byte maxClientInputLeadByteTwo[eax], bl
 	inc ecx
-	mov byte byte_540FA3[eax], bl
+	mov byte maxClientInputLeadByteThree[eax], bl
 	inc edx
 	mov byte maxClientInputLead[eax], bl
 	cmp edx, 80h
@@ -150151,10 +150151,10 @@ loc_473D20:
 	call readUdffNumber
 	mov dword looseObjectSetups[ecx], eax
 	xor edi, edi
-	mov dword dword_5423F4[ecx], esi
-	mov dword dword_5423F8[ecx], edi
+	mov dword looseObjectCarKinds[ecx], esi
+	mov dword looseObjectAutomaticGears[ecx], edi
 	mov eax, edx
-	mov dword dword_5423FC[ecx], edi
+	mov dword looseObjectColours[ecx], edi
 	call readUdffNumber
 	mov dword looseObjectTrackPoints[ecx], eax
 	mov eax, edx
@@ -150936,13 +150936,13 @@ addParticle: ;SUBROUTINE
 	cmp ebp, 78h
 	jnz loc_474749
 	mov eax, 1
-	mov ecx, dword [dword_5425D8]
+	mov ecx, dword [particleUpdatesLeft]
 	cmp ebp, eax
 	jle loc_4746C0
 	mov edx, 5Ch
 
 loc_4746AA:
-	mov edi, dword dword_5425D8[edx]
+	mov edi, dword particleUpdatesLeft[edx]
 	cmp ecx, edi
 	jle loc_4746B8
 	mov ecx, edi
@@ -151493,14 +151493,14 @@ loc_474CC0:
 
 loc_474CD3:
 	sub eax, 10h
-	mov esi, dword dword_545110[eax]
-	mov edx, dword dword_545114[eax]
-	mov dword dword_545120[eax], esi
-	mov dword dword_545124[eax], edx
-	mov ebx, dword dword_545118[eax]
-	mov ecx, dword dword_54511C[eax]
-	mov dword dword_545128[eax], ebx
-	mov dword dword_54512C[eax], ecx
+	mov esi, dword standingsSecondCar[eax]
+	mov edx, dword standingsSecondProgress[eax]
+	mov dword standingsThirdCar[eax], esi
+	mov dword standingsThirdProgress[eax], edx
+	mov ebx, dword standingsSecondStep[eax]
+	mov ecx, dword standingsSecondIsPlayer[eax]
+	mov dword standingsThirdStep[eax], ebx
+	mov dword standingsThirdIsPlayer[eax], ecx
 	cmp eax, edi
 	jge loc_474CD3
 
@@ -151591,7 +151591,7 @@ getCarAhead: ;SUBROUTINE
 	cmp eax, 1
 	jle loc_474E26
 	shl eax, 4
-	mov eax, dword dword_5450E0[eax]
+	mov eax, dword lastParticleUnusedPart[eax]
 	mov eax, dword allCars[eax*4]
 	ret
 
@@ -151676,7 +151676,7 @@ loc_474EAF:
 	add eax, 10h
 	mov dword particleDriftAngle[eax], ecx ;The index starts at 10h, this is standingsProgress of a place
 	xor ebx, ebx
-	mov dword dword_5450F0[eax], edx ;The index starts at 10h, this is standingsCar of a place
+	mov dword lastParticleEnd[eax], edx ;The index starts at 10h, this is standingsCar of a place
 	mov dword particleCount[eax], ebx ;The index starts at 10h, this is standingsStep of a place, not particleCount
 	mov dword lastParticleStep[eax], ebx ;The index starts at 10h, this is the fourth field of a place in the standings
 	cmp eax, 0C0h
@@ -151771,28 +151771,28 @@ loc_474FAB:
 	ret
 
 loc_474FB8:
-	cmp ecx, dword dword_511DA0[edx]
+	cmp ecx, dword catchUpDistanceTwo[edx]
 	jge loc_474FCE
 	mov edx, dword catchUpFactors[edx]
 	mov [eax+218h], edx
 	jmp loc_474FA3
 
 loc_474FCE:
-	cmp ecx, dword dword_511DA4[edx]
+	cmp ecx, dword catchUpDistanceThree[edx]
 	jge loc_474FE4
-	mov edx, dword dword_511DB0[edx]
+	mov edx, dword catchUpFactorTwo[edx]
 	mov [eax+218h], edx
 	jmp loc_474FA3
 
 loc_474FE4:
-	cmp ecx, dword dword_511DA8[edx]
+	cmp ecx, dword catchUpDistanceFour[edx]
 	jge loc_474FFA
-	mov edx, dword dword_511DB4[edx]
+	mov edx, dword catchUpFactorThree[edx]
 	mov [eax+218h], edx
 	jmp loc_474FA3
 
 loc_474FFA:
-	mov edx, dword dword_511DB8[edx]
+	mov edx, dword catchUpFactorFour[edx]
 	mov [eax+218h], edx
 	jmp loc_474FA3
 ;updatePositionsAndCatchUp endp
@@ -152261,7 +152261,7 @@ loc_47548B:
 	mov eax, [ebp+90h]
 	cmp dword [eax], 0
 	jz loc_4754A5
-	cmp dword [dword_4D9288], 0
+	cmp dword [drawShinyPartsOnly], 0
 	jz loc_4754BD
 	cmp byte [eax+20h], 0
 	jnz loc_4754BD
@@ -152305,13 +152305,13 @@ loc_4754D2:
 	call multiplyMatrices
 	mov eax, [ebp+90h]
 	mov eax, [eax+20h]
-	mov edx, dword [dword_4D9280]
+	mov edx, dword [unusedPartListSwitch]
 	sar eax, 10h
 	test edx, edx
 	jz loc_475538
 	cmp eax, 5
 	jge loc_475538
-	mov eax, dword dword_513608[eax*4]
+	mov eax, dword unusedPartListNumbers[eax*4]
 
 loc_475538:
 	mov edx, [esi+74h]
@@ -152838,7 +152838,7 @@ resetCarEffects: ;SUBROUTINE
 	mov edx, dword [stepCounter]
 	xor ebx, ebx
 	mov dword [risingSmokeStep], edx
-	mov dword [dword_545930], edx
+	mov dword [unusedEffectStep], edx
 	xor edi, edi
 
 loc_475B70:
@@ -152848,9 +152848,9 @@ loc_475B70:
 
 loc_475B77:
 	add eax, 4
-	mov dword dword_545628[eax], edx ;The index starts at 4, skidMarkSteps
-	mov dword dword_545828[eax], edi ;The index starts at 4, skidMarkActive
-	mov dword dword_545728[eax], edx ;The index starts at 4, carParticleSteps
+	mov dword skidMarkEndsLast[eax], edx ;The index starts at 4, skidMarkSteps
+	mov dword carParticleStepsLast[eax], edi ;The index starts at 4, skidMarkActive
+	mov dword skidMarkStepsLast[eax], edx ;The index starts at 4, carParticleSteps
 	cmp eax, ecx
 	jnz loc_475B77
 	inc ebx
@@ -153938,10 +153938,10 @@ loc_4765FC:
 	cmp ebp, 9
 	jz loc_476525
 	mov al, byte backwardsMusicParts[ebp*4]
-	mov byte [byte_4D5A04], al
+	mov byte [raceMusicPart], al
 	xor eax, eax
 	xor edx, edx
-	mov al, byte [byte_4D5A04]
+	mov al, byte [raceMusicPart]
 	call requestMusicPart
 	add esp, 104h
 	pop ebp
@@ -154500,25 +154500,25 @@ shutDownSoundLibrary: ;SUBROUTINE
 
 loc_49FD5F:
 	call stopAllSounds
-	cmp dword [dword_4DDA94], 0
+	cmp dword [soundShutdownHookOne], 0
 	jz loc_49FD73
-	call dword [dword_4DDA94]
+	call dword [soundShutdownHookOne]
 
 loc_49FD73:
-	cmp dword [dword_4DDA98], 0
+	cmp dword [soundShutdownHookTwo], 0
 	jz loc_49FD82
-	call dword [dword_4DDA98]
+	call dword [soundShutdownHookTwo]
 
 loc_49FD82:
-	cmp dword [dword_4DDA9C], 0
+	cmp dword [soundShutdownHookThree], 0
 	jz loc_49FD91
-	call dword [dword_4DDA9C]
+	call dword [soundShutdownHookThree]
 
 loc_49FD91:
-	cmp dword [dword_4DDA8C], 0
+	cmp dword [removeSoundBanksHook], 0
 	jz loc_49FDA5
 	mov eax, 0FFFFFFFFh
-	call dword [dword_4DDA8C]
+	call dword [removeSoundBanksHook]
 
 loc_49FDA5:
 	cmp dword [musicShutdownHook], 0
@@ -154646,7 +154646,7 @@ loc_476D9D:
 	mov eax, 0FFFFFFFFh
 	call getSoundDeviceAbilities
 	xor eax, eax
-	mov dword [dword_4D96B4], eax
+	mov dword [unreadSoundStartValue], eax
 	mov dword [use3dSound], eax
 	pop edi
 	pop esi
@@ -154713,7 +154713,7 @@ loc_476E4A:
 	call setResamplerChoiceOffset
 	call setUpTunnelEcho
 	xor eax, eax
-	mov dword [dword_4D96B4], eax
+	mov dword [unreadSoundStartValue], eax
 	mov dword [use3dSound], eax
 
 loc_476E60:
@@ -155223,7 +155223,7 @@ loc_477423:
 	and ecx, 0Fh
 	mov [esi+614h], eax
 	lea eax, 0[ecx*4]
-	add ebp, dword_545944
+	add ebp, carPaletteColours
 	sub eax, ecx
 	shl edx, 2
 	mov dword [texturePalette], ebp
@@ -155483,7 +155483,7 @@ nullsub_56: ;SUBROUTINE
 	ret
 ;nullsub_56 endp
 
-dword_477780: times 8 dd 0
+emptyJoystickAxisAddresses: times 8 dd 0 ;Zeros: readJoystickAxis copies the first 6 as the result addresses of the axes for readJoystick (0 = not wanted) and then fills in the one of its axis
 
 ;Reads a control of kind 0, to which nothing is bound: returns 0
 readNullControl: ;SUBROUTINE
@@ -155894,7 +155894,7 @@ readJoystickAxis: ;SUBROUTINE
 	sub esp, 1Ch
 	mov ecx, 6
 	mov edi, esp
-	mov esi, dword_477780
+	mov esi, emptyJoystickAxisAddresses
 	rep movsd
 	xor ecx, ecx
 	mov [esp+18h], ecx
@@ -157842,7 +157842,7 @@ loc_47908A:
 	call stopVibration
 	xor ecx, ecx
 	call stopSpringForce
-	mov dword [dword_5579E4], ecx
+	mov dword [unreadForceResetValue], ecx
 	mov dword [nextJoltTick], ecx
 	pop ecx
 	ret
@@ -158210,15 +158210,15 @@ loc_479433:
 ;setUpForceFeedback endp
 
 startLightColors: dd 0FFA42626h, 0FFE30000h, 0FFFFFF30h, 0FF00F70Dh ;Four ARGB colours, one is chosen by the state of the start light
-dword_479460: dd 3F1F0000h
+startLightTextureX: dd 3F1F0000h ;x in the texture for the four corners of a start light, floats: 159/256, 209/256, 209/256, 159/256
 	times 2 dd 3F510000h
 	dd 3F1F0000h
-dword_479470: times 2 dd 3F020000h
+startLightTextureY: times 2 dd 3F020000h ;y in the texture for the four corners of a start light, floats: 130/256, 130/256, 180/256, 180/256
 	times 2 dd 3F340000h
-dword_479480: dd 0Dh, 0Bh, 0Fh, 11h
-dword_479490: dd 0Ch, 0Ah, 0Eh, 10h
-dword_4794A0: dd 1Bh, 1Ch, 1Dh, 1Eh, 1Fh, 20h, 21h, 22h, 23h
-dword_4794C4: dd 12h, 13h, 14h, 15h, 16h, 17h, 18h, 19h, 1Ah
+replaySpeedSelectedPictures: dd 0Dh, 0Bh, 0Fh, 11h ;Numbers in replayPanelPictures by replaySpeed: picture of the speed button while it is the selected one
+replaySpeedPlainPictures: dd 0Ch, 0Ah, 0Eh, 10h ;Numbers in replayPanelPictures by replaySpeed: picture of the speed button while another one is selected
+replayCameraSelectedPictures: dd 1Bh, 1Ch, 1Dh, 1Eh, 1Fh, 20h, 21h, 22h, 23h ;Numbers in replayPanelPictures by replayCameraChoice: picture of the camera button while it is the selected one
+replayCameraPlainPictures: dd 12h, 13h, 14h, 15h, 16h, 17h, 18h, 19h, 1Ah ;Numbers in replayPanelPictures by replayCameraChoice: picture of the camera button while another one is selected
 	times 2 dd 0
 off_4794F0: dd loc_479592
 	dd loc_479642
@@ -158239,24 +158239,24 @@ buildReplayControls: ;SUBROUTINE
 	sub esp, 70h
 	mov ebp, esi
 	lea edi, [esp+58h]
-	mov esi, dword_479480
+	mov esi, replaySpeedSelectedPictures
 	movsd
 	movsd
 	movsd
 	movsd
 	lea edi, [esp+48h]
-	mov esi, dword_479490
+	mov esi, replaySpeedPlainPictures
 	movsd
 	movsd
 	movsd
 	movsd
 	mov ecx, 9
 	lea edi, [esp+24h]
-	mov esi, dword_4794A0
+	mov esi, replayCameraSelectedPictures
 	rep movsd
 	mov ecx, 9
 	mov edi, esp
-	mov esi, dword_4794C4
+	mov esi, replayCameraPlainPictures
 	xor ebx, ebx
 	xor edx, edx
 	rep movsd
@@ -158271,7 +158271,7 @@ loc_47956B:
 	mov edx, dword [replayButton]
 	cmp esi, edx
 	jnz loc_479791
-	mov ebx, dword [dword_5227A4]
+	mov ebx, dword [replayButtonDelay]
 	test ebx, ebx
 	jz loc_4796C8
 	cmp edx, 3
@@ -158534,24 +158534,24 @@ loc_47985F:
 	mov dword [eax+20h], hudTexture
 	lea eax, 0[edx*4]
 	sub eax, edx
-	mov edx, dword dword_4D9958[eax*8]
+	mov edx, dword replayPanelPictureX[eax*8]
 	mov ecx, [esp]
 	add edx, esi
 	mov [ecx+8], edx
-	mov edx, dword dword_4D995C[eax*8]
+	mov edx, dword replayPanelPictureY[eax*8]
 	mov ecx, [esp]
 	add edx, ebx
 	mov [ecx+0Ch], edx
 	mov edx, [esp]
-	mov ecx, dword dword_4D9950[eax*8]
+	mov ecx, dword replayPanelPictureWidth[eax*8]
 	mov [edx+10h], ecx
 	mov edx, [esp]
-	mov ecx, dword dword_4D9954[eax*8]
+	mov ecx, dword replayPanelPictureHeight[eax*8]
 	mov [edx+14h], ecx
 	mov edx, [esp]
 	mov ecx, dword replayPanelPictures[eax*8]
 	mov [edx+18h], ecx
-	mov edx, dword dword_4D994C[eax*8]
+	mov edx, dword replayPanelPictureTextureY[eax*8]
 	mov eax, [esp]
 	mov [eax+1Ch], edx
 	add esp, 4
@@ -158658,10 +158658,10 @@ loc_479A00:
 	add eax, [esp+30h]
 
 loc_479A26:
-	mov ebx, dword_4DA114
+	mov ebx, mapTrackLineOffsetsX
 	mov [esp+18h], eax
 	xor edx, edx
-	mov eax, dword_4DA118
+	mov eax, mapTrackLineOffsetsY
 
 loc_479A36:
 	mov edi, [esp+14h]
@@ -158718,8 +158718,8 @@ loc_479AB0:
 	add eax, [esp+30h]
 
 loc_479AD3:
-	mov edx, dword_4DA114
-	mov ebx, dword_4DA118
+	mov edx, mapTrackLineOffsetsX
+	mov ebx, mapTrackLineOffsetsY
 	mov [esp+8], eax
 	xor eax, eax
 
@@ -158736,8 +158736,8 @@ loc_479AE3:
 	mov [ecx-6], di
 	cmp eax, 4
 	jl loc_479AE3
-	mov ebx, dword_4DA118
-	mov edx, dword_4DA114
+	mov ebx, mapTrackLineOffsetsY
+	mov edx, mapTrackLineOffsetsX
 	xor eax, eax
 
 loc_479B11:
@@ -158791,8 +158791,8 @@ loc_479B8F:
 	add eax, [esp+30h]
 
 loc_479BB2:
-	mov ebx, dword_4DA114
-	mov edx, dword_4DA118
+	mov ebx, mapTrackLineOffsetsX
+	mov edx, mapTrackLineOffsetsY
 	mov [esp+8], eax
 	xor eax, eax
 
@@ -158911,7 +158911,7 @@ loc_479D0B:
 	add eax, [esp+8]
 
 loc_479D25:
-	mov edx, dword_560C4C
+	mov edx, mapStartLine
 	mov edi, [esp+0Ch]
 	mov esi, esp
 	mov [ecx+0Eh], ax
@@ -159071,17 +159071,17 @@ loc_479EDA:
 	mov ebp, 1Eh
 	mov dword mapCarSprites[eax], esi
 	mov esi, dword rankedCars[edx]
-	mov dword dword_55BF64[eax], ebp
+	mov dword mapCarSpriteType[eax], ebp
 	test byte [esi+1F4h], 4
 	jz loc_479FDF
 	mov edi, 9
 
 loc_479F10:
-	mov dword dword_55BF74[eax], edi
-	mov dword dword_55BF70[eax], edi
+	mov dword mapCarSpriteHeight[eax], edi
+	mov dword mapCarSpriteWidth[eax], edi
 	mov esi, [esi+60Ch]
 	mov esi, dword mapCarColors[esi*4]
-	mov dword dword_55BF84[eax], esi
+	mov dword mapCarSpriteColor[eax], esi
 	mov eax, dword rankedCars[edx]
 	mov edi, [eax+9Ch]
 	mov esi, [esp+20h]
@@ -159103,12 +159103,12 @@ loc_479F10:
 	imul eax, [esp+2Ch]
 	add edi, eax
 	imul eax, ebx, 28h
-	mov dword dword_55BF80[eax], hudTexture
+	mov dword mapCarSpriteTexture[eax], hudTexture
 	xor ebp, ebp
-	mov dword dword_55BF78[eax], ebp
+	mov dword mapCarSpriteTextureX[eax], ebp
 	mov ebp, 2Ch
 	sar esi, 10h
-	mov dword dword_55BF7C[eax], ebp
+	mov dword mapCarSpriteTextureY[eax], ebp
 	mov eax, [esp+18h]
 	sar edi, 10h
 	test eax, eax
@@ -159119,14 +159119,14 @@ loc_479F10:
 
 loc_479FB1:
 	imul eax, ebx, 28h
-	mov dword dword_55BF68[eax], esi
+	mov dword mapCarSpriteX[eax], esi
 	cmp dword [trackBackwards], 0
 	jz loc_479FEE
 	lea eax, [edi+40h]
 
 loc_479FC6:
 	imul esi, ebx, 28h
-	mov dword dword_55BF6C[esi], eax
+	mov dword mapCarSpriteY[esi], eax
 	cmp ebx, 77h
 	jl loc_479FFA
 	xor ebx, ebx
@@ -159167,24 +159167,24 @@ loc_47A011:
 	mov ecx, hudTexture
 	mov dword mapCarSprites[edx*8], edi
 	mov ebp, 1Eh
-	mov dword dword_55BF80[edx*8], ecx
+	mov dword mapCarSpriteTexture[edx*8], ecx
 	mov ecx, [esp+0Ch]
-	mov dword dword_55BF64[edx*8], ebp
+	mov dword mapCarSpriteType[edx*8], ebp
 	sub ecx, 4
 	mov esi, 9
-	mov dword dword_55BF68[edx*8], ecx
+	mov dword mapCarSpriteX[edx*8], ecx
 	mov ecx, [esp+10h]
-	mov dword dword_55BF70[edx*8], esi
+	mov dword mapCarSpriteWidth[edx*8], esi
 	sub ecx, 4
-	mov dword dword_55BF6C[edx*8], ecx
-	mov dword dword_55BF7C[edx*8], 2Ch
+	mov dword mapCarSpriteY[edx*8], ecx
+	mov dword mapCarSpriteTextureY[edx*8], 2Ch
 	mov ecx, [esp+28h]
-	mov dword dword_55BF74[edx*8], esi
+	mov dword mapCarSpriteHeight[edx*8], esi
 	mov ecx, dword rankedCars[ecx*4]
-	mov dword dword_55BF78[edx*8], edi
+	mov dword mapCarSpriteTextureX[edx*8], edi
 	mov ecx, [ecx+60Ch]
 	mov ecx, dword mapCarColors[ecx*4]
-	mov dword dword_55BF84[edx*8], ecx
+	mov dword mapCarSpriteColor[edx*8], ecx
 	cmp ebx, 77h
 	jl loc_47A0A2
 	xor eax, eax
@@ -159299,7 +159299,7 @@ buildMapPanel: ;SUBROUTINE
 	sub esp, 18h
 	mov ebp, esi
 	mov edi, esp
-	push dword_557D14
+	push mapPanelClipWindow
 	mov ecx, 87h
 	mov esi, mapBackground
 	mov ebx, 6Ch
@@ -159322,7 +159322,7 @@ buildMapPanel: ;SUBROUTINE
 	lea esi, [esp+18h]
 	mov ebx, 61h
 	call joinDrawLists
-	push dword_557D00
+	push mapContentClipWindow
 	lea esi, [esp+14h]
 	mov eax, edx
 	call buildClipWindow
@@ -159471,9 +159471,9 @@ loc_47A368:
 	cmp eax, 27ECh
 	jnz loc_47A368
 	xor edi, edi
-	mov esi, dword_560C4C
-	mov dword [dword_560C4C], edi
-	mov dword [dword_560C38], esi
+	mov esi, mapStartLine
+	mov dword [mapStartLine], edi
+	mov dword [lastMapTrackLine], esi
 	add esp, 14h
 	pop ebp
 	pop edi
@@ -161479,7 +161479,7 @@ drawStartLight: ;SUBROUTINE
 	movsd
 	mov [esp+80h], ecx
 	lea edi, [esp+0C0h]
-	mov esi, dword_479460
+	mov esi, startLightTextureX
 	mov [esp+88h], ecx
 	mov [esp+90h], ecx
 	movsd
@@ -161488,7 +161488,7 @@ drawStartLight: ;SUBROUTINE
 	movsd
 	mov [esp+94h], ecx
 	lea edi, [esp+0A0h]
-	mov esi, dword_479470
+	mov esi, startLightTextureY
 	mov [esp+9Ch], ecx
 	mov [esp+0D4h], edx
 	movsd
@@ -163161,8 +163161,8 @@ loc_47CD51:
 
 loc_47CD58:
 	inc eax
-	mov byte byte_5579F7[eax], bl
-	mov byte (dword_5579E4+3)[eax], bl
+	mov byte hudNumberTextOneEnd[eax], bl
+	mov byte (unreadForceResetValue+3)[eax], bl
 	cmp eax, edx
 	jnz loc_47CD58
 	inc ecx
@@ -165178,7 +165178,7 @@ loc_47E595:
 
 loc_47E5A8:
 	mov dword [abortSourceLine], 2E6h
-	mov eax, dword [word_513456]
+	mov eax, dword [eighthPlayerDropState]
 	sar eax, 10h
 	push eax
 	mov esi, dword [localRacer]
@@ -169733,11 +169733,11 @@ loc_48255C:
 	mov edx, 38h
 	mov eax, currentDrawBuffer
 	call clearMemory
-	mov al, byte [byte_4DB294]
+	mov al, byte [screenDrawBufferBits]
 	mov byte [drawBitsPerPixel], al
-	mov al, byte [byte_4DB295]
+	mov al, byte [screenDrawBufferPixelType]
 	mov byte [drawPixelType], al
-	mov al, byte [byte_4DB296]
+	mov al, byte [screenDrawBufferNumber]
 	mov byte [drawBufferNumber], al
 	mov eax, dword [screenDrawBufferColumns]
 	mov dword [currentDrawBufferColumns], eax
@@ -169969,7 +169969,7 @@ loc_482785:
 	inc eax
 	sar ecx, 8
 	add edx, ebx
-	mov byte byte_5635E3[eax], cl
+	mov byte opacityTableBase[eax], cl
 	cmp eax, 100h
 	jl loc_482785
 	mov dword [opacityTableValue], esi
@@ -171526,7 +171526,7 @@ loc_4837ED:
 	jle loc_483839
 	mov eax, ebx
 	sar eax, 10h
-	add dword [dword_5637D4], eax
+	add dword [unreadTimeInPcTicks], eax
 	and ebx, 0FFFFh
 
 loc_483839:
@@ -171662,7 +171662,7 @@ clearTimerCallbacks: ;SUBROUTINE
 loc_483963:
 	add eax, 4
 	xor edx, edx
-	mov dword dword_56377C[eax], edx
+	mov dword timerCallbacksBase[eax], edx
 	cmp eax, 20h
 	jnz loc_483963
 	pop edx
@@ -171750,7 +171750,7 @@ loc_483AEC:
 loc_483B05:
 	add eax, 4
 	mov edx, dword timerCallbacks[eax]
-	mov dword dword_56377C[eax], edx
+	mov dword timerCallbacksBase[eax], edx
 	cmp eax, 1Ch
 	jl loc_483B05
 
@@ -171842,7 +171842,7 @@ loc_483C32:
 	mov dword [timerPeriod], eax
 	mov dword [tickCount], edx
 	push 8 ; cbtc
-	mov dword [dword_5637D4], edx
+	mov dword [unreadTimeInPcTicks], edx
 	lea eax, [esp+4]
 	push eax ; ptc
 	call timeGetDevCaps_wrap
@@ -171978,11 +171978,11 @@ addPeriodicTask: ;SUBROUTINE
 	mov esi, eax
 	mov [esp], edx
 	mov edi, ebx
-	mov ebx, dword [dword_4DB1C0]
+	mov ebx, dword [periodicTaskAddDepth]
 	mov ecx, 0FFFFFFFFh
 	lea edx, [ebx+1]
 	xor eax, eax
-	mov dword [dword_4DB1C0], edx
+	mov dword [periodicTaskAddDepth], edx
 	xor edx, edx
 
 loc_483DF6:
@@ -172000,7 +172000,7 @@ loc_483E02:
 	jl loc_483DF6
 	cmp ecx, 0FFFFFFFFh
 	jnz loc_483E2E
-	dec dword [dword_4DB1C0]
+	dec dword [periodicTaskAddDepth]
 	add esp, 4
 	pop ebp
 	pop edi
@@ -172022,12 +172022,12 @@ loc_483E2E:
 	shl ecx, 4
 	mov eax, [esp]
 	mov dword periodicTasks[ecx], esi
-	mov dword dword_5637FC[ecx], eax
+	mov dword periodicTaskPeriod[ecx], eax
 	add edi, dword [totalTicks]
 	xor edx, edx
-	mov dword dword_563800[ecx], edi
-	mov dword dword_563804[ecx], edx
-	dec dword [dword_4DB1C0]
+	mov dword periodicTaskNextTick[ecx], edi
+	mov dword periodicTaskRunning[ecx], edx
+	dec dword [periodicTaskAddDepth]
 	add esp, 4
 	pop ebp
 	pop edi
@@ -172103,23 +172103,23 @@ loc_483ED7:
 	test ebx, ebx
 	jz loc_483F30
 	mov eax, dword [totalTicks]
-	cmp eax, dword dword_563800[ecx]
+	cmp eax, dword periodicTaskNextTick[ecx]
 	jl loc_483F30
-	cmp dword dword_563804[ecx], 0
+	cmp dword periodicTaskRunning[ecx], 0
 	jnz loc_483F30
-	mov dword dword_563804[ecx], 1
+	mov dword periodicTaskRunning[ecx], 1
 	mov edx, dword [totalTicks]
-	mov ebp, dword dword_563800[ecx]
+	mov ebp, dword periodicTaskNextTick[ecx]
 	mov eax, edi
 	sub edx, ebp
 	call ebx
 	or esi, eax
 	mov eax, dword [totalTicks]
-	mov edx, dword dword_5637FC[ecx]
+	mov edx, dword periodicTaskPeriod[ecx]
 	xor ebx, ebx
 	add eax, edx
-	mov dword dword_563804[ecx], ebx
-	mov dword dword_563800[ecx], eax
+	mov dword periodicTaskRunning[ecx], ebx
+	mov dword periodicTaskNextTick[ecx], eax
 
 loc_483F30:
 	add ecx, 10h
@@ -175089,7 +175089,7 @@ loc_4863BA:
 	jl loc_4863F0
 	mov edx, removeSoundBank
 	mov [esi], ecx
-	mov dword [dword_4DDA8C], edx
+	mov dword [removeSoundBanksHook], edx
 	pop ebp
 	pop edi
 	pop esi
@@ -176029,7 +176029,7 @@ loc_486C86:
 	mov ecx, dword drawPalette[ebp*4]
 	mov [esp+400h], ecx
 	xor ecx, ecx
-	mov dword [dword_4DB564], ecx
+	mov dword [keyedRowRoutine], ecx
 	mov dword drawPalette[ebp*4], ecx
 	cmp edx, 8
 	jnz loc_486CD5
@@ -176041,8 +176041,8 @@ loc_486C86:
 	call getShapePaletteAlpha565
 	mov edx, drawKeyedRow8To16Bit
 	mov dword [keyedRowPalette], eax
-	mov dword [dword_4DB56C], ecx
-	mov dword [dword_4DB564], edx
+	mov dword [keyedRowShapeType], ecx
+	mov dword [keyedRowRoutine], edx
 
 loc_486CD5:
 	mov ecx, keyedPixelRowRoutines
@@ -176051,7 +176051,7 @@ loc_486CD5:
 	call blitShape
 	xor ebx, ebx
 	mov eax, [esp+400h]
-	mov dword [dword_4DB56C], ebx
+	mov dword [keyedRowShapeType], ebx
 	mov dword drawPalette[ebp*4], eax
 	add esp, 404h
 	pop ebp
@@ -176124,7 +176124,7 @@ loc_486DBB:
 	ret
 
 loc_486DBE:
-	cmp byte [byte_4DB311], 0
+	cmp byte [controlKeyState], 0
 	jz loc_486DE5
 	cmp dword [controlEscapeQuits], 0
 	jz loc_486DD5
@@ -176132,30 +176132,30 @@ loc_486DBE:
 	jz loc_486DDC
 
 loc_486DD5:
-	mov ecx, byte_4DB485
+	mov ecx, controlKeyCodes
 	jmp loc_486D9D
 
 loc_486DDC:
 	jmp ExitProcess0
 
 loc_486DE5:
-	cmp byte [byte_4DB31E], 0
+	cmp byte [leftShiftKeyState], 0
 	jz loc_486DF5
 
 loc_486DEE:
-	mov ecx, byte_4DB3CF
+	mov ecx, shiftedKeyCodes
 	jmp loc_486D9D
 
 loc_486DF5:
-	cmp byte [byte_4DB32A], 0
+	cmp byte [rightShiftKeyState], 0
 	jnz loc_486DEE
 	cmp dword [capsLockOn], 0
 	jz loc_486E0E
-	mov ecx, byte_4DB42A
+	mov ecx, capsLockKeyCodes
 	jmp loc_486D9D
 
 loc_486E0E:
-	mov ecx, byte_4DB374
+	mov ecx, plainKeyCodes
 	jmp loc_486D9D
 
 loc_486E15:
@@ -176422,12 +176422,12 @@ selectFont: ;SUBROUTINE
 	mov esi, 1
 	mov dword [fontOriginY], eax
 	mov eax, [edx+0Fh]
-	mov dword [dword_4DD768], edx
+	mov dword [currentFontFile], edx
 	sar eax, 18h
 	xor edi, edi
 	mov dword [fontLineHeightPartOne], eax
 	mov eax, [edx+10h]
-	mov dword [dword_4DD764], ebx
+	mov dword [unusedFontNumber], ebx
 	sar eax, 18h
 	mov dword [fontBlendingOn], esi
 	mov dword [fontLineHeightPartTwo], eax
@@ -176439,7 +176439,7 @@ selectFont: ;SUBROUTINE
 	mov eax, ebx
 	mov dword [fontLineHeight], ebx
 	xor eax, ebx
-	mov dword [dword_4DD710], ebx
+	mov dword [unusedFontLineHeight], ebx
 	mov ax, [edx+0Ah]
 	mov ebx, edx
 	mov dword [fontCharacterCount], eax
@@ -177016,11 +177016,11 @@ loc_4876DA:
 	call openFileHandle
 	test eax, eax
 	jz loc_4876CD
-	mov ebx, dword [dword_4DB600]
-	mov edx, dword [dword_4DB5F4]
+	mov ebx, dword [fallbackArchiveReadSize]
+	mov edx, dword [fallbackArchiveBuffer]
 	mov eax, [esi]
 	call readFromFileHandle
-	mov dword [dword_4DB600], eax
+	mov dword [fallbackArchiveReadSize], eax
 	test eax, eax
 	jnz loc_48772A
 
@@ -177040,7 +177040,7 @@ loc_48770C:
 
 loc_48772A:
 	mov edx, [esp+8]
-	mov eax, dword [dword_4DB5F4]
+	mov eax, dword [fallbackArchiveBuffer]
 	call dword [fileFinderHook]
 	mov [ebp+0], eax
 	test eax, eax
@@ -179708,7 +179708,7 @@ loc_48985A:
 	sub eax, edx
 	shl eax, 5
 	xor ebx, ebx
-	mov bl, byte byte_59BFEB[eax]
+	mov bl, byte voiceSoundGroups[eax]
 	test ebx, ebx
 	jz loc_4898BB
 	mov ecx, soundVoices
@@ -181480,7 +181480,7 @@ loc_48B8AD:
 	mov al, [ebp+14h]
 	push eax
 	xor eax, eax
-	mov al, byte [byte_4DBAF0]
+	mov al, byte [packetLogSeparator]
 	push eax
 	mov eax, [esi]
 	push eax
@@ -181522,7 +181522,7 @@ loc_48B913:
 	jmp loc_48B874
 
 loc_48B91B:
-	mov eax, dword_4CFEB8
+	mov eax, emptyPacketLogText
 	jmp loc_48B88E
 
 loc_48B925:
@@ -192925,7 +192925,7 @@ loc_496B93:
 	mov cl, [esp+eax]
 	mov eax, edx
 	and eax, 7
-	mov al, byte byte_4D1FA4[eax]
+	mov al, byte bitMasks[eax]
 	and eax, 0FFh
 	test ecx, eax
 	jz loc_496BBA
@@ -192949,7 +192949,7 @@ loc_496BC2:
 	mov cl, [esp+ecx]
 	and eax, 7
 	and ecx, 0FFh
-	mov al, byte byte_4D1FA4[eax]
+	mov al, byte bitMasks[eax]
 	and eax, 0FFh
 	test ecx, eax
 	jz loc_496BF1
@@ -197217,7 +197217,7 @@ loc_49C128:
 	xor eax, eax
 	div ebx
 	inc eax
-	mov dword dword_56FD7C[ecx], eax
+	mov dword unusedReciprocalsBase[ecx], eax
 	cmp ecx, 1000h
 	jnz loc_49C128
 	inc dword [unusedReciprocalsFilled]
@@ -199053,9 +199053,9 @@ startMusicMap: ;SUBROUTINE
 
 loc_49DE9D:
 	add eax, 4
-	mov word word_4DD444[eax], dx
+	mov word waitingMusicPartBase[eax], dx
 	xor ebx, ebx
-	mov word word_4DD446[eax], bx
+	mov word musicPartReplaceBase[eax], bx
 	cmp eax, 8
 	jnz loc_49DE9D
 	push edi
@@ -200838,7 +200838,7 @@ clearSoundState: ;SUBROUTINE
 loc_49FDEB:
 	add eax, 60h
 	xor dl, dl
-	mov byte dword_59BF5C[eax], dl
+	mov byte tickRoutinesBase[eax], dl
 	cmp eax, 600h
 	jnz loc_49FDEB
 	xor eax, eax
@@ -202280,7 +202280,7 @@ loc_4A12EB:
 	add esi, ebx
 	add ecx, eax
 	add edx, ebp
-	mov ebx, dword [dword_4DABE0]
+	mov ebx, dword [lockedBlitPixelLimit]
 	mov [esp+3Ch], edx
 	cmp edx, ebx
 	jg loc_4A144D
@@ -202833,7 +202833,7 @@ loc_4A3FA7:
 loc_4A3FC0:
 	add eax, 4
 	mov edx, dword tickRoutines[eax]
-	mov dword dword_59BF5C[eax], edx
+	mov dword tickRoutinesBase[eax], edx
 	cmp eax, 1Ch
 	jl loc_4A3FC0
 
@@ -207370,7 +207370,7 @@ loc_4A711A:
 loc_4A7128:
 	add eax, 0DE4h
 	xor dl, dl
-	mov byte byte_5A09B8[eax], dl
+	mov byte decodeBufferPartThree[eax], dl
 	cmp eax, 0DE40h
 	jnz loc_4A7128
 	push 200h
@@ -212464,7 +212464,7 @@ loc_4AD93C:
 	sar eax, 3
 	and dl, 7
 	and edx, 0FFh
-	mov dl, byte byte_4D1FA4[edx]
+	mov dl, byte bitMasks[edx]
 	mov dh, [esi+eax]
 	or dh, dl
 	inc ecx
@@ -220372,7 +220372,7 @@ loc_4B79A2:
 	add eax, 4
 	shl esi, 8
 	add edx, 10000000h
-	mov dword dword_5B9860[eax], esi
+	mov dword adpcmMmxDeltasBase[eax], esi
 	cmp eax, edi
 	jnz loc_4B79A2
 	inc ebx
@@ -228940,7 +228940,7 @@ loc_4C418A:
 ;convert8BitSamplesToFloat endp
 
 ;	DInput data
-off_4C4B50: dd dword_4E2838
+off_4C4B50: dd xAxisGuid
 	dd 0
 	dd 0FFFF03h, 0
 	dd yAxisGuid
@@ -228957,14 +228957,14 @@ off_4C4B50: dd dword_4E2838
 	dd 0Fh, 80FFFF0Ch, 0
 mouseDataFormat: dd 18h, 10h, 2, 10h, 7 ;DirectInput data format (DIDATAFORMAT) of the mouse for SetDataFormat: size 18h, object size 10h, flags 2 (relative axes), 10h bytes of data, 7 objects, then the address of the object list off_4C4B50
 	dd off_4C4B50
-off_4C4BE0: dd dword_4E2838
+off_4C4BE0: dd xAxisGuid
 	dd 0
 	dd 80FFFF03h, 100h
 	dd yAxisGuid
 	dd 4, 80FFFF03h, 100h
 	dd zAxisGuid
 	dd 8, 80FFFF03h, 100h
-	dd dword_4E2888
+	dd rxAxisGuid
 	dd 0Ch, 80FFFF03h, 100h
 	dd ryAxisGuid
 	dd 10h, 80FFFF03h, 100h
@@ -229190,9 +229190,9 @@ aSswiss18_ffn: db '%sswiss18.ffn',0
 aSswiss36_ffn: db '%sswiss36.ffn',0
 aC: db '%c ',0
 	dd 0
-dbl_4C818C: dq 0.6
+dbl_4C818C: dq 0.6 ;verticalTextStepFactor: Factor on the line height of the font, gives the distance from one character to the next below it in drawVerticalText
 aScn04d_tga: db 'scn%04d.tga',0
-dword_4C81B8: dd 0
+defaultPhoneNumberText: dd 0 ;Empty string that setDefaultSettings copies over phoneNumber and phoneNumberName
 playerOneNameSuffix: dd 31h ;Text "1", put behind the default name of player one
 playerTwoNameSuffix: dd 32h ;Text "2", put behind the default name of player two
 aCNfs2seFront_0: db 'c:\nfs2se\frontend\common\Front.c',0
@@ -229379,8 +229379,8 @@ aSqrt: db 'sqrt',0
 asc_4C8780: db ':',0
 a____1: db '...',0
 aD_2: db '%d',0
-flt_4C878C: dd 10.0
-flt_4C8790: dd -1.0
+flt_4C878C: dd 10.0 ;brightnessDisplaySteps: Steps per 1.0 of screenBrightness in the number that drawMenuItems shows for the brightness: (screenBrightness - 1) * 10 + 1
+flt_4C8790: dd -1.0 ;brightnessDisplayOffset: Added to screenBrightness before brightnessDisplaySteps, so that the lowest brightness 1.0 is shown as 1
 aNetwork: db 'network',0
 aHismac: db 'hismac',0
 aHisfer: db 'hisfer',0
@@ -229710,7 +229710,7 @@ aOutOfMemoryReq: db 'Out of Memory, requested (%d)',0Ah,0
 aEdittext: db 'edittext',0
 a_num: db '*.num',0
 aSS_num: db '%s%s.num',0
-dword_4C9BA4: dd 0
+deletedPhoneNumberText: dd 0 ;Empty string that deletePhoneNumber copies over phoneNumber when the file of the number in use was deleted
 aSmouse_fsh: db '%smouse.fsh',0
 aPtr0: db 'ptr0',0
 aCNfs2seFron_10: db 'c:\nfs2se\frontend\pc\movilite.c',0
@@ -229773,10 +229773,10 @@ dbl_4C9E2C: dq 0.38 ;graphLeftPart: Left edge of the history graph as a part of 
 dbl_4C9E34: dq 144.0 ;graphTop: y of the upper edge of the history graph on the screen
 dbl_4C9E3C: dq 243.2 ;graphLeft: x of the left edge of the history graph on the screen
 aFilebufr: db 'filebufr',0
-flt_4C9E50: dd 2.3
-flt_4C9E6C: dd 0.1
-flt_4C9E70: dd 2.3
-flt_4C9E74: dd -0.1
+flt_4C9E50: dd 2.3 ;highestBrightness: applyBrightness: a higher screenBrightness is set to this value
+flt_4C9E6C: dd 0.1 ;brightnessStepUp: stepBrightness: added to screenBrightness to make the picture brighter
+flt_4C9E70: dd 2.3 ;brightnessWrapLimit: stepBrightness: above this screenBrightness goes back to 1.0
+flt_4C9E74: dd -0.1 ;brightnessStepDown: stepBrightness: added to screenBrightness to make the picture darker, below 1.0 it goes on with 2.3
 	dd 0
 	dd 40840000h, 0
 	dd 407E0000h, 0
@@ -229791,28 +229791,28 @@ flt_4C9EB4: dd 32.0 ;choiceTileSize: Width and height of a texture tile in drawC
 	dd 440F8000h, 43000000h
 flt_4C9EC0: dd 574.0 ;mainMenuPictureMiddleX: x of the vertical middle axis of the pictures beside the main menu items, around which they turn
 flt_4C9EC4: dd 128.0 ;mainMenuPictureHeight: Height of the pictures beside the main menu items, in pixels
-flt_4C9EC8: dd 134.0
-dbl_4C9ED0: dq 10.0
-flt_4C9ED8: dd 256.0
+flt_4C9EC8: dd 134.0 ;turningTitleMiddleOffset: drawTurningTitle: distance from the x handed over to the vertical middle axis of the title, around which it turns, in pixels
+dbl_4C9ED0: dq 10.0 ;turningTitleTopOffset: drawTurningTitle: distance from the y handed over to the upper edge of the title, in pixels
+flt_4C9ED8: dd 256.0 ;turningTitleHeight: Height of the title drawn by drawTurningTitle, in pixels
 aSswiss36a_ffn: db '%sswiss36a.ffn',0
 aSswiss18_ffn_0: db '%sswiss18.ffn',0
 dbl_4C9F00: dq -0.5 ;fontTexelShift: Half a texel back in the texture for menu font 12h: in x for the letter E, in y for the letters A to Z
 dbl_4C9F08: dq 0.5 ;fontTexelMiddle: Half a texel, added to the upper left place in the texture by drawMenuFontCharacter
-flt_4C9F10: dd 32.0
+flt_4C9F10: dd 32.0 ;screenTileSize: Width and height in pixels of the tiles in which drawDrawBufferToScreen draws the 640x480 picture
 aCNfs2seGame3_2: db 'c:\nfs2se\game\3rash\initgrf.c',0
 aInitgraphicsIn: db 'initgraphics - INITMEMMAN REQUIRED BEFORE INITGRAPHICS',0Ah,0
 dbl_4C9F6C: dq 0.5 ;plainImageTexelMiddle: Half a texel, added to the place in the texture by drawPlainImageRectangle
 dbl_4C9F74: dq 0.5 ;imageTexelMiddle: Half a texel, added to the place in the texture by drawImageRectangle
-flt_4CA018: dd 0.050000001
+flt_4CA018: dd 0.050000001 ;fogTableStepFactor: 1 / 20: the part of the density range between two of the 20 tables filled by buildFogTables
 aS3tr02d_hrz: db '%s3Tr%02d.hrz',0
 aCNfs2seGame3_1: db 'c:\nfs2se\game\3rash\hrzsku.c',0
 aGrngcoordtop: db 'gRngCoordTop',0
 aGrngcoordbotto: db 'gRngCoordBottom',0
 aSsky_fsh: db '%ssky.fsh',0
 aCldD: db 'CLD%d',0
-dbl_4CA214: dq 0.25
-dbl_4CA21C: dq 0.001
-dbl_4CA224: dq 0.0000152587890625
+dbl_4CA214: dq 0.25 ;cloudDomeQuarterTurn: setCloudPointHeight: 0.25 turns, the angle of the cosine at a distance of 1000 m from the middle
+dbl_4CA21C: dq 0.001 ;cloudDomeDistanceFactor: setCloudPointHeight: 1 / 1000, makes km of the distance to the middle in metres
+dbl_4CA224: dq 0.0000152587890625 ;cloudDomeFixedToFloat: 1 / 65536, makes floats of the 16.16 x and z of the points in buildCloudDome
 dbl_4CA22C: dq 0.0000152587890625 ;cloudMatrixScale: 1 / 65536, makes floats of the 16.16 matrix of the view
 dbl_4CA234: dq 65536.0 ;cloudPlaceScale: 65536, makes 16.16 numbers of the turned points of the clouds
 aPazD: db 'paz%d',0
@@ -229848,15 +229848,15 @@ aChr1: db 'chr1',0
 aChr0: db 'chr0',0
 aDrpD: db 'DRP%d',0
 aSplD: db 'SPL%d',0
-dbl_4CB7BC: dq 0.0000152587890625
-dbl_4CB7C4: dq 0.0000152587890625
-dbl_4CB7CC: dq 65536.0
-dbl_4CB7D4: dq 0.0000152587890625
-dbl_4CB7DC: dq 65536.0
-dbl_4CB7E4: dq 0.0000152587890625
-dbl_4CB7EC: dq 65536.0
-dbl_4CB7F4: dq 0.0000152587890625
-dbl_4CB7FC: dq 65536.0
+dbl_4CB7BC: dq 0.0000152587890625 ;matrixFixedToFloat: convertMatrixToFloat: 1 / 65536, makes floats of the 16.16 numbers of the matrix
+dbl_4CB7C4: dq 0.0000152587890625 ;insectFixedToFloat: drawInsects: 1 / 65536, makes floats of the 16.16 place of an insect
+dbl_4CB7CC: dq 65536.0 ;insectFloatToFixed: drawInsects: 65536, makes 16.16 numbers of the turned place of an insect
+dbl_4CB7D4: dq 0.0000152587890625 ;snowflakeFixedToFloat: drawSnowflakes: 1 / 65536, makes floats of the 16.16 place of a flake
+dbl_4CB7DC: dq 65536.0 ;snowflakeFloatToFixed: drawSnowflakes: 65536, makes 16.16 numbers of the turned place of a flake
+dbl_4CB7E4: dq 0.0000152587890625 ;lightStreakFixedToFloat: drawLightStreaks: 1 / 65536, makes floats of the 16.16 place of a streak
+dbl_4CB7EC: dq 65536.0 ;lightStreakFloatToFixed: drawLightStreaks: 65536, makes 16.16 numbers of the turned place of a streak
+dbl_4CB7F4: dq 0.0000152587890625 ;rainFixedToFloat: drawRain: 1 / 65536, makes floats of the 16.16 place of a drop
+dbl_4CB7FC: dq 65536.0 ;rainFloatToFixed: drawRain: 65536, makes 16.16 numbers of the turned place of a drop
 aTrafcfg_dat: db 'trafcfg.dat',0
 aAel1DDD: db 'AEL 1 (%d %d %d)',0
 aAel1cD: db 'AEL 1c (%d ',0
@@ -229867,7 +229867,7 @@ aAel2aD: db 'AEL 2a [%d]',0
 aAel3Purg: db 'AEL 3 purg ',0
 aAelXDD: db 'AEL X (%d %d)',0
 dbl_4CB98C: dq 4.0 ;blockingMetresPerPoint: 4.0, turns the longest distance for blocking a player from track points into metres
-dbl_4CB994: dq 65536.0
+dbl_4CB994: dq 65536.0 ;blockingMetresToFixed: 65536.0, turns the longest distance in metres at which scoreBlockingPlayer blocks a player into 16.16
 aAiPoaclXDDDDD: db 'AI-POACL X (%d) [%d] [%d %d %d] ',0
 aAiCaXDDD: db 'AI-CA X (%d) [%d %d]',0
 aAiAip1DDDDDDDD: db 'AI-AIP 1 (%d) [%d %d] [%d %d %d] [%d %d %d] [%d %d %d] [%d %d]',0
@@ -229983,9 +229983,9 @@ a0m_qfs: db '0m.qfs',0
 a0_qfs: db '0.qfs',0
 aPersist: db 'Persist',0
 aNfs2_loadfilea: db 'Nfs2_loadfileadr mem error: %s',0Ah,0
-flt_4CC48C: dd 0.0000025431316
+flt_4CC48C: dd 0.0000025431316 ;tracksideZoomPerDistance: 1 / (6 * 65536): makes the zoom of the trackside camera out of the distance to its target car (16.16 m). The zoom is 1 at 6 m and grows with the distance
 	dd 0
-dbl_4CC494: dq 1.34834
+dbl_4CC494: dq 1.34834 ;tracksideVerticalScaleFactor: Factor on projectionScaleY while the trackside camera zooms, the same as 1592Ch (16.16) for projectionFocalLengthY
 aS_dat: db '%s.dat',0
 aStrd: db 'STRD',0
 aPS: db 'p%s',0
@@ -229999,7 +229999,7 @@ aA_qfs: db 'a.qfs',0
 a_qfs: db '.qfs',0
 aCarobj: db 'carObj',0
 aScardata_viv: db '%scardata.viv',0
-dbl_4CC5C4: dq 6.0
+dbl_4CC5C4: dq 6.0 ;hueSectors: 6, a full circle of hue (256) has six sectors: convertHsvToRgb takes the number of the sector away from hue * 6 to get the place inside it
 aCol_opencolfil: db 'Col_OpenColFile: ERROR: collection file still open',0Ah,0
 aCol_opencolf_0: db 'Col_OpenColFile: ERROR: rc:%d',0Ah,0
 aColl: db 'COLL',0
@@ -230038,7 +230038,7 @@ aCNfs2seGameC_1: db 'c:\nfs2se\game\common\MinFront.c',0
 aFeDataStream: db 'FE Data Stream',0
 aCNfs2seGameC_9: db 'c:\nfs2se\game\common\newton.c',0
 aNewtonUriXDDDD: db 'NEWTON-URI X (%d) [%d %d %d]',0
-dbl_4CD820: dq 0.5
+dbl_4CD820: dq 0.5 ;sideAxisOnNormalLimit: 0.5: updateCarRoadAxes compares it with the size of the cosine between the side axis of a car and the road normal. That is a 16.16 number taken as a whole number, so every value but 0 is above the limit
 aNewtonAtlog1DD: db 'NEWTON-ATLOG 1 (%d) [%d %d] [%d %d %d] [%d %d %d] [%d %d %d]',0
 aNewtonAtlogXDD: db 'NEWTON-ATLOG X (%d ) [%d %d %d] [%d %d %d] [%d %d %d]',0
 aSfxtext_fsh: db '%sfxtext.fsh',0
@@ -230139,8 +230139,8 @@ aIntface: db 'Intface',0
 aJoycal_cfg: db 'JOYCAL.CFG',0
 aMicrosoft: db 'Microsoft',0
 aWater: db 0Ah,'>>>>>>Water<<<<<<<',0Ah,0
-dbl_4CE850: dq 1000000.0
-dbl_4CE858: dq 0.5
+dbl_4CE850: dq 1000000.0 ;microsecondsPerSecond: 1000000, divided by the vibration frequency: gives the period of the vibration effect in microseconds
+dbl_4CE858: dq 0.5 ;vibrationPeriodRounding: 0.5, added to the period of the vibration effect in microseconds before it is cut to a whole number
 aHud0: db 'hud0',0
 aHud2: db 'hud2',0
 aHud3: db 'hud3',0
@@ -230257,7 +230257,7 @@ aResize: db 'RESIZE',0
 aAttn: db 'ATTN',0
 asc_4CFE60: db '    ',0
 asc_4CFEB4: db 0Ah,0
-dword_4CFEB8: dd 0
+emptyPacketLogText: dd 0 ;Empty text that logPacket prints for an event without a text
 a08xC02x4_4s08x: db '%08x%c[%02x] %4.4s %08x %20s %4d bytes',0Ah,0
 aEagame_08x_04x: db 'EAGAME.%08x.%04x%04x.%02x%02x%02x%02x.%02x%02x%02x%02x',0
 aNetsrvr: db 'NETSRVR',0
@@ -230275,7 +230275,7 @@ aCdstream: db 'CDSTREAM',0
 aStream: db 'STREAM',0
 emptyFileName: dd 0 ;Empty text, given as file name by the requests of a chunk stream that go on in the open file
 aSeccdstream: db 'SECCDSTREAM',0
-dbl_4D07E8: dq -1.0
+dbl_4D07E8: dq -1.0 ;minusOne: -1.0, added by floor_ when the number is negative and has a fraction
 aDtoD: db '%dto%d',0
 aRowtbl: db 'rowtbl',0
 dbl_4D0D94: dq 6.283184714 ;twoPi: 2 * pi, turns into radians
@@ -230312,7 +230312,7 @@ dbl_4D1E80: dq 1.04 ;lowestPulseLevelRatio: Linear prediction: lowest ratio betw
 dbl_4D1E88: dq 0.25 ;reflectionFactorQuarter: Linear prediction: the reflection factors change to the new ones in 4 steps of a quarter
 dbl_4D1E90: dq 0.06666666666666667 ;repeatedPulseLevelStep: Linear prediction: 1/15, turns the 4 bit level of the repeated past pulses into 0 to 1
 dbl_4D1E98: dq 0.5 ;filledPulseLevelFactor: Linear prediction: the pulse level is halved when the skipped pulses are filled in by fillSkippedPulses
-byte_4D1FA4: db 1
+bitMasks: db 1 ;Mask of a bit in a byte by its number, 1 shifted left by 0 to 5, for the character sets of strtok_ and __setbits_. Both index it with 0 to 7, but it ends after 6 bytes: for the bits 6 and 7 they read cheatCarOne and cheatCarTwo
 	db 2, 4, 8
 	db 10h, 20h
 cheatCarOne: db 0 ;Car model from a cheat code that replaces the car of player one, with rushHourCheat those of the traffic too, 0 none
@@ -230360,7 +230360,7 @@ singlePlayerControls: dd controlSteerLeft ;Addresses of the ten control bindings
 	dd controlHorn
 menuRedrawRequested: dd 0 ;Not 0: the menu loops draw the next frame at once without waiting for a timer tick. 0 after every frame, nothing ever sets another value
 menuTexturesReady: dd 0 ;0: the next prepareMenuTextures frees all textures and creates those of the menus again
-dword_4D209C: dd 0
+slotCheatRefreshDue: dd 0 ;1 after the code SLOT was typed: runMainSubmenu then calls openMenu again in the menu of player one or two, which sets up the mouse areas for the changed items, and sets this back to 0
 menuTextOnCard: dd 0 ;1: menu text is drawn as textured quads, 0: into the draw buffer
 menuTextCardColor: dd 0 ;RGB color of the menu text that is drawn as quads
 nextJoystickKeyTick: dd 0 ;tickCount after which a joystick gives the next menu key
@@ -230513,14 +230513,14 @@ carHandlingBars: dd 9 ;Length of the handling bar in the graph of each car, 1 to
 carBrakingBars: dd 0Ch ;Length of the braking bar in the graph of each car, 1 to 0Ch, by car
 	dd 8, 5, 2, 0Bh, 4, 3, 0Ah, 7, 6, 9, 1
 	times 3 dd 0
-dword_4D2420: dd 0
+unusedSubmenuMark: dd 0 ;Set to -1 when runMainSubmenu starts and to 0 by runMainMenu and runTrackInfo, nothing reads it
 quickChoiceItems: dd raceTypeItem ;Menu items that left and right change from the main menu: race type, game type, track, car one, car two, opponents
 quickGameTypeItem: dd gameTypeItem ;Second entry of quickChoiceItems: the item of the game type
 	dd trackItem
 	dd carItemOne
 	dd carItemTwo
 	dd opponentCarItem
-dword_4D243C: dd 0
+lastSubmenuAnswer: dd 0 ;Last answer of runMainSubmenu: address of the menu to open next, or a negative number such as -1 (back). When it runs again, this tells from which menu the player comes back, and how the screen is built up
 nextSideAnimationTick: dd 0 ;tickCount after which the left side of the menus is drawn again, 14h ticks after the last step, mouse movement or input. 0: at once
 sideAnimationStep: dd 0 ;Counts the steps of the animated left side of the menus, 0 to 13Fh, 50h for each picture of logoOvalShapeNames
 sideWordBrightness: dw 28h ;Brightness of the four flickering words on the left side of the menus, 16 bits each: NEED, SPEED, FOR and a big one that changes, 28h to 0C1h, for the big one to 70h. 0 would not be drawn
@@ -230565,11 +230565,11 @@ allNetworkPlayersReady: dd 0 ;1: every player in the network menu is ready (gree
 raceSettingsLock: dd 0 ;Critical section for the race settings message at raceSettingsMessage
 tournamentEndRequested: dd 0 ;1: the host has changed the race type while a tournament runs, the tournament is ended at the next chance
 noChoices: dd 0 ;Empty list of text ids, for menu items that do not choose from a list
-dword_4D25A4: dd 2C0002h
+dialItemRecord: dd 2C0002h ;Menu item of the modem menu, 14h bytes: dial (text 2Ch), kind 9, leads to networkRaceMenu
 	dd networkRaceMenu
 	dd 902h, 0
 	dd noChoices
-dword_4D25B8: dd 2D0002h
+answerItemRecord: dd 2D0002h ;Menu item of the modem menu, 14h bytes: answer (text 2Dh), kind 0Ah, leads to networkRaceMenu
 	dd networkRaceMenu
 	dd 0A02h, 0
 	dd noChoices
@@ -230578,8 +230578,8 @@ modemCancelItem: dd 2E0002h, 0FFFFFFFFh ;Menu item of the modem menu, 14h bytes:
 	dd noChoices
 modemMenuHeading: dd 280000h ;Menu item of the modem menu that cannot be selected, 14h bytes: the heading MODEM
 	times 4 dd 0
-dialItem: dd dword_4D25A4 ;Entry of the modem menu: item dial, disabled unless modemMenuText and phoneNumber are set. The code that dialled was removed
-answerItem: dd dword_4D25B8 ;Entry of the modem menu: item answer, makes this computer the host, disabled unless modemMenuText is set. The code that waited for the call was removed
+dialItem: dd dialItemRecord ;Entry of the modem menu: item dial, disabled unless modemMenuText and phoneNumber are set. The code that dialled was removed
+answerItem: dd answerItemRecord ;Entry of the modem menu: item answer, makes this computer the host, disabled unless modemMenuText is set. The code that waited for the call was removed
 	dd modemCancelItem
 	dd modemMenuHeading
 	dd 0
@@ -230587,7 +230587,7 @@ protocolItem: dd 310002h, 0 ;Menu item of networkMenu, 14h bytes: protocol, its 
 	dd 504h, 0
 	dd noChoices
 networkPlayersModeTexts: dd 370036h, 0 ;Text ids of the values of networkPlayersMode, words, 0 at the end: 2 / peer-peer, 2-8 / client-server
-dword_4D263C: dd 320002h, 0
+networkPlayersItemRecord: dd 320002h, 0 ;Menu item of networkMenu, 14h bytes: number of players (text 32h), kind 6, changes networkPlayersMode
 	dd 604h
 	dd networkPlayersMode
 	dd networkPlayersModeTexts
@@ -230608,7 +230608,7 @@ networkMenu: dd aMain ;Menu record: protocol, players, create game, join game
 	dd aBlk4_0 ; "blk4"
 	dd 2
 	dd protocolItem
-networkPlayersItem: dd dword_4D263C ;Entry of networkMenu: the item for the number of players
+networkPlayersItem: dd networkPlayersItemRecord ;Entry of networkMenu: the item for the number of players
 	dd createGameItem
 	dd joinGameItem
 	dd networkCancelItem
@@ -230630,7 +230630,7 @@ drivingStyleItemFlags: db 4 ;Flags of the item of the driving style, bit 0 disab
 	dd drivingStyle
 	dd drivingStyleTexts
 onOffTexts: dd 0DB00DAh, 0DB0000h, 0DAh ;Two lists of text ids, words, each with 0 at the end: on, off for trafficChoice, and at +6 off, on for settings where 1 means on
-dword_4D272C: dd 0C0002h, 0
+catchUpItemRecord: dd 0C0002h, 0 ;Menu item of gameSetupMenu, 14h bytes: catch up (text 0Ch), off or on, changes catchUpOn
 	dd 4
 	dd catchUpOn
 	dd onOffTexts+6
@@ -230653,7 +230653,7 @@ gameSetupSelection: dw 0 ;Selected item of gameSetupMenu
 	dd gameTypeItem
 	dd raceTypeItem
 	dd drivingStyleTexts+8
-catchUpItem: dd dword_4D272C ;Entry of gameSetupMenu: item of the setting catchUpOn
+catchUpItem: dd catchUpItemRecord ;Entry of gameSetupMenu: item of the setting catchUpOn
 	dd backwardsItem
 	dd mirroredItem
 	dd gameSetupDoneItem
@@ -230743,7 +230743,7 @@ trackItem: dd 390002h, 0 ;Menu item of trackMenu, 14h bytes: track, changes sele
 	dd selectedTrack
 trackChoices: dd trackNameTexts ;Text ids that the track item of the track menu offers
 lapsChoiceTexts: dd 490048h, 4Ah ;Text ids of the values of lapsChoice, words, 0 at the end: 4, 8, 2
-dword_4D29A8: dd 3A0002h, 0
+lapsItem: dd 3A0002h, 0 ;Menu item of trackMenu, 14h bytes: laps, changes lapsChoice, its choices are lapsChoiceTexts
 	dd 1604h
 	dd lapsChoice
 	dd lapsChoiceTexts
@@ -230755,11 +230755,11 @@ trackRecordsItem: dd 3C0002h ;Menu item of trackMenu, 14h bytes: track records, 
 	dd trackRecordsMenu
 	dd 2, 0
 	dd noChoices
-dword_4D29E4: dd 3D0002h
+personalStatsItemRecord: dd 3D0002h ;Menu item of trackMenu, 14h bytes: personal statistics, opens personalStatsMenu
 	dd personalStatsMenu
 	dd 2, 0
 	dd noChoices
-dword_4D29F8: dd 3E0002h, 0FFFFFFFFh, 8, 0
+trackDoneItemRecord: dd 3E0002h, 0FFFFFFFFh, 8, 0 ;Menu item of trackMenu, 14h bytes: DONE, left one of a pair with CANCEL
 	dd noChoices
 trackCancelItem: dd 3F0002h, 0FFFFFFFFh, 10h, 0 ;Menu item of trackMenu, 14h bytes: CANCEL
 	dd noChoices
@@ -230768,11 +230768,11 @@ trackMenu: dd aMain ;Menu record: track, laps and the way to the track informati
 	db 2, 0
 trackMenuSelection: dw 0 ;Selected item of trackMenu
 trackChoiceItem: dd trackItem ;Entry of trackMenu: item of the track
-lapsChoiceItem: dd dword_4D29A8 ;Entry of trackMenu: item of the laps
+lapsChoiceItem: dd lapsItem ;Entry of trackMenu: item of the laps
 	dd trackInfoItem
 	dd trackRecordsItem
-personalStatsItem: dd dword_4D29E4 ;Entry of trackMenu: item that opens the personal racing history
-trackDoneItem: dd dword_4D29F8 ;Entry of trackMenu: the item DONE
+personalStatsItem: dd personalStatsItemRecord ;Entry of trackMenu: item that opens the personal racing history
+trackDoneItem: dd trackDoneItemRecord ;Entry of trackMenu: the item DONE
 	dd trackCancelItem
 	dd 0
 carSteeringTexts: dd 0DC0171h, 0DEh, 0D20002h, 0 ;Text ids of the values of the steering settings of a car, words, 0 at the end: low, stock, high. At +8 follows the menu item steering sensitivity of player one, 14h bytes, changes carSteeringOne, in no menu
@@ -231014,7 +231014,7 @@ graphItemFlags: db 4 ;Flags of the item for the car graph, bit 0 disabled: bonus
 	times 3 db 0
 	dd carGraphShown
 	dd carGraphShownTexts
-dword_4D2FC4: dd 510002h
+carSetupItemRecordOne: dd 510002h ;Menu item of playerOneMenu, 14h bytes: settings, opens carSetupMenuOne
 	dd carSetupMenuOne
 	dd 2, 0
 	dd noChoices
@@ -231040,7 +231040,7 @@ playerOneMenu: dd aMain ;Menu record: car and its settings of player one
 	dd transmissionItemOne
 	dd colorItemRecordOne
 	dd graphItem
-carSetupItemOne: dd dword_4D2FC4 ;Entry of playerOneMenu: item that opens the car settings
+carSetupItemOne: dd carSetupItemRecordOne ;Entry of playerOneMenu: item that opens the car settings
 	dd showcaseItem
 playerOneMenuEntrySix: dd slotCarItemRecordOne ;Entry 6 (from 0) of playerOneMenu: the slot car item, without the cheat DONE
 playerOneMenuEntrySeven: dd doneItemWithSlotCar ;Entry 7 of playerOneMenu: DONE, without the slot car cheat CANCEL
@@ -231066,7 +231066,7 @@ transmissionItemTwo: dd 4E0002h, 0 ;Menu item of playerTwoMenu, 14h bytes: trans
 	dd 4
 	dd transmissionTwo
 	dd transmissionTexts
-dword_4D30D8: dd 510002h
+carSetupItemRecordTwo: dd 510002h ;Menu item of playerTwoMenu, 14h bytes: settings, opens carSetupMenuTwo
 	dd carSetupMenuTwo
 	dd 2, 0
 	dd noChoices
@@ -231079,7 +231079,7 @@ playerTwoMenu: dd aMain ;Menu record: car and its settings of player two
 	dd transmissionItemTwo
 	dd colorItemTwo
 	dd graphItem
-carSetupItemTwo: dd dword_4D30D8 ;Entry of playerTwoMenu: item that opens the car settings
+carSetupItemTwo: dd carSetupItemRecordTwo ;Entry of playerTwoMenu: item that opens the car settings
 	dd showcaseItem
 playerTwoMenuEntrySix: dd slotCarItemRecordTwo ;Entry 6 (from 0) of playerTwoMenu: the slot car item, without the cheat DONE
 playerTwoMenuEntrySeven: dd doneItemWithSlotCar ;Entry 7 of playerTwoMenu: DONE, without the slot car cheat CANCEL
@@ -231392,15 +231392,15 @@ controlsSetupMenu: dd aMain ;Menu record: the way to controls, steering sensitiv
 brightnessItem: dd 1640002h, 0 ;Menu item of graphicsMenu: brightness, left and right change it with stepBrightness (kind 18h)
 	dd 1804h, 0
 	dd noChoices
-dword_4D3814: dd 16E016Ch, 1770176h, 0 ; integer, bilinear, 4:3, any aspect
+displayModeTexts: dd 16E016Ch, 1770176h, 0 ; integer, bilinear, 4:3, any aspect ;Text ids for displayMode 0 to 3, 16 bits each: integer, bilinear, 4:3, any aspect, then 0. At +0Ch follows the menu item display mode of graphicsMenu, 14h bytes, changes displayMode
 	dd 1620002h, 0 ; display mode
 	dd 4
 	dd displayMode
-	dd dword_4D3814
-dword_4D3850: dd 1750174h, 0, 1660002h, 0 ; max, original, Level of detail
+	dd displayModeTexts
+detailLevelTexts: dd 1750174h, 0, 1660002h, 0 ; max, original, Level of detail ;Text ids for detailLevel 0 and 1, 16 bits each: max, original, then 0. At +8 follows the menu item level of detail of graphicsMenu, 14h bytes, changes detailLevel
 	dd 4
 	dd detailLevel
-	dd dword_4D3850
+	dd detailLevelTexts
 horizonTexts: dd 0DB00DAh, 0 ;Text ids for horizonSetting 0 and 1, 16 bits each: on, off, then 0
 horizonItem: dd 1670002h, 0 ;Menu item of graphicsMenu: changes horizonSetting, choices at horizonTexts
 	dd 4
@@ -231418,10 +231418,10 @@ graphicsHeading: dd 1610000h ;Menu item of graphicsMenu that cannot be selected:
 graphicsMenu: dd aMain ;Menu record: display mode, brightness, horizon and level of detail
 	dd aBlk4_0 ; "blk4"
 	dd 0
-	dd dword_4D3814+12
+	dd displayModeTexts+12
 	dd brightnessItem
 	dd horizonItem
-	dd dword_4D3850+8
+	dd detailLevelTexts+8
 	dd graphicsResetItem
 	dd graphicsDoneItem
 	dd graphicsCancelItem
@@ -231680,7 +231680,7 @@ unusedQuitItem: dd 8C0002h, 0FFFFFFFFh ;Menu item of a menu without a label behi
 	dd unusedSaveReplayItem
 	dd unusedQuitItem
 	dd 0
-dword_4D3E24: dd 2
+mainMenuGameSetupItem: dd 2 ;Menu item of mainMenu: game setup, opens gameSetupMenu, its flags are gameSetupItemFlags
 	dd gameSetupMenu
 gameSetupItemFlags: db 0 ;Flags of the main menu item of the game setup, bit 0 disabled: networkOnlyMode
 	times 3 db 0
@@ -231700,7 +231700,7 @@ mainMenuPlayerTwoItem: dd 30002h ;Menu item of mainMenu: opens playerTwoMenu, it
 playerTwoItemFlags: db 0 ;Flags of the main menu item of player two, bit 0 disabled: not split screen
 	times 7 db 0
 	dd noChoices
-dword_4D3E74: dd 40002h
+mainMenuOpponentsItem: dd 40002h ;Menu item of mainMenu: opponents, opens opponentsMenu, its flags are opponentsItemFlags
 	dd opponentsMenu
 opponentsItemFlags: db 0 ;Flags of the main menu item of the opponents, bit 0 disabled: tournament or knockout
 	times 3 db 0
@@ -231722,11 +231722,11 @@ mainMenu: dd aMain ;Menu record: name of the art file, backdrop shape, number (w
 mainMenuBackdrop: dd aBlk6_0 ;Name of the backdrop shape of mainMenu
 mainMenuNumber: db 1, 0 ;Word at +8 of mainMenu, its number 1. Read as a dword for the selected item in the high word
 mainMenuSelection: dw 0 ;Selected item of mainMenu
-mainMenuItems: dd dword_4D3E24 ;Items of mainMenu, 0 at the end
+mainMenuItems: dd mainMenuGameSetupItem ;Items of mainMenu, 0 at the end
 	dd mainMenuLocationItem
 	dd mainMenuPlayerOneItem
 	dd mainMenuPlayerTwoItem
-opponentsMenuItem: dd dword_4D3E74 ;Entry of mainMenu: item that opens the opponents menu
+opponentsMenuItem: dd mainMenuOpponentsItem ;Entry of mainMenu: item that opens the opponents menu
 	dd mainMenuRaceItem
 	dd mainMenuOptionsItem
 	dd mainMenuExitItem
@@ -231889,7 +231889,7 @@ timeKeeperShapes: dd aEmeg ;Name of the picture "official time keeper" by langua
 	dd aSmeg ; "smeg"
 	dd aImeg ; "imeg"
 	dd aWmeg ; "wmeg"
-word_4D4200: dw 0
+unusedResultScreenValue: dw 0 ;Set to 0 by resetResultScreenFlags, nothing reads it
 playerTwoNotCopiedToOne: dw 1 ;1 from the start and until runKnockoutStandings has copied the name and the position of player two over those of player one, in a split screen knockout that player one is out of and player two is still in, then 0. 1 again when a knockout starts or ends
 personalStatsPending: dw 1 ;1 until the race summary has added the race to the personal statistics
 	dw 0
@@ -231966,7 +231966,7 @@ packetConnectionDriver: dd 0 ;Routines of connections of the packet layer, which
 	dd updatePacketConnection
 	dd closePacketConnection
 off_4D4BF4: times 3 dd 0
-dword_4D4C00: dd 0
+pauseChatYsBase: dd 0 ;Base in front of pauseChatYs for the loops of drawPauseMenu: index 4 to 20h for the eight chat lines, 10h and 20h for the lower edge of the two text boxes with two players. Its own value, 0, is not read
 pauseChatYs: dd 133h ;y of the eight chat lines in the pause menu, 0Fh apart. With two players their texts start at the entries 0 and 4
 	dd 142h, 151h, 160h, 16Fh, 17Eh, 18Dh
 	db 9Ch, 1
@@ -232070,7 +232070,7 @@ titleStartTick: dd 0 ;Timer value when the turning title was started, it begins 
 off_4D4E68: dd runPeriodicTasksWithZero
 	times 6 dd 0
 graphicsWindowOpen: db 0 ;1 while the window with Glide is open
-byte_4D4E85: db 0
+unusedGraphicsWindowByte: db 0 ;Byte behind graphicsWindowOpen. Nothing refers to it
 	dw 0
 windingFlipped: dd 0 ;1 if the corners of polygons are in the other order on the screen: the mirror on a normal track, or the world view on a mirrored one
 selectedPalette: dd 0 ;Address of the palette that applyPaletteEntry sent to the graphics card last
@@ -232290,7 +232290,7 @@ fogDensity: dd 0FFFFFFFFh ;Number of the fog table asked for last, -1: none yet
 fogColour: dd 0 ;ARGB
 cloudDomeOffset: dd 0.0 ;First number of the .hrz file, added to the height of every point of the clouds
 cloudDomeHeight: dd 0.0 ;Second number of the .hrz file: factor of the cosine that makes the clouds sink with distance
-dword_4D5268: times 2 dd 0
+horizonScreenOffset: times 2 dd 0 ;x and y that projectHorizonPoints adds to the places on the screen of the points of the horizon, both 0, nothing writes them
 lastSkyHueStep: dd 0 ;Physics step at which the cheat that cycles the hue of the sky last changed it
 	times 8 dd 0 ;?
 projectionScaleX: dd 3F800000h ;Place on the 640x480 screen: x / depth * scale + middle, the same for y
@@ -232299,8 +232299,8 @@ projectionMiddleX: dd 0.0
 projectionMiddleY: dd 0.0
 flt_4D52A4: dd 320.0 ;halfViewWidth: Half the width of the view in pixels
 flt_4D52A8: dd 240.0 ;halfViewHeight: Half the height of the view in pixels
-flt_4D52AC: dd 2.0
-flt_4D52B0: dd 65536.0
+flt_4D52AC: dd 2.0 ;reciprocalStepTwo: 2, the constant of a Newton step for 1 / d from a guess r: r * (2 - d * r). Done twice on reciprocalGuess for the depth of each projected point
+flt_4D52B0: dd 65536.0 ;reciprocalDepthScale: 65536, times 1 / depth gives +0Ch of a projected vertex. The depth is a 16.16 number made a float, so the result is 1 / depth in metres
 off_4D52B4: dd clipCornerOne
 off_4D52B8: dd clipCornerTwo
 off_4D52BC: dd clipCornerThree
@@ -232392,7 +232392,7 @@ personalityAccelerationHandicaps: dd 10000h ;16.16, two for each of the 14 drive
 	dd 0C7AEh, 0E3D7h
 	times 4 dd 10000h
 computerCarAccelerationFactors: dd 10F5Ch ;16.16, two for each car model 0 to 0Eh, the second when arcadeDriving is not 0. Multiply the acceleration by speed (+408h of a car) used when the computer drives
-dword_4D58DC: dd 10B85h
+computerCarArcadeAccelerationFactors: dd 10B85h ;Second field of computerCarAccelerationFactors, 8 bytes apart for car models 0 to 0Eh: factor of the accelerations (+408h of a car) when arcadeDriving is not 0, 16.16
 	dd 10F5Ch, 10B85h, 10F5Ch, 1051Eh, 111EBh, 10B85h, 10F5Ch
 	dd 10B85h, 10F5Ch, 1051Eh
 	times 2 dd 0FAE1h
@@ -232421,13 +232421,13 @@ soundChannelBanks: db 0, 0, 0, 0 ;Index in gameSoundBanks for each channel, 4 by
 	times 2 dd 2
 	dd 5, 1, 2
 	times 2 dd 5
-byte_4D5A04: db 2
-byte_4D5A05: db 0
+raceMusicPart: db 2 ;Part of the music map last asked for by the place on the track: number of the section of the track ahead (getTrackSectionAhead) or under the car (trackSectionOfPlayer). 2 at the start, on a backwards track from backwardsMusicParts. Asked for again behind part 1 at a crash, and when the music starts again in the pause menu
+raceMusicChoiceLevel: db 0 ;Level last given to setMusicChoiceLevel in the race: 0, 32h or 64h by lap and position, 0 while the car is slow. Given again after a pause
 	times 2 db 0
 techMusicTurn: dd 0 ;Changes between 0 and 1 after every race. 1: the music numbers 0 to 8 are replaced by the techno versions 9 to 11h, in startSong only with interactive music on
 startCountdown: db 4 ;4 before the countdown, then 3, 2, 1, and 0 when the race has started
-byte_4D5A0D: db 0
-byte_4D5A0E: db 0
+unusedRaceSoundByteOne: db 0 ;Set to 0 by resetRaceSounds, nothing reads it
+unusedRaceSoundByteTwo: db 0 ;Set to 0 by resetRaceSounds, nothing reads it
 trackImpactSoundsOn: db 0 ;1 while player 1 is between track points 596h and 5D4h of track 7, where the sound of an impact on surface kind 0Ah is taken from the sounds of the track. A byte for each player
 trackImpactSoundsOn2: db 0 ;As trackImpactSoundsOn, for player 2 in split screen
 	times 3 db 0
@@ -232477,13 +232477,13 @@ contactSoundVolumes: db 40h ;Volume of the lasting contact sound on each of the 
 	db 40h
 	times 5 dd 40404040h
 	times 2 db 40h
-byte_4D5BE2: db 0
+crashMusicRequested: db 0 ;1 while +58Ch of the car of the player is not 0 (after a hard crash): part 1 of the music map was asked for, to be followed by raceMusicPart
 	db 0
 lastImpactSound: dd 63h ;So that the same impact sound is not repeated
 groundSoundCounter: db 0 ;Counts the calls of updateEngineAndAmbientSounds on ground of kind 4 and 7, on track 4 also 0Bh and 0Ch, and goes round after 3 to 8 depending on the speed. At 0 sound 1Dh of generalSoundBank starts, if +15Ch of the car is below 3333h
 	times 3 db 0
-dword_4D5BEC: dd 40h
-dword_4D5BF0: dd 40h
+trafficEngineVolumeOne: dd 40h ;Last volume of sound 1 (the engine of a car with the flag 10h at +1F4h, a traffic car) on sound channel 4, 0 to 7Fh. A new volume that differs by more than 10h is not taken, this one is used instead
+trafficEngineVolumeTwo: dd 40h ;As trafficEngineVolumeOne, for sound channel 5
 	dd 0
 	dd 0F423Fh
 chunkDetailLevels: dd 1, 0 ;Low, middle and full detail of a track chunk (chooseChunkDetail), 10h bytes each: +0 number of the vertex count in the model (+4), +4 number of the polygon list, +0Ch routine that adds the polygons
@@ -232498,18 +232498,18 @@ allocatedVertexCount: dd 0 ;Transformed vertices that allocateVertices took, set
 	dd 64h, 0
 nextRandomSoundSlot: dd 1 ;Eighth of a round of 40h pictures in which the next random track sound may start, 0 to 7
 trackMemorySize: dd 0 ;Sum of the sizes asked from allocateTrackMemory, nothing else reads it
-dword_4D5C44: dd 10000h
-dword_4D5C48: dd 8CCCh
-dword_4D5C4C: dd 6666h
+cameraAnimationSlotBase: dd 10000h ;110h bytes in front of cameraAnimationSlot: initCameras writes -1 there through this label with an index from 110h on. Nothing reads the value 1.0 (16.16) here
+cameraFinishSeenBase: dd 8CCCh ;110h bytes in front of cameraFinishSeen: initCameras writes 0 there through this label with an index from 110h on. Nothing reads the value 0.55 (16.16) here
+cameraOrbitWaitStepsBase: dd 6666h ;110h bytes in front of cameraOrbitWaitSteps: initCameras writes 0 there through this label with an index from 110h on. Nothing reads the value 0.4 (16.16) here
 groundSearchSteps: dd 1 ;Eight steps in track points from one polygon row to the next while the ground polygon is searched: 1, -2, 3, -4 and so on, so the rows alternate ahead and behind. initCameras also uses the label, but with an index from 110h on, which is inside the camera records
-dword_4D5C54: dd 0FFFFFFFEh
-dword_4D5C58: dd 3
-dword_4D5C5C: dd 0FFFFFFFCh
-dword_4D5C60: dd 5
-dword_4D5C64: dd 0FFFFFFFAh
-dword_4D5C68: dd 7
-dword_4D5C6C: dd 0FFFFFFF8h
-dword_4D5C70: dd 4
+groundSearchStep1: dd 0FFFFFFFEh ;Entry 1 of groundSearchSteps: 2 track points back. Also 110h bytes in front of unusedCameraFlag, which initCameras sets to 0 through this label with an index from 110h on
+groundSearchStep2: dd 3 ;Entry 2 of groundSearchSteps: 3 track points ahead. Also 110h bytes in front of cameraKeptInBounds, which initCameras sets to 0 through this label with an index from 110h on
+groundSearchStep3: dd 0FFFFFFFCh ;Entry 3 of groundSearchSteps: 4 track points back. Also 110h bytes in front of cameraRecoveryWrongWay, which initCameras sets to 0 through this label with an index from 110h on
+groundSearchStep4: dd 5 ;Entry 4 of groundSearchSteps: 5 track points ahead. Also 110h bytes in front of cameraSlowFollowSteps, which initCameras sets to 0 through this label with an index from 110h on
+groundSearchStep5: dd 0FFFFFFFAh ;Entry 5 of groundSearchSteps: 6 track points back. Also 110h bytes in front of cameraTiltsWithCar, which initCameras sets to 0 through this label with an index from 110h on
+groundSearchStep6: dd 7 ;Entry 6 of groundSearchSteps: 7 track points ahead. Also 110h bytes in front of cameraAimsAtTarget, which initCameras sets to 0 through this label with an index from 110h on
+groundSearchStep7: dd 0FFFFFFF8h ;Entry 7 of groundSearchSteps, the last: 8 track points back. Also 110h bytes in front of cameraRecoverySteps, which initCameras sets to 0 through this label with an index from 110h on
+tracksideCameraZoomsBase: dd 4 ;110h bytes in front of tracksideCameraZooms: initCameras writes 1 there through this label with an index from 110h on. Nothing reads the value 4 here
 cameraCar: dd 0 ;First field of a player's camera record: the player's car. The record of player 2 is 110h bytes further, for every camera field
 cameraTargetCar: dd 0 ;The car the camera looks at
 cameraMode: db 0
@@ -232524,34 +232524,34 @@ cameraOffsetZ: dd 0 ;Third field of cameraOffset
 cameraMatrix: times 9 dd 0 ;Axes of the view
 cameraPitch: dd 0 ;Extra angle up or down
 cameraTilt: dd 0 ;Sideways part of the up direction, 16.16, used in replays only
-dword_4D5CC8: times 3 dd 0
-dword_4D5CD4: dd 0
+cameraGroundPlace: times 3 dd 0 ;First field of the place on the ground of the camera (80h bytes, +54h of the camera record), filled from initialCameraGroundPlace at the start
+cameraGroundTrackPoint: dd 0 ;+0Ch of cameraGroundPlace: track point of the camera, one for each camera record
 	times 1Ch dd 0
 cameraTracksidePlace: dd 0 ;Track point of the last camera place beside the road, a multiple of tracksideCameraSpacing, -1 = none
 cameraFlybyStarted: dd 0
 cameraAnimationNumber: dd 0 ;Animation that moves the camera: 0, 4 or 5 before the start, 1 or 6 after the finish. 5 and 6 on a reversed track
 cameraAnimationSlot: dd 0 ;Slot of the running cameraAnimationNumber, -1 = none
 cameraFinishSeen: dd 0 ;1 once the camera has changed to the mode after the finish
-dword_4D5D5C: dd 0
+cameraOrbitWaitSteps: dd 0 ;+0E8h of the camera record: updates of the camera of mode 4 since it last turned, at every third one cameraOrbitAngle goes up by 1
 cameraOrbitAngle: dd 0 ;Angle of the cameras that circle around the car: pause menu, car put back on the road, mode orbit
-dword_4D5D64: dd 0
+unusedCameraFlag: dd 0 ;+0F0h of the camera record: 0 in the modes in the car, above and before the start, 1 in all others. Nothing reads it
 cameraKeptInBounds: dd 0 ;Not 0: the camera is kept inside the walls and, except in modes 0 and 1, above the ground
-dword_4D5D6C: dd 0
-dword_4D5D70: dd 0
+cameraRecoveryWrongWay: dd 0 ;+0F8h of the camera record: 1 when the car of the camera faced the wrong way (+288h above 0) as cameraRecoverySteps was set, else 0. When it is 1, updateCameraCrashRecovery ends as soon as +288h of the car is 0
+cameraSlowFollowSteps: dd 0 ;+0FCh of the camera record: steps left in which the camera of mode 2 goes only 0.1 of the way to its place per step instead of 0.2. Set to 32h when the mode changes, while the car is put back on the road and after updateCameraCrashRecovery. Mode 3 counts it down too, but always uses 0.1
 cameraTiltsWithCar: dd 0 ;Camera follows the tilt of the car (tiltCameraInCar): 0 = no, 1 = more, 2 = less
 cameraAimsAtTarget: dd 0 ;Not 0: turned to the target car by aimCameraAtTargetCar
 cameraRecoverySteps: dd 0 ;Steps left of updateCameraCrashRecovery
-dword_4D5D80: dd 0
+tracksideCameraZooms: dd 0 ;+10Ch of the camera record: not 0 when the trackside camera zooms in on a target more than 6 m away. Starts as 1, bit 0 changes with every new place beside the road
 	times 44h dd 0
 alongTrackCameraSteps: dd 0 ;Steps since that camera last moved on, per camera
-dword_4D5E98: dd 0
+alongTrackCameraSteps2: dd 0 ;The same as alongTrackCameraSteps, for camera 1
 alongTrackCameraPosition: dd 0 ;Track point of the camera of mode 6, per camera
-dword_4D5EA0: dd 0
+alongTrackCameraPosition2: dd 0 ;The same as alongTrackCameraPosition, for camera 1
 alongTrackCameraSpeedClass: dd 0 ;Speed class of the car for the camera of mode 6, per camera
-dword_4D5EA8: dd 0
+alongTrackCameraSpeedClass2: dd 0 ;The same as alongTrackCameraSpeedClass, for camera 1
 pauseOrbitByHand: dd 0 ;1: in the pause the camera turns only while a key is held, 0: it keeps turning
 pauseOrbitDirection: dd 0 ;-1, 0 (key released) or 1
-dword_4D5EB4: dd 4000h
+nearChaseCameraExtraHeights: dd 4000h ;Added to the height of the camera of mode 3, by model of the car, 16.16 m: 0.25, 0, 0, 0.05, 0, 0.05, 0, 0.25, 0, 0.3. Models above 9 use entry 9
 	dd 0, 0
 	dd 0CCCh, 0
 	dd 0CCCh, 0
@@ -232559,7 +232559,7 @@ dword_4D5EB4: dd 4000h
 	times 2 dd 4CCCh
 	times 4 dd 0
 carDataArchive: dd 0 ;Pointer to cardata.viv in memory
-dword_4D5EF4: dd 1999h
+arcadeSlopeGravityLimit: dd 1999h ;Arcade: limit for the product of the forward acceleration of a car and the pull of the slope, 16.16. Above it the pull counts in full, below minus this a quarter of it, in between not at all. Always 0.1: createCars would set 0.001 for the keys G and right shift, but its test of them never succeeds
 raceResults: dd 0 ;Copies of the car records of the racers (684h bytes each), made when a race is unloaded, 0 = none
 carBodyLeanFactors: dd 27h ;8 bytes for each of the 15 car models: +0 lean of the body per acceleration, +4 limit of its shaking
 carBodyShakeLimits: dd 9999h ;Limit of the shaking of the body (+67Ch), 8 bytes for each car model, between the lean factors
@@ -232649,16 +232649,16 @@ bodySwayCurve: dd 0 ;Swaying of the body after a hit by the steps that are left 
 	dd 8, 10h, 18h, 20h, 2Ah, 36h
 raceTimerRunning: dd 0 ;1 while the timer calls timerTick
 pushCarOutOfSurface: dd 1 ;Always 1: a car that went into a surface is moved out by half the depth, and its upward speed is corrected for that
-dword_4D6268: dd 0
+lastSurfaceHitImpulse: dd 0 ;Only written: strength of the impulse along the normal in the last hit of a car on a surface (applyHitToCar), 0 when collideCarWithSurface found no hit
 lastSurfaceDistance: dd 0 ;Only written: distance of the nearest corner of a car from the surface it is tested against, negative behind the surface
 lastCarCollisionImpulse: dd 0 ;Only written: strength of the impulse of the last collision of two cars
 	dd 1
 alwaysVelocityNormal: dd 0 ;Always 0. Not 0: the normal of a hit by a corner of a car comes from the speed of that car, however fast the two are
 fastVelocityNormal: dd 1 ;Always 1: the normal of a hit by a corner of a car comes from the speed of that car when the velocities of the two differ by more than 15 m/s along an axis of the track
-dword_4D6280: dd 0
-dword_4D6284: dd 0
-dword_4D6288: dd 0
-dword_4D628C: dd 0
+noBackOutByDistance: dd 0 ;Always 0. Not 0: cars whose centres are nearer than carBackOutDistance are not moved back along their velocities for that reason
+noBackOutByCosine: dd 0 ;Always 0. Not 0: cars are not moved back along their velocities because of the cosine carBackOutCosine
+backOutByDistanceAndCosine: dd 0 ;Always 0. Not 0: overlapping cars are also moved back along their velocities, if carBackOutSpeed is exceeded, when the cosine is above jointBackOutCosine and the distance below jointBackOutDistance
+noPushApartByCentres: dd 0 ;Always 0. Not 0: findCarContact does not push overlapping cars apart along the line between their centres. The factor for moving them along their velocities is then 0, so they would stay where they are
 tossSpinKept: dd 3333h ;Throwing a car into the air: part of the old spin that is kept, 16.16. Two entries, the second for cars without flag 40h (+1F4h) when arcadeDriving is not 0, also in the next three
 	dd 5999h
 tossPitchSpin: dd 10000h ;Throwing a car into the air: spin added about the axis across the car
@@ -232669,9 +232669,9 @@ tossUpSpeed: dd 10000h ;throwCarIntoAir: speed in 16.16 m/s added along the grou
 	dd 3B333h
 carBackOutSpeed: dd 140000h ;Cars that overlap can be moved back along their own velocities only when these differ by more than this along an axis, otherwise they go apart along the line between their centres, m/s in 16.16
 carBackOutDistance: dd 3333h ;Cars whose centres are nearer than this along every axis are moved back along their velocities, if carBackOutSpeed is exceeded, metres in 16.16
-dword_4D62B8: dd 9999h
+jointBackOutDistance: dd 9999h ;Used only when backOutByDistanceAndCosine is not 0: the centres of the cars must be nearer than this along x and z, 0.6 m in 16.16
 carBackOutCosine: dd 0D999h ;Cars are moved back along their velocities, if carBackOutSpeed is exceeded, when the cosine between the speed difference and the line between the centres is above this, 16.16
-dword_4D62C0: dd 0C000h
+jointBackOutCosine: dd 0C000h ;Used only when backOutByDistanceAndCosine is not 0: the cosine between the speed difference and the line between the centres must be above this, 0.75 in 16.16
 collisionCarCount: dd 0
 carColorHues: dd 0 ;Table of 59h car colours, 10h bytes each. First field: hue
 carColorSaturations: dd 0 ;Second field of the table of car colours: saturation
@@ -232998,9 +232998,9 @@ tournamentPointsPending: db 1 ;1 until the race summary has given the tournament
 knockoutResultPending: db 1 ;1 until the race summary has put a car out of the knockout
 knockoutNarrationPending: db 1 ;1 until a knockout screen has started its narration
 tournamentNarrationPending: db 1 ;1 until the tournament summary has started its narration
-byte_4D76C6: db 0
-byte_4D76C7: db 0
-byte_4D76C8: db 0
+unusedResultScreenFlagOne: db 0 ;Set to 0 by resetResultScreenFlags, nothing reads it
+unusedResultScreenFlagTwo: db 0 ;Set to 0 by resetResultScreenFlags, nothing reads it
+unusedResultScreenFlagThree: db 0 ;Set to 0 by resetResultScreenFlags, nothing reads it
 	times 3 db 0
 raceNameShift: dd 0 ;Random number 0 to 10, chosen when the menus start, added to the number of the opponent (from 0) for the index in opponentNames outside a tournament and network play
 threeLetterNames: dd 6C7071h, 696961h, 647073h, 6C6171h, 6C6173h, 617464h ;14 names of three letters, 4 bytes each: qpl, aii, spd, qal, sal and so on
@@ -233228,7 +233228,7 @@ groundSlipClasses: db 0 ;Slip class (0 to 2) of each kind of ground (car +184h),
 groundSlipClassesSlipCheat: db 9 ;The same with the cheat SLIP: 9 for every kind
 	times 3 db 9
 	times 4 dd 9090909h
-dword_4D84FC: dd 0
+arcadeSlideTurnSpeed: dd 0 ;Arcade: speed of turn that a slide adds to that of the steering, 16.16, before the factor of the slide state: turning power of the car by the curve of the road ahead and by speed. Worked out and used only in updateArcadeSteering
 roadCurveAhead: dd 0 ;Turn of the road from the car to 15 track points further in the direction it faces, 400h for a full turn
 brakeFraction: dd 0 ;Brake of the player car being updated, 0 to 10000h, from +2D8h
 throttleFraction: dd 0 ;Throttle of the player car being updated, 0 to 10000h, from +2D7h
@@ -233257,7 +233257,7 @@ carPartOrder: dw 9 ;6 rows of 26 numbers: the draw list (0 to 31) each part goes
 	dd 120009h, 0F000Ah
 	dd 0B0010h, 0D000Ch, 14000Eh, 110013h, 10005h, 20006h
 	db 7, 0
-word_4D863E: dw 3
+carPartOrderEnd: dw 3 ;Last 9 numbers of carPartOrder: row 5 from part 11h on. buildCarModel uses the label with an index from 14h on, that is +2 of carPartSettings
 	dd 40008h, 40003h
 	times 2 dd 10002h
 carPartSettings: dd 50101h, 1, 0 ;6 rows of 26 records of 14h bytes: +0 and +1 flags, +2 draw list, +4 and +8 yaw, +0Ch and +10h pitch of the view between which the part is hidden (yaw 20000h: never hidden)
@@ -233472,11 +233472,11 @@ carPartSettings: dd 50101h, 1, 0 ;6 rows of 26 records of 14h bytes: +0 and +1 f
 	dd 1, 0
 	dd 10000h, 1, 0
 	dd 1, 0
-dword_4D9280: dd 0
-dword_4D9284: dd 0
-dword_4D9288: dd 0
-dword_4D928C: dd 0
-dword_4D9290: dd 3
+unusedPartListSwitch: dd 0 ;Would make drawTransformNode take the list number of a car part below 5 from unusedPartListNumbers. Only set to 0 by drawCar, so it never happens
+unusedCarDrawValue: dd 0 ;Set to 0 by drawCar after the parts of a car are drawn, nothing reads it
+drawShinyPartsOnly: dd 0 ;1: drawTransformNode draws only the car parts that can have the light texture (+20h of the part not 0). Set by drawCar for a car of model 0Eh whose colour (+60Ch) is 58h, 0 again after it
+lastCarDrawingStep: dd 0 ;stepCounter at the end of the last drawCars. shakeWheels moves the wheels, and animateCarBody counts +648h of the car, only when stepCounter has changed since
+unusedCarModelNumbers: dd 3 ;Per car model, one every 0Ch bytes: copied to car +628h, which nothing reads. 3 for most models, 2 or 1 for some. The next two labels are the other fields of the record
 carModelMasses: dd 0B570Ah ;Mass of each car model, one every 0Ch bytes, 16.16, copied to car +0B4h
 carExtraPartRoutines: dd tiltCarPartBySpeedOrBrake ;Per car model, one every 0Ch bytes: movement routine of part 9, the moving part of the body
 	dd 3, 0DF5C2h
@@ -233589,14 +233589,14 @@ carExtraPartRoutines: dd tiltCarPartBySpeedOrBrake ;Per car model, one every 0Ch
 	dd straightenCarPart
 	dd 3, 10000h
 	dd straightenCarPart
-word_4D9530: dw 7FFFh
+localCarGroundLight: dw 7FFFh ;Only written: light word of the ground under the car of the local player, from getGroundLight at each drawCars, starts as 7FFFh
 	dw 0
 partNormalCount: dd 0 ;Number of vertex normals of car parts in carPartNormals, room for 5000
 carShineOn: dd 0 ;1 while drawCar draws a car that gets the second drawing with the light texture
 carShineAlpha: dd 60000000h ;Alpha (top byte) of the second drawing of a car with the light texture
 loadedCarModelCount: dd 0 ;Counts the loaded models of kinds below 11h, never read
 loadedObjectModelCount: dd 0 ;Counts the loaded models of kinds from 11h on, only counted
-dword_4D9548: dd 0
+unusedCarDrawingValue: dd 0 ;Only written: drawCars sets it to 0 each time
 	times 4 db 0
 mirrorSuppressed: dd 0 ;1: in single player the mirror is not drawn and the cars are heard from the camera of the view drawn last (viewCameraPlace, the place in currentView) instead of from placeListener. Switched by the first extra control
 	times 2 dd 0
@@ -233604,9 +233604,9 @@ replayLength: dd 0 ;Steps in the replay
 replayCameraModes: dd 0Ah ;cameraMode of every choice of the camera button, 10: changes by itself
 	dd 4, 6, 5, 7, 2, 3, 1, 0
 replayAutoCameraModes: dd 4 ;Modes of the 6 automatic cameras in their order. The second and the fifth change when the car goes the wrong way
-dword_4D9588: dd 6
+secondReplayAutoCameraMode: dd 6 ;Second entry of replayAutoCameraModes: 6, or 2 when the car faced the wrong way (+288h not 0) at the last change of camera
 	dd 7, 5
-dword_4D9594: dd 6
+fifthReplayAutoCameraMode: dd 6 ;Fifth entry of replayAutoCameraModes: 6, or 2 when the car faced the wrong way (+288h not 0) at the last change of camera
 	dd 1
 updateRates: dd 0 ;Per update class of a car: updates in a second, 0 for class 0
 	dd 1, 2, 4, 8, 10h, 20h
@@ -233648,7 +233648,7 @@ musicIsSong: db 0 ;1: an .asf song was started, 0: .map/.mus music
 musicBuffer: dd 0 ;Pointer to the stream record (CDSTREAM) with the buffer the music is read into
 	dd 0
 use3dSound: dd 0 ;Angles instead of pan. Every place that sets it writes 0
-dword_4D96B4: dd 0
+unreadSoundStartValue: dd 0 ;Set to 0 together with use3dSound once restartSoundLibrary or setUpSound has started the sound library, never read
 backwardsMusicParts: db 0, 0, 0, 0 ;Part of the music with which a race on a backwards track starts, 4 bytes for each piece of music
 	dd 0
 	dd 4
@@ -233707,7 +233707,7 @@ songShowTwoNext: db 0 ;1: startSong played show the last time, show2 is next
 	db 0
 carTextures: dd 0 ;Texture records of all cars, 1Ch bytes each, room for 3000
 carTextureCount: dd 0 ;Number of used car texture records at carTextures, 1Ch bytes each
-nextCarPalette: dd 0 ;Number of the next palette for a car (400h bytes each at dword_545944), starts again at 0 after 3Fh
+nextCarPalette: dd 0 ;Number of the next palette for a car (400h bytes each at carPaletteColours), starts again at 0 after 3Fh
 texturesKeepPalette: dd 0 ;1 while loadCarTextures loads textures: 8-bit pictures stay palette numbers. 0: their colours are looked up in texturePalette
 dashboardViewRectangles: dd 200000h, 1090280h, 240000h, 1200280h, 240000h, 1200280h ;Part of the 640x480 screen where the road is seen over each dashboard: x, y, width, height, 16 bits each
 	dd 2B0000h, 10B0280h, 0
@@ -233759,11 +233759,11 @@ nextHudQuad: dd 0 ;Index in hudQuads
 nextHudGradientQuad: dd 0 ;Index in hudGradientQuads
 hudArchive: dd 0 ;Address of huddata.viv in memory while a race is loading, else 0
 replayPanelPictures: dd 2Fh ;Pictures of the replay panel, 18h bytes each: u, v, width, height, x, y
-dword_4D994C: dd 0D9h
-dword_4D9950: dd 0D2h
-dword_4D9954: dd 28h
-dword_4D9958: dd 0D8h
-dword_4D995C: dd 1B5h
+replayPanelPictureTextureY: dd 0D9h ;+4 of replayPanelPictures: y in the texture
+replayPanelPictureWidth: dd 0D2h ;+8 of replayPanelPictures: width
+replayPanelPictureHeight: dd 28h ;+0Ch of replayPanelPictures: height
+replayPanelPictureX: dd 0D8h ;+10h of replayPanelPictures: x on the screen
+replayPanelPictureY: dd 1B5h ;+14h of replayPanelPictures: y on the screen
 	dd 0C7h, 0B9h, 39h, 1Fh, 152h, 1B5h, 8Eh, 0B8h, 39h, 20h
 	dd 152h, 1B5h, 0Fh, 0E1h, 20h, 1Fh, 115h, 1B5h, 6Eh, 0B8h
 	times 2 dd 20h
@@ -233828,8 +233828,8 @@ mapTrackX: dd 0 ;x of the 128 track points of the map in units of 8 m
 mapTrackZ: dd 0 ;z of the 128 track points of the map in units of 8 m
 	times 7Fh dd 0
 mapOwnPoint: dd 0 ;Place of the own car among the 128 points of the map, written, never read
-dword_4DA114: dd 1000100h
-dword_4DA118: dd 0FFFF0000h
+mapTrackLineOffsetsX: dd 1000100h ;Four signed bytes, 0, 1, 0, 1: x offset in pixels of each of the four lines that make the track on the map thick
+mapTrackLineOffsetsY: dd 0FFFF0000h ;Four signed bytes, 0, 0, -1, -1: y offset in pixels of each of the four lines that make the track on the map thick
 musicCopiedForRace: dd 0 ;1 once showLoadingSlide has copied the music of the track to the temporary folder, 0 when the loading of a race starts
 	dd 0
 loadingBarX1: dd 0 ;Corner 1 of the piece of the loading bar that is drawn next: x as float, always 32. The four corners are vertices of 20h bytes for drawQuads
@@ -234040,7 +234040,7 @@ ticksPerSecond: dd 64h ;Set by setTimerRate, 0 when the timer does not work
 unusedDrawBuffer: dd 0 ;Draw buffer that initGraphics frees when it is not 0. Nothing sets it
 showPaletteCalls: dd 0 ;Number of calls of showPalette, written, never read
 surfaceLockFailed: dd 0 ;1 after lockWindowSurface could not lock a surface, 0 after it worked and after unlockWindowSurface. Nothing reads it
-dword_4DABE0: dd 9C40h
+lockedBlitPixelLimit: dd 9C40h ;Number of pixels, 40000, after which blitShape stops when it copies row by row while surfaceLocked is not 0. Nothing sets surfaceLocked, so it is never reached
 dummyDrawBuffer: dd 0 ;Draw buffer of 8x8 pixels, takes the drawing when the wanted one cannot be used
 allocationFlags: dd 0 ;Flags for the memory that many library routines (network, films, draw buffers, file reading) allocate, see allocateMemory: 20h (take it from the other end of the pool) while the network is set up or a connection is made, otherwise 0
 lastLoadedFileSize: dd 0 ;Size of the last loaded file, written, never read
@@ -234101,7 +234101,7 @@ off_4DADB4: dd copyRow4Bit
 	dd 0, 2, 0
 dword_4DB1B0: dd 0
 	times 2 dd 0
-dword_4DB1C0: dd 0
+periodicTaskAddDepth: dd 0 ;Number of addPeriodicTask calls that are running. Each call skips one free record for every other call that it finds running
 lastPeriodicTaskTick: dd 0 ;totalTicks at the last run of the tasks by runPeriodicTasks
 abortSourceFile: dd 0 ;Name of the source file, set before calls that may end in abortWithMessage
 abortSourceLine: dd 0 ;Line in abortSourceFile
@@ -234147,9 +234147,9 @@ surfaceLocked: dd 0 ;Not 0 would mean that a DirectDraw surface is locked: openP
 screenDrawBuffer: dd 444E4957h, 280h, 1E0h ;First draw buffer of the screen, the second one follows at secondScreenDrawBuffer
 	times 2 dd 0
 	dd 280h, 1E0h
-byte_4DB294: db 8
-byte_4DB295: db 7Bh
-byte_4DB296: db 0
+screenDrawBufferBits: db 8 ;+1Ch of screenDrawBuffer: bits per pixel
+screenDrawBufferPixelType: db 7Bh ;+1Dh of screenDrawBuffer: shape type of the pixels
+screenDrawBufferNumber: db 0 ;+1Eh of screenDrawBuffer: number of the screen buffer, setUpScreenDrawBuffer puts 1 there
 	db 0
 	dd 0A0000h, 0
 	dd 280h
@@ -234172,25 +234172,25 @@ escapeKeyState: db 0 ;Entry 1 of keyStates: 1 while the Escape key is down
 	dw 0
 	times 6 dd 0
 	db 0
-byte_4DB311: db 0
+controlKeyState: db 0 ;Entry 1Dh of keyStates, the scan code of the control keys: 1 while control is down. translateScanCode then uses controlKeyCodes
 	dw 0
 	times 2 db 0
-byte_4DB316: db 0
+gKeyState: db 0 ;Entry 22h of keyStates: 1 while the G key is down. createCars reads it together with right shift (entry 36h), for a test that never succeeds
 	db 0
 	dd 0
 	times 2 db 0
-byte_4DB31E: db 0
+leftShiftKeyState: db 0 ;Entry 2Ah of keyStates, the scan code of the left shift key: 1 while it is down. translateScanCode then uses shiftedKeyCodes
 	db 0
 	times 2 db 0
-byte_4DB322: db 0
+cKeyState: db 0 ;Entry 2Eh of keyStates: 1 while the C key is down. initCameras tests it together with the right Shift key for the order of the cameras
 	db 0
-byte_4DB324: db 0, 0
+bKeyState: db 0, 0 ;Entry 30h of keyStates: 1 while the B key is down. initCameras tests it together with the right Shift key for the order of the cameras
 	dw 0
 	times 2 db 0
-byte_4DB32A: db 0
+rightShiftKeyState: db 0 ;Entry 36h of keyStates, the scan code of the right shift key: 1 while it is down
 unusedKeyFlag: db 0 ;Cleared by readKeyControl when its key is down, set by sub_430760, which is never called. Nothing reads it
 	times 48 db 0
-byte_4DB374: db 0, 1Bh, 31h, 32h, 33h, 34h, 35h, 36h, 37h, 38h, 39h
+plainKeyCodes: db 0, 1Bh, 31h, 32h, 33h, 34h, 35h, 36h, 37h, 38h, 39h ;Key code for each scan code without shift, control and caps lock, 5Bh bytes. Below 80h a character, translateScanCode moves values from 80h on to the high byte of its result, those from 90h on without their top bit
 	db 30h, 2Dh, 3Dh, 8, 9, 71h, 77h, 65h, 72h, 74h, 79h, 75h
 	db 69h, 6Fh, 70h, 5Bh, 5Dh, 0Dh, 0, 61h, 73h, 64h, 66h
 	db 67h, 68h, 6Ah, 6Bh, 6Ch, 3Bh, 27h, 60h, 0, 5Ch, 7Ah
@@ -234203,7 +234203,7 @@ byte_4DB374: db 0, 1Bh, 31h, 32h, 33h, 34h, 35h, 36h, 37h, 38h, 39h
 	times 3 db 0
 	db 87h, 88h
 	times 2 db 0
-byte_4DB3CF: db 0, 1Bh, 21h, 40h, 23h, 24h, 25h, 5Eh, 26h, 2Ah, 28h
+shiftedKeyCodes: db 0, 1Bh, 21h, 40h, 23h, 24h, 25h, 5Eh, 26h, 2Ah, 28h ;Key code for each scan code while a shift key is down, 5Bh bytes in the form of plainKeyCodes
 	db 29h, 5Fh, 2Bh, 8, 8Fh, 51h, 57h, 45h, 52h, 54h, 59h
 	db 55h, 49h, 4Fh, 50h, 7Bh, 7Dh, 0Dh, 0, 41h, 53h, 44h
 	db 46h, 47h, 48h, 4Ah, 4Bh, 4Ch, 3Ah, 22h, 7Eh, 0, 7Ch
@@ -234218,7 +234218,7 @@ byte_4DB3CF: db 0, 1Bh, 21h, 40h, 23h, 24h, 25h, 5Eh, 26h, 2Ah, 28h
 	db 89h
 	db 8Ah
 	times 2 db 0
-byte_4DB42A: db 0, 1Bh, 31h, 32h, 33h, 34h, 35h, 36h, 37h, 38h, 39h
+capsLockKeyCodes: db 0, 1Bh, 31h, 32h, 33h, 34h, 35h, 36h, 37h, 38h, 39h ;Key code for each scan code while caps lock is on and neither shift nor control is down, 5Bh bytes in the form of plainKeyCodes: capital letters, the tab key, the function keys and 37h as in shiftedKeyCodes, all others as without shift
 	db 30h, 2Dh, 3Dh, 8, 8Fh, 51h, 57h, 45h, 52h, 54h, 59h
 	db 55h, 49h, 4Fh, 50h, 5Bh, 5Dh, 0Dh, 0, 41h, 53h, 44h
 	db 46h, 47h, 48h, 4Ah, 4Bh, 4Ch, 3Bh, 27h, 60h, 0, 5Ch
@@ -234233,7 +234233,7 @@ byte_4DB42A: db 0, 1Bh, 31h, 32h, 33h, 34h, 35h, 36h, 37h, 38h, 39h
 	db 89h
 	db 8Ah
 	times 2 db 0
-byte_4DB485: db 0, 1Bh, 21h, 0, 23h, 24h, 25h, 1Eh, 26h, 2Ah, 28h, 29h
+controlKeyCodes: db 0, 1Bh, 21h, 0, 23h, 24h, 25h, 1Eh, 26h, 2Ah, 28h, 29h ;Key code for each scan code while control is down, 5Bh bytes in the form of plainKeyCodes: 1 to 1Ah for the letters, except 0B2h for M
 	db 1Fh, 0B3h, 7Fh, 9, 11h, 17h, 5, 12h, 14h, 19h, 15h
 	db 9, 0Fh, 10h, 1Bh, 1Dh, 0Dh, 0, 1, 13h, 4, 6, 7, 8, 0Ah
 	db 0Bh, 0Ch, 3Bh, 2Ch, 60h, 0, 1Ch, 1Ah, 18h, 3, 16h, 2
@@ -234256,17 +234256,17 @@ keyedPixelRowRoutines: dd drawPixelRowKeyed4Bit ;Row routines of drawShapeKeyed 
 	dd drawPixelRowKeyed16Bit
 	dd drawPixelRowKeyed24Bit
 	dd drawPixelRowKeyed32Bit
-dword_4DB564: dd 0
+keyedRowRoutine: dd 0 ;+18h of keyedPixelRowRoutines: routine used instead of those by bits per pixel, drawKeyedRow8To16Bit for an 8-bit shape in a 16-bit buffer, 0 for none
 	dd 0
-dword_4DB56C: dd 0
+keyedRowShapeType: dd 0 ;+20h of keyedPixelRowRoutines: shape type of the pixels that the row routine reads, 7Bh for an 8-bit shape in a 16-bit buffer, 0 = that of the draw buffer
 keyReader: dd readKeyAndRunHotKey ;Routine that callKeyReader uses to read a key
 fallbackArchiveName: db 0, 0 ;Name of an archive that is searched when a file does not exist, always empty
 	dw 0
 	times 1Fh dd 0
-dword_4DB5F4: dd 0
+fallbackArchiveBuffer: dd 0 ;Address of the memory into which openFileForReading reads the start of fallbackArchiveName, and which it then gives to fileFinderHook. Nothing sets it
 fileFinderHook: dd 0 ;Routine that finds a file in the directory of fallbackArchiveName, always 0
 archiveFileSizeAddress: dd 0 ;Address of the size of the file that fileFinderHook has found. Nothing sets it
-dword_4DB600: dd 0
+fallbackArchiveReadSize: dd 0 ;Number of bytes that openFileForReading reads from fallbackArchiveName into fallbackArchiveBuffer, replaced by the number of bytes it got. Nothing else sets it, so it stays 0
 cpuVendor: db 0 ;Name of the maker of the processor from CPUID, 12 letters, cpuVendorEnd is the ending 0
 	times 0Bh db 0
 cpuVendorEnd: db 0 ;Ending 0 of cpuVendor
@@ -234293,7 +234293,7 @@ fillPixelRowRoutines: dd fillPixelRow4Bit ;Row routines of fillRectangle for bli
 	times 3 dd 0
 soundServeRoutineSet: db 0 ;1 while serveSoundOutput is registered with setTimerEventCallback
 soundFocusRoutineSet: db 0 ;1 while switchSoundOutputOnFocus is registered with setFocusCallback
-byte_4DB66E: db 0
+unusedSoundOutputByte: db 0 ;Byte between the flags of the sound output. Nothing refers to it
 soundOutputMessageDone: db 0 ;1 when window message 8200h has been handled
 soundOutputResult: dd 0 ;Result of the last start or stop of the sound output, negative on error
 soundMixRate: dd 0 ;Rate of the sound output in samples per second
@@ -234347,13 +234347,13 @@ updatedConnectionCount: dd 0 ;Number of open connections whose driver has an upd
 sessionSilenceLimit: dd 1C2h ;Packet sessions: updates without a sign of life after which the host or a player counts as lost, 450
 sessionSignInterval: dd 64h ;Packet sessions: updates from one sign of life that the host sends to the next, 100
 requestRepeatTicks: dd 0 ;Ticks between two sendings of the same request of a packet session, a tenth of ticksPerSecond, rounded up
-dword_4DBAD8: dd 0
+unusedNetworkNumber: dd 0 ;Number between the variables of the packet sessions and the network services. Nothing refers to it
 networkServiceCount: dd 0 ;Entries in use in the lists networkServices and networkSessionDrivers
 sessionListReady: dd 0 ;1 once the list of open network sessions (openNetworkSessions) is initialized
 packetLogLock: dd 0 ;Critical section for packetLog, nothing creates it
 packetLog: dd 0 ;Pointer to a ring of 40h byte records, 0: no log, nothing sets it
 packetLogIsPrinted: dd 0 ;1: logPacket also prints the events with printDebugText, nothing sets it
-byte_4DBAF0: db 3Ah
+packetLogSeparator: db 3Ah ;The character ":" that logPacket prints between the time and the number of the connection
 	times 3 db 0
 nextSessionRequestNumber: dd 1 ;Number for the next request of a packet session, from 1, the answer carries the same number
 sessionRequestDeadline: dd 0 ;totalTicks at which the wait for the answer to a request or search of a packet session ends
@@ -234901,8 +234901,8 @@ musicEndsAwaited: dd 0 ;Count of ends of pieces, as returned by getStreamEndCoun
 musicPartTable: dd 0 ;Address of the table of the music map with the node for each row (+0 of the current node) and each part
 musicPieceOffsets: dd 0 ;Address of the table of the music map with the offset of the piece of each node in the .mus file, 4 bytes, big endian
 musicDataFileName: times 1Fh dd 0 ;Name of the .mus file that plays
-word_4DD444: dw 0
-word_4DD446: dw 0
+waitingMusicPartBase: dw 0 ;Base 4 bytes in front of waitingMusicPart and waitingMusicPartTwo for the loop of startMusicMap that sets their low words to -1, from +4 on
+musicPartReplaceBase: dw 0 ;Base 4 bytes in front of the high words of waitingMusicPart and waitingMusicPartTwo for the loop of startMusicMap that sets them to 0, from +4 on
 waitingMusicPart: dd 0 ;Low word: part of the music map asked for with requestMusicPart, -1 none. High word: 1 when it was asked for to replace all others
 waitingMusicPartTwo: dd 0 ;The part that follows waitingMusicPart, in the same form
 openMusicMapData: dd 0 ;Address of the .map file in use (PFDx), 0 none
@@ -234954,14 +234954,14 @@ fontBlendingOn: dd 0 ;Not 0: characters with 4 bits per pixel are blended, 0: dr
 fontLineHeightPartOne: dd 0 ;First part of the line height of the current font (+12h of the font)
 fontLineHeightPartTwo: dd 0 ;Second part of the line height of the current font (+13h of the font)
 fontLineHeight: dd 0 ;Height of a line of the current font in pixels, the sum of its two parts
-dword_4DD710: dd 0
+unusedFontLineHeight: dd 0 ;+28h of currentFontState: a second copy of fontLineHeight, set by selectFont, never read by name
 fontTextColor: dd 0 ;Text colour of the current font as a pixel value
 fontBackgroundColor: dd 0 ;Background colour of the current font as a pixel value. setFontColors writes fontShades through this label + 4
 fontShades: times 10h dd 0 ;The 16 colours of the current font from background to text colour, as pixel values
 fontCharacterCount: dd 0 ;Number of entries in fontCharacters
 fontShapeRowBytes: dd 0 ;Bytes in a row of fontShape
-dword_4DD764: dd 0
-dword_4DD768: dd 0
+unusedFontNumber: dd 0 ;+7Ch of currentFontState: selectFont always sets it to 64h (100), never read by name
+currentFontFile: dd 0 ;+80h of currentFontState: address of the font file that selectFont made current, never read by name
 fontCharacters: dd 0 ;Character records of the current font, 11 bytes each, sorted by code
 fontShape: dd 0 ;Shape with the picture of all characters of the current font
 fontBlendColors: dd 0 ;Address of 1040h bytes: 16 colours by shade for blending a character (alpha in the top byte, the colours already multiplied by it), then the table of buildPaletteBlendTable
@@ -234993,11 +234993,11 @@ soundTickHookTwo: dd 0 ;Routine called second in every sound tick, 0 none. Nothi
 soundTickHookThree: dd 0 ;Routine called third in every sound tick, before the voices, 0 none. Nothing sets it
 musicUpdateHook: dd 0 ;Routine called after the voices in every third sound tick, 0 none: updateMusicMap while a music map plays
 soundTickHookOne: dd 0 ;Routine called first in every sound tick, 0 none. Nothing sets it
-dword_4DDA8C: dd 0
+removeSoundBanksHook: dd 0 ;removeSoundBank from the first addSoundBank on, otherwise 0. shutDownSoundLibrary calls it with -1, which removes all banks
 closeStreamHook: dd 0 ;closeStreamPlayer while a stream is open, otherwise 0. shutDownSoundLibrary calls it
-dword_4DDA94: dd 0
-dword_4DDA98: dd 0
-dword_4DDA9C: dd 0
+soundShutdownHookOne: dd 0 ;Routine called first by shutDownSoundLibrary after all sounds are stopped, 0 none. Nothing sets it
+soundShutdownHookTwo: dd 0 ;Routine called second by shutDownSoundLibrary, 0 none. Nothing sets it
+soundShutdownHookThree: dd 0 ;Routine called third by shutDownSoundLibrary, before removeSoundBanksHook, 0 none. Nothing sets it
 musicShutdownHook: dd 0 ;Routine called by shutDownSoundLibrary, closeMusicMap while a music map is open, 0 for none
 fileReadAllowed: dd 0 ;1: the file that requestFileRead asked for may be read, 0 until then
 fileReadEvent: dd 0 ;Event that is signalled when a file may be read, 0 until the first request
@@ -235512,12 +235512,12 @@ joystickInterfaceGuid: dd 5944E682h, 11CFC92Eh, 4544C7BFh, 5453h ;Number of the 
 ;ObjectTypes
 zAxisGuid: dd 0A36D02E2h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_ZAxis, listed in off_4C4B50 and off_4C4BE0
 yAxisGuid: dd 0A36D02E1h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_YAxis, listed in off_4C4B50 and off_4C4BE0
-dword_4E2838: dd 0A36D02E0h, 11CFC9F3h, 4544C7BFh, 5453h
+xAxisGuid: dd 0A36D02E0h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_XAxis, listed in off_4C4B50 and off_4C4BE0
 povGuid: dd 0A36D02F2h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_POV (direction hat), listed four times in off_4C4BE0
 sliderGuid: dd 0A36D02E4h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_Slider, listed twice in off_4C4BE0
 rzAxisGuid: dd 0A36D02E3h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_RzAxis, turning around the z axis, listed in off_4C4BE0
 ryAxisGuid: dd 0A36D02F5h, 11CFC9F3h, 4544C7BFh, 5453h ;DirectInput number of a kind of control, GUID_RyAxis, turning around the y axis, listed in off_4C4BE0
-dword_4E2888: dd 0A36D02F4h, 11CFC9F3h, 4544C7BFh, 5453h ; GUID_RxAxis
+rxAxisGuid: dd 0A36D02F4h, 11CFC9F3h, 4544C7BFh, 5453h ; GUID_RxAxis ;DirectInput number of a kind of control, GUID_RxAxis, turning around the x axis, listed in off_4C4BE0
 ;</GUID>
 	times 2 dd 0
 movieTransformRowBytes: dd 0 ;Distance in bytes between the rows of samples that inverseTransformMovieBlock writes
@@ -235602,7 +235602,7 @@ fontSwiss18: dd ? ;loaded swiss18.ffn
 fontSwiss13: dd ? ;loaded swiss13.ffn
 currentMenuFont: dd ? ;size of the current menu font in the low word: 13, 14, 16, 18, 36 or -1 for none
 	dd ?
-dword_4E54B4: dd ?
+unusedRaceListBase: dd ? ;Base in front of 16 dwords that buildRaceSettingsList sets to 0 with an index from 4 on, nothing reads them. Its own dword is not used
 	times 10h dd ?
 rushHourCheat: dd ? ;Code RUSHHOUR, also set by REXHOUR, MADLAND, SCHOOLZONE and VIP. Up to 11 traffic cars instead of 4
 roadRageCheat: dd ? ;Code ROADRAGE
@@ -235683,12 +235683,12 @@ messageRandomSeed: dw ? ;Seed of the race (word at settingsBlock+2) in raceSetti
 networkServiceIsDirectPlay: dd ? ;1: the chosen network service is one of DirectPlay, 0: the own TCP
 submenuSettingsBackup: times 2 dd ? ;The same as menuSettingsBackup for menus opened from such a menu
 	times 2 db ?
-byte_4E5A7A: db ?
+raceTypeInSubmenuBackup: db ? ;raceType in submenuSettingsBackup (+0Ah), set to 0 when the player agrees to end a tournament, so that cancelling the menu does not bring it back
 	db ?
 	times 0A8h dd ?
 menuSettingsBackup: times 2 dd ? ;Copy of the settings (2ACh bytes from settingsBlock+2) from before a menu was opened from the first menu, to restore them when it is cancelled
 	times 2 db ?
-byte_4E5D26: db ?
+raceTypeInMenuBackup: db ? ;raceType in menuSettingsBackup (+0Ah), set to 0 when the player agrees to end a tournament, so that cancelling the menu does not bring it back
 	db ?
 	times 0A8h dd ?
 loadedMenuArtName: db ? ;Name of the file in menuArt, so that it is not loaded twice
@@ -235708,10 +235708,10 @@ winsockMaxDatagram: times 4 dd ? ;Field iMaxUdpDg of the WSAData at winsockData:
 ownIpAddress: times 8 dd ? ;IP address of this computer as text, nothing reads it
 tcpListenerToStart: dd ? ;Listener that the new thread runTcpListener takes over
 	times 3 dd ?
-dword_4E732C: dd ?
-dword_4E7330: dd ?
-byte_4E7334: db ?
-byte_4E7335: db ?
+joystickButtonCountBase: dd ? ;Base in front of joystickButtonCount for the loop of createDirectInput, whose offset starts at 5Ch, the size of a joystick record. Its own dword is not used
+joystickAxisMaskBase: dd ? ;Base in front of joystickAxisMask for the loop of createDirectInput, whose offset starts at 5Ch. Its own dword is not used
+joystickKindBase: db ? ;Base in front of joystickKind for the loop of createDirectInput, whose offset starts at 5Ch. Its own byte is not used
+joystickNameBase: db ? ;Base in front of joystickName for the loop of createDirectInput, whose offset starts at 5Ch. Its own byte is not used
 	times 0Ah db ?
 forceEffectAxisOffsets: dd ? ;Offsets in the joystick state of the axes of the effect that sub_422A34 creates, every effect record points here: first axis, 0 (X) or 4 (Y)
 forceEffectSecondAxisOffset: dd ? ;Second entry of forceEffectAxisOffsets, 4 (Y), only set for an effect on two axes. Also the base in front of joystickDevices for a loop from +4 on
@@ -235768,19 +235768,19 @@ mousePositionX: dd ?
 mousePositionY: dd ?
 mouseButtonsHeld: dd ? ;Mouse buttons that are down now: bits 1, 2, 4 and 8
 	times 3 dd ?
-dword_4E8960: dd ?
-dword_4E8964: dd ?
-word_4E8968: dw ?
+unwrittenModemValue: dd ? ;Result of sub_423B70, which nothing calls any more, nothing writes it. The removed code for games over a modem put it at +38h of the connection
+menuMouseAreaBottomsBase: dd ? ;Base in front of menuMouseAreaBottoms: selectMenuItemUnderMouse reads the dword from +2 on and takes its high word. Its own bytes are not used
+menuMouseAreaBottoms: dw ? ;28h words by mouse area: y of the lower edge of the menu item, the mouse has to be above it
 	dw ?
 	times 12h dd ?
 	times 2 db ?
-dword_4E89B6: dd ?
+menuMouseAreaItems: dd ? ;From +2 on 28h words by mouse area: number of the menu item that the area belongs to, from 0. The low word ends the array before it
 	times 13h dd ?
-dword_4E8A06: dd ?
+menuMouseAreaRights: dd ? ;From +2 on 28h words by mouse area: x of the right edge of the menu item, with the space for its value. The low word ends the array before it
 	times 13h dd ?
-dword_4E8A56: dd ?
+menuMouseAreaLefts: dd ? ;From +2 on 28h words by mouse area: x of the left edge of the menu item. The low word ends the array before it
 	times 13h dd ?
-dword_4E8AA6: dd ?
+menuMouseAreaTops: dd ? ;From +2 on 28h words by mouse area: y of the upper edge of the menu item. The low word ends the array before it
 	dw ?
 	times 13h dd ?
 mousePointerBufferOne: dd ? ;Draw buffer of the size of the mouse pointer plus 10, only its existence is tested
@@ -235788,8 +235788,8 @@ mousePointerBufferTwo: dd ? ;As mousePointerBufferOne, never drawn into
 lastMenuMouseX: dd ? ;Mouse position at the last redraw in refreshMenuMouse
 lastMenuMouseY: dd ?
 itemBeforeMouseLeft: dd ? ;Item that was selected before the mouse left all items, the next key goes back to it
-dword_4E8B0C: times 3Eh dd ?
-byte_4E8C04: times 2 db ?
+mousePointerArtPath: times 3Eh dd ? ;Path of mouse.fsh that setUpMenuMouse makes from menuArtPath, text with 0 at the end
+mousePointerArtPathEnd: times 2 db ? ;Two bytes behind mousePointerArtPath. setUpMenuMouse reads a dword from here for menuMouseAreaCount in its high word, nothing uses the two bytes themselves
 menuMouseAreaCount: dw ? ;Number of item rectangles for selectMenuItemUnderMouse, at most 28h
 	dd ?
 movieTileTextures: dd ? ;Textures of 64x64 pixels that cover a frame of a film, rows of 10. Only created, nothing draws with them
@@ -235939,7 +235939,7 @@ worldViewShiftNumber: dd ? ;Index into worldViewShifts, which has only entry 0
 worldViewSize: dd ? ;Index into worldViewSizes
 viewSizeUpdateRequested: dd ? ;Set to 1 and never to 0 again, only updateCameraTrackside asks for it
 drawnFrameCounter: dd ?
-dword_4EC650: dd ?
+unusedRoadViewBottom: dd ? ;Written by setViewClipWindow, nothing reads it: viewClipBottom, or the result of getRoadViewBottom shifted by worldViewShiftY when the clip window is the windscreen of the dashboard
 lastType23EntryValue: dd ? ;Value of the entry of type 23 that was drawn last, not read
 viewClipLeft: dd ? ;Clip window of the view, before the drawing origin is added
 viewClipRight: dd ?
@@ -235950,7 +235950,7 @@ worldViewShiftX: db ? ;The size of the world view is shifted right by this
 worldViewShiftY: db ?
 	times 2 db ?
 fogTables: times 0A4h dd ? ;20 tables of 64 bytes, from thin to dense
-dword_4EC900: times 9Ch dd ?
+fogTablesRest: times 9Ch dd ? ;Rest of fogTables from byte 10h of table 10 (from 0) on. Also the base in front of cloudVertices for addCloudsToList, with an index from 2A0h on: the next point in the same row
 cloudVertices: times 9Ch dd ? ;First row of the cloud dome: 13 transformed vertices of 30h bytes. The other 12 rows follow
 cloudVerticesRowTwo: times 750h dd ? ;Rows 2 to 13 of the vertices that start at cloudVertices
 horizonPictures: dd ? ;Addresses of the texture records of the eight pictures
@@ -235961,9 +235961,9 @@ horizonMiddle: dd ? ;Where earth and sky meet, as a fraction of the shaded area 
 horizonPictureBottom: dd ? ;Lower edge of the pictures, as a fraction of the shaded area in 16.16
 horizonSegmentPictures: dd ? ;Address of the texture record of each of the 16 segments of the horizon
 	times 3 dd ?
-flt_4EEB60: dd ?
+flt_4EEB60: dd ? ;horizonSegmentPicture4: Entry 4 (from 0) of horizonSegmentPictures. Also the base in front of cloudDomePoints for the loop of buildCloudDome from 9Ch on: x of a point as float
 	dd ?
-flt_4EEB68: dd ?
+flt_4EEB68: dd ? ;horizonSegmentPicture6: Entry 6 (from 0) of horizonSegmentPictures. Also the base in front of cloudDomePoints for the loop of buildCloudDome from 9Ch on: z of a point as float
 	times 0Ah dd ?
 horizonShadedHeight: dd ? ;Height of the shaded area above horizonBaseHeight
 horizonPictureTops: times 11h dd ? ;Upper edges of the pictures at the 17 points of the horizon, in 16.16
@@ -235982,7 +235982,7 @@ earthBaseGreen: db ?
 earthBaseRed: db ?
 	db ?
 cloudDomePoints: times 1E8h dd ? ;13 x 13 points of three floats, 150 m apart
-dword_4EF39C: times 13h dd ?
+cloudDomePointsRest: times 13h dd ? ;Rest of cloudDomePoints from +8 of point 162 (row 12, point 6, both from 0) on. Also the base in front of cloudPointPlaces for addCloudsToList, with an index from 0A8h on: the next point in the same row
 cloudsEnabled: dd ? ;trackHasClouds of the loaded track
 clearColourBlue: db ? ;Colour the picture is cleared with before drawing: the colour of the top of the sky, or black at night and when the .hrz file switches the sky off
 clearColourGreen: db ?
@@ -235998,18 +235998,18 @@ skyBaseRed: db ? ;Red byte of the first entry, see skyBaseBlue
 	db ?
 skyBaseNext: dd ? ;Second entry of skyBaseBlue
 	times 0Eh dd ?
-dword_4EF434: dd ?
+lastSkyBaseColour: dd ? ;Entry 16, the last one of skyBaseBlue: loadHorizon copies the first entry here, so that the colours close the circle
 cloudPointPlaces: times 27h dd ? ;First row of the cloud dome seen from the camera: 13 places of three numbers, 16.16. The other 12 rows follow
 cloudPointPlacesRowTwo: times 1D4h dd ? ;Rows 2 to 13 of the points that start at cloudPointPlaces
 cloudTexture: times 7 dd ? ;Texture record of the clouds (CLDn of sky.fsh, n = track file)
 trackHasClouds: times 2 db ? ;One byte for each track file: 1 for 2 to 7, else 0
-byte_4EFC42: db ?
-byte_4EFC43: db ?
-byte_4EFC44: db ?
-byte_4EFC45: db ?
-byte_4EFC46: db ?
-byte_4EFC47: db ?
-byte_4EFC48: db ?
+trackFile2HasClouds: db ? ;Entry for track file 2 in trackHasClouds, set to 1 by loadClouds
+trackFile3HasClouds: db ? ;Entry for track file 3 in trackHasClouds, set to 1 by loadClouds
+trackFile4HasClouds: db ? ;Entry for track file 4 in trackHasClouds, set to 1 by loadClouds
+trackFile5HasClouds: db ? ;Entry for track file 5 in trackHasClouds, set to 1 by loadClouds
+trackFile6HasClouds: db ? ;Entry for track file 6 in trackHasClouds, set to 1 by loadClouds
+trackFile7HasClouds: db ? ;Entry for track file 7 in trackHasClouds, set to 1 by loadClouds
+trackFile8HasClouds: db ? ;Entry for track file 8 in trackHasClouds, set to 0 by loadClouds
 	times 3 db ?
 pauseImage: times 2 dd ? ;Record that drawImageRectangle draws for the pause menu: place, size, place in the texture, texture, colour
 pauseImageX: dd ?
@@ -236036,7 +236036,7 @@ pauseQuadGreen: db ?
 pauseQuadBlue: db ?
 	dd ?
 inputThreadRecord: times 5 dd ? ;Record of the input thread, 14h bytes, filled by sub_489AE0: +0 handle, +10h thread number
-dword_4EFCF0: times 3 dd ?
+clippedVertexFlagsBase: times 3 dd ? ;Base in front of the new corners (flt_4EFCFC) for the loop of setClipLimits from 20h on, which sets +14h of all 200 to 0: the outside flags of a vertex. Nothing uses the 12 bytes themselves
 
 flt_4EFCFC: dd ? ;clippedVertexX: New corners made by cutting polygons, 20h bytes each, 200 of them: x on the screen
 flt_4EFD00: dd ? ;clippedVertexY: y on the screen of the new corners (flt_4EFCFC)
@@ -236097,7 +236097,7 @@ particleShiftY: db ? ;worldViewShiftY for particles: their height is shifted rig
 particleShiftX: db ? ;worldViewShiftX for particles: their width is shifted right by it
 	times 0Ah db ?
 pictureHeaders: times 375Ch dd ? ;Ring of 3000 copies of picture headers, 14h bytes each
-dword_500000: times 33Bh dd ?
+pictureHeadersPartTwo: times 33Bh dd ? ;Second part of the ring pictureHeaders, from +8 of header 2834 on, reached only through pictureHeaders
 lastPictureHeaderEnd: dd ? ;Last 4 bytes of pictureHeaders, +10h of header 2999. Also the base in front of roadMarkingTextures for the loop of loadMarkingAndShadowTextures from +4 on
 roadMarkingTextures: dd ? ;Addresses of the 8 texture records lin0 to lin7, the other 7 follow
 secondRoadMarkingTexture: dd ? ;Second entry of roadMarkingTextures (lin1), for far road markings of a kind above 4
@@ -236120,7 +236120,7 @@ skidMarkTextureRecordFour: times 7 dd ? ;Texture record of the picture skd3
 carSecondPassTextureRecord: times 2Ah dd ? ;Texture record of the picture chr0 or chr1 in the first 7 dwords, see loadMarkingAndShadowTextures
 shadowTexture: dd ? ;Address of the texture record of the picture shad: shadow of a car, also for car polygons without a texture of their own
 	times 4 dd ?
-dword_500F54: dd ?
+lensSplatTimeLeftBase: dd ? ;Base in front of lensSplatTimeLeft of player 1 for the loop of initWeather from 14h on. Nothing uses its own value
 	dd ?
 carShineTexture: dd ? ;Address of carSecondPassTextureRecord, the record of the light texture that the second drawing of a car adds to its polygons (drawing list types 1Fh and 20h, see carShineOn): chr1 when the bit with the value 2 of activeCheatsHigh is set, otherwise chr0
 lensSplats: times 2 dd ? ;20 records of 14h bytes for each player: x and y on the screen, time left, size, angle
@@ -236129,12 +236129,12 @@ lensSplatSize: db ?
 	times 3 db ?
 lensSplatAngle: dd ? ;10000h is a full turn
 	times 5Ch dd ?
-dword_5010E4: dd ?
+lastLensSplatTimeLeftPlayer1: dd ? ;lensSplatTimeLeft of the last of the 20 records of player 1. Also the base in front of the records of player 2 for the loop of initWeather from 14h on
 	times 63h dd ?
-dword_501274: dd ?
-dword_501278: dd ?
-byte_50127C: db ?
-byte_50127D: db ?
+lastLensSplatTimeLeftPlayer2: dd ? ;lensSplatTimeLeft of the last of the 20 records of player 2. Also the base in front of weatherDropTailX for the loop of initWeather from 18h on
+lastLensSplatSizePlayer2: dd ? ;lensSplatSize (the low byte) of the last of the 20 records of player 2. Also the base in front of weatherDropTailY for the loop of initWeather from 18h on
+lastLensSplatAnglePlayer2: db ? ;lensSplatAngle of the last of the 20 records of player 2, low byte. Also the base in front of weatherDropHidden for the loop of initWeather from 18h on
+lastLensSplatAngleHighPlayer2: db ? ;Second byte of lensSplatAngle in the last of the 20 records of player 2. Also the base in front of weatherDropHasTail for loops from 18h on (initWeather, resetDropTailsOnCameraChange)
 	times 2 db ?
 weatherDropX: dd ? ;800 records of 18h bytes for each player: place on the track (3 numbers, 16.16), place of the tail on the screen (2), two flags
 weatherDropY: dd ?
@@ -236145,14 +236145,14 @@ weatherDropHidden: db ? ;1 = came into range while the camera was under cover, n
 weatherDropHasTail: db ? ;0 = the drop was not on the screen before, so its tail is not valid
 	times 2 db ?
 	times 12B6h dd ?
-dword_505D70: dd ?
-dword_505D74: dd ?
-dword_505D78: dd ?
-byte_505D7C: db ?
-byte_505D7D: db ?
+lastWeatherDropZPlayer1: dd ? ;weatherDropZ of the last of the 800 drops of player 1. Also the base in front of the drops of player 2 for the loop of initWeather from 18h on
+lastWeatherDropTailXPlayer1: dd ? ;weatherDropTailX of the last of the 800 drops of player 1. Also the base in front of the drops of player 2 for the loop of initWeather from 18h on
+lastWeatherDropTailYPlayer1: dd ? ;weatherDropTailY of the last of the 800 drops of player 1. Also the base in front of the drops of player 2 for the loop of initWeather from 18h on
+lastWeatherDropHiddenPlayer1: db ? ;weatherDropHidden of the last of the 800 drops of player 1. Also the base in front of the drops of player 2 for the loop of initWeather from 18h on
+lastWeatherDropHasTailPlayer1: db ? ;weatherDropHasTail of the last of the 800 drops of player 1. Also the base in front of the drops of player 2 for the loop of initWeather from 18h on
 	times 2 db ?
-dword_505D80: dd ?
-dword_505D84: dd ?
+weatherDropXPlayer2: dd ? ;weatherDropX of the first of the 800 drops of player 2, 18h bytes each
+weatherDropYPlayer2: dd ? ;weatherDropY of the first of the 800 drops of player 2, 18h bytes each
 	times 12BEh dd ?
 weatherUpdateStep: dd ? ;Physics step of the last weather update, for each player
 weatherUpdateStepPlayer2: dd ?
@@ -236187,9 +236187,9 @@ dropTailCameraMode: dd ? ;Camera mode in which the tails of the drops were store
 carAheadLaneMinus1: dd ? ;Next car ahead in the lane with the number one lower than that of the car being handled, or 0
 carAheadOwnLane: dd ? ;Next car ahead in the lane of the car being handled, or 0
 carAheadLanePlus1: dd ? ;Next car ahead in the lane with the number one higher than that of the car being handled, or 0
-dword_50A95C: dd ?
-dword_50A960: dd ?
-dword_50A964: dd ?
+unusedDriverValueOne: dd ? ;Set to 0 by resetComputerDrivers, between the three cars ahead and the three speeds of the lanes. Nothing reads it
+unusedDriverValueTwo: dd ? ;Set to 0 by resetComputerDrivers together with unusedDriverValueOne. Nothing reads it
+unusedDriverValueThree: dd ? ;Set to 0 by resetComputerDrivers together with unusedDriverValueOne. Nothing reads it
 followSpeedMinus1: dd ? ;Speed along the track to keep in the lane one lower: that of the car ahead plus 5 m/s for each track point of distance less 2, or the target speed without a car
 followSpeedOwn: dd ? ;The same as followSpeedMinus1 for the lane the car is in
 followSpeedPlus1: dd ? ;The same as followSpeedMinus1 for the lane one higher
@@ -236338,18 +236338,18 @@ trafficSettingsTrack5: times 7 dd ? ;Traffic settings of track file 5
 trafficSettingsTrack6: times 7 dd ? ;Traffic settings of track file 6
 trafficSettingsTrack7: times 7 dd ? ;Traffic settings of track file 7
 trafficSettingsTrack8: dd ? ;Traffic settings of track file 8, 7 numbers that go on in the next labels
-dword_50ADFC: dd ?
-dword_50AE00: dd ?
-dword_50AE04: dd ?
+trafficTrack8LongestWait: dd ? ;Second field of trafficSettingsTrack8: the value for trafficLongestWait on track file 8. Also the base in front of animationSlots for the loop of clearAnimationSlots from 18h on
+trafficTrack8OneWay: dd ? ;Third field of trafficSettingsTrack8: the value for trafficOneWay on track file 8. Also the base in front of animationStartStep for the loop of clearAnimationSlots from 18h on
+trafficTrack8Side: dd ? ;Fourth field of trafficSettingsTrack8: side of the road for traffic on track file 8, as trackTrafficSide. The last three fields follow without a label. Also the base in front of unusedAnimationValue for the loop of clearAnimationSlots from 18h on
 	times 3 dd ?
 animationSlots: dd ? ;32 records of 18h bytes: pointer to the animation or 0, start step, unused, play mode, flags, third setting
 animationStartStep: dd ? ;Physics step at which the animation of the slot started, -1 = free
-dword_50AE1C: dd ?
+unusedAnimationValue: dd ? ;Third field of animationSlots (+8), 18h bytes apart: set to 0 by clearAnimationSlots and stopAnimation, never read
 animationPlayMode: dd ? ;2 = play once, other values repeat
 animationFlags: dd ? ;Bit 0 = turn the pose by a quarter: swap the side and forward axes
-dword_50AE28: dd ?
+animationThirdSetting: dd ? ;Last field of animationSlots (+14h), 18h bytes apart: 0 from startAnimation, the direction of the hit in 1/256 of a turn for an object that a car knocks over. Nothing reads it
 	times 0B9h dd ?
-dword_50B110: dd ?
+lastAnimationThirdSetting: dd ? ;animationThirdSetting of the last of the 32 animationSlots. Also the base in front of animationFiles for the loop of loadAnimations from +4 on
 animationFiles: dd ? ;Up to 7 loaded .can files
 	times 6 dd ?
 soundListeners: times 3Ch dd ? ;Two records of 78h bytes: +0 camera mode, +4 step of the last choice, then three sound sources of 24h bytes: own car at +0Ch, other cars at +30h and +54h. Source: +0 car, +4 distance, +8 Doppler factor, +0Ch change of distance, +10h step, +1Ch engine channel, +20h horn sounds
@@ -236361,21 +236361,21 @@ honkTimer: dd ? ;Counts down while the horn sounds, and up from a negative value
 soundChannels: dd ? ;Sounds on the 24 channels, 8 bytes each: +0 handle, +4 number in the bank, -1 = empty. 0 to 3 engines of the players, 4 and 5 engines of other cars, 0Ah and 0Bh speed noise, 0Ch and 0Dh horns of the players, 10h and 11h contacts of other cars, 12h and 17h surroundings, 13h horn of another car, 14h impacts
 soundChannelNumbers: dd ? ;Second field of soundChannels: number of the sound in its bank
 loadedEngineSound2: dd ? ;Channel 1: handle of the sound of the engine under load of player 2 in split screen
-dword_50B240: dd ?
+loadedEngineSoundNumber2: dd ? ;Channel 1 of soundChannelNumbers: number in its bank of loadedEngineSound2, 0
 idleEngineSound1: dd ? ;Channel 2: handle of the sound of the engine without load of the player, player 1 in split screen
-dword_50B248: dd ?
+idleEngineSoundNumber1: dd ? ;Channel 2 of soundChannelNumbers: number in its bank of idleEngineSound1, 1
 idleEngineSound2: dd ? ;Channel 3: handle of the sound of the engine without load of player 2 in split screen
-dword_50B250: dd ?
+idleEngineSoundNumber2: dd ? ;Channel 3 of soundChannelNumbers: number in its bank of idleEngineSound2, 1
 	times 0Ch dd ?
 speedNoiseSound1: dd ? ;Channel 0Ah: handle of the speed noise of the player, player 1 in split screen
-dword_50B288: dd ?
+speedNoiseSoundNumber1: dd ? ;Channel 0Ah of soundChannelNumbers: number in its bank of speedNoiseSound1, 0
 speedNoiseSound2: dd ? ;Channel 0Bh: handle of the speed noise of player 2 in split screen
-dword_50B290: dd ?
+speedNoiseSoundNumber2: dd ? ;Channel 0Bh of soundChannelNumbers: number in its bank of speedNoiseSound2, 0
 	times 18h dd ?
 ambienceVolumes: dd ? ;Volume and also pitch of the sound of the surroundings, one per player. Moves by 1 towards ambienceTargetVolumes
 	times 6 dd ?
 	times 3 db ?
-byte_50B313: db ?
+lastAmbienceVolumeEnd: db ? ;High byte of the last of the 8 entries of ambienceVolumes. Also the base in front of ambienceOn for the loop of resetRaceSounds from 1 on
 ambienceOn: db ? ;One byte per player: rain or the lasting sound of the surroundings plays
 	times 3 db ?
 	dd ?
@@ -236384,14 +236384,14 @@ rainSoundHandles: dd ? ;Lasting rain sound, one per player
 ambienceTargetVolumes: dd ? ;Chosen at random, 0 to 7Fh
 	times 6 dd ?
 	times 3 db ?
-byte_50B35B: db ?
+lastAmbienceTargetVolumeEnd: db ? ;High byte of the last of the 8 entries of ambienceTargetVolumes. Also the base in front of bestLapSpeechPlaying for the loop of resetRaceSounds from 1 on
 bestLapSpeechPlaying: db ? ;One byte per player
 	times 3 db ?
-dword_50B360: dd ?
+bestLapSpeechPlayingRest: dd ? ;Last four of the 8 bytes of bestLapSpeechPlaying. Also the base in front of engineLoads for the loop of resetRaceSounds from +4 on
 engineLoads: dd ? ;Smoothed throttle per player, 0 to 0FFh, blends the two engine sounds
 	times 6 dd ?
 	times 3 db ?
-byte_50B383: db ?
+lastEngineLoadEnd: db ? ;High byte of the last of the 8 entries of engineLoads. Also the base in front of lastLapSpeechWaiting for the loop of resetRaceSounds from 1 on
 lastLapSpeechWaiting: db ? ;One byte per player: the last lap is announced after the best lap message that still plays
 	times 3 db ?
 	dd ?
@@ -236401,16 +236401,16 @@ trackSectionOfPlayer: db ? ;Number of the section of the track each player is in
 bestLapSpeechHandles: dd ? ;Sound handle of the spoken message about a best lap or record, one per player
 	times 6 dd ?
 	times 3 db ?
-byte_50B3B3: db ?
+lastBestLapSpeechHandleEnd: db ? ;High byte of the last of the 8 entries of bestLapSpeechHandles. Also the base in front of announcedLaps for the loop of resetRaceSounds from 1 on
 announcedLaps: db ? ;Lap of each player when the lap messages last looked at it
 	times 3 db ?
-dword_50B3B8: dd ?
+announcedLapsRest: dd ? ;Last four of the 8 bytes of announcedLaps. Also the base in front of lapStartSteps for the loop of resetRaceSounds from +4 on, which sets them to 200h
 lapStartSteps: dd ? ;stepCounter at the start of the lap, per player
 	times 6 dd ?
-dword_50B3D8: dd ?
+eighthPlayerLapStartStep: dd ? ;Last of the 8 entries of lapStartSteps. Also the base in front of bestLapStepsOfPlayer for the loop of resetRaceSounds from +4 on
 bestLapStepsOfPlayer: dd ? ;Steps of the best lap so far, per player, for the spoken messages
 	times 7 dd ?
-dword_50B3FC: times 3 dd ?
+playerCarBankName: times 3 dd ? ;Name of the sound bank of the car of the player at this computer, without the path, for example ferf50, up to 11 characters and a 0. Only written by loadRaceSoundBanks, outside split screen and for car numbers up to 0Fh. Nothing reads it
 ambienceTargetPan: dd ? ;Chosen at random
 ambiencePan: dd ? ;Pan of the sound of the surroundings, moves towards ambienceTargetPan
 gameSoundBanks: dd ? ;Nine records of 12 bytes: +0 bank handle, +8 loaded data. 0 car of the player at this computer or player 1 (in the menus their bank), 1 another car, 2 general, 3 countdown, 4 speech, 5 track, 6 and 7 winner speech by car, 8 rain
@@ -236435,30 +236435,30 @@ rainSoundBank: dd ?
 scaledSoundVolume: dd ? ;Volume just multiplied by soundEffectsVolume, only for use within a calculation
 randomNumberIndex: db ? ;Index of the next number in randomNumbers, goes round at 100h
 	times 3 db ?
-dword_50B484: dd ?
+otherCarDistanceChange: dd ? ;Size of the last change of the distance to the other car that playOtherCarEngine handles, in 1/128 m, without sign and at most 28h. Sound 1 (a traffic car) gets this many 28h-ths of its volume
 	times 0Ah dd ?
 trackObjectModels: dd ? ;Addresses of the models that drawTrackObjects is drawing with, filled for every call
 	times 79h dd ?
-dword_50B698: dd ?
+trackObjectModel122: dd ? ;Entry 122 of the 128 in trackObjectModels. Also the base in front of roadMarkings, with an index from 1Ch on, for its light (+4)
 	dd ?
-dword_50B6A0: dd ?
-dword_50B6A4: dd ?
-dword_50B6A8: dd ?
-dword_50B6AC: dd ?
-dword_50B6B0: dd ?
+trackObjectModel124: dd ? ;Entry 124 of the 128 in trackObjectModels. Also the base in front of roadMarkings, with an index from 1Ch on, for its first corner (+0Ch)
+trackObjectModel125: dd ? ;Entry 125 of the 128 in trackObjectModels. Also the base in front of roadMarkings, with an index from 1Ch on, for its second corner (+10h)
+trackObjectModel126: dd ? ;Entry 126 of the 128 in trackObjectModels. Also the base in front of roadMarkings, with an index from 1Ch on, for its third corner (+14h)
+trackObjectModel127: dd ? ;Last of the 128 entries of trackObjectModels. Also the base in front of roadMarkings, with an index from 1Ch on, for its fourth corner (+18h)
+roadMarkings: dd ? ;Road markings of the chunk that transformRoadMarkings handles, 200 records of 1Ch bytes for addRoadMarkings. First field: kind, 0 to 9
 	dd ?
-dword_50B6B8: dd ?
+roadMarkingFlags: dd ? ;Third field of roadMarkings (+8): x + z of a vertex of the chunk at the marking, only the bits with the values 2 and 4 count, they choose the picture
 	times 575h dd ?
-word_50CC90: dw ?
-word_50CC92: dw ?
-word_50CC94: dw ?
+roadMarkingVertices: dw ? ;Vertices of the road markings before they are turned to the camera, 800 of 6 bytes: x, y and z, 16 bits each. Four for each point of the list of markings of a chunk, filled by transformRoadMarkings
+roadMarkingVertexY: dw ? ;Second number of roadMarkingVertices: height, 10h above the vertex of the chunk plus the height part of the shift to the side
+roadMarkingVertexZ: dw ? ;Third number of roadMarkingVertices
 	dw ?
 	times 492h dd ?
-dword_50DEE0: dd ?
+roadMarkingVertex781End: dd ? ;y and z of entry 781 of roadMarkingVertices. Also the base in front of trackViews for the loop of resetTrackViews from 0C0h on
 	times 1Bh dd ?
-dword_50DF50: times 9 dd ?
-dword_50DF74: times 9 dd ?
-dword_50DF98: dd ?
+unusedTrackViewMemory: times 9 dd ? ;24h bytes for the first track view (its +98h): initTrackView sets +1Ch and +20h to 0, nothing reads them
+unusedTrackViewMemory2: times 9 dd ? ;As unusedTrackViewMemory, for the second track view
+trackViewsResetMark: dd ? ;Set to 1234h by resetTrackViews, never read
 trackViewCount: dd ? ;Number of track views made, the number of the next one
 trackViews: times 4 dd ? ;4 track views of 0C0h bytes: player 1, then the mirror or in split screen player 2. First field: mark for the chunks it wants, 10h or 20h, -1 = unused
 firstViewTrackPoint: dd ? ;Track point of the camera of the first track view (+10h)
@@ -236474,13 +236474,13 @@ middleDetailDistance2: dd ? ;As middleDetailDistance, for the second track view
 trackTextureTable: times 640h dd ? ;First track view: for each texture number of a track polygon the address of its texture definition and of its texture record, 800 entries of 8 bytes
 trackTextureTable2: times 63Fh dd ? ;As trackTextureTable, for the second track view
 	db ?
-byte_51149D: db ?
-byte_51149E: db ?
-byte_51149F: db ?
+lastTrackTextureByteOne: db ? ;Byte +1 of the last dword of trackTextureTable2, the address of the texture record of texture number 799. Also the base in front of knockedObjects: resetHitChunkObjects starts at +3, and hitChunkObject reads the animation slot of an object from here as the top byte of a dword
+lastTrackTextureByteTwo: db ? ;Byte +2 of the last dword of trackTextureTable2. Also the base in front of the second byte of knockedObjects (direction of the hit) for the loop of resetHitChunkObjects from +3 on
+lastTrackTextureByteThree: db ? ;Byte +3 of the last dword of trackTextureTable2. Also the base in front of the third byte of knockedObjects (angle of the model) for the loop of resetHitChunkObjects from +3 on
 knockedObjects: db ? ;3 bytes for each of 256 objects of the track that can be knocked over: animation slot (-1 = standing, -2 = knocked over without an animation or after its animation has ended), direction of the hit, angle of the model
 	times 3 db ?
 	times 0BFh dd ?
-dword_5117A0: dd ?
+unusedValueBehindKnockedObjects: dd ? ;Behind the 256 records of knockedObjects, in front of trackCollectionData. Nothing refers to it
 trackCollectionData: dd ? ;Address of the loaded .col file behind its head
 disFileData: dd ? ;Address of the loaded .dis file, or of memory made in its place when there is none. Nothing uses its contents
 currentTrackView: dd ? ;Track record of the camera being handled: +88h chunk, +8Ch its index in trackChunks
@@ -236515,40 +236515,40 @@ trackPointsCopy: dd ? ;Only written: the same as trackPoints
 trackPointCount: dd ? ;Number of track points in one lap, the unit of the track position of a car (+14h)
 trackPoints: dd ? ;24h bytes for each track point: position at +0, kinds of the limits at the two sides of the track at +1Eh, 4 bits each
 	dd ?
-dword_5118AC: dd ?
-dword_5118B0: dd ?
-flt_5118B4: dd ?
-flt_5118B8: dd ?
-dword_5118BC: dd ?
-dword_5118C0: dd ?
-flt_5118C4: dd ?
-byte_5118C8: times 3 db ?
-byte_5118CB: db ?
+savedProjectionFocalLength: dd ? ;projectionFocalLength of the trackside camera, kept by setUpView (stage 1) and put back by stage 2
+savedProjectionFocalLengthY: dd ? ;projectionFocalLengthY of the trackside camera, kept by setUpView (stage 1) and put back by stage 2
+flt_5118B4: dd ? ;savedProjectionMiddleY: projectionMiddleY of the trackside camera, kept by setUpView (stage 1) and put back by stage 2
+flt_5118B8: dd ? ;savedProjectionMiddleX: projectionMiddleX of the trackside camera, kept by setUpView (stage 1) and put back by stage 2
+savedProjectionMiddlePixelY: dd ? ;projectionMiddlePixelY of the trackside camera, kept by setUpView (stage 1) and put back by stage 2
+savedProjectionMiddlePixelX: dd ? ;projectionMiddlePixelX of the trackside camera, kept by setUpView (stage 1) and put back by stage 2
+flt_5118C4: dd ? ;savedProjectionScaleY: projectionScaleY of the trackside camera, kept by setUpView (stage 1) and put back by stage 2
+savedProjectionScaleX: times 3 db ? ;projectionScaleX of the trackside camera, a float of 4 bytes of which savedProjectionScaleXHigh is the last, kept by setUpView (stage 1) and put back by stage 2
+savedProjectionScaleXHigh: db ? ;High byte of the float savedProjectionScaleX. Also the base in front of nextCameraModeAfterFinish for the loop of initCameras from 1 on
 nextCameraModeAfterFinish: db ? ;The same for split screen after the finish
 	times 3 db ?
 	times 2 dd ?
-byte_5118D8: db ?
+nextCameraModeAfterFinishLast: db ? ;Entry 0Ch, the last, of nextCameraModeAfterFinish: mode that follows the camera after the finish. Also the base in front of nextCameraMode for the loop of initCameras from 1 on
 nextCameraMode: db ? ;Mode that follows each of the 13 camera modes
 	times 2 db ?
 	times 2 dd ?
-dword_5118E4: dd ?
+lastNextCameraModes: dd ? ;First two bytes: entries 0Bh and 0Ch, the last ones of nextCameraMode. Also the base in front of modelTextureFiles for the loop of loadCarTextureFiles from +4 on
 modelTextureFiles: dd ? ;Address of the loaded texture file for each car model, 0 when not loaded, 38h entries
 	times 37h dd ?
 carPalettes: dd ? ;Numbers of the palettes of the cars, three colour variants for each car
 	times 2Eh dd ?
 lastCarPalette: dd ? ;Last of the 48 entries of carPalettes. Also the base in front of carsByProgress for a loop that starts at +4
 carsByProgress: dd ? ;Pointers to all cars, sorted by the track points driven (+6) with the leader first. sortCarsByTrackAndProgress leaves the last entry out of the sorting
-dword_511A8C: dd ?
-dword_511A90: dd ?
+secondCarByProgress: dd ? ;Second entry of carsByProgress. Also a base for the loop of sortCarsByTrackAndProgress: it reads the car behind the one to be placed through it, and puts that one a place behind an index from -1 on
+thirdCarByProgress: dd ? ;Third entry of carsByProgress. sortCarsByTrackAndProgress moves cars one place back through it, with an index from -4 on
 	times 0Ch dd ?
 lastCarByProgress: dd ? ;Last of the 16 entries of carsByProgress. Also the base in front of carsAlongTrack for loops that start at +4
 carsAlongTrack: dd ? ;Pointers to all cars in the order of their track points, backwards when trackBackwards is 1. The last entry is not sorted in
-dword_511ACC: dd ?
-dword_511AD0: dd ?
+secondCarAlongTrack: dd ? ;Second entry of carsAlongTrack. sortCarsByTrackAndProgress puts a car one place behind an index from -1 on through it
+thirdCarAlongTrack: dd ? ;Third entry of carsAlongTrack. sortCarsByTrackAndProgress moves cars one place back through it, with an index from -4 on
 	times 0Dh dd ?
-dword_511B08: dd ?
+kindEightCars: dd ? ;Pointers to the cars of kind 8 in the setup (+4), which get the flag 20h at +1F4h, 16 entries. Filled by addCarToLists but never read
 	times 0Eh dd ?
-dword_511B44: dd ?
+lastKindEightCar: dd ? ;Last of the 16 entries of kindEightCars. Also the base in front of allCars for the loop of resetCarsToStart from +4 on
 allCars: dd ? ;Pointers to every car: racers, traffic and police
 	times 0Fh dd ?
 carTextureFiles: dd ? ;Address of the loaded texture file for each car, by the number of the car
@@ -236587,17 +236587,17 @@ roadFallSmoothing: dd ? ;SimTune "Ground Fall smoothing factor", 16.16, as roadR
 wallSpeedLoss: dd ? ;SimTune "Speed Loss multiplier when colliding with barriers", 16.16: a quarter of it times half the speed into the barrier is taken off the speed along it
 wallDeflectionRange: dd ? ;SimTune "Angular Range of deflection", 16.16: after a hit on a barrier the car is turned along the road only when the cosine of the angle between them is above this
 catchUpDistances: dd ? ;SimTune: 4 distances behind the leading player in track points, one set per 74h bytes
-dword_511DA0: dd ?
-dword_511DA4: dd ?
-dword_511DA8: dd ?
+catchUpDistanceTwo: dd ? ;Second of the catchUpDistances, track points behind the leading player. From here on catchUpFactorTwo is used instead of the first of the catchUpFactors. One per SimTune set, 74h bytes apart
+catchUpDistanceThree: dd ? ;Third of the catchUpDistances, track points behind the leading player: from here on catchUpFactorThree is used. One per SimTune set, 74h bytes apart
+catchUpDistanceFour: dd ? ;Fourth entry of catchUpDistances, a car at least this far behind gets the fourth factor. Also the base in front of catchUpFactors for the loop of loadSimTune from +4 on
 catchUpFactors: dd ? ;SimTune: 4 speed factors in 16.16, each for a car at least the distance of the same number in catchUpDistances behind
-dword_511DB0: dd ?
-dword_511DB4: dd ?
-dword_511DB8: dd ?
+catchUpFactorTwo: dd ? ;Second of the catchUpFactors, 16.16: speed factor (car +218h) for a player at least catchUpDistanceTwo, but less than catchUpDistanceThree behind the leading one. One per SimTune set, 74h bytes apart
+catchUpFactorThree: dd ? ;Third of the catchUpFactors, 16.16: speed factor (car +218h) for a player at least catchUpDistanceThree, but less than the fourth of the catchUpDistances behind the leading one. One per SimTune set, 74h bytes apart
+catchUpFactorFour: dd ? ;Fourth of the catchUpFactors, 16.16: speed factor (car +218h) for a player at least the fourth of the catchUpDistances behind the leading one. One per SimTune set, 74h bytes apart. The second set starts in the space behind it
 	times 1Dh dd ?
 opponentCount: dd ? ;Number of entries in opponentCars
 computerCarCount: dd ? ;Number of entries in computerCars: opponents, traffic and the cars of kind 8 in carSetups
-dword_511E38: dd ?
+kindEightCarCount: dd ? ;Number of entries in kindEightCars. updateHiddenTrafficCar takes it off the number of traffic cars before it compares with trafficCarLimit
 allCarCount: dd ?
 playerCarCount: dd ?
 rankedCarCount: dd ? ;Number of entries in rankedCars, also of places in the standings
@@ -236651,9 +236651,9 @@ testedPointUp: dd ? ;Collision of two cars: the tested point, measured along the
 testedPointForward: dd ? ;Collision of two cars: the tested point, measured along the forward axis of the other car, 16.16
 testedPointSide: dd ? ;Collision of two cars: the corner or middle of a face that is tested, measured from the centre of the other car along its sideways axis, 16.16
 normalFromVelocity: dd ? ;1 when the normal of a hit by a corner of a car is taken from the speed of that car, 0 when from the least depth
-dword_511F58: times 2 dd ?
+lastSurfaceHitPointVelocity: times 2 dd ? ;Only written: velocity of the corner of the car after a hit on a surface, three 16.16 numbers in m/s. The third one goes to the 4 bytes behind, up to lastSurfaceHitPointVelocityEnd
 	times 3 db ?
-byte_511F63: db ?
+lastSurfaceHitPointVelocityEnd: db ? ;Last byte of the third number of lastSurfaceHitPointVelocity. Also the base in front of usedCarColors for the loop of clearUsedCarColors from 1 on
 usedCarColors: db ? ;Only written: 1 for each car colour that was given to a palette in this race, 59h entries
 	times 3 db ?
 	times 16h dd ?
@@ -236678,7 +236678,7 @@ hudBestLapFlashes: dd ? ;1: the lap just finished was the best one, its time fla
 hudLastLapFlashes: dd ? ;1: for 5 s after the last lap has begun, the lap number flashes
 instrumentsShown: dd ? ;Per player
 instrumentsShownTwo: dd ? ;Second entry of instrumentsShown, for player two
-dword_512018: dd ?
+unusedHudField: dd ? ;Field +44h of the block saved in hudcon.dat (from hudSplitScreen on). setUpHud sets it to 0, nothing reads it by itself
 wrongWayState: dd ? ;One per player. 0: right way, 1: wrong way (64 to 147 counts at car+288h), 2: from 148 on
 wrongWayStateTwo: dd ? ;Second entry of wrongWayState, for player two
 hudLapTime: dd ? ;In physics steps: the running lap, for 5 s after a lap the time of that lap
@@ -236696,9 +236696,9 @@ hudBestLapTime: dd ? ;In physics steps, 0: none, starts with the time in startin
 mirrorShown: dd ? ;Rear view mirror, without split screen
 	dd ?
 dashboardCar: dd ? ;Number of the car (0-11) whose dashboard the local racer sees, -1 when it has none and in split screen
-dword_512060: dd ?
-dword_512064: dd ?
-dword_512068: dd ?
+hudSteering: dd ? ;Steering in effect of the car on the HUD, from car+2E4h. Written by updateHudValues and never used
+hudForwardAcceleration: dd ? ;Forward acceleration of the car on the HUD, from car+2ACh, 0 below 1 m/s. Written by updateHudValues and never used
+hudSidewaysAcceleration: dd ? ;Sideways acceleration of the car on the HUD, from car+2A4h, 0 below 1 m/s and below 5 m/s with less than half throttle. Written by updateHudValues and never used
 hudShapeArchive: dd ? ;Address of sfxtext.fsh, for the letters and shapes of the HUD
 hudBestLapHidden: dd ? ;1 while the flashing best lap is not drawn, clears the HUD cache at each change
 	times 3Bh dd ?
@@ -236728,8 +236728,8 @@ metricUnits: dd ? ;Not 0: speeds in km/h, 0: mph
 startingBestLapTime: dd ? ;Race setting: the time hudBestLapTime starts with, in physics steps
 raceWorldViewSize: dd ? ;Race setting: worldViewSize at the start of the race, the menu sets 0. Gets the value in use at the end of the race
 raceWorldViewShift: dd ? ;Race setting: worldViewShiftNumber at the start of the race, the menu sets 0. Gets the value in use at the end of the race
-dword_512248: dd ?
-dword_51224C: dd ?
+raceCarShineOff: dd ? ;Field +50h of the race settings block (from currentRaceType on). Not 0: with detailLevel not 0 no car gets the shine (carShineWanted). Nothing sets it, it is only copied together with the settings around it
+unusedRaceSettingAfterShine: dd ? ;Nothing refers to it. Field +54h of the race settings block (from currentRaceType on), only copied together with the settings around it
 raceHorizonHidden: dd ? ;Race setting: horizonHidden at the start of the race, the menu sets it from horizonSetting. Gets the value in use at the end of the race
 unusedRaceSetting1A: dd ? ;Race setting 1Ah: in the table raceSettings, but buildRaceSettingsList never sends it. Only copied with the whole block of settings (from currentRaceType on) into a replay and in a network game. Meaning unknown
 unusedRaceSetting1B: dd ? ;Race setting 1Bh: in the table raceSettings, but buildRaceSettingsList never sends it. Only copied with the whole block of settings (from currentRaceType on) into a replay and in a network game. Meaning unknown
@@ -236770,17 +236770,17 @@ horizonLeft: dd ? ;Rectangle on the screen that the horizon has to fill
 horizonTop: dd ?
 horizonBottomPoints: dd ? ;The same for the lower edge
 horizonBottom: times 3 db ? ;Accessed as 32 bits
-byte_5127BF: db ?
+horizonBottomHigh: db ? ;High byte of horizonBottom. Also the base in front of previousStepButtons for the loop of clearControls from 1 on
 previousStepButtons: db ? ;Shift and reset buttons (43h) of each player in the step before, one byte per player, so that only a new press counts
 	times 3 db ?
-dword_5127C4: dd ?
+beforeExtraControlHistory: dd ? ;Holds nothing: only the base in front of extraControlHistory for the loop of clearControls from +4 on
 extraControlHistory: dd ? ;As actionHistory, for the second set of 32 controls (isExtraControlPressed)
 	times 1Eh dd ?
-dword_512844: dd ?
+lastExtraControlHistory: dd ? ;Last of the 32 entries of extraControlHistory. Also the base in front of actionHistory for the loop of clearControls from +4 on
 actionHistory: dd ? ;Ring of 32 input packets, one bit per action, by inputPacketsRead
 	times 1Fh dd ?
 lookingBack: dd ? ;One per player: the key for looking back is down
-dword_5128CC: dd ?
+secondPlayerLookingBack: dd ? ;Second entry of lookingBack: 1 while the second player of a split screen race holds the key for looking back
 controlBindings: dd ? ;88 bindings: low byte kind (1 analog, 2 button, 3 key, 4 game interface), the rest its argument. Twice 4 axes and 8 buttons, then 32 actions and 32 extra controls
 	times 17h dd ?
 emptyActionBinding: dd ? ;controlBindings, action 0: nothing
@@ -236809,10 +236809,10 @@ lookBackBinding: dd ? ;controlBindings, action 17h: first player looks back
 	dd ?
 secondLookBackBinding: dd ? ;controlBindings, action 19h: second player looks back
 	times 26h dd ?
-dword_512A30: dd ?
-byte_512A34: db ?
-dword_512A35: dd ?
-stepAccelerator: db ? ;Second byte of the input of this step: accelerator, 0 to 0FFh. The steering is the byte before, at dword_512A35+3
+localInputPacket: dd ? ;Input packet of the player at this computer, in split screen of player one. 4 bytes: steering (signed), accelerator, brake, buttons. Written by sampleControls, sent on by queueLocalInput
+secondLocalInputPacket: db ? ;Input packet of player two in split screen, 4 bytes as in localInputPacket: steering here, then accelerator, brake and buttons. Written by sampleControls
+stepSteeringInTopByte: dd ? ;Highest byte (+3): first byte of the input of this step, steering, signed, read with a shift by 18h. The three bytes below are the end of the input packet of the second player that sampleControls writes from the byte before this label on
+stepAccelerator: db ? ;Second byte of the input of this step: accelerator, 0 to 0FFh. The steering is the byte before, at stepSteeringInTopByte+3
 stepBrake: db ? ;Third byte of the input of this step: brake, 0 to 0FFh
 stepButtons: db ? ;Fourth byte of the input of this step: 1 shift down, 2 shift up, 4 horn, 8 handbrake, 40h back on the road
 inputPacketsRead: dd ? ;Counted by the input thread, 32 per second
@@ -236831,10 +236831,10 @@ pauseMenuNoExit: dd ? ;1 in network play: the item for exiting the game is skipp
 pauseMenuPage: dd ? ;0: main page, 1: asks before leaving the race, 2: asks before leaving the program
 pauseMenuNoMusic: dd ? ;1: the item for music is skipped
 pauseMenuNoRestart: dd ? ;1: the item for restarting is skipped
-dword_512AC0: dd ?
+pauseMenuMainPageOpened: dd ? ;Only written: set to 1 when the pause menu opens and when it goes back from a question to its main page, nothing sets it to 0
 	times 2 dd ?
 	times 3 db ?
-byte_512ACF: db ?
+tournamentGridPlacesBase: db ? ;Base in front of tournamentGridPlaces for the loop of runResultMenus from 1 on, which copies the positions of the last race there. Its own byte is not used
 tournamentGridPlaces: db ? ;Place on the start grid of each of the eight racers in a tournament, 0 = the last one. 0 to 7 in order in a new tournament, by rising points in a loaded one
 tournamentGridPlaceTwo: db ? ;Second entry of tournamentGridPlaces
 	times 6 db ?
@@ -236852,7 +236852,7 @@ opponentSkill: db ? ;Setting: 0 beginner, 1 advanced
 catchUpOn: db ? ;Setting of the game setup menu
 personalStatsOn: db ? ;Setting: 1 = keep the personal racing history
 selectedTrack: db ? ;Index of the track in the menus, 7 = Monolithic Studios
-byte_512DB1: db ? ; Display mode config marker
+displayModeStored: db ? ; Display mode config marker ;Setting, in config.dat: 1 = displayMode holds a display mode. Another value means an older file with the detail of the cars in that place, then loadSettings sets displayMode to 3 and this to 1
 	times 2 db ?
 lapRecordSteps: dd ? ;Lap record of the chosen track in physics steps, read when the menus end, goes to bestLapSteps
 lapsSetting: db ? ;Number of laps that belongs to lapsChoice: 4, 8 or 2. While the result menus run 4 for a tournament and 2 for a knockout
@@ -236967,7 +236967,7 @@ racingTune: db ? ;Setting: 0 = tune of the track, 1 to 10h a fixed tune, 11h ran
 	times 1 db ?
 networkOpponentCar: db ? ;Setting of a network game: 0 to 0Bh a car, 0Ch to 0Eh class A to C, 0Fh none
 networkCarClass: db ? ;Setting of a network game: 0 class A, 1 class B, 2 class C
-byte_512F44: db ?
+serialPortSetting: db ? ;Setting, in config.dat: serial port for a game over a cable, 0 = COM1 to 3 = COM4, 3 by default. handleMenuKey still puts it in front of a copy of phoneNumber, but the menu item that changed it and the code that opened the port were removed
 playerReady: db ? ;Item of the network race menu: 1 = the player at this computer is ready to race
 	times 2 db ?
 modemMenuText: dd ? ;Address of the text that menu items of kind 2 show as their value. 0 disables the items dial and answer of the modem menu, and it is always 0
@@ -237022,19 +237022,19 @@ connectionOpen: dd ? ;Field +4 of connections, 68h bytes apart: not 0 while the 
 	times 2 dd ?
 connectionDriverData: dd ? ;Field +10h of connections, 68h bytes apart: data of the driver, 0 when there is none
 	times 4 dd ?
-dword_5130C4: dd ?
-dword_5130C8: dd ?
-dword_5130CC: dd ?
+connectionConfirmTimes: dd ? ;Field +24h of connections, 68h bytes apart: packet layer, updates until a confirmation is sent alone. Reached only through the address of a record
+connectionRepeatRequestTimes: dd ? ;Field +28h of connections, 68h bytes apart: packet layer, updates until a request to send a packet again is repeated. Reached only through the address of a record
+connectionResendTimes: dd ? ;Field +2Ch of connections, 68h bytes apart: packet layer, updates until a data packet is sent again. Reached only through the address of a record
 	dd ?
-dword_5130D4: dd ?
-dword_5130D8: dd ?
-dword_5130DC: dd ?
-dword_5130E0: dd ?
-dword_5130E4: dd ?
-dword_5130E8: dd ?
+connectionIpAddresses: dd ? ;Field +34h of connections, 68h bytes apart: second dword of the address of the other side (+30h, 14h bytes), with TCP its IP address. Reached only through the address of a record
+connectionAddressThirdDword: dd ? ;Field +38h of connections, 68h bytes apart: third dword of the address of the other side (+30h, 14h bytes), padding with TCP. Reached only through the address of a record
+connectionAddressFourthDword: dd ? ;Field +3Ch of connections, 68h bytes apart: fourth dword of the address of the other side (+30h, 14h bytes), padding with TCP. Reached only through the address of a record
+connectionAddressFifthDword: dd ? ;Field +40h of connections, 68h bytes apart: last dword of the address of the other side (+30h, 14h bytes), behind the 10h bytes that TCP uses. Reached only through the address of a record
+connectionSockets: dd ? ;Field +44h of connections, 68h bytes apart: TCP socket, -1 none. In a packet session the state of the link: 0 not connected, below 0 nothing received yet, 1 data received. Reached only through the address of a record
+connectionSessions: dd ? ;Field +48h of connections, 68h bytes apart: address of the network session. Reached only through the address of a record
 	times 5 dd ?
-dword_513100: dd ?
-dword_513104: dd ?
+unusedConnectionModemText: dd ? ;Field +60h of connections, 68h bytes apart: not used. The removed code for games over a modem put the address of a text of the modem here, 0 when this computer waited for the call
+unusedConnectionPhoneNumber: dd ? ;Field +64h of connections, 68h bytes apart: not used. The removed code for games over a modem put the address of the phone number here, 0 when this computer waited for the call
 	times 9Ch dd ?
 connectionPlayerNames: times 12h dd ? ;Name of the player on each connection, 9 bytes each
 playerListMessage: db ? ;Network message 0, 60h bytes: type, names (+1), number of players (+4Ah), number of the receiver (+4Ch), player numbers (+4Eh), networkPlayersMode (+5Eh)
@@ -237047,12 +237047,12 @@ networkPlayerNumbers: dd ? ;Low word: player number of this computer, then from 
 receivedPlayersMode: db ? ;networkPlayersMode of the host in the player list
 	db ?
 playerListReceived: times 2 db ? ;Accessed as 32 bits. 1 after the first list of players arrived from the host
-word_513422: dw ?
+playerListReceivedHigh: dw ? ;High word of playerListReceived, always 0. Also the base in front of netPlayersChanged for the loop of initNetworkGame from +2 on
 netPlayersChanged: dw ? ;1: a player of the network game was lost or removed, or a new player list arrived from the host
 raceSettingsReceived: dw ? ;1: a race settings message has arrived and is not taken over yet
 netMenuChoicesChanged: dd ? ;Low word: 1 when menu choices of another player arrived. High word: number of the last meeting point reached by the host, 0 none
 	dd ?
-word_513430: dw ?
+unusedNetworkWord: dw ? ;Nothing refers to it, only the loop of initNetworkGame that starts at netPlayersChanged sets it to 0
 	dw ?
 chatKeyReceived: dw ? ;1: a key for the chat has arrived from another player and the menu has to be drawn again
 playerMeetingPoints: dd ? ;Host: from +2 on one word per player, number of the meeting point it has reached, 0 none. The low word of the first entry is not used
@@ -237064,7 +237064,7 @@ playerDropState: dw ? ;One per player: 0 in the game, 1 dropped, 2 about to be d
 	dw ?
 	times 2 dd ?
 	times 2 db ?
-word_513456: dw ?
+eighthPlayerDropState: dw ? ;Last entry of playerDropState, that of player number 7. dropDeadPlayers reads it together with isNetworkHost as one dword and uses only the high word
 isNetworkHost: dw ? ;1 on the computer that runs the network race
 connectionLost: dw ?
 connectionLostMessageDue: dw ? ;1: the connection was lost and the message about it is not shown yet
@@ -237105,23 +237105,23 @@ gravityAlongUp: dd ?
 gravityAlongForward: dd ?
 frontGripFactor: dd ? ;Simulation: factor for the grip of the front axle by downforce, 16.16, 1.0 up to 5 m/s
 carGeometries: times 38h dd ? ;Address of the loaded .geo model of each of the 56 kinds of car and loose object, 0 = not loaded
-dword_513608: times 10h dd ?
+unusedPartListNumbers: times 10h dd ? ;Numbers of drawing lists that would replace the lists 0 to 4 of the car parts if unusedPartListSwitch were not 0. Nothing writes them
 carViewDistance: dd ? ;First field of a record of 20h bytes per car: rough distance from the camera on the ground, 16.16. Only written
-dword_51364C: dd ?
-dword_513650: dd ?
+carEdgeTestFirst: dd ? ;Field +4 of carViewDistance: vector from the camera to the car times +44h, +48h and +4Ch of the view, 16.16. Tested against carViewDepth to drop cars outside the view. Those are the x parts of the three camera axes, not the sideways axis
+carEdgeTestSecond: dd ? ;Field +8 of carViewDistance: the same with +50h, +54h and +58h of the view, the y parts of the three camera axes, not the up axis
 carViewDepth: dd ? ;Distance of the car along the viewing direction, 16.16
 carDetail: dd ? ;-1: not drawn, 0: best model, 1, 2: simplest
-dword_51365C: dd ?
+unusedCarDepthNumber: dd ? ;Field +14h of carViewDistance: 8 for a car up to 110 m deep in the view, 9 beyond, not set when detailLevel is 0. drawCar gives it to clearMarkingDepthShift, which does not use it
 carNearCamera: dd ? ;1: so near (less than 10 m deep) that the car is kept without the test against the edge of the view
-dword_513664: times 79h dd ?
+carShineWanted: times 79h dd ? ;Field +1Ch of carViewDistance: 1 when the car shall get the second drawing with the light texture (carShineOn), which drawCar mostly leaves out in the mirror. Only models up to 0Fh, and with detailLevel not 0 only up to a depth. The other dwords are the records of the cars from number 1 on
 carPartNormals: dd ? ;Vertex normals of the parts of the cars of kinds 0-14, 3 numbers each, at most 5000
-dword_51384C: dd ?
-dword_513850: times 3A96h dd ?
+carPartNormalsY: dd ? ;Second number of each normal in carPartNormals, 0Ch bytes apart
+carPartNormalsZ: times 3A96h dd ? ;Third number of each normal in carPartNormals, 0Ch bytes apart, and the rest of that array
 bestCarCount: dd ? ;Cars drawn with model 0
 middleCarCount: dd ? ;Cars drawn with model 1
 simpleCarCount: dd ? ;Cars drawn with model 2
 carPolygonEstimate: dd ? ;66 for a car with model 0, 26 with model 1, 4 with model 2. The detail is lowered from 1400 on
-dword_5222B8: dd ?
+unusedCarDetailValue: dd ? ;Only written: selectVisibleCars sets it to 0 with the counters of the car models
 viewListFirst: dd ? ;First entry of the drawing list of the current view
 viewListLast: dd ? ;Last entry of viewListFirst
 drawMemorySize: dd ? ;100 bytes less than allocated
@@ -237133,23 +237133,23 @@ drawMemoryNext: dd ? ;First free byte of drawMemory
 currentView: dd ? ;The view being drawn: mode, player, position at +8, matrix at +14h
 viewedPlayer: dd ? ;Player, and camera number, whose view is being drawn
 viewCameraPlace: times 18h dd ? ;+8 of currentView, 60h bytes: place of the camera of the view being drawn, then its matrix (+0Ch), translation (+30h) and transposed matrix (+3Ch), as placeViewCamera makes them
-dword_522344: dd ?
-dword_522348: dd ?
-dword_52234C: dd ?
-dword_522350: times 7 dd ?
-dword_52236C: dd ?
+viewShiftX: dd ? ;+68h of currentView: shift of the view to the right on the screen, ebx of drawView, all callers give 0. Read only by setViewProjection for the mirror
+viewShiftY: dd ? ;+6Ch of currentView: shift of the view down on the screen, ecx of drawView, all callers give 0. Read only by setViewProjection for the mirror
+unusedViewShift: dd ? ;+70h of currentView: third number given to drawView, on the stack, always 0, nothing reads it. unpackRunLengths uses the last byte of the label with an index from 1 on, that is unpackedReplayRow
+unpackedReplayRow: times 7 dd ? ;Result of unpackRunLengths: a row of 32 steps of replay input, 32 bytes, the last 4 have a label of their own
+unpackedReplayRowEnd: dd ? ;Last 4 of the 32 bytes of unpackedReplayRow. resetReplay uses the label with an index from 4 on, that is replayBlockPosition
 replayBlockPosition: dd ? ;Per player: place in replayBlock, 0 to 31
 	times 7 dd ?
 replayBlock: db ? ;Per player 128 bytes, the input of 32 steps: 32 bytes each of steering, two pedals and buttons
 	times 3 db ?
 	times 7 dd ?
-byte_5223B0: db ?
+replayBlockAccelerator: db ? ;+20h of replayBlock: accelerator / 8 of 32 steps, 80h bytes apart per player
 	times 3 db ?
 	times 7 dd ?
-byte_5223D0: db ?
+replayBlockBrake: db ? ;+40h of replayBlock: brake / 8 of 32 steps, 80h bytes apart per player
 	times 3 db ?
 	times 7 dd ?
-byte_5223F0: db ?
+replayBlockButtons: db ? ;+60h of replayBlock: buttons of 32 steps, 80h bytes apart per player. The space behind it holds the blocks of the other players
 	times 3 db ?
 	times 0E7h dd ?
 replayPauseButton: dd ? ;Pause button of the replay panel
@@ -237157,7 +237157,7 @@ replaySpeed: dd ? ;0 = quarter, 1 = half, 2 = normal, 3 = double
 replayExitButton: dd ? ;1: the exit button of the replay panel was pressed
 replayCameraChoice: dd ? ;Index in replayCameraModes
 replayButton: dd ? ;Selected button: 0 pause, 1 speed, 2 stop, 3 camera
-dword_5227A4: dd ?
+replayButtonDelay: dd ? ;Turns of handleReplayControls (one per input packet, 32 per second) until the replay panel takes the next button, the selected button is drawn pressed until then. 8 after a button, 18h after the exit button. At 4 raceLoop sets it to 0 and, after the exit button, ends the race. With an index from 14h on it is +8 of the record at replayAutoCamera, which is only cleared
 replayCameraChanged: dd ? ;1: the camera button of the replay was used, handled at the next look at the buttons
 replayCameraToSet: dd ? ;Index in replayCameraModes that is set when replayCameraChanged, if it is not 0
 replayAutoCamera: dd ? ;First field of a record of 14h bytes per player. 1: the cameras change by themselves
@@ -237167,7 +237167,7 @@ replayAutoCameraIndex: dd ? ;Index in replayAutoCameraModes
 replayCutWaiting: dd ? ;1: the time of the camera is over and it waits until it reaches its next place
 	times 5 dd ?
 replayFile: times 7 dd ? ;Contents of replay.rpy: the race settings (5B0h bytes from currentRaceType), +5B0h length, +5B4h replayData
-dword_5227F4: dd ?
+replayFileRaceKind: dd ? ;+1Ch of replayFile: raceKind of the stored race settings, saveReplay sets it to 2 (saved replay)
 	times 164h dd ?
 replayFileLength: dd ? ;Number of steps stored in the replay file
 replayData: db ? ;1E000h bytes: packed rows of 32 steps, four rows (steering, two pedals, buttons) per player and block, a row starts with its length
@@ -237180,7 +237180,7 @@ replayData: db ? ;1E000h bytes: packed rows of 32 steps, four rows (steering, tw
 replayWritePosition: dd ? ;Offset in replayData
 replayReadPosition: dd ? ;Offset in replayData
 replayState: dd ? ;0: recording, 1: recording stopped because the memory is full, 2: playing
-byte_540D98: db ?
+packedReplayRow: db ? ;Result of packRunLengths: a packed row of replay input, first byte its length with this byte, then the data, 21h bytes at most, then a 0 that the length leaves out
 	times 3 db ?
 	times 8 dd ?
 splineWeightsTwo: dd ? ;Weight of the second point of a cubic B-spline for 20 values of t, 16.16, the last one is the label behind it
@@ -237193,9 +237193,9 @@ splineWeightsThree: dd ? ;Weight of the third point of a cubic B-spline for 20 v
 	times 13h dd ?
 depthSlotFirst: dd ? ;First entry of each of the 1240 depth slots, 0.5 m each
 depthSlotLast: dd ? ;Last entry of each depth slot
-dword_540F04: dd ?
-dword_540F08: dd ?
-dword_540F0C: times 5 dd ?
+unusedRaceSpaceOne: dd ? ;Nothing refers to it, the labels before and behind it are never used with an index
+unusedRaceSpaceTwo: dd ? ;Nothing refers to it, like unusedRaceSpaceOne
+unusedRaceSpaceThree: times 5 dd ? ;Nothing refers to it, like unusedRaceSpaceOne
 raceWanted: dd ? ;1: main_ runs the race (again), 0: leave it
 raceOver: dd ?
 inPauseMenu: dd ?
@@ -237224,13 +237224,13 @@ inputMessageBytes: dw ? ;Byte +2 of inputMessage: the 4 input bytes
 	dd ?
 stepInputs: times 8 dd ? ;Input of the current step, per player 4 bytes: steering, two pedals, buttons
 maxClientInputLead: db ? ;Read as 32 bits: input steps that the queue of a player may be ahead of the first player before the host drops the oldest one waiting, 2 or 10h. With an index from 4 up it reaches queuedInputs
-byte_540FA1: db ?
-byte_540FA2: db ?
-byte_540FA3: db ?
+maxClientInputLeadByteOne: db ? ;Second byte of maxClientInputLead. resetInputQueue uses the label with an index from 4 on, that is the second byte of an entry of queuedInputs
+maxClientInputLeadByteTwo: db ? ;Third byte of maxClientInputLead. resetInputQueue uses the label with an index from 4 on, that is the third byte of an entry of queuedInputs
+maxClientInputLeadByteThree: db ? ;Fourth byte of maxClientInputLead. resetInputQueue uses the label with an index from 4 on, that is the fourth byte of an entry of queuedInputs
 queuedInputs: times 3 db ? ;Per player 128 entries of 4 bytes, by input step modulo 128
 queuedInputButtons: db ? ;Fourth byte of queuedInputs: buttons
 	times 3DFh dd ?
-byte_541F24: db ?
+queuedInputsEnd: db ? ;Last 80h bytes of queuedInputs: entries 60h to 7Fh of the eighth player. takeStepInputs uses the label with an index from 80h on, that is queuedInputFilled
 	times 3 db ?
 	times 1Fh dd ?
 queuedInputFilled: db ? ;Per player 128 flags: 1 while the entry of queuedInputs holds an input not taken yet
@@ -237246,9 +237246,9 @@ reportedInputLead: db ? ;Largest input lead that another player reported in netw
 	times 3 db ?
 	times 7 dd ?
 looseObjectSetups: dd ? ;54h bytes for each loose object of the track (in the files of the developers: smackable), from Sm0x.dat, car+21Ch of the object points here: +0 kind, +40h track point, +44h place, +50h angle
-dword_5423F4: dd ?
-dword_5423F8: dd ?
-dword_5423FC: dd ?
+looseObjectCarKinds: dd ? ;+4 of looseObjectSetups: kind of car, always 10h, for which addCarToLists sets the flag 40h in +1F4h of the car
+looseObjectAutomaticGears: dd ? ;+8 of looseObjectSetups, the field of automaticTransmission in carSetups. loadLooseObjects sets it to 0
+looseObjectColours: dd ? ;+0Ch of looseObjectSetups, the field of carSetupColor in carSetups. loadLooseObjects sets it to 0
 	times 0Ch dd ?
 looseObjectTrackPoints: dd ? ;+40h of looseObjectSetups
 looseObjectX: dd ? ;+44h of looseObjectSetups
@@ -237259,11 +237259,11 @@ looseObjectAngles: dd ? ;+50h of looseObjectSetups
 looseObjectFileName: times 10h dd ? ;Path of the Sm file of the track, room for 64 characters
 particles: db ? ;5Ch bytes each, position at +10h
 	times 3 db ?
-dword_5425D8: dd ?
+particleUpdatesLeft: dd ? ;+4 of particles: updates left until the particle is removed, 5Ch bytes apart. addParticle replaces the one with the fewest when all 120 are in use
 	times 0AC1h dd ?
-dword_5450E0: dd ?
+lastParticleUnusedPart: dd ? ;+48h to +57h of the last of the 120 records in particles, fields that nothing uses. getCarAhead uses the label with an index from 20h on, that is standingsCar
 	times 3 dd ?
-dword_5450F0: dd ?
+lastParticleEnd: dd ? ;+58h, the last 4 bytes, of the last of the 120 records in particles, a field that nothing uses. clearStandings uses the label with an index from 10h on, that is standingsCar
 particleDriftAngle: dd ? ;Angle of the slow movement that updateParticles adds to the particles with +2 set, 400h = full turn, 2 more at every update
 particleCount: dd ?
 lastParticleStep: dd ? ;Physics step at which updateParticles last moved the particles
@@ -237271,14 +237271,14 @@ standingsCar: dd ? ;Standings, sorted, 10h bytes per place: car number (-1: empt
 standingsProgress: dd ? ;Second field of the standings: progress in track points
 standingsStep: dd ? ;Third field of the standings: physics step at which that progress was reached, the earlier one is ahead
 standingsIsPlayer: dd ? ;Fourth field of the standings: 4 for a car of a player, 0 for an opponent
-dword_545110: dd ?
-dword_545114: dd ?
-dword_545118: dd ?
-dword_54511C: dd ?
-dword_545120: dd ?
-dword_545124: dd ?
-dword_545128: dd ?
-dword_54512C: dd ?
+standingsSecondCar: dd ? ;Second place of the standings: car number, -1 when empty. updateCarProgress moves places back through this label and the seven behind it with an index
+standingsSecondProgress: dd ? ;Second place of the standings: progress in track points
+standingsSecondStep: dd ? ;Second place of the standings: physics step at which that progress was reached
+standingsSecondIsPlayer: dd ? ;Second place of the standings: 4 for a car of a player, 0 for an opponent
+standingsThirdCar: dd ? ;Third place of the standings: car number, -1 when empty
+standingsThirdProgress: dd ? ;Third place of the standings: progress in track points
+standingsThirdStep: dd ? ;Third place of the standings: physics step at which that progress was reached
+standingsThirdIsPlayer: dd ? ;Third place of the standings: 4 for a car of a player, 0 for an opponent. The other places follow
 	times 24h dd ?
 trackFileHead: dd ? ;Head of the .trk file, 20h bytes, starts with "TRAC"
 trackFileFormat: dd ? ;+4 of the head of the .trk file, has to be 16h
@@ -237296,21 +237296,21 @@ carPartLists: dd ? ;32 drawing lists for the parts of the car being drawn, 8 byt
 carPartListEnds: dd ? ;Last entries of carPartLists, 8 bytes apart
 	times 3Eh dd ?
 skidMarkEnds: times 0BFh dd ? ;Last place of the skid mark of each wheel: 16 cars, 4 wheels, x, y, z
-dword_545628: dd ?
+skidMarkEndsLast: dd ? ;Last number (z) of skidMarkEnds, the last wheel of the last car. resetCarEffects uses the label with an index from 4 on, that is skidMarkSteps
 skidMarkSteps: dd ? ;Physics step of the last call for the skid mark of a wheel: 16 cars, 4 wheels
 	times 3Eh dd ?
-dword_545728: dd ?
+skidMarkStepsLast: dd ? ;Last entry of skidMarkSteps, the last wheel of the last car. resetCarEffects uses the label with an index from 4 on, that is carParticleSteps
 carParticleSteps: dd ? ;Physics step of the last particle that a car threw up: 16 cars, 4 slots, mostly one per wheel, also used for the points of contact
 	times 3Eh dd ?
-dword_545828: dd ?
+carParticleStepsLast: dd ? ;Last entry of carParticleSteps, the last slot of the last car. resetCarEffects uses the label with an index from 4 on, that is skidMarkActive
 skidMarkActive: dd ? ;1 while the wheel draws a skid mark: 16 cars, 4 wheels
 	times 3Fh dd ?
 risingSmokeStep: dd ? ;Physics step of the last smoke from addRisingSmoke
-dword_545930: dd ?
+unusedEffectStep: dd ? ;stepCounter when resetCarEffects ran, set together with risingSmokeStep, nothing reads it
 	times 3 dd ?
 musicMap: dd ? ;Pointer to the loaded .map file of the music
-dword_545944: times 16CAh dd ?
-dword_54B46C: times 3025h dd ?
+carPaletteColours: times 16CAh dd ? ;64 palettes of 400h bytes for the textures of the cars, 256 ARGB colours each, filled by makeCarPalette, see nextCarPalette. The bytes up to carPaletteColoursRest are the first 22 palettes and 202 colours of the next one
+carPaletteColoursRest: times 3025h dd ? ;Rest of carPaletteColours from colour 202 of palette 22 on (both from 0), only reached through carPaletteColours. The 64 palettes end 0A4D8h bytes after this label, nothing refers to the 1BBCh bytes behind them
 unreadHudValue: dd ? ;Set to 0 when the HUD is set up, never read
 	times 2 dd ?
 noOpEntry: dd ? ;Drawing list entry of type 1Ch that draws nothing: address of the next one, always 0
@@ -237339,11 +237339,11 @@ forceEffectNumbers: dd ? ;Numbers of the effects of the force feedback, 16 bits 
 vibrationEffect: dd ? ;Low 16 bits: number of the vibration effect, high 16 bits: number of the spring effect
 	dw ?
 	times 17h dd ?
-dword_5579E4: dd ?
+unreadForceResetValue: dd ? ;Set to 0 by resetForceEffects, never read. Also the base (+3) in front of hudNumberTexts for the loop of clearHudCache from 1 on
 hudNumberTexts: db ? ;Characters that buildHudNumber drew last: 20h bytes for each place, 10h for each player
 	times 2 db ?
 	times 3 dd ?
-byte_5579F7: db ?
+hudNumberTextOneEnd: db ? ;Byte 0Fh of hudNumberTexts: last of the 10h bytes of place 0 for player 1. Also the base in front of the 10h bytes for player 2 for the loop of clearHudCache from 1 on
 	times 6Ch dd ?
 hudFieldPlaces: times 0Ah dd ? ;x and y of the 14 texts and numbers of the HUD, 8 bytes each, x below 0 = not shown. Not for split screen
 hudPlaceFiveX: dd ? ;Place 5 of hudFieldPlaces, no text uses it: x
@@ -237384,8 +237384,8 @@ hudSplitMessageTwoX: dd ? ;Split screen, player 2: place 0Dh, never used, buildH
 hudSplitMessageTwoY: dd ? ;Split screen, player 2: place 0Dh, never used, buildHudMessage takes the place of player 1: y
 hudSplitBottom0: dd ? ;First entry of the drawing list of bottom0.rlf: background of the instruments in split screen for player 2, going the right way
 hudSplitBottom0Last: dd ? ;Last entry of the drawing list of bottom0.rlf
-dword_557D00: times 5 dd ?
-dword_557D14: times 5 dd ?
+mapContentClipWindow: times 5 dd ? ;Type 18h order of 14h bytes: clip window for what is drawn on the map, x and y 5, 61h wide, 7Fh high, listed after mapBackground
+mapPanelClipWindow: times 5 dd ? ;Type 18h order of 14h bytes: clip window for the whole map, x and y 0, 6Ch wide, 87h high, listed before mapBackground
 hudSplitBottom2: dd ? ;First entry of the drawing list of bottom2.rlf: background of the instruments in split screen for player 2, when wrongWayStateTwo is 2
 hudSplitBottom2Last: dd ? ;Last entry of the drawing list of bottom2.rlf
 hudLetterTextures: dd ? ;Texture records of the HUD letters, 1Ch bytes each, room for 100
@@ -237449,15 +237449,15 @@ hudSplitTop1: times 2 dd ? ;Drawing list of top1.rlf, first and last entry: back
 mapBackground: times 2 dd ? ;Polygon list of mapbkg.rlf
 hudBack0: times 2 dd ? ;Draw list of back0.rlf, used when going the right way
 mapCarSprites: dd ? ;Ring of 120 type 1Eh polygons of 28h bytes: the cars on the map
-dword_55BF64: dd ?
-dword_55BF68: dd ?
-dword_55BF6C: dd ?
-dword_55BF70: dd ?
-dword_55BF74: dd ?
-dword_55BF78: dd ?
-dword_55BF7C: dd ?
-dword_55BF80: dd ?
-dword_55BF84: dd ?
+mapCarSpriteType: dd ? ;+4 of mapCarSprites: type 1Eh
+mapCarSpriteX: dd ? ;+8 of mapCarSprites: x
+mapCarSpriteY: dd ? ;+0Ch of mapCarSprites: y
+mapCarSpriteWidth: dd ? ;+10h of mapCarSprites: width, 9 or 6
+mapCarSpriteHeight: dd ? ;+14h of mapCarSprites: height, 9 or 6
+mapCarSpriteTextureX: dd ? ;+18h of mapCarSprites: x in the texture, always 0
+mapCarSpriteTextureY: dd ? ;+1Ch of mapCarSprites: y in the texture, always 2Ch
+mapCarSpriteTexture: dd ? ;+20h of mapCarSprites: address of the texture record, always hudTexture
+mapCarSpriteColor: dd ? ;+24h of mapCarSprites: colour, the one of the car in mapCarColors
 	times 4A6h dd ?
 hudSprites: dd ? ;Ring of 120 polygons of 24h bytes: letters and pictures of the HUD
 hudSpriteType: dd ? ;+4 of hudSprites: type 14h
@@ -237486,9 +237486,9 @@ unreadDrawnRivalCar: dd ? ;hudRivalCar when buildInstrumentPanel last listed the
 hudTop0Memory: dd ? ;Address of top0.rlf in memory, 0 none
 mapTrackLines: dd ? ;Type 12h polygons of 14h bytes, four lines per point of the map for the thickness
 	times 9FAh dd ?
-dword_560C38: dd ?
+lastMapTrackLine: dd ? ;Entry 511 of mapTrackLines, the last one of the track itself: +0 address of the next entry, mapStartLine
 	times 4 dd ?
-dword_560C4C: dd ?
+mapStartLine: dd ? ;Entry 512 of mapTrackLines, 14h bytes, last of the list: green line (40E040h) across the track at track point 0. +0 address of the next entry, 0
 	times 4 dd ?
 hudBack1Memory: dd ? ;Address of back1.rlf in memory, 0 none
 hudBottom0Memory: dd ? ;Address of bottom0.rlf in memory, 0 none
@@ -237551,14 +237551,14 @@ queueKeysWithoutCode: dd ? ;1: a key that goes down enters keyQueue with key cod
 lastScanCode: dd ? ;Scan code of the last WM_KEYDOWN message
 messageHandlersSet: db ? ;1 once openGameWindow has made the key queue and registered the message handlers
 	times 2 db ?
-byte_5635E3: db ?
+opacityTableBase: db ? ;The byte itself is not used. Base in front of opacityTable for the loop of buildOpacityTable, which writes from +1 to +100h
 opacityTable: db ? ;256 bytes: each value multiplied by the opacity opacityTableValue
 	times 3 db ?
 	times 3Fh dd ?
 blendedShapePalette: dd ? ;Address of the 256 colours of 4 bytes for blendPaletteRowWithOpacity16Bit, set by drawShapeBlended
 opacityTableValue: dd ? ;Opacity for which the opacity table was made, 0 to 100h
 alphaShapePalette: dd ? ;Address of the 256 colours of 4 bytes for blendPaletteRow16Bit, set by drawShapeAlpha
-dword_56377C: dd ?
+timerCallbacksBase: dd ? ;The dword itself is not used. Base in front of timerCallbacks: clearTimerCallbacks clears from +4 to +20h, removeTimerCallback moves an entry to the place before it
 timerCallbacks: dd ?
 	times 6 dd ?
 lastTimerCallback: dd ? ;Eighth and last entry of timerCallbacks
@@ -237569,15 +237569,15 @@ timerEventCallback: dd ? ;Routine called by the thread of setTimerEventCallback 
 timerEventThread: times 5 dd ? ;Record of the thread that calls the timer event callback
 dword_5637CC: dd ?
 timerThreadRate: dd ? ;Ticks per second given to setTimerRate, 0 when the timer does not work. The timer thread ends when it is 0
-dword_5637D4: dd ?
+unreadTimeInPcTicks: dd ? ;Time since the last setTimerRate in ticks of 1/18.2 s: runTimerCallbacks adds milliseconds * 4A9h / 10000h. Never read
 dword_5637D8: dd ?
 timerThread: times 5 dd ? ;Record of the thread of runTimerCallbacks
 totalTicks: dd ? ;Timer ticks, not reset by setTimerRate
 tickCount: dd ? ;Timer ticks since the last setTimerRate
 periodicTasks: dd ? ;16 records of 10h bytes: routine, period, next time (in totalTicks), running flag
-dword_5637FC: dd ?
-dword_563800: dd ?
-dword_563804: dd ?
+periodicTaskPeriod: dd ? ;+4 of periodicTasks: period in timer ticks
+periodicTaskNextTick: dd ? ;+8 of periodicTasks: value of totalTicks from which the routine is called next
+periodicTaskRunning: dd ? ;+0Ch of periodicTasks: 1 while the routine runs, so that it is not called again inside itself
 	times 3Eh dd ?
 gameWindowRecord: times 4 dd ? ;Record of the game window, also used by the draw buffers: +454h window handle, +45Dh mode given to openGameWindow, +474h gameWindowActive
 gameWindowMemory: dd ? ;+10h of the record of the game window: address of memory that releaseWindowDirectDraw frees when the window is closed, 0 for none
@@ -237653,16 +237653,16 @@ gameServerConnectDeadline: dd ? ;Time in milliseconds (GetTicks_wrap) until whic
 gameServerLastUse: dd ? ;Time in milliseconds (GetTicks_wrap) of the last request to the game server or its answer
 	dd ?
 receivedServerMessageSize: dd ? ;Size of the message of the game server in receivedServerMessage, 0 none
-receivedServerMessage: dd ? ;Message of the game server, 0ACh bytes up to byte_5644A0: +0 code, 0EAh and three letters. The next variables are its fields
+receivedServerMessage: dd ? ;Message of the game server, 0ACh bytes up to unusedReplyBuffer: +0 code, 0EAh and three letters. The next variables are its fields
 receivedServerAddress: times 5 dd ? ;+4 of the message of the game server: address of the game, 14h bytes. When a player wants to join it goes back to the server with the answer
 receivedServerResult: dd ? ;+18h of the message of the game server: result of joining a game, high byte first, above 0 when joined
 receivedServerPlayer: times 3 dd ? ;+1Ch of the message of the game server: player record of an answer "ply", which listGamePlayers hands to its routine. It goes on into receivedServerDescription
 receivedServerDescription: times 11h dd ? ;+28h of the message of the game server: description of a game (34h bytes), or the record of the player who wants to join
-receivedServerPlayerMask: dd ? ;+6Ch of the message of the game server: one bit for each player of the game, 40h bytes up to byte_5644A0
+receivedServerPlayerMask: dd ? ;+6Ch of the message of the game server: one bit for each player of the game, 40h bytes up to unusedReplyBuffer
 	times 5 dd ?
 receivedServerJoinNumber: dd ? ;+84h of the message of the game server when a player wants to join: number that goes to the routine +14h of the session in ebx and back to the server with the answer
 	times 9 dd ?
-byte_5644A0: db ?
+unusedReplyBuffer: db ? ;3Ch bytes behind receivedServerMessage, in which removed code gathered the reply to a text it had sent. Nothing refers to it
 	times 3 db ?
 	times 0Eh dd ?
 movieRedBlock: times 8 dd ? ;Film decoder: 8x8 values (16.16) of the red colour difference Cr for 16x16 pixels. This label holds row 0, the other rows and then those of Cb follow
@@ -237728,7 +237728,7 @@ yCbCrTablesBits: dd ? ;Bits per pixel for which buildYCbCrTables has built its t
 readTimePerByte: dd ? ;Result of measureReadSpeed: milliseconds per byte when reading the first file (16.16), at least 1
 readBytesPerSecond: dd ? ;Result of measureReadSpeed: speed of reading the first file in bytes per second
 	times 2 dd ?
-flt_56E9DC: dd ?
+flt_56E9DC: dd ? ;byteToFloatBase: Base in front of byteToFloat for the loop of initGlide that fills it from +4 on. Never read or written itself
 byteToFloat: dd ? ;The numbers 0 to 0FFh as floats, for the colours of Glide vertices
 	times 0FFh dd ?
 graphicsCardCount: dd ? ;First field of the record that grSstQueryHardware fills: number of graphics cards. The grSstQueryHardware of this port does not fill it, so it stays 0
@@ -237743,18 +237743,18 @@ rowTableMemoryEnd: dd ? ;End of the memory at rowTableMemory
 	times 8 dd ?
 	times 3 db ?
 	times 282h dd ?
-dword_56FD7C: dd ?
+unusedReciprocalsBase: dd ? ;Base in front of unusedReciprocals for the loop of fillUnusedReciprocals from +8 on. Never read or written itself
 unusedReciprocals: dd ? ;Table of 400h dwords: 0, then 40000000h / n + 1 for n from 1 on. Nothing reads it
 	times 401h dd ?
 lastArchiveFileSize: times 2 dd ? ;Size of the file found last in an archive, never read
-dword_570E38: dd ?
+unusedDwordBeforePalette: dd ? ;Dword between lastArchiveFileSize and drawPalette. Nothing refers to it
 
 drawPalette: dd ? ;256 colours of 4 bytes: blue, green, red, unused
 	times 0FFh dd ?
 rowDrawRoutine: dd ? ;Routine that drawConvertedRow calls with the converted row
 rowConvertRoutine: dd ? ;Routine that drawConvertedRow calls to convert a row to the pixel format of the row routine, 0: blitShape converts no single rows
 
-dword_59BF5C: dd ?
+tickRoutinesBase: dd ? ;Base in front of tickRoutines for the loop of removeTickRoutine that moves the entries down, from +4 on. clearSoundState also clears the states of soundVoices (+0Ch) through it, from +60h on. Never read or written itself
 tickRoutines: dd ? ;8 routines that tickRoutineThread calls at every event of the timer, 0 free, without gaps
 	times 6 dd ?
 lastTickRoutine: dd ? ;Last of the 8 entries of tickRoutines, cleared when one is removed
@@ -237776,7 +237776,7 @@ voiceResultingVolumes: dd ? ;+2Eh of soundVoices, 60h bytes each: a dword whose 
 	dd ?
 voiceEchoShares: dd ? ;+36h of soundVoices, 60h bytes each: a dword whose top byte (+39h) is the share of the echo of the voice, only that byte is read
 	db ?
-byte_59BFEB: db ?
+voiceSoundGroups: db ? ;+3Bh of soundVoices, 60h bytes each: number shared by the voices that belong to one sound, 0 none
 	times 2 dd ?
 voiceFirstNumbers: db ? ;+44h of soundVoices, 60h bytes each: number of the first voice of the sound, set by allocateSoundVoices only in the further voices
 	times 3 db ?
@@ -237799,8 +237799,8 @@ chosenVoices: db ? ;Voices that allocateSoundVoices has chosen for a new sound, 
 mixBuffer: times 202h dd ? ;Memory of the buffer in which the voices are mixed, 100h stereo samples of up to 8 bytes, used through mixBufferAddress
 resampleBuffer: times 204h dd ? ;Memory for the resampled samples of one voice, used through resampleBufferAddress
 decodeBuffer: times 0A73h dd ? ;Start of the memory for the decoded samples of one voice, used through decodeBufferAddress
-dword_5A0000: times 26Eh dd ?
-byte_5A09B8: db ?
+decodeBufferPartTwo: times 26Eh dd ? ;Second part of the memory of decodeBuffer, reached only through decodeBufferAddress
+decodeBufferPartThree: db ? ;Third part of the memory of decodeBuffer, 0DE4h bytes up to mixerVoices. Also the base in front of mixerVoices for the loop of initMixer that marks the voices as free, from 0DE4h on
 	times 3 db ?
 	times 378h dd ?
 dword_5A179C: times 3790h dd ?
@@ -237841,10 +237841,10 @@ pairFirstBytes: dd ? ;unpackBytePairs: address of a table of 100h bytes, for eac
 pairUnpackSource: dd ? ;unpackBytePairs: address of the next packed byte
 pairSecondBytes: dd ? ;unpackBytePairs: address of a table of 100h bytes, for each byte the second one of the pair it stands for
 pairByteKinds: dd ? ;unpackBytePairs: address of a table of 100h bytes, for each byte 0: stands for itself, 1: escape byte, 0FFh: stands for a pair
-flt_5B9460: dd ?
+flt_5B9460: dd ? ;adpcmFloatDeltasBase: Base in front of adpcmFloatDeltas (flt_5B9464) for the loop of fillAdpcmFloatDeltas from +4 on. Never read or written itself
 flt_5B9464: dd ? ;adpcmFloatDeltas: ADPCM: what a nibble adds to the sample as float, 13 rows of 16 by shift and nibble: signed nibble * 1000h shifted right by the number of the row. Filled through the label 4 bytes before
 	times 0FEh dd ?
-dword_5B9860: dd ?
+adpcmMmxDeltasBase: dd ? ;Base in front of adpcmMmxDeltas for the loop of fillAdpcmMmxDeltas from +4 on. Never read or written itself
 adpcmMmxDeltas: dd ? ;ADPCM with MMX: what a nibble adds to the sample, times 100h, 13 rows of 16 by shift and nibble as in flt_5B9464. Filled through the label 4 bytes before
 	times 0FFh dd ?
 initSemaphore: dd ? ;Watcom runtime (InitSemaphore): semaphore record that guards the initializing of the others, see accessSemaphore: critical section, 1 when initialized, thread that owns it, count
