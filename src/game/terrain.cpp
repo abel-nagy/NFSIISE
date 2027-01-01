@@ -18,6 +18,11 @@ namespace nfs::game {
 
 namespace {
 
+/* This track is a film set in a black void, so there is no terrain to continue. */
+constexpr std::int32_t MONOLITHIC_STUDIOS = 8;
+
+constexpr std::int32_t SPLIT_SCREEN = 1;
+constexpr float FOG_THINNING = 0.35F;
 constexpr float FIXED_ONE = 65536.0F;
 constexpr float RELATIVE_ONE = 256.0F; /* Vertices are relative to a position, in 1/256 units. */
 constexpr std::int32_t MARGIN = 12; /* Empty cells around the track */
@@ -727,6 +732,11 @@ TrackObjects appendTerrain(std::span<const std::uint8_t> models, std::span<const
     return result;
 }
 
+float thinnestFogDensity(float original, std::int32_t track, std::int32_t playMode)
+{
+    return track == MONOLITHIC_STUDIOS || playMode == SPLIT_SCREEN ? original : original * FOG_THINNING;
+}
+
 namespace {
 
 Terrain g_terrain;
@@ -746,9 +756,6 @@ std::span<const std::uint8_t> guestBlock(std::uint32_t address)
 }
 
 }
-
-/* This track is a film set in a black void, so there is no terrain to continue. */
-constexpr std::int32_t MONOLITHIC_STUDIOS = 8;
 
 extern "C" std::int32_t terrain_load_wrap(std::int32_t track, void* file, std::int32_t size, void* modelsAddress, void* instancesAddress)
 {
@@ -782,6 +789,11 @@ extern "C" std::int32_t terrain_load_wrap(std::int32_t track, void* file, std::i
     std::memcpy(modelsAddress, &models, sizeof(models));
     std::memcpy(instancesAddress, &instances, sizeof(instances));
     return 1;
+}
+
+extern "C" void fog_density_wrap(float* thinnest, std::int32_t track, std::int32_t playMode)
+{
+    *thinnest = nfs::game::thinnestFogDensity(*thinnest, track, playMode);
 }
 
 extern "C" std::int32_t view_chunk_list_wrap(void* list, void* visible, std::int32_t chunk, std::int32_t limit)

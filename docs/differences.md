@@ -16,6 +16,19 @@ In the pictures the left half is upstream and the right half is this fork, at th
 - Polygons deeper than 620 m are kept, so distant track no longer vanishes near the centre of the screen.
 - Not changed: split screen and Monolithic Studios keep their original view distance.
 
+## Thinner fog
+
+![A snowy track: with the original fog the distant road is a grey shape, with the thinner one it has its texture](images/fog.jpg)
+
+Both halves of this picture show this fork: left with the original fog, right with the thinner one.
+
+- The original fog hid the place where the track used to end. The thinnest of the 20 fog densities of each track is now
+  0.35 times the original, so distant parts keep their textures but still look hazy.
+- The denser ones, for foggy places, the rear view mirror and night, change less the denser they are. The densest,
+  used in the mirror and at night, is less than 1% thinner.
+- The fog also covers the sky and the pictures of the horizon, so their colours are stronger too.
+- Not changed: split screen and Monolithic Studios keep the original fog.
+
 ## Horizon in wide windows
 
 ![A bridge: upstream shows a short flat backdrop, this fork shows the city and a horizon to the window edges](images/bridge.jpg)
