@@ -34,6 +34,7 @@ extern hud_start_lights_begin_wrap
 extern hud_start_lights_end_wrap
 extern movie_frame_draw_wrap
 extern view_chunk_list_wrap
+extern polygon_without_area_wrap
 extern terrain_load_wrap
 extern horizon_points_wrap
 extern horizon_node_wrap
@@ -53643,6 +53644,29 @@ sub_42B6B0: ;SUBROUTINE
 	add eax, 10h
 	add ebp, 10h
 	mov [esp+18h], eax
+	mov eax, [esp+1Ch] ;Polygons that shrink to a line on the screen are left out, unless they have to be clipped
+	mov al, [eax+14h]
+	or al, [ebx+14h]
+	or al, [ebp+14h]
+	mov edx, [esp+18h]
+	or al, [edx+14h]
+	jnz loc_42B6F0
+	push dword [ebp+4]
+	push dword [ebp+0]
+	push dword [ebx+4]
+	push dword [ebx]
+	push dword [edx+4]
+	push dword [edx]
+	mov eax, [esp+34h]
+	push dword [eax+4]
+	push dword [eax]
+	call polygon_without_area_wrap
+	add esp, 20h
+	test eax, eax
+	jnz loc_42B8C9
+
+loc_42B6F0:
+	mov dx, [ecx+0Ah]
 	cmp dx, 3
 	jnz loc_42B781
 	cmp dword [dword_4D4E88], 0
