@@ -3780,7 +3780,7 @@ loc_40399D:
 	jz loc_403ADC
 
 loc_4039B5:
-	call sub_40EB20
+	call refreshMenuItems
 	call beginMenuFrame
 	mov edx, 400h
 	mov eax, [esi+4]
@@ -3790,7 +3790,7 @@ loc_4039B5:
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov edx, 1000h
-	mov eax, dword dword_4D231C[eax*4]
+	mov eax, dword menuSidePictures[eax*4]
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [eax+20h]
@@ -3903,45 +3903,45 @@ sub_403B20: ;SUBROUTINE
 	push ecx
 	mov ah, 1
 	mov ch, byte [gameType]
-	mov byte [byte_512DD9], ah
-	mov byte [byte_512DD6], ah
-	mov byte [byte_512DF3], ah
-	mov byte [byte_512DF4], ah
-	mov byte [byte_512DF2], ah
-	mov byte [byte_512DD8], ah
+	mov byte [digitalBrakeOne], ah
+	mov byte [digitalSteeringOne], ah
+	mov byte [digitalThrottleTwo], ah
+	mov byte [digitalBrakeTwo], ah
+	mov byte [digitalSteeringTwo], ah
+	mov byte [digitalThrottleOne], ah
 	cmp ch, ah
 	jnz loc_403BAD
 	mov eax, dword [splitOneSteerLeft]
 	call sub_403BE0
-	mov byte [byte_512DD6], al
+	mov byte [digitalSteeringOne], al
 	mov eax, dword [splitOneAccelerate]
 	call sub_403BE0
-	mov byte [byte_512DD8], al
+	mov byte [digitalThrottleOne], al
 	mov eax, dword [splitOneBrake]
 	call sub_403BE0
-	mov byte [byte_512DD9], al
+	mov byte [digitalBrakeOne], al
 	mov eax, dword [splitTwoSteerLeft]
 	call sub_403BE0
-	mov byte [byte_512DF2], al
+	mov byte [digitalSteeringTwo], al
 	mov eax, dword [splitTwoAccelerate]
 	call sub_403BE0
-	mov byte [byte_512DF3], al
+	mov byte [digitalThrottleTwo], al
 	mov eax, dword [splitTwoBrake]
 	call sub_403BE0
-	mov byte [byte_512DF4], al
+	mov byte [digitalBrakeTwo], al
 	pop ecx
 	ret
 
 loc_403BAD:
 	mov eax, dword [controlSteerLeft]
 	call sub_403BE0
-	mov byte [byte_512DD6], al
+	mov byte [digitalSteeringOne], al
 	mov eax, dword [controlAccelerate]
 	call sub_403BE0
-	mov byte [byte_512DD8], al
+	mov byte [digitalThrottleOne], al
 	mov eax, dword [controlBrake]
 	call sub_403BE0
-	mov byte [byte_512DD9], al
+	mov byte [digitalBrakeOne], al
 	pop ecx
 	ret
 ;sub_403B20 endp
@@ -4147,7 +4147,7 @@ loc_403DC4:
 	jz loc_403F82
 
 loc_403DDC:
-	call sub_40EB20
+	call refreshMenuItems
 	call beginMenuFrame
 	mov eax, [esp+64h]
 	xor edx, edx
@@ -4160,7 +4160,7 @@ loc_403DDC:
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov edx, 1000h
-	mov eax, dword dword_4D231C[eax*4]
+	mov eax, dword menuSidePictures[eax*4]
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [eax+20h]
@@ -4393,7 +4393,7 @@ loc_404094:
 	push eax
 	mov eax, [esp+30h]
 	mov edi, [esp+50h]
-	call sub_477C10
+	call readJoystick
 	xor ebx, ebx
 
 loc_4040D1:
@@ -4500,7 +4500,7 @@ loc_40419F:
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov edx, 1000h
-	mov eax, dword dword_4D231C[eax*4]
+	mov eax, dword menuSidePictures[eax*4]
 	mov ecx, edi
 	mov ebx, edi
 	mov eax, [eax+20h]
@@ -5803,7 +5803,7 @@ loc_405056:
 	or ah, 1
 	mov byte [selectedTrack], dl
 	mov byte [unlockedTracks], ah
-	call sub_40EB20
+	call refreshMenuItems
 	inc ecx
 	add esi, 4
 	cmp ecx, 11h
@@ -7245,7 +7245,7 @@ loc_405FB3:
 	add ecx, 4
 	mov al, byte [selectedTrack]
 	add ecx, 4
-	call sub_41AE70
+	call getLapRecord
 	mov [ecx-4], eax
 	mov dword [ecx], 3
 	add ecx, 4
@@ -7290,7 +7290,7 @@ loc_406080:
 loc_406099:
 	mov edx, 1 ; jumptable 00406092 case 0
 	mov ebx, 9
-	mov eax, byte_512E84
+	mov eax, racePlayerNames
 	mov [esp+68h], esi
 	mov [esp+6Ch], edx
 	mov edx, playerOneName
@@ -7946,13 +7946,13 @@ loc_406962:
 	cwde
 	mov ebx, 9
 	add edx, eax
-	mov eax, byte_512E84
+	mov eax, racePlayerNames
 	mov [esp+6Ch], edx
 	mov edx, playerOneName
 	call strncpy_
 	mov ebx, 9
 	mov edx, playerTwoName
-	mov eax, byte_512E8D
+	mov eax, racePlayerTwoName
 	call strncpy_
 	xor eax, eax
 	mov [esp+68h], esi
@@ -8076,7 +8076,7 @@ loc_406B39:
 	xor eax, eax
 	mov [ecx-4], esi
 	add ecx, 4
-	mov al, byte [byte_512DF2]
+	mov al, byte [digitalSteeringTwo]
 	mov [ecx-4], eax
 	mov dword [ecx], 80h
 	add ecx, 4
@@ -8084,7 +8084,7 @@ loc_406B39:
 	xor eax, eax
 	mov [ecx-4], esi
 	add ecx, 4
-	mov al, byte [byte_512DF3]
+	mov al, byte [digitalThrottleTwo]
 	mov [ecx-4], eax
 	mov dword [ecx], 81h
 	add ecx, 4
@@ -8092,7 +8092,7 @@ loc_406B39:
 	xor eax, eax
 	mov [ecx-4], esi
 	add ecx, 4
-	mov al, byte [byte_512DF4]
+	mov al, byte [digitalBrakeTwo]
 	inc esi
 	mov [ecx-4], eax
 
@@ -8151,17 +8151,17 @@ loc_406BAD:
 	jmp loc_406B39
 
 loc_406C54:
-	mov eax, dword [dword_513408+2] ; jumptable 00406092 cases 2-4
+	mov eax, dword [networkPlayerCount+2] ; jumptable 00406092 cases 2-4
 	sar eax, 10h
 	mov [esp+68h], eax
-	mov eax, dword [dword_513408]
+	mov eax, dword [networkPlayerCount]
 	lea edx, [esi+esi]
 	sar eax, 10h
 	xor edi, edi
 	mov [esp+6Ch], eax
 
 loc_406C71:
-	mov eax, dword [dword_513408]
+	mov eax, dword [networkPlayerCount]
 	sar eax, 10h
 	cmp edi, eax
 	jge loc_4060CC
@@ -8169,7 +8169,7 @@ loc_406C71:
 	add ecx, 4
 	mov [ecx], esi
 	add ecx, 4
-	mov eax, dword dword_512F98[edx]
+	mov eax, dword networkRaceCars[edx]
 	add ecx, 4
 	sar eax, 10h
 	mov [ecx-4], eax
@@ -8177,7 +8177,7 @@ loc_406C71:
 	add ecx, 4
 	mov [ecx], esi
 	add ecx, 4
-	mov eax, dword dword_512FA8[edx]
+	mov eax, dword networkRaceTransmissions[edx]
 	add ecx, 4
 	sar eax, 10h
 	mov [ecx-4], eax
@@ -8185,7 +8185,7 @@ loc_406C71:
 	add ecx, 4
 	mov [ecx], esi
 	add ecx, 4
-	mov eax, dword dword_512FB8[edx]
+	mov eax, dword networkRaceCarColors[edx]
 	add ecx, 4
 	sar eax, 10h
 	mov [ecx-4], eax
@@ -8265,7 +8265,7 @@ loc_406E0F:
 	add ecx, 4
 	mov [ecx], esi
 	add ecx, 4
-	mov eax, dword dword_513018[edx]
+	mov eax, dword networkRaceDigitalSteering[edx]
 	add ecx, 4
 	sar eax, 10h
 	mov [ecx-4], eax
@@ -8273,7 +8273,7 @@ loc_406E0F:
 	add ecx, 4
 	mov [ecx], esi
 	add ecx, 4
-	mov eax, dword dword_513028[edx]
+	mov eax, dword networkRaceDigitalThrottles[edx]
 	add ecx, 4
 	sar eax, 10h
 	mov [ecx-4], eax
@@ -8293,7 +8293,7 @@ loc_406E0F:
 loc_406E76:
 	mov dword [ecx], 84h
 	mov [eax], esi
-	mov eax, dword dword_512FC8[edx]
+	mov eax, dword networkRaceCarSteering[edx]
 	sar eax, 10h
 	mov ecx, [esp+98h]
 	mov eax, dword dword_4D22EC[eax*4]
@@ -8302,7 +8302,7 @@ loc_406E76:
 	mov dword [eax], 82h
 	mov eax, [esp+80h]
 	mov [eax], esi
-	mov eax, dword dword_512FD8[edx]
+	mov eax, dword networkRaceFrontDownforces[edx]
 	sar eax, 10h
 	mov ecx, [esp+28h]
 	mov eax, dword dword_4D22E0[eax*4]
@@ -8311,7 +8311,7 @@ loc_406E76:
 	mov dword [eax], 83h
 	mov eax, [esp+88h]
 	mov [eax], esi
-	mov eax, dword dword_512FE8[edx]
+	mov eax, dword networkRaceRearDownforces[edx]
 	sar eax, 10h
 	mov ecx, [esp+0A0h]
 	mov eax, dword dword_4D22E0[eax*4]
@@ -8320,7 +8320,7 @@ loc_406E76:
 	mov dword [eax], 86h
 	mov eax, [esp+2Ch]
 	mov [eax], esi
-	mov eax, dword dword_512FF8[edx]
+	mov eax, dword networkRaceGearRatios[edx]
 	sar eax, 10h
 	mov ecx, [esp+9Ch]
 	mov eax, dword dword_4D2304[eax*4]
@@ -8328,7 +8328,7 @@ loc_406E76:
 	mov eax, [esp+84h]
 	mov dword [ebp+0], 85h
 	mov [eax], esi
-	mov eax, dword dword_513008[edx]
+	mov eax, dword networkRaceBrakeBiases[edx]
 	sar eax, 10h
 	mov ecx, [esp+8Ch]
 	mov eax, dword dword_4D22F8[eax*4]
@@ -8556,7 +8556,7 @@ loc_4071A5:
 
 loc_4071AB:
 	xor eax, eax
-	mov al, byte [byte_512DB8]
+	mov al, byte [lapsSetting]
 	ret
 ;sub_407190 endp
 
@@ -8697,7 +8697,7 @@ sub_4072D0: ;SUBROUTINE
 	push edx
 	cmp byte [gameType], 2
 	jnz loc_4072E7
-	mov edx, dword [dword_513408]
+	mov edx, dword [networkPlayerCount]
 	sar edx, 10h
 	cmp eax, edx
 	jl loc_407307
@@ -8785,7 +8785,7 @@ sub_407380: ;SUBROUTINE
 loc_40738F:
 	xor ecx, ecx
 	add edx, 4
-	mov cl, byte byte_512AD0[eax]
+	mov cl, byte tournamentGridPlaces[eax]
 	inc eax
 	mov [edx-4], ecx
 	cmp eax, 8
@@ -8906,7 +8906,7 @@ loc_407511:
 	xor ecx, ecx
 	mov [eax-4], edx
 	add eax, 4
-	mov cl, byte [byte_512DD6]
+	mov cl, byte [digitalSteeringOne]
 	mov [eax-4], ecx
 	mov dword [eax], 80h
 	add eax, 4
@@ -8914,7 +8914,7 @@ loc_407511:
 	xor ecx, ecx
 	mov [eax-4], edx
 	add eax, 4
-	mov cl, byte [byte_512DD8]
+	mov cl, byte [digitalThrottleOne]
 	mov [eax-4], ecx
 	mov dword [eax], 81h
 	add eax, 4
@@ -8922,7 +8922,7 @@ loc_407511:
 	add eax, 4
 	xor edx, edx
 	add eax, 4
-	mov dl, byte [byte_512DD9]
+	mov dl, byte [digitalBrakeOne]
 	mov [eax-4], edx
 	add esp, 28h
 	pop ebp
@@ -9071,17 +9071,17 @@ sub_407720: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, eax
-	mov bl, byte [byte_50B480]
+	mov bl, byte [randomNumberIndex]
 	xor edx, edx
 	mov dl, bl
-	mov dl, byte byte_4D5A49[edx]
+	mov dl, byte randomNumbers[edx]
 	and edx, 0FFh
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
 	inc bl
 	mov ah, byte byte_4E551A[edx]
-	mov byte [byte_50B480], bl
+	mov byte [randomNumberIndex], bl
 	test ah, ah
 	jz loc_407768
 
@@ -9130,7 +9130,7 @@ sub_4077A0: ;SUBROUTINE
 loc_4077BA:
 	cmp byte [raceType], 1
 	jnz loc_4077D5
-	add eax, dword [dword_512DA4]
+	add eax, dword [tournamentNameShift]
 
 loc_4077C9:
 	cmp eax, 0Bh
@@ -9145,7 +9145,7 @@ loc_4077D3:
 loc_4077D5:
 	cmp byte [gameType], 1
 	ja loc_4077C9
-	add eax, dword [dword_4D76CC]
+	add eax, dword [raceNameShift]
 	jmp loc_4077C9
 ;sub_4077A0 endp
 
@@ -9182,7 +9182,7 @@ sub_407830: ;SUBROUTINE
 	push edi
 	sub esp, 10h
 	mov edi, esp
-	mov bl, byte [byte_50B480]
+	mov bl, byte [randomNumberIndex]
 	xor edx, edx
 	mov esi, dword_405D7C
 	mov dl, bl
@@ -9190,7 +9190,7 @@ sub_407830: ;SUBROUTINE
 	movsd
 	movsd
 	movsd
-	mov dl, byte byte_4D5A49[edx]
+	mov dl, byte randomNumbers[edx]
 	and edx, 0FFh
 	mov ecx, 10h
 	mov eax, edx
@@ -9198,7 +9198,7 @@ sub_407830: ;SUBROUTINE
 	idiv ecx
 	inc bl
 	xor eax, eax
-	mov byte [byte_50B480], bl
+	mov byte [randomNumberIndex], bl
 	mov al, [esp+edx]
 	add esp, 10h
 	pop edi
@@ -9271,11 +9271,11 @@ loc_40791F:
 	mov dword [dword_4D22A4], eax
 
 loc_40792A:
-	mov eax, dword [dword_513408]
+	mov eax, dword [networkPlayerCount]
 	sar eax, 10h
 	cmp ecx, eax
 	jge loc_407A22
-	mov eax, dword dword_512F98[edx]
+	mov eax, dword networkRaceCars[edx]
 	sar eax, 10h
 	call sub_407BE0
 	test eax, eax
@@ -9285,7 +9285,7 @@ loc_40792A:
 	mov dword [dword_4D22A4], 1
 
 loc_40795F:
-	mov eax, dword dword_512F98[edx]
+	mov eax, dword networkRaceCars[edx]
 	sar eax, 10h
 	call sub_407BB0
 	test eax, eax
@@ -9350,7 +9350,7 @@ loc_407A15:
 	jz loc_40791F
 
 loc_407A22:
-	mov eax, dword [dword_513408]
+	mov eax, dword [networkPlayerCount]
 	sar eax, 10h
 	dec eax
 	add esi, eax
@@ -9586,7 +9586,7 @@ sub_407C40: ;SUBROUTINE
 	xor ebx, ebx
 	movsx edx, si
 	xor ecx, ecx
-	call sub_41A570
+	call prepareRaceResults
 	xor edx, edx
 	xor eax, eax
 
@@ -9627,7 +9627,7 @@ loc_407CB6:
 	lea edx, [esp+4E30h]
 	mov di, [esp+eax*2+4E60h]
 	mov eax, ecx
-	call sub_41B2D0
+	call createSortIndex
 	mov eax, [esp+ecx*2+4E5Ch]
 	sar eax, 10h
 	imul eax, 684h
@@ -9648,7 +9648,7 @@ loc_407D1C:
 	lea ebx, [esp+4E60h]
 	lea edx, [esp+4E30h]
 	mov eax, edi
-	call sub_41B2D0
+	call createSortIndex
 	xor ebx, ebx
 	xor edi, edi
 
@@ -9774,20 +9774,20 @@ sub_407E50: ;SUBROUTINE
 	call sub_47D410
 	mov dword [raceKind], ebx
 	call loadMenuSoundBank
-	mov bl, byte [byte_512DB8]
+	mov bl, byte [lapsSetting]
 	call sub_407190
-	mov byte [byte_512DB8], al
-	mov eax, off_4D3D90
+	mov byte [lapsSetting], al
+	mov eax, raceSummaryMenu
 	mov dword [mousePointerShown], esi
-	call sub_40F5C0
+	call runMenus
 	mov ebp, eax
-	mov byte [byte_512DB8], bl
+	mov byte [lapsSetting], bl
 	xor eax, eax
 	xor ebx, ebx
 	mov dword [mousePointerShown], eax
 	call saveSettings
 	call fadeOutMusic
-	mov dword [dword_4D21AC], ebx
+	mov dword [menuMusicStarted], ebx
 	call closeNarrationArchive
 	call freeMenuSoundBank
 	call freeMenuMouseArt
@@ -9798,7 +9798,7 @@ sub_407E50: ;SUBROUTINE
 	jz loc_407FCF
 	cmp dword [raceKind], 0
 	jnz loc_407FCF
-	cmp dword [dword_5121F8], 2
+	cmp dword [currentRaceType], 2
 	jnz loc_407F98
 	mov edx, dword [computerRacerCount]
 	mov esi, dword [playerCount]
@@ -9935,31 +9935,31 @@ loc_4080CA:
 	mov byte [raceType], ah
 
 loc_4080FA:
-	mov cl, byte [byte_50B480]
+	mov cl, byte [randomNumberIndex]
 	xor edx, edx
 	mov dl, cl
-	mov dl, byte byte_4D5A49[edx]
+	mov dl, byte randomNumbers[edx]
 	and edx, 0FFh
 	mov ebx, 0Bh
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ebx
 	inc cl
-	mov byte [byte_50B480], cl
+	mov byte [randomNumberIndex], cl
 	mov eax, mainMenu
-	mov dword [dword_4D76CC], edx
-	call sub_40F5C0 ;Funkcja menu
+	mov dword [raceNameShift], edx
+	call runMenus ;Funkcja menu
 	mov ecx, eax
 
 loc_408136:
 	xor eax, eax
 	mov al, byte [selectedTrack]
 	xor ebp, ebp
-	call sub_41AE70
-	mov dword [dword_512DB4], eax
+	call getLapRecord
+	mov dword [lapRecordSteps], eax
 	call closeNarrationArchive
 	call fadeOutMusic
-	mov dword [dword_4D21AC], ebp
+	mov dword [menuMusicStarted], ebp
 	call saveSettings
 	call freeMenuMouseArt
 	mov dword [screenBitsPerPixel], edi
@@ -9971,17 +9971,17 @@ loc_408136:
 	jnz loc_408199
 	cmp dword [raceKind], 2
 	jz loc_408199
-	call sub_41A370
-	call sub_41A490
+	call createTournamentRecord
+	call startTournament
 
 loc_408199:
-	mov ebx, dword [dword_4D231C]
+	mov ebx, dword [menuSidePictures]
 	test ebx, ebx
 	jz loc_4081B2
 	mov eax, ebx
 	xor esi, esi
 	call freeMemory
-	mov dword [dword_4D231C], esi
+	mov dword [menuSidePictures], esi
 
 loc_4081B2:
 	mov edi, dword [dword_4D2320]
@@ -10015,7 +10015,7 @@ loc_4081E2:
 	call freeMusicBuffer
 	mov eax, aTitleav_dct ; "titleav.dct"
 	call sub_4242F0
-	call sub_4769D0
+	call allocateMenuMusicBuffer
 
 loc_40820C:
 	call sub_408450
@@ -10150,7 +10150,7 @@ loc_408350:
 loc_408361:
 	cmp word [ecx+eax], 0
 	jnz loc_40836F
-	mov word (dword_512F98+2)[eax], di
+	mov word (networkRaceCars+2)[eax], di
 
 loc_40836F:
 	add eax, 2
@@ -10168,7 +10168,7 @@ loc_40837C:
 loc_408386:
 	cmp word [connectionLost], 0
 	jnz loc_40834E
-	mov ebp, dword [dword_513408]
+	mov ebp, dword [networkPlayerCount]
 	sar ebp, 10h
 	jmp loc_408350
 
@@ -10206,26 +10206,26 @@ loc_4083DA:
 	push ecx
 	push ebx
 	mov dl, byte [byte_4D3E2C]
-	mov bl, byte [byte_4D3E68]
-	mov cl, byte [byte_4D2FE0]
+	mov bl, byte [playerTwoItemFlags]
+	mov cl, byte [showcaseItemFlags]
 	mov eax, dword [off_4D26B0]
 	or dl, 1
 	or bl, 1
 	or cl, 1
 	mov byte [byte_4D3E2C], dl
-	mov byte [byte_4D3E68], bl
-	mov byte [byte_4D2FE0], cl
-	mov dh, byte [byte_4D3E40]
-	mov bh, byte [byte_4D3E7C]
+	mov byte [playerTwoItemFlags], bl
+	mov byte [showcaseItemFlags], cl
+	mov dh, byte [locationItemFlags]
+	mov bh, byte [opponentsItemFlags]
 	mov ch, [eax+8]
 	or dh, 1
 	or bh, 1
 	or ch, 1
-	mov byte [byte_4D3E40], dh
-	mov byte [byte_4D3E7C], bh
+	mov byte [locationItemFlags], dh
+	mov byte [opponentsItemFlags], bh
 	mov edx, 2
 	mov [eax+8], ch
-	mov word [word_4D3ECE], dx
+	mov word [mainMenuSelection], dx
 	pop ebx
 	pop ecx
 	pop edx
@@ -10431,13 +10431,13 @@ resetGraphicsSettings: ;SUBROUTINE
 
 	;Set graphics settings to maximum
 	xor dl, dl
-	mov byte [byte_512ECE], dl
-	mov byte [byte_512ECF], dl
+	mov byte [worldViewSizeSetting], dl
+	mov byte [worldViewShiftSetting], dl
 	mov byte [detailLevel], dl ;Level of detail (max)
 	mov byte [displayMode], 3 ;Display mode (any aspect ratio)
 	mov byte [byte_512DB1], 1 ;Display mode config marker
 	mov eax, 1
-	mov dword [dword_4D69C0], eax
+	mov dword [showMirrorOnce], eax
 	mov byte [horizonSetting], dl ;Horizon
 	mov ecx, 3F99999Ah
 	mov dword [screenBrightness], ecx ;Brightness
@@ -10535,7 +10535,7 @@ loc_40880B:
 	push 0
 	xor ecx, ecx
 	xor ebx, ebx
-	call sub_477C10
+	call readJoystick
 	test eax, eax
 	jnz loc_408870
 	mov [esp+108h], eax
@@ -10572,7 +10572,7 @@ loc_4088B9:
 	push eax
 	call time_wrap
 	add esp, 4
-	mov byte [byte_50B480], al
+	mov byte [randomNumberIndex], al
 	call setLanguageFromConfig
 	jmp loc_408A16
 
@@ -11005,7 +11005,7 @@ setDefaultSettings: ;SUBROUTINE
 	mov byte [gameType], ah
 	mov byte [raceType], ah
 	mov byte [drivingStyle], bl
-	mov byte [byte_512DAC], ah
+	mov byte [wildStyleReplaced], ah
 	mov byte [opponentSkill], ah
 	mov byte [catchUpOn], bl
 	mov byte [trackBackwardsSetting], ah
@@ -11013,14 +11013,14 @@ setDefaultSettings: ;SUBROUTINE
 	mov byte [selectedTrack], ah
 	xor edx, edx
 	xor eax, eax
-	mov dword [dword_512DA4], edx
-	call sub_41AE70
-	mov dword [dword_512DB4], eax
+	mov dword [tournamentNameShift], edx
+	call getLapRecord
+	mov dword [lapRecordSteps], eax
 	mov byte [transmissionOne], bl
 	mov byte [transmissionTwo], bl
 	xor dh, dh
 	mov eax, 1
-	mov byte [byte_512DB8], dh
+	mov byte [lapsSetting], dh
 	mov byte [lapsChoice], dh
 	mov byte [selectedCarOne], dh
 	mov byte [carGraphShown], dh
@@ -11043,20 +11043,20 @@ loc_408EB4:
 	jl loc_408EB4
 	mov ch, 1
 	mov bh, 0Ch
-	mov byte [byte_512DD6], ch
-	mov byte [byte_512DD8], ch
+	mov byte [digitalSteeringOne], ch
+	mov byte [digitalThrottleOne], ch
 	mov ah, ch
-	mov byte [byte_512DD9], ch
-	mov byte [byte_512DF2], ch
-	mov byte [byte_512DF3], ch
-	mov byte [byte_512DF4], ch
+	mov byte [digitalBrakeOne], ch
+	mov byte [digitalSteeringTwo], ch
+	mov byte [digitalThrottleTwo], ch
+	mov byte [digitalBrakeTwo], ch
 	mov cl, 2
 	mov byte [opponentCar], bh
 	mov byte [opponentCountChoice], cl
 	mov byte [trafficChoice], ch
 	xor ah, ch
-	mov byte [byte_512DF9], ch
-	mov byte [byte_512DF7], ah
+	mov byte [savedTrafficChoice], ch
+	mov byte [oneOpponentReplaced], ah
 	call setLanguageFromConfig
 	mov dl, byte [menuLanguage]
 	test dl, dl
@@ -11106,15 +11106,15 @@ loc_408F9E:
 	mov esi, dword_4C81B8
 	xor dh, dh
 	mov edi, phoneNumber
-	mov byte [byte_512ECE], dh
-	mov byte [byte_512ECF], dh
+	mov byte [worldViewSizeSetting], dh
+	mov byte [worldViewShiftSetting], dh
 	mov byte [detailLevel], dh
 	mov byte [displayMode], 3 ;Display mode (any aspect ratio)
 	mov byte [byte_512DB1], 1 ;Display mode config marker
 	mov byte [horizonSetting], dh
 	call resetControls
 	mov al, 3
-	mov byte [byte_512F45], dh
+	mov byte [playerReady], dh
 	mov byte [byte_512F44], al
 	call sub_408CC0
 	push edi
@@ -11423,7 +11423,7 @@ loc_40942A:
 	jz loc_409623
 
 loc_409450:
-	call sub_40EB20
+	call refreshMenuItems
 	call beginMenuFrame
 	mov edx, 400h
 	mov eax, [ebp+4]
@@ -11433,7 +11433,7 @@ loc_409450:
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov edx, 1000h
-	mov eax, dword dword_4D231C[eax*4]
+	mov eax, dword menuSidePictures[eax*4]
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [eax+20h]
@@ -11865,7 +11865,7 @@ loc_4099BD:
 
 loc_4099D9:
 	mov eax, esp
-	call sub_45AD10
+	call getCurrentDirectory
 	mov eax, dword [savePath]
 	call sub_488396
 	mov eax, esi
@@ -12162,14 +12162,14 @@ loc_409C72:
 	lea ebx, [esp+0Ch]
 	lea edx, [esp+1Ch]
 	mov eax, 8
-	call sub_41B470
+	call createSortIndexWords
 	xor ecx, ecx
 
 loc_409CA3:
 	movsx eax, cx
 	mov eax, [esp+eax*2+0Ah]
 	sar eax, 10h
-	mov byte byte_512AD0[eax], cl
+	mov byte tournamentGridPlaces[eax], cl
 	inc ecx
 	cmp cx, 8
 	jl loc_409CA3
@@ -12187,7 +12187,7 @@ loc_409CA3:
 	ret
 
 loc_409CD2:
-	call sub_41A370
+	call createTournamentRecord
 	jmp loc_409C16
 
 loc_409CDC:
@@ -12323,7 +12323,7 @@ loc_409DF2:
 	ret
 ;sub_409D90 endp
 
-off_409E10: dd aTrk6
+trackShapeNames: dd aTrk6 ;Name of the picture of each track in the menu art, by track index
 	dd aTrk5 ; "trk5"
 	dd aTrk8 ; "trk8"
 	dd aTrk4 ; "trk4"
@@ -12331,7 +12331,7 @@ off_409E10: dd aTrk6
 	dd aTrk3 ; "trk3"
 	dd aTrk2 ; "trk2"
 	dd aTrk7 ; "trk7"
-off_409E30: dd aCar1
+carShapeNames: dd aCar1 ;Name of the picture of each car in the menu art, by car
 	dd aCar9 ; "car9"
 	dd aCarc ; "carc"
 	dd aCar7 ; "car7"
@@ -12347,7 +12347,7 @@ off_409E30: dd aCar1
 	dd aCare ; "care"
 	dd aCard ; "card"
 	dd 0
-off_409E70: dd aCar1
+opponentShapeNames: dd aCar1 ;Name of the picture for each value of opponentCar: cars, then the classes
 	dd aCar9 ; "car9"
 	dd aCarc ; "carc"
 	dd aCar7 ; "car7"
@@ -12363,15 +12363,15 @@ off_409E70: dd aCar1
 	dd aClsb ; "clsb"
 	dd aClsc ; "clsc"
 	dd 0
-off_409EB0: dd aCome
+drivenTrackShapeNames: dd aCome ;Name of the mark over a track that the tournament has had, by language
 	dd aComg ; "comg"
 	dd aComf ; "comf"
 	dd aComs ; "coms"
 	dd aComi ; "comi"
 	dd aComw ; "comw"
-dword_409EC8: dd 60h, 61h, 63h, 67h, 64h, 66h, 69h, 6Bh, 62h, 65h, 68h
+classCarTexts: dd 60h, 61h, 63h, 67h, 64h, 66h, 69h, 6Bh, 62h, 65h, 68h ;Text ids of the names of the four cars of class A, then B, then C
 	dd 6Ah
-dword_409EF8: times 2 dd 7Ch
+carClassTexts: times 2 dd 7Ch ;Text id of the class of each car
 	dd 7Eh, 7Ch, 7Dh, 7Eh, 7Dh, 7Ch, 7Eh, 7Dh
 	dd 7Eh, 7Dh
 off_409F28: dd aGren_0
@@ -12540,7 +12540,7 @@ runCredits: ;SUBROUTINE
 	mov eax, 13h
 	mov edx, dword [menuMusicVolume]
 	mov [esp+20h], esi
-	call sub_476750
+	call startMenuMusic
 	xor edx, edx
 
 loc_40A1BF:
@@ -12761,7 +12761,7 @@ loc_40A43B:
 	mov eax, 12h
 	mov edx, dword [menuMusicVolume]
 	mov esi, 1
-	call sub_476750
+	call startMenuMusic
 	mov eax, [esp+20h]
 	mov dword [mousePointerShown], esi
 	add esp, 34h
@@ -12976,12 +12976,12 @@ loc_40A748:
 	cmp al, 11h
 	jnb loc_40AEDC
 	mov eax, 2
-	call sub_4766D0
+	call chooseRacingTune
 	mov ecx, eax
-	call sub_476280
+	call stopMusic
 	mov edx, dword [menuMusicVolume]
 	mov eax, ecx
-	call sub_476350
+	call startSong
 
 loc_40A785:
 	xor eax, eax
@@ -13089,7 +13089,7 @@ loc_40A8B9:
 	call playMenuSound
 
 loc_40A8C8:
-	call sub_40EB20
+	call refreshMenuItems
 	call beginMenuFrame
 	mov edx, 400h
 	mov eax, [esi+4]
@@ -13099,7 +13099,7 @@ loc_40A8C8:
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov edx, 1000h
-	mov eax, dword dword_4D231C[eax*4]
+	mov eax, dword menuSidePictures[eax*4]
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [eax+20h]
@@ -13360,7 +13360,7 @@ loc_40ACA5:
 	jz loc_40ACCA
 	cmp dword [esp+2Ch], 0
 	jnz loc_40ACCA
-	call sub_476BB0
+	call reserveTempMusicFile
 	test eax, eax
 	jz loc_40B201
 	mov dword [esp+2Ch], 1
@@ -13530,10 +13530,10 @@ loc_40AEDC:
 	jle loc_40A785
 	cmp ecx, 11h
 	jge loc_40A785
-	call sub_476280
+	call stopMusic
 	mov eax, 12h
 	mov edx, dword [menuMusicVolume]
-	call sub_476750
+	call startMenuMusic
 	jmp loc_40A785
 
 loc_40AF0B:
@@ -13811,15 +13811,15 @@ loc_40B242:
 	call freeMenuSoundBank
 	mov eax, 306h
 	call showMessageBox
-	call sub_476CA0
+	call shutDownSoundIfUsed
 	xor edx, edx
 	xor eax, eax
 	mov dl, byte [audioMode]
-	call sub_476CC0
+	call restartSoundLibrary
 	call loadMenuSoundBank
 	mov eax, 12h
 	mov edx, dword [menuMusicVolume]
-	call sub_476750
+	call startMenuMusic
 	mov eax, [esp+34h]
 	add esp, 70h
 	pop ebp
@@ -13834,7 +13834,7 @@ loc_40B292:
 	call fadeOutMusic
 	mov eax, 12h
 	mov edx, dword [menuMusicVolume]
-	call sub_476750
+	call startMenuMusic
 	mov eax, [esp+34h]
 	add esp, 70h
 	pop ebp
@@ -13866,9 +13866,9 @@ sub_40B2C0: ;SUBROUTINE
 	mov [esp+18h], edx
 	mov al, byte [dword_512ED4]
 	lea edx, 0[ecx*8]
-	call sub_4792C0
+	call setForceFeedbackStrength
 	add edx, ecx
-	call sub_479340
+	call bindVibrationToButton
 	shl edx, 2
 	mov eax, esi
 	sub edx, ecx
@@ -13963,7 +13963,7 @@ loc_40B41F:
 	call playMenuSound
 
 loc_40B42E:
-	call sub_40EB20
+	call refreshMenuItems
 	call beginMenuFrame
 	mov edx, 400h
 	mov eax, [esi+4]
@@ -13973,7 +13973,7 @@ loc_40B42E:
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov edx, 1000h
-	mov eax, dword dword_4D231C[eax*4]
+	mov eax, dword menuSidePictures[eax*4]
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [eax+20h]
@@ -14085,7 +14085,7 @@ loc_40B5CC:
 	cmp eax, edx
 	jz loc_40B5DF
 	mov [esp+18h], eax
-	call sub_479310
+	call setStrengthAndVibrate
 
 loc_40B5DF:
 	mov ebx, [esp+24h]
@@ -14098,8 +14098,8 @@ loc_40B5DF:
 loc_40B5F6:
 	xor eax, eax
 	mov al, byte [dword_512ED4]
-	call sub_4792C0
-	call sub_4792D0
+	call setForceFeedbackStrength
+	call releaseVibrationFromButton
 	call disableForceFeedback
 	mov eax, [esp+24h]
 	add esp, 34h
@@ -14183,7 +14183,7 @@ sub_40B6C4: ;SUBROUTINE
 	mov edi, esp
 	mov esi, off_409F38
 	xor edx, edx
-	mov ax, word [word_4D3ECE]
+	mov ax, word [mainMenuSelection]
 	mov dword [dword_4D2314], edx
 	rep movsd
 	cmp ax, 4 ; switch 5 cases
@@ -14532,7 +14532,7 @@ loc_40BACC:
 	ret
 
 loc_40BB23:
-	mov ax, word [word_4D3ECE] ; jumptable 0040B705 cases 1-4
+	mov ax, word [mainMenuSelection] ; jumptable 0040B705 cases 1-4
 	inc eax
 	mov word [word_4D24C0], ax
 	jmp loc_40B715
@@ -14657,7 +14657,7 @@ loc_40BCA2:
 	sar eax, 10h
 	sub edx, eax
 	xor ecx, ecx
-	mov eax, dword dword_4D231C[edx*4]
+	mov eax, dword menuSidePictures[edx*4]
 	xor ebx, ebx
 	call selectDrawBuffer
 	mov edx, 400h
@@ -14937,21 +14937,21 @@ loc_40C01F:
 loc_40C047:
 	cmp ebp, mainMenu
 	jz loc_40C054
-	call sub_40C110
+	call drawSubmenuTitle
 
 loc_40C054:
 	call deselectDrawBuffer
 	mov eax, 1
-	sub ax, word [word_4D2318]
+	sub ax, word [shownSidePicture]
 	mov esi, 1
-	mov word [word_4D2318], ax
+	mov word [shownSidePicture], ax
 	mov eax, dword [menuDrawBuffer]
 	mov word [menuDrawingInterruptible], si
 	call selectDrawBuffer
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov edx, 2800h
-	mov eax, dword dword_4D231C[eax*4]
+	mov eax, dword menuSidePictures[eax*4]
 	xor ebx, ebx
 	xor ecx, ecx
 	mov eax, [eax+20h]
@@ -14978,7 +14978,7 @@ loc_40C0B6:
 loc_40C0E5:
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
-	mov eax, dword dword_4D231C[eax*4]
+	mov eax, dword menuSidePictures[eax*4]
 	xor edx, edx
 	mov eax, [eax+20h]
 	call uploadMenuLayer
@@ -14992,12 +14992,13 @@ loc_40C0E5:
 	ret
 ;sub_40BBE0 endp
 
-sub_40C110: ;SUBROUTINE
+;Draws the text of the selected main menu item at its own place, as the title of the submenu that was opened from it. No arguments
+drawSubmenuTitle: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	push esi
-	mov eax, dword [byte_4D3ECC]
+	mov eax, dword [mainMenuNumber]
 	sar eax, 10h
 	mov edx, dword mainMenuItems[eax*4]
 	mov eax, [edx]
@@ -15019,7 +15020,7 @@ sub_40C110: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_40C110 endp
+;drawSubmenuTitle endp
 
 ;Runs a menu that belongs to an item of the main menu: game setup, location, player one, player two, opponents, options, network (menu number 2), eax = menu
 runMainSubmenu: ;SUBROUTINE
@@ -15039,15 +15040,15 @@ runMainSubmenu: ;SUBROUTINE
 	mov dword [mousePointerShown], ecx
 	mov dword [dword_4D2420], ebx
 	call openMenu
-	call sub_40EB20
+	call refreshMenuItems
 	mov ebx, 270Fh
 	mov eax, 6
 	xor edx, edx
-	mov word [dword_4E5928], bx
+	mov word [shownChoicePicture], bx
 	call setDisabledTextColor
 	mov ebp, dword [dword_4D243C]
 	mov [esp+1Ch], dx
-	cmp ebp, off_4D3348
+	cmp ebp, audioMenu
 	jz loc_40C274
 	cmp ebp, creditsMenu
 	jz loc_40C274
@@ -15055,21 +15056,21 @@ runMainSubmenu: ;SUBROUTINE
 	jz loc_40C274
 	cmp ebp, carSetupMenuTwo
 	jz loc_40C274
-	cmp ebp, off_4D39A8
+	cmp ebp, loadSaveMenu
 	jz loc_40C274
-	cmp ebp, off_4D37C8
+	cmp ebp, controlsSetupMenu
 	jz loc_40C274
-	cmp ebp, off_4D38D8
+	cmp ebp, graphicsMenu
 	jz loc_40C274
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
-	mov eax, dword dword_4D231C[eax*4]
+	mov eax, dword menuSidePictures[eax*4]
 	call selectDrawBuffer
-	call sub_40C110
+	call drawSubmenuTitle
 	call deselectDrawBuffer
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
-	mov eax, dword dword_4D231C[eax*4]
+	mov eax, dword menuSidePictures[eax*4]
 	xor edx, edx
 	mov eax, [eax+20h]
 	call uploadMenuLayer
@@ -15105,7 +15106,7 @@ loc_40C29F:
 	jnz loc_40C2DD
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
-	mov eax, dword dword_4D231C[eax*4]
+	mov eax, dword menuSidePictures[eax*4]
 	xor edx, edx
 	mov eax, [eax+20h]
 	call uploadMenuLayer
@@ -15116,7 +15117,7 @@ loc_40C29F:
 	call uploadMenuLayer
 
 loc_40C2DD:
-	mov cx, word [word_4D3ECE]
+	mov cx, word [mainMenuSelection]
 	test cx, cx
 	jle loc_40C77B
 	cmp cx, 5
@@ -15128,7 +15129,7 @@ loc_40C301:
 	mov word [esp+1Ch], 1
 	mov eax, esi
 	call sub_427ED0
-	cmp word [word_4D3ECE], 4
+	cmp word [mainMenuSelection], 4
 	jnz loc_40C7FB
 	cmp byte [opponentCountChoice], 0
 	jnz loc_40C7FB
@@ -15169,7 +15170,7 @@ loc_40C375:
 	xor edx, edx
 	xor eax, eax
 	call sub_427B30
-	mov eax, dword [byte_4D3ECC]
+	mov eax, dword [mainMenuNumber]
 	mov edx, edi
 	sar eax, 10h
 	call sub_4276F0
@@ -15193,11 +15194,11 @@ loc_40C3CC:
 	mov ebx, 13Ch
 	mov edx, 0D3h
 	mov eax, esi
-	call sub_40CD70
+	call drawChoicePicture
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	xor ecx, ecx
-	mov eax, dword dword_4D231C[eax*4]
+	mov eax, dword menuSidePictures[eax*4]
 	mov edx, 2800h
 	xor ebx, ebx
 	mov eax, [eax+20h]
@@ -15236,7 +15237,7 @@ loc_40C473:
 loc_40C494:
 	test bx, bx
 	jz loc_40C64C
-	call sub_40EB20
+	call refreshMenuItems
 	cmp dword [dword_4D209C], 0
 	jz loc_40C4C6
 	xor edx, edx
@@ -15251,16 +15252,16 @@ loc_40C4BF:
 loc_40C4C6:
 	xor eax, eax
 	mov al, byte [selectedTrack]
-	call sub_40D0C0
+	call isTrackDrivenInTournament
 	test eax, eax
 	jz loc_40C820
-	mov eax, dword [off_4D2A40]
+	mov eax, dword [trackDoneItem]
 	or byte [eax+8], 1
 
 loc_40C4E3:
 	cmp byte [personalStatsOn], 1
 	jz loc_40C82E
-	mov eax, dword [off_4D2A3C]
+	mov eax, dword [personalStatsItem]
 	or byte [eax+8], 1
 
 loc_40C4F9:
@@ -15270,8 +15271,8 @@ loc_40C4F9:
 	jbe loc_40C83C
 
 loc_40C512:
-	or byte [byte_4D2FB8], 1
-	or byte [byte_4D2FE0], 1
+	or byte [graphItemFlags], 1
+	or byte [showcaseItemFlags], 1
 
 loc_40C520:
 	xor eax, eax
@@ -15305,7 +15306,7 @@ loc_40C57B:
 	mov edx, [esp+1Ah]
 	mov eax, esi
 	sar edx, 10h
-	call sub_40D1B0
+	call slideInChoicePicture
 
 loc_40C589:
 	mov ebx, 2
@@ -15339,17 +15340,17 @@ loc_40C5C6:
 	mov ebx, 13Ch
 	mov edx, 0D3h
 	mov eax, esi
-	call sub_40CD70
+	call drawChoicePicture
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	xor ecx, ecx
-	mov eax, dword dword_4D231C[eax*4]
+	mov eax, dword menuSidePictures[eax*4]
 	mov edx, 2800h
 	xor ebx, ebx
 	mov eax, [eax+20h]
 	call drawShapeWithMode
 	mov eax, esi
-	call sub_40CAB0
+	call drawPlayerColorSample
 	call deselectDrawBuffer
 	xor eax, eax
 	mov dword [menuLayerShapeTwo], eax
@@ -15381,8 +15382,8 @@ loc_40C64C:
 	call drawMenuItems
 	mov eax, esi
 	xor ecx, ecx
-	call sub_40CB00
-	mov eax, dword [byte_4D3ECC]
+	call drawChoiceCaptions
+	mov eax, dword [mainMenuNumber]
 	mov edx, edi
 	sar eax, 10h
 	mov dword [menuTextOnCard], ecx
@@ -15422,13 +15423,13 @@ loc_40C6FB:
 	jz loc_40C93B
 	xor eax, eax
 	mov al, byte [selectedTrack]
-	call sub_40D0C0
+	call isTrackDrivenInTournament
 	test eax, eax
 	jz loc_40C93B
 	xor edx, edx
 	mov eax, 4D00h
 	mov dl, byte [selectedTrack]
-	call sub_40DEA0
+	call skipDrivenTracks
 	xor eax, eax
 	mov al, byte [selectedTrack]
 	cmp eax, edx
@@ -15467,7 +15468,7 @@ loc_40C792:
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov edx, 1000h
-	mov eax, dword dword_4D231C[eax*4]
+	mov eax, dword menuSidePictures[eax*4]
 	mov ecx, ebp
 	mov ebx, ebp
 	mov eax, [eax+20h]
@@ -15492,12 +15493,12 @@ loc_40C80F:
 	jmp loc_40C4C6
 
 loc_40C820:
-	mov eax, dword [off_4D2A40]
+	mov eax, dword [trackDoneItem]
 	and byte [eax+8], 0FEh
 	jmp loc_40C4E3
 
 loc_40C82E:
-	mov eax, dword [off_4D2A3C]
+	mov eax, dword [personalStatsItem]
 	and byte [eax+8], 0FEh
 	jmp loc_40C4F9
 
@@ -15514,13 +15515,13 @@ loc_40C851:
 	ja loc_40C512
 
 loc_40C866:
-	mov ah, byte [byte_4D2FB8]
+	mov ah, byte [graphItemFlags]
 	and ah, 0FEh
 	mov dl, byte [byte_512ECC]
-	mov byte [byte_4D2FB8], ah
+	mov byte [graphItemFlags], ah
 	test dl, dl
 	jnz loc_40C520
-	and byte [byte_4D2FE0], 0FEh
+	and byte [showcaseItemFlags], 0FEh
 	jmp loc_40C520
 
 loc_40C88F:
@@ -15555,7 +15556,7 @@ loc_40C8CF:
 	jmp loc_40C58E
 
 loc_40C8F8:
-	cmp word [dword_4E5928], 0Bh
+	cmp word [shownChoicePicture], 0Bh
 	jg loc_40C57B
 	cmp esi, trackMenu
 	jz loc_40C57B
@@ -15576,7 +15577,7 @@ loc_40C93B:
 	test ebp, ebp
 	jz loc_40C473
 	xor ebx, ebx
-	mov ax, word [word_4D3ECE]
+	mov ax, word [mainMenuSelection]
 	mov dword [mousePointerShown], ebx
 	test ax, ax
 	jle loc_40CA3D
@@ -15591,7 +15592,7 @@ loc_40C970:
 	call playMenuSound
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
-	mov eax, dword dword_4D231C[eax*4]
+	mov eax, dword menuSidePictures[eax*4]
 	xor edx, edx
 	mov eax, [eax+20h]
 	call uploadMenuLayer
@@ -15616,7 +15617,7 @@ loc_40C9B3:
 	mov eax, 1
 	xor edx, edx
 	call sub_427B30
-	mov eax, dword [byte_4D3ECC]
+	mov eax, dword [mainMenuNumber]
 	mov edx, edi
 	sar eax, 10h
 	mov ecx, 20h
@@ -15668,7 +15669,7 @@ loc_40CA75:
 	jnz loc_40CA53
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
-	mov eax, dword dword_4D231C[eax*4]
+	mov eax, dword menuSidePictures[eax*4]
 	xor edx, edx
 	mov eax, [eax+20h]
 	call uploadMenuLayer
@@ -15680,7 +15681,8 @@ loc_40CA98:
 	jmp loc_40CA58
 ;runMainSubmenu endp
 
-sub_40CAB0: ;SUBROUTINE
+;Draws the color sample of the car at x 16Dh, y 88h when the menu is playerOneMenu or playerTwoMenu. eax = menu
+drawPlayerColorSample: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -15698,7 +15700,7 @@ loc_40CAC8:
 	mov ebx, 88h
 	mov edx, 16Dh
 	mov eax, dword_4D2F80
-	call sub_410090
+	call drawCarColorSample
 	cmp ecx, playerTwoMenu
 	jz loc_40CAE8
 	pop edx
@@ -15710,14 +15712,15 @@ loc_40CAE8:
 	mov ebx, 88h
 	mov edx, 16Dh
 	mov eax, dword_4D2B68
-	call sub_410090
+	call drawCarColorSample
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_40CAB0 endp
+;drawPlayerColorSample endp
 
-sub_40CB00: ;SUBROUTINE
+;Draws the texts that belong to the picture of the chosen car: the four labels of the car graph, the cars of the chosen opponent class, or the class of the car. eax = menu
+drawChoiceCaptions: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -15727,11 +15730,11 @@ sub_40CB00: ;SUBROUTINE
 	mov ebp, eax
 	mov ecx, 0Ch
 	mov edi, esp
-	mov esi, dword_409EC8
+	mov esi, classCarTexts
 	rep movsd
 	mov ecx, 0Ch
 	lea edi, [esp+30h]
-	mov esi, dword_409EF8
+	mov esi, carClassTexts
 	mov ah, byte [carGraphShown]
 	rep movsd
 	test ah, ah
@@ -15740,7 +15743,7 @@ sub_40CB00: ;SUBROUTINE
 	jnz loc_40CD20
 
 loc_40CB42:
-	cmp word [dword_4E5928], 0Bh
+	cmp word [shownChoicePicture], 0Bh
 	jg loc_40CBF4
 	mov eax, 58h
 	call getTextY
@@ -15893,9 +15896,10 @@ loc_40CD31:
 	pop ecx
 	pop ebx
 	ret
-;sub_40CB00 endp
+;drawChoiceCaptions endp
 
-sub_40CD70: ;SUBROUTINE
+;Draws the black card with the picture of what the menu has chosen: the track (with a mark when the tournament has had it), the car or its graph, or the opponents. eax = menu, edx = x, ebx = y
+drawChoicePicture: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -15906,19 +15910,19 @@ sub_40CD70: ;SUBROUTINE
 	mov ebp, ebx
 	mov ecx, 8
 	lea edi, [esp+80h]
-	mov esi, off_409E10
+	mov esi, trackShapeNames
 	rep movsd
 	mov ecx, 10h
 	lea edi, [esp+40h]
-	mov esi, off_409E30
+	mov esi, carShapeNames
 	rep movsd
 	mov ecx, 10h
 	mov edi, esp
-	mov esi, off_409E70
+	mov esi, opponentShapeNames
 	rep movsd
 	mov ecx, 6
 	lea edi, [esp+0A0h]
-	mov esi, off_409EB0
+	mov esi, drivenTrackShapeNames
 	rep movsd
 	cmp eax, trackMenu
 	jz loc_40CF46
@@ -15943,10 +15947,10 @@ loc_40CDEB:
 	mov al, byte [selectedCarOne]
 
 loc_40CE28:
-	mov word [dword_4E5928], ax
+	mov word [shownChoicePicture], ax
 	cmp byte [carGraphShown], 0
 	jz loc_40CFFC
-	cmp word [dword_4E5928], 0Bh
+	cmp word [shownChoicePicture], 0Bh
 	jg loc_40CFFC
 	mov ebx, [esp+0BCh]
 	mov edx, 3000h
@@ -15956,7 +15960,7 @@ loc_40CE28:
 	mov eax, dword [dword_4E5924+2]
 	sar eax, 10h
 	mov esi, 0Ch
-	sub esi, dword dword_4D236C[eax*4]
+	sub esi, dword carAccelerationBars[eax*4]
 	lea eax, 0[esi*8]
 	add eax, esi
 	mov esi, [esp+0BCh]
@@ -15970,7 +15974,7 @@ loc_40CE28:
 	mov eax, dword [dword_4E5924+2]
 	sar eax, 10h
 	mov ecx, 0Ch
-	sub ecx, dword dword_4D2330[eax*4]
+	sub ecx, dword carTopSpeedBars[eax*4]
 	lea edx, [ebp+29h]
 	lea eax, 0[ecx*8]
 	mov ebx, esi
@@ -15983,7 +15987,7 @@ loc_40CE28:
 	mov eax, dword [dword_4E5924+2]
 	sar eax, 10h
 	mov ecx, 0Ch
-	sub ecx, dword dword_4D23E4[eax*4]
+	sub ecx, dword carBrakingBars[eax*4]
 	lea edx, [ebp+47h]
 	lea eax, 0[ecx*8]
 	mov ebx, esi
@@ -15997,7 +16001,7 @@ loc_40CE28:
 	lea ecx, [ebp+65h]
 	sar eax, 10h
 	mov ebx, 0Ch
-	sub ebx, dword dword_4D23A8[eax*4]
+	sub ebx, dword carHandlingBars[eax*4]
 	lea eax, 0[ebx*8]
 	add eax, ebx
 	mov ebx, esi
@@ -16025,7 +16029,7 @@ loc_40CF46:
 	call fillRectangle
 	xor eax, eax
 	mov al, byte [selectedTrack]
-	mov word [dword_4E5928], ax
+	mov word [shownChoicePicture], ax
 	xor eax, eax
 	mov ebx, [esp+0BCh]
 	mov al, byte [selectedTrack]
@@ -16035,7 +16039,7 @@ loc_40CF46:
 	call drawMenuShape
 	xor eax, eax
 	mov al, byte [selectedTrack]
-	call sub_40D0C0
+	call isTrackDrivenInTournament
 	test eax, eax
 	jz loc_40CF3B
 	mov esi, [esp+0BCh]
@@ -16094,7 +16098,7 @@ loc_40D026:
 	call fillRectangle
 	xor eax, eax
 	mov al, byte [opponentCar]
-	mov word [dword_4E5928], ax
+	mov word [shownChoicePicture], ax
 	xor eax, eax
 	mov ebx, [esp+0BCh]
 	mov al, byte [opponentCar]
@@ -16108,7 +16112,7 @@ loc_40D026:
 	pop esi
 	pop ecx
 	ret
-;sub_40CD70 endp
+;drawChoicePicture endp
 
 off_40D0A0: dd loc_40D0E1
 	dd loc_40D102 ; jump table for switch statement
@@ -16119,7 +16123,8 @@ off_40D0A0: dd loc_40D0E1
 	dd loc_40D175
 	dd loc_40D18C
 
-sub_40D0C0: ;SUBROUTINE
+;Returns not 0 when the running tournament has already had a track, always 0 without a tournament. eax = track index in the menus, 0 to 7
+isTrackDrivenInTournament: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, dword [tournamentRecord]
@@ -16219,9 +16224,10 @@ loc_40D18C:
 	pop edx
 	pop ecx
 	ret
-;sub_40D0C0 endp
+;isTrackDrivenInTournament endp
 
-sub_40D1B0: ;SUBROUTINE
+;Lets the picture of a new choice slide in over the one shown before, 0Ch pixels per frame, then draws the card with the new picture into the menu. eax = menu
+slideInChoicePicture: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -16295,10 +16301,10 @@ loc_40D24B:
 	mov dword [menuTextOnCard], ebx
 	call drawMenuItems
 	mov eax, esi
-	call sub_40CB00
+	call drawChoiceCaptions
 	xor eax, eax
 	mov dword [menuTextOnCard], eax
-	mov eax, dword [byte_4D3ECC]
+	mov eax, dword [mainMenuNumber]
 	xor edx, edx
 	sar eax, 10h
 	call sub_4276F0
@@ -16327,11 +16333,11 @@ loc_40D2DE:
 	mov ebx, 13Ch
 	mov edx, 0D3h
 	mov eax, esi
-	call sub_40CD70
+	call drawChoicePicture
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	xor ecx, ecx
-	mov eax, dword dword_4D231C[eax*4]
+	mov eax, dword menuSidePictures[eax*4]
 	mov edx, 2800h
 	xor ebx, ebx
 	mov eax, [eax+20h]
@@ -16384,10 +16390,10 @@ loc_40D38F:
 	mov dword [menuTextOnCard], edx
 	xor edx, edx
 	xor ecx, ecx
-	call sub_40CB00
+	call drawChoiceCaptions
 	mov dword [menuTextOnCard], ecx
 	jmp loc_40D2C3
-;sub_40D1B0 endp
+;slideInChoicePicture endp
 
 ;Runs the main menu, and a demo film after a while without input (menu number 1), eax = menu
 runMainMenu: ;SUBROUTINE
@@ -16412,17 +16418,17 @@ loc_40D401:
 	mov eax, 8
 	xor ebx, ebx
 	lea edx, [esp+100h]
-	mov dword [dword_4E5914], ebx
+	mov dword [mainMenuTicks], ebx
 	mov dword [mousePointerShown], ebx
 	call setDisabledTextColor
 	mov eax, 4D00h
 	lea ebx, [esp+108h]
-	call sub_40DEA0
-	call sub_40EB20
+	call skipDrivenTracks
+	call refreshMenuItems
 	lea eax, [esp+110h]
 	call sub_422060
 	xor edx, edx
-	mov eax, dword [dword_4D231C]
+	mov eax, dword [menuSidePictures]
 	mov word [menuDrawingInterruptible], dx
 	test eax, eax
 	jnz loc_40D46B
@@ -16430,7 +16436,7 @@ loc_40D401:
 	mov edx, dword [screenHeight]
 	xor ebx, ebx
 	call createScreenDrawBuffer
-	mov dword [dword_4D231C], eax
+	mov dword [menuSidePictures], eax
 
 loc_40D46B:
 	cmp dword [dword_4D2320], 0
@@ -16453,13 +16459,13 @@ loc_40D48B:
 loc_40D4AB:
 	mov eax, esi
 	call openMenu
-	cmp dword [dword_4D21AC], 0
+	cmp dword [menuMusicStarted], 0
 	jnz loc_40D4D6
 	mov eax, 12h
 	mov edx, dword [menuMusicVolume]
 	mov edi, 1
-	call sub_476750
-	mov dword [dword_4D21AC], edi
+	call startMenuMusic
+	mov dword [menuMusicStarted], edi
 
 loc_40D4D6:
 	mov edx, aSide ; "side"
@@ -16480,19 +16486,19 @@ loc_40D4D6:
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	xor ecx, ecx
-	mov eax, dword dword_4D231C[eax*4]
+	mov eax, dword menuSidePictures[eax*4]
 	xor ebx, ebx
 	mov edx, 400h
 	mov eax, [eax+20h]
 	xor edi, edi
 	call drawShapeWithMode
 	mov ebx, 1
-	mov cx, word [word_4D232C]
+	mov cx, word [menuOpeningPending]
 	mov [esp+124h], ebx
 	test cx, cx
 	jz loc_40D63E
 	xor eax, eax
-	mov word [word_4D232C], ax
+	mov word [menuOpeningPending], ax
 	call beginMenuFrame
 	mov eax, 0FF000000h
 	call rgbToPixel
@@ -16521,7 +16527,7 @@ loc_40D4D6:
 	call emptyKeyQueue
 	cmp byte [interactiveMusicOn], 0
 	jz loc_40D63E
-	call sub_476BB0
+	call reserveTempMusicFile
 	test eax, eax
 	jnz loc_40D63E
 	mov eax, dword [menuDrawBuffer]
@@ -16534,7 +16540,7 @@ loc_40D4D6:
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov edx, 2800h
-	mov eax, dword dword_4D231C[eax*4]
+	mov eax, dword menuSidePictures[eax*4]
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [eax+20h]
@@ -16556,7 +16562,7 @@ loc_40D63E:
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov edx, 2800h
-	mov eax, dword dword_4D231C[eax*4]
+	mov eax, dword menuSidePictures[eax*4]
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [eax+20h]
@@ -16580,11 +16586,11 @@ loc_40D6B7:
 	xor eax, eax
 	call updateNarration
 	call getTicksSinceLastCall
-	mov ebx, dword [dword_4E5914]
+	mov ebx, dword [mainMenuTicks]
 	lea edx, [esp+104h]
 	add ebx, eax
 	lea eax, [esp+110h]
-	mov dword [dword_4E5914], ebx
+	mov dword [mainMenuTicks], ebx
 	lea ebx, [esp+10Ch]
 	call sub_422060
 	mov eax, [esp+104h]
@@ -16592,7 +16598,7 @@ loc_40D6B7:
 	jz loc_40DAAA
 
 loc_40D6FF:
-	mov ebp, dword [dword_4E5914]
+	mov ebp, dword [mainMenuTicks]
 	call getTicksSinceLastCall
 
 loc_40D70A:
@@ -16604,14 +16610,14 @@ loc_40D70A:
 loc_40D722:
 	cmp byte [byte_512ECC], 0
 	jnz loc_40DAD8
-	mov eax, dword [dword_4E5914]
+	mov eax, dword [mainMenuTicks]
 	sub eax, ebp
 	cmp eax, 0C80h
 	jle loc_40DAD8
 	call freeMenuFonts
 	call fadeOutMusic
 	call freeMusicBuffer
-	mov eax, dword [dword_4D2328]
+	mov eax, dword [nextDemoFilm]
 	push eax
 	push aDemoav ; "demoav"
 	push aSD_dct ; "%s%d.dct"
@@ -16623,18 +16629,18 @@ loc_40D722:
 	add esp, 10h
 	mov eax, esp
 	call sub_4242F0
-	mov edx, dword [dword_4D2328]
+	mov edx, dword [nextDemoFilm]
 	inc edx
-	mov dword [dword_4D2328], edx
+	mov dword [nextDemoFilm], edx
 	cmp edx, 3
 	jl loc_40D794
-	mov dword [dword_4D2328], ebp
+	mov dword [nextDemoFilm], ebp
 
 loc_40D794:
-	call sub_4769D0
+	call allocateMenuMusicBuffer
 	mov eax, 12h
 	mov edx, dword [menuMusicVolume]
-	call sub_476750
+	call startMenuMusic
 	call loadMenuFonts
 	xor ebp, ebp
 	xor ecx, ecx
@@ -16644,7 +16650,7 @@ loc_40D794:
 	call openMenu
 	call sub_408450
 	call emptyKeyQueue
-	mov dword [dword_4E5914], ebp
+	mov dword [mainMenuTicks], ebp
 	call getTicksSinceLastCall
 	mov eax, dword [menuDrawBuffer]
 	mov dword [mousePointerShown], edx
@@ -16655,7 +16661,7 @@ loc_40D794:
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov edx, 2800h
-	mov eax, dword dword_4D231C[eax*4]
+	mov eax, dword menuSidePictures[eax*4]
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [eax+20h]
@@ -16668,7 +16674,7 @@ loc_40D794:
 	call uploadMenuLayer
 
 loc_40D82F:
-	call sub_40EB20
+	call refreshMenuItems
 	lea ebx, [esp+108h]
 	lea edx, [esp+100h]
 	lea eax, [esp+110h]
@@ -16690,7 +16696,7 @@ loc_40D861:
 	xor edx, edx
 	call sub_427B30
 	mov eax, esi
-	call sub_40DC40
+	call drawMainMenuFrame
 	mov eax, dword [menuMouseX]
 	mov edx, dword [menuMouseY]
 	sub eax, 7
@@ -16698,13 +16704,13 @@ loc_40D861:
 	call showRenderBuffer
 	push 0
 	call getGraphicsStatus
-	cmp word [word_51345C], 0
+	cmp word [connectionLostMessageDue], 0
 	jz loc_40D8D3
 	call sub_401080
 	mov eax, 300h
 	call showMessageBox
 	xor eax, eax
-	mov word [word_51345C], ax
+	mov word [connectionLostMessageDue], ax
 
 loc_40D8D3:
 	cmp word [connectionLost], 0
@@ -16725,16 +16731,16 @@ loc_40D8FF:
 	mov edx, eax
 	mov ebx, eax
 	call getTicksSinceLastCall
-	mov ecx, dword [dword_4E5914]
+	mov ecx, dword [mainMenuTicks]
 	add ecx, eax
-	mov dword [dword_4E5914], ecx
+	mov dword [mainMenuTicks], ecx
 	test dx, dx
 	jz loc_40DAEC
 	cmp ecx, [esp+11Ch]
 	jle loc_40DAEC
 
 loc_40D93F:
-	mov eax, dword [dword_4E5914]
+	mov eax, dword [mainMenuTicks]
 	mov ecx, 1
 	add eax, 0Fh
 	movsx edx, bx
@@ -16750,7 +16756,7 @@ loc_40D971:
 	mov edx, [esi+8]
 	movsx eax, bx
 	sar edx, 10h
-	call sub_40DC90
+	call changeMainMenuChoice
 
 loc_40D97F:
 	cmp edi, 0FFFFFFFEh
@@ -16777,10 +16783,10 @@ loc_40D9B5:
 
 loc_40D9C5:
 	call getTicksSinceLastCall
-	mov ebp, dword [dword_4E5914]
+	mov ebp, dword [mainMenuTicks]
 	add ebp, eax
-	mov word [dword_4E5928+2], bx
-	mov dword [dword_4E5914], ebp
+	mov word [shownChoicePicture+2], bx
+	mov dword [mainMenuTicks], ebp
 
 loc_40D9DF:
 	cmp dword [esp+120h], 0
@@ -16820,7 +16826,7 @@ loc_40DA45:
 	jnz loc_40DA60
 	xor dh, dh
 	mov byte [selectedTrack], dh
-	call sub_41A450
+	call startKnockout
 
 loc_40DA60:
 	cmp edi, 0FFFFFFFDh
@@ -16866,7 +16872,7 @@ loc_40DAD8:
 	jmp loc_40D861
 
 loc_40DAEC:
-	mov eax, dword [dword_4E5928]
+	mov eax, dword [shownChoicePicture]
 	movsx edx, bx
 	sar eax, 10h
 	cmp eax, edx
@@ -16908,7 +16914,7 @@ loc_40DB57:
 loc_40DB60:
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
-	mov eax, dword dword_4D231C[eax*4]
+	mov eax, dword menuSidePictures[eax*4]
 	mov ecx, 1
 	xor edx, edx
 	mov eax, [eax+20h]
@@ -16927,13 +16933,13 @@ loc_40DB93:
 loc_40DB98:
 	cmp byte [byte_512ECC], 0
 	jnz loc_40DA45
-	mov esi, dword [dword_4D231C]
+	mov esi, dword [menuSidePictures]
 	test esi, esi
 	jz loc_40DBBE
 	mov eax, esi
 	xor ebp, ebp
 	call freeMemory
-	mov dword [dword_4D231C], ebp
+	mov dword [menuSidePictures], ebp
 
 loc_40DBBE:
 	mov eax, dword [dword_4D2320]
@@ -16985,7 +16991,8 @@ loc_40DC26:
 	ret
 ;runMainMenu endp
 
-sub_40DC40: ;SUBROUTINE
+;Draws the items of the main menu, the chosen values of the selected item and the pictures beside the items, of which that of the selected item turns, stores the answer of sub_4276F0 in dword_4D2314. eax = menu
+drawMainMenuFrame: ;SUBROUTINE
 	push ebx
 	push edx
 	mov edx, eax
@@ -16994,9 +17001,9 @@ sub_40DC40: ;SUBROUTINE
 	mov eax, [edx+8]
 	sar eax, 10h
 	xor ebx, ebx
-	call sub_40DDD0
-	mov eax, dword [byte_4D3ECC]
-	mov edx, dword [dword_4E5914]
+	call drawMainMenuChoices
+	mov eax, dword [mainMenuNumber]
+	mov edx, dword [mainMenuTicks]
 	sar eax, 10h
 	mov dword [menuTextOnCard], ebx
 	call sub_4276F0
@@ -17004,9 +17011,10 @@ sub_40DC40: ;SUBROUTINE
 	pop edx
 	pop ebx
 	ret
-;sub_40DC40 endp
+;drawMainMenuFrame endp
 
-sub_40DC90: ;SUBROUTINE
+;Changes a setting from the main menu without opening the submenu: the first item steps the race type and, when that wraps, the game type; the next four step track, car one, car two and opponents. eax = key (4B00h left, 4D00h right), edx = selected item
+changeMainMenuChoice: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -17016,8 +17024,8 @@ sub_40DC90: ;SUBROUTINE
 	jnz loc_40DCAE
 	cmp eax, 4B00h
 	jnz loc_40DCE7
-	mov eax, dword [off_4D2424]
-	call sub_40DD20
+	mov eax, dword [quickChoiceItems]
+	call stepChoiceDown
 
 loc_40DCAC:
 	mov esi, eax
@@ -17034,24 +17042,24 @@ loc_40DCB2:
 	cmp ebx, 4B00h
 	jnz loc_40DCF9
 	mov edx, ecx
-	mov eax, dword off_4D2424[eax]
-	call sub_40DD20
+	mov eax, dword quickChoiceItems[eax]
+	call stepChoiceDown
 
 loc_40DCD4:
 	mov eax, ebx
-	call sub_40DEA0
+	call skipDrivenTracks
 
 loc_40DCDB:
 	xor edx, edx
-	mov dword [dword_4E5914], edx
+	mov dword [mainMenuTicks], edx
 	pop esi
 	pop ecx
 	pop ebx
 	ret
 
 loc_40DCE7:
-	mov eax, dword [off_4D2424]
-	call sub_40DD80
+	mov eax, dword [quickChoiceItems]
+	call stepChoiceUp
 	jmp loc_40DCAC
 
 loc_40DCF3:
@@ -17061,19 +17069,20 @@ loc_40DCF3:
 
 loc_40DCF9:
 	mov edx, ecx
-	mov eax, dword off_4D2424[eax]
-	call sub_40DD80
+	mov eax, dword quickChoiceItems[eax]
+	call stepChoiceUp
 	mov eax, ebx
-	call sub_40DEA0
+	call skipDrivenTracks
 	xor edx, edx
-	mov dword [dword_4E5914], edx
+	mov dword [mainMenuTicks], edx
 	pop esi
 	pop ecx
 	pop ebx
 	ret
-;sub_40DC90 endp
+;changeMainMenuChoice endp
 
-sub_40DD20: ;SUBROUTINE
+;Sets the setting of a menu item to the choice before it, from the first to the last one, after confirmTournamentQuit. eax = item, edx = 1: without the sound, returns 1 when it wrapped
+stepChoiceDown: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ecx, eax
@@ -17124,9 +17133,10 @@ loc_40DD6E:
 	pop ecx
 	pop ebx
 	ret
-;sub_40DD20 endp
+;stepChoiceDown endp
 
-sub_40DD80: ;SUBROUTINE
+;Sets the setting of a menu item to the next choice, from the last to the first one, after confirmTournamentQuit. eax = item, edx = 1: without the sound, returns 1 when it wrapped
+stepChoiceUp: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ecx, eax
@@ -17166,9 +17176,10 @@ loc_40DDBD:
 	pop ecx
 	pop ebx
 	ret
-;sub_40DD80 endp
+;stepChoiceUp endp
 
-sub_40DDD0: ;SUBROUTINE
+;Draws the chosen values beside the main menu: race type and game type for the first item, the name of the track for the second. eax = selected item
+drawMainMenuChoices: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -17186,7 +17197,7 @@ sub_40DDD0: ;SUBROUTINE
 	ret
 
 loc_40DDE8:
-	mov eax, dword [off_4D2424]
+	mov eax, dword [quickChoiceItems]
 	push 4
 	mov edx, [eax+0Ch]
 	push 3
@@ -17199,7 +17210,7 @@ loc_40DDE8:
 	mov edx, 23Ah
 	call getText
 	call drawAlignedText
-	mov eax, dword [off_4D2428]
+	mov eax, dword [quickGameTypeItem]
 	push 4
 	mov edx, [eax+0Ch]
 	push 4
@@ -17221,7 +17232,7 @@ loc_40DDE8:
 	ret
 
 loc_40DE5A:
-	mov eax, dword off_4D2424[esi*4]
+	mov eax, dword quickChoiceItems[esi*4]
 	push 4
 	mov edx, [eax+0Ch]
 	push 5
@@ -17239,9 +17250,10 @@ loc_40DE5A:
 	pop ecx
 	pop ebx
 	ret
-;sub_40DDD0 endp
+;drawMainMenuChoices endp
 
-sub_40DEA0: ;SUBROUTINE
+;Moves selectedTrack on to a track that the running tournament has not had yet, stops when it has gone round once. eax = key, 4B00h goes down, others go up
+skipDrivenTracks: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -17254,7 +17266,7 @@ sub_40DEA0: ;SUBROUTINE
 loc_40DEB4:
 	xor eax, eax
 	mov al, byte [selectedTrack]
-	call sub_40D0C0
+	call isTrackDrivenInTournament
 	test eax, eax
 	jz loc_40DEDF
 	mov cl, byte [selectedTrack]
@@ -17283,7 +17295,7 @@ loc_40DEE3:
 loc_40DEEE:
 	xor eax, eax
 	mov al, byte [selectedTrack]
-	call sub_40D0C0
+	call isTrackDrivenInTournament
 	test eax, eax
 	jz loc_40DEDF
 	mov ah, byte [selectedTrack]
@@ -17305,13 +17317,14 @@ loc_40DF1E:
 	cmp eax, edx
 	jz loc_40DEDF
 	jmp loc_40DEEE
-;sub_40DEA0 endp
+;skipDrivenTracks endp
 
-sub_40DF40: ;SUBROUTINE
+;Handler of network message 2: copies the 20h bytes of another player into the record of its slot in lobbyPlayers, the host passes the message on to all. edx = message
+receivePlayerSettings: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
-	mov eax, dword [dword_4D7708]
+	mov eax, dword [networkPlayersLock]
 	call enterCriticalSection
 	cmp word [connectionLost], 0
 	jz loc_40DF5B
@@ -17323,9 +17336,9 @@ loc_40DF57:
 	ret
 
 loc_40DF5B:
-	mov eax, dword [dword_513408+2]
+	mov eax, dword [networkPlayerCount+2]
 	sar eax, 10h
-	call sub_463DC0
+	call findSlotOfNetworkPlayer
 	cwde
 	mov ecx, [edx+4]
 	cmp eax, ecx
@@ -17334,7 +17347,7 @@ loc_40DF5B:
 	mov esi, edx
 	shl edi, 5
 	mov ecx, 20h
-	add edi, dword_4E5940
+	add edi, lobbyPlayers
 	push edi
 	mov eax, ecx
 	shr ecx, 2
@@ -17344,8 +17357,8 @@ loc_40DF5B:
 	rep movsb
 	pop edi
 	mov ecx, 1
-	mov eax, dword [dword_4D7708]
-	mov word [dword_513428], cx
+	mov eax, dword [networkPlayersLock]
+	mov word [netMenuChoicesChanged], cx
 	call leaveCriticalSection
 	cmp word [isNetworkHost], 0
 	jz loc_40DF57
@@ -17358,16 +17371,17 @@ loc_40DF5B:
 	ret
 
 loc_40DFC2:
-	mov eax, dword [dword_4D7708]
+	mov eax, dword [networkPlayersLock]
 	call leaveCriticalSection
 	pop edi
 	pop esi
 	pop ecx
 	ret
-;sub_40DF40 endp
+;receivePlayerSettings endp
 
-sub_40DFD0: ;SUBROUTINE
-	mov eax, dword [dword_4D24E0]
+;Handler of network message 1: copies the 0Ch bytes of the race settings of the host to raceSettingsMessage and asks for the end of a running tournament when the race type is no longer tournament. edx = message
+receiveRaceSettings: ;SUBROUTINE
+	mov eax, dword [raceSettingsLock]
 	call enterCriticalSection
 	cmp word [connectionLost], 0
 	jz loc_40DFE5
@@ -17378,7 +17392,7 @@ loc_40DFE5:
 	push esi
 	push ecx
 	mov ecx, 0Ch
-	mov edi, byte_4E5A60
+	mov edi, raceSettingsMessage
 	mov esi, edx
 	push edi
 	mov eax, ecx
@@ -17389,24 +17403,25 @@ loc_40DFE5:
 	rep movsb
 	pop edi
 	mov ecx, 1
-	mov ah, byte [byte_4E5A61]
-	mov word [word_513426], cx
+	mov ah, byte [messageRaceType]
+	mov word [raceSettingsReceived], cx
 	cmp ah, 1
 	jz loc_40E02E
 	cmp dword [tournamentRecord], 0
 	jz loc_40E02E
-	mov dword [dword_4D24E4], 1
+	mov dword [tournamentEndRequested], 1
 
 loc_40E02E:
-	mov eax, dword [dword_4D24E0]
+	mov eax, dword [raceSettingsLock]
 	call leaveCriticalSection
 	pop ecx
 	pop esi
 	pop edi
 	ret
-;sub_40DFD0 endp
+;receiveRaceSettings endp
 
-sub_40E040: ;SUBROUTINE
+;Draws the list of the players in the network menu with name, car, transmission and ready mark, then the traffic light: red nobody ready or fewer than two players, yellow some, green all ready. Stores 1 in allNetworkPlayersReady with green, otherwise 0
+drawNetworkPlayers: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -17415,10 +17430,10 @@ sub_40E040: ;SUBROUTINE
 	push ebp
 	mov ebp, esp
 	sub esp, 20h
-	mov eax, dword [dword_513408+2]
+	mov eax, dword [networkPlayerCount+2]
 	sar eax, 10h
 	xor edx, edx
-	call sub_463DC0
+	call findSlotOfNetworkPlayer
 	mov [ebp-14h], ax
 	mov ah, byte [networkPlayersMode]
 	mov [ebp-0Ch], edx
@@ -17455,25 +17470,25 @@ loc_40E0B8:
 	mov eax, [ebp-0Ah]
 	sar eax, 10h
 	lea ecx, [eax+eax]
-	mov dx, word (dword_51340C+2)[ecx]
+	mov dx, word (networkPlayerNumbers+2)[ecx]
 	mov edi, eax
 	movsx edx, dx
 	shl edi, 5
 	cmp edx, 0FFFFFFFFh
 	jnz loc_40E174
-	cmp eax, dword dword_4E5944[edi]
+	cmp eax, dword lobbyPlayerSlot[edi]
 	jnz loc_40E10D
-	mov eax, dword [dword_4D7708]
+	mov eax, dword [networkPlayersLock]
 	call enterCriticalSection
-	mov eax, dword dword_51340C[ecx]
+	mov eax, dword networkPlayerNumbers[ecx]
 	sar eax, 10h
 	cmp eax, edx
 	jnz loc_40E103
 	xor eax, edx
-	mov dword dword_4E5944[edi], eax
+	mov dword lobbyPlayerSlot[edi], eax
 
 loc_40E103:
-	mov eax, dword [dword_4D7708]
+	mov eax, dword [networkPlayersLock]
 	call leaveCriticalSection
 
 loc_40E10D:
@@ -17515,7 +17530,7 @@ loc_40E16C:
 	jmp loc_40E0B8
 
 loc_40E174:
-	cmp eax, dword dword_4E5944[edi]
+	cmp eax, dword lobbyPlayerSlot[edi]
 	jz loc_40E1B7
 	mov ebx, 0F6h
 	mov edx, 3000h
@@ -17535,7 +17550,7 @@ loc_40E174:
 	jmp loc_40E13E
 
 loc_40E1B7:
-	mov eax, dword [dword_4D7708]
+	mov eax, dword [networkPlayersLock]
 	call enterCriticalSection
 	mov eax, [ebp-12h]
 	sar eax, 10h
@@ -17545,7 +17560,7 @@ loc_40E1B7:
 	movsx eax, si
 	mov edx, 10Eh
 	mov [ebp-1Ch], eax
-	mov eax, dword_4E5940
+	mov eax, lobbyPlayers
 	push 3
 	add eax, edi
 	mov ebx, [ebp-1Ch]
@@ -17556,7 +17571,7 @@ loc_40E1B7:
 	push eax
 	xor eax, eax
 	mov ebx, [ebp-1Ch]
-	mov al, byte byte_4E5952[edi]
+	mov al, byte lobbyPlayerCar[edi]
 	push 3
 	add eax, 60h
 	mov edx, 1A4h
@@ -17566,7 +17581,7 @@ loc_40E1B7:
 	mov ecx, 12h
 	push edx
 	mov ebx, [ebp-1Ch]
-	mov al, byte byte_4E5953[edi]
+	mov al, byte lobbyPlayerTransmission[edi]
 	push 3
 	mov edx, 235h
 	test al, al
@@ -17577,12 +17592,12 @@ loc_40E239:
 	add eax, 5Eh
 	call getText
 	call drawAlignedText
-	mov eax, dword [dword_4D7708]
+	mov eax, dword [networkPlayersLock]
 	call leaveCriticalSection
 	mov eax, [ebp-0Ah]
 	sar eax, 10h
 	shl eax, 5
-	cmp byte byte_4E5948[eax], 0
+	cmp byte lobbyPlayerReady[eax], 0
 	jz loc_40E27D
 	mov ebx, 0F6h
 	mov edx, 3000h
@@ -17603,20 +17618,20 @@ loc_40E27D:
 
 loc_40E294:
 	xor edx, edx
-	mov si, word [dword_513408+2]
-	mov dword [dword_4D24DC], edx
+	mov si, word [networkPlayerCount+2]
+	mov dword [allNetworkPlayersReady], edx
 	cmp si, 2
 	jl loc_40E2CB
 	xor edx, edx
 	xor ecx, ecx
 
 loc_40E2AD:
-	mov ebx, dword [dword_513408]
+	mov ebx, dword [networkPlayerCount]
 	movsx eax, dx
 	sar ebx, 10h
 	cmp eax, ebx
 	jge loc_40E317
-	call sub_463DC0
+	call findSlotOfNetworkPlayer
 	cwde
 	cmp eax, 0FFFFFFFFh
 	jnz loc_40E308
@@ -17657,7 +17672,7 @@ loc_40E2D9:
 
 loc_40E308:
 	shl eax, 5
-	cmp byte byte_4E5948[eax], 0
+	cmp byte lobbyPlayerReady[eax], 0
 	jz loc_40E2C8
 	inc ecx
 	jmp loc_40E2C8
@@ -17682,7 +17697,7 @@ loc_40E337:
 	mov eax, aGren ; "gren"
 	xor ecx, ecx
 	xor ebx, ebx
-	mov dword [dword_4D24DC], edx
+	mov dword [allNetworkPlayersReady], edx
 	mov edx, 2800h
 	mov [ebp-0Ch], edi
 	jmp loc_40E2D9
@@ -17698,9 +17713,10 @@ loc_40E35D:
 	pop ecx
 	pop ebx
 	ret
-;sub_40E040 endp
+;drawNetworkPlayers endp
 
-sub_40E370: ;SUBROUTINE
+;Before a network race: clears slots and ready marks of the lobby and the chat lines, prepares the knockout with the first track, takes the opponents of the network menu over into opponentCar and opponentCountChoice, and ends a tournament when tournamentEndRequested asks for it
+applyNetworkRaceSettings: ;SUBROUTINE
 	push ebx
 	push edx
 	push esi
@@ -17709,7 +17725,7 @@ sub_40E370: ;SUBROUTINE
 loc_40E375:
 	add eax, 20h
 	xor dl, dl
-	mov byte dword_4E5928[eax], dl
+	mov byte shownChoicePicture[eax], dl
 	xor edx, edx
 	mov dword dword_4E5924[eax], edx
 	cmp eax, 100h
@@ -17726,11 +17742,11 @@ loc_40E39D:
 	mov byte [opponentCountChoice], dl
 
 loc_40E3B0:
-	cmp dword [dword_4D24E4], 0
+	cmp dword [tournamentEndRequested], 0
 	jz loc_40E3CB
 	xor ebx, ebx
 	mov esi, dword [tournamentRecord]
-	mov dword [dword_4D24E4], ebx
+	mov dword [tournamentEndRequested], ebx
 	test esi, esi
 	jnz loc_40E40B
 
@@ -17743,7 +17759,7 @@ loc_40E3CB:
 loc_40E3CF:
 	xor bl, bl
 	mov byte [selectedTrack], bl
-	call sub_41A450
+	call startKnockout
 	jmp loc_40E39D
 
 loc_40E3DE:
@@ -17768,25 +17784,26 @@ loc_40E40B:
 	pop edx
 	pop ebx
 	ret
-;sub_40E370 endp
+;applyNetworkRaceSettings endp
 
-sub_40E420: ;SUBROUTINE
+;Starts the network race when all players are ready (on a computer that is not the host, when the host has reported meeting point 1): meets the others, then copies names and car settings of every player to the arrays for the race. Returns 1 when the race starts, otherwise 0
+startNetworkRaceWhenReady: ;SUBROUTINE
 	push ebx
 	push edx
 	push edi
 	push ebp
-	cmp word [dword_513408+2], 2
+	cmp word [networkPlayerCount+2], 2
 	jl loc_40E519
 	cmp word [isNetworkHost], 0
 	jz loc_40E50B
 	xor ebx, ebx
 
 loc_40E442:
-	mov eax, dword [dword_513408]
+	mov eax, dword [networkPlayerCount]
 	sar eax, 10h
 	cmp ebx, eax
 	jl loc_40E4E1
-	mov dword [dword_4DA1B8], 1
+	mov dword [newPlayersRefused], 1
 	call sub_47DCF0
 	test eax, eax
 	jz loc_40E501
@@ -17796,7 +17813,7 @@ loc_40E469:
 	jnz loc_40E520
 
 loc_40E477:
-	call sub_40E6B0
+	call sendPlayerSettings
 	xor edx, edx
 
 loc_40E47E:
@@ -17809,7 +17826,7 @@ loc_40E47E:
 	push ecx
 	mov edx, 1
 	mov eax, 1400h
-	mov ebp, byte_512E84
+	mov ebp, racePlayerNames
 	call waitForAllPlayers
 	mov edx, 1
 	mov eax, 0A00h
@@ -17818,12 +17835,12 @@ loc_40E47E:
 	xor edx, edx
 
 loc_40E4B8:
-	mov eax, dword [dword_513408]
+	mov eax, dword [networkPlayerCount]
 	sar eax, 10h
 	cmp ebx, eax
 	jge loc_40E611
 	movsx eax, bx
-	call sub_463DC0
+	call findSlotOfNetworkPlayer
 	movsx ecx, ax
 	cmp ecx, 0FFFFFFFFh
 	jnz loc_40E537
@@ -17834,18 +17851,18 @@ loc_40E4B8:
 
 loc_40E4E1:
 	movsx eax, bx
-	call sub_463DC0
+	call findSlotOfNetworkPlayer
 	cwde
 	cmp eax, 0FFFFFFFFh
 	jz loc_40E519
 	shl eax, 5
-	cmp byte byte_4E5948[eax], 0
+	cmp byte lobbyPlayerReady[eax], 0
 	jz loc_40E519
 	inc ebx
 	jmp loc_40E442
 
 loc_40E501:
-	mov dword [dword_4DA1B8], eax
+	mov dword [newPlayersRefused], eax
 	pop ebp
 	pop edi
 	pop edx
@@ -17853,7 +17870,7 @@ loc_40E501:
 	ret
 
 loc_40E50B:
-	cmp word [dword_513428+2], 1
+	cmp word [netMenuChoicesChanged+2], 1
 	jz loc_40E469
 
 loc_40E519:
@@ -17867,12 +17884,12 @@ loc_40E519:
 loc_40E520:
 	call sub_47E360
 	xor ebx, ebx
-	call sub_40E620
-	mov dword [dword_4DA1B8], ebx
+	call sendRaceSettings
+	mov dword [newPlayersRefused], ebx
 	jmp loc_40E477
 
 loc_40E537:
-	mov esi, dword_4E5940
+	mov esi, lobbyPlayers
 	shl ecx, 5
 	add esi, ecx
 	mov edi, ebp
@@ -17894,38 +17911,38 @@ loc_40E547:
 loc_40E55F:
 	pop edi
 	xor eax, eax
-	mov al, byte byte_4E5952[ecx]
-	mov word (dword_512F98+2)[edx], ax
+	mov al, byte lobbyPlayerCar[ecx]
+	mov word (networkRaceCars+2)[edx], ax
 	xor eax, eax
-	mov al, byte byte_4E5953[ecx]
-	mov word (dword_512FA8+2)[edx], ax
+	mov al, byte lobbyPlayerTransmission[ecx]
+	mov word (networkRaceTransmissions+2)[edx], ax
 	xor eax, eax
-	mov al, byte byte_4E5954[ecx]
-	mov word (dword_512FB8+2)[edx], ax
+	mov al, byte lobbyPlayerCarColor[ecx]
+	mov word (networkRaceCarColors+2)[edx], ax
 	xor eax, eax
-	mov al, byte byte_4E595A[ecx]
-	mov word (dword_512FC8+2)[edx], ax
+	mov al, byte lobbyPlayerCarSteering[ecx]
+	mov word (networkRaceCarSteering+2)[edx], ax
 	xor eax, eax
-	mov al, byte byte_4E5958[ecx]
-	mov word (dword_512FD8+2)[edx], ax
+	mov al, byte lobbyPlayerFrontDownforce[ecx]
+	mov word (networkRaceFrontDownforces+2)[edx], ax
 	xor eax, eax
-	mov al, byte byte_4E5959[ecx]
-	mov word (dword_512FE8+2)[edx], ax
+	mov al, byte lobbyPlayerRearDownforce[ecx]
+	mov word (networkRaceRearDownforces+2)[edx], ax
 	xor eax, eax
-	mov al, byte byte_4E595C[ecx]
-	mov word (dword_512FF8+2)[edx], ax
+	mov al, byte lobbyPlayerGearRatios[ecx]
+	mov word (networkRaceGearRatios+2)[edx], ax
 	xor eax, eax
-	mov al, byte byte_4E595B[ecx]
-	mov word (dword_513008+2)[edx], ax
+	mov al, byte lobbyPlayerBrakeBias[ecx]
+	mov word (networkRaceBrakeBiases+2)[edx], ax
 	xor eax, eax
-	mov al, byte byte_4E5955[ecx]
-	mov word (dword_513018+2)[edx], ax
+	mov al, byte lobbyPlayerDigitalSteering[ecx]
+	mov word (networkRaceDigitalSteering+2)[edx], ax
 	xor eax, eax
-	mov al, byte byte_4E5956[ecx]
-	mov word (dword_513028+2)[edx], ax
+	mov al, byte lobbyPlayerDigitalThrottle[ecx]
+	mov word (networkRaceDigitalThrottles+2)[edx], ax
 	xor eax, eax
-	mov al, byte byte_4E5957[ecx]
-	mov word word_51303A[edx], ax
+	mov al, byte lobbyPlayerDigitalBrake[ecx]
+	mov word networkRaceDigitalBrakes[edx], ax
 	add ebp, 9
 	inc ebx
 	add edx, 2
@@ -17940,48 +17957,50 @@ loc_40E611:
 	pop edx
 	pop ebx
 	ret
-;sub_40E420 endp
+;startNetworkRaceWhenReady endp
 
-sub_40E620: ;SUBROUTINE
+;Fills the 0Ch bytes of network message 1 at raceSettingsMessage with the race settings and sends them to all players
+sendRaceSettings: ;SUBROUTINE
 	push ebx
 	push edx
-	mov byte [byte_4E5A60], 1
+	mov byte [raceSettingsMessage], 1
 	mov al, byte [raceType]
-	mov byte [byte_4E5A61], al
+	mov byte [messageRaceType], al
 	mov al, byte [drivingStyle]
-	mov byte [byte_4E5A62], al
+	mov byte [messageDrivingStyle], al
 	mov al, byte [selectedTrack]
-	mov byte [byte_4E5A63], al
+	mov byte [messageTrack], al
 	mov al, byte [networkCarClass]
-	mov byte [byte_4E5A64], al
-	mov al, byte [byte_512DB8]
-	mov byte [byte_4E5A65], al
+	mov byte [messageCarClass], al
+	mov al, byte [lapsSetting]
+	mov byte [messageLapCount], al
 	mov al, byte [lapsChoice]
-	mov byte [byte_4E5A66], al
+	mov byte [messageLapsChoice], al
 	mov al, byte [networkOpponentCar]
-	mov byte [byte_4E5A67], al
+	mov byte [messageOpponentCar], al
 	mov al, byte [trafficChoice]
-	mov byte [byte_4E5A68], al
+	mov byte [messageTraffic], al
 	mov al, byte [trackMirroredSetting]
 	mov ebx, 0Ch
-	mov byte [byte_4E5A69], al
+	mov byte [messageTrackMirrored], al
 	mov ax, word [dword_512D9E+2]
-	mov edx, byte_4E5A60
-	mov word [word_4E5A6A], ax
+	mov edx, raceSettingsMessage
+	mov word [messageRandomSeed], ax
 	xor eax, eax
 	call sendToPlayers
 	pop edx
 	pop ebx
 	ret
-;sub_40E620 endp
+;sendRaceSettings endp
 
-sub_40E6B0: ;SUBROUTINE
-	mov byte [byte_4E5A40], 2
-	mov eax, dword [dword_513408+2]
+;Fills the 20h bytes of network message 2 at ownPlayerMessage with name, car and car settings of the player at this computer, stores them in its lobby record and sends them to all players
+sendPlayerSettings: ;SUBROUTINE
+	mov byte [ownPlayerMessage], 2
+	mov eax, dword [networkPlayerCount+2]
 	sar eax, 10h
-	call sub_463DC0
+	call findSlotOfNetworkPlayer
 	cwde
-	mov dword [dword_4E5A44], eax
+	mov dword [ownMessageSlot], eax
 	cmp eax, 0FFFFFFFFh
 	jnz loc_40E6D0
 	ret
@@ -17993,9 +18012,9 @@ loc_40E6D0:
 	push ecx
 	push ebx
 	mov esi, playerOneName
-	mov al, byte [byte_512F45]
-	mov edi, byte_4E5A49
-	mov byte [byte_4E5A48], al
+	mov al, byte [playerReady]
+	mov edi, ownMessageName
+	mov byte [ownMessageReady], al
 	push edi
 
 loc_40E6EA:
@@ -18013,36 +18032,36 @@ loc_40E6EA:
 loc_40E702:
 	pop edi
 	mov al, byte [selectedCarOne]
-	mov byte [byte_4E5A52], al
+	mov byte [ownMessageCar], al
 	mov al, byte [transmissionOne]
-	mov byte [byte_4E5A53], al
+	mov byte [ownMessageTransmission], al
 	xor eax, eax
 	mov al, byte [selectedCarOne]
 	mov al, byte carColorsOne[eax]
-	mov byte [byte_4E5A54], al
-	mov al, byte [byte_512DD6]
-	mov byte [byte_4E5A55], al
-	mov al, byte [byte_512DD8]
+	mov byte [ownMessageCarColor], al
+	mov al, byte [digitalSteeringOne]
+	mov byte [ownMessageDigitalSteering], al
+	mov al, byte [digitalThrottleOne]
 	mov ecx, 20h
-	mov byte [byte_4E5A56], al
-	mov al, byte [byte_512DD9]
+	mov byte [ownMessageDigitalThrottle], al
+	mov al, byte [digitalBrakeOne]
 	mov ebx, 20h
-	mov byte [byte_4E5A57], al
+	mov byte [ownMessageDigitalBrake], al
 	mov al, byte [frontDownforceOne]
-	mov edx, byte_4E5A40
-	mov byte [byte_4E5A58], al
+	mov edx, ownPlayerMessage
+	mov byte [ownMessageFrontDownforce], al
 	mov al, byte [rearDownforceOne]
-	mov esi, byte_4E5A40
-	mov byte [byte_4E5A59], al
+	mov esi, ownPlayerMessage
+	mov byte [ownMessageRearDownforce], al
 	mov al, byte [carSteeringOne]
-	mov edi, dword [dword_4E5A44]
-	mov byte [byte_4E5A5A], al
+	mov edi, dword [ownMessageSlot]
+	mov byte [ownMessageCarSteering], al
 	mov al, byte [brakeBiasOne]
 	shl edi, 5
-	mov byte [byte_4E5A5B], al
+	mov byte [ownMessageBrakeBias], al
 	mov al, byte [gearRatiosOne]
-	add edi, dword_4E5940
-	mov byte [byte_4E5A5C], al
+	add edi, lobbyPlayers
+	mov byte [ownMessageGearRatios], al
 	push edi
 	mov eax, ecx
 	shr ecx, 2
@@ -18059,9 +18078,10 @@ loc_40E702:
 	pop esi
 	pop edi
 	ret
-;sub_40E6B0 endp
+;sendPlayerSettings endp
 
-sub_40E7C0: ;SUBROUTINE
+;Keeps the network menu in step: sends own player and race settings that have changed, passes the key on to the chat and takes over what has arrived. eax = key or 0, returns 1 when something has changed
+exchangeNetworkSettings: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -18072,9 +18092,9 @@ sub_40E7C0: ;SUBROUTINE
 	call sub_47E610
 	mov esi, eax
 	mov ebp, eax
-	mov eax, dword [dword_513408+2]
+	mov eax, dword [networkPlayerCount+2]
 	sar eax, 10h
-	call sub_463DC0
+	call findSlotOfNetworkPlayer
 	movsx edi, ax
 	xor ecx, ecx
 	cmp edi, 0FFFFFFFFh
@@ -18083,41 +18103,41 @@ sub_40E7C0: ;SUBROUTINE
 loc_40E7EC:
 	cmp word [isNetworkHost], 0
 	jz loc_40E811
-	mov al, byte [byte_4E5A61]
+	mov al, byte [messageRaceType]
 	cmp al, byte [raceType]
 	jz loc_40E909
 
 loc_40E807:
-	call sub_40E620
+	call sendRaceSettings
 	mov ecx, 1
 
 loc_40E811:
-	cmp word [word_513434], 0
+	cmp word [chatKeyReceived], 0
 	jz loc_40E829
 	xor edi, edi
 	mov ecx, 1
-	mov word [word_513434], di
+	mov word [chatKeyReceived], di
 
 loc_40E829:
 	mov eax, ebx
 	xor edx, edx
 	call sub_420FD0
 	or ecx, eax
-	cmp word [dword_513428], 0
+	cmp word [netMenuChoicesChanged], 0
 	jz loc_40E860
-	mov eax, dword [dword_4D7708]
+	mov eax, dword [networkPlayersLock]
 	mov ecx, 1
 	call enterCriticalSection
 	xor edx, edx
-	mov eax, dword [dword_4D7708]
-	mov word [dword_513428], dx
+	mov eax, dword [networkPlayersLock]
+	mov word [netMenuChoicesChanged], dx
 	call leaveCriticalSection
 
 loc_40E860:
 	mov bx, word [isNetworkHost]
 	test bx, bx
 	jnz loc_40E87A
-	cmp word [word_513426], 0
+	cmp word [raceSettingsReceived], 0
 	jnz loc_40E9BD
 
 loc_40E87A:
@@ -18131,17 +18151,17 @@ loc_40E87A:
 	ret
 
 loc_40E883:
-	mov al, byte [byte_4E5A52]
+	mov al, byte [ownMessageCar]
 	cmp al, byte [selectedCarOne]
 	jnz loc_40E8FA
 	mov dl, byte [transmissionOne]
-	cmp dl, byte [byte_4E5A53]
+	cmp dl, byte [ownMessageTransmission]
 	jnz loc_40E8FA
-	mov dh, byte [byte_512F45]
-	cmp dh, byte [byte_4E5A48]
+	mov dh, byte [playerReady]
+	cmp dh, byte [ownMessageReady]
 	jnz loc_40E8FA
 	mov edx, playerOneName
-	mov eax, byte_4E5A49
+	mov eax, ownMessageName
 	call strcmp_
 	test eax, eax
 	jnz loc_40E8FA
@@ -18149,48 +18169,48 @@ loc_40E883:
 	jnz loc_40E8FA
 	mov esi, edi
 	shl esi, 5
-	mov al, byte byte_4E5952[esi]
+	mov al, byte lobbyPlayerCar[esi]
 	cmp al, byte [selectedCarOne]
 	jnz loc_40E8FA
 	mov dl, byte [transmissionOne]
-	cmp dl, byte byte_4E5953[esi]
+	cmp dl, byte lobbyPlayerTransmission[esi]
 	jnz loc_40E8FA
-	mov dh, byte [byte_512F45]
-	cmp dh, byte byte_4E5948[esi]
+	mov dh, byte [playerReady]
+	cmp dh, byte lobbyPlayerReady[esi]
 	jz loc_40E7EC
 
 loc_40E8FA:
-	call sub_40E6B0
+	call sendPlayerSettings
 	mov ecx, 1
 	jmp loc_40E7EC
 
 loc_40E909:
 	mov dl, byte [drivingStyle]
-	cmp dl, byte [byte_4E5A62]
+	cmp dl, byte [messageDrivingStyle]
 	jnz loc_40E807
 	mov dh, byte [selectedTrack]
-	cmp dh, byte [byte_4E5A63]
+	cmp dh, byte [messageTrack]
 	jnz loc_40E807
-	mov al, byte [byte_4E5A64]
+	mov al, byte [messageCarClass]
 	cmp al, byte [networkCarClass]
 	jnz loc_40E807
-	mov dl, byte [byte_512DB8]
-	cmp dl, byte [byte_4E5A65]
+	mov dl, byte [lapsSetting]
+	cmp dl, byte [messageLapCount]
 	jnz loc_40E807
 	mov dh, byte [lapsChoice]
-	cmp dh, byte [byte_4E5A66]
+	cmp dh, byte [messageLapsChoice]
 	jnz loc_40E807
-	mov al, byte [byte_4E5A67]
+	mov al, byte [messageOpponentCar]
 	cmp al, byte [networkOpponentCar]
 	jnz loc_40E807
 	mov dl, byte [trafficChoice]
-	cmp dl, byte [byte_4E5A68]
+	cmp dl, byte [messageTraffic]
 	jnz loc_40E807
 	mov dh, byte [trackMirroredSetting]
-	cmp dh, byte [byte_4E5A69]
+	cmp dh, byte [messageTrackMirrored]
 	jnz loc_40E807
 	mov eax, dword [dword_512D9E]
-	mov esi, dword [byte_4E5A68]
+	mov esi, dword [messageTraffic]
 	sar eax, 10h
 	sar esi, 10h
 	cmp esi, eax
@@ -18200,37 +18220,37 @@ loc_40E909:
 	jmp loc_40E811
 
 loc_40E9BD:
-	mov eax, dword [dword_4D24E0]
+	mov eax, dword [raceSettingsLock]
 	call enterCriticalSection
-	mov eax, dword [dword_4D24E0]
-	mov word [word_513426], bx
+	mov eax, dword [raceSettingsLock]
+	mov word [raceSettingsReceived], bx
 	call leaveCriticalSection
-	mov al, byte [byte_4E5A61]
+	mov al, byte [messageRaceType]
 	mov byte [raceType], al
-	mov al, byte [byte_4E5A62]
+	mov al, byte [messageDrivingStyle]
 	mov byte [drivingStyle], al
-	mov al, byte [byte_4E5A63]
+	mov al, byte [messageTrack]
 	mov byte [selectedTrack], al
-	mov al, byte [byte_4E5A64]
+	mov al, byte [messageCarClass]
 	mov byte [networkCarClass], al
-	mov al, byte [byte_4E5A65]
-	mov byte [byte_512DB8], al
-	mov al, byte [byte_4E5A66]
+	mov al, byte [messageLapCount]
+	mov byte [lapsSetting], al
+	mov al, byte [messageLapsChoice]
 	mov byte [lapsChoice], al
-	mov al, byte [byte_4E5A67]
+	mov al, byte [messageOpponentCar]
 	mov byte [networkOpponentCar], al
-	mov al, byte [byte_4E5A68]
+	mov al, byte [messageTraffic]
 	mov byte [trafficChoice], al
-	mov al, byte [byte_4E5A69]
+	mov al, byte [messageTrackMirrored]
 	mov byte [trackMirroredSetting], al
-	mov ax, word [word_4E5A6A]
-	mov edx, dword [dword_4D24E4]
+	mov ax, word [messageRandomSeed]
+	mov edx, dword [tournamentEndRequested]
 	mov word [dword_512D9E+2], ax
 	test edx, edx
 	jz loc_40EA5F
 	xor ecx, ecx
 	mov ebx, dword [tournamentRecord]
-	mov dword [dword_4D24E4], ecx
+	mov dword [tournamentEndRequested], ecx
 	test ebx, ebx
 	jz loc_40EA5F
 	call endTournament
@@ -18245,47 +18265,50 @@ loc_40EA5F:
 	pop ecx
 	pop ebx
 	ret
-;sub_40E7C0 endp
+;exchangeNetworkSettings endp
 
-sub_40EA70: ;SUBROUTINE
+;Deletes the three critical sections of the network lobby and clears the own player message at ownPlayerMessage
+deleteNetworkLocks: ;SUBROUTINE
 	push edx
-	mov eax, dword [dword_4D24E0]
+	mov eax, dword [raceSettingsLock]
 	call deleteCriticalSection
 	xor edx, edx
-	mov eax, dword [dword_4D7708]
-	mov dword [dword_4D24E0], edx
+	mov eax, dword [networkPlayersLock]
+	mov dword [raceSettingsLock], edx
 	call deleteCriticalSection
-	mov eax, dword [dword_4D770C]
-	mov dword [dword_4D7708], edx
+	mov eax, dword [meetingPointLock]
+	mov dword [networkPlayersLock], edx
 	call deleteCriticalSection
-	mov eax, byte_4E5A40
-	mov dword [dword_4D770C], edx
+	mov eax, ownPlayerMessage
+	mov dword [meetingPointLock], edx
 	mov edx, 20h
 	call clearMemory
 	pop edx
 	ret
-;sub_40EA70 endp
+;deleteNetworkLocks endp
 
-sub_40EAC0: ;SUBROUTINE
+;Creates the three critical sections of the network lobby and clears the lobby records of the eight players
+createNetworkLocks: ;SUBROUTINE
 	push edx
 	xor edx, edx
-	mov dword [dword_4D24E4], edx
+	mov dword [tournamentEndRequested], edx
 	call createCriticalSection
 	mov edx, 100h
-	mov dword [dword_4D24E0], eax
+	mov dword [raceSettingsLock], eax
 	call createCriticalSection
-	mov dword [dword_4D7708], eax
+	mov dword [networkPlayersLock], eax
 	call createCriticalSection
-	mov dword [dword_4D770C], eax
-	mov eax, dword_4E5940
+	mov dword [meetingPointLock], eax
+	mov eax, lobbyPlayers
 	call clearMemory
 	pop edx
 	ret
-;sub_40EAC0 endp
+;createNetworkLocks endp
 
-dword_40EB00: dd 4, 8, 2, 0
+menuLapCounts: dd 4, 8, 2, 0 ;Number of laps for each value of lapsChoice: 4, 8, 2
 
-sub_40EB20: ;SUBROUTINE
+;Makes the menu items fit the settings: disables what the chosen game does not offer, offers the unlocked cars and tracks, and corrects settings that do not go together
+refreshMenuItems: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -18294,7 +18317,7 @@ sub_40EB20: ;SUBROUTINE
 	push ebp
 	sub esp, 0Ch
 	mov edi, esp
-	mov esi, dword_40EB00
+	mov esi, menuLapCounts
 	movsd
 	movsd
 	movsd
@@ -18327,54 +18350,54 @@ loc_40EB9A:
 	jz loc_40F02A
 	cmp bh, 1
 	jz loc_40F02A
-	mov dl, byte [byte_4D30B8]
-	mov ah, byte [byte_4D2F9C]
+	mov dl, byte [slotCarItemFlagsTwo]
+	mov ah, byte [slotCarItemFlagsOne]
 	and dl, 0FEh
 	and ah, 0FEh
-	mov byte [byte_4D30B8], dl
-	mov byte [byte_4D2F9C], ah
+	mov byte [slotCarItemFlagsTwo], dl
+	mov byte [slotCarItemFlagsOne], ah
 
 loc_40EBDD:
 	mov dh, byte [raceType]
 	cmp dh, 1
 	jnz loc_40F067
-	mov eax, dword [dword_4E5FDC]
-	call sub_40F370
+	mov eax, dword [lastMenuKey]
+	call selectAllowedCar
 	cmp dh, byte [drivingStyle]
 	jnz loc_40EC2C
-	mov edi, dword [dword_4E5FDC]
-	mov byte [byte_512DAC], dh
+	mov edi, dword [lastMenuKey]
+	mov byte [wildStyleReplaced], dh
 	cmp edi, 4B00h
 	jnz loc_40F04A
-	cmp word [word_4D279A], 2
+	cmp word [gameSetupSelection], 2
 	jnz loc_40F04A
 	xor dl, dl
 	mov byte [drivingStyle], dl
 
 loc_40EC2C:
-	cmp byte [byte_512DAC], 0
+	cmp byte [wildStyleReplaced], 0
 	jz loc_40EC59
-	cmp word [word_4D279A], 2
+	cmp word [gameSetupSelection], 2
 	jnz loc_40EC59
-	mov ebp, dword [dword_4E5FDC]
+	mov ebp, dword [lastMenuKey]
 	cmp ebp, 4B00h
 	jnz loc_40F056
 
 loc_40EC51:
 	xor bl, bl
-	mov byte [byte_512DAC], bl
+	mov byte [wildStyleReplaced], bl
 
 loc_40EC59:
-	mov al, byte [byte_4D3780]
+	mov al, byte [steeringItemFlags]
 	mov bh, byte [gameType]
 	and al, 0FEh
 	cmp bh, 1
 	jnz loc_40F0A0
-	cmp byte [byte_512DD6], 0
+	cmp byte [digitalSteeringOne], 0
 	jz loc_40F089
 
 loc_40EC7C:
-	or byte [byte_4D3780], 1
+	or byte [steeringItemFlags], 1
 
 loc_40EC83:
 	mov bl, byte [gameType]
@@ -18382,7 +18405,7 @@ loc_40EC83:
 	jnz loc_40F0B7
 
 loc_40EC92:
-	mov word [word_4D3E8A], 6
+	mov word [raceItemText], 6
 
 loc_40EC9B:
 	cmp byte [byte_512ECC], 0
@@ -18398,32 +18421,32 @@ loc_40EC9B:
 	mov byte [byte_4D3A54], bl
 	mov ah, byte [byte_4D3234]
 	mov dh, byte [byte_4D328C]
-	mov bh, byte [byte_4D3E7C]
+	mov bh, byte [opponentsItemFlags]
 	or ah, 1
 	or dh, 1
 	or bh, 1
 	mov byte [byte_4D3234], ah
 	mov byte [byte_4D328C], dh
-	mov byte [byte_4D3E7C], bh
+	mov byte [opponentsItemFlags], bh
 
 loc_40ECFB:
 	xor eax, eax
 	mov al, byte [selectedCarOne]
 	cmp byte carColorCounts[eax*2], 0
 	jnz loc_40F0D7
-	or byte [byte_4D2F88], 1
+	or byte [colorItemFlagsOne], 1
 
 loc_40ED17:
 	xor eax, eax
 	mov al, byte [selectedCarTwo]
 	cmp byte carColorCounts[eax*2], 0
 	jnz loc_40F0E3
-	or byte [byte_4D30A4], 1
+	or byte [colorItemFlagsTwo], 1
 
 loc_40ED33:
 	cmp byte [gameType], 1
 	jnz loc_40F0EF
-	and byte [byte_4D3E68], 0FEh
+	and byte [playerTwoItemFlags], 0FEh
 
 loc_40ED47:
 	mov al, byte [gameType]
@@ -18437,7 +18460,7 @@ loc_40ED5F:
 	mov dh, byte [gameType]
 	test dh, dh
 	jnz loc_40F0FB
-	mov eax, dword [off_4D27A8]
+	mov eax, dword [catchUpItem]
 	mov byte [catchUpOn], dh
 	or byte [eax+8], 1
 
@@ -18446,18 +18469,18 @@ loc_40ED7C:
 	jnz loc_40EDBC
 	cmp byte [raceType], 2
 	jnz loc_40F11B
-	mov eax, dword [off_4D2A2C]
+	mov eax, dword [trackChoiceItem]
 	or byte [eax+8], 1
-	mov al, byte [byte_4D3E40]
+	mov al, byte [locationItemFlags]
 	or al, 1
-	mov di, word [word_4D2A2A]
-	mov byte [byte_4D3E40], al
+	mov di, word [trackMenuSelection]
+	mov byte [locationItemFlags], al
 	test di, di
 	jnz loc_40EDBC
-	mov word [word_4D2A2A], 2
+	mov word [trackMenuSelection], 2
 
 loc_40EDBC:
-	cmp word [word_4D320E], 1
+	cmp word [opponentsMenuSelection], 1
 	jnz loc_40F13D
 	cmp byte [opponentCountChoice], 0
 	jnz loc_40EDDA
@@ -18480,29 +18503,29 @@ loc_40EDF4:
 	mov byte [opponentCar], dl
 
 loc_40EE16:
-	cmp byte [byte_512DF7], 0
+	cmp byte [oneOpponentReplaced], 0
 	jz loc_40F19B
 	xor cl, cl
-	mov byte [byte_512DF7], cl
+	mov byte [oneOpponentReplaced], cl
 	mov byte [opponentCountChoice], 1
 
 loc_40EE32:
-	and byte [byte_4D31D0], 0FEh
+	and byte [opponentSkillItemFlags], 0FEh
 
 loc_40EE39:
 	cmp byte [selectedTrack], 0
 	jnz loc_40F1B4
 
 loc_40EE46:
-	test byte [byte_4D3198], 1
+	test byte [trafficItemFlags], 1
 	jnz loc_40EE61
 	mov al, byte [trafficChoice]
 	xor bh, bh
-	mov byte [byte_512DF9], al
+	mov byte [savedTrafficChoice], al
 	mov byte [trafficChoice], bh
 
 loc_40EE61:
-	or byte [byte_4D3198], 1
+	or byte [trafficItemFlags], 1
 
 loc_40EE68:
 	cmp byte [raceType], 0
@@ -18512,28 +18535,28 @@ loc_40EE68:
 	jnb loc_40F1E2
 	cmp al, 1
 	jnz loc_40F214
-	mov ecx, word_4D2EF6
-	mov dword [off_4D3098], ecx
-	mov dword [off_4D2F60], ecx
+	mov ecx, carNameTextsWithBomber
+	mov dword [carChoicesTwo], ecx
+	mov dword [carChoicesOne], ecx
 
 loc_40EE9B:
 	test byte [unlockedTracks], 1
 	jz loc_40F26B
-	mov edi, dword_4D2978
+	mov edi, allTrackNameTexts
 	mov ch, byte [raceType]
-	mov dword [off_4D299C], edi
+	mov dword [trackChoices], edi
 	cmp ch, 1
 	jnz loc_40EEDA
-	mov ebp, dword_4D2968
+	mov ebp, trackNameTexts
 	mov al, byte [selectedTrack]
-	mov dword [off_4D299C], ebp
+	mov dword [trackChoices], ebp
 	cmp al, 7
 	jnz loc_40EEDA
 	xor ah, ah
 	mov byte [selectedTrack], ah
 
 loc_40EEDA:
-	mov dword [off_4D3F18], dword_4D2978
+	mov dword [networkTrackChoices], allTrackNameTexts
 
 loc_40EEE4:
 	mov dl, byte [drivingStyle]
@@ -18541,9 +18564,9 @@ loc_40EEE4:
 	jnz loc_40F292
 
 loc_40EEF3:
-	mov eax, dword [off_4D306C]
+	mov eax, dword [carSetupItemOne]
 	or byte [eax+8], 1
-	mov eax, dword [off_4D311C]
+	mov eax, dword [carSetupItemTwo]
 	or byte [eax+8], 1
 
 loc_40EF05:
@@ -18551,7 +18574,7 @@ loc_40EF05:
 	jnz loc_40EF24
 	cmp byte [personalStatsOn], 1
 	jz loc_40F2CA
-	mov eax, dword [off_4D2A3C]
+	mov eax, dword [personalStatsItem]
 	or byte [eax+8], 1
 
 loc_40EF24:
@@ -18562,9 +18585,9 @@ loc_40EF24:
 	jnb loc_40F2D8
 	test al, al
 	jnz loc_40EF50
-	mov eax, dword [off_4D3EE0]
+	mov eax, dword [opponentsMenuItem]
 	and byte [eax+8], 0FEh
-	mov eax, dword [off_4D2A30]
+	mov eax, dword [lapsChoiceItem]
 	and byte [eax+8], 0FEh
 
 loc_40EF50:
@@ -18573,7 +18596,7 @@ loc_40EF50:
 	jnz loc_40F310
 	cmp dword [tournamentRecord], 0
 	jz loc_40F310
-	or byte [byte_4D2714], al
+	or byte [drivingStyleItemFlags], al
 
 loc_40EF70:
 	cmp dword [dword_512F48], 0
@@ -18598,7 +18621,7 @@ loc_40EFB1:
 	xor eax, eax
 	mov al, byte [lapsChoice]
 	mov al, [esp+eax*4]
-	mov byte [byte_512DB8], al
+	mov byte [lapsSetting], al
 	add esp, 0Ch
 	pop ebp
 	pop edi
@@ -18629,12 +18652,12 @@ loc_40EFCA:
 	jmp loc_40EB9A
 
 loc_40F02A:
-	mov al, byte [byte_4D30B8]
-	mov ch, byte [byte_4D2F9C]
+	mov al, byte [slotCarItemFlagsTwo]
+	mov ch, byte [slotCarItemFlagsOne]
 	or al, 1
 	or ch, 1
-	mov byte [byte_4D30B8], al
-	mov byte [byte_4D2F9C], ch
+	mov byte [slotCarItemFlagsTwo], al
+	mov byte [slotCarItemFlagsOne], ch
 	jmp loc_40EBDD
 
 loc_40F04A:
@@ -18647,60 +18670,60 @@ loc_40F056:
 	jmp loc_40EC59
 
 loc_40F067:
-	cmp byte [byte_512DAC], 0
+	cmp byte [wildStyleReplaced], 0
 	jz loc_40EC59
 	mov cl, 1
 	xor bh, bh
 	mov byte [drivingStyle], cl
-	mov byte [byte_512DAC], bh
+	mov byte [wildStyleReplaced], bh
 	jmp loc_40EC59
 
 loc_40F089:
-	cmp byte [byte_512DF2], 0
+	cmp byte [digitalSteeringTwo], 0
 	jnz loc_40EC7C
-	mov byte [byte_4D3780], al
+	mov byte [steeringItemFlags], al
 	jmp loc_40EC83
 
 loc_40F0A0:
-	cmp byte [byte_512DD6], 0
+	cmp byte [digitalSteeringOne], 0
 	jnz loc_40EC7C
-	mov byte [byte_4D3780], al
+	mov byte [steeringItemFlags], al
 	jmp loc_40EC83
 
 loc_40F0B7:
-	mov word [word_4D3E8A], 5
+	mov word [raceItemText], 5
 	jmp loc_40EC9B
 
 loc_40F0D7:
-	and byte [byte_4D2F88], 0FEh
+	and byte [colorItemFlagsOne], 0FEh
 	jmp loc_40ED17
 
 loc_40F0E3:
-	and byte [byte_4D30A4], 0FEh
+	and byte [colorItemFlagsTwo], 0FEh
 	jmp loc_40ED33
 
 loc_40F0EF:
-	or byte [byte_4D3E68], 1
+	or byte [playerTwoItemFlags], 1
 	jmp loc_40ED47
 
 loc_40F0FB:
-	mov eax, dword [off_4D27A8]
+	mov eax, dword [catchUpItem]
 	test byte [eax+8], 1
 	jz loc_40F10D
 	mov byte [catchUpOn], 1
 
 loc_40F10D:
-	mov eax, dword [off_4D27A8]
+	mov eax, dword [catchUpItem]
 	and byte [eax+8], 0FEh
 	jmp loc_40ED7C
 
 loc_40F11B:
-	mov eax, dword [off_4D2A2C]
-	mov cl, byte [byte_4D3E40]
+	mov eax, dword [trackChoiceItem]
+	mov cl, byte [locationItemFlags]
 	mov bh, [eax+8]
 	and cl, 0FEh
 	and bh, 0FEh
-	mov byte [byte_4D3E40], cl
+	mov byte [locationItemFlags], cl
 	mov [eax+8], bh
 	jmp loc_40EDBC
 
@@ -18711,12 +18734,12 @@ loc_40F13D:
 	mov cl, byte [opponentCountChoice]
 	cmp cl, 1
 	jnz loc_40F157
-	mov byte [byte_512DF7], cl
+	mov byte [oneOpponentReplaced], cl
 
 loc_40F157:
 	xor al, al
 	mov byte [opponentCountChoice], al
-	or byte [byte_4D31D0], 1
+	or byte [opponentSkillItemFlags], 1
 	jmp loc_40EE39
 
 loc_40F16A:
@@ -18729,7 +18752,7 @@ loc_40F16A:
 	jmp loc_40EE32
 
 loc_40F189:
-	mov byte [byte_512DF7], dl
+	mov byte [oneOpponentReplaced], dl
 	mov byte [opponentCountChoice], 2
 	jmp loc_40EE32
 
@@ -18742,51 +18765,51 @@ loc_40F19B:
 loc_40F1B4:
 	cmp byte [opponentCountChoice], 2
 	jz loc_40EE46
-	mov al, byte [byte_4D3198]
+	mov al, byte [trafficItemFlags]
 	and al, 1
 	cmp al, 1
 	jnz loc_40F1D6
-	mov al, byte [byte_512DF9]
+	mov al, byte [savedTrafficChoice]
 	mov byte [trafficChoice], al
 
 loc_40F1D6:
-	and byte [byte_4D3198], 0FEh
+	and byte [trafficItemFlags], 0FEh
 	jmp loc_40EE68
 
 loc_40F1E2:
 	ja loc_40F1FA
-	mov edi, word_4D2F12
-	mov dword [off_4D3098], edi
-	mov dword [off_4D2F60], edi
+	mov edi, carNameTextsWithTombstone
+	mov dword [carChoicesTwo], edi
+	mov dword [carChoicesOne], edi
 	jmp loc_40EE9B
 
 loc_40F1FA:
 	cmp al, 3
 	jnz loc_40F214
-	mov ebx, dword_4D2F30
-	mov dword [off_4D3098], ebx
-	mov dword [off_4D2F60], ebx
+	mov ebx, allCarNameTexts
+	mov dword [carChoicesTwo], ebx
+	mov dword [carChoicesOne], ebx
 	jmp loc_40EE9B
 
 loc_40F214:
-	mov eax, dword_4D2EDC
-	mov dword [off_4D3098], eax
-	mov dword [off_4D2F60], eax
+	mov eax, carNameTexts
+	mov dword [carChoicesTwo], eax
+	mov dword [carChoicesOne], eax
 	jmp loc_40EE9B
 
 loc_40F228:
-	mov edx, dword_4D2EDC
+	mov edx, carNameTexts
 	mov al, byte [selectedCarOne]
-	mov dword [off_4D2F60], edx
+	mov dword [carChoicesOne], edx
 	cmp al, 0Bh
 	jbe loc_40F244
 	xor ah, ah
 	mov byte [selectedCarOne], ah
 
 loc_40F244:
-	mov ecx, dword_4D2EDC
+	mov ecx, carNameTexts
 	mov dl, byte [selectedCarTwo]
-	mov dword [off_4D3098], ecx
+	mov dword [carChoicesTwo], ecx
 	cmp dl, 0Bh
 	jbe loc_40EE9B
 	xor dh, dh
@@ -18794,9 +18817,9 @@ loc_40F244:
 	jmp loc_40EE9B
 
 loc_40F26B:
-	mov esi, dword_4D2968
+	mov esi, trackNameTexts
 	mov bh, byte [selectedTrack]
-	mov dword [off_4D299C], esi
+	mov dword [trackChoices], esi
 	cmp bh, 7
 	jnz loc_40EEE4
 	xor cl, cl
@@ -18811,36 +18834,36 @@ loc_40F292:
 	jz loc_40EEF3
 	cmp bl, 1
 	jz loc_40EEF3
-	mov eax, dword [off_4D306C]
+	mov eax, dword [carSetupItemOne]
 	and byte [eax+8], 0FEh
-	mov eax, dword [off_4D311C]
+	mov eax, dword [carSetupItemTwo]
 	and byte [eax+8], 0FEh
 	jmp loc_40EF05
 
 loc_40F2CA:
-	mov eax, dword [off_4D2A3C]
+	mov eax, dword [personalStatsItem]
 	and byte [eax+8], 0FEh
 	jmp loc_40EF24
 
 loc_40F2D8:
 	ja loc_40F2F1
-	mov eax, dword [off_4D3EE0]
+	mov eax, dword [opponentsMenuItem]
 	or byte [eax+8], 1
-	mov eax, dword [off_4D2A30]
+	mov eax, dword [lapsChoiceItem]
 	or byte [eax+8], 1
 	jmp loc_40EF50
 
 loc_40F2F1:
 	cmp al, 2
 	jnz loc_40EF50
-	mov eax, dword [off_4D3EE0]
+	mov eax, dword [opponentsMenuItem]
 	or byte [eax+8], 1
-	mov eax, dword [off_4D2A30]
+	mov eax, dword [lapsChoiceItem]
 	or byte [eax+8], 1
 	jmp loc_40EF50
 
 loc_40F310:
-	and byte [byte_4D2714], 0FEh
+	and byte [drivingStyleItemFlags], 0FEh
 	jmp loc_40EF70
 
 loc_40F31C:
@@ -18868,14 +18891,15 @@ loc_40F355:
 	mov dword [use3dSound], edi
 	mov dword [stereoSound], esi
 	jmp loc_40EFB1
-;sub_40EB20 endp
+;refreshMenuItems endp
 
-sub_40F370: ;SUBROUTINE
+;Steps the chosen car of player one, in split screen of player two too, until it is of the right class: that of the track, or networkCarClass in a network game without a tournament. eax = key, 4B00h goes down, others go up
+selectAllowedCar: ;SUBROUTINE
 	push ecx
 	push edx
 	cmp eax, 4B00h
 	jnz loc_40F464
-	cmp byte [byte_51345E], 0
+	cmp byte [networkSession], 0
 	jnz loc_40F3F5
 	mov ecx, 0Ch
 
@@ -18953,7 +18977,7 @@ loc_40F436:
 	jmp loc_40F436
 
 loc_40F464:
-	cmp byte [byte_51345E], 0
+	cmp byte [networkSession], 0
 	jnz loc_40F4D8
 	mov ecx, 0Ch
 
@@ -19034,7 +19058,7 @@ loc_40F53B:
 	pop edx
 	pop ecx
 	ret
-;sub_40F370 endp
+;selectAllowedCar endp
 
 ;Moves the selection of a menu forward to an item that can be used when the selected one is disabled, eax = menu
 skipDisabledMenuItem: ;SUBROUTINE
@@ -19097,7 +19121,8 @@ loc_40F5B4:
 	ret
 ;skipDisabledMenuItem endp
 
-sub_40F5C0: ;SUBROUTINE
+;Runs menus from a first one on, each through menuRunners, goes back along the way they were opened and restores the settings when a menu is cancelled. eax = first menu, returns 1 when the menus were left for a race or replay (-3), otherwise 0
+runMenus: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -19122,11 +19147,11 @@ sub_40F5C0: ;SUBROUTINE
 	call loadMenuTexts
 	call loadMenuFonts
 	mov ecx, 0ABh
-	mov word [word_4D232C], di
-	mov edi, dword_4E5D1C
+	mov word [menuOpeningPending], di
+	mov edi, menuSettingsBackup
 	rep movsd
 	mov ecx, 0ABh
-	mov edi, dword_4E5A70
+	mov edi, submenuSettingsBackup
 	mov esi, (dword_512D9E+2)
 	rep movsd
 	cmp ebx, mainMenu
@@ -19144,7 +19169,7 @@ loc_40F642:
 	test ax, ax
 	jnz loc_40F8DE
 	mov ecx, 0ABh
-	mov edi, dword_4E5D1C
+	mov edi, menuSettingsBackup
 
 loc_40F66D:
 	mov esi, (dword_512D9E+2)
@@ -19166,7 +19191,7 @@ loc_40F674:
 	sar eax, 10h
 	mov [esp+28h], bx
 	lea edx, 0[eax*4]
-	mov word [word_4D3ECE], cx
+	mov word [mainMenuSelection], cx
 	mov eax, ebp
 	mov ebx, ebp
 	call dword menuRunners[edx]
@@ -19186,7 +19211,7 @@ loc_40F6CE:
 	jnz loc_40F8F7
 	mov ecx, 0ABh
 	mov edi, (dword_512D9E+2)
-	mov esi, dword_4E5D1C
+	mov esi, menuSettingsBackup
 
 loc_40F6EF:
 	rep movsd
@@ -19198,7 +19223,7 @@ loc_40F6F1:
 	jnz loc_40F741
 	cmp edx, 0FFFFFFFDh
 	jnz loc_40F741
-	mov eax, dword_4E5A6C
+	mov eax, networkServiceIsDirectPlay
 	mov [esp], ebp
 	xor edx, edx
 	call selectNextNetworkService
@@ -19215,16 +19240,16 @@ loc_40F739:
 	mov dword [esp+30h], 1
 
 loc_40F741:
-	cmp edx, off_4D349C
+	cmp edx, controlsMenu
 	jnz loc_40F757
 	cmp byte [gameType], 1
 	jnz loc_40F757
-	mov edx, off_4D35E8
+	mov edx, splitControlsMenu
 
 loc_40F757:
-	cmp ebx, off_4D3CFC
+	cmp ebx, lapTimesMenu
 	jnz loc_40F78A
-	cmp edx, off_4D3C50
+	cmp edx, tournamentStandingsMenu
 	jnz loc_40F78A
 	mov ch, byte [raceType]
 	cmp ch, 1
@@ -19232,26 +19257,26 @@ loc_40F757:
 	mov eax, dword [tournamentRecord]
 	cmp word [eax+2C0h], 6
 	jle loc_40F78A
-	mov edx, off_4D3BE4
+	mov edx, tournamentSummaryMenu
 
 loc_40F78A:
-	cmp ebx, off_4D3C50
+	cmp ebx, tournamentStandingsMenu
 	jnz loc_40F7A0
-	cmp edx, off_4D3BE4
+	cmp edx, tournamentSummaryMenu
 	jnz loc_40F7A0
 	xor eax, eax
 	mov [esp+30h], eax
 
 loc_40F7A0:
-	cmp ebx, off_4D3BE4
+	cmp ebx, tournamentSummaryMenu
 	jnz loc_40F7B6
-	cmp edx, off_4D3B74
+	cmp edx, knockoutStandingsMenu
 	jnz loc_40F7B6
 	xor ecx, ecx
 	mov [esp+30h], ecx
 
 loc_40F7B6:
-	cmp edx, off_4D3C50
+	cmp edx, tournamentStandingsMenu
 	jnz loc_40F7CD
 	cmp byte [raceType], 1
 	jz loc_40F7CD
@@ -19259,15 +19284,15 @@ loc_40F7B6:
 	mov [esp+30h], esi
 
 loc_40F7CD:
-	cmp ebx, off_4D3B74
+	cmp ebx, knockoutStandingsMenu
 	jnz loc_40F7E3
-	cmp edx, off_4D3B08
+	cmp edx, knockoutSummaryMenu
 	jnz loc_40F7E3
 	xor edi, edi
 	mov [esp+30h], edi
 
 loc_40F7E3:
-	cmp ebx, off_4D3B08
+	cmp ebx, knockoutSummaryMenu
 	jnz loc_40F7FA
 	cmp byte [raceType], 2
 	jz loc_40F7FA
@@ -19275,7 +19300,7 @@ loc_40F7E3:
 	mov [esp+30h], eax
 
 loc_40F7FA:
-	cmp edx, off_4D3B74
+	cmp edx, knockoutStandingsMenu
 	jnz loc_40F811
 	cmp byte [raceType], 2
 	jz loc_40F811
@@ -19341,7 +19366,7 @@ loc_40F8DE:
 	cmp ax, 1
 	jl loc_40F674
 	mov ecx, 0ABh
-	mov edi, dword_4E5A70
+	mov edi, submenuSettingsBackup
 	jmp loc_40F66D
 
 loc_40F8F7:
@@ -19349,7 +19374,7 @@ loc_40F8F7:
 	jl loc_40F6F1
 	mov ecx, 0ABh
 	mov edi, (dword_512D9E+2)
-	mov esi, dword_4E5A70
+	mov esi, submenuSettingsBackup
 	jmp loc_40F6EF
 
 loc_40F915:
@@ -19364,11 +19389,11 @@ loc_40F92C:
 	jnz loc_40F94E
 	cmp byte [selectedTrack], 7
 	jb loc_40F944
-	mov edx, off_4D3B08
+	mov edx, knockoutSummaryMenu
 	jmp loc_40F78A
 
 loc_40F944:
-	mov edx, off_4D3B74
+	mov edx, knockoutStandingsMenu
 	jmp loc_40F78A
 
 loc_40F94E:
@@ -19379,7 +19404,7 @@ loc_40F94E:
 loc_40F9A2:
 	cmp ah, 2
 	jnz loc_40F84A
-	mov eax, dword_4E5A6C
+	mov eax, networkServiceIsDirectPlay
 	call selectNextNetworkService
 	mov dword [networkServiceName], eax
 	test eax, eax
@@ -19458,7 +19483,7 @@ loc_40FA79:
 	pop ecx
 	pop ebx
 	ret
-;sub_40F5C0 endp
+;runMenus endp
 
 ;Draws the items of a menu with their chosen values, the selected one highlighted, eax = menu
 drawMenuItems: ;SUBROUTINE
@@ -19622,9 +19647,9 @@ loc_40FC50:
 	ja loc_40FC9D
 	mov ebx, [esp+5Ch]
 	mov edx, ebp
-	cmp ebx, off_4D3CFC
+	cmp ebx, lapTimesMenu
 	jnz loc_40FCE2
-	call sub_41A210
+	call getLapResultsShift
 
 loc_40FC69:
 	test byte [edx+2], 1
@@ -19895,7 +19920,7 @@ loc_40FF56:
 	movsx ebx, di
 	add edx, eax
 	mov eax, esi
-	call sub_410090
+	call drawCarColorSample
 	inc word [esp+6Ch]
 	jmp loc_40FAA4
 
@@ -20008,7 +20033,8 @@ loc_41007C:
 	ret
 ;drawMenuItems endp
 
-sub_410090: ;SUBROUTINE
+;Draws a 54h x 15h rectangle in the color of a player's car, over a black one shifted by a pixel. eax = menu item (+0Ch = 1 player one, otherwise player two), edx = x, ebx = y
+drawCarColorSample: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -20029,7 +20055,7 @@ loc_4100B2:
 	push edx
 	lea ebx, [esp+20h]
 	lea edx, [esp+24h]
-	call sub_458670
+	call getCarColorHsv
 	lea eax, [esp+28h]
 	lea ecx, [esp+30h]
 	push eax
@@ -20054,7 +20080,7 @@ loc_4100B2:
 	mov ebx, esp
 	mov [esp+8], eax
 	lea eax, [esp+0Ch]
-	call sub_4584E0
+	call recolorGreenPixel
 	xor eax, eax
 	mov al, [esp+34h]
 	mov [esp+30h], eax
@@ -20100,9 +20126,10 @@ loc_4101A8:
 	mov al, byte [selectedCarTwo]
 	mov al, byte carColorsTwo[eax]
 	jmp loc_4100B2
-;sub_410090 endp
+;drawCarColorSample endp
 
-sub_4101C0: ;SUBROUTINE
+;Runs a menu that has only items and no screen of its own (menu number 0), such as the controls and graphics menus. eax = menu, returns what handleMenuKey gave to leave it
+runPlainMenu: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -20133,7 +20160,7 @@ loc_4101F6:
 	jz loc_410302
 
 loc_41020E:
-	call sub_40EB20
+	call refreshMenuItems
 	call beginMenuFrame
 	mov edx, 400h
 	mov eax, [esi+4]
@@ -20143,19 +20170,19 @@ loc_41020E:
 	mov eax, dword [dword_4D2314+2]
 	sar eax, 10h
 	mov edx, 1000h
-	mov eax, dword dword_4D231C[eax*4]
+	mov eax, dword menuSidePictures[eax*4]
 	xor ecx, ecx
 	xor ebx, ebx
 	mov eax, [eax+20h]
 	call drawShapeWithMode
 	mov eax, esi
 	call drawMenuItems
-	cmp esi, off_4D36A8
+	cmp esi, steeringSensitivityMenu
 	jnz loc_41025D
-	call sub_410330
+	call drawSteeringSensitivityPicture
 
 loc_41025D:
-	cmp esi, off_4D349C
+	cmp esi, controlsMenu
 	jnz loc_41030D
 
 loc_410269:
@@ -20220,17 +20247,18 @@ loc_410302:
 	jmp loc_41029D
 
 loc_41030D:
-	cmp esi, off_4D35E8
+	cmp esi, splitControlsMenu
 	jz loc_410269
 	jmp loc_410293
-;sub_4101C0 endp
+;runPlainMenu endp
 
 off_410320: dd loc_410348
 	dd loc_410362 ; jump table for switch statement
 	dd loc_41037C
 	dd loc_410396
 
-sub_410330: ;SUBROUTINE
+;Draws the picture that belongs to the setting steeringSensitivity (full, three quarters, half, one quarter)
+drawSteeringSensitivityPicture: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -20285,7 +20313,7 @@ loc_410396:
 	pop ecx
 	pop ebx
 	ret
-;sub_410330 endp
+;drawSteeringSensitivityPicture endp
 
 off_4103B0: dd loc_41053C
 	dd loc_41053C ; jump table for switch statement
@@ -20324,7 +20352,7 @@ handleMenuKey: ;SUBROUTINE
 	mov edi, edx
 	movsx eax, dx
 	xor ebx, ebx
-	mov dword [dword_4E5FDC], eax
+	mov dword [lastMenuKey], eax
 	cmp dx, 1Bh
 	jz loc_41054A
 	cmp word [esi+0Ah], 64h
@@ -20530,7 +20558,7 @@ loc_4106A5:
 	mov edx, 7Fh
 	xor eax, eax
 	call playMenuSound
-	mov eax, dword_4E5A6C
+	mov eax, networkServiceIsDirectPlay
 	call selectNextNetworkService
 	mov dword [networkServiceName], eax
 	mov eax, ebx
@@ -20918,7 +20946,7 @@ loc_410AF9:
 	call playMenuSound
 
 loc_410B0C:
-	mov eax, dword_4E5A6C
+	mov eax, networkServiceIsDirectPlay
 	call selectNextNetworkService
 	mov dword [networkServiceName], eax
 	mov eax, ebx
@@ -20950,7 +20978,7 @@ loc_410B29:
 loc_410B55:
 	cmp di, 0Dh ; jumptable 00410535 case 7
 	jnz loc_41053C ; jumptable 00410535 cases 0,1,6,15,17,18,22,23
-	cmp dword [dword_4E5A6C], 0
+	cmp dword [networkServiceIsDirectPlay], 0
 	jz loc_410C29
 	mov edx, playerOneName
 	mov eax, 180h
@@ -21405,7 +21433,7 @@ loc_411009:
 	jmp loc_410F01
 ;openMenu endp
 
-dword_411020: dd 4, 8, 2, 0
+networkLapCounts: dd 4, 8, 2, 0 ;Number of laps for each value of lapsChoice in the network menu: 4, 8, 2
 
 ;Runs the race settings of a modem, serial or network game (menu number 0Dh), eax = menu
 runNetworkRaceMenu: ;SUBROUTINE
@@ -21417,7 +21445,7 @@ runNetworkRaceMenu: ;SUBROUTINE
 	push ebp
 	sub esp, 10h
 	mov ecx, eax
-	call sub_4118D0
+	call prepareNetworkRaceMenu
 	mov esi, 1
 	mov ax, word [connectionLost]
 	xor edx, edx
@@ -21455,13 +21483,13 @@ loc_4110A1:
 	movsx edx, bx
 	add edi, eax
 	mov eax, ecx
-	call sub_411370
+	call updateNetworkRaceMenu
 	mov eax, ecx
 	call skipDisabledMenuItem
 	test si, si
 	jz loc_4110CD
 	mov eax, ecx
-	call sub_411820
+	call drawNetworkRaceMenu
 
 loc_4110CD:
 	call refreshMenuMouse
@@ -21469,7 +21497,7 @@ loc_4110CD:
 	xor esi, esi
 	test dx, dx
 	jnz loc_4111F1
-	cmp dword [dword_4D24DC], 0
+	cmp dword [allNetworkPlayersReady], 0
 	jz loc_4111E3
 
 loc_4110F1:
@@ -21488,7 +21516,7 @@ loc_411100:
 	jz loc_41112B
 	cmp word [isNetworkHost], 0
 	jz loc_41112B
-	cmp word [dword_513408+2], 2
+	cmp word [networkPlayerCount+2], 2
 	jge loc_41112B
 	call endTournament
 
@@ -21503,7 +21531,7 @@ loc_41112B:
 
 loc_411143:
 	movsx eax, bx
-	call sub_40E7C0
+	call exchangeNetworkSettings
 	test eax, eax
 	jz loc_411322
 	mov esi, 1
@@ -21511,19 +21539,19 @@ loc_411143:
 loc_411158:
 	cmp word [connectionLost], 0
 	jz loc_4110A1
-	cmp word [word_51345C], 0
+	cmp word [connectionLostMessageDue], 0
 	jz loc_411188
 	call sub_401080
 	mov eax, 300h
 	xor ebx, ebx
 	call showMessageBox
-	mov word [word_51345C], bx
+	mov word [connectionLostMessageDue], bx
 
 loc_411188:
 	mov ebp, 0FFFFFFFFh
 
 loc_41118D:
-	call sub_411860
+	call leaveNetworkRaceMenu
 	mov eax, ebp
 	add esp, 10h
 	pop ebp
@@ -21535,7 +21563,7 @@ loc_41118D:
 	ret
 
 loc_41119E:
-	call sub_411860
+	call leaveNetworkRaceMenu
 	mov ebp, 0FFFFFFFEh
 	mov eax, ebp
 	add esp, 10h
@@ -21555,11 +21583,11 @@ loc_4111BF:
 
 loc_4111D2:
 	mov dword [esp], 1
-	call sub_4117E0
+	call storeNetworkPlayerNumbers
 	jmp loc_4110A1
 
 loc_4111E3:
-	cmp word [dword_513428+2], 1
+	cmp word [netMenuChoicesChanged+2], 1
 	jz loc_4110F1
 
 loc_4111F1:
@@ -21590,16 +21618,16 @@ loc_411228:
 	mov edx, eax
 	mov ebp, eax
 	mov eax, esi
-	call sub_40F370
+	call selectAllowedCar
 	cmp edx, 0FFFFFFFFh
 	jnz loc_4112E0
 
 loc_411248:
-	cmp byte [byte_512F45], 0
+	cmp byte [playerReady], 0
 	jz loc_4112EE
 	xor al, al
 	xor ebp, ebp
-	mov byte [byte_512F45], al
+	mov byte [playerReady], al
 
 loc_41125E:
 	mov esi, 1
@@ -21616,9 +21644,9 @@ loc_411278:
 	mov [esp+4], eax
 	xor eax, eax
 	mov al, byte [lapsChoice]
-	mov al, byte dword_411020[eax*4]
+	mov al, byte networkLapCounts[eax*4]
 	mov [esp+0Ch], bx
-	mov byte [byte_512DB8], al
+	mov byte [lapsSetting], al
 	jmp loc_411100
 
 loc_411299:
@@ -21648,7 +21676,7 @@ loc_4112EE:
 	push 2FFh
 	mov edx, 1
 	push edx
-	mov dword [dword_4DA1B8], edx
+	mov dword [newPlayersRefused], edx
 	call askYesNo
 	add esp, 8
 	test eax, eax
@@ -21657,7 +21685,7 @@ loc_4112EE:
 
 loc_41130D:
 	xor esi, esi
-	mov dword [dword_4DA1B8], esi
+	mov dword [newPlayersRefused], esi
 	jmp loc_41125E
 
 loc_41131A:
@@ -21665,17 +21693,17 @@ loc_41131A:
 	jmp loc_411278
 
 loc_411322:
-	call sub_40E420
+	call startNetworkRaceWhenReady
 	test eax, eax
 	jz loc_411158
 	mov eax, ecx
-	call sub_411820
-	call sub_40E370
+	call drawNetworkRaceMenu
+	call applyNetworkRaceSettings
 	cmp byte [gameType], 2
 	jnz loc_411352
 	cmp dword [tournamentRecord], 0
 	jz loc_411352
-	call sub_4116F0
+	call removeLostTournamentPlayers
 
 loc_411352:
 	mov ebp, 0FFFFFFFDh
@@ -21690,14 +21718,15 @@ loc_411352:
 	ret
 ;runNetworkRaceMenu endp
 
-sub_411370: ;SUBROUTINE
+;Makes the items and settings of the network race menu fit together: only the host can change the race, locks the items once the player is ready. eax = menu, edx = key
+updateNetworkRaceMenu: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
 	push edi
 	mov esi, eax
 	mov edi, edx
-	cmp byte [byte_512F45], 0
+	cmp byte [playerReady], 0
 	jnz loc_4114ED
 	mov eax, esi
 	xor edx, edx
@@ -21719,14 +21748,14 @@ loc_41139E:
 	jz loc_4114A5
 	test byte [unlockedTracks], 1
 	jz loc_411542
-	mov dword [off_4D3F18], dword_4D2978
+	mov dword [networkTrackChoices], allTrackNameTexts
 
 loc_4113CC:
 	cmp byte [raceType], 1
 	jnz loc_411566
-	mov ebx, dword_4D2968
+	mov ebx, trackNameTexts
 	mov dl, byte [selectedTrack]
-	mov dword [off_4D3F18], ebx
+	mov dword [networkTrackChoices], ebx
 	cmp dl, 7
 	jnz loc_411566
 	xor bl, bl
@@ -21786,15 +21815,15 @@ loc_411478:
 loc_411492:
 	xor eax, eax
 	mov al, byte [lapsChoice]
-	mov al, byte dword_411020[eax*4]
-	mov byte [byte_512DB8], al
+	mov al, byte networkLapCounts[eax*4]
+	mov byte [lapsSetting], al
 
 loc_4114A5:
 	xor eax, eax
 	mov al, byte [selectedCarOne]
 	cmp byte carColorCounts[eax*2], 0
 	jnz loc_4115E1
-	or byte [byte_4D4000], 1
+	or byte [networkColorItemFlags], 1
 
 loc_4114C1:
 	xor eax, eax
@@ -21819,10 +21848,10 @@ loc_4114ED:
 	mov byte [selectedCarOne], dh
 
 loc_4114FE:
-	mov dword [off_4D3FE0], dword_4D2EDC
+	mov dword [networkCarChoices], carNameTexts
 	mov eax, edi
-	call sub_40F370
-	cmp byte [byte_512F45], 0
+	call selectAllowedCar
+	cmp byte [playerReady], 0
 	jz loc_411528
 	mov eax, [esi+34h]
 	test byte [eax+8], 1
@@ -21846,9 +21875,9 @@ loc_411542:
 	cmp byte [selectedTrack], 7
 	jnz loc_4113CC
 	xor al, al
-	mov edx, dword_4D2968
+	mov edx, trackNameTexts
 	mov byte [selectedTrack], al
-	mov dword [off_4D3F18], edx
+	mov dword [networkTrackChoices], edx
 	jmp loc_4113CC
 
 loc_411566:
@@ -21862,7 +21891,7 @@ loc_411578:
 	xor al, al
 	mov byte [lapsChoice], al
 	mov eax, edi
-	call sub_40DEA0
+	call skipDrivenTracks
 	call sub_407B60
 	jmp loc_41143B
 
@@ -21888,7 +21917,7 @@ loc_4115C1:
 	jmp loc_411478
 
 loc_4115E1:
-	and byte [byte_4D4000], 0FEh
+	and byte [networkColorItemFlags], 0FEh
 	jmp loc_4114C1
 
 loc_4115ED:
@@ -21972,9 +22001,10 @@ loc_4116CD:
 	pop ecx
 	pop ebx
 	ret
-;sub_411370 endp
+;updateNetworkRaceMenu endp
 
-sub_4116F0: ;SUBROUTINE
+;On the host: moves players who have left since storedNetworkPlayerNumbers was stored to the end of the tournament points and order, and counts each as a racer driven by the computer
+removeLostTournamentPlayers: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -21987,8 +22017,8 @@ sub_4116F0: ;SUBROUTINE
 	mov ebp, 2
 
 loc_41170F:
-	mov ebx, dword (dword_4E5FDC+2)[ebp]
-	mov eax, dword dword_51340C[ebp]
+	mov ebx, dword (lastMenuKey+2)[ebp]
+	mov eax, dword networkPlayerNumbers[ebp]
 	sar ebx, 10h
 	sar eax, 10h
 	cmp eax, ebx
@@ -21998,11 +22028,11 @@ loc_41170F:
 	mov eax, 2
 
 loc_411737:
-	mov edx, dword (dword_4E5FDC+2)[eax]
+	mov edx, dword (lastMenuKey+2)[eax]
 	sar edx, 10h
 	cmp edx, ebx
 	jle loc_41174B
-	dec dword dword_4E5FE0[eax]
+	dec dword storedNetworkPlayerNumbers[eax]
 
 loc_41174B:
 	add eax, 2
@@ -22014,11 +22044,11 @@ loc_41174B:
 	lea ecx, [ebx+ebx]
 
 loc_41175D:
-	mov dh, byte byte_512AD0[eax]
-	mov dl, byte byte_512AD1[eax]
-	mov byte byte_512AD0[eax], dl
+	mov dh, byte tournamentGridPlaces[eax]
+	mov dl, byte tournamentGridPlaceTwo[eax]
+	mov byte tournamentGridPlaces[eax], dl
 	add ecx, 2
-	mov byte byte_512AD1[eax], dh
+	mov byte tournamentGridPlaceTwo[eax], dh
 	mov edx, edi
 	mov si, [ecx+edx+2B0h]
 	mov bx, [ecx+edx+2AEh]
@@ -22050,9 +22080,10 @@ loc_4117C6:
 	pop ecx
 	pop ebx
 	ret
-;sub_4116F0 endp
+;removeLostTournamentPlayers endp
 
-sub_4117E0: ;SUBROUTINE
+;On the host: stores the player number of every slot in storedNetworkPlayerNumbers, to find players who leave later
+storeNetworkPlayerNumbers: ;SUBROUTINE
 	cmp word [isNetworkHost], 0
 	jnz loc_4117EB
 	ret
@@ -22062,8 +22093,8 @@ loc_4117EB:
 	push esi
 	push ecx
 	mov ecx, 10h
-	mov esi, (dword_51340C+2)
-	mov edi, dword_4E5FE0
+	mov esi, (networkPlayerNumbers+2)
+	mov edi, storedNetworkPlayerNumbers
 	push edi
 	mov eax, ecx
 	shr ecx, 2
@@ -22076,9 +22107,10 @@ loc_4117EB:
 	pop esi
 	pop edi
 	ret
-;sub_4117E0 endp
+;storeNetworkPlayerNumbers endp
 
-sub_411820: ;SUBROUTINE
+;Draws the network race menu into the menu frame: backdrop, players, items. eax = menu
+drawNetworkRaceMenu: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -22090,7 +22122,7 @@ sub_411820: ;SUBROUTINE
 	xor ecx, ecx
 	xor ebx, ebx
 	call drawMenuShape
-	call sub_40E040
+	call drawNetworkPlayers
 	mov eax, esi
 	call drawMenuItems
 	call presentMenuFrame
@@ -22099,9 +22131,10 @@ sub_411820: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_411820 endp
+;drawNetworkRaceMenu endp
 
-sub_411860: ;SUBROUTINE
+;Ends the network game: sets the result menus back to offering a replay, ends a tournament, closes the connections with closeNetworkGame, and replaces Monolithic Studios as the selected track
+leaveNetworkRaceMenu: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -22110,17 +22143,17 @@ sub_411860: ;SUBROUTINE
 	mov ebx, 2C4h
 	mov ecx, 2B0h
 	mov esi, 281h
-	mov word [word_4D3BBE], dx
-	mov word [word_4D3C2A], bx
-	mov word [word_4D3CAA], cx
+	mov word [tournamentSummaryReplayText], dx
+	mov word [tournamentStandingsReplayText], bx
+	mov word [lapTimesReplayText], cx
 	mov edx, dword [tournamentRecord]
-	mov word [word_4D3D52], si
+	mov word [raceSummaryReplayText], si
 	test edx, edx
 	jz loc_4118A3
 	call endTournament
 
 loc_4118A3:
-	call sub_463E40
+	call closeNetworkGame
 	cmp byte [selectedTrack], 7
 	jz loc_4118B6
 	pop esi
@@ -22137,9 +22170,10 @@ loc_4118B6:
 	pop ecx
 	pop ebx
 	ret
-;sub_411860 endp
+;leaveNetworkRaceMenu endp
 
-sub_4118D0: ;SUBROUTINE
+;Before the network race menu runs: starts the menu music, lets the result menus offer to save the replay, sets the player to not ready and disables the race settings for everyone but the host. eax = menu
+prepareNetworkRaceMenu: ;SUBROUTINE
 	push ecx
 	push edx
 	push esi
@@ -22147,7 +22181,7 @@ sub_4118D0: ;SUBROUTINE
 	push edi
 	push ebx
 	mov edx, 1
-	mov ecx, dword [dword_4D21AC]
+	mov ecx, dword [menuMusicStarted]
 	mov dword [mousePointerShown], edx
 	test ecx, ecx
 	jz loc_41195B
@@ -22157,16 +22191,16 @@ loc_4118EC:
 	mov ebx, 2C5h
 	xor edi, edi
 	mov ecx, 2B1h
-	mov dword [dword_4D24DC], edi
-	mov word [word_4D3BBE], dx
-	mov word [word_4D3C2A], bx
+	mov dword [allNetworkPlayersReady], edi
+	mov word [tournamentSummaryReplayText], dx
+	mov word [tournamentStandingsReplayText], bx
 	mov edi, 282h
-	mov word [word_4D3CAA], cx
-	mov word [word_4D3D52], di
+	mov word [lapTimesReplayText], cx
+	mov word [raceSummaryReplayText], di
 	call sub_403B20
 	xor ah, ah
 	xor edx, edx
-	mov byte [byte_512F45], ah
+	mov byte [playerReady], ah
 	mov eax, esi
 	pop ebx
 	pop edi
@@ -22194,8 +22228,8 @@ loc_41195B:
 	mov eax, 12h
 	mov edx, dword [menuMusicVolume]
 	mov ebx, 1
-	call sub_476750
-	mov dword [dword_4D21AC], ebx
+	call startMenuMusic
+	mov dword [menuMusicStarted], ebx
 	jmp loc_4118EC
 
 loc_41197B:
@@ -22204,9 +22238,9 @@ loc_41197B:
 	mov ecx, [eax+0Ch]
 	or byte [ecx+8], 1
 	jmp loc_411948
-;sub_4118D0 endp
+;prepareNetworkRaceMenu endp
 
-off_411990: dd aHismac
+historyArtNames: dd aHismac ;Art file of the history page for each car
 	dd aHisfer ; "hisfer"
 	dd aHisfer ; "hisfer"
 	dd aHisfrd ; "hisfrd"
@@ -22218,7 +22252,7 @@ off_411990: dd aHismac
 	dd aHisita ; "hisita"
 	dd aHisita ; "hisita"
 	dd aHisisd ; "hisisd"
-off_4119C0: dd aMac_1
+showcaseArtNames: dd aMac_1 ;Art file of the showcase for each car
 	dd aFerr ; "ferr"
 	dd aF355 ; "f355"
 	dd aGt90 ; "gt90"
@@ -22230,7 +22264,7 @@ off_4119C0: dd aMac_1
 	dd aNazca ; "nazca"
 	dd aItal ; "ital"
 	dd aIsdera ; "isdera"
-off_4119F0: dd aSldmac
+slideArtNames: dd aSldmac ;Art file of the slide show for each car, a number from 2 on is added for further slides
 	dd aSldfer ; "sldfer"
 	dd aSld355f ; "sld355f"
 	dd aSldfrd ; "sldfrd"
@@ -22242,13 +22276,13 @@ off_4119F0: dd aSldmac
 	dd aSldnaz ; "sldnaz"
 	dd aSldita ; "sldita"
 	dd aSldisd ; "sldisd"
-dword_411A20: dd 189h, 190h, 1CFh, 197h, 1C1h, 1C8h, 19Eh, 1A5h, 1ACh
+showcaseGeneralTexts: dd 189h, 190h, 1CFh, 197h, 1C1h, 1C8h, 19Eh, 1A5h, 1ACh ;First of seven text ids of the general page of the showcase, by car
 	dd 1D6h, 1B3h, 1BAh
-dword_411A50: dd 240h, 245h, 272h, 24Ah, 268h, 26Dh, 24Fh, 254h, 259h
+showcasePerformanceTexts: dd 240h, 245h, 272h, 24Ah, 268h, 26Dh, 24Fh, 254h, 259h ;First of five text ids of the performance page of the showcase, by car
 	dd 277h, 25Eh, 263h
-dword_411A80: dd 1E5h, 1ECh, 22Bh, 1F3h, 21Dh, 224h, 1FAh, 201h, 208h
+showcaseMechanicalTexts: dd 1E5h, 1ECh, 22Bh, 1F3h, 21Dh, 224h, 1FAh, 201h, 208h ;First of seven text ids of the mechanical page of the showcase, by car
 	dd 232h, 20Fh, 216h
-off_411AB0: dd aMclarav
+showcaseFilmNames: dd aMclarav ;Name of the film of each car in the showcase
 	dd aF50av ; "f50av"
 	dd aF355av ; "f355av"
 	dd aGt90av ; "gt90av"
@@ -22260,16 +22294,17 @@ off_411AB0: dd aMclarav
 	dd aNazcaav ; "nazcaav"
 	dd aCalaav ; "calaav"
 	dd aIsderav ; "isderav"
-dword_411AE0: dd 4C000Dh, 0C004Ch, 0C000Ch, 36000Bh, 0E0036h, 47000Eh
-dword_411AF8: dd 3220313h, 3160322h, 3160316h, 31C0319h, 31F031Ch, 325031Fh
-dword_411B10: dd 3230314h, 3170323h, 3170317h, 31D031Ah, 320031Dh, 3260320h
-dword_411B28: dd 3240315h, 3180324h, 3180318h, 31E031Bh, 321031Eh, 3270321h
-dword_411B40: dd 10000h, 20001h, 20002h, 40003h, 60004h, 70006h
-dword_411B58: dd 32Eh, 6, 339h, 6, 339h, 6, 328h, 6, 328h, 6, 328h, 6
+showcaseTitleX: dd 4C000Dh, 0C004Ch, 0C000Ch, 36000Bh, 0E0036h, 47000Eh ;One word per car: x of the title picture of the showcase in the texture of the turning title
+historyCaptionsOne: dd 3220313h, 3160322h, 3160316h, 31C0319h, 31F031Ch, 325031Fh ;One word per car: text id of the caption at x 0ECh, y 0C8h of the history page
+historyCaptionsTwo: dd 3230314h, 3170323h, 3170317h, 31D031Ah, 320031Dh, 3260320h ;One word per car: text id of the caption at x 29h, y 15Eh of the history page
+historyCaptionsThree: dd 3240315h, 3180324h, 3180318h, 31E031Bh, 321031Eh, 3270321h ;One word per car: text id of the caption at x 0ECh, y 15Eh of the history page
+historyNarrations: dd 10000h, 20001h, 20002h, 40003h, 60004h, 70006h ;One word per car: number of the narration of its maker
+historyLines: dd 32Eh, 6, 339h, 6, 339h, 6, 328h, 6, 328h, 6, 328h, 6 ;Two dwords per car: first text id and number of the dated lines on the history page
 	dd 345h, 4, 334h, 5, 334h, 5, 33Fh, 6, 33Fh, 6, 349h, 4
 	times 6 dd 0
 
-sub_411BD0: ;SUBROUTINE
+;Runs the history pages of the car makers with their narration (menu number 8). eax = menu, returns what handleMenuKey gave to leave it
+runCarHistory: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -22280,20 +22315,20 @@ sub_411BD0: ;SUBROUTINE
 	mov [esp+1F8h], eax
 	mov ecx, 6
 	lea edi, [esp+1A8h]
-	mov esi, dword_411AF8
+	mov esi, historyCaptionsOne
 	rep movsd
 	mov ecx, 6
 	lea edi, [esp+1D8h]
-	mov esi, dword_411B10
+	mov esi, historyCaptionsTwo
 	rep movsd
 	mov ecx, 6
 	lea edi, [esp+190h]
-	mov esi, dword_411B28
+	mov esi, historyCaptionsThree
 	rep movsd
 	xor edx, edx
 	lea edi, [esp+1C0h]
 	xor ecx, ecx
-	mov esi, dword_411B40
+	mov esi, historyNarrations
 	mov [esp+1F0h], ecx
 	mov [esp+204h], ecx
 	mov [esp+1F4h], ecx
@@ -22303,8 +22338,8 @@ sub_411BD0: ;SUBROUTINE
 	mov edx, 1
 	mov ecx, 1Eh
 	mov edi, esp
-	mov esi, dword_411B58
-	mov bx, word [word_4D3ECE]
+	mov esi, historyLines
+	mov bx, word [mainMenuSelection]
 	mov [esp+214h], edx
 	rep movsd
 	cmp bx, 3
@@ -22316,7 +22351,7 @@ loc_411C81:
 	mov [esp+1FCh], eax
 	mov edx, [esp+1FCh]
 	mov eax, [esp+1F8h]
-	call sub_413180
+	call setHistoryArtName
 	mov eax, [esp+1F8h]
 	mov edi, [esp+208h]
 	call openMenu
@@ -22342,7 +22377,7 @@ loc_411CB6:
 	mov al, byte [menuLanguage]
 	xor ecx, ecx
 	xor ebx, ebx
-	mov eax, dword off_4D4134[eax*4]
+	mov eax, dword historyShapeNames[eax*4]
 	mov esi, [esp+1FCh]
 	call drawMenuShape
 	mov eax, [esp+1F8h]
@@ -22426,10 +22461,10 @@ loc_411E18:
 	jle loc_411E6B
 	lea edx, [esp+78h]
 	lea eax, [esp+0C8h]
-	call sub_412290
+	call cutLastWord
 	lea edx, [esp+78h]
 	lea eax, [esp+118h]
-	call sub_412240
+	call prependWord
 	cmp byte [esp+0C8h], 0
 	jz loc_411E6B
 	jmp loc_411E18
@@ -22551,7 +22586,7 @@ loc_412010:
 	mov dword [narrationStopRequested], ebp
 	call updateNarration
 	mov eax, [esp+1F8h]
-	call sub_413180
+	call setHistoryArtName
 	mov eax, [esp+1F8h]
 	mov edi, 1
 	call openMenu
@@ -22567,7 +22602,7 @@ loc_412064:
 	mov dword [narrationStopRequested], 1
 	xor eax, eax
 	call updateNarration
-	cmp word [word_4D3ECE], 3
+	cmp word [mainMenuSelection], 3
 	jnz loc_412216
 	mov al, [esp+1FCh]
 	mov byte [selectedCarTwo], al
@@ -22600,7 +22635,7 @@ loc_4120CD:
 	jmp loc_411FF9
 
 loc_4120E6:
-	mov eax, dword [dword_4E5FF8]
+	mov eax, dword [showcaseCarCount]
 	sar eax, 10h
 	dec eax
 	mov [esp+1FCh], eax
@@ -22624,7 +22659,7 @@ loc_412105:
 
 loc_41213E:
 	mov edi, [esp+1FCh]
-	mov eax, dword [dword_4E5FF8]
+	mov eax, dword [showcaseCarCount]
 	inc edi
 	sar eax, 10h
 	mov [esp+1FCh], edi
@@ -22643,7 +22678,7 @@ loc_412162:
 	mov edx, [esp+1FCh]
 	mov eax, [esp+1F8h]
 	mov [esp+214h], esi
-	call sub_413180
+	call setHistoryArtName
 	mov eax, [esp+1F8h]
 	mov [esp+1F4h], ecx
 	call openMenu
@@ -22690,9 +22725,10 @@ loc_412216:
 	pop ecx
 	pop ebx
 	ret
-;sub_411BD0 endp
+;runCarHistory endp
 
-sub_412240: ;SUBROUTINE
+;Puts a word in front of a text, with a space between them when the text is not empty. eax = text, edx = word
+prependWord: ;SUBROUTINE
 	push esi
 	push edi
 	sub esp, 50h
@@ -22737,9 +22773,10 @@ loc_412273:
 	add esp, 10h
 	mov esi, esp
 	jmp loc_412253
-;sub_412240 endp
+;prependWord endp
 
-sub_412290: ;SUBROUTINE
+;Cuts the last word with the space before it off a text. eax = text, edx = buffer that receives what was cut off, space included. Does nothing when the text or the old content of the buffer is empty
+cutLastWord: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -22803,7 +22840,7 @@ loc_4122EF:
 	pop ecx
 	pop ebx
 	ret
-;sub_412290 endp
+;cutLastWord endp
 
 ;Runs the slide show of a car (menu number 0Ch), eax = menu
 runCarSlideShow: ;SUBROUTINE
@@ -22823,7 +22860,7 @@ runCarSlideShow: ;SUBROUTINE
 	xor eax, eax
 	mov [esp], esi
 	call updateNarration
-	mov dx, word [word_4D3ECE]
+	mov dx, word [mainMenuSelection]
 	mov [esp+4], esi
 	cmp dx, 3
 	jz loc_412473
@@ -22835,7 +22872,7 @@ loc_412344:
 	mov edx, [esp+8]
 	mov ebx, esi
 	mov eax, edi
-	call sub_413100
+	call setSlideArtName
 	mov eax, edi
 	mov edx, [esp]
 	call openMenu
@@ -22883,7 +22920,7 @@ loc_4123DC:
 	xor eax, eax
 	call playMenuSound
 	mov edx, [esp+8]
-	mov ebx, dword [dword_4E5FF8]
+	mov ebx, dword [showcaseCarCount]
 	inc edx
 	sar ebx, 10h
 	mov eax, edx
@@ -22911,16 +22948,16 @@ loc_412426:
 	mov edx, [esp+8]
 	mov ebx, esi
 	mov eax, edi
-	call sub_413100
+	call setSlideArtName
 	mov eax, edi
-	call sub_412580
+	call loadSlideArt
 
 loc_41243A:
 	cmp dword [esp], 0
 	jz loc_412367
 
 loc_412444:
-	cmp word [word_4D3ECE], 3
+	cmp word [mainMenuSelection], 3
 	jnz loc_41256F
 	mov al, [esp+8]
 	mov byte [selectedCarTwo], al
@@ -22928,7 +22965,7 @@ loc_412444:
 loc_41245B:
 	mov esi, 1
 	mov eax, [esp]
-	mov dword [dword_4D4154], esi
+	mov dword [slideShowLeft], esi
 	add esp, 0Ch
 	pop ebp
 	pop edi
@@ -22966,7 +23003,7 @@ loc_4124B0:
 	jmp loc_41240F
 
 loc_4124BA:
-	mov eax, dword [dword_4E5FF8]
+	mov eax, dword [showcaseCarCount]
 	sar eax, 10h
 	dec eax
 	mov [esp+8], eax
@@ -23043,7 +23080,8 @@ loc_41256F:
 	jmp loc_41245B
 ;runCarSlideShow endp
 
-sub_412580: ;SUBROUTINE
+;Loads the slide of a menu from slidesPath into menuArt, unless it is loaded already. eax = menu, +0 address of the file name
+loadSlideArt: ;SUBROUTINE
 	push ecx
 	push edx
 	push ebp
@@ -23122,16 +23160,17 @@ loc_4125ED:
 	pop edx
 	pop ecx
 	ret
-;sub_412580 endp
+;loadSlideArt endp
 
-sub_412640: ;SUBROUTINE
+;Returns the x of the title picture (shape car6) in the texture of the turning title of the showcase. ax = car, 0Ch and above count as car 0
+getShowcaseTitleX: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
 	sub esp, 18h
 	mov ecx, 6
 	mov edi, esp
-	mov esi, dword_411AE0
+	mov esi, showcaseTitleX
 	rep movsd
 	cmp ax, 0Ch
 	jl loc_41265C
@@ -23145,7 +23184,7 @@ loc_41265C:
 	pop esi
 	pop ecx
 	ret
-;sub_412640 endp
+;getShowcaseTitleX endp
 
 ;Runs the showcase of the cars with its data pages, narration and films (menu number 7), eax = menu
 runShowcase: ;SUBROUTINE
@@ -23160,7 +23199,7 @@ runShowcase: ;SUBROUTINE
 	mov eax, dword [tickCount]
 	mov edx, 1
 	lea edi, [esp+0FCh]
-	mov esi, off_411AB0
+	mov esi, showcaseFilmNames
 	mov [esp+158h], eax
 	xor ecx, ecx
 	xor ebx, ebx
@@ -23174,8 +23213,8 @@ runShowcase: ;SUBROUTINE
 	rep movsd
 	mov [esp+154h], edx
 	mov ecx, 0Ch
-	mov si, word [word_4D3ECE]
-	mov word [dword_4E5FF8+2], cx
+	mov si, word [mainMenuSelection]
+	mov word [showcaseCarCount+2], cx
 	cmp si, 3
 	jz loc_412A8D
 	xor eax, eax
@@ -23186,11 +23225,11 @@ loc_4126F9:
 	mov edx, [esp+168h]
 	mov eax, ebp
 	mov ebx, 1
-	call sub_413160
+	call setShowcaseArtName
 	mov edx, [esp+168h]
 	mov eax, 1
 	xor edi, edi
-	call sub_412E60
+	call setShowcaseTexts
 	mov eax, ebp
 	mov dword [menuTexturesReady], edi
 	call openMenu
@@ -23198,18 +23237,18 @@ loc_4126F9:
 	push edi
 	sar eax, 10h
 	mov edx, aCar6 ; "car6"
-	call sub_412640
+	call getShowcaseTitleX
 	movsx ecx, ax
 	xor eax, eax
 	call setTitleShapeByName
-	cmp dword [dword_4D4154], 0
+	cmp dword [slideShowLeft], 0
 	jz loc_412762
 	mov [esp+160h], edi
 
 loc_412762:
 	xor ecx, ecx
 	mov ebx, [esp+15Ch]
-	mov dword [dword_4D4154], ecx
+	mov dword [slideShowLeft], ecx
 	test ebx, ebx
 	jnz loc_412A1E
 
@@ -23345,12 +23384,12 @@ loc_412967:
 	mov dword [narrationStopRequested], edi
 	call updateNarration
 	mov eax, ebp
-	call sub_413160
+	call setShowcaseArtName
 	xor eax, eax
 	mov edx, [esp+168h]
 	call updateNarration
 	mov eax, [esp+154h]
-	call sub_412E60
+	call setShowcaseTexts
 	xor eax, eax
 	call updateNarration
 	mov eax, ebp
@@ -23360,7 +23399,7 @@ loc_412967:
 	push 0
 	sar eax, 10h
 	mov edx, aCar6 ; "car6"
-	call sub_412640
+	call getShowcaseTitleX
 	movsx ecx, ax
 	xor eax, eax
 	call setTitleShapeByName
@@ -23388,7 +23427,7 @@ loc_412A10:
 	jz loc_412779
 
 loc_412A1E:
-	cmp word [word_4D3ECE], 3
+	cmp word [mainMenuSelection], 3
 	jnz loc_412E3E
 	mov al, [esp+168h]
 	mov byte [selectedCarTwo], al
@@ -23471,7 +23510,7 @@ loc_412B02:
 	jmp loc_4128FA
 
 loc_412B0C:
-	mov eax, dword [dword_4E5FF8]
+	mov eax, dword [showcaseCarCount]
 	sar eax, 10h
 	dec eax
 	mov [esp+168h], eax
@@ -23498,7 +23537,7 @@ loc_412B42:
 	xor eax, eax
 	mov ecx, [esp+168h]
 	call playMenuSound
-	mov eax, dword [dword_4E5FF8]
+	mov eax, dword [showcaseCarCount]
 	inc ecx
 	sar eax, 10h
 	mov [esp+168h], ecx
@@ -23514,12 +23553,12 @@ loc_412B7D:
 	mov dword [narrationStopRequested], edi
 	call updateNarration
 	mov eax, ebp
-	call sub_413160
+	call setShowcaseArtName
 	xor eax, eax
 	mov edx, [esp+168h]
 	call updateNarration
 	mov eax, [esp+154h]
-	call sub_412E60
+	call setShowcaseTexts
 	mov eax, ebp
 	mov ebx, edi
 	call openMenu
@@ -23527,7 +23566,7 @@ loc_412B7D:
 	push 0
 	sar eax, 10h
 	mov edx, aCar6 ; "car6"
-	call sub_412640
+	call getShowcaseTitleX
 	movsx ecx, ax
 	xor eax, eax
 	call setTitleShapeByName
@@ -23569,7 +23608,7 @@ loc_412C2C:
 loc_412C5E:
 	mov edx, [esp+168h]
 	mov eax, [esp+154h]
-	call sub_412E60
+	call setShowcaseTexts
 	jmp loc_412A10
 
 loc_412C76:
@@ -23594,7 +23633,7 @@ loc_412C7C:
 loc_412CB4:
 	mov edx, [esp+168h]
 	mov eax, [esp+154h]
-	call sub_412E60
+	call setShowcaseTexts
 	jmp loc_412A10
 
 loc_412CCC:
@@ -23623,11 +23662,11 @@ loc_412CCC:
 	mov eax, esp
 	xor edi, edi
 	call sub_4242F0
-	call sub_4769D0
+	call allocateMenuMusicBuffer
 	mov eax, 12h
 	mov edx, dword [menuMusicVolume]
 	xor esi, esi
-	call sub_476750
+	call startMenuMusic
 	call loadMenuFonts
 	mov eax, ebp
 	mov dword [menuTexturesReady], edi
@@ -23636,7 +23675,7 @@ loc_412CCC:
 	push edi
 	sar eax, 10h
 	mov edx, aCar6 ; "car6"
-	call sub_412640
+	call getShowcaseTitleX
 	movsx ecx, ax
 	xor eax, eax
 	mov [esp+174h], esi
@@ -23656,11 +23695,11 @@ loc_412DA6:
 	call drawTurningTitle
 	mov edx, [esp+168h]
 	mov eax, ebp
-	call sub_413160
+	call setShowcaseArtName
 	mov edx, [esp+168h]
 	mov eax, [esp+154h]
 	mov edi, 1
-	call sub_412E60
+	call setShowcaseTexts
 	mov eax, ebp
 	mov [esp+16Ch], edi
 	call openMenu
@@ -23707,7 +23746,8 @@ loc_412E4F:
 	jmp loc_412A74
 ;runShowcase endp
 
-sub_412E60: ;SUBROUTINE
+;Sets the eight headings and seven values of a data page of the showcase. eax = page (1 general, 2 performance, 3 mechanical), edx = car
+setShowcaseTexts: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -23716,15 +23756,15 @@ sub_412E60: ;SUBROUTINE
 	mov ebx, eax
 	mov ecx, 0Ch
 	mov edi, esp
-	mov esi, dword_411A20
+	mov esi, showcaseGeneralTexts
 	rep movsd
 	mov ecx, 0Ch
 	lea edi, [esp+30h]
-	mov esi, dword_411A50
+	mov esi, showcasePerformanceTexts
 	rep movsd
 	mov ecx, 0Ch
 	lea edi, [esp+60h]
-	mov esi, dword_411A80
+	mov esi, showcaseMechanicalTexts
 	rep movsd
 	cmp eax, 2
 	jnb loc_412F2A
@@ -23734,20 +23774,20 @@ sub_412E60: ;SUBROUTINE
 	mov esi, 182h
 	mov edi, 183h
 	mov eax, 184h
-	mov word [word_4D2D4E], cx
-	mov word [word_4D2D62], si
-	mov word [word_4D2D76], di
-	mov word [word_4D2D8A], ax
+	mov word [showcaseHeadingOne], cx
+	mov word [showcaseHeadingTwo], si
+	mov word [showcaseHeadingThree], di
+	mov word [showcaseHeadingFour], ax
 	mov ecx, 185h
 	mov esi, 186h
 	mov edi, 187h
 	mov eax, 188h
 
 loc_412EEB:
-	mov word [word_4D2D9E], cx
-	mov word [word_4D2DB2], si
-	mov word [word_4D2DC6], di
-	mov word [word_4D2DDA], ax
+	mov word [showcaseHeadingFive], cx
+	mov word [showcaseHeadingSix], si
+	mov word [showcaseHeadingSeven], di
+	mov word [showcaseHeadingEight], ax
 
 loc_412F06:
 	lea eax, 0[edx*4]
@@ -23770,10 +23810,10 @@ loc_412F2A:
 	mov esi, 23Ah
 	mov edi, 23Bh
 	mov eax, 23Ch
-	mov word [word_4D2D4E], cx
-	mov word [word_4D2D62], si
-	mov word [word_4D2D76], di
-	mov word [word_4D2D8A], ax
+	mov word [showcaseHeadingOne], cx
+	mov word [showcaseHeadingTwo], si
+	mov word [showcaseHeadingThree], di
+	mov word [showcaseHeadingFour], ax
 	mov ecx, 23Dh
 	mov esi, 23Eh
 	mov edi, 23Fh
@@ -23787,10 +23827,10 @@ loc_412F74:
 	mov esi, 1DEh
 	mov edi, 1DFh
 	mov eax, 1E0h
-	mov word [word_4D2D4E], cx
-	mov word [word_4D2D62], si
-	mov word [word_4D2D76], di
-	mov word [word_4D2D8A], ax
+	mov word [showcaseHeadingOne], cx
+	mov word [showcaseHeadingTwo], si
+	mov word [showcaseHeadingThree], di
+	mov word [showcaseHeadingFour], ax
 	mov ecx, 1E1h
 	mov esi, 1E2h
 	mov edi, 1E3h
@@ -23802,24 +23842,24 @@ loc_412FC1:
 	cmp ebx, 3
 	jnz loc_412F1F
 	mov dx, [esp+eax+60h]
-	mov word [word_4D2DEE], dx
+	mov word [showcaseValueOne], dx
 	inc edx
-	mov word [word_4D2E02], dx
+	mov word [showcaseValueTwo], dx
 	mov dx, [esp+eax+60h]
 	add edx, 2
-	mov word [word_4D2E16], dx
+	mov word [showcaseValueThree], dx
 	mov dx, [esp+eax+60h]
 	add edx, 3
-	mov word [word_4D2E2A], dx
+	mov word [showcaseValueFour], dx
 	mov dx, [esp+eax+60h]
 	add edx, 4
-	mov word [word_4D2E3E], dx
+	mov word [showcaseValueFive], dx
 	mov dx, [esp+eax+60h]
 	mov ax, [esp+eax+60h]
 	add edx, 5
 	add eax, 6
-	mov word [word_4D2E52], dx
-	mov word [word_4D2E66], ax
+	mov word [showcaseValueSix], dx
+	mov word [showcaseValueSeven], ax
 	add esp, 90h
 	pop edi
 	pop esi
@@ -23829,24 +23869,24 @@ loc_412FC1:
 
 loc_41303B:
 	mov dx, [esp+eax]
-	mov word [word_4D2DEE], dx
+	mov word [showcaseValueOne], dx
 	inc edx
-	mov word [word_4D2E02], dx
+	mov word [showcaseValueTwo], dx
 	mov dx, [esp+eax]
 	add edx, 2
-	mov word [word_4D2E16], dx
+	mov word [showcaseValueThree], dx
 	mov dx, [esp+eax]
 	add edx, 3
-	mov word [word_4D2E2A], dx
+	mov word [showcaseValueFour], dx
 	mov dx, [esp+eax]
 	add edx, 4
-	mov word [word_4D2E3E], dx
+	mov word [showcaseValueFive], dx
 	mov dx, [esp+eax]
 	mov ax, [esp+eax]
 	add edx, 5
 	add eax, 6
-	mov word [word_4D2E52], dx
-	mov word [word_4D2E66], ax
+	mov word [showcaseValueSix], dx
+	mov word [showcaseValueSeven], ax
 	add esp, 90h
 	pop edi
 	pop esi
@@ -23856,30 +23896,31 @@ loc_41303B:
 
 loc_4130A0:
 	mov dx, [esp+eax+30h]
-	mov word [word_4D2DEE], dx
+	mov word [showcaseValueOne], dx
 	inc edx
-	mov word [word_4D2E02], dx
+	mov word [showcaseValueTwo], dx
 	mov dx, [esp+eax+30h]
 	add edx, 2
-	mov word [word_4D2E16], dx
+	mov word [showcaseValueThree], dx
 	mov dx, [esp+eax+30h]
 	add edx, 3
 	mov ax, [esp+eax+30h]
-	mov word [word_4D2E2A], dx
+	mov word [showcaseValueFour], dx
 	add eax, 4
 	mov edx, 15Ah
-	mov word [word_4D2E3E], ax
-	mov word [word_4D2E52], dx
-	mov word [word_4D2E66], dx
+	mov word [showcaseValueFive], ax
+	mov word [showcaseValueSix], dx
+	mov word [showcaseValueSeven], dx
 	add esp, 90h
 	pop edi
 	pop esi
 	pop ecx
 	pop ebx
 	ret
-;sub_412E60 endp
+;setShowcaseTexts endp
 
-sub_413100: ;SUBROUTINE
+;Sets the art file of the slide show menu to a slide of a car. eax = menu, edx = car, ebx = slide from 0
+setSlideArtName: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -23888,7 +23929,7 @@ sub_413100: ;SUBROUTINE
 	mov ebp, eax
 	mov ecx, 0Ch
 	mov edi, esp
-	mov esi, off_4119F0
+	mov esi, slideArtNames
 	shl edx, 2
 	rep movsd
 	test ebx, ebx
@@ -23908,26 +23949,27 @@ loc_41312B:
 	mov ecx, [esp+edx+4]
 	push ecx
 	push aSD ; "%s%d"
-	push dword_4E5FF0
+	push slideArtName
 	call sprintf_
 	add esp, 10h
-	mov dword [ebp+0], dword_4E5FF0
+	mov dword [ebp+0], slideArtName
 	add esp, 30h
 	pop ebp
 	pop edi
 	pop esi
 	pop ecx
 	ret
-;sub_413100 endp
+;setSlideArtName endp
 
-sub_413160: ;SUBROUTINE
+;Sets the art file of the showcase menu to the one of a car. eax = menu, edx = car
+setShowcaseArtName: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
 	sub esp, 30h
 	mov ecx, 0Ch
 	mov edi, esp
-	mov esi, off_4119C0
+	mov esi, showcaseArtNames
 	rep movsd
 	mov edx, [esp+edx*4]
 	mov [eax], edx
@@ -23936,16 +23978,17 @@ sub_413160: ;SUBROUTINE
 	pop esi
 	pop ecx
 	ret
-;sub_413160 endp
+;setShowcaseArtName endp
 
-sub_413180: ;SUBROUTINE
+;Sets the art file of the history menu to the one of the maker of a car. eax = menu, edx = car
+setHistoryArtName: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
 	sub esp, 30h
 	mov ecx, 0Ch
 	mov edi, esp
-	mov esi, off_411990
+	mov esi, historyArtNames
 	rep movsd
 	mov edx, [esp+edx*4]
 	mov [eax], edx
@@ -23954,14 +23997,15 @@ sub_413180: ;SUBROUTINE
 	pop esi
 	pop ecx
 	ret
-;sub_413180 endp
+;setHistoryArtName endp
 
-dword_4131A0: dd 19001Eh, 100014h, 8000Ch, 4
+tournamentPoints: dd 19001Eh, 100014h, 8000Ch, 4 ;Eight words: points for the places 1 to 8 of a tournament race, 30, 25, 20, 16, 12, 8, 4, 0
 off_4131B0: dd loc_4132F7
 	dd loc_4133FB ; jump table for switch statement
 	dd loc_41334A
 
-sub_4131C4: ;SUBROUTINE
+;After a knockout race: takes the last finisher out of knockoutRecord, and players who left the race. In network play the last finisher stays when another player has left, in other games leaving the race takes out everyone. eax = race results, returns 1
+eliminateInKnockout: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -23971,7 +24015,7 @@ sub_4131C4: ;SUBROUTINE
 	sub esp, 28h
 	mov ecx, dword [knockoutRecord]
 	mov esi, eax
-	call sub_41A020
+	call getRacerCount
 	mov edx, aCNfs2seFront_4 ; "c:\\nfs2se\\frontend\\common\\Statchk.c"
 	mov ebx, 3DFh
 	mov [esp+24h], ax
@@ -24364,7 +24408,7 @@ loc_41360A:
 loc_41361F:
 	call freeMemory
 	jmp loc_41360A
-;sub_4131C4 endp
+;eliminateInKnockout endp
 
 off_413630: dd loc_4137F5
 	dd loc_413887 ; jump table for switch statement
@@ -24375,7 +24419,8 @@ off_413630: dd loc_4137F5
 	dd loc_4138DC
 	dd loc_4138ED
 
-sub_413650: ;SUBROUTINE
+;After a tournament race: sorts the racers by their time, adds the points to the tournament, none for a player who did not finish, and marks the track as driven. eax = race results, returns 1
+addTournamentPoints: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -24385,13 +24430,13 @@ sub_413650: ;SUBROUTINE
 	sub esp, 40h
 	mov ebp, eax
 	lea edi, [esp+30h]
-	mov esi, dword_4131A0
+	mov esi, tournamentPoints
 	xor edx, edx
 	movsd
 	movsd
 	movsd
 	movsd
-	call sub_41A020
+	call getRacerCount
 	mov ecx, eax
 
 loc_413671:
@@ -24450,7 +24495,7 @@ loc_4136F4:
 	lea ebx, [esp+20h]
 	mov edx, esp
 	mov eax, esi
-	call sub_41B2D0
+	call createSortIndex
 	xor edx, edx
 
 loc_413703:
@@ -24461,7 +24506,7 @@ loc_413703:
 	lea ebx, [esp+20h]
 	mov edx, esp
 	mov eax, esi
-	call sub_41B2D0
+	call createSortIndex
 	xor edx, edx
 
 loc_41371C:
@@ -24625,7 +24670,7 @@ loc_4138ED:
 	mov eax, dword [tournamentRecord] ; jumptable 004137EE case 7
 	or byte [eax+2C4h], 80h
 	jmp loc_413801
-;sub_413650 endp
+;addTournamentPoints endp
 
 off_413900: dd loc_413934
 	dd loc_413AC5 ; jump table for switch statement
@@ -24633,7 +24678,8 @@ off_413900: dd loc_413934
 	dd loc_4139FD
 	dd loc_4139FD
 
-sub_413914: ;SUBROUTINE
+;Asks the player for the name that goes into the track records and stores it as playerOneName (racer 0) or playerTwoName (racer 1), in network play only on the computer of the racer. eax = buffer with the name, edx = racer, returns 1
+askRacerName: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -24689,7 +24735,7 @@ loc_413954:
 	mov edx, [esp+52h]
 	sar edx, 10h
 	lea eax, 0[edx*8]
-	mov edi, byte_512E84
+	mov edi, racePlayerNames
 	add eax, edx
 	mov esi, ebp
 	add edi, eax
@@ -24750,7 +24796,7 @@ loc_4139FD:
 	jnz loc_4139EF
 	lea eax, 0[ecx*8]
 	add eax, ecx
-	mov ecx, byte_512E84
+	mov ecx, racePlayerNames
 	add ecx, eax
 	mov edi, ebp
 	mov esi, ecx
@@ -24822,7 +24868,7 @@ loc_413AC5:
 	mov ecx, [esp+52h] ; jumptable 0041392D case 1
 	sar ecx, 10h
 	lea eax, 0[ecx*8]
-	mov esi, byte_512E84
+	mov esi, racePlayerNames
 	add eax, ecx
 	mov edi, ebp
 	add esi, eax
@@ -24842,7 +24888,7 @@ loc_413ADF:
 
 loc_413AF7:
 	pop edi
-	mov ebx, dword [dword_5121F8]
+	mov ebx, dword [currentRaceType]
 	cmp ebx, 2
 	jnz loc_413BD1
 	test dx, dx
@@ -24880,7 +24926,7 @@ loc_413B44:
 	mov edx, [esp+52h]
 	sar edx, 10h
 	lea eax, 0[edx*8]
-	mov edi, byte_512E84
+	mov edi, racePlayerNames
 	add eax, edx
 	mov esi, ebp
 	add edi, eax
@@ -24917,9 +24963,10 @@ loc_413BD1:
 	inc eax
 	push eax
 	jmp loc_413B44
-;sub_413914 endp
+;askRacerName endp
 
-sub_413BF0: ;SUBROUTINE
+;Enters the race times of the players who finished (in network play only of the own car) into the best ten of the track for this number of laps, asks for their names and writes the record file. eax = race results, edx = number of racers, ebx = array that receives the place of each racer, returns 1 after a new record
+saveTotalTimeRecords: ;SUBROUTINE
 	push ecx
 	push ebp
 	sub esp, 18Ch
@@ -24943,7 +24990,7 @@ loc_413C30:
 	ret
 
 loc_413C40:
-	call sub_41A240
+	call hasPlayerFinished
 	cmp ax, 1
 	jnz loc_413C30
 	cmp byte [raceType], 3
@@ -25014,7 +25061,7 @@ loc_413D65:
 	mov edx, [esp+160h]
 	call getTrackIndex
 	cwde
-	call sub_41B040
+	call loadTrackRecords
 	mov edi, dword [lapCount]
 	cmp edi, 2
 	jnz loc_413E14
@@ -25145,7 +25192,7 @@ loc_413F53:
 	lea ebx, [esp+12Ch]
 	lea edx, [esp+104h]
 	mov eax, 0Ah
-	call sub_41B2D0
+	call createSortIndex
 	xor eax, eax
 
 loc_413F85:
@@ -25211,7 +25258,7 @@ loc_414041:
 	movsx edx, word [eax]
 	lea eax, [esp+154h]
 	lea esi, [esp+154h]
-	call sub_413914
+	call askRacerName
 	mov edx, [esp+182h]
 	lea edi, [esp+140h]
 	sar edx, 10h
@@ -25498,9 +25545,10 @@ loc_4143EE:
 	pop ebp
 	pop ecx
 	ret
-;sub_413BF0 endp
+;saveTotalTimeRecords endp
 
-sub_414400: ;SUBROUTINE
+;Writes the lap of a player as the best lap record of the track (car model, time in steps, driving style) and saves the record file, with its narration. Takes the name from askRacerName, which asks for it without network play, or from racePlayerNames when the race time of the player is among the 9 entries it compares. Does nothing for hidden cars that are not unlocked, slot cars and race type 3. eax = car records, bx = car number, cx = lap index, returns 0 when it did nothing, otherwise 1, also when saving failed
+saveBestLapRecord: ;SUBROUTINE
 	push ebp
 	sub esp, 148h
 	mov [esp+138h], eax
@@ -25553,7 +25601,7 @@ loc_41448B:
 	mov edx, esi
 	cwde
 	lea edi, [esp+104h]
-	call sub_41B040
+	call loadTrackRecords
 	push edi
 	mov eax, ecx
 	shr ecx, 2
@@ -25675,7 +25723,7 @@ loc_41465E:
 	lea esi, [esp+12Ch]
 	sar edx, 10h
 	lea edi, [esp+118h]
-	call sub_413914
+	call askRacerName
 
 loc_414691:
 	push edi
@@ -25727,7 +25775,7 @@ loc_414700:
 	mov edx, [esp+142h]
 	sar edx, 10h
 	lea eax, 0[edx*8]
-	mov esi, byte_512E84
+	mov esi, racePlayerNames
 	add eax, edx
 	lea edi, [esp+118h]
 	add esi, eax
@@ -25748,9 +25796,10 @@ loc_414726:
 	mov eax, 2F3h
 	call showMessageBox
 	jmp loc_4146E9
-;sub_414400 endp
+;saveBestLapRecord endp
 
-sub_414760: ;SUBROUTINE
+;Looks for a best lap record: compares the fastest lap of the players who finished, in network play only the one at this computer, with the best lap of the track. Not with pioneerCheat, slot cars and race type 3. eax = car records, edx = number of racers, ebx = address for the car number (word), ecx = address for the lap index (word), returns 1 when it equals or beats the record or there is none yet
+checkBestLapRecord: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -25782,7 +25831,7 @@ loc_4147A9:
 
 loc_4147BA:
 	mov eax, esi
-	call sub_41A240
+	call hasPlayerFinished
 	mov ebx, dword [playMode]
 	cmp ebx, 2
 	jl loc_41482F
@@ -25912,7 +25961,7 @@ loc_4148A2:
 	sar edx, 10h
 
 loc_4149C0:
-	call sub_41A040
+	call formatBestLap
 
 loc_4149C5:
 	mov ebx, eax
@@ -25931,7 +25980,7 @@ loc_4149C7:
 	call getTrackIndex
 	cwde
 	mov esi, ebp
-	call sub_41B040
+	call loadTrackRecords
 	push edi
 	mov eax, ecx
 	shr ecx, 2
@@ -26015,12 +26064,12 @@ loc_414AD9:
 	mov ebx, esp
 	mov eax, esi
 	xor edx, edx
-	call sub_41A040
+	call formatBestLap
 	mov ebx, esp
 	mov edx, 1
 	mov edi, eax
 	mov eax, esi
-	call sub_41A040
+	call formatBestLap
 	movsx edx, di
 	shl edx, 2
 	lea ebx, [esi+edx]
@@ -26041,7 +26090,7 @@ loc_414B2D:
 	mov ebx, esp
 	mov eax, esi
 	xor edx, edx
-	call sub_41A040
+	call formatBestLap
 	xor edi, edi
 	mov ebx, eax
 	mov [esp+88h], di
@@ -26073,16 +26122,16 @@ loc_414B88:
 	test eax, eax
 	jg loc_414A1F
 	jmp loc_414A2A
-;sub_414760 endp
+;checkBestLapRecord endp
 
-dword_414BD0: dd 0Dh
+carEmblemTextureX: dd 0Dh ;x position at which the emblem of each car is drawn into the title texture, by car model 0 to 0Bh
 	times 2 dd 4Ch
 	times 3 dd 0Ch
 	dd 0Bh
 	times 2 dd 36h
 	times 2 dd 0Eh
 	dd 47h
-off_414C00: dd aMac_2
+carArtNames: dd aMac_2 ;Name of the art file (.qfs in menuArtPath) of each car, by car model 0 to 0Bh
 	dd aFerr_0 ; "ferr"
 	dd aFerr_0 ; "ferr"
 	dd aGt90_0 ; "gt90"
@@ -26094,13 +26143,13 @@ off_414C00: dd aMac_2
 	dd aNazca_0 ; "nazca"
 	dd aItal_0 ; "ital"
 	dd aIsdera_0 ; "isdera"
-off_414C30: dd aEcon
+congratulationsShapes: dd aEcon ;Name of the picture "congratulations!" in victory.qfs by language
 	dd aGcon ; "gcon"
 	dd aFcon ; "fcon"
 	dd aScon ; "scon"
 	dd aIcon ; "icon"
 	dd aWcon ; "wcon"
-off_414C48: dd aMcf1_0
+winnerCarShapes: dd aMcf1_0 ;Name of the picture of each car in victory.qfs, by car model 0 to 0Eh
 	dd aFf50 ; "ff50"
 	dd aF355_0 ; "f355"
 	dd aFgt9 ; "fgt9"
@@ -26115,24 +26164,25 @@ off_414C48: dd aMcf1_0
 	dd aBbfs ; "bbfs"
 	dd aDayt ; "dayt"
 	dd aFzr2 ; "fzr2"
-dword_414C84: dd 41h
+carEmblemScreenY: dd 41h ;y position of the turning emblem on the winner screen, by car model 0 to 0Bh
 	times 2 dd 0
 	times 4 dd 3Ch
 	times 2 dd 0
 	times 2 dd 46h
 	dd 0
-dword_414CB4: times 7 dd 0
+carEmblemScreenX: times 7 dd 0 ;x position of the turning emblem on the winner screen, by car model, only 0 to 0Bh are used
 	times 2 dd 0FFFFFFF6h
 	times 6 dd 0
 
-sub_414CF0: ;SUBROUTINE
+;Returns the x position of the turning emblem of a car on the winner screen, ax = car model, 0 from model 0Ch on
+getCarEmblemX: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
 	sub esp, 30h
 	mov ecx, 0Ch
 	mov edi, esp
-	mov esi, dword_414CB4
+	mov esi, carEmblemScreenX
 	rep movsd
 	cmp ax, 0Ch
 	jge loc_414D1A
@@ -26153,16 +26203,17 @@ loc_414D1A:
 	pop esi
 	pop ecx
 	ret
-;sub_414CF0 endp
+;getCarEmblemX endp
 
-sub_414D30: ;SUBROUTINE
+;Returns the y position of the turning emblem of a car on the winner screen, ax = car model, 0 from model 0Ch on
+getCarEmblemY: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
 	sub esp, 30h
 	mov ecx, 0Ch
 	mov edi, esp
-	mov esi, dword_414C84
+	mov esi, carEmblemScreenY
 	rep movsd
 	cmp ax, 0Ch
 	jge loc_414D5A
@@ -26183,9 +26234,10 @@ loc_414D5A:
 	pop esi
 	pop ecx
 	ret
-;sub_414D30 endp
+;getCarEmblemY endp
 
-sub_414D70: ;SUBROUTINE
+;Reorders cars with the same number of tournament points, the best place is the last of the list: players go above computer cars, of two players the one placed better in the race goes above. eax = car records, edx = car numbers (words) in ascending order of points
+breakTournamentTies: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -26194,7 +26246,7 @@ sub_414D70: ;SUBROUTINE
 	sub esp, 10h
 	mov ecx, eax
 	mov ebx, edx
-	call sub_41A020
+	call getRacerCount
 	mov edx, 1
 	mov [esp+4], ax
 	sub eax, edx
@@ -26283,24 +26335,25 @@ loc_414E72:
 	pop ecx
 	pop ebx
 	ret
-;sub_414D70 endp
+;breakTournamentTies endp
 
-sub_414E80: ;SUBROUTINE
+;Sorts the cars by tournament points and starts the narration for a player who finished the race and is first, second or third of the eight (c12 to c20). eax = car records, edx = buffer that gets the car numbers (words), best last
+announceTournamentPlacings: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
 	push edi
 	mov esi, eax
 	mov ecx, edx
-	call sub_41A020
+	call getRacerCount
 	mov edx, dword [tournamentRecord]
 	cwde
 	mov ebx, ecx
 	add edx, 2B0h
-	call sub_41B470
+	call createSortIndexWords
 	mov edx, ecx
 	mov eax, esi
-	call sub_414D70
+	call breakTournamentTies
 	mov ax, [ecx+0Eh]
 	movsx edi, ax
 	imul ebx, edi, 684h
@@ -26410,16 +26463,17 @@ loc_414FCE:
 	pop ecx
 	pop ebx
 	ret
-;sub_414E80 endp
+;announceTournamentPlacings endp
 
-sub_414FF0: ;SUBROUTINE
+;Knockout summary: starts the narration for the player who finished the race first (c24, in split screen c25 and c26), only when that is localRacer. eax = car records, returns 1 then, otherwise 0
+announceKnockoutWin: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
 	push edi
 	sub esp, 4
 	mov edi, eax
-	call sub_41A020
+	call getRacerCount
 	mov [esp], ax
 	xor esi, esi
 	xor ebx, ebx
@@ -26498,16 +26552,17 @@ loc_415097:
 	pop ecx
 	pop ebx
 	ret
-;sub_414FF0 endp
+;announceKnockoutWin endp
 
-sub_4150B0: ;SUBROUTINE
+;Returns in ax the number of the car that is out of the knockout after this race: the last one in the order of the race, in network play the one behind as many cars as are still in. eax = car numbers (words) by position
+getKnockedOutCar: ;SUBROUTINE
 	push ecx
 	push edx
 	push esi
 	push edi
 	mov esi, dword [knockoutRecord]
 	mov edi, eax
-	call sub_41A020
+	call getRacerCount
 	mov ecx, dword [playMode]
 	xor edx, edx
 	cmp ecx, 2
@@ -26543,17 +26598,18 @@ loc_4150FA:
 	pop edx
 	pop ecx
 	ret
-;sub_4150B0 endp
+;getKnockedOutCar endp
 
-sub_415120: ;SUBROUTINE
+;Starts the narration for a player who finished the race but is out of the knockout (c27 to c29). eax = car records, edx = car numbers (words) by position
+announceKnockedOutPlayer: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
 	push edi
 	mov ecx, eax
-	call sub_41A020
+	call getRacerCount
 	mov eax, edx
-	call sub_4150B0
+	call getKnockedOutCar
 	movsx edx, ax
 	imul edx, 684h
 	add edx, ecx
@@ -26616,9 +26672,10 @@ loc_4151B5:
 	pop ecx
 	pop ebx
 	ret
-;sub_415120 endp
+;announceKnockedOutPlayer endp
 
-sub_4151D0: ;SUBROUTINE
+;Starts the narration for the players who finished and stay in the knockout (c30 to c33, after track index 6 c34 to c37). eax = car records, edx = car numbers (words) by position
+announceAdvancingPlayers: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -26627,7 +26684,7 @@ sub_4151D0: ;SUBROUTINE
 	sub esp, 8
 	mov ebp, eax
 	mov [esp], edx
-	call sub_41A020
+	call getRacerCount
 	mov ecx, dword [playMode]
 	mov [esp+4], ax
 	xor edx, edx
@@ -26830,9 +26887,10 @@ loc_4153A0:
 	pop ecx
 	pop ebx
 	ret
-;sub_4151D0 endp
+;announceAdvancingPlayers endp
 
-sub_4153E0: ;SUBROUTINE
+;Returns the index of the first car in the list that belongs to a player other than localRacer, there must be one. eax = car records, edx = car numbers (words) by position
+findOtherPlayerPlace: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -26872,9 +26930,10 @@ loc_415421:
 	pop ecx
 	pop ebx
 	ret
-;sub_4153E0 endp
+;findOtherPlayerPlace endp
 
-sub_415440: ;SUBROUTINE
+;Returns the index of the first car in the list that does not belong to a player, there must be one. eax = car records, edx = car numbers (words) by position
+findFirstComputerPlace: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ecx, eax
@@ -26894,9 +26953,10 @@ loc_415462:
 	pop ecx
 	pop ebx
 	ret
-;sub_415440 endp
+;findFirstComputerPlace endp
 
-sub_415470: ;SUBROUTINE
+;Disables the replay item of a result screen when byte_512ECC is 1, enables it otherwise. eax = menu item
+updateReplayItem: ;SUBROUTINE
 	mov dl, byte [byte_512ECC]
 	cmp dl, 1
 	jnz loc_41547F
@@ -26906,11 +26966,12 @@ sub_415470: ;SUBROUTINE
 loc_41547F:
 	and byte [eax+8], 0FEh
 	ret
-;sub_415470 endp
+;updateReplayItem endp
 
-sub_415490: ;SUBROUTINE
+;Disables the restart item of a result screen in a tournament, a knockout and a network race with two or more players, enables it otherwise. eax = menu item
+updateRestartItem: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_5121F8]
+	mov edx, dword [currentRaceType]
 	cmp edx, 1
 	jz loc_4154B3
 	cmp edx, 2
@@ -26929,9 +26990,10 @@ loc_4154B9:
 	and byte [eax+8], 0FEh
 	pop edx
 	ret
-;sub_415490 endp
+;updateRestartItem endp
 
-sub_4154C0: ;SUBROUTINE
+;When a player finished first against others, shows "congratulations!" with the picture and the emblem of the car and the narration c00 to c02, until a key is pressed or for 500h ticks. In network play only on the computer of the winner. eax = menu of the race summary, edx = car records, returns 1 when a player won
+showWinnerScreen: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -26941,7 +27003,7 @@ sub_4154C0: ;SUBROUTINE
 	mov [esp+0ACh], eax
 	mov ebx, edx
 	mov ecx, 1
-	mov esi, off_414C30
+	mov esi, congratulationsShapes
 	xor edx, edx
 	xor edi, edi
 	xor ebp, ebp
@@ -26957,11 +27019,11 @@ sub_4154C0: ;SUBROUTINE
 	xor edx, edx
 	mov ecx, 0Fh
 	lea edi, [esp+50h]
-	mov esi, off_414C48
+	mov esi, winnerCarShapes
 	mov [esp+0A8h], edx
 	mov [esp+0A4h], edx
 	rep movsd
-	call sub_41A020
+	call getRacerCount
 	mov edi, eax
 	cmp ax, 2
 	jl loc_415594
@@ -27015,13 +27077,13 @@ loc_4155E6:
 	jg loc_415819
 
 loc_4155F3:
-	mov eax, off_4D3DB8
+	mov eax, winnerMenu
 	xor edi, edi
 	mov edx, 1
 	mov dword [menuTexturesReady], edi
 	call openMenu
 	mov eax, ebx
-	call sub_4159E0
+	call loadResultTitle
 	mov eax, [esp+0B6h]
 	sar eax, 10h
 	imul eax, 684h
@@ -27075,7 +27137,7 @@ loc_4156B8:
 	mov ebx, edi
 	mov eax, [esp+eax*4+8Ch]
 	call drawMenuShape
-	call sub_415CC0
+	call drawTrackName
 	mov eax, dword [menuDrawBuffer]
 	mov eax, [eax+20h]
 	call drawShapeToScreen
@@ -27197,7 +27259,7 @@ loc_41587D:
 	call drawTurningTitle
 
 loc_415882:
-	call sub_4159C0
+	call freeResultTitleArt
 
 loc_415887:
 	mov eax, [esp+0B0h]
@@ -27226,10 +27288,10 @@ loc_4158B8:
 	mov edx, [esp+0B2h]
 	sar edx, 10h
 	mov eax, edx
-	call sub_414D30
+	call getCarEmblemY
 	mov ecx, eax
 	mov eax, edx
-	call sub_414CF0
+	call getCarEmblemX
 	mov ebx, eax
 	mov edx, esi
 	mov eax, 12h
@@ -27283,19 +27345,20 @@ loc_415992:
 	mov edx, [esp+0B2h]
 	sar edx, 10h
 	mov eax, edx
-	call sub_414D30
+	call getCarEmblemY
 	mov ecx, eax
 	mov eax, edx
-	call sub_414CF0
+	call getCarEmblemX
 	mov ebx, eax
 	xor edx, edx
 	mov eax, 12h
 	jmp loc_41587D
-;sub_4154C0 endp
+;showWinnerScreen endp
 
-sub_4159C0: ;SUBROUTINE
+;Frees the art file resultTitleArt of the turning picture of a result screen, if one is loaded
+freeResultTitleArt: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_4D4208]
+	mov edx, dword [resultTitleArt]
 	test edx, edx
 	jnz loc_4159CD
 	pop edx
@@ -27306,13 +27369,14 @@ loc_4159CD:
 	mov eax, edx
 	xor ecx, ecx
 	call freeMemory
-	mov dword [dword_4D4208], ecx
+	mov dword [resultTitleArt], ecx
 	pop ecx
 	pop edx
 	ret
-;sub_4159C0 endp
+;freeResultTitleArt endp
 
-sub_4159E0: ;SUBROUTINE
+;Puts the picture of a result screen that turns into the title texture. eax = car records, dx = 0 the Omega logo, 1 the emblem of the winning car (not for the hidden cars), 2 the emblem of the track, or the logo when byte_512ECC is 1
+loadResultTitle: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -27322,13 +27386,13 @@ sub_4159E0: ;SUBROUTINE
 	mov [esp+100h], eax
 	mov ecx, 0Ch
 	lea edi, [esp+0A0h]
-	mov esi, dword_414BD0
+	mov esi, carEmblemTextureX
 	rep movsd
 	mov ecx, 0Ch
 	lea edi, [esp+0D0h]
-	mov esi, off_414C00
+	mov esi, carArtNames
 	rep movsd
-	call sub_41A020
+	call getRacerCount
 	mov esi, eax
 	mov ah, byte [byte_512ECC]
 	xor ebp, ebp
@@ -27351,13 +27415,13 @@ loc_415A4B:
 	call setTitleShape
 
 loc_415A52:
-	mov ebx, dword [dword_4D4208]
+	mov ebx, dword [resultTitleArt]
 	test ebx, ebx
 	jz loc_415A6B
 	mov eax, ebx
 	xor esi, esi
 	call freeMemory
-	mov dword [dword_4D4208], esi
+	mov dword [resultTitleArt], esi
 
 loc_415A6B:
 	test ebp, ebp
@@ -27394,7 +27458,7 @@ loc_415AA4:
 	movsx ecx, ax
 	lea edx, [esp+50h]
 	mov eax, ecx
-	call sub_41B230
+	call getTrackRecordsArtName
 	lea eax, [esp+50h]
 	push eax
 	mov edx, dword [trackArtPath]
@@ -27408,13 +27472,13 @@ loc_415AA4:
 	mov eax, esp
 	call sub_488058
 	mov edx, aRec6 ; "rec6"
-	mov dword [dword_4D4208], eax
+	mov dword [resultTitleArt], eax
 	call findShape
 	push 19h
 	mov edx, eax
 	mov eax, ecx
 	xor ebx, ebx
-	call sub_419FD0
+	call getTrackTitleX
 	movsx ecx, ax
 	jmp loc_415A4B
 
@@ -27468,7 +27532,7 @@ loc_415B6A:
 	xor ebx, ebx
 	call sub_488058
 	mov edx, aCar6_0 ; "car6"
-	mov dword [dword_4D4208], eax
+	mov dword [resultTitleArt], eax
 	call findShape
 	push 0
 	mov edx, eax
@@ -27485,9 +27549,10 @@ loc_415BD7:
 	pop ecx
 	pop ebx
 	ret
-;sub_4159E0 endp
+;loadResultTitle endp
 
-sub_415BF0: ;SUBROUTINE
+;Sets the flags of the result screens back for the next race, so that records, points, knockout and announcements are handled again. Leaves tournamentNarrationPending alone
+resetResultScreenFlags: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -27495,14 +27560,14 @@ sub_415BF0: ;SUBROUTINE
 	mov ebx, 1
 	xor edx, edx
 	xor cl, cl
-	mov byte [byte_4D76C1], ah
-	mov byte [byte_4D76C2], ah
-	mov byte [byte_4D76C3], ah
-	mov byte [byte_4D76C4], ah
+	mov byte [bestLapCheckPending], ah
+	mov byte [tournamentPointsPending], ah
+	mov byte [knockoutResultPending], ah
+	mov byte [knockoutNarrationPending], ah
 	mov byte [byte_4D76C6], cl
-	mov byte [byte_4D76C0], ah
+	mov byte [raceSummaryPending], ah
 	mov word [word_4D4200], dx
-	mov word [word_4D4204], bx
+	mov word [personalStatsPending], bx
 	xor ch, ch
 	xor al, al
 	mov byte [byte_4D76C7], ch
@@ -27511,9 +27576,10 @@ sub_415BF0: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_415BF0 endp
+;resetResultScreenFlags endp
 
-sub_415C50: ;SUBROUTINE
+;Draws the numbers of a column, 1Ah lines apart, with a dot behind them except in French. eax = first number, dx = last number, bx = x, ecx = y of number 0
+drawNumberColumn: ;SUBROUTINE
 	push esi
 	push edi
 	sub esp, 58h
@@ -27561,9 +27627,10 @@ loc_415CBA:
 	pop edi
 	pop esi
 	ret
-;sub_415C50 endp
+;drawNumberColumn endp
 
-sub_415CC0: ;SUBROUTINE
+;Draws the name of the track of the race at 122, 190 on a result screen
+drawTrackName: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -27581,9 +27648,10 @@ sub_415CC0: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_415CC0 endp
+;drawTrackName endp
 
-sub_415D00: ;SUBROUTINE
+;Draws "1st", "2nd" and so on in the second column of the race summary, ax = position from 0
+drawRivalPosition: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -27604,14 +27672,15 @@ sub_415D00: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_415D00 endp
+;drawRivalPosition endp
 
-sub_415D40: ;SUBROUTINE
+;Draws the name of a car in the second column of the race summary, eax = car model
+drawRivalCarName: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	sub esp, 50h
-	call sub_41A3E0
+	call getResultCarName
 	push eax
 	push aS_4 ; "%s"
 	lea eax, [esp+8]
@@ -27635,16 +27704,17 @@ sub_415D40: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_415D40 endp
+;drawRivalCarName endp
 
-sub_415DA0: ;SUBROUTINE
+;Draws the name of a computer driver in the second column of the race summary, edx = car
+drawRivalDriverName: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
 	push edi
 	sub esp, 50h
 	mov eax, edx
-	call sub_41A170
+	call getOpponentName
 	mov edi, esp
 	mov esi, eax
 	push edi
@@ -27680,9 +27750,10 @@ loc_415DCB:
 	pop ecx
 	pop ebx
 	ret
-;sub_415DA0 endp
+;drawRivalDriverName endp
 
-sub_415E00: ;SUBROUTINE
+;Draws the name of a player in the second column of the race summary, eax = name
+drawRivalPlayerName: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -27704,9 +27775,10 @@ sub_415E00: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_415E00 endp
+;drawRivalPlayerName endp
 
-sub_415E40: ;SUBROUTINE
+;Draws the picture "back" of the loaded menu art over the whole screen
+drawResultBackground: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -27719,9 +27791,10 @@ sub_415E40: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_415E40 endp
+;drawResultBackground endp
 
-sub_415E60: ;SUBROUTINE
+;Runs the knockout summary, the screen after the last race of a knockout (menu number 10h): the cars by position, the first with "champion", the others with "eliminated", or "aborted" for a race that was left. On continue ends the knockout, and unlocks the eighth track when player one, in network play the player at this computer, finished first. eax = menu
+runKnockoutSummary: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -27744,19 +27817,19 @@ sub_415E60: ;SUBROUTINE
 	jz loc_415F26
 	cmp dword [playMode], 1
 	jg loc_415F37
-	mov word [word_4D3B26], 2DDh
+	mov word [knockoutStandingsNextText], 2DDh
 
 loc_415EC2:
 	push edi
 	mov eax, [ebp+14h]
 	xor ebx, ebx
 	xor edx, edx
-	call sub_415470
-	call sub_41A020
+	call updateReplayItem
+	call getRacerCount
 	mov [esp+4ED8h], ax
 	movsx edx, ax
 	lea eax, [esp+4]
-	call sub_41A570
+	call prepareRaceResults
 	cmp dword [playMode], 1
 	jg loc_415F42
 	xor edi, edi
@@ -27788,7 +27861,7 @@ loc_415F26:
 	ret
 
 loc_415F37:
-	mov word [word_4D3B26], 2DEh
+	mov word [knockoutStandingsNextText], 2DEh
 	jmp loc_415EC2
 
 loc_415F42:
@@ -27819,7 +27892,7 @@ loc_415F7D:
 	mov edx, 2
 	lea eax, [esp+4]
 	mov ecx, [esp+4EB8h]
-	call sub_4159E0
+	call loadResultTitle
 	test ecx, ecx
 	jnz loc_416323
 
@@ -27832,7 +27905,7 @@ loc_415FA9:
 	add edx, eax
 	mov [esp+4EBCh], edi
 	mov [esp+4ECCh], edx
-	mov dl, byte [byte_4D76C4]
+	mov dl, byte [knockoutNarrationPending]
 	mov [esp+4EC0h], edi
 	test dl, dl
 	jnz loc_41618A
@@ -27845,15 +27918,15 @@ loc_415FF1:
 
 loc_415FFA:
 	call beginMenuFrame
-	call sub_415E40
+	call drawResultBackground
 	xor eax, eax
 	mov edx, 400h
 	mov al, byte [menuLanguage]
 	xor ecx, ecx
 	xor ebx, ebx
-	mov eax, dword off_4D41D0[eax*4]
+	mov eax, dword knockoutSummaryTitleShapes[eax*4]
 	call drawMenuShape
-	call sub_415CC0
+	call drawTrackName
 	mov eax, 2D8h
 	mov edx, [esp+4ED6h]
 	call getTextY
@@ -27863,7 +27936,7 @@ loc_415FFA:
 	call getTextX
 	movsx ebx, ax
 	mov eax, 1
-	call sub_415C50
+	call drawNumberColumn
 	xor edx, edx
 	mov ebx, 1Ah
 	mov [esp+4ED0h], dx
@@ -27882,7 +27955,7 @@ loc_416069:
 	test byte [esp+edx+1F8h], 4
 	jz loc_416361
 	lea eax, [eax+eax*8]
-	add eax, byte_512E84
+	add eax, racePlayerNames
 	push eax
 	push aS_4 ; "%s"
 	lea eax, [esp+4E3Ch]
@@ -27942,14 +28015,14 @@ loc_41618A:
 	jl loc_415FF1
 	xor dh, dh
 	lea eax, [esp+4]
-	mov byte [byte_4D76C4], dh
+	mov byte [knockoutNarrationPending], dh
 	lea edx, [esp+4E9Ch]
 	xor esi, esi
-	call sub_415120
+	call announceKnockedOutPlayer
 	lea edx, [esp+4E9Ch]
 	lea eax, [esp+4]
 	mov [esp+4EC8h], esi
-	call sub_414FF0
+	call announceKnockoutWin
 	jmp loc_415FFA
 
 loc_4161DD:
@@ -27982,13 +28055,13 @@ loc_4161FA:
 
 loc_416257:
 	mov eax, 1
-	call sub_41A1A0
-	call sub_415BF0
+	call clearPlayerNames
+	call resetResultScreenFlags
 	xor bh, bh
 	xor esi, esi
 	mov edi, dword [knockoutRecord]
 	mov byte [raceType], bh
-	mov dword [dword_5121F8], esi
+	mov dword [currentRaceType], esi
 	test edi, edi
 	jz loc_41629A
 	mov eax, dword [trackFileNumber]
@@ -28014,10 +28087,10 @@ loc_4162CD:
 	cmp dx, 0Dh
 	jnz loc_4162F0
 	xor al, al
-	mov byte [byte_4D76C3], al
-	mov byte [byte_4D76C1], al
-	mov byte [byte_4D76C0], al
-	mov byte [byte_4D76C4], al
+	mov byte [knockoutResultPending], al
+	mov byte [bestLapCheckPending], al
+	mov byte [raceSummaryPending], al
+	mov byte [knockoutNarrationPending], al
 
 loc_4162F0:
 	cmp word [ebp+0Ah], 2
@@ -28044,7 +28117,7 @@ loc_416323:
 	xor edx, edx
 	mov esi, 1
 	call drawTurningTitle
-	call sub_4159C0
+	call freeResultTitleArt
 	xor eax, eax
 	mov dword [narrationStopRequested], esi
 	call updateNarration
@@ -28062,7 +28135,7 @@ loc_416361:
 	lea eax, [esp+4]
 	add eax, edx
 	lea edi, [esp+4E34h]
-	call sub_41A170
+	call getOpponentName
 	mov esi, eax
 	push edi
 
@@ -28159,9 +28232,10 @@ loc_4164A7:
 	mov dword [trackFileNumber], esi
 	mov byte [selectedTrack], cl
 	jmp loc_4162CD
-;sub_415E60 endp
+;runKnockoutSummary endp
 
-sub_4164C0: ;SUBROUTINE
+;Network knockout standings: tells the other computers whether this player quits or goes on and follows what they do. al = 1 only check, 3 quit, 4 go on to the next race (waits for the others). Returns in al 3 = the knockout is over for this player (quit, or connection lost), 4 = go on, with al = 1 only when this player is out of the knockout, 0 = nothing to do yet
+syncKnockoutDecision: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -28198,7 +28272,7 @@ loc_4164F6:
 	cmp word [connectionLost], 0
 	jnz loc_416532
 	mov edx, 1
-	mov word [word_51345C], dx
+	mov word [connectionLostMessageDue], dx
 	mov word [connectionLost], dx
 
 loc_416532:
@@ -28287,7 +28361,7 @@ loc_4165F5:
 	mov edx, 1
 
 loc_416625:
-	mov ecx, dword [dword_513408]
+	mov ecx, dword [networkPlayerCount]
 	sar ecx, 10h
 	cmp edx, ecx
 	jge loc_41676F
@@ -28311,7 +28385,7 @@ loc_416657:
 	mov ebx, eax
 
 loc_416674:
-	mov ecx, dword [dword_513408]
+	mov ecx, dword [networkPlayerCount]
 	sar ecx, 10h
 	cmp edx, ecx
 	jge loc_4166D5
@@ -28320,7 +28394,7 @@ loc_416674:
 	jmp loc_416674
 
 loc_41668E:
-	mov di, word [dword_513428+2]
+	mov di, word [netMenuChoicesChanged+2]
 	cmp bx, di
 	jz loc_416532
 	cmp di, 1
@@ -28328,7 +28402,7 @@ loc_41668E:
 	jmp loc_4165BB
 
 loc_4166AD:
-	mov bx, word [dword_513428+2]
+	mov bx, word [netMenuChoicesChanged+2]
 	cmp bx, 16h
 	jz loc_416532
 	cmp bx, 2
@@ -28413,11 +28487,11 @@ loc_41676F:
 	mov ebx, eax
 
 loc_416786:
-	mov ecx, dword [dword_513408]
+	mov ecx, dword [networkPlayerCount]
 	sar ecx, 10h
 	cmp edx, ecx
 	jge loc_4167A6
-	cmp bx, word (dword_513436+2)[eax]
+	cmp bx, word (playerMeetingPoints+2)[eax]
 	jz loc_41670A
 	inc edx
 	add eax, 2
@@ -28438,7 +28512,7 @@ loc_4167B1:
 	ret
 
 loc_4167BC:
-	mov ax, word [dword_513428+2]
+	mov ax, word [netMenuChoicesChanged+2]
 	cmp ax, 1
 	jnz loc_416839
 
@@ -28449,7 +28523,7 @@ loc_4167C8:
 loc_4167D3:
 	mov eax, 308h
 	call showMessageBox
-	mov si, word [dword_513428+2]
+	mov si, word [netMenuChoicesChanged+2]
 	cmp si, 2
 	jnz loc_416805
 	mov al, 3
@@ -28483,7 +28557,7 @@ loc_416839:
 	jz loc_4167C8
 
 loc_41683F:
-	cmp word [dword_513428+2], 16h
+	cmp word [netMenuChoicesChanged+2], 16h
 	jnz loc_4167B1
 	mov al, 3
 	add esp, 14h
@@ -28500,7 +28574,7 @@ loc_416858:
 	cmp word [eax+edx*2], 0
 	jz loc_4167D3
 	jmp loc_41683F
-;sub_4164C0 endp
+;syncKnockoutDecision endp
 
 off_416870: dd loc_416997
 	dd loc_416C3A ; jump table for switch statement
@@ -28508,7 +28582,8 @@ off_416870: dd loc_416997
 	dd loc_416BFF
 	dd loc_416BFF
 
-sub_416884: ;SUBROUTINE
+;Runs the knockout standings, the screen after each race of a knockout but the last (menu number 0Fh): the cars by position with "advance", "eliminated" or "aborted". Quit asks first and ends the knockout. eax = menu
+runKnockoutStandings: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -28540,11 +28615,11 @@ sub_416884: ;SUBROUTINE
 	ret
 
 loc_4168EA:
-	call sub_41A020
+	call getRacerCount
 	mov [esp+4F04h], ax
 	movsx edx, ax
 	mov eax, esp
-	call sub_41A570
+	call prepareRaceResults
 	xor eax, eax
 
 loc_416903:
@@ -28582,9 +28657,9 @@ loc_41696C:
 	mov eax, [ebp+14h]
 	xor ebx, ebx
 	xor edx, edx
-	call sub_415470
+	call updateReplayItem
 	lea eax, [esp+4EB4h]
-	call sub_4150B0
+	call getKnockedOutCar
 	mov edx, dword [playMode]
 	cmp edx, 4 ; switch 5 cases
 	ja loc_416997 ; jumptable 00416990 default case
@@ -28597,7 +28672,7 @@ loc_416997:
 	jnz loc_416CA1
 
 loc_4169A6:
-	mov word [word_4D3B26], 2DDh
+	mov word [knockoutStandingsNextText], 2DDh
 
 loc_4169AF:
 	mov edx, 2
@@ -28606,7 +28681,7 @@ loc_4169AF:
 	mov dword [menuTexturesReady], ecx
 	call openMenu
 	lea eax, [esp+4]
-	call sub_4159E0
+	call loadResultTitle
 	cmp dword [playMode], 1
 	jle loc_416CCD
 	xor eax, eax
@@ -28629,7 +28704,7 @@ loc_416A04:
 	call getTicksSinceLastCall
 	mov edx, [esp+4EECh]
 	mov ecx, [esp+4F00h]
-	mov bh, byte [byte_4D76C4]
+	mov bh, byte [knockoutNarrationPending]
 	add edx, eax
 	mov eax, 1
 	mov [esp+4EECh], edx
@@ -28647,15 +28722,15 @@ loc_416A5B:
 
 loc_416A64:
 	call beginMenuFrame
-	call sub_415E40
+	call drawResultBackground
 	xor eax, eax
 	mov edx, 400h
 	mov al, byte [menuLanguage]
 	xor ecx, ecx
 	xor ebx, ebx
-	mov eax, dword off_4D41B8[eax*4]
+	mov eax, dword knockoutStandingsTitleShapes[eax*4]
 	call drawMenuShape
-	call sub_415CC0
+	call drawTrackName
 	mov eax, 2D8h
 	mov edx, [esp+4F06h]
 	call getTextY
@@ -28666,7 +28741,7 @@ loc_416A64:
 	movsx ebx, ax
 	mov eax, 1
 	mov esi, 1Ah
-	call sub_415C50
+	call drawNumberColumn
 	xor ecx, ecx
 	mov [esp+4EF8h], esi
 	mov [esp+4F0Ch], cx
@@ -28684,7 +28759,7 @@ loc_416AD3:
 	test byte [esp+eax+1F8h], 4
 	jz loc_416EFF
 	lea edx, [edx+edx*8]
-	add edx, byte_512E84
+	add edx, racePlayerNames
 	push edx
 	push aS_4 ; "%s"
 	lea eax, [esp+4E3Ch]
@@ -28749,11 +28824,11 @@ loc_416BFF:
 	imul eax, 684h
 	cmp dword [esp+eax+284h], 1
 	jnz loc_416C2C
-	mov word [word_4D3B26], 2DEh
+	mov word [knockoutStandingsNextText], 2DEh
 	jmp loc_4169AF
 
 loc_416C2C:
-	mov word [word_4D3B26], 2DCh
+	mov word [knockoutStandingsNextText], 2DCh
 	jmp loc_4169AF
 
 loc_416C3A:
@@ -28763,7 +28838,7 @@ loc_416C3A:
 	jnz loc_416C5B
 
 loc_416C4D:
-	mov word [word_4D3B26], 2DDh
+	mov word [knockoutStandingsNextText], 2DDh
 	jmp loc_416997 ; jumptable 00416990 default case
 
 loc_416C5B:
@@ -28777,11 +28852,11 @@ loc_416C65:
 	imul edx, 684h
 	test byte [esp+edx+1F8h], 4
 	jz loc_416997 ; jumptable 00416990 default case
-	mov word [word_4D3B26], 2DDh
+	mov word [knockoutStandingsNextText], 2DDh
 	jmp loc_416997 ; jumptable 00416990 default case
 
 loc_416C93:
-	mov word [word_4D3B26], 2DCh
+	mov word [knockoutStandingsNextText], 2DCh
 	jmp loc_416997 ; jumptable 00416990 default case
 
 loc_416CA1:
@@ -28790,7 +28865,7 @@ loc_416CA1:
 	imul eax, 684h
 	cmp dword [esp+eax+284h], 1
 	jz loc_4169A6
-	mov word [word_4D3B26], 2DCh
+	mov word [knockoutStandingsNextText], 2DCh
 	jmp loc_4169AF
 
 loc_416CCD:
@@ -28809,11 +28884,11 @@ loc_416CE2:
 	xor cl, cl
 	mov [esp+4EF4h], eax
 	lea eax, [esp+4]
-	mov byte [byte_4D76C4], cl
-	call sub_415120
+	mov byte [knockoutNarrationPending], cl
+	call announceKnockedOutPlayer
 	lea edx, [esp+4EB4h]
 	lea eax, [esp+4]
-	call sub_4151D0
+	call announceAdvancingPlayers
 	jmp loc_416A64
 
 loc_416D2F:
@@ -28828,10 +28903,10 @@ loc_416D4C:
 	call selectMenuItemUnderMouse
 	call pollMenuKey
 	mov edi, eax
-	cmp byte [byte_51345E], 0
+	cmp byte [networkSession], 0
 	jz loc_416D75
 	mov eax, 1
-	call sub_4164C0
+	call syncKnockoutDecision
 	cmp al, 3
 	jnb loc_4170C4
 
@@ -28853,7 +28928,7 @@ loc_416D75:
 
 loc_416DC3:
 	xor eax, eax
-	call sub_41A1A0
+	call clearPlayerNames
 	cmp byte [gameType], 1
 	jnz loc_416E4F
 	cmp dword [playerCount], 1
@@ -28871,8 +28946,8 @@ loc_416DC3:
 	mov eax, playerOneName
 	call strncpy_
 	mov ebx, 9
-	mov edx, byte_512E8D
-	mov eax, byte_512E84
+	mov edx, racePlayerTwoName
+	mov eax, racePlayerNames
 	call strncpy_
 	mov eax, dword [raceResults]
 	mov edx, [eax+8FCh]
@@ -28884,10 +28959,10 @@ loc_416DC3:
 	mov word [word_4D4202], ax
 
 loc_416E4F:
-	cmp byte [byte_51345E], 0
+	cmp byte [networkSession], 0
 	jz loc_416E9E
 	mov eax, 4
-	call sub_4164C0
+	call syncKnockoutDecision
 	cmp al, 3
 	jnz loc_416E9E
 	mov edx, 1
@@ -28903,11 +28978,11 @@ loc_416E4F:
 loc_416E8F:
 	xor eax, eax
 	xor bl, bl
-	mov dword [dword_5121F8], eax
+	mov dword [currentRaceType], eax
 	mov byte [raceType], bl
 
 loc_416E9E:
-	call sub_415BF0
+	call resetResultScreenFlags
 
 loc_416EA3:
 	cmp word [ebp+0Ah], 1
@@ -28915,10 +28990,10 @@ loc_416EA3:
 	cmp di, 0Dh
 	jnz loc_416ECA
 	xor bh, bh
-	mov byte [byte_4D76C1], bh
-	mov byte [byte_4D76C3], bh
-	mov byte [byte_4D76C4], bh
-	mov byte [byte_4D76C0], bh
+	mov byte [bestLapCheckPending], bh
+	mov byte [knockoutResultPending], bh
+	mov byte [knockoutNarrationPending], bh
+	mov byte [raceSummaryPending], bh
 
 loc_416ECA:
 	cmp word [ebp+0Ah], 2
@@ -28943,7 +29018,7 @@ loc_416EFF:
 	lea edx, [esp+4]
 	add eax, edx
 	lea edi, [esp+4E34h]
-	call sub_41A170
+	call getOpponentName
 	mov esi, eax
 	push edi
 
@@ -29080,8 +29155,8 @@ loc_4170DC:
 	xor ah, ah
 	xor edi, edi
 	mov byte [raceType], ah
-	mov dword [dword_5121F8], edi
-	call sub_415BF0
+	mov dword [currentRaceType], edi
+	call resetResultScreenFlags
 	mov eax, ebp
 	mov word [ebp+0Ah], 3
 	call handleMenuKey
@@ -29091,7 +29166,7 @@ loc_4170DC:
 loc_41710F:
 	cmp al, 4
 	jnz loc_416D75
-	call sub_415BF0
+	call resetResultScreenFlags
 	mov edx, 0Dh
 	mov eax, ebp
 	mov word [ebp+0Ah], 0
@@ -29125,11 +29200,11 @@ loc_417163:
 	cmp ax, 1
 	jnz loc_4171E5
 	mov eax, 1
-	call sub_41A1A0
-	cmp byte [byte_51345E], 0
+	call clearPlayerNames
+	cmp byte [networkSession], 0
 	jz loc_4171B5
 	mov eax, 3
-	call sub_4164C0
+	call syncKnockoutDecision
 
 loc_4171B5:
 	cmp dword [knockoutRecord], 0
@@ -29142,8 +29217,8 @@ loc_4171CB:
 	xor dl, dl
 	xor ebx, ebx
 	mov byte [raceType], dl
-	mov dword [dword_5121F8], ebx
-	call sub_415BF0
+	mov dword [currentRaceType], ebx
+	call resetResultScreenFlags
 	jmp loc_416EE9
 
 loc_4171E5:
@@ -29158,7 +29233,7 @@ loc_4171F2:
 	xor edx, edx
 	mov edi, 1
 	call drawTurningTitle
-	call sub_4159C0
+	call freeResultTitleArt
 	xor eax, eax
 	mov dword [narrationStopRequested], edi
 	call updateNarration
@@ -29171,9 +29246,10 @@ loc_4171F2:
 	pop ecx
 	pop ebx
 	ret
-;sub_416884 endp
+;runKnockoutStandings endp
 
-sub_417230: ;SUBROUTINE
+;Runs the tournament summary (menu number 6): the champion and the cars by points. On continue ends the tournament and unlocks hidden cars when player one, in network play the player at this computer, finished the last race: all three for the first place, two for the second, one for the third. eax = menu
+runTournamentSummary: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -29196,18 +29272,18 @@ sub_417230: ;SUBROUTINE
 	jz loc_4172D8
 	cmp dword [playMode], 1
 	jg loc_4172E9
-	mov word [word_4D3B96], 2C1h
+	mov word [tournamentSummaryNextText], 2C1h
 
 loc_41728A:
 	mov eax, [ebp+14h]
 	xor ebx, ebx
 	xor edx, edx
-	call sub_415470
-	call sub_41A020
+	call updateReplayItem
+	call getRacerCount
 	mov [esp+4ECCh], ax
 	movsx edx, ax
 	mov eax, esp
-	call sub_41A570
+	call prepareRaceResults
 	xor eax, eax
 
 loc_4172AF:
@@ -29233,7 +29309,7 @@ loc_4172D8:
 	ret
 
 loc_4172E9:
-	mov word [word_4D3B96], 2CEh
+	mov word [tournamentSummaryNextText], 2CEh
 	jmp loc_41728A
 
 loc_4172F4:
@@ -29242,10 +29318,10 @@ loc_4172F4:
 	mov edx, dword [tournamentRecord]
 	mov eax, ecx
 	add edx, 2B0h
-	call sub_41B470
+	call createSortIndexWords
 	lea edx, [esp+4E84h]
 	lea eax, [esp+4]
-	call sub_414D70
+	call breakTournamentTies
 	cmp dword [playMode], 1
 	jg loc_417753
 	xor edi, edi
@@ -29259,7 +29335,7 @@ loc_417336:
 	mov edx, 2
 	lea eax, [esp+4]
 	mov ecx, [esp+4EB4h]
-	call sub_4159E0
+	call loadResultTitle
 	test ecx, ecx
 	jnz loc_417727
 	mov eax, [esp+4ED0h]
@@ -29275,7 +29351,7 @@ loc_417371:
 	add edx, eax
 	mov [esp+4EBCh], esi
 	mov [esp+4ED4h], edx
-	mov dl, byte [byte_4D76C5]
+	mov dl, byte [tournamentNarrationPending]
 	mov [esp+4EB8h], esi
 	test dl, dl
 	jnz loc_417766
@@ -29288,17 +29364,17 @@ loc_4173B9:
 
 loc_4173C2:
 	call beginMenuFrame
-	call sub_415E40
+	call drawResultBackground
 	mov edx, 400h
 	xor eax, eax
 	mov esi, [esp+4ECEh]
 	mov al, byte [menuLanguage]
 	xor ecx, ecx
 	xor ebx, ebx
-	mov eax, dword off_4D41A0[eax*4]
+	mov eax, dword tournamentSummaryTitleShapes[eax*4]
 	sar esi, 10h
 	call drawMenuShape
-	call sub_415CC0
+	call drawTrackName
 	mov eax, [esp+esi*2+4E80h]
 	sar eax, 10h
 	imul eax, 684h
@@ -29327,7 +29403,7 @@ loc_4173C2:
 	mov eax, edi
 
 loc_41746E:
-	call sub_415C50
+	call drawNumberColumn
 	mov edi, [esp+4ECCh]
 	test di, di
 	jl loc_41759B
@@ -29344,7 +29420,7 @@ loc_417492:
 	test byte [esp+eax+1F8h], 4
 	jz loc_417820
 	lea eax, [edx+edx*8]
-	add eax, byte_512E84
+	add eax, racePlayerNames
 	push eax
 	push aS_4 ; "%s"
 	lea eax, [esp+4E3Ch]
@@ -29452,12 +29528,12 @@ loc_417610:
 	mov word [ebp+0Ah], 0
 
 loc_41765F:
-	call sub_415BF0
+	call resetResultScreenFlags
 	call endTournament
 	mov eax, [esp+4EC6h]
 	mov cl, 1
 	sar eax, 10h
-	mov byte [byte_4D76C5], cl
+	mov byte [tournamentNarrationPending], cl
 	imul ecx, eax, 684h
 	cmp dword [esp+ecx+284h], 2
 	jnz loc_4176B9
@@ -29475,7 +29551,7 @@ loc_41765F:
 loc_4176B9:
 	xor edi, edi
 	xor ch, ch
-	mov dword [dword_5121F8], edi
+	mov dword [currentRaceType], edi
 	mov byte [raceType], ch
 
 loc_4176C9:
@@ -29484,9 +29560,9 @@ loc_4176C9:
 	cmp dx, 0Dh
 	jnz loc_4176E7
 	xor al, al
-	mov byte [byte_4D76C1], al
-	mov byte [byte_4D76C2], al
-	mov byte [byte_4D76C0], al
+	mov byte [bestLapCheckPending], al
+	mov byte [tournamentPointsPending], al
+	mov byte [raceSummaryPending], al
 
 loc_4176E7:
 	cmp word [ebp+0Ah], 2
@@ -29514,7 +29590,7 @@ loc_417727:
 	xor ecx, ecx
 	xor edx, edx
 	call drawTurningTitle
-	call sub_4159C0
+	call freeResultTitleArt
 	mov eax, [esp+4EB4h]
 	pop edi
 	add esp, 4ED4h
@@ -29538,10 +29614,10 @@ loc_417766:
 	lea eax, [esp+4]
 	xor dh, dh
 	xor esi, esi
-	mov byte [byte_4D76C5], dh
+	mov byte [tournamentNarrationPending], dh
 	lea edx, [esp+4E84h]
 	mov [esp+4EC4h], esi
-	call sub_414E80
+	call announceTournamentPlacings
 	jmp loc_4173C2
 
 loc_4177A9:
@@ -29579,7 +29655,7 @@ loc_4177CF:
 loc_417820:
 	lea edx, [esp+4]
 	add eax, edx
-	call sub_41A170
+	call getOpponentName
 	push eax
 	push aS_4 ; "%s"
 	lea eax, [esp+4E3Ch]
@@ -29625,14 +29701,15 @@ loc_4178A2:
 loc_4178CD:
 	xor bh, bh
 	mov ecx, 2
-	mov byte [byte_4D76C2], bh
-	mov byte [byte_4D76C1], bh
-	mov byte [byte_4D76C0], bh
+	mov byte [tournamentPointsPending], bh
+	mov byte [bestLapCheckPending], bh
+	mov byte [raceSummaryPending], bh
 	mov dword [raceKind], ecx
 	jmp loc_417708
-;sub_417230 endp
+;runTournamentSummary endp
 
-sub_417900: ;SUBROUTINE
+;Runs the tournament standings (menu number 5): the cars by points, the leader first. eax = menu
+runTournamentStandings: ;SUBROUTINE
 	push edx
 	push esi
 	push ebp
@@ -29652,7 +29729,7 @@ sub_417900: ;SUBROUTINE
 	jg loc_4179F1
 	cmp dword [playMode], 1
 	jle loc_4179FF
-	mov word [word_4D3C02], 2C2h
+	mov word [tournamentStandingsNextText], 2C2h
 
 loc_417963:
 	push edi
@@ -29661,21 +29738,21 @@ loc_417963:
 	mov eax, [ebp+14h]
 	xor ebx, ebx
 	xor edx, edx
-	call sub_415470
-	call sub_41A020
+	call updateReplayItem
+	call getRacerCount
 	mov [esp+4ED0h], ax
 	movsx ecx, ax
 	lea eax, [esp+0Ch]
 	mov edx, ecx
 	lea ebx, [esp+4EA4h]
-	call sub_41A570
+	call prepareRaceResults
 	mov edx, dword [tournamentRecord]
 	mov eax, ecx
 	add edx, 2B0h
-	call sub_41B470
+	call createSortIndexWords
 	lea edx, [esp+4EA4h]
 	lea eax, [esp+0Ch]
-	call sub_414D70
+	call breakTournamentTies
 	xor eax, eax
 
 loc_4179B9:
@@ -29699,11 +29776,11 @@ loc_4179E2:
 	ret
 
 loc_4179F1:
-	mov word [word_4D3C02], 2C0h
+	mov word [tournamentStandingsNextText], 2C0h
 	jmp loc_417963
 
 loc_4179FF:
-	mov word [word_4D3C02], 2C1h
+	mov word [tournamentStandingsNextText], 2C1h
 	jmp loc_417963
 
 loc_417A0D:
@@ -29713,7 +29790,7 @@ loc_417A0D:
 	mov edx, 2
 	call openMenu
 	lea eax, [esp+0Ch]
-	call sub_4159E0
+	call loadResultTitle
 	cmp dword [esp+4EC8h], 0
 	jnz loc_417D3D
 	mov eax, [esp+4ED0h]
@@ -29730,15 +29807,15 @@ loc_417A46:
 	xor ecx, ecx
 	mov [esp+4ECCh], eax
 	call beginMenuFrame
-	call sub_415E40
+	call drawResultBackground
 	xor eax, eax
 	mov [esp+4EC4h], ebx
 	mov al, byte [menuLanguage]
 	mov [esp+4EC0h], ebx
 	xor ebx, ebx
-	mov eax, dword off_4D4188[eax*4]
+	mov eax, dword tournamentStandingsTitleShapes[eax*4]
 	call drawMenuShape
-	call sub_415CC0
+	call drawTrackName
 	mov eax, 2BDh
 	mov edx, [esp+4ECEh]
 	call getTextY
@@ -29749,7 +29826,7 @@ loc_417A46:
 	movsx ebx, ax
 	mov eax, 1
 	mov edi, [esp+4ED4h]
-	call sub_415C50
+	call drawNumberColumn
 	test di, di
 	jl loc_417BF3
 	imul esi, edi, 1Ah
@@ -29765,7 +29842,7 @@ loc_417AE9:
 	test byte [esp+eax+200h], 4
 	jz loc_417D69
 	lea edx, [edx+edx*8]
-	add edx, byte_512E84
+	add edx, racePlayerNames
 	push edx
 	push aS_4 ; "%s"
 	lea eax, [esp+4E44h]
@@ -29871,9 +29948,9 @@ loc_417C55:
 	mov word [ebp+0Ah], 0
 
 loc_417CB7:
-	call sub_415BF0
+	call resetResultScreenFlags
 	lea eax, [esp+4EA4h]
-	call sub_41A530
+	call setResultPositions
 
 loc_417CC8:
 	cmp word [ebp+0Ah], 1
@@ -29881,9 +29958,9 @@ loc_417CC8:
 	cmp dx, 0Dh
 	jnz loc_417CE9
 	xor ah, ah
-	mov byte [byte_4D76C1], ah
-	mov byte [byte_4D76C2], ah
-	mov byte [byte_4D76C0], ah
+	mov byte [bestLapCheckPending], ah
+	mov byte [tournamentPointsPending], ah
+	mov byte [raceSummaryPending], ah
 
 loc_417CE9:
 	cmp word [ebp+0Ah], 2
@@ -29897,9 +29974,9 @@ loc_417CE9:
 
 loc_417D0A:
 	xor cl, cl
-	mov byte [byte_4D76C1], cl
-	mov byte [byte_4D76C2], cl
-	mov byte [byte_4D76C0], cl
+	mov byte [bestLapCheckPending], cl
+	mov byte [tournamentPointsPending], cl
+	mov byte [raceSummaryPending], cl
 
 loc_417D1E:
 	movsx edx, dx
@@ -29917,7 +29994,7 @@ loc_417D3D:
 	xor ecx, ecx
 	xor edx, edx
 	call drawTurningTitle
-	call sub_4159C0
+	call freeResultTitleArt
 	mov eax, [esp+4EC8h]
 	pop ebx
 	pop ecx
@@ -29931,7 +30008,7 @@ loc_417D3D:
 loc_417D69:
 	lea edx, [esp+0Ch]
 	add eax, edx
-	call sub_41A170
+	call getOpponentName
 	push eax
 	push aS_4 ; "%s"
 	lea eax, [esp+4E44h]
@@ -29951,7 +30028,7 @@ loc_417D91:
 loc_417DAB:
 	mov dword [raceKind], 2
 	jmp loc_417D0A
-;sub_417900 endp
+;runTournamentStandings endp
 
 off_417DC0: dd loc_417F8B
 	dd loc_418322 ; jump table for switch statement
@@ -29959,7 +30036,8 @@ off_417DC0: dd loc_417F8B
 	dd loc_41827F
 	dd loc_4182A2
 
-sub_417DD4: ;SUBROUTINE
+;Runs the lap times screen (menu number 4): the laps of one player, next to them those of another player when there are two or more; with more than two the left and right keys change that one. Checks for a best lap record the first time. eax = menu
+runLapTimes: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -30001,26 +30079,26 @@ loc_417E5F:
 	or byte [eax+8], 1
 
 loc_417E6F:
-	mov edx, dword [dword_5121F8]
+	mov edx, dword [currentRaceType]
 	cmp edx, 1
 	jnz loc_417F0F
 
 loc_417E7E:
-	mov word [word_4D3C6E], 2ACh
+	mov word [lapTimesNextText], 2ACh
 
 loc_417E87:
-	call sub_41A210
+	call getLapResultsShift
 	mov edi, eax
-	call sub_41A020
+	call getRacerCount
 	mov [esp+4F58h], ax
-	cmp dword [dword_4D21AC], 0
+	cmp dword [menuMusicStarted], 0
 	jz loc_417F3D
 
 loc_417EA8:
 	mov edx, [esp+4F56h]
 	mov eax, esp
 	sar edx, 10h
-	call sub_41A570
+	call prepareRaceResults
 	xor eax, eax
 
 loc_417EBB:
@@ -30059,11 +30137,11 @@ loc_417F0F:
 	jz loc_417E7E
 	cmp dword [playMode], 1
 	jle loc_417F2F
-	mov word [word_4D3C6E], 2AEh
+	mov word [lapTimesNextText], 2AEh
 	jmp loc_417E87
 
 loc_417F2F:
-	mov word [word_4D3C6E], 2ADh
+	mov word [lapTimesNextText], 2ADh
 	jmp loc_417E87
 
 loc_417F3D:
@@ -30071,10 +30149,10 @@ loc_417F3D:
 	jz loc_417EA8
 	mov edx, dword [menuMusicVolume]
 	mov eax, dword [trackFileNumber]
-	call sub_476750
+	call startMenuMusic
 	mov edx, 1
 	mov eax, 64h
-	mov dword [dword_4D21AC], edx
+	mov dword [menuMusicStarted], edx
 	mov edx, dword [menuMusicVolume]
 	call fadeStreamVolume
 	jmp loc_417EA8
@@ -30091,35 +30169,35 @@ loc_417F8B:
 	call getTrackIndex
 	cwde
 	mov ecx, [esp+4F28h]
-	call sub_41AEF0
+	call formatLapRecord
 	mov [esp+4F34h], eax
 	cmp cx, 1
 	jnz loc_417FE5
-	cmp byte [byte_4D76C1], 1
+	cmp byte [bestLapCheckPending], 1
 	jnz loc_417FE5
 	mov edx, [esp+4F56h]
 	lea ecx, [esp+4F2Ch]
 	lea ebx, [esp+4F5Ch]
 	mov eax, esp
 	sar edx, 10h
-	call sub_414760
+	call checkBestLapRecord
 	mov [esp+4F04h], eax
 
 loc_417FE5:
 	mov eax, [ebp+18h]
 	mov edx, [esp+4F2Eh]
-	call sub_415490
+	call updateRestartItem
 	movsx ebx, si
 	sar edx, 10h
 	mov eax, [ebp+14h]
-	call sub_415470
+	call updateReplayItem
 	mov eax, ebp
 	xor ebx, ebx
 	xor edx, edx
 	mov dword [menuTexturesReady], ebx
 	call openMenu
 	mov eax, esp
-	call sub_4159E0
+	call loadResultTitle
 	cmp dword [esp+4EECh], 0
 	jnz loc_418B67
 	mov eax, [esp+4F58h]
@@ -30136,22 +30214,22 @@ loc_418037:
 	xor ebx, ebx
 	mov [esp+4F60h], eax
 	call beginMenuFrame
-	call sub_415E40
+	call drawResultBackground
 	xor eax, eax
 	mov [esp+4EF4h], edx
 	mov al, byte [menuLanguage]
 	mov [esp+4EFCh], edx
 	mov edx, 400h
-	mov eax, dword off_4D41E8[eax*4]
+	mov eax, dword timeKeeperShapes[eax*4]
 	call drawMenuShape
 	xor eax, eax
 	mov edx, 400h
 	mov al, byte [menuLanguage]
 	xor ecx, ecx
 	xor ebx, ebx
-	mov eax, dword off_4D4170[eax*4]
+	mov eax, dword lapTimesTitleShapes[eax*4]
 	call drawMenuShape
-	call sub_415CC0
+	call drawTrackName
 	mov eax, 2B5h
 	call getTextY
 	movsx ebx, ax
@@ -30195,11 +30273,11 @@ loc_41810E:
 	movsx ecx, ax
 	mov eax, 2B6h
 	call getTextX
-	mov edx, dword [dword_5121F8+2]
+	mov edx, dword [currentRaceType+2]
 	movsx ebx, ax
 	mov eax, 1
 	sar edx, 10h
-	call sub_415C50
+	call drawNumberColumn
 	mov eax, [esp+4F2Eh]
 	sar eax, 10h
 	imul edx, eax, 684h
@@ -30208,7 +30286,7 @@ loc_41810E:
 	lea ebx, [esp+4E30h]
 	mov edx, eax
 	mov eax, esp
-	call sub_41A040
+	call formatBestLap
 	mov [esp+4F38h], ax
 	inc eax
 	imul eax, 1Ah
@@ -30231,7 +30309,7 @@ loc_4181C9:
 	add eax, edx
 	lea edx, [esp+4E30h]
 	mov eax, [esp+eax+238h]
-	call sub_41B150
+	call formatTime
 	mov eax, [esp+4F36h]
 	sar eax, 10h
 	cmp ecx, eax
@@ -30265,7 +30343,7 @@ loc_41827F:
 	lea edx, [esp+4ED0h]
 	mov [esp+4F30h], ax
 	mov eax, esp
-	call sub_4153E0
+	call findOtherPlayerPlace
 	mov esi, eax
 	jmp loc_417F8B ; jumptable 00417F84 default case
 
@@ -30322,7 +30400,7 @@ loc_418322:
 loc_418357:
 	lea edx, [esp+4ED0h]
 	mov eax, esp
-	call sub_4153E0
+	call findOtherPlayerPlace
 	mov esi, eax
 	jmp loc_417F8B ; jumptable 00417F84 default case
 
@@ -30336,7 +30414,7 @@ loc_41836C:
 	jmp loc_418236
 
 loc_418388:
-	cmp dword [dword_5121F8], 2
+	cmp dword [currentRaceType], 2
 	jz loc_41844A
 	mov eax, 1Ah
 	xor ecx, ecx
@@ -30355,7 +30433,7 @@ loc_4183AB:
 	add eax, edx
 	lea edx, [esp+4E30h]
 	mov eax, [esp+eax+238h]
-	call sub_41B150
+	call formatTime
 	push 4
 	push 5
 	mov eax, 2B6h
@@ -30406,7 +30484,7 @@ loc_418483:
 	lea ebx, [esp+4E30h]
 	mov edx, eax
 	mov eax, esp
-	call sub_41A040
+	call formatBestLap
 	mov [esp+4F3Ch], ax
 	inc eax
 	imul eax, 1Ah
@@ -30430,7 +30508,7 @@ loc_4184DD:
 	add eax, edx
 	lea edx, [esp+4E30h]
 	mov eax, [esp+eax+238h]
-	call sub_41B150
+	call formatTime
 	mov eax, [esp+4F3Ah]
 	sar eax, 10h
 	cmp ecx, eax
@@ -30484,7 +30562,7 @@ loc_4185C9:
 	jmp loc_41854D
 
 loc_4185E5:
-	cmp dword [dword_5121F8], 2
+	cmp dword [currentRaceType], 2
 	jz loc_4186AA
 	mov ebx, 1Ah
 	xor edx, edx
@@ -30504,7 +30582,7 @@ loc_418608:
 	add eax, edx
 	lea edx, [esp+4E30h]
 	mov eax, [esp+eax+238h]
-	call sub_41B150
+	call formatTime
 	push 4
 	push 5
 	mov eax, 2B6h
@@ -30550,7 +30628,7 @@ loc_4186E3:
 	sar eax, 10h
 	mov [esp+4F00h], eax
 	lea eax, [eax+eax*8]
-	add eax, byte_512E84
+	add eax, racePlayerNames
 	push eax
 	push aS_4 ; "%s"
 	lea eax, [esp+4E38h]
@@ -30575,7 +30653,7 @@ loc_4186E3:
 	mov eax, [esp+eax+4ECEh]
 	sar eax, 10h
 	lea eax, [eax+eax*8]
-	add eax, byte_512E84
+	add eax, racePlayerNames
 	push eax
 	push aS_4 ; "%s"
 	lea eax, [esp+4E38h]
@@ -30597,7 +30675,7 @@ loc_4186E3:
 	imul eax, [esp+4F00h], 684h
 	mov eax, [esp+eax+21Ch]
 	mov eax, [eax]
-	call sub_41A3E0
+	call getResultCarName
 	push eax
 	push aS_4 ; "%s"
 	lea eax, [esp+4E38h]
@@ -30622,7 +30700,7 @@ loc_4186E3:
 	imul eax, 684h
 	mov eax, [esp+eax+21Ch]
 	mov eax, [eax]
-	call sub_41A3E0
+	call getResultCarName
 	push eax
 	push aS_4 ; "%s"
 	lea eax, [esp+4E38h]
@@ -30681,26 +30759,26 @@ loc_4188C9:
 	mov eax, [esp+4F28h]
 	cmp ax, cx
 	jnz loc_418976
-	cmp byte [byte_4D76C1], 1
+	cmp byte [bestLapCheckPending], 1
 	jnz loc_418976
 	mov ebx, [esp+4F5Ah]
 	xor edx, edx
 	xor ah, ch
 	mov ecx, [esp+4F2Ah]
 	mov [esp+4F28h], edx
-	mov byte [byte_4D76C1], ah
+	mov byte [bestLapCheckPending], ah
 	sar ebx, 10h
 	mov edx, [esp+4F56h]
 	mov eax, esp
 	sar ecx, 10h
 	sar edx, 10h
-	call sub_414400
+	call saveBestLapRecord
 	mov [esp+4F34h], eax
 	mov eax, dword [trackFileNumber]
 	lea edx, [esp+4E80h]
 	call getTrackIndex
 	cwde
-	call sub_41AEF0
+	call formatLapRecord
 
 loc_418976:
 	cmp word [esp+4F40h], 0
@@ -30730,7 +30808,7 @@ loc_4189E3:
 	jnz loc_4189FA
 	cmp word [esp+4F40h], 0Dh
 	jnz loc_4189FA
-	call sub_415BF0
+	call resetResultScreenFlags
 
 loc_4189FA:
 	cmp word [ebp+0Ah], 4
@@ -30747,11 +30825,11 @@ loc_418A10:
 	mov [esp+4F40h], bx
 
 loc_418A34:
-	cmp dword [dword_5121F8], 0
+	cmp dword [currentRaceType], 0
 	jz loc_418F73
 	xor bl, bl
-	mov byte [byte_4D76C2], bl
-	mov byte [byte_4D76C1], bl
+	mov byte [tournamentPointsPending], bl
+	mov byte [bestLapCheckPending], bl
 
 loc_418A4F:
 	cmp word [ebp+0Ah], 1
@@ -30759,10 +30837,10 @@ loc_418A4F:
 	cmp word [esp+4F40h], 0Dh
 	jnz loc_418A7B
 	xor cl, cl
-	mov byte [byte_4D76C1], cl
-	mov byte [byte_4D76C2], cl
-	mov byte [byte_4D76C3], cl
-	mov byte [byte_4D76C0], cl
+	mov byte [bestLapCheckPending], cl
+	mov byte [tournamentPointsPending], cl
+	mov byte [knockoutResultPending], cl
+	mov byte [raceSummaryPending], cl
 
 loc_418A7B:
 	cmp dword [playerCount], 2
@@ -30840,7 +30918,7 @@ loc_418B67:
 	xor edx, edx
 	mov esi, 1
 	call drawTurningTitle
-	call sub_4159C0
+	call freeResultTitleArt
 	xor eax, eax
 	mov dword [narrationStopRequested], esi
 	call updateNarration
@@ -30887,11 +30965,11 @@ loc_418BD7:
 	movsx ecx, ax
 	mov eax, 2B6h
 	call getTextX
-	mov edx, dword [dword_5121F8+2]
+	mov edx, dword [currentRaceType+2]
 	movsx ebx, ax
 	mov eax, 1
 	sar edx, 10h
-	call sub_415C50
+	call drawNumberColumn
 	mov edx, [esp+4F2Eh]
 	sar edx, 10h
 	imul eax, edx, 684h
@@ -30899,7 +30977,7 @@ loc_418BD7:
 	jnz loc_418D4E
 	lea ebx, [esp+4E30h]
 	mov eax, esp
-	call sub_41A040
+	call formatBestLap
 	mov [esp+4F70h], ax
 	inc eax
 	imul eax, 1Ah
@@ -30922,7 +31000,7 @@ loc_418C83:
 	add eax, edx
 	lea edx, [esp+4E30h]
 	mov eax, [esp+eax+238h]
-	call sub_41B150
+	call formatTime
 	mov eax, [esp+4F6Eh]
 	sar eax, 10h
 	cmp ecx, eax
@@ -30978,7 +31056,7 @@ loc_418D64:
 	add eax, edx
 	lea edx, [esp+4E30h]
 	mov eax, [esp+eax+238h]
-	call sub_41B150
+	call formatTime
 	push 4
 	push 5
 	mov eax, 2B6h
@@ -31023,7 +31101,7 @@ loc_418E3C:
 	sar eax, 10h
 	mov [esp+4F00h], eax
 	lea eax, [eax+eax*8]
-	add eax, byte_512E84
+	add eax, racePlayerNames
 	push eax
 	push aS_4 ; "%s"
 	lea eax, [esp+4E38h]
@@ -31045,7 +31123,7 @@ loc_418E3C:
 	imul eax, [esp+4F00h], 684h
 	mov eax, [esp+eax+21Ch]
 	mov eax, [eax]
-	call sub_41A3E0
+	call getResultCarName
 	push eax
 	push aS_4 ; "%s"
 	lea eax, [esp+4E38h]
@@ -31062,14 +31140,14 @@ loc_418E3C:
 	jmp loc_41885B
 
 loc_418EE8:
-	cmp byte [byte_4D76C1], 0
+	cmp byte [bestLapCheckPending], 0
 	jz loc_4189A6
 	jmp loc_418B59
 
 loc_418EFA:
 	mov dword [raceKind], 2
 	xor dh, dh
-	mov byte [byte_4D76C1], dh
+	mov byte [bestLapCheckPending], dh
 	jmp loc_4189E3
 
 loc_418F11:
@@ -31080,10 +31158,10 @@ loc_418F11:
 	mov edi, 1
 	call drawTurningTitle
 	xor esi, esi
-	call sub_4159C0
-	mov dword [dword_4D21AC], esi
+	call freeResultTitleArt
+	mov dword [menuMusicStarted], esi
 	call fadeOutMusic
-	mov esi, dword_4D28C4
+	mov esi, raceTrackRecordsMenu
 	xor eax, eax
 	mov dword [narrationStopRequested], edi
 	call updateNarration
@@ -31105,7 +31183,7 @@ loc_418F59:
 	jmp loc_418A4F
 
 loc_418F73:
-	call sub_415BF0
+	call resetResultScreenFlags
 	jmp loc_418A4F
 
 loc_418F7D:
@@ -31164,7 +31242,7 @@ loc_41901E:
 	cmp cx, 5000h
 	jz loc_418B1E
 	jmp loc_418B41
-;sub_417DD4 endp
+;runLapTimes endp
 
 off_419030: dd loc_41924E
 	dd loc_419B54 ; jump table for switch statement
@@ -31172,7 +31250,8 @@ off_419030: dd loc_41924E
 	dd loc_419AC4
 	dd loc_419ADC
 
-sub_419044: ;SUBROUTINE
+;Runs the race summary (menu number 3): position, total time and top speed of a player and of a second car. The first time after a race it gives the tournament points or puts a car out of the knockout, updates the personal statistics, shows the winner screen and checks the total times for records. eax = menu
+runRaceSummary: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -31194,23 +31273,23 @@ sub_419044: ;SUBROUTINE
 	mov [esp+4F64h], dx
 	cmp edi, 2
 	jz loc_419202
-	cmp byte [byte_4D76C0], 1
+	cmp byte [raceSummaryPending], 1
 	jz loc_419214
 
 loc_4190A4:
-	call sub_41A020
+	call getRacerCount
 	mov [esp+4F60h], ax
-	cmp dword [dword_4D21AC], 0
+	cmp dword [menuMusicStarted], 0
 	jnz loc_4190E5
 	cmp byte [byte_512ECC], 1
 	jz loc_4190E5
 	mov edx, dword [menuMusicVolume]
 	mov eax, dword [trackFileNumber]
-	call sub_476750
+	call startMenuMusic
 	xor eax, eax
 	mov edx, 1
 	call setStreamVolume
-	mov dword [dword_4D21AC], edx
+	mov dword [menuMusicStarted], edx
 
 loc_4190E5:
 	cmp dword [raceResults], 0
@@ -31229,42 +31308,42 @@ loc_41911D:
 	mov edx, [esp+4F5Eh]
 	mov eax, esp
 	sar edx, 10h
-	call sub_41A570
-	cmp dword [dword_5121F8], 1
+	call prepareRaceResults
+	cmp dword [currentRaceType], 1
 	jnz loc_41914F
-	cmp byte [byte_4D76C2], 1
+	cmp byte [tournamentPointsPending], 1
 	jnz loc_41914F
 	mov eax, esp
 	xor bl, bl
-	call sub_413650
-	mov byte [byte_4D76C2], bl
+	call addTournamentPoints
+	mov byte [tournamentPointsPending], bl
 
 loc_41914F:
-	cmp dword [dword_5121F8], 2
+	cmp dword [currentRaceType], 2
 	jnz loc_41916F
-	cmp byte [byte_4D76C3], 1
+	cmp byte [knockoutResultPending], 1
 	jnz loc_41916F
 	mov eax, esp
-	call sub_4131C4
+	call eliminateInKnockout
 	xor al, al
-	mov byte [byte_4D76C3], al
+	mov byte [knockoutResultPending], al
 
 loc_41916F:
 	cmp byte [personalStatsOn], 1
 	jnz loc_419191
-	cmp word [word_4D4204], 1
+	cmp word [personalStatsPending], 1
 	jnz loc_419191
 	mov eax, esp
 	call sub_424E60
 	xor eax, eax
-	mov word [word_4D4204], ax
+	mov word [personalStatsPending], ax
 
 loc_419191:
-	cmp byte [byte_4D76C0], 1
+	cmp byte [raceSummaryPending], 1
 	jnz loc_4191A3
 	mov edx, esp
 	mov eax, ebp
-	call sub_4154C0
+	call showWinnerScreen
 
 loc_4191A3:
 	cmp byte [byte_512ECC], 1
@@ -31273,11 +31352,11 @@ loc_4191A3:
 loc_4191B0:
 	lea ebx, [esp+4E30h]
 	mov eax, dword [trackFileNumber]
-	mov edx, dword [dword_5121F8+2]
+	mov edx, dword [currentRaceType+2]
 	call getTrackIndex
 	sar edx, 10h
 	cwde
-	call sub_41ACA0
+	call formatRaceRecord
 	mov [esp+4F54h], eax
 	xor eax, eax
 
@@ -31306,7 +31385,7 @@ loc_419202:
 
 loc_419214:
 	mov edx, 30h
-	mov eax, dword_4E5FFC
+	mov eax, totalTimeRecordPlaces
 	call clearMemory
 	jmp loc_4190A4
 
@@ -31334,7 +31413,7 @@ loc_419263:
 loc_419265:
 	lea edx, [esp+4F20h]
 	mov eax, esp
-	call sub_415440
+	call findFirstComputerPlace
 	mov [esp+4F64h], ax
 
 loc_41927B:
@@ -31349,11 +31428,11 @@ loc_419298:
 	mov ebx, [esp+4F62h]
 	mov eax, [ebp+10h]
 	mov edx, [esp+4F66h]
-	call sub_415490
+	call updateRestartItem
 	sar ebx, 10h
 	sar edx, 10h
 	mov eax, [ebp+14h]
-	call sub_415470
+	call updateReplayItem
 	cmp byte [byte_512ECC], 0
 	jz loc_4192CC
 	mov eax, [ebp+18h]
@@ -31367,7 +31446,7 @@ loc_4192CC:
 	call openMenu
 	mov eax, esp
 	mov edi, [esp+4F44h]
-	call sub_4159E0
+	call loadResultTitle
 	test edi, edi
 	jnz loc_419A89
 	mov eax, [esp+4F60h]
@@ -31380,7 +31459,7 @@ loc_419302:
 	mov edx, 400h
 	add ecx, eax
 	call beginMenuFrame
-	call sub_415E40
+	call drawResultBackground
 	mov [esp+4F48h], ecx
 	mov [esp+4F40h], ecx
 	xor eax, eax
@@ -31388,7 +31467,7 @@ loc_419302:
 	mov al, byte [menuLanguage]
 	xor ebx, ebx
 	inc ecx
-	mov eax, dword off_4D41E8[eax*4]
+	mov eax, dword timeKeeperShapes[eax*4]
 	mov [esp+4F5Ch], ecx
 	xor ecx, ecx
 	call drawMenuShape
@@ -31397,9 +31476,9 @@ loc_419302:
 	mov al, byte [menuLanguage]
 	xor ecx, ecx
 	xor ebx, ebx
-	mov eax, dword off_4D4158[eax*4]
+	mov eax, dword raceSummaryTitleShapes[eax*4]
 	call drawMenuShape
-	call sub_415CC0
+	call drawTrackName
 	cmp byte [menuLanguage], 5
 	jnz loc_419C0F
 	mov esi, dword [lapCount]
@@ -31483,7 +31562,7 @@ loc_41943D:
 	sar edi, 10h
 	call drawMenuText
 	lea eax, [edi+edi*8]
-	add eax, byte_512E84
+	add eax, racePlayerNames
 	push eax
 	push aS_4 ; "%s"
 	lea eax, [esp+4E88h]
@@ -31504,7 +31583,7 @@ loc_41943D:
 	imul esi, edi, 684h
 	mov eax, [esp+esi+21Ch]
 	mov eax, [eax]
-	call sub_41A3E0
+	call getResultCarName
 	push eax
 	push aS_4 ; "%s"
 	lea eax, [esp+4E88h]
@@ -31545,8 +31624,8 @@ loc_41943D:
 	lea edx, [esp+4E80h]
 	mov eax, [esp+esi+234h]
 	shl edi, 2
-	call sub_41B150
-	mov ecx, dword dword_4E5FFC[edi]
+	call formatTime
+	mov ecx, dword totalTimeRecordPlaces[edi]
 	test ecx, ecx
 	jz loc_419636
 	lea eax, [ecx+288h]
@@ -31596,7 +31675,7 @@ loc_419636:
 	lea ebx, [esp+4E80h]
 	mov eax, esp
 	sar edx, 10h
-	call sub_41A0B0
+	call formatTopSpeed
 	push 4
 	push 5
 	mov eax, 286h
@@ -31623,7 +31702,7 @@ loc_4196AB:
 loc_4196E6:
 	mov ecx, esp
 	add edx, ecx
-	call sub_415DA0
+	call drawRivalDriverName
 
 loc_4196EF:
 	mov edx, [esp+4F62h]
@@ -31634,26 +31713,26 @@ loc_4196EF:
 	imul eax, 684h
 	mov eax, [esp+eax+21Ch]
 	mov eax, [eax]
-	call sub_415D40
+	call drawRivalCarName
 	mov eax, [esp+ecx+4F1Eh]
 	sar eax, 10h
 	imul eax, 684h
 	cmp dword [esp+eax+280h], 2
 	jnz loc_419CD2
 	mov eax, edx
-	call sub_415D00
+	call drawRivalPosition
 	mov eax, [esp+ecx+4F1Eh]
 	sar eax, 10h
 	imul eax, 684h
 	lea edx, [esp+4E80h]
 	mov eax, [esp+eax+234h]
-	call sub_41B150
+	call formatTime
 	cmp dword [playMode], 1
 	jg loc_4197D3
 	mov eax, [esp+ecx+4F1Eh]
 	sar eax, 10h
 	shl eax, 2
-	mov edx, dword dword_4E5FFC[eax]
+	mov edx, dword totalTimeRecordPlaces[eax]
 	test edx, edx
 	jz loc_4197D3
 	lea eax, [edx+0B3h]
@@ -31703,7 +31782,7 @@ loc_4197D3:
 	mov edx, [esp+eax*2+4F1Eh]
 	mov eax, esp
 	sar edx, 10h
-	call sub_41A0B0
+	call formatTopSpeed
 	push 4
 	push 5
 	mov eax, 286h
@@ -31757,41 +31836,41 @@ loc_4198C8:
 	mov eax, ebp
 	mov dword [dword_4D2094], ebx
 	call selectMenuItemUnderMouse
-	cmp word [word_51345C], 0
+	cmp word [connectionLostMessageDue], 0
 	jz loc_419911
 	call sub_401080
 	mov eax, 300h
 	xor ecx, ecx
 	call showMessageBox
-	mov word [word_51345C], cx
+	mov word [connectionLostMessageDue], cx
 	call sub_48A2B4
 
 loc_419911:
 	mov esi, [esp+4F50h]
 	cmp si, 1
 	jnz loc_419984
-	cmp byte [byte_4D76C0], 1
+	cmp byte [raceSummaryPending], 1
 	jnz loc_419984
 	cmp word [esp+4F5Ch], 0
 	jl loc_419984
 	mov edx, [esp+4F5Eh]
 	xor eax, eax
-	mov ebx, dword_4E5FFC
+	mov ebx, totalTimeRecordPlaces
 	mov [esp+4F50h], eax
 	xor al, al
 	sar edx, 10h
-	mov byte [byte_4D76C0], al
+	mov byte [raceSummaryPending], al
 	mov eax, esp
-	call sub_413BF0
+	call saveTotalTimeRecords
 	cmp ax, si
 	jnz loc_419984
 	lea ebx, [esp+4E30h]
 	mov eax, dword [trackFileNumber]
-	mov edx, dword [dword_5121F8+2]
+	mov edx, dword [currentRaceType+2]
 	call getTrackIndex
 	sar edx, 10h
 	cwde
-	call sub_41ACA0
+	call formatRaceRecord
 	mov [esp+4F54h], eax
 
 loc_419984:
@@ -31802,7 +31881,7 @@ loc_419984:
 	mov edx, dword [tickCount]
 	cmp edx, [esp+4F38h]
 	jle loc_419A7B
-	cmp byte [byte_4D76C0], 0
+	cmp byte [raceSummaryPending], 0
 	jnz loc_419A7B
 	mov edx, dword [tickCount]
 	add edx, 0Fh
@@ -31814,8 +31893,8 @@ loc_419984:
 
 loc_4199D9:
 	xor dh, dh
-	mov byte [byte_4D76C2], dh
-	mov byte [byte_4D76C0], dh
+	mov byte [tournamentPointsPending], dh
+	mov byte [raceSummaryPending], dh
 
 loc_4199E7:
 	cmp word [ebp+0Ah], 2
@@ -31832,7 +31911,7 @@ loc_419A08:
 	jnz loc_419A1A
 	cmp bx, 0Dh
 	jnz loc_419A1A
-	call sub_415BF0
+	call resetResultScreenFlags
 
 loc_419A1A:
 	cmp word [ebp+0Ah], 3
@@ -31876,7 +31955,7 @@ loc_419A89:
 	xor ebx, ebx
 	xor edx, edx
 	call drawTurningTitle
-	call sub_4159C0
+	call freeResultTitleArt
 	mov edx, 1
 	xor eax, eax
 	mov dword [narrationStopRequested], edx
@@ -31894,7 +31973,7 @@ loc_419A89:
 loc_419AC4:
 	lea edx, [esp+4F20h] ; jumptable 00419247 cases 2,3
 	mov eax, esp
-	call sub_4153E0
+	call findOtherPlayerPlace
 	xor ecx, ecx
 	mov [esp+4F64h], ax
 
@@ -31951,7 +32030,7 @@ loc_419B8E:
 	lea edx, [esp+4F20h]
 	mov eax, esp
 	mov ecx, 1
-	call sub_415440
+	call findFirstComputerPlace
 	mov [esp+4F64h], ax
 	mov [esp+4F68h], cx
 	jmp loc_41927B
@@ -31996,7 +32075,7 @@ loc_419C0F:
 	jmp loc_419398
 
 loc_419C2B:
-	cmp dword [dword_5121F8], 2
+	cmp dword [currentRaceType], 2
 	jnz loc_419C66
 	push 4
 	push 5
@@ -32034,12 +32113,12 @@ loc_419C98:
 	test byte [esp+edx+1F4h], 4
 	jz loc_4196E6
 	lea eax, [eax+eax*8]
-	add eax, byte_512E84
-	call sub_415E00
+	add eax, racePlayerNames
+	call drawRivalPlayerName
 	jmp loc_4196EF
 
 loc_419CD2:
-	cmp dword [dword_5121F8], 2
+	cmp dword [currentRaceType], 2
 	jnz loc_419D0D
 	push 4
 	push 5
@@ -32078,9 +32157,9 @@ loc_419D3F:
 loc_419D59:
 	xor ch, ch
 	mov eax, 2
-	mov byte [byte_4D76C3], ch
-	mov byte [byte_4D76C2], ch
-	mov byte [byte_4D76C0], ch
+	mov byte [knockoutResultPending], ch
+	mov byte [tournamentPointsPending], ch
+	mov byte [raceSummaryPending], ch
 	mov dword [raceKind], eax
 	jmp loc_419A08
 
@@ -32092,13 +32171,13 @@ loc_419D7C:
 	mov esi, 1
 	call drawTurningTitle
 	xor ebx, ebx
-	call sub_4159C0
-	mov dword [dword_4D21AC], ebx
+	call freeResultTitleArt
+	mov dword [menuMusicStarted], ebx
 	call fadeOutMusic
 	xor eax, eax
 	mov dword [narrationStopRequested], esi
 	call updateNarration
-	mov eax, dword_4D28C4
+	mov eax, raceTrackRecordsMenu
 	add esp, 4F6Ch
 	pop ebp
 	pop edi
@@ -32213,9 +32292,9 @@ loc_419F1B:
 loc_419F28:
 	inc word [esp+4F64h]
 	jmp loc_419EAE
-;sub_419044 endp
+;runRaceSummary endp
 
-off_419F40: dd aOval
+trackRecordFileNames: dd aOval ;Name of the record file by track index, without .stf or .ssf
 	dd aOz ; "oz"
 	dd aLast ; "last"
 	dd aNort ; "nort"
@@ -32227,15 +32306,16 @@ aSSSS_0: db '%s     %s     %s     %s',0
 aSSSS: db '%s     %s     %s     %s',0
 trackIndexByFile: times 2 dd 0 ;9 dwords: track index by track file number
 	dd 1, 4, 2, 3, 5, 6, 7
-dword_419FB4: dd 120031h, 350038h, 380031h, 3A0032h
+trackTitleX: dd 120031h, 350038h, 380031h, 3A0032h ;x of the title picture in the turning title by track index, eight 16-bit numbers
 	times 3 dd 0
 
-sub_419FD0: ;SUBROUTINE
+;Returns the x at which the title picture of a track is drawn into the turning title (see setTitleShapeByName), from a table, ax = track index 0 to 7, higher ones count as 0
+getTrackTitleX: ;SUBROUTINE
 	push esi
 	push edi
 	sub esp, 10h
 	mov edi, esp
-	mov esi, dword_419FB4
+	mov esi, trackTitleX
 	movsd
 	movsd
 	movsd
@@ -32251,9 +32331,10 @@ loc_419FE8:
 	pop edi
 	pop esi
 	ret
-;sub_419FD0 endp
+;getTrackTitleX endp
 
-sub_41A000: ;SUBROUTINE
+;Returns the index of a number of laps in the statistics: 0 for 2 laps, 1 for 4, 2 for all others, ax = laps
+getLapCountIndex: ;SUBROUTINE
 	cmp ax, 2
 	jz loc_41A012
 	cmp ax, 4
@@ -32268,9 +32349,10 @@ loc_41A012:
 loc_41A015:
 	mov eax, 2
 	ret
-;sub_41A000 endp
+;getLapCountIndex endp
 
-sub_41A020: ;SUBROUTINE
+;Returns the number of racers, playerCount + computerRacerCount, at least 1, in ax
+getRacerCount: ;SUBROUTINE
 	push edx
 	mov dx, word [computerRacerCount]
 	mov ax, word [playerCount]
@@ -32282,9 +32364,10 @@ sub_41A020: ;SUBROUTINE
 loc_41A03B:
 	pop edx
 	ret
-;sub_41A020 endp
+;getRacerCount endp
 
-sub_41A040: ;SUBROUTINE
+;Writes the shortest of the lap times (+238h) of a car as text and returns the index of that lap in ax, eax = car records (684h bytes each), dx = index of the car, ebx = text buffer
+formatBestLap: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -32314,12 +32397,12 @@ loc_41A081:
 	lea ebx, [esp+20h]
 	mov edx, esp
 	mov eax, esi
-	call sub_41B2D0
+	call createSortIndex
 	mov eax, [esp+1Eh]
 	sar eax, 10h
 	mov edx, ebp
 	mov eax, [esp+eax*4]
-	call sub_41B150
+	call formatTime
 	mov eax, [esp+20h]
 	add esp, 34h
 	pop ebp
@@ -32327,9 +32410,10 @@ loc_41A081:
 	pop esi
 	pop ecx
 	ret
-;sub_41A040 endp
+;formatBestLap endp
 
-sub_41A0B0: ;SUBROUTINE
+;Writes the highest of the top speeds per lap (+258h) of a car as text, in km/h when speedUnit is 1, otherwise in mph, and returns the index of that lap in ax, eax = car records (684h bytes each), dx = index of the car, ebx = text buffer
+formatTopSpeed: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -32358,7 +32442,7 @@ loc_41A0EC:
 	lea ebx, [esp+20h]
 	mov edx, esp
 	mov eax, esi
-	call sub_41B2D0
+	call createSortIndex
 	mov ebx, esi
 	mov ah, byte [speedUnit]
 	dec ebx
@@ -32399,24 +32483,26 @@ loc_41A142:
 	mov edx, [esp+3Ch]
 	push edx
 	jmp loc_41A12A
-;sub_41A0B0 endp
+;formatTopSpeed endp
 
-sub_41A170: ;SUBROUTINE
+;Returns the name of the driver of a computer car (number 0 to 10 at +30h of the car setup), or text 2A3h for other numbers, eax = car
+getOpponentName: ;SUBROUTINE
 	mov eax, [eax+21Ch]
 	mov eax, [eax+30h]
 	test eax, eax
 	jl loc_41A18A
 	cmp eax, 0Bh
 	jge loc_41A18A
-	mov eax, dword off_4D4A9C[eax*4]
+	mov eax, dword opponentNames[eax*4]
 	ret
 
 loc_41A18A:
 	mov eax, 2A3h
 	jmp getText
-;sub_41A170 endp
+;getOpponentName endp
 
-sub_41A1A0: ;SUBROUTINE
+;In split screen: empties the names of player one and two (racePlayerNames, racePlayerTwoName) when the first word of the knockout record is 0, or, with eax not 0, when gameType is split screen
+clearPlayerNames: ;SUBROUTINE
 	push ecx
 	push edx
 	cmp dword [playMode], 1
@@ -32450,8 +32536,8 @@ loc_41A1E3:
 loc_41A1E6:
 	push ebx
 	xor bl, bl
-	mov byte [byte_512E8D], bl
-	mov byte [byte_512E84], bl
+	mov byte [racePlayerTwoName], bl
+	mov byte [racePlayerNames], bl
 	pop ebx
 	pop edx
 	pop ecx
@@ -32459,14 +32545,15 @@ loc_41A1E6:
 
 loc_41A1F9:
 	xor dl, dl
-	mov byte [byte_512E8D], dl
-	mov byte [byte_512E84], dl
+	mov byte [racePlayerTwoName], dl
+	mov byte [racePlayerNames], dl
 	pop edx
 	pop ecx
 	ret
-;sub_41A1A0 endp
+;clearPlayerNames endp
 
-sub_41A210: ;SUBROUTINE
+;Returns how far down the lap results screen (menu number 4) puts its rows and pictures: 64h, 4Ch for 4 laps, 0 for 8 laps
+getLapResultsShift: ;SUBROUTINE
 	mov eax, dword [lapCount]
 	cmp eax, 4
 	jnb loc_41A223
@@ -32486,9 +32573,10 @@ loc_41A223:
 loc_41A22D:
 	mov eax, 4Ch
 	ret
-;sub_41A210 endp
+;getLapResultsShift endp
 
-sub_41A240: ;SUBROUTINE
+;Returns 1 when at least one racer is the car of a player (+1F4h bit 4) and has finished (+280h = 2), otherwise 0, eax = car records (684h bytes each)
+hasPlayerFinished: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -32527,7 +32615,7 @@ loc_41A28B:
 	pop ecx
 	pop ebx
 	ret
-;sub_41A240 endp
+;hasPlayerFinished endp
 
 ;Clears the knockout record, in split screen it also sets the player names back to their defaults and saves the settings
 endKnockout: ;SUBROUTINE
@@ -32540,7 +32628,7 @@ endKnockout: ;SUBROUTINE
 
 loc_41A2B4:
 	mov edx, 12h
-	mov eax, word_513062
+	mov eax, knockoutData
 	call clearMemory
 	xor ecx, ecx
 	mov edx, 1
@@ -32555,35 +32643,36 @@ loc_41A2DA:
 	mov eax, 1
 	mov ebx, 9
 	mov edx, playerOneName
-	call sub_41A1A0
+	call clearPlayerNames
 	call sub_408CC0
-	mov eax, byte_512E84
+	mov eax, racePlayerNames
 	call strncpy_
 	mov ebx, 9
 	mov edx, playerTwoName
-	mov eax, byte_512E8D
+	mov eax, racePlayerTwoName
 	call strncpy_
 	call saveSettings
 	pop ebx
 	jmp loc_41A2B4
 ;endKnockout endp
 
-sub_41A320: ;SUBROUTINE
+;Clears the nine words of the knockout record, puts its address in knockoutRecord and sets word_4D4202 to 1
+createKnockoutRecord: ;SUBROUTINE
 	push edx
 	mov edx, 12h
-	mov eax, word_513062
+	mov eax, knockoutData
 	call clearMemory
-	mov dword [knockoutRecord], word_513062
+	mov dword [knockoutRecord], knockoutData
 	mov word [word_4D4202], 1
 	pop edx
 	ret
-;sub_41A320 endp
+;createKnockoutRecord endp
 
 ;Clears the tournament record
 endTournament: ;SUBROUTINE
 	push edx
 	mov edx, 2C8h
-	mov eax, dword_512AD8
+	mov eax, tournamentData
 	call clearMemory
 	xor edx, edx
 	mov dword [tournamentRecord], edx
@@ -32591,25 +32680,26 @@ endTournament: ;SUBROUTINE
 	ret
 ;endTournament endp
 
-sub_41A370: ;SUBROUTINE
+;Clears the tournament record, puts its address in tournamentRecord and gives the eight racers the start grid places 0 to 7
+createTournamentRecord: ;SUBROUTINE
 	push ecx
 	push edx
 	mov edx, 2C8h
-	mov eax, dword_512AD8
+	mov eax, tournamentData
 	call clearMemory
-	mov edx, dword_512AD8
+	mov edx, tournamentData
 	xor ecx, ecx
 	mov dword [tournamentRecord], edx
 
 loc_41A38E:
-	mov byte byte_512AD0[ecx], cl
+	mov byte tournamentGridPlaces[ecx], cl
 	inc ecx
 	cmp ecx, 8
 	jl loc_41A38E
 	pop edx
 	pop ecx
 	ret
-;sub_41A370 endp
+;createTournamentRecord endp
 
 ;Converts the number of a track file (0 and 2 to 8) to the index of the track in the menus and tables (0 to 7), eax = track file number
 getTrackIndex: ;SUBROUTINE
@@ -32638,12 +32728,13 @@ loc_41A3BF:
 	ret
 ;getTrackIndex endp
 
-sub_41A3E0: ;SUBROUTINE
+;Returns the name of a car model for the results: text 60h + model, text 70h from model 0Fh on, "Jacques" for model 24h in the knockout of a network game, eax = car model
+getResultCarName: ;SUBROUTINE
 	cmp eax, 24h
 	jnz loc_41A3F7
 	cmp dword [playMode], 1
 	jle loc_41A3F7
-	cmp dword [dword_5121F8], 2
+	cmp dword [currentRaceType], 2
 	jz loc_41A406
 
 loc_41A3F7:
@@ -32659,9 +32750,10 @@ loc_41A406:
 loc_41A40C:
 	add eax, 60h
 	jmp getText
-;sub_41A3E0 endp
+;getResultCarName endp
 
-sub_41A420: ;SUBROUTINE
+;Returns the name of a car model for the track records and the personal statistics: text 60h + model, text 70h above model 0Fh, "Jacques" for 12h and 24h, eax = car model
+getRecordCarName: ;SUBROUTINE
 	cmp eax, 12h
 	jz loc_41A439
 	cmp eax, 24h
@@ -32678,9 +32770,10 @@ loc_41A439:
 loc_41A43F:
 	add eax, 60h
 	jmp getText
-;sub_41A420 endp
+;getRecordCarName endp
 
-sub_41A450: ;SUBROUTINE
+;Sets all nine words of the knockout record to 1 (still in), makes the record first when there is none
+startKnockout: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -32706,29 +32799,30 @@ loc_41A467:
 	ret
 
 loc_41A481:
-	call sub_41A320
+	call createKnockoutRecord
 	jmp loc_41A45D
-;sub_41A450 endp
+;startKnockout endp
 
-sub_41A490: ;SUBROUTINE
+;Starts a tournament in the record at tournamentRecord: no points, no tracks driven, a copy of the settings at +4, and a random shift of the driver names. Returns 1
+startTournament: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	push esi
 	push edi
 	mov ebx, dword [tournamentRecord]
-	mov cl, byte [byte_50B480]
+	mov cl, byte [randomNumberIndex]
 	xor edx, edx
 	mov dl, cl
-	mov dl, byte byte_4D5A49[edx]
+	mov dl, byte randomNumbers[edx]
 	and edx, 0FFh
 	mov edi, 0Bh
 	mov eax, edx
 	sar edx, 1Fh
 	idiv edi
 	inc cl
-	mov byte [byte_50B480], cl
-	mov dword [dword_512DA4], edx
+	mov byte [randomNumberIndex], cl
+	mov dword [tournamentNameShift], edx
 	xor eax, eax
 	mov edx, ebx
 
@@ -32760,9 +32854,10 @@ loc_41A4CF:
 	pop ecx
 	pop ebx
 	ret
-;sub_41A490 endp
+;startTournament endp
 
-sub_41A530: ;SUBROUTINE
+;Sets the position (+278h) of eight cars in raceResults to their place 0 to 7 in a list, eax = list of eight car indexes, 16 bits each
+setResultPositions: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -32788,9 +32883,10 @@ loc_41A541:
 	pop ecx
 	pop ebx
 	ret
-;sub_41A530 endp
+;setResultPositions endp
 
-sub_41A570: ;SUBROUTINE
+;Copies the records of raceResults for the result screens. When raceKind is 0 it also marks the computer cars as not finished (+280h = 1) when the race was left, in a network game also when no player has finished, limits the finished laps (+230h) to lapCount - 1, and in the knockout of a network game sorts the positions (+278h) by time (+234h), cars of model 24h and cars without a time behind the others. Returns 1, eax = destination, dx = number of cars
+prepareRaceResults: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -32944,7 +33040,7 @@ loc_41A6E5:
 	jmp loc_41A6E2
 
 loc_41A6F1:
-	mov eax, dword [dword_5121F8]
+	mov eax, dword [currentRaceType]
 	cmp eax, 2
 	jnz loc_41A81D
 	cmp eax, dword [playMode]
@@ -32969,7 +33065,7 @@ loc_41A722:
 	lea ebx, [esp+30h]
 	mov edx, esp
 	mov eax, ecx
-	call sub_41B2D0
+	call createSortIndex
 	xor edx, edx
 
 loc_41A73F:
@@ -33055,9 +33151,10 @@ loc_41A81D:
 	pop ecx
 	pop ebx
 	ret
-;sub_41A570 endp
+;prepareRaceResults endp
 
-sub_41ACA0: ;SUBROUTINE
+;Writes the best race of the track records as text: name, car, time and driving style, ax = track index, dx = laps (2, 4, others as 8), ebx = text buffer. Returns 0 when the time is 0, otherwise 1
+formatRaceRecord: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -33083,7 +33180,7 @@ sub_41ACA0: ;SUBROUTINE
 	sar ecx, 10h
 	mov edx, eax
 	mov eax, ecx
-	call sub_41B040
+	call loadTrackRecords
 	mov edx, [esp+0D4h]
 	mov ebp, 14h
 	cmp dx, 2
@@ -33108,7 +33205,7 @@ loc_41AD2D:
 	rep movsb
 	pop edi
 	mov eax, [esp+0C4h]
-	call sub_41B150
+	call formatTime
 	mov esi, [esp+0C8h]
 	cmp si, 2
 	jnz loc_41AE3D
@@ -33148,7 +33245,7 @@ loc_41ADCB:
 	push eax
 	mov eax, [esp+0C8h]
 	sar eax, 10h
-	call sub_41A420
+	call getRecordCarName
 	push eax
 	lea eax, [esp+0C4h]
 	push eax
@@ -33207,9 +33304,10 @@ loc_41AE5B:
 	pop esi
 	pop ecx
 	ret
-;sub_41ACA0 endp
+;formatRaceRecord endp
 
-sub_41AE70: ;SUBROUTINE
+;Reads the track records and returns the time of the best lap in physics steps, ax = track index
+getLapRecord: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -33231,7 +33329,7 @@ sub_41AE70: ;SUBROUTINE
 	mov edx, ebx
 	mov esi, ebx
 	mov edi, esp
-	call sub_41B040
+	call loadTrackRecords
 	push edi
 	mov eax, ecx
 	shr ecx, 2
@@ -33262,9 +33360,10 @@ loc_41AEDA:
 	pop ecx
 	pop ebx
 	ret
-;sub_41AE70 endp
+;getLapRecord endp
 
-sub_41AEF0: ;SUBROUTINE
+;Writes the best lap of the track records as text: name, car, time and driving style, ax = track index, edx = text buffer. Returns 0 when the time is 0, otherwise 1
+formatLapRecord: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -33292,7 +33391,7 @@ sub_41AEF0: ;SUBROUTINE
 	mov edx, esi
 	sar eax, 10h
 	mov ecx, 14h
-	call sub_41B040
+	call loadTrackRecords
 	push edi
 	mov eax, ecx
 	shr ecx, 2
@@ -33303,7 +33402,7 @@ sub_41AEF0: ;SUBROUTINE
 	pop edi
 	lea edx, [esp+50h]
 	mov eax, [esp+0C4h]
-	call sub_41B150
+	call formatTime
 	mov edx, [esp+0C8h]
 	cmp dx, 2
 	jz loc_41B00D
@@ -33325,7 +33424,7 @@ loc_41AFA3:
 	push eax
 	mov eax, [esp+0C8h]
 	sar eax, 10h
-	call sub_41A420
+	call getRecordCarName
 	push eax
 	lea eax, [esp+0C4h]
 	push eax
@@ -33373,9 +33472,10 @@ loc_41B01F:
 	pop ecx
 	pop ebx
 	ret
-;sub_41AEF0 endp
+;formatLapRecord endp
 
-sub_41B040: ;SUBROUTINE
+;Reads the record file (.stf) of a track into a buffer of 26Ch bytes. When it is missing or has another size, fetchTrackRecords makes it again and the buffer stays as it is, ax = track index, edx = buffer
+loadTrackRecords: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -33464,9 +33564,10 @@ loc_41B13C:
 	pop ecx
 	pop ebx
 	ret
-;sub_41B040 endp
+;loadTrackRecords endp
 
-sub_41B150: ;SUBROUTINE
+;Writes a time as minutes, seconds and hundredths, with the separators of the menu language, eax = time in physics steps (1/64 s), edx = text buffer
+formatTime: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -33519,9 +33620,9 @@ sub_41B150: ;SUBROUTINE
 	xor eax, eax
 	mov al, byte [menuLanguage]
 	xor edx, ebx
-	mov dl, byte byte_4D4A8E[eax]
+	mov dl, byte secondSeparators[eax]
 	push edx
-	mov al, byte byte_4D4A88[eax]
+	mov al, byte minuteSeparators[eax]
 	push ebx
 	and eax, 0FFh
 	push eax
@@ -33537,14 +33638,15 @@ sub_41B150: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_41B150 endp
+;formatTime endp
 
-sub_41B210: ;SUBROUTINE
+;Writes the name of the menu art of the track info screen (ovalinfo and so on), ax = track index, edx = text buffer
+getTrackInfoArtName: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ebx, eax
 	cwde
-	mov ecx, dword off_4D4A48[eax*4]
+	mov ecx, dword trackInfoArtNames[eax*4]
 	push ecx
 	push aSinfo ; "%sinfo"
 	push edx
@@ -33554,14 +33656,15 @@ sub_41B210: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_41B210 endp
+;getTrackInfoArtName endp
 
-sub_41B230: ;SUBROUTINE
+;Writes the name of the menu art of the track records of a track (ovalrec and so on), ax = track index, edx = text buffer
+getTrackRecordsArtName: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ebx, eax
 	cwde
-	mov ecx, dword off_4D4A68[eax*4]
+	mov ecx, dword trackRecordsArtNames[eax*4]
 	push ecx
 	push aSrec ; "%srec"
 	push edx
@@ -33571,7 +33674,7 @@ sub_41B230: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_41B230 endp
+;getTrackRecordsArtName endp
 
 sub_41B250: ;SUBROUTINE
 	push ebx
@@ -33583,7 +33686,7 @@ sub_41B250: ;SUBROUTINE
 	mov ebx, eax
 	mov ecx, 8
 	mov edi, esp
-	mov esi, off_419F40
+	mov esi, trackRecordFileNames
 	rep movsd
 	cmp ax, 7
 	jle loc_41B2A3
@@ -33631,7 +33734,8 @@ loc_41B2A3:
 	jmp loc_41B28A
 ;sub_41B250 endp
 
-sub_41B2D0: ;SUBROUTINE
+;Makes a list of the indexes of numbers sorted from low to high, the numbers stay in place, eax = count (at most 50), edx = signed 32-bit numbers, ebx = list to fill, 16 bits each
+createSortIndex: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -33780,9 +33884,10 @@ loc_41B45F:
 	pop esi
 	pop ecx
 	ret
-;sub_41B2D0 endp
+;createSortIndex endp
 
-sub_41B470: ;SUBROUTINE
+;The same as createSortIndex for signed 16-bit numbers, eax = count (at most 50), edx = numbers, ebx = list to fill, 16 bits each
+createSortIndexWords: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -33937,7 +34042,7 @@ loc_41B60D:
 	pop esi
 	pop ecx
 	ret
-;sub_41B470 endp
+;createSortIndexWords endp
 
 ;Frees the text file of the menus
 freeMenuTexts: ;SUBROUTINE
@@ -34168,14 +34273,15 @@ off_41B888: dd a3_2
 	dd a4_7 ; "4.7"
 	dd a4_5 ; "4.5"
 dword_41B8A8: dd 0A200A2h, 0A300A3h, 0A400A3h, 0A300A4h
-off_41B8B8: dd aEngl_2
+raceRecordsLanguageArt: dd aEngl_2 ;Name of the picture with the texts of runRaceTrackRecords by menu language
 	dd aGerm_1 ; "germ"
 	dd aFren_1 ; "fren"
 	dd aSpan_1 ; "span"
 	dd aItal_1 ; "ital"
 	dd aSwed_1 ; "swed"
 
-sub_41B8D0: ;SUBROUTINE
+;Runs the track records screen that starts with the track and the number of laps of the race (menu number 16h), eax = menu
+runRaceTrackRecords: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -34188,7 +34294,7 @@ sub_41B8D0: ;SUBROUTINE
 	lea edi, [esp+0A0h]
 	mov ax, word [lapCount]
 	xor edx, edx
-	mov esi, off_41B8B8
+	mov esi, raceRecordsLanguageArt
 	mov [esp+0CCh], edx
 	mov [esp+0D4h], ax
 	rep movsd
@@ -34229,7 +34335,7 @@ loc_41B957:
 	mov eax, dword [trackFileNumber]
 	call getTrackIndex
 	mov [esp+0F0h], ax
-	cmp dword [dword_4D21AC], 0
+	cmp dword [menuMusicStarted], 0
 	jz loc_41BF24
 
 loc_41B9D2:
@@ -34249,7 +34355,7 @@ loc_41B9E1:
 	sar ebx, 10h
 	mov edx, esp
 	mov eax, ebx
-	call sub_41B230
+	call getTrackRecordsArtName
 	mov edx, [esp+0C8h]
 	mov eax, esp
 	mov [edx], eax
@@ -34259,7 +34365,7 @@ loc_41B9E1:
 	push ecx
 	mov eax, ebx
 	mov edx, aRec6_0 ; "rec6"
-	call sub_419FD0
+	call getTrackTitleX
 	mov ebx, 1
 	movsx ecx, ax
 	xor eax, eax
@@ -34273,12 +34379,12 @@ loc_41BA4B:
 	lea edx, [esp+50h]
 	mov eax, ebx
 	xor ecx, ecx
-	call sub_41AEF0
+	call formatLapRecord
 	mov [esp+0E8h], eax
 	mov edx, ebp
 	mov eax, ebx
 	mov [esp+0ECh], ecx
-	call sub_41B040
+	call loadTrackRecords
 
 loc_41BA84:
 	call getTicksSinceLastCall
@@ -34382,7 +34488,7 @@ loc_41BB9F:
 	call drawAlignedText
 	mov eax, [edi+8]
 	sar eax, 10h
-	call sub_41A420
+	call getRecordCarName
 	push eax
 	push aS_0 ; "%s"
 	lea eax, [esp+8]
@@ -34403,7 +34509,7 @@ loc_41BB9F:
 	call drawAlignedText
 	mov edx, esp
 	mov eax, [edi+0Ch]
-	call sub_41B150
+	call formatTime
 	push 4
 	push 3
 	mov eax, esi
@@ -34586,8 +34692,8 @@ loc_41BF15:
 loc_41BF24:
 	mov edx, dword [menuMusicVolume]
 	mov eax, dword [trackFileNumber]
-	call sub_476750
-	mov dword [dword_4D21AC], 1
+	call startMenuMusic
+	mov dword [menuMusicStarted], 1
 	jmp loc_41B9D2
 
 loc_41BF43:
@@ -34622,7 +34728,7 @@ loc_41BF89:
 	call drawAlignedText
 	mov eax, [ebp+8]
 	sar eax, 10h
-	call sub_41A420
+	call getRecordCarName
 	push eax
 	push aS_0 ; "%s"
 	lea eax, [esp+8]
@@ -34641,7 +34747,7 @@ loc_41BF89:
 	call drawAlignedText
 	mov edx, esp
 	mov eax, [ebp+0Ch]
-	call sub_41B150
+	call formatTime
 	push 2
 	mov ecx, 12h
 	push 3
@@ -34746,7 +34852,7 @@ loc_41C124:
 	call drawTurningTitle
 	xor ebx, ebx
 	mov dword [menuTexturesReady], ebx
-	mov dword [dword_4D21AC], ebx
+	mov dword [menuMusicStarted], ebx
 	call beginMenuFrame
 	mov eax, 0FF000000h
 	call rgbToPixel
@@ -34773,7 +34879,7 @@ loc_41C199:
 	mov eax, ebp
 	call freeMemory
 	jmp loc_41C124
-;sub_41B8D0 endp
+;runRaceTrackRecords endp
 
 ;Runs the track info screen (menu number 0Bh), eax = menu
 runTrackInfo: ;SUBROUTINE
@@ -34825,12 +34931,12 @@ runTrackInfo: ;SUBROUTINE
 
 loc_41C26C:
 	mov ecx, [esp+1C6h]
-	call sub_40EB20
+	call refreshMenuItems
 	sar ecx, 10h
 	lea edx, [esp+0C0h]
 	mov eax, ecx
 	mov ebx, 1
-	call sub_41B210
+	call getTrackInfoArtName
 	lea eax, [esp+0C0h]
 	xor edi, edi
 	mov [ebp+0], eax
@@ -34840,7 +34946,7 @@ loc_41C26C:
 	push edi
 	mov eax, ecx
 	mov edx, aRec6_0 ; "rec6"
-	call sub_419FD0
+	call getTrackTitleX
 	movsx ecx, ax
 	xor eax, eax
 	call setTitleShapeByName
@@ -34861,7 +34967,7 @@ loc_41C2E2:
 	xor ebx, ebx
 	mov eax, ecx
 	mov [esp+1BCh], ebx
-	call sub_41B210
+	call getTrackInfoArtName
 	lea eax, [esp+0C0h]
 	xor ebx, ebx
 	mov [ebp+0], eax
@@ -34871,7 +34977,7 @@ loc_41C2E2:
 	push ebx
 	mov eax, ecx
 	mov edx, aRec6_0 ; "rec6"
-	call sub_419FD0
+	call getTrackTitleX
 	mov ebx, 1
 	movsx ecx, ax
 	xor eax, eax
@@ -35282,7 +35388,7 @@ runTrackRecords: ;SUBROUTINE
 	mov esi, off_41B790
 	xor eax, eax
 	xor edx, edx
-	mov al, byte [byte_512DB8]
+	mov al, byte [lapsSetting]
 	mov [esp+0BCh], edx
 	rep movsd
 	mov edx, 1
@@ -35336,7 +35442,7 @@ loc_41C93C:
 	sar ebx, 10h
 	lea edx, [esp+50h]
 	mov eax, ebx
-	call sub_41B230
+	call getTrackRecordsArtName
 	mov edx, [esp+0C4h]
 	lea eax, [esp+50h]
 	mov [edx], eax
@@ -35346,7 +35452,7 @@ loc_41C93C:
 	call openMenu
 	push edx
 	mov eax, ebx
-	call sub_419FD0
+	call getTrackTitleX
 	mov ebx, 1
 	mov edx, aRec6_0 ; "rec6"
 	movsx ecx, ax
@@ -35385,7 +35491,7 @@ loc_41C9F1:
 
 loc_41CA0F:
 	call beginMenuFrame
-	call sub_40EB20
+	call refreshMenuItems
 	mov eax, [esp+0C4h]
 	mov edx, 400h
 	xor ecx, ecx
@@ -35480,7 +35586,7 @@ loc_41CB11:
 	call drawAlignedText
 	mov eax, [edi+8]
 	sar eax, 10h
-	call sub_41A420
+	call getRecordCarName
 	push eax
 	push aS_0 ; "%s"
 	lea eax, [esp+58h]
@@ -35501,7 +35607,7 @@ loc_41CB11:
 	call drawAlignedText
 	lea edx, [esp+50h]
 	mov eax, [edi+0Ch]
-	call sub_41B150
+	call formatTime
 	push 4
 	push 3
 	mov eax, esi
@@ -35709,12 +35815,12 @@ loc_41CEF9:
 	mov edx, esp
 	mov eax, ebx
 	xor ecx, ecx
-	call sub_41AEF0
+	call formatLapRecord
 	mov [esp+0D4h], eax
 	mov edx, ebp
 	mov eax, ebx
 	mov [esp+0DCh], ecx
-	call sub_41B040
+	call loadTrackRecords
 	jmp loc_41C9BF
 
 loc_41CF2A:
@@ -35761,7 +35867,7 @@ loc_41CF95:
 	call drawAlignedText
 	mov eax, [ebp+8]
 	sar eax, 10h
-	call sub_41A420
+	call getRecordCarName
 	push eax
 	push aS_0 ; "%s"
 	lea eax, [esp+58h]
@@ -35780,7 +35886,7 @@ loc_41CF95:
 	call drawAlignedText
 	lea edx, [esp+50h]
 	mov eax, [ebp+0Ch]
-	call sub_41B150
+	call formatTime
 	push 2
 	mov ecx, 12h
 	push 3
@@ -35886,13 +35992,13 @@ loc_41D14E:
 	mov byte [selectedTrack], al
 	mov al, [esp+0E0h]
 	mov byte [lapsChoice], bh
-	mov byte [byte_512DB8], al
+	mov byte [lapsSetting], al
 	cmp al, 8
 	jnz loc_41D179
 	mov byte [lapsChoice], 1
 
 loc_41D179:
-	mov al, byte [byte_512DB8]
+	mov al, byte [lapsSetting]
 	cmp al, 2
 	jnz loc_41D187
 	mov byte [lapsChoice], al
@@ -35930,20 +36036,21 @@ loc_41D1CA:
 ;runTrackRecords endp
 
 
-sub_41DD10: ;SUBROUTINE
+;Adds TCP/IP to the list of network services, once, when Winsock starts and a socket can be made. Returns 1 when it is in the list, otherwise 0
+registerTcpService: ;SUBROUTINE
 	push ecx
 	push edx
-	cmp dword [dword_4D4BC0], 0
+	cmp dword [tcpServiceRegistered], 0
 	jz loc_41DD23
 
 loc_41DD1B:
-	mov eax, dword [dword_4D4BC0]
+	mov eax, dword [tcpServiceRegistered]
 	pop edx
 	pop ecx
 	ret
 
 loc_41DD23:
-	push dword_4E6030 ; lpWSAData
+	push winsockData ; lpWSAData
 	push 101h ; wVersionRequested
 	call WSAStartup_wrap
 	test eax, eax
@@ -35957,30 +36064,31 @@ loc_41DD23:
 	push edi
 	push esi
 	push ebx
-	mov ecx, off_4D4B64
+	mov ecx, tcpService
 	mov ebx, dword_4DBB6C
 	mov edi, 1
-	mov edx, dword [dword_4DBADC]
+	mov edx, dword [networkServiceCount]
 	push eax ; s
 	lea esi, [edx+1]
-	mov dword dword_564344[edx*4], ecx
-	mov dword dword_564324[edx*4], ebx
-	mov dword [dword_4DBADC], esi
+	mov dword networkServices[edx*4], ecx
+	mov dword networkSessionDrivers[edx*4], ebx
+	mov dword [networkServiceCount], esi
 	call closesocket_wrap
-	mov dword [dword_4D4BC0], edi
+	mov dword [tcpServiceRegistered], edi
 	pop ebx
 	pop esi
 	pop edi
 
 loc_41DD90:
 	call WSACleanup_wrap
-	mov eax, dword [dword_4D4BC0]
+	mov eax, dword [tcpServiceRegistered]
 	pop edx
 	pop ecx
 	ret
-;sub_41DD10 endp
+;registerTcpService endp
 
-sub_41DDA0: ;SUBROUTINE
+;Gets the own address of the socket of a TCP listener, eax = listener, edx = buffer of 14h bytes. Returns 1, 0 on failure
+getTcpListenerAddress: ;SUBROUTINE
 	push ebx
 	push ecx
 	sub esp, 4
@@ -36005,9 +36113,10 @@ loc_41DDC9:
 	pop ecx
 	pop ebx
 	ret
-;sub_41DDA0 endp
+;getTcpListenerAddress endp
 
-sub_41DDE0: ;SUBROUTINE
+;Returns 1 when two socket addresses are the same in all 10h bytes, otherwise 0, edx and ebx = addresses
+areTcpAddressesEqual: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -36035,9 +36144,10 @@ loc_41DE04:
 	pop esi
 	pop ecx
 	ret
-;sub_41DDE0 endp
+;areTcpAddressesEqual endp
 
-sub_41DE10: ;SUBROUTINE
+;Makes a socket address from a host name or an IP address in text form, eax = listener, its first word is the port used when ebx is 0, edx = text, ebx = port, ecx = socket address to fill (14h bytes). Returns 0 for an empty text, one that ends with a dot or an unknown host, otherwise 1
+resolveTcpAddress: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -36143,7 +36253,7 @@ loc_41DED9:
 	xor eax, eax
 	mov ax, [edx]
 	jmp loc_41DEB2
-;sub_41DE10 endp
+;resolveTcpAddress endp
 
 sub_41DEF0: ;SUBROUTINE
 	xor eax, eax
@@ -36170,7 +36280,8 @@ sub_41DF30: ;SUBROUTINE
 	ret
 ;sub_41DF30 endp
 
-sub_41DF40: ;SUBROUTINE
+;Stops the thread of a TCP listener and waits for its end, closes its socket and frees it, eax = listener. Returns 1
+closeTcpListener: ;SUBROUTINE
 	push ebx
 	push edx
 	mov ebx, eax
@@ -36214,9 +36325,10 @@ loc_41DF87:
 	pop edx
 	pop ebx
 	ret
-;sub_41DF40 endp
+;closeTcpListener endp
 
-sub_41DFA0: ;SUBROUTINE
+;Makes a TCP listener: a socket that waits for connections and the thread that serves all TCP connections, eax = port, edx = session it belongs to (+3Ch). Returns the listener, 0 on failure
+openTcpListener: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -36238,7 +36350,7 @@ sub_41DFA0: ;SUBROUTINE
 	call clearMemory
 	mov eax, ecx
 	mov dword [ebx+1Ch], 0FFFFFFFFh
-	call sub_41EBB0
+	call createTcpSocket
 	mov [ebx+18h], eax
 	mov [ebx+3Ch], ebp
 	mov ebp, [ebx+18h]
@@ -36264,9 +36376,9 @@ loc_41E00F:
 	test eax, eax
 	jnz loc_41DFFF
 	mov ecx, 0FFFFFFFFh
-	mov dword [dword_4E61E0], ebx
+	mov dword [tcpListenerToStart], ebx
 	add ebx, 4
-	mov eax, sub_41E5D0
+	mov eax, runTcpListener
 	push ebx
 	xor edx, edx
 	mov ebx, 2
@@ -36302,7 +36414,7 @@ loc_41E062:
 
 loc_41E072:
 	mov eax, esi
-	call sub_41DF40
+	call closeTcpListener
 	xor esi, esi
 	mov eax, esi
 	pop ebp
@@ -36311,16 +36423,17 @@ loc_41E072:
 	pop ecx
 	pop ebx
 	ret
-;sub_41DFA0 endp
+;openTcpListener endp
 
-sub_41E090: ;SUBROUTINE
+;Undoes one call of startWinsock, the last one cleans up Winsock. Returns 0 when Winsock was not in use or the cleanup fails, otherwise 1
+releaseWinsock: ;SUBROUTINE
 	push ecx
 	push edx
-	mov edx, dword [dword_4D4B4C]
+	mov edx, dword [winsockUseCount]
 	test edx, edx
 	jz loc_41E0BA
 	lea ecx, [edx-1]
-	mov dword [dword_4D4B4C], ecx
+	mov dword [winsockUseCount], ecx
 	test ecx, ecx
 	jz loc_41E0B1
 
@@ -36340,13 +36453,14 @@ loc_41E0BA:
 	pop edx
 	pop ecx
 	ret
-;sub_41E090 endp
+;releaseWinsock endp
 
-sub_41E0C0: ;SUBROUTINE
+;Starts Winsock on the first use, counts the uses and stores the own IP address as text. Returns the largest packet in bytes, 0 on failure
+startWinsock: ;SUBROUTINE
 	push ecx
 	push edx
 	sub esp, 100h
-	cmp dword [dword_4D4B4C], 0
+	cmp dword [winsockUseCount], 0
 	jz loc_41E17A
 
 loc_41E0D5:
@@ -36379,7 +36493,7 @@ loc_41E0D5:
 	mov eax, [eax]
 	mov ecx, [eax]
 	push ecx ; in
-	mov edi, dword_4E61C0
+	mov edi, ownIpAddress
 	call inet_ntoa_wrap
 	mov esi, eax
 	push edi
@@ -36405,10 +36519,10 @@ loc_41E148:
 	call closesocket_wrap
 
 loc_41E14E:
-	mov ebx, dword [dword_4D4B4C]
+	mov ebx, dword [winsockUseCount]
 	inc ebx
-	mov si, word [word_4E61B8]
-	mov dword [dword_4D4B4C], ebx
+	mov si, word [winsockMaxDatagram]
+	mov dword [winsockUseCount], ebx
 	test si, si
 	jz loc_41E195
 	xor eax, eax
@@ -36424,7 +36538,7 @@ loc_41E171:
 	ret
 
 loc_41E17A:
-	push dword_4E6030 ; lpWSAData
+	push winsockData ; lpWSAData
 	push 101h ; wVersionRequested
 	call WSAStartup_wrap
 	test eax, eax
@@ -36440,16 +36554,17 @@ loc_41E195:
 	pop edx
 	pop ecx
 	ret
-;sub_41E0C0 endp
+;startWinsock endp
 
-sub_41E1B0: ;SUBROUTINE
+;Closes the socket of a TCP connection that is active, takes the connection out of the lists and frees its send buffer, eax = connection. Returns 0 when it was in no list, otherwise 1
+closeTcpConnection: ;SUBROUTINE
 	push ebx
 	push edx
 	push esi
 	mov ebx, eax
 	mov esi, eax
 	mov edx, eax
-	mov eax, dword_56428C
+	mov eax, activeConnections
 	call sub_48BC18
 	test eax, eax
 	jz loc_41E1EC
@@ -36459,13 +36574,13 @@ sub_41E1B0: ;SUBROUTINE
 	call closesocket_wrap
 	mov dword [ebx+44h], 0FFFFFFFFh
 	mov dword [ebx+4], 0
-	mov eax, dword_564270
+	mov eax, closedConnections
 	mov edx, ebx
 	call addToListHead
 	pop ecx
 
 loc_41E1EC:
-	mov eax, dword_564270
+	mov eax, closedConnections
 	mov edx, esi
 	call sub_48BC18
 	test eax, eax
@@ -36484,9 +36599,10 @@ loc_41E215:
 	pop edx
 	pop ebx
 	ret
-;sub_41E1B0 endp
+;closeTcpConnection endp
 
-sub_41E220: ;SUBROUTINE
+;Sends a packet with its length in front (2 bytes, high byte first), what the socket does not take at once is sent later by sendRestOfTcpPacket, eax = connection, edx = data, ebx = length. Returns 0 when the packet before is not sent completely or the socket takes nothing, otherwise 1
+sendTcpPacket: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -36526,7 +36642,7 @@ loc_41E24C:
 	jmp loc_41E23B
 
 loc_41E278:
-	mov eax, dword [dword_4DB6A0]
+	mov eax, dword [surfaceAndSocketLock]
 	mov ebx, 2
 	call enterCriticalSection
 	lea edi, [esi+0Ch]
@@ -36560,7 +36676,7 @@ loc_41E278:
 	jnz loc_41E30C
 
 loc_41E2DC:
-	mov eax, dword [dword_4DB6A0]
+	mov eax, dword [surfaceAndSocketLock]
 	mov word [esi+6], 0
 	call leaveCriticalSection
 	xor eax, eax
@@ -36582,7 +36698,7 @@ loc_41E2F6:
 	mov [esi+8], ebp
 
 loc_41E30C:
-	mov eax, dword [dword_4DB6A0]
+	mov eax, dword [surfaceAndSocketLock]
 	call leaveCriticalSection
 	mov eax, 1
 	add esp, 4
@@ -36591,9 +36707,10 @@ loc_41E30C:
 	pop esi
 	pop ecx
 	ret
-;sub_41E220 endp
+;sendTcpPacket endp
 
-sub_41E330: ;SUBROUTINE
+;Opens a TCP connection: waits for a caller when it has no address (+30h is 0), otherwise connects to the address or takes a caller from there, until it works or the routine at +14h or a periodic task ends the wait, eax = connection, ebx = largest packet. Returns 1 when connected, otherwise 0. With eax = 0 returns the size of the send buffer
+openTcpConnection: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -36609,10 +36726,10 @@ sub_41E330: ;SUBROUTINE
 	mov [esp], edx
 
 loc_41E353:
-	cmp dword [dword_4DB6A0], 0
+	cmp dword [surfaceAndSocketLock], 0
 	jnz loc_41E366
 	call createCriticalSection
-	mov dword [dword_4DB6A0], eax
+	mov dword [surfaceAndSocketLock], eax
 
 loc_41E366:
 	cmp dword [edi+10h], 0
@@ -36622,7 +36739,7 @@ loc_41E366:
 loc_41E375:
 	mov edx, [esp]
 	mov [edx], eax
-	mov dx, word [word_4E61B8]
+	mov dx, word [winsockMaxDatagram]
 	test dx, dx
 	jz loc_41E442
 	xor eax, eax
@@ -36745,7 +36862,7 @@ loc_41E4BE:
 	test ebp, ebp
 	jnz loc_41E471
 	xor eax, eax
-	call sub_41EBB0
+	call createTcpSocket
 	mov ebx, eax
 	mov [esp+0Ch], eax
 	call GetTicks_wrap
@@ -36762,7 +36879,7 @@ loc_41E4E9:
 
 loc_41E4F1:
 	mov eax, ebx
-	call sub_41EB50
+	call setTcpSocketOptions
 	push 10h ; namelen
 	mov edx, [esp+0Ch]
 	push edx ; name
@@ -36828,7 +36945,7 @@ loc_41E594:
 loc_41E5B0:
 	cmp dword [esi+4], 0
 	jz loc_41E490
-	mov eax, dword_56428C
+	mov eax, activeConnections
 	mov edx, esi
 	call addToListHead
 	mov eax, [esi+4]
@@ -36837,9 +36954,10 @@ loc_41E5B0:
 	pop edi
 	pop esi
 	ret
-;sub_41E330 endp
+;openTcpConnection endp
 
-sub_41E5D0: ;SUBROUTINE
+;Thread of a TCP listener: accepts one caller at a time (kept for up to 4 seconds), notices when the connection being opened is ready, and receives and sends for all active TCP connections, until +42h of the listener is set
+runTcpListener: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -36847,7 +36965,7 @@ sub_41E5D0: ;SUBROUTINE
 	push edi
 	push ebp
 	sub esp, 430h
-	mov eax, dword [dword_4E61E0]
+	mov eax, dword [tcpListenerToStart]
 	mov [esp], eax
 	mov byte [eax+43h], 1
 	mov eax, [esp]
@@ -36912,12 +37030,12 @@ loc_41E67B:
 
 loc_41E6A5:
 	mov ebx, esp
-	mov edx, sub_41EAB0
-	mov eax, dword_56428C
+	mov edx, addTcpConnectionToSelect
+	mov eax, activeConnections
 	call sub_48BFFC
-	mov eax, dword [dword_4DB6A0]
+	mov eax, dword [surfaceAndSocketLock]
 	call enterCriticalSection
-	mov eax, dword [dword_4DB6A0]
+	mov eax, dword [surfaceAndSocketLock]
 	call leaveCriticalSection
 	xor eax, eax
 	mov [esp+424h], eax
@@ -37001,7 +37119,7 @@ loc_41E7A9:
 	jz loc_41E7DF
 	mov eax, [esp]
 	mov edx, [esp+ebx+314h]
-	call sub_41E9D0
+	call receiveTcpPacket
 	mov esi, eax
 
 loc_41E7DF:
@@ -37015,7 +37133,7 @@ loc_41E7DF:
 	jz loc_41E80C
 	mov eax, [esp]
 	mov edx, [esp+ebx+314h]
-	call sub_41E940
+	call sendRestOfTcpPacket
 	or esi, eax
 
 loc_41E80C:
@@ -37025,7 +37143,7 @@ loc_41E80C:
 	test esi, esi
 	jz loc_41E822
 	mov eax, esi
-	call sub_41E8F0
+	call dropTcpConnection
 
 loc_41E822:
 	mov edx, [esp+310h]
@@ -37074,7 +37192,7 @@ loc_41E882:
 	call copyMemory
 	mov eax, [esp]
 	mov eax, [eax+1Ch]
-	call sub_41EB50
+	call setTcpSocketOptions
 	mov eax, dword [tickCount]
 	mov ebx, dword [ticksPerSecond]
 	shl ebx, 2
@@ -37093,9 +37211,10 @@ loc_41E8BE:
 	jz loc_41E796
 	mov dword [ebp+4], 1
 	jmp loc_41E78C
-;sub_41E5D0 endp
+;runTcpListener endp
 
-sub_41E8F0: ;SUBROUTINE
+;Ends a TCP connection that failed: closes the socket, moves the connection from the active to the closed ones and calls its routine for a lost connection (+18h), eax = connection
+dropTcpConnection: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -37104,7 +37223,7 @@ sub_41E8F0: ;SUBROUTINE
 	push eax ; s
 	call closesocket_wrap
 	mov dword [ebx+44h], 0FFFFFFFFh
-	mov eax, dword_56428C
+	mov eax, activeConnections
 	mov edx, ebx
 	call sub_48BC18
 	test eax, eax
@@ -37119,15 +37238,16 @@ loc_41E919:
 	mov eax, ebx
 	mov edx, ebx
 	call dword [ebx+18h]
-	mov eax, dword_564270
+	mov eax, closedConnections
 	call addToListHead
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_41E8F0 endp
+;dropTcpConnection endp
 
-sub_41E940: ;SUBROUTINE
+;Sends what is left of the last packet of a TCP connection, edx = connection. Returns 1 when the connection has failed, otherwise 0
+sendRestOfTcpPacket: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -37143,7 +37263,7 @@ sub_41E940: ;SUBROUTINE
 	ret
 
 loc_41E957:
-	mov eax, dword [dword_4DB6A0]
+	mov eax, dword [surfaceAndSocketLock]
 	call enterCriticalSection
 	xor eax, eax
 	push esi ; flags
@@ -37166,7 +37286,7 @@ loc_41E957:
 	mov word [ebx+6], 0
 
 loc_41E99B:
-	mov eax, dword [dword_4DB6A0]
+	mov eax, dword [surfaceAndSocketLock]
 	call leaveCriticalSection
 	mov eax, esi
 	pop esi
@@ -37179,16 +37299,17 @@ loc_41E9AB:
 	jle loc_41E99B
 	add [ebx+8], eax
 	sub [ebx+6], ax
-	mov eax, dword [dword_4DB6A0]
+	mov eax, dword [surfaceAndSocketLock]
 	call leaveCriticalSection
 	mov eax, esi
 	pop esi
 	pop ecx
 	pop ebx
 	ret
-;sub_41E940 endp
+;sendRestOfTcpPacket endp
 
-sub_41E9D0: ;SUBROUTINE
+;Gives the next packet of a TCP connection to its receive routine (+20h) once all of it has arrived, and takes it from the socket when that routine accepts it, edx = connection. Returns 1 when the connection is closed or has failed, otherwise 0
+receiveTcpPacket: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -37196,7 +37317,7 @@ sub_41E9D0: ;SUBROUTINE
 	push ebp
 	sub esp, 404h
 	mov esi, edx
-	mov eax, dword [dword_4DB6A0]
+	mov eax, dword [surfaceAndSocketLock]
 	mov ebp, [edx+10h]
 	call enterCriticalSection
 	push 2 ; flags
@@ -37219,7 +37340,7 @@ loc_41EA13:
 	mov edi, 1
 
 loc_41EA18:
-	mov eax, dword [dword_4DB6A0]
+	mov eax, dword [surfaceAndSocketLock]
 	call leaveCriticalSection
 	mov eax, edi
 	add esp, 404h
@@ -37280,9 +37401,10 @@ loc_41EA83:
 	call recv_wrap
 	mov ecx, eax
 	jmp loc_41EA6C
-;sub_41E9D0 endp
+;receiveTcpPacket endp
 
-sub_41EAB0: ;SUBROUTINE
+;Adds an active TCP connection to the sockets that runTcpListener waits for, for writing only when data is left to send, eax = connection, edx = socket sets. Returns 1 to go on with the list
+addTcpConnectionToSelect: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -37346,9 +37468,10 @@ loc_41EB27:
 	pop ecx
 	pop ebx
 	ret
-;sub_41EAB0 endp
+;addTcpConnectionToSelect endp
 
-sub_41EB50: ;SUBROUTINE
+;Makes a socket non-blocking, turns keep-alive on and the collecting of small packets off (TCP_NODELAY), eax = socket
+setTcpSocketOptions: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -37386,9 +37509,10 @@ sub_41EB50: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_41EB50 endp
+;setTcpSocketOptions endp
 
-sub_41EBB0: ;SUBROUTINE
+;Makes a TCP socket on a local port, ax = port, 0 = any. Returns the socket, -1 on failure
+createTcpSocket: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -37441,9 +37565,10 @@ loc_41EBDA:
 	pop ecx
 	pop ebx
 	ret
-;sub_41EBB0 endp
+;createTcpSocket endp
 
-sub_41EC30: ;SUBROUTINE
+;Closes a connection of the packet layer: tells the other side with up to four tries, disconnects the link and frees the buffers, eax = connection. Returns 1, or 0 when there was nothing to close
+closePacketConnection: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -37456,14 +37581,14 @@ sub_41EC30: ;SUBROUTINE
 	mov edx, [eax+10h]
 	test edx, edx
 	jz loc_41ECF8
-	mov ecx, dword [dword_4DBAB8]
+	mov ecx, dword [packetLogLevel]
 	mov esi, edx
 	mov ebp, [edx+4]
 	cmp ecx, 1
 	jge loc_41ECA7
 
 loc_41EC5B:
-	mov eax, dword_56428C
+	mov eax, activeConnections
 	mov edx, edi
 	call sub_48BC18
 	test eax, eax
@@ -37484,7 +37609,7 @@ loc_41EC81:
 	mov ebx, 0FFh
 	mov edx, esi
 	mov eax, [esi+18h]
-	call sub_41FC60
+	call sendControlPacket
 	test eax, eax
 	jz loc_41ECC1
 	xor ecx, ecx
@@ -37514,12 +37639,12 @@ loc_41ECCD:
 	call dword [ebp+4]
 
 loc_41ECDC:
-	mov eax, dword_564270
+	mov eax, closedConnections
 	mov edx, edi
 	call addToListHead
 
 loc_41ECE8:
-	mov eax, dword_564270
+	mov eax, closedConnections
 	mov edx, edi
 	call sub_48BC18
 	test eax, eax
@@ -37569,16 +37694,17 @@ loc_41ED55:
 	pop ecx
 	pop ebx
 	ret
-;sub_41EC30 endp
+;closePacketConnection endp
 
-sub_41ED70: ;SUBROUTINE
+;Regular work of a connection of the packet layer: ends it when nothing was heard for too long, sends packets again that were not confirmed in time, and sends a confirmation alone when no other packet carried one, eax = connection. Returns 1
+updatePacketConnection: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	push esi
 	push edi
 	mov edi, eax
-	mov edx, dword [dword_4DBAB8]
+	mov edx, dword [packetLogLevel]
 	mov esi, [eax+10h]
 	cmp edx, 5
 	jge loc_41EDEF
@@ -37588,7 +37714,7 @@ loc_41ED85:
 	mov ebx, [edi+4]
 	test ebx, ebx
 	jnz loc_41EDB5
-	cmp dword [dword_4DBAB8], 3
+	cmp dword [packetLogLevel], 3
 	jl loc_41EDAD
 	xor eax, eax
 	mov al, [esi+0Dh]
@@ -37609,7 +37735,7 @@ loc_41EDB5:
 	jnz loc_41EE0C
 
 loc_41EDBB:
-	cmp dword [dword_4DBAB8], 2
+	cmp dword [packetLogLevel], 2
 	jl loc_41EDDD
 	xor eax, eax
 	mov al, [esi+0Dh]
@@ -37623,7 +37749,7 @@ loc_41EDBB:
 
 loc_41EDDD:
 	mov eax, esi
-	call sub_41FA00
+	call dropPacketConnection
 
 loc_41EDE4:
 	mov eax, 1
@@ -37653,11 +37779,11 @@ loc_41EE0C:
 	test eax, eax
 	jz loc_41EDBB
 	lea edi, [esi+54h]
-	mov edx, sub_41F710
+	mov edx, countDownPacketWait
 	mov ebx, esi
 	mov eax, edi
 	call sub_48BFFC
-	mov edx, sub_41F700
+	mov edx, sendPacketWhenDue
 	mov ebx, esi
 	mov eax, edi
 	call sub_48BF74
@@ -37669,7 +37795,7 @@ loc_41EE0C:
 	mov ebx, 0FBh
 	mov edx, esi
 	mov eax, [esi+18h]
-	call sub_41FC60
+	call sendControlPacket
 	mov eax, 1
 	pop edi
 	pop esi
@@ -37677,9 +37803,10 @@ loc_41EE0C:
 	pop ecx
 	pop ebx
 	ret
-;sub_41ED70 endp
+;updatePacketConnection endp
 
-sub_41EE60: ;SUBROUTINE
+;Sends data as a numbered packet, which is kept and sent again until the other side confirms it, eax = connection, edx = data, ebx = length. Returns 0 when the connection is not open or no buffer is free, otherwise 1
+sendReliablePacket: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -37717,7 +37844,7 @@ loc_41EE77:
 loc_41EEAD:
 	test edi, edi
 	jnz loc_41EED7
-	cmp dword [dword_4DBAB8], 2
+	cmp dword [packetLogLevel], 2
 	jl loc_41EE70
 	xor eax, eax
 	mov al, [esi+0Dh]
@@ -37738,10 +37865,10 @@ loc_41EED7:
 	mov ebx, edx
 	mov eax, edi
 	mov edx, esi
-	call sub_41FE70
+	call fillDataPacket
 	mov edx, esi
 	mov eax, edi
-	call sub_41FD00
+	call sendDataPacket
 	lea eax, [esi+54h]
 	mov edx, edi
 	call insertSortedInList
@@ -37762,9 +37889,10 @@ loc_41EF1D:
 	pop esi
 	pop ecx
 	ret
-;sub_41EE60 endp
+;sendReliablePacket endp
 
-sub_41EF30: ;SUBROUTINE
+;Opens a connection of the packet layer over a link and waits until the first valid packet arrives, eax = connection, edx = link routines, ebx = largest data size (6 to 250), ecx = 2 to 7: each direction gets 2^(ecx-1)-1 buffers. Returns 1, 0 on failure. With eax = 0 returns the size of the memory it needs
+openPacketConnection: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -37896,10 +38024,10 @@ loc_41F0AD:
 	mov [edi+0Ch], al
 	mov eax, [esp+10h]
 	mov [edi+4], eax
-	mov eax, dword [dword_4D4BC4]
+	mov eax, dword [nextPacketConnectionNumber]
 	mov [edi+0Dh], al
 	inc eax
-	mov dword [dword_4D4BC4], eax
+	mov dword [nextPacketConnectionNumber], eax
 	mov dword [edi+10h], 0
 	call createCriticalSection
 	mov dword [edi+30h], 1
@@ -37911,17 +38039,17 @@ loc_41F0AD:
 	mov [esp], eax
 	call initLinkedList
 	lea eax, [edi+54h]
-	mov edx, sub_41F740
+	mov edx, getPacketNumber
 	mov ebx, edi
 	call initLinkedList
-	mov edx, sub_41F740
+	mov edx, getPacketNumber
 	lea eax, [edi+78h]
 	mov dword [edi+70h], 1
 	mov ebx, edi
 	mov dword [edi+74h], 1
 	call initLinkedList
 	lea eax, [edi+94h]
-	mov edx, sub_41F740
+	mov edx, getPacketNumber
 	mov ebx, edi
 	call initLinkedList
 	mov eax, [esp+14h]
@@ -38030,7 +38158,7 @@ loc_41F2A8:
 	mov [edi+1Ch], eax
 	mov [edi+18h], ecx
 	mov eax, [esp+8]
-	mov edx, dword [dword_4DBABC]
+	mov edx, dword [connectionTimeout]
 	mov [edi+20h], eax
 	test edx, edx
 	jnz loc_41F2E9
@@ -38044,16 +38172,16 @@ loc_41F2A8:
 
 loc_41F2E9:
 	mov ecx, [esp+10h]
-	mov edx, sub_41F4E0
+	mov edx, receivePackets
 	mov eax, esi
 	call dword [ecx]
 	test eax, eax
 	jz loc_41F454
 	mov dword [esi+4], 3B9ACA00h
-	mov eax, dword_56428C
+	mov eax, activeConnections
 	mov edx, esi
 	call addToListHead
-	cmp dword [dword_4DBAB8], 1
+	cmp dword [packetLogLevel], 1
 	jge loc_41F420
 
 loc_41F31E:
@@ -38076,7 +38204,7 @@ loc_41F340:
 	mov [esp+24h], edx
 	test edx, edx
 	jz loc_41F368
-	cmp dword [dword_4DBAB8], 2
+	cmp dword [packetLogLevel], 2
 	jl loc_41F368
 	xor eax, eax
 	mov al, [edi+0Dh]
@@ -38110,7 +38238,7 @@ loc_41F390:
 	mov ebp, [esi+4]
 	test ebp, ebp
 	jnz loc_41F3B7
-	cmp dword [dword_4DBAB8], 2
+	cmp dword [packetLogLevel], 2
 	jl loc_41F3B7
 	xor eax, eax
 	mov al, [edi+0Dh]
@@ -38134,11 +38262,11 @@ loc_41F3C7:
 	mov ecx, [esp+24h]
 	test ecx, ecx
 	jnz loc_41F47C
-	mov eax, dword [dword_4DBABC]
+	mov eax, dword [connectionTimeout]
 	mov [esi+4], eax
 	mov eax, [esp+4]
 	mov [esi+18h], eax
-	cmp dword [dword_4DBAB8], 1
+	cmp dword [packetLogLevel], 1
 	jl loc_41F40A
 	xor eax, eax
 	mov al, [edi+0Dh]
@@ -38182,7 +38310,7 @@ loc_41F444:
 	jmp loc_41F3C7
 
 loc_41F454:
-	cmp dword [dword_4DBAB8], 3
+	cmp dword [packetLogLevel], 3
 	jl loc_41F3C7
 	mov al, [edi+0Dh]
 	push eax
@@ -38195,7 +38323,7 @@ loc_41F454:
 	jmp loc_41F3C7
 
 loc_41F47C:
-	cmp dword [dword_4DBAB8], 1
+	cmp dword [packetLogLevel], 1
 	jl loc_41F49D
 	xor eax, eax
 	mov al, [edi+0Dh]
@@ -38208,10 +38336,10 @@ loc_41F47C:
 	call logPacket
 
 loc_41F49D:
-	mov eax, dword_56428C
+	mov eax, activeConnections
 	mov edx, esi
 	call sub_48BC18
-	mov eax, dword_564270
+	mov eax, closedConnections
 	mov edx, esi
 	mov ebp, [esp+0Ch]
 	call sub_48BC18
@@ -38229,9 +38357,10 @@ loc_41F4CB:
 	pop edi
 	pop esi
 	ret
-;sub_41EF30 endp
+;openPacketConnection endp
 
-sub_41F4E0: ;SUBROUTINE
+;Called when data has arrived on a link: reads the packets, gives those next in order to the receive routine of the connection (+20h) and asks for a missing or damaged one, eax = connection
+receivePackets: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -38243,7 +38372,7 @@ sub_41F4E0: ;SUBROUTINE
 	mov [ebp-4], eax
 	mov edi, [eax+10h]
 	mov eax, [edi+4]
-	mov edx, dword [dword_4DBAB8]
+	mov edx, dword [packetLogLevel]
 	mov [ebp-18h], eax
 	cmp edx, 5
 	jge loc_41F662
@@ -38277,7 +38406,7 @@ loc_41F540:
 	jz loc_41F5D7
 
 loc_41F558:
-	cmp dword [dword_4DBAB8], 3
+	cmp dword [packetLogLevel], 3
 	jl loc_41F57E
 	xor eax, eax
 	mov al, [edi+0Dh]
@@ -38340,7 +38469,7 @@ loc_41F611:
 	jz loc_41F6C8
 
 loc_41F61B:
-	cmp dword [dword_4DBAB8], 4
+	cmp dword [packetLogLevel], 4
 	jl loc_41F647
 	xor eax, eax
 	mov esi, [edi+28h]
@@ -38388,11 +38517,11 @@ loc_41F662:
 
 loc_41F67F:
 	mov eax, edi
-	call sub_41F750
+	call readPacketsFromLink
 	jmp loc_41F540
 
 loc_41F68B:
-	cmp dword [dword_4DBAB8], 3
+	cmp dword [packetLogLevel], 3
 	jl loc_41F6AB
 	mov al, [edi+0Dh]
 	push eax
@@ -38435,7 +38564,7 @@ loc_41F6D9:
 
 loc_41F6E3:
 	mov edx, edi
-	call sub_41FC00
+	call requestMissingPacket
 	mov esp, ebp
 	pop ebp
 	pop edi
@@ -38444,16 +38573,18 @@ loc_41F6E3:
 	pop ecx
 	pop ebx
 	ret
-;sub_41F4E0 endp
+;receivePackets endp
 
-sub_41F700: ;SUBROUTINE
+;Sends a data packet when its wait (+8) is over, eax = packet, edx = packet layer record. Returns 0 when it is due but cannot be sent now, otherwise 1
+sendPacketWhenDue: ;SUBROUTINE
 	cmp dword [eax+8], 0
-	jle sub_41FD00
+	jle sendDataPacket
 	mov eax, 1
 	ret
-;sub_41F700 endp
+;sendPacketWhenDue endp
 
-sub_41F710: ;SUBROUTINE
+;Counts down the updates until a packet is sent again (+8), eax = packet. Returns 1 when the wait is over, otherwise 0
+countDownPacketWait: ;SUBROUTINE
 	mov edx, [eax+8]
 	test edx, edx
 	jle loc_41F726
@@ -38474,14 +38605,16 @@ loc_41F72C:
 	mov eax, 1
 	pop ecx
 	ret
-;sub_41F710 endp
+;countDownPacketWait endp
 
-sub_41F740: ;SUBROUTINE
+;Returns the number of a packet (+4), the sort key of the packet lists, eax = packet
+getPacketNumber: ;SUBROUTINE
 	mov eax, [eax+4]
 	ret
-;sub_41F740 endp
+;getPacketNumber endp
 
-sub_41F750: ;SUBROUTINE
+;Reads the bytes that have arrived on a link into the receive buffer and takes the packets out of it, eax = packet layer record. Returns 1 when new data packets were stored, otherwise 0
+readPacketsFromLink: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -38527,7 +38660,7 @@ loc_41F7A4:
 	mov ebx, [edi+1Ch]
 	mov eax, edi
 	add ebx, ebp
-	call sub_41F820
+	call parseReceivedPacket
 	mov edx, [esp+8]
 	cmp byte [edx+1Fh], 0
 	jnz loc_41F7D4
@@ -38580,9 +38713,10 @@ loc_41F813:
 	pop ecx
 	pop ebx
 	ret
-;sub_41F750 endp
+;readPacketsFromLink endp
 
-sub_41F820: ;SUBROUTINE
+;Looks for one packet in received bytes and handles it: data, confirmation, request to send again or end of the connection, eax = packet layer record, edx = counter of stored data packets, ebx = bytes, ecx = their number. Returns the number of bytes used
+parseReceivedPacket: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -38652,14 +38786,14 @@ loc_41F88C:
 	ja loc_41F866
 	sub ecx, esi
 	mov edx, ecx
-	call sub_41FF30
+	call isPacketChecksumValid
 	test eax, eax
 	jz loc_41F9C7
 	mov eax, [esp+8]
 	cmp dword [eax+4], 0
 	jz loc_41F8C9
 	mov edx, [esp+8]
-	mov eax, dword [dword_4DBABC]
+	mov eax, dword [connectionTimeout]
 	mov [edx+4], eax
 
 loc_41F8C9:
@@ -38671,7 +38805,7 @@ loc_41F8C9:
 	xor edx, edx
 	mov eax, edi
 	mov dl, [ebp+3]
-	call sub_41FB50
+	call confirmSentPackets
 
 loc_41F8E2:
 	mov bl, [ebp+1]
@@ -38688,7 +38822,7 @@ loc_41F8F4:
 	jbe loc_41F9B7
 	cmp cl, 0FFh
 	jnz loc_41F866
-	cmp dword [dword_4DBAB8], 2
+	cmp dword [packetLogLevel], 2
 	jl loc_41F92A
 	xor eax, eax
 	mov al, [edi+0Dh]
@@ -38702,7 +38836,7 @@ loc_41F8F4:
 
 loc_41F92A:
 	mov eax, edi
-	call sub_41FA00
+	call dropPacketConnection
 	jmp loc_41F866
 
 loc_41F936:
@@ -38710,7 +38844,7 @@ loc_41F936:
 	mov eax, [edi+70h]
 	mov dl, bh
 	mov ebx, 7Fh
-	call sub_41FF90
+	call expandPacketNumber
 	lea ebx, [edi+78h]
 	mov edx, eax
 	mov eax, ebx
@@ -38728,7 +38862,7 @@ loc_41F936:
 	call insertSortedInList
 	mov eax, [esp+4]
 	inc dword [eax]
-	cmp dword [dword_4DBAB8], 3
+	cmp dword [packetLogLevel], 3
 	jl loc_41F866
 	xor eax, eax
 	mov al, [edi+0Dh]
@@ -38747,7 +38881,7 @@ loc_41F9B7:
 	xor edx, edx
 	mov eax, edi
 	mov dl, cl
-	call sub_41FAD0
+	call resendRequestedPacket
 	jmp loc_41F866
 
 loc_41F9C7:
@@ -38779,16 +38913,17 @@ loc_41F9EB:
 	pop edi
 	pop esi
 	ret
-;sub_41F820 endp
+;parseReceivedPacket endp
 
-sub_41FA00: ;SUBROUTINE
+;Ends a connection of the packet layer: disconnects the link, moves the connection from the active to the closed ones and calls its routine for a lost connection (+18h), eax = packet layer record
+dropPacketConnection: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	push esi
 	push edi
 	mov edi, eax
-	cmp dword [dword_4DBAB8], 2
+	cmp dword [packetLogLevel], 2
 	jl loc_41FA28
 	xor eax, eax
 	mov al, [edi+0Dh]
@@ -38801,12 +38936,12 @@ sub_41FA00: ;SUBROUTINE
 	call logPacket
 
 loc_41FA28:
-	mov eax, dword_56428C
+	mov eax, activeConnections
 	mov edx, [edi]
 	call sub_48BC18
 	test eax, eax
 	jz loc_41FAA6
-	mov ebx, dword [dword_4DBAB8]
+	mov ebx, dword [packetLogLevel]
 	mov esi, [edi]
 	cmp ebx, 1
 	jl loc_41FA5D
@@ -38828,9 +38963,9 @@ loc_41FA5D:
 	mov eax, esi
 	mov edx, esi
 	call dword [esi+18h]
-	mov eax, dword_564270
+	mov eax, closedConnections
 	call addToListHead
-	cmp dword [dword_4DBAB8], 2
+	cmp dword [packetLogLevel], 2
 	jge loc_41FA8C
 
 loc_41FA86:
@@ -38854,7 +38989,7 @@ loc_41FA8C:
 	jmp loc_41FA86
 
 loc_41FAA6:
-	cmp dword [dword_4DBAB8], 1
+	cmp dword [packetLogLevel], 1
 	jl loc_41FA86
 	mov al, [edi+0Dh]
 	push eax
@@ -38870,9 +39005,10 @@ loc_41FAA6:
 	pop ecx
 	pop ebx
 	ret
-;sub_41FA00 endp
+;dropPacketConnection endp
 
-sub_41FAD0: ;SUBROUTINE
+;Makes a sent packet due at once because the other side asks for it again, eax = packet layer record, dl = low 7 bits of the packet number
+resendRequestedPacket: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -38884,7 +39020,7 @@ sub_41FAD0: ;SUBROUTINE
 	call sub_48BCC0
 	mov ebx, 7Fh
 	and edx, 0FFh
-	call sub_41FF90
+	call expandPacketNumber
 	mov [esp], eax
 	mov edx, eax
 	mov eax, ecx
@@ -38892,7 +39028,7 @@ sub_41FAD0: ;SUBROUTINE
 	mov edi, eax
 	test eax, eax
 	jz loc_41FB15
-	cmp dword [dword_4DBAB8], 3
+	cmp dword [packetLogLevel], 3
 	jge loc_41FB1D
 	mov dword [edi+8], 0
 
@@ -38921,9 +39057,10 @@ loc_41FB1D:
 	pop ecx
 	pop ebx
 	ret
-;sub_41FAD0 endp
+;resendRequestedPacket endp
 
-sub_41FB50: ;SUBROUTINE
+;Handles the confirmation in a received packet: frees all sent packets up to that number, eax = packet layer record, dl = low 7 bits of the packet number
+confirmSentPackets: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -38933,13 +39070,13 @@ sub_41FB50: ;SUBROUTINE
 	mov ebx, 7Fh
 	and edx, 0FFh
 	mov eax, [eax+34h]
-	call sub_41FF90
+	call expandPacketNumber
 	mov [esp], eax
 	cmp eax, [esi+30h]
 	jnb loc_41FBBD
 	cmp eax, [esi+34h]
 	jbe loc_41FBBD
-	mov edi, dword [dword_4DBAB8]
+	mov edi, dword [packetLogLevel]
 	mov [esi+34h], eax
 	cmp edi, 3
 	jge loc_41FBA1
@@ -38975,7 +39112,7 @@ loc_41FBA1:
 	jmp loc_41FB87
 
 loc_41FBBD:
-	cmp dword [dword_4DBAB8], 3
+	cmp dword [packetLogLevel], 3
 	jl loc_41FB87
 	xor eax, eax
 	mov al, [esi+0Dh]
@@ -38997,9 +39134,10 @@ loc_41FBE2:
 	mov eax, ebx
 	call addToListHead
 	jmp loc_41FB8D
-;sub_41FB50 endp
+;confirmSentPackets endp
 
-sub_41FC00: ;SUBROUTINE
+;Asks the other side to send a packet again when its wait (+8) is over, eax = buffer with the number that is waited for (0 = none), edx = packet layer record. Returns 0 when the request could not be sent, otherwise 1
+requestMissingPacket: ;SUBROUTINE
 	push esi
 	push edi
 	mov esi, eax
@@ -39020,7 +39158,7 @@ loc_41FC17:
 
 loc_41FC1F:
 	push ebx
-	cmp dword [dword_4DBAB8], 3
+	cmp dword [packetLogLevel], 3
 	jl loc_41FC44
 	push ecx
 	xor eax, eax
@@ -39039,14 +39177,15 @@ loc_41FC44:
 	mov ebx, [esi+4]
 	mov eax, [edi+18h]
 	and ebx, 7Fh
-	call sub_41FC60
+	call sendControlPacket
 	pop ebx
 	pop edi
 	pop esi
 	ret
-;sub_41FC00 endp
+;requestMissingPacket endp
 
-sub_41FC60: ;SUBROUTINE
+;Sends a packet without data, it also confirms what was received, eax = control packet, edx = packet layer record, ebx = 0 to 7Fh: number of the packet to send again, 0FBh: confirmation only, 0FFh: the connection ends. Returns 1 when it was sent, otherwise 0
+sendControlPacket: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -39075,7 +39214,7 @@ loc_41FC86:
 
 loc_41FC90:
 	mov eax, esi
-	call sub_41FEC0
+	call getPacketConfirmation
 	mov edx, 6
 	and eax, 0FFh
 	mov byte [ecx+0Ch], 0FEh
@@ -39086,7 +39225,7 @@ loc_41FC90:
 	mov [ecx+0Fh], al
 	mov eax, ebp
 	mov byte [ecx+0Dh], 0
-	call sub_41FF60
+	call setPacketChecksum
 	mov esi, [esi+4]
 	mov edx, ebp
 	mov eax, edi
@@ -39114,9 +39253,10 @@ loc_41FCD5:
 loc_41FCF1:
 	xor esi, esi
 	jmp loc_41FCD5
-;sub_41FC60 endp
+;sendControlPacket endp
 
-sub_41FD00: ;SUBROUTINE
+;Writes a data packet with the newest confirmation and the checksum to the link and sets when to send it again (+8), eax = packet, edx = packet layer record. Returns 0 when the link does not take it, then it is due at the next update, otherwise 1
+sendDataPacket: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -39142,7 +39282,7 @@ sub_41FD00: ;SUBROUTINE
 	jnb loc_41FD7C
 	cmp dword [esi+8], 0
 	jl loc_41FE34
-	cmp dword [dword_4DBAB8], 3
+	cmp dword [packetLogLevel], 3
 	jl loc_41FD5E
 	xor eax, eax
 	mov al, [ecx+0Dh]
@@ -39173,7 +39313,7 @@ loc_41FD5E:
 
 loc_41FD7C:
 	mov eax, ecx
-	call sub_41FEC0
+	call getPacketConfirmation
 	mov dl, al
 	xor eax, eax
 	mov al, [esi+0Dh]
@@ -39186,7 +39326,7 @@ loc_41FD7C:
 	add eax, 0Ch
 	add edx, 6
 	mov [ebp-0Ch], eax
-	call sub_41FF60
+	call setPacketChecksum
 	mov ebx, [ebp-14h]
 	mov edi, [ecx+4]
 	mov edx, [ebp-0Ch]
@@ -39195,7 +39335,7 @@ loc_41FD7C:
 	mov edx, [ebp-14h]
 	cmp eax, edx
 	jnz loc_41FE0D
-	cmp dword [dword_4DBAB8], 3
+	cmp dword [packetLogLevel], 3
 	jl loc_41FDEB
 	xor eax, eax
 	mov edx, [ebp-4]
@@ -39232,7 +39372,7 @@ loc_41FE06:
 	jmp loc_41FDE6
 
 loc_41FE0D:
-	cmp dword [dword_4DBAB8], 1
+	cmp dword [packetLogLevel], 1
 	jl loc_41FD5E
 	xor eax, eax
 	mov al, [ecx+0Dh]
@@ -39245,7 +39385,7 @@ loc_41FE0D:
 	jmp loc_41FD59
 
 loc_41FE34:
-	cmp dword [dword_4DBAB8], 3
+	cmp dword [packetLogLevel], 3
 	jl loc_41FD5E
 	xor eax, eax
 	mov al, [ecx+0Dh]
@@ -39267,9 +39407,10 @@ loc_41FE5A:
 	pop ecx
 	pop ebx
 	ret
-;sub_41FD00 endp
+;sendDataPacket endp
 
-sub_41FE70: ;SUBROUTINE
+;Gives a packet the next number and copies the data into it, eax = packet, edx = packet layer record, ebx = data, ecx = length
+fillDataPacket: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -39298,9 +39439,10 @@ sub_41FE70: ;SUBROUTINE
 	pop edi
 	pop esi
 	ret
-;sub_41FE70 endp
+;fillDataPacket endp
 
-sub_41FEC0: ;SUBROUTINE
+;Returns in al the low 7 bits of the number of the last packet received without a gap, which confirms it to the other side, and restarts the wait for the next confirmation, eax = packet layer record
+getPacketConfirmation: ;SUBROUTINE
 	push ecx
 	push edx
 	sub esp, 4
@@ -39316,7 +39458,7 @@ loc_41FED7:
 	mov [esp], eax
 	mov eax, [edx]
 	mov eax, [eax+24h]
-	mov ecx, dword [dword_4DBAB8]
+	mov ecx, dword [packetLogLevel]
 	mov [edx+2Ch], eax
 	cmp ecx, 3
 	jge loc_41FEFE
@@ -39349,15 +39491,16 @@ loc_41FEFE:
 	pop edx
 	pop ecx
 	ret
-;sub_41FEC0 endp
+;getPacketConfirmation endp
 
-sub_41FF30: ;SUBROUTINE
+;Returns 1 when the checksum of a received packet is right, otherwise 0, eax = packet from its first byte 0FEh, edx = length
+isPacketChecksumValid: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ecx, eax
 	mov bl, [eax+4]
 	mov bh, [eax+5]
-	call sub_41FF60
+	call setPacketChecksum
 	mov eax, [ecx+2]
 	movsx edx, bx
 	sar eax, 10h
@@ -39373,9 +39516,10 @@ loc_41FF54:
 	pop ecx
 	pop ebx
 	ret
-;sub_41FF30 endp
+;isPacketChecksumValid endp
 
-sub_41FF60: ;SUBROUTINE
+;Works out the checksum of a packet and stores it at +4 and +5, high byte first, eax = packet from its first byte 0FEh, edx = length
+setPacketChecksum: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	mov byte [eax+5], 0
@@ -39389,9 +39533,10 @@ sub_41FF60: ;SUBROUTINE
 	mov [ecx+4], al
 	pop ecx
 	ret
-;sub_41FF60 endp
+;setPacketChecksum endp
 
-sub_41FF90: ;SUBROUTINE
+;Finds the whole packet number for its low bits: the lowest number that is not below the start, eax = start, edx = low bits, ebx = mask of the low bits
+expandPacketNumber: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	mov eax, ebx
@@ -39406,7 +39551,7 @@ sub_41FF90: ;SUBROUTINE
 loc_41FFA2:
 	pop ecx
 	ret
-;sub_41FF90 endp
+;expandPacketNumber endp
 
 
 sub_420F80: ;SUBROUTINE
@@ -39442,9 +39587,9 @@ sub_420FD0: ;SUBROUTINE
 	push ecx
 	sub esp, 4
 	mov ecx, eax
-	mov eax, dword [dword_513408+2]
+	mov eax, dword [networkPlayerCount+2]
 	sar eax, 10h
-	call sub_463DC0
+	call findSlotOfNetworkPlayer
 	mov ebx, eax
 	cwde
 	cmp eax, 0FFFFFFFFh
@@ -39605,7 +39750,7 @@ loc_421202:
 	mov [esp+14h], ebx
 	test esi, esi
 	jle loc_4212A4
-	mov edi, byte_512E84
+	mov edi, racePlayerNames
 	mov [esp+0Ch], ebx
 	mov [esp+10h], ebx
 	mov [esp+4], ebx
@@ -39615,7 +39760,7 @@ loc_421229:
 	mov eax, [esp+14h]
 	mov edi, [esp+4]
 	call sub_4230A0
-	mov edi, dword dword_51340C[edi]
+	mov edi, dword networkPlayerNumbers[edi]
 	sar edi, 10h
 	mov [esp+24h], eax
 	cmp edi, 0FFFFFFFFh
@@ -39672,7 +39817,7 @@ loc_4212BB:
 
 loc_4212D3:
 	mov ebx, dword dword_4D4C04[ebx]
-	call sub_47BDC0
+	call drawTextOnScreen
 	mov ebx, [esp+24h]
 	mov edi, 0FFFFFFFFh
 	mov esi, [ebx]
@@ -39728,7 +39873,7 @@ loc_42133D:
 	add ebx, ebp
 
 loc_42135E:
-	call sub_47BDC0
+	call drawTextOnScreen
 
 loc_421363:
 	mov ebx, [esp+28h]
@@ -39747,7 +39892,7 @@ loc_421385:
 	mov ebx, [esp+0Ch]
 	lea eax, [edi+edi*8]
 	mov edx, 86h
-	add eax, byte_512E84
+	add eax, racePlayerNames
 	jmp loc_4212D3
 
 loc_42139B:
@@ -39870,14 +40015,14 @@ sub_4214D0: ;SUBROUTINE
 	mov ecx, 1
 
 loc_4214FB:
-	mov eax, dword [dword_513408]
+	mov eax, dword [networkPlayerCount]
 	sar eax, 10h
 	cmp ecx, eax
 	jge loc_421534
 	mov edx, [esp]
 	xor eax, eax
 	mov al, [edx+1]
-	mov eax, dword dword_51340C[eax*2]
+	mov eax, dword networkPlayerNumbers[eax*2]
 	sar eax, 10h
 	cmp ecx, eax
 	jnz loc_421523
@@ -39903,7 +40048,7 @@ loc_421534:
 	sar edx, 10h
 	mov ebx, 1
 	call sub_420F80
-	mov word [word_513434], bx
+	mov word [chatKeyReceived], bx
 	add esp, 4
 	pop ebp
 	pop edi
@@ -44037,9 +44182,9 @@ loc_423FC4:
 	mov eax, dword [menuArt]
 	call findShape
 	mov ecx, eax
-	cmp ebp, off_4D3CFC
+	cmp ebp, lapTimesMenu
 	jnz loc_424230
-	call sub_41A210
+	call getLapResultsShift
 
 loc_424007:
 	mov edx, [ecx+0Ch]
@@ -45195,9 +45340,9 @@ loc_424F0F:
 	call readFromFile
 	mov eax, [esp+50h]
 	call closeFile
-	mov eax, dword [dword_5121F8+2]
+	mov eax, dword [currentRaceType+2]
 	sar eax, 10h
-	call sub_41A000
+	call getLapCountIndex
 	mov edx, eax
 	mov eax, [esp+6Ch]
 	add eax, eax
@@ -45238,7 +45383,7 @@ loc_424F0F:
 	mov edx, [esp+74h]
 	mov [ebp+4], ax
 	mov eax, [esp+5Ch]
-	call sub_41A040
+	call formatBestLap
 	cwde
 	mov edx, [esp+78h]
 	shl eax, 2
@@ -45250,7 +45395,7 @@ loc_424F0F:
 	mov edx, [esp+74h]
 	mov [ebp+0Ch], eax
 	mov eax, [esp+5Ch]
-	call sub_41A0B0
+	call formatTopSpeed
 	cwde
 	mov ecx, [esp+78h]
 	shl eax, 2
@@ -45572,7 +45717,7 @@ loc_425479:
 	mov ecx, [esp+0CAh]
 	sar eax, 10h
 	mov edi, aCNfs2seFron_11 ; "c:\\nfs2se\\frontend\\pc\\prhstat.c"
-	call sub_41B230
+	call getTrackRecordsArtName
 	sar ecx, 10h
 	lea eax, [esp+54h]
 	mov edx, [esp+0B4h]
@@ -45659,7 +45804,7 @@ loc_4255BE:
 	mov ebx, edi
 	mov edx, esi
 	mov eax, ecx
-	call sub_41B2D0
+	call createSortIndex
 	mov ebx, [esp+0E0h]
 	test bx, bx
 	jbe loc_425902
@@ -46011,10 +46156,10 @@ loc_425A69:
 loc_425AEA:
 	lea edx, [esp+54h]
 	mov eax, [esp]
-	call sub_41B150
+	call formatTime
 	lea edx, [esp+4]
 	mov eax, [esp+0BCh]
-	call sub_41B150
+	call formatTime
 	jmp loc_425722
 
 loc_425B0B:
@@ -46188,7 +46333,7 @@ loc_425D26:
 	call closeFile
 	mov eax, [esp+6Ah]
 	sar eax, 10h
-	call sub_41A000
+	call getLapCountIndex
 	mov ecx, eax
 	movsx eax, si
 	add eax, eax
@@ -46523,7 +46668,7 @@ runPersonalStats: ;SUBROUTINE
 	xor ecx, ecx
 	xor eax, eax
 	mov [esp+7Ch], edx
-	mov al, byte [byte_512DB8]
+	mov al, byte [lapsSetting]
 	mov [esp+80h], edx
 	mov [esp+8Ch], ax
 	xor eax, eax
@@ -46578,7 +46723,7 @@ loc_426154:
 	xor ebx, ebx
 	mov eax, ecx
 	mov [esp+7Ch], ebx
-	call sub_41B230
+	call getTrackRecordsArtName
 	mov eax, esp
 	xor ebx, ebx
 	mov [ebp+0], eax
@@ -46588,7 +46733,7 @@ loc_426154:
 	push ebx
 	mov eax, ecx
 	mov edx, aRec6_1 ; "rec6"
-	call sub_419FD0
+	call getTrackTitleX
 	mov ebx, 1
 	movsx ecx, ax
 	xor eax, eax
@@ -46671,7 +46816,7 @@ loc_426296:
 	call drawAlignedText
 	mov eax, [esp+86h]
 	sar eax, 10h
-	call sub_41A420
+	call getRecordCarName
 	push eax
 	push aS_5 ; "%s"
 	lea eax, [esp+8]
@@ -47879,7 +48024,7 @@ loc_4272A4:
 	call sub_427B30
 	cmp dword [esp], 0
 	jz loc_4272F3
-	mov eax, dword [byte_4D3ECC]
+	mov eax, dword [mainMenuNumber]
 	xor edx, edx
 	sar eax, 10h
 	call sub_4276F0
@@ -47933,7 +48078,7 @@ loc_42733A:
 	call sub_427B30
 	cmp dword [esp+4], 0
 	jz loc_42738A
-	mov eax, dword [byte_4D3ECC]
+	mov eax, dword [mainMenuNumber]
 	xor edx, edx
 	sar eax, 10h
 	call sub_4276F0
@@ -48887,7 +49032,7 @@ sub_427ED0: ;SUBROUTINE
 	call fillClipRectangle
 	mov eax, [esp]
 	mov ecx, 14h
-	call sub_40CD70
+	call drawChoicePicture
 	xor edx, edx
 	mov [esp+0Ch], ecx
 	mov [esp+18h], edx
@@ -48955,7 +49100,7 @@ loc_427F48:
 	call fillClipRectangle
 	mov eax, [esp]
 	mov [esp+1Ch], ebp
-	call sub_40CD70
+	call drawChoicePicture
 	mov eax, 14h
 	mov [esp+10h], ebp
 	mov [esp+8], eax
@@ -49168,7 +49313,7 @@ uploadMenuLayer: ;SUBROUTINE
 	mov edx, dword menuLayerShapes[edx*4]
 	cmp eax, edx
 	jnz loc_42827D
-	mov eax, dword [dword_4D231C]
+	mov eax, dword [menuSidePictures]
 	cmp edx, [eax+20h]
 	jz loc_42827D
 	mov eax, dword [dword_4D2320]
@@ -49472,21 +49617,21 @@ loc_4284D6:
 	jz loc_42867B
 	cmp ebx, trackInfoMenu
 	jz loc_42867B
-	cmp ebx, off_4D3D90
+	cmp ebx, raceSummaryMenu
 	jz loc_42867B
-	cmp ebx, off_4D3CFC
+	cmp ebx, lapTimesMenu
 	jz loc_42867B
-	cmp ebx, off_4D3DB8
+	cmp ebx, winnerMenu
 	jz loc_42867B
-	cmp ebx, dword_4D28C4
+	cmp ebx, raceTrackRecordsMenu
 	jz loc_42867B
-	cmp ebx, off_4D3C50
+	cmp ebx, tournamentStandingsMenu
 	jz loc_42867B
-	cmp ebx, off_4D3BE4
+	cmp ebx, tournamentSummaryMenu
 	jz loc_42867B
-	cmp ebx, off_4D3B74
+	cmp ebx, knockoutStandingsMenu
 	jz loc_42867B
-	cmp ebx, off_4D3B08
+	cmp ebx, knockoutSummaryMenu
 	jz loc_42867B
 	cmp ebx, personalStatsMenu
 	jz loc_42867B
@@ -49880,7 +50025,7 @@ sub_428A70: ;SUBROUTINE
 	mov esi, eax
 	cmp byte [byte_4D4E84], 0
 	jnz loc_428AA3
-	cmp dword [dword_4DB6A0], 0
+	cmp dword [surfaceAndSocketLock], 0
 	jz loc_428AAE
 
 loc_428A87:
@@ -49905,7 +50050,7 @@ loc_428AA3:
 
 loc_428AAE:
 	call createCriticalSection
-	mov dword [dword_4DB6A0], eax
+	mov dword [surfaceAndSocketLock], eax
 	jmp loc_428A87
 
 loc_428ABA:
@@ -50184,7 +50329,7 @@ initViewSizes: ;SUBROUTINE
 
 loc_428F73:
 	mov ebx, 1
-	mov eax, dword [dword_512244]
+	mov eax, dword [raceWorldViewShift]
 	mov dword [viewSizeUpdateRequested], ebx
 	mov dword [worldViewShiftNumber], eax
 	call setViewRectangles
@@ -50193,7 +50338,7 @@ loc_428F73:
 	ret
 
 loc_428F9A:
-	mov eax, dword [dword_512240]
+	mov eax, dword [raceWorldViewSize]
 	mov dword [worldViewSize], eax
 	jmp loc_428F73
 ;initViewSizes endp
@@ -51920,7 +52065,7 @@ loc_42A0D4:
 	sar eax, cl
 	mov dword [viewClipRight], edi
 	mov dword [viewClipBottom], eax
-	call sub_4776C0
+	call getRoadViewBottom
 	mov cl, byte [worldViewShiftY]
 	sar eax, cl
 	mov dword [dword_4EC650], eax
@@ -54426,15 +54571,15 @@ sub_42BCD0: ;SUBROUTINE
 	fild dword [esp+10h]
 	fstp dword [flt_4D4F98]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_42BE62
 	cmp eax, ecx
 	jge loc_42BE62
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_42BE36
 	cmp eax, ecx
@@ -54451,8 +54596,8 @@ loc_42BE36:
 loc_42BE3A:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_42BE5D
 	cmp eax, ecx
@@ -54475,15 +54620,15 @@ loc_42BE67:
 	mov esi, flt_4D4F54
 	add edi, 14h
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_42BEDE
 	cmp eax, ecx
 	jge loc_42BEDE
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_42BEB2
 	cmp eax, ecx
@@ -54500,8 +54645,8 @@ loc_42BEB2:
 loc_42BEB6:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_42BED9
 	cmp eax, ecx
@@ -54524,15 +54669,15 @@ loc_42BEE3:
 	mov esi, flt_4D4F74
 	add edi, 14h
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_42BF5A
 	cmp eax, ecx
 	jge loc_42BF5A
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_42BF2E
 	cmp eax, ecx
@@ -54549,8 +54694,8 @@ loc_42BF2E:
 loc_42BF32:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_42BF55
 	cmp eax, ecx
@@ -54573,15 +54718,15 @@ loc_42BF5F:
 	mov esi, flt_4D4F94
 	add edi, 14h
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_42BFD6
 	cmp eax, ecx
 	jge loc_42BFD6
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_42BFAA
 	cmp eax, ecx
@@ -54598,8 +54743,8 @@ loc_42BFAA:
 loc_42BFAE:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_42BFD1
 	cmp eax, ecx
@@ -54787,15 +54932,15 @@ sub_42C0D0: ;SUBROUTINE
 	fild dword [esp+10h]
 	fstp dword [flt_4D4F98]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_42C262
 	cmp eax, ecx
 	jge loc_42C262
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_42C236
 	cmp eax, ecx
@@ -54812,8 +54957,8 @@ loc_42C236:
 loc_42C23A:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_42C25D
 	cmp eax, ecx
@@ -54836,15 +54981,15 @@ loc_42C267:
 	mov esi, flt_4D4F54
 	add edi, 14h
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_42C2DE
 	cmp eax, ecx
 	jge loc_42C2DE
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_42C2B2
 	cmp eax, ecx
@@ -54861,8 +55006,8 @@ loc_42C2B2:
 loc_42C2B6:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_42C2D9
 	cmp eax, ecx
@@ -54885,15 +55030,15 @@ loc_42C2E3:
 	mov esi, flt_4D4F74
 	add edi, 14h
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_42C35A
 	cmp eax, ecx
 	jge loc_42C35A
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_42C32E
 	cmp eax, ecx
@@ -54910,8 +55055,8 @@ loc_42C32E:
 loc_42C332:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_42C355
 	cmp eax, ecx
@@ -54934,15 +55079,15 @@ loc_42C35F:
 	mov esi, flt_4D4F94
 	add edi, 14h
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_42C3D6
 	cmp eax, ecx
 	jge loc_42C3D6
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_42C3AA
 	cmp eax, ecx
@@ -54959,8 +55104,8 @@ loc_42C3AA:
 loc_42C3AE:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_42C3D1
 	cmp eax, ecx
@@ -55160,15 +55305,15 @@ sub_42C4C0: ;SUBROUTINE
 	mov esi, flt_4D4EB4
 	add edi, 14h
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_42C699
 	cmp eax, ecx
 	jge loc_42C699
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_42C66D
 	cmp eax, ecx
@@ -55185,8 +55330,8 @@ loc_42C66D:
 loc_42C671:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_42C694
 	cmp eax, ecx
@@ -55209,15 +55354,15 @@ loc_42C69E:
 	mov esi, flt_4D4ED4
 	add edi, 14h
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_42C715
 	cmp eax, ecx
 	jge loc_42C715
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_42C6E9
 	cmp eax, ecx
@@ -55234,8 +55379,8 @@ loc_42C6E9:
 loc_42C6ED:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_42C710
 	cmp eax, ecx
@@ -55258,15 +55403,15 @@ loc_42C71A:
 	mov esi, flt_4D4EF4
 	add edi, 14h
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_42C791
 	cmp eax, ecx
 	jge loc_42C791
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_42C765
 	cmp eax, ecx
@@ -55283,8 +55428,8 @@ loc_42C765:
 loc_42C769:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_42C78C
 	cmp eax, ecx
@@ -55307,15 +55452,15 @@ loc_42C796:
 	mov esi, flt_4D4F14
 	add edi, 14h
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_42C80D
 	cmp eax, ecx
 	jge loc_42C80D
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_42C7E1
 	cmp eax, ecx
@@ -55332,8 +55477,8 @@ loc_42C7E1:
 loc_42C7E5:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_42C808
 	cmp eax, ecx
@@ -55515,15 +55660,15 @@ sub_42C8B0: ;SUBROUTINE
 	mov esi, flt_4D4EB4
 	add edi, 14h
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_42CA89
 	cmp eax, ecx
 	jge loc_42CA89
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_42CA5D
 	cmp eax, ecx
@@ -55540,8 +55685,8 @@ loc_42CA5D:
 loc_42CA61:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_42CA84
 	cmp eax, ecx
@@ -55564,15 +55709,15 @@ loc_42CA8E:
 	mov esi, flt_4D4ED4
 	add edi, 14h
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_42CB05
 	cmp eax, ecx
 	jge loc_42CB05
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_42CAD9
 	cmp eax, ecx
@@ -55589,8 +55734,8 @@ loc_42CAD9:
 loc_42CADD:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_42CB00
 	cmp eax, ecx
@@ -55613,15 +55758,15 @@ loc_42CB0A:
 	mov esi, flt_4D4EF4
 	add edi, 14h
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_42CB81
 	cmp eax, ecx
 	jge loc_42CB81
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_42CB55
 	cmp eax, ecx
@@ -55638,8 +55783,8 @@ loc_42CB55:
 loc_42CB59:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_42CB7C
 	cmp eax, ecx
@@ -55662,15 +55807,15 @@ loc_42CB86:
 	mov esi, flt_4D4F14
 	add edi, 14h
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_42CBFD
 	cmp eax, ecx
 	jge loc_42CBFD
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_42CBD1
 	cmp eax, ecx
@@ -55687,8 +55832,8 @@ loc_42CBD1:
 loc_42CBD5:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_42CBF8
 	cmp eax, ecx
@@ -56188,12 +56333,12 @@ loc_42D12F:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -56222,15 +56367,15 @@ loc_42D12F:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_42D239
 	cmp eax, ecx
 	jge loc_42D239
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_42D20D
 	cmp eax, ecx
@@ -56247,8 +56392,8 @@ loc_42D20D:
 loc_42D211:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_42D234
 	cmp eax, ecx
@@ -56287,12 +56432,12 @@ loc_42D257:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -56321,15 +56466,15 @@ loc_42D257:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_42D363
 	cmp eax, ecx
 	jge loc_42D363
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_42D337
 	cmp eax, ecx
@@ -56346,8 +56491,8 @@ loc_42D337:
 loc_42D33B:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_42D35E
 	cmp eax, ecx
@@ -56386,12 +56531,12 @@ loc_42D384:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -56420,15 +56565,15 @@ loc_42D384:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_42D490
 	cmp eax, ecx
 	jge loc_42D490
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_42D464
 	cmp eax, ecx
@@ -56445,8 +56590,8 @@ loc_42D464:
 loc_42D468:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_42D48B
 	cmp eax, ecx
@@ -56485,12 +56630,12 @@ loc_42D4B1:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -56519,15 +56664,15 @@ loc_42D4B1:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_42D5BD
 	cmp eax, ecx
 	jge loc_42D5BD
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_42D591
 	cmp eax, ecx
@@ -56544,8 +56689,8 @@ loc_42D591:
 loc_42D595:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_42D5B8
 	cmp eax, ecx
@@ -57929,7 +58074,7 @@ createHorizonPoints: ;SUBROUTINE
 	mov edx, aCNfs2seGame3_1 ; "c:\\nfs2se\\game\\3rash\\hrzsku.c"
 	mov ecx, 167h
 	mov esi, 169h
-	mov eax, dword [dword_512250]
+	mov eax, dword [raceHorizonHidden]
 	xor ebx, ebx
 	mov dword [horizonHidden], eax
 	mov dword [abortSourceFile], edx
@@ -58387,7 +58532,7 @@ createPauseMenuTexture: ;SUBROUTINE
 	call sprintf_
 	add esp, 0Ch
 	mov edx, esp
-	mov eax, dword [dword_512AAC]
+	mov eax, dword [pauseMenuTextureArchive]
 	call loadTexture
 	xor ebx, ebx
 	add esp, 0Ch
@@ -58502,7 +58647,7 @@ loc_42EDE7:
 	jnz loc_42F064
 
 loc_42EF54:
-	cmp dword [dword_5121F8], 2
+	cmp dword [currentRaceType], 2
 	jnz loc_42F34D
 	mov ebp, 0BEh
 	mov eax, 80h
@@ -59271,9 +59416,9 @@ shutDownGame: ;SUBROUTINE
 	push ecx
 	push edx
 	call saveBrightness
-	call sub_478020
+	call freeJoystickCalibration
 	call freeMusicBuffer
-	call sub_476CA0
+	call shutDownSoundIfUsed
 	mov eax, dword_4EFCC8
 	call sub_489B70
 	call shutDownForceFeedback
@@ -59325,17 +59470,17 @@ sub_430200: ;SUBROUTINE
 	call startAsyncReader
 	call sub_422530
 	call loadSettings
-	call sub_476DC0
-	call sub_4769D0
+	call setUpSound
+	call allocateMenuMusicBuffer
 	mov eax, ebp
 	mov ecx, 0FFFFFFFFh
-	call sub_464030
+	call resetNetworkState
 	mov ebx, ebp
 	push dword_4EFCC8
 	xor edx, edx
 	mov eax, inputThread
 	call sub_489AE0
-	call sub_478040
+	call loadJoystickCalibration
 	mov edx, ebp
 	mov eax, ebp
 	call openMenuGraphics
@@ -62743,19 +62888,19 @@ sub_433A40: ;SUBROUTINE
 	mov eax, [esp+1Ch]
 	mov dword [dword_4F1E00], eax
 	mov eax, [esp+0Ch]
-	mov dword [dword_4F1E08], eax
+	mov dword [outsideLeftLimit], eax
 	mov eax, [esp+14h]
-	mov dword [dword_4F1E18], eax
+	mov dword [outsideRightLimit], eax
 	mov eax, [esp+10h]
-	mov dword [dword_4F1E10], eax
+	mov dword [outsideTopLimit], eax
 	mov eax, [esp+18h]
 	mov edx, 3F800000h
-	mov dword [dword_4F1E0C], eax
+	mov dword [outsideBottomLimit], eax
 	mov eax, dword [dword_4F1DF8]
 	mov dword [dword_4F1DE4], edx
 	mov dword [dword_4F1DE8], eax
 	mov eax, dword [dword_4F1E00]
-	mov dword [dword_4F1E04], eax
+	mov dword [outsideDepthLimit], eax
 	xor eax, eax
 
 loc_433ABD:
@@ -62920,7 +63065,7 @@ loc_433C3E:
 	mov ecx, eax
 	mov ebx, eax
 	mov edx, eax
-	call sub_471170
+	call addEntryToDepthSlot
 	test eax, eax
 	jnz loc_433C6D
 
@@ -63463,12 +63608,12 @@ loc_434309:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -63497,15 +63642,15 @@ loc_434309:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_43441B
 	cmp eax, ecx
 	jge loc_43441B
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_4343EF
 	cmp eax, ecx
@@ -63522,8 +63667,8 @@ loc_4343EF:
 loc_4343F3:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_434416
 	cmp eax, ecx
@@ -63563,12 +63708,12 @@ loc_434442:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -63597,15 +63742,15 @@ loc_434442:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_434554
 	cmp eax, ecx
 	jge loc_434554
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_434528
 	cmp eax, ecx
@@ -63622,8 +63767,8 @@ loc_434528:
 loc_43452C:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_43454F
 	cmp eax, ecx
@@ -63663,12 +63808,12 @@ loc_43457B:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -63697,15 +63842,15 @@ loc_43457B:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_434693
 	cmp eax, ecx
 	jge loc_434693
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_434667
 	cmp eax, ecx
@@ -63722,8 +63867,8 @@ loc_434667:
 loc_43466B:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_43468E
 	cmp eax, ecx
@@ -63763,12 +63908,12 @@ loc_4346BA:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -63797,15 +63942,15 @@ loc_4346BA:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_4347D8
 	cmp eax, ecx
 	jge loc_4347D8
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_4347AC
 	cmp eax, ecx
@@ -63822,8 +63967,8 @@ loc_4347AC:
 loc_4347B0:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_4347D3
 	cmp eax, ecx
@@ -64338,34 +64483,34 @@ loadAllParticleTextures: ;SUBROUTINE
 	mov ecx, 8
 	mov ebx, smokeTextures
 	mov eax, aSm ; "sm"
-	mov edx, dword [dword_4F227C]
+	mov edx, dword [particleTextureArchive]
 	call loadParticleTextures
 	mov ecx, 8
 	mov ebx, dirtTextures
 	mov eax, aDi ; "di"
-	mov edx, dword [dword_4F227C]
+	mov edx, dword [particleTextureArchive]
 	call loadParticleTextures
 	mov ecx, 3
 	mov ebx, brownSprayTextures
 	mov eax, aGa ; "ga"
-	mov edx, dword [dword_4F2280]
+	mov edx, dword [sprayTextureArchive]
 	call loadParticleTextures
 	mov ecx, 3
 	mov ebx, snowSprayTextures
 	mov eax, aSn ; "sn"
-	mov edx, dword [dword_4F2280]
+	mov edx, dword [sprayTextureArchive]
 	call loadParticleTextures
 	mov ecx, 3
 	mov ebx, greySprayTextures
 	mov eax, aGr ; "gr"
-	mov edx, dword [dword_4F2280]
+	mov edx, dword [sprayTextureArchive]
 	call loadParticleTextures
 	cmp dword [trackFileNumber], 8
 	jnz loc_434E7C
 	mov ecx, 8
 	mov ebx, sparkTextures
 	mov eax, aMs ; "ms"
-	mov edx, dword [dword_4F2280]
+	mov edx, dword [sprayTextureArchive]
 	call loadParticleTextures
 	pop edx
 	pop ecx
@@ -64376,7 +64521,7 @@ loc_434E7C:
 	mov ecx, 8
 	mov ebx, sparkTextures
 	mov eax, aSp ; "sp"
-	mov edx, dword [dword_4F2280]
+	mov edx, dword [sprayTextureArchive]
 	call loadParticleTextures
 	pop edx
 	pop ecx
@@ -64495,7 +64640,7 @@ loc_434F75:
 	mov edx, aSkd0 ; "skd0"
 	mov ebx, dword [dword_500D20]
 	mov eax, dword [fxtextArchive]
-	mov dword [dword_500F40], ecx
+	mov dword [shadowTexture], ecx
 	mov ecx, dword_500E28
 	mov esi, dword_500E44
 	call loadTexture
@@ -65397,12 +65542,12 @@ loc_435F56:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -65431,15 +65576,15 @@ loc_435F56:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_43607B
 	cmp eax, ecx
 	jge loc_43607B
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_43604F
 	cmp eax, ecx
@@ -65456,8 +65601,8 @@ loc_43604F:
 loc_436053:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_436076
 	cmp eax, ecx
@@ -65704,12 +65849,12 @@ loc_4363A7:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -65738,15 +65883,15 @@ loc_4363A7:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_4364CC
 	cmp eax, ecx
 	jge loc_4364CC
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_4364A0
 	cmp eax, ecx
@@ -65763,8 +65908,8 @@ loc_4364A0:
 loc_4364A4:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_4364C7
 	cmp eax, ecx
@@ -66102,12 +66247,12 @@ loc_4368F9:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -66136,15 +66281,15 @@ loc_4368F9:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_436A18
 	cmp eax, ecx
 	jge loc_436A18
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_4369EC
 	cmp eax, ecx
@@ -66161,8 +66306,8 @@ loc_4369EC:
 loc_4369F0:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_436A13
 	cmp eax, ecx
@@ -66449,12 +66594,12 @@ loc_436DB5:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -66483,15 +66628,15 @@ loc_436DB5:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_436EDA
 	cmp eax, ecx
 	jge loc_436EDA
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_436EAE
 	cmp eax, ecx
@@ -66508,8 +66653,8 @@ loc_436EAE:
 loc_436EB2:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_436ED5
 	cmp eax, ecx
@@ -66975,12 +67120,12 @@ loc_43740B:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -67009,15 +67154,15 @@ loc_43740B:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_437512
 	cmp eax, ecx
 	jge loc_437512
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_4374E6
 	cmp eax, ecx
@@ -67034,8 +67179,8 @@ loc_4374E6:
 loc_4374EA:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_43750D
 	cmp eax, ecx
@@ -68168,17 +68313,19 @@ loc_43816A:
 
 ;	Attributes: thunk
 
-sub_4381C0: ;SUBROUTINE
+;Jumps to initWeather, part of the reset of a race
+resetRaceWeather: ;SUBROUTINE
 	jmp initWeather
-;sub_4381C0 endp
+;resetRaceWeather endp
 
-dword_438390: dd 0
+hiddenCarPlaceOffset: dd 0 ;Offset from the track point for placing a traffic car at the reset: 100 m up, 16.16
 	dd 640000h, 0
-dword_43839C: times 3 dd 0
-dword_4383A8: times 3 dd 0
-dword_4383B4: times 3 dd 1
+hiddenCarVelocity: times 3 dd 0 ;Zero vector, velocity and spin of a traffic car taken off the track
+startingTrafficOffset: times 3 dd 0 ;Zero vector, starting value of the offset at which placeTrafficCar puts a car
+startingLanesOpen: times 3 dd 1 ;Starting values 1, 1, 1 for the three flags of penalizeClosedLanes that a lane is open
 
-sub_4383C0: ;SUBROUTINE
+;Returns the target speed of an opponent along the track, signed by the direction: advised speed of the track point (at most the top speed of the car) times the factors for driver, bend, catching up and track, whose product, raised during the first 65 track points, goes to +558h. After the finish 11 m/s while it is on the lanes up to 60 points behind the line, then about 0. eax = car
+getOpponentTargetSpeed: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -68201,22 +68348,22 @@ loc_4383DA:
 	mov edx, esi
 	mov eax, ecx
 	shl edx, 10h
-	call sub_4385C0
+	call capAtCarTopSpeed
 	mov esi, eax
 	mov edx, ebx
 	mov eax, ecx
-	call sub_438700
+	call getOpponentSpeedHandicap
 	mov ebp, eax
 	mov edx, ebx
 	mov eax, ecx
-	call sub_438B30
+	call getBendSpeedFactor
 	mov edi, eax
 	mov edx, ebx
 	mov eax, ecx
-	call sub_438810
+	call getSpeedGlue
 	mov edx, eax
 	mov eax, ecx
-	call sub_4385F0
+	call getTrackSpeedFactor
 	mov ebx, eax
 	mov eax, edi
 	imul edx
@@ -68237,7 +68384,7 @@ loc_4383DA:
 	mov edx, eax
 	mov [ecx+558h], eax
 	mov eax, ecx
-	call sub_438680
+	call limitSpeedFactorNearPlayers
 	mov dx, [ecx+6]
 	mov [ecx+558h], eax
 	cmp dx, 41h
@@ -68365,9 +68512,10 @@ loc_438591:
 	jnz loc_438550
 	mov eax, 0B0000h
 	jmp loc_438555
-;sub_4383C0 endp
+;getOpponentTargetSpeed endp
 
-sub_4385C0: ;SUBROUTINE
+;Returns a speed, at most the top speed of the model of a car (computerCarTopSpeeds). Models from 0Fh on have no limit. eax = car, edx = speed
+capAtCarTopSpeed: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	mov eax, edx
@@ -68377,7 +68525,7 @@ sub_4385C0: ;SUBROUTINE
 	jge loc_4385E7
 	push ebx
 	lea edx, 0[ecx*4]
-	mov ebx, dword dword_4D5F74[edx]
+	mov ebx, dword computerCarTopSpeeds[edx]
 	cmp eax, ebx
 	jle loc_4385E6
 	mov eax, ebx
@@ -68388,9 +68536,10 @@ loc_4385E6:
 loc_4385E7:
 	pop ecx
 	ret
-;sub_4385C0 endp
+;capAtCarTopSpeed endp
 
-sub_4385F0: ;SUBROUTINE
+;Returns the speed factor of the track for a computer car, by driving style, 1.0 while the car has driven less than 400 track points (+6) and for track files from 0Ah on. eax = car
+getTrackSpeedFactor: ;SUBROUTINE
 	push edx
 	cmp dword [trackFileNumber], 0Ah
 	jl loc_438601
@@ -68403,45 +68552,46 @@ loc_4385FA:
 loc_438601:
 	xor edx, edx
 	mov dx, [eax+6]
-	call sub_43D7A0
+	call getTrackSpeedFactorStart
 	cmp edx, eax
 	jl loc_4385FA
 	cmp dword [arcadeDriving], 0
 	jnz loc_438620
-	call sub_43D800
+	call getSimulationTrackSpeedFactor
 	pop edx
 	ret
 
 loc_438620:
-	call sub_43D7D0
+	call getArcadeTrackSpeedFactor
 	pop edx
 	ret
-;sub_4385F0 endp
+;getTrackSpeedFactor endp
 
 ;Gives a car one of four speed factors at random (+3C8h), its target speeds are multiplied by it. eax = car
 chooseSpeedFactor: ;SUBROUTINE
 	push ecx
 	push edx
 	mov edx, eax
-	mov ecx, dword [dword_4D6A80]
-	mov eax, dword [dword_4D6A78]
+	mov ecx, dword [raceRandomMultiplier]
+	mov eax, dword [raceRandomState]
 	imul ecx, eax
 	mov eax, ecx
 	and eax, 0FFFFh
-	mov dword [dword_4D6A78], eax
+	mov dword [raceRandomState], eax
 	mov eax, ecx
 	and eax, 0FFFF00h
 	shr eax, 8
 	and eax, 3
-	mov eax, dword dword_50AB64[eax*4]
-	mov dword [dword_4D6A7C], ecx
+	mov eax, dword trafficSpeedFactors[eax*4]
+	mov dword [raceRandomProduct], ecx
 	mov [edx+3C8h], eax
 	pop edx
 	pop ecx
 	ret
 ;chooseSpeedFactor endp
 
-sub_438680: ;SUBROUTINE
+;Returns a speed factor, kept between 0.6 and 1.3 when a player is at most 20 track points away, ahead or behind. eax = car, edx = factor
+limitSpeedFactorNearPlayers: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -68507,9 +68657,10 @@ loc_4386E2:
 	pop ecx
 	pop ebx
 	ret
-;sub_438680 endp
+;limitSpeedFactorNearPlayers endp
 
-sub_438700: ;SUBROUTINE
+;Returns a factor of at most 1.0 for the speed of an opponent, from its driver and the skill level (not in a knockout), and from the track after 100 track points. Another 0.95 for car model 0 on slow parts of track file 0 in a one player tournament or knockout when the first car has another model. eax = car
+getOpponentSpeedHandicap: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -68519,9 +68670,9 @@ sub_438700: ;SUBROUTINE
 	mov ecx, eax
 	mov ebx, 10000h
 	mov eax, [eax+1E8h]
-	mov edx, dword [dword_5121F8]
+	mov edx, dword [currentRaceType]
 	mov esi, ebx
-	mov ebp, dword dword_5126B0[eax*4]
+	mov ebp, dword opponentPersonalityNumbers[eax*4]
 	cmp edx, 1
 	jnz loc_4387D5
 
@@ -68548,7 +68699,7 @@ loc_43872D:
 	mov al, [eax]
 	mov edx, [edi]
 	and eax, 0FFh
-	mov edx, dword dword_4D5F74[edx*4]
+	mov edx, dword computerCarTopSpeeds[edx*4]
 	shl eax, 10h
 	sub edx, 0A0000h
 	cmp eax, edx
@@ -68558,11 +68709,11 @@ loc_43872D:
 	mov esi, 0F333h
 
 loc_438797:
-	cmp dword [dword_50AD04], 0
+	cmp dword [personalityHandicapsOn], 0
 	jz loc_4387B0
-	mov ebx, dword [dword_512200]
+	mov ebx, dword [raceSkillLevel]
 	shl ebx, 2
-	mov ebx, dword dword_4D57F8[ebx+ebp*8]
+	mov ebx, dword personalitySpeedHandicaps[ebx+ebp*8]
 
 loc_4387B0:
 	mov edx, esi
@@ -68590,10 +68741,10 @@ loc_4387D5:
 	jmp loc_438797
 
 loc_4387E0:
-	mov ecx, dword [dword_512200]
+	mov ecx, dword [raceSkillLevel]
 	mov edx, dword [trackFileNumber]
 	shl ecx, 2
-	mov edx, dword dword_4D57B0[ecx+edx*8]
+	mov edx, dword opponentTrackHandicaps[ecx+edx*8]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -68607,9 +68758,10 @@ loc_4387E0:
 	pop ecx
 	pop ebx
 	ret
-;sub_438700 endp
+;getOpponentSpeedHandicap endp
 
-sub_438810: ;SUBROUTINE
+;Returns the factor that lets an opponent behind the leading player drive faster and one ahead slower: from its driver record by the distance in steps of 15 track points, stronger beyond 30 points. eax = car
+getSpeedGlue: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -68654,7 +68806,7 @@ loc_438885:
 	jle loc_4388A5
 	cmp eax, 10000h
 	jge loc_438932
-	mov edx, dword [dword_50AC74]
+	mov edx, dword [speedGlueReciprocal]
 
 loc_43889B:
 	imul edx
@@ -68698,7 +68850,7 @@ loc_438901:
 loc_438906:
 	xor eax, eax
 	mov ax, [ebx+6]
-	call sub_438940
+	call phaseInSpeedGlue
 	add esp, 4
 	pop ebp
 	pop edi
@@ -68720,11 +68872,12 @@ loc_43892B:
 	jmp loc_438885
 
 loc_438932:
-	mov edx, dword [dword_50AC80]
+	mov edx, dword [speedGlueStrength]
 	jmp loc_43889B
-;sub_438810 endp
+;getSpeedGlue endp
 
-sub_438940: ;SUBROUTINE
+;Returns a speed factor weakened early in the race: 1.0 up to the first distance, then a quarter, half, three quarters and all of its difference from 1.0. Distances in track points by number of laps. eax = track points driven, edx = factor
+phaseInSpeedGlue: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edi
@@ -68737,15 +68890,15 @@ sub_438940: ;SUBROUTINE
 
 loc_438954:
 	shl edx, 4
-	mov edi, dword dword_4D595C[edx]
+	mov edi, dword speedGlueFullDistances[edx]
 	lea eax, [ebx-10000h]
 	cmp ecx, edi
 	jg loc_43899B
-	cmp ecx, dword dword_4D5958[edx]
+	cmp ecx, dword speedGlueThreeQuarterDistances[edx]
 	jg loc_4389A1
-	cmp ecx, dword dword_4D5954[edx]
+	cmp ecx, dword speedGlueHalfDistances[edx]
 	jg loc_4389B9
-	cmp ecx, dword dword_4D5950[edx]
+	cmp ecx, dword speedGlueDistances[edx]
 	jg loc_4389D1
 	mov eax, 10000h
 	pop edi
@@ -68805,9 +68958,10 @@ loc_4389D1:
 	pop ecx
 	pop ebx
 	ret
-;sub_438940 endp
+;phaseInSpeedGlue endp
 
-sub_4389F0: ;SUBROUTINE
+;Returns the factor for the acceleration of an opponent by its distance to the leading player, from its driver record, in a single race times personalityAccelerationHandicaps. 1.0 for other cars and when edx is not 0. eax = car, edx = 1 when catchUpOption is off
+getAccelerationGlue: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -68848,7 +69002,7 @@ loc_438A5B:
 	mov eax, [edx+eax*4+58h]
 	cmp eax, 10000h
 	jge loc_438AFB
-	mov edx, dword [dword_50AC7C]
+	mov edx, dword [accelerationGlueReciprocal]
 
 loc_438A7D:
 	imul edx
@@ -68856,15 +69010,15 @@ loc_438A7D:
 	shr eax, 10h
 	adc eax, edx
 	mov edx, [ecx+1E8h]
-	mov ebp, dword [dword_5121F8]
-	mov ecx, dword dword_5126B0[edx*4]
+	mov ebp, dword [currentRaceType]
+	mov ecx, dword opponentPersonalityNumbers[edx*4]
 	cmp ebp, 1
 	jz loc_438ABE
 	cmp ebp, 2
 	jz loc_438ABE
-	mov edx, dword [dword_512200]
+	mov edx, dword [raceSkillLevel]
 	shl edx, 2
-	mov edx, dword dword_4D5868[edx+ecx*8]
+	mov edx, dword personalityAccelerationHandicaps[edx+ecx*8]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -68899,7 +69053,7 @@ loc_438AF4:
 	jmp loc_438A5B
 
 loc_438AFB:
-	mov edx, dword [dword_50AC88]
+	mov edx, dword [accelerationGlueStrength]
 	jmp loc_438A7D
 
 loc_438B06:
@@ -68916,14 +69070,15 @@ loc_438B06:
 	pop ecx
 	pop ebx
 	ret
-;sub_4389F0 endp
+;getAccelerationGlue endp
 
-sub_438B30: ;SUBROUTINE
+;Returns 1.0 or less for the speed of an opponent in a bend: 1 - (angle of the bend, kept between +4F4h and +4F0h, minus +4F4h) * +4F8h * handling number of the driver. Uses the last angle from measureBendAhead. eax = car
+getBendSpeedFactor: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
 	mov ecx, eax
-	mov edx, dword [dword_50A9D0]
+	mov edx, dword [bendAhead]
 	test edx, edx
 	jle loc_438B9C
 
@@ -68966,7 +69121,7 @@ loc_438B59:
 loc_438B9C:
 	neg edx
 	jmp loc_438B3F
-;sub_438B30 endp
+;getBendSpeedFactor endp
 
 off_438BA0: dd loc_438CA2
 	dd loc_438CED ; jump table for switch statement
@@ -68988,7 +69143,7 @@ setTargetSpeed: ;SUBROUTINE
 	test byte [esi+1F4h], 8
 	jz loc_438D1F
 	mov ebp, dword [trackBackwards]
-	mov eax, dword [dword_50AB58]
+	mov eax, dword [opponentLeadSpeed]
 	test ebp, ebp
 	jz loc_438C41
 	mov edx, dword [leadingPlayerCar]
@@ -69002,7 +69157,7 @@ setTargetSpeed: ;SUBROUTINE
 
 loc_438C0B:
 	mov eax, esi
-	call sub_4383C0
+	call getOpponentTargetSpeed
 	mov ebp, [esi+398h]
 	mov edx, eax
 	cmp eax, ebp
@@ -69056,11 +69211,11 @@ loc_438C65:
 
 loc_438C7E:
 	mov eax, esi
-	call sub_438FA0
+	call canKeepChasing
 	test eax, eax
 	jz loc_438CB8 ; jumptable 00438C9B default case
 	mov eax, esi
-	call sub_438E10
+	call setChaseSpeed
 	mov eax, [esi+14h]
 	and eax, 3
 	cmp eax, 3 ; switch 4 cases
@@ -69119,11 +69274,11 @@ loc_438D1F:
 	test byte [esi+3A9h], 10h
 	jz loc_438D70
 	mov eax, esi
-	call sub_439080
+	call getOncomingTrafficSpeed
 	mov edx, eax
 	neg edx
 	mov eax, esi
-	call sub_439030
+	call applySpeedFactor
 	mov edx, [esi+560h]
 	mov [esi+398h], eax
 	imul edx
@@ -69147,14 +69302,14 @@ loc_438D50:
 loc_438D70:
 	mov eax, dword [leadingPlayerCar]
 	mov edx, [eax+39Ch]
-	mov eax, dword [dword_50AB74]
+	mov eax, dword [trafficBaseSpeed]
 	sar edx, 1
 	sar eax, 1
 	add eax, edx
 	mov edx, eax
 	mov [esi+398h], eax
 	mov eax, esi
-	call sub_439030
+	call applySpeedFactor
 	mov [esi+398h], eax
 	mov eax, [esi+14h]
 	mov edx, eax
@@ -69172,7 +69327,7 @@ loc_438D70:
 	adc eax, edx
 	mov edx, eax
 	mov eax, esi
-	call sub_439030
+	call applySpeedFactor
 	cmp eax, [esi+398h]
 	jge loc_438DDE
 	mov [esi+398h], eax
@@ -69191,7 +69346,8 @@ loc_438DDE:
 	jmp loc_438D50
 ;setTargetSpeed endp
 
-sub_438E10: ;SUBROUTINE
+;For a car that goes for a player (+544h): turns it round (bit 10h of +3A9h) so that it drives towards him, and sets its target speed (+398h), 8 m/s below his speed (2 m/s when both drive against the race) while it is less than 100 track points ahead of him in the same direction. eax = car, edx = speed otherwise
+setChaseSpeed: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -69337,9 +69493,10 @@ loc_438F86:
 	pop ecx
 	pop ebx
 	ret
-;sub_438E10 endp
+;setChaseSpeed endp
 
-sub_438FA0: ;SUBROUTINE
+;Returns 1 while a car may go on going for a player (+53Ch above 0). Ends it when there is no player (+544h), the car is more than 75 track points ahead of him, is far from the players (+8Ch), has finished, or the race has not started. eax = car
+canKeepChasing: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -69402,9 +69559,10 @@ loc_439010:
 	pop ecx
 	pop ebx
 	ret
-;sub_438FA0 endp
+;canKeepChasing endp
 
-sub_439030: ;SUBROUTINE
+;Returns a speed times the random speed factor of a car (+3C8h). For a speed above 0 the result is at most 13.4 m/s lower and at least 8.9 m/s. eax = car, edx = speed
+applySpeedFactor: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ecx, eax
@@ -69440,9 +69598,10 @@ loc_439065:
 	pop ecx
 	pop ebx
 	ret
-;sub_439030 endp
+;applySpeedFactor endp
 
-sub_439080: ;SUBROUTINE
+;Returns the speed of a car that drives against the race: 19.4 m/s falling in six steps to 2.8 m/s the faster its player (+3B0h) drives. eax = car
+getOncomingTrafficSpeed: ;SUBROUTINE
 	push edx
 	mov eax, [eax+3B0h]
 	mov edx, dword [trackBackwards]
@@ -69490,7 +69649,7 @@ loc_4390DF:
 	mov eax, 2C51Eh
 	pop edx
 	ret
-;sub_439080 endp
+;getOncomingTrafficSpeed endp
 
 ;Scores the lane a computer car is in and the lanes on both sides of it, picks the best one, and sets from that the place to steer to (+394h) and a lower target speed (+398h) behind slower cars. May also start the chase of a player (+53Ch). Does nothing for cars of players. eax = car
 chooseComputerCarLane: ;SUBROUTINE
@@ -69570,10 +69729,10 @@ loc_439200:
 
 loc_439211:
 	mov eax, esi
-	call sub_43A050
+	call resetLaneScoresAndPreferSide
 	mov eax, esi
 	xor edx, edx
-	call sub_439370
+	call measureBendAhead
 	mov dword [carAheadLanePlus1], edx
 	mov dword [carAheadOwnLane], edx
 	mov al, [esi+1F4h]
@@ -69581,38 +69740,38 @@ loc_439211:
 	test al, 8
 	jz loc_439244
 	mov eax, esi
-	call sub_43B620
+	call reactToPlayersNearby
 
 loc_439244:
 	mov eax, esi
-	call sub_439400
+	call penalizeClosedLanes
 	mov eax, esi
-	call sub_43AA50
+	call penalizeOncomingSide
 	mov eax, esi
-	call sub_43A7D0
+	call penalizeEndingLanes
 	mov eax, esi
-	call sub_43A310
+	call penalizeLanesBesideRoad
 	mov eax, esi
 	call findCarsAheadInLanes
 	mov eax, esi
-	call sub_43BA20
+	call penalizeSlowLanes
 	mov eax, esi
-	call sub_43B8D0
+	call scoreShoulderAfterFinish
 	mov eax, esi
 	mov eax, esi
-	call sub_43B160
+	call rewardFreeLanes
 	mov eax, esi
-	call sub_43B3A0
+	call penalizeLanesWithLooseObjects
 	cmp byte [esi+8Ch], 0
 	jnz loc_4392A1
 	mov eax, esi
-	call sub_43BD80
+	call scoreAdvisedLane
 	mov eax, esi
-	call sub_43A230
+	call honkTrafficHorn
 
 loc_4392A1:
 	mov eax, esi
-	call sub_43B520
+	call penalizeLanesWithCarsBeside
 	test byte [esi+3A9h], 10h
 	jz loc_4392D7
 	mov edi, dword [carAheadOwnLane]
@@ -69620,8 +69779,8 @@ loc_4392A1:
 	jz loc_4392D7
 	cmp dword [edi+39Ch], 0A0000h
 	jle loc_4392D7
-	mov eax, dword [dword_50AC94]
-	sub dword dword_50AC58[eax*4], 1E0000h
+	mov eax, dword [trafficDrivingSide]
+	sub dword oncomingCarScores[eax*4], 1E0000h
 
 loc_4392D7:
 	mov eax, esi
@@ -69629,7 +69788,7 @@ loc_4392D7:
 	mov eax, esi
 	call setSteerTarget
 	mov eax, esi
-	call sub_439C70
+	call limitSpeedToCarAhead
 	pop edi
 
 loc_4392ED:
@@ -69682,7 +69841,7 @@ loc_439340:
 	mov eax, esi
 	call updateCoveredLanes
 	mov eax, esi
-	call sub_43D550
+	call changeLaneOffsetAtRandom
 	add esp, 4
 	pop esi
 	pop edx
@@ -69698,7 +69857,8 @@ updateLeadingPlayer: ;SUBROUTINE
 	jmp findLeadingPlayer
 ;updateLeadingPlayer endp
 
-sub_439370: ;SUBROUTINE
+;Stores by how much the road turns from the place of an opponent (+148h) to the next track point in its direction, 400h is a full turn, 0 for other cars. eax = car
+measureBendAhead: ;SUBROUTINE
 	push ecx
 	push edx
 	test byte [eax+1F4h], 8
@@ -69717,14 +69877,14 @@ loc_439397:
 
 loc_43939C:
 	sub eax, edx
-	mov dword [dword_50A9D0], eax
+	mov dword [bendAhead], eax
 	cmp eax, 200h
 	jle loc_4393B4
 	sub eax, 400h
-	mov dword [dword_50A9D0], eax
+	mov dword [bendAhead], eax
 
 loc_4393B4:
-	mov edx, dword [dword_50A9D0]
+	mov edx, dword [bendAhead]
 	cmp edx, 0FFFFFE00h
 	jl loc_4393E6
 	pop edx
@@ -69751,20 +69911,21 @@ loc_4393DE:
 
 loc_4393E6:
 	lea ecx, [edx+400h]
-	mov dword [dword_50A9D0], ecx
+	mov dword [bendAhead], ecx
 	pop edx
 	pop ecx
 	ret
 
 loc_4393F5:
 	xor edx, edx
-	mov dword [dword_50A9D0], edx
+	mov dword [bendAhead], edx
 	pop edx
 	pop ecx
 	ret
-;sub_439370 endp
+;measureBendAhead endp
 
-sub_439400: ;SUBROUTINE
+;Lane scores: takes 10 from each of the three lanes that the lane bits of the track point (+18h) do not have, and 40 from each that is missing on one of the points up to two per m/s of speed ahead. Also stores on which side a lane is closed. eax = car
+penalizeClosedLanes: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -69776,7 +69937,7 @@ sub_439400: ;SUBROUTINE
 	mov ebp, dword [trackPoints]
 	mov ebx, eax
 	lea edi, [esp+0Ch]
-	mov esi, dword_4383B4
+	mov esi, startingLanesOpen
 	movsd
 	movsd
 	movsd
@@ -69795,7 +69956,7 @@ sub_439400: ;SUBROUTINE
 	xor edx, edx
 	mov [esp+2Ch], eax
 	mov ah, [ebx+3A9h]
-	mov dword [dword_50A9D4], edx
+	mov dword [closedLaneSide], edx
 	test ah, 10h
 	jnz loc_439727
 	mov eax, 1
@@ -69862,11 +70023,11 @@ loc_439505:
 	and edx, 0FFFFh
 	and eax, edx
 	jnz loc_439547
-	mov edi, dword [dword_50ABE8]
+	mov edi, dword [closedHereScoreMinus1]
 	mov esi, 0FFFFFFFFh
 	sub edi, 0A0000h
-	mov dword [dword_50A9D4], esi
-	mov dword [dword_50ABE8], edi
+	mov dword [closedLaneSide], esi
+	mov dword [closedHereScoreMinus1], edi
 
 loc_439547:
 	mov esi, [esp+2Ch]
@@ -69879,8 +70040,8 @@ loc_439547:
 	and eax, 0FFFFh
 	and eax, esi
 	jnz loc_43957A
-	mov dword [dword_50A9D4], eax
-	sub dword [dword_50ABEC], 0A0000h
+	mov dword [closedLaneSide], eax
+	sub dword [closedHereScoreOwn], 0A0000h
 
 loc_43957A:
 	mov esi, [esp+2Ch]
@@ -69892,11 +70053,11 @@ loc_43957A:
 	and eax, 0FFFFh
 	and eax, esi
 	jnz loc_4395B5
-	mov eax, dword [dword_50ABF0]
+	mov eax, dword [closedHereScorePlus1]
 	mov edi, 1
 	sub eax, 0A0000h
-	mov dword [dword_50A9D4], edi
-	mov dword [dword_50ABF0], eax
+	mov dword [closedLaneSide], edi
+	mov dword [closedHereScorePlus1], eax
 
 loc_4395B5:
 	mov esi, [esp+20h]
@@ -69968,11 +70129,11 @@ loc_439655:
 	and eax, edi
 	jnz loc_439696
 	mov esi, 0FFFFFFFFh
-	mov edi, dword [dword_50ABD0]
+	mov edi, dword [closedAheadScoreMinus1]
 	mov [esp+0Ch], eax
 	sub edi, 280000h
-	mov dword [dword_50A9D4], esi
-	mov dword [dword_50ABD0], edi
+	mov dword [closedLaneSide], esi
+	mov dword [closedAheadScoreMinus1], edi
 
 loc_439696:
 	cmp dword [esp+10h], 0
@@ -69985,7 +70146,7 @@ loc_439696:
 	and eax, esi
 	jnz loc_4396C2
 	mov [esp+10h], eax
-	sub dword [dword_50ABD4], 280000h
+	sub dword [closedAheadScoreOwn], 280000h
 
 loc_4396C2:
 	cmp dword [esp+14h], 0
@@ -69999,11 +70160,11 @@ loc_4396C2:
 	and eax, edi
 	jnz loc_4396FF
 	mov ebx, 1
-	mov esi, dword [dword_50ABD8]
+	mov esi, dword [closedAheadScorePlus1]
 	mov [esp+14h], eax
 	sub esi, 280000h
-	mov dword [dword_50A9D4], ebx
-	mov dword [dword_50ABD8], esi
+	mov dword [closedLaneSide], ebx
+	mov dword [closedAheadScorePlus1], esi
 
 loc_4396FF:
 	mov eax, [esp+28h]
@@ -70084,7 +70245,7 @@ loc_4397CA:
 	jge loc_439655
 	add eax, ecx
 	jmp loc_439655
-;sub_439400 endp
+;penalizeClosedLanes endp
 
 ;Adds up the 18 rows of lane scores for the lane of a car and the lanes on both sides, and picks the best of the three. eax = car
 sumScoresAndPickLane: ;SUBROUTINE
@@ -70107,10 +70268,10 @@ loc_4397FE:
 	add eax, 0Ch
 	mov ebp, dword [laneScoreOwn]
 	add edi, edx
-	mov edx, dword dword_50AB80[eax]
+	mov edx, dword trafficLaneOffsetThree[eax]
 	mov ebx, dword [laneScorePlus1]
 	add ebp, edx
-	mov edx, dword dword_50AB84[eax]
+	mov edx, dword trafficLaneOffsetFour[eax]
 	mov dword [laneScoreMinus1], edi
 	add ebx, edx
 	mov dword [laneScoreOwn], ebp
@@ -70236,7 +70397,7 @@ loc_439974:
 	mov [ecx+394h], edx
 
 loc_4399AC:
-	mov edi, dword [dword_50A9D4]
+	mov edi, dword [closedLaneSide]
 	test edi, edi
 	jz loc_4399D0
 	jl loc_439C2E
@@ -70246,7 +70407,7 @@ loc_4399AC:
 	mov [ecx+394h], edx
 
 loc_4399D0:
-	cmp dword [dword_50A9D4], 0
+	cmp dword [closedLaneSide], 0
 	jnz loc_439A0B
 	test byte [ecx+3A9h], 10h
 	jz loc_439C47
@@ -70294,7 +70455,7 @@ loc_439A49:
 	jge loc_4398BF
 	mov edx, 0FAh
 	mov eax, ecx
-	call sub_43B970
+	call isInStartPhase
 	test eax, eax
 	jnz loc_4398BF
 	mov eax, [ecx+108h]
@@ -70483,7 +70644,8 @@ loc_439C4E:
 	ret
 ;setSteerTarget endp
 
-sub_439C70: ;SUBROUTINE
+;Lowers the target speed of a computer car (+398h) to the speed for the car ahead in its lane, or to the one for the new lane when it can change before it reaches that car. An opponent that is very close to the car ahead takes 0.8 of it, at times with a horn. Never less than 1.3 m/s backwards, and at least 4 m/s to get past a slow car. eax = car
+limitSpeedToCarAhead: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -70507,7 +70669,7 @@ loc_439C8D:
 	jbe loc_439E5B
 
 loc_439CB2:
-	mov edi, dword [dword_50A96C]
+	mov edi, dword [followSpeedOwn]
 
 loc_439CB8:
 	test byte [esi+1F4h], 8
@@ -70563,7 +70725,7 @@ loc_439D4B:
 	mov edi, eax
 	xor edx, edx
 	mov eax, esi
-	call sub_43B970
+	call isInStartPhase
 	test eax, eax
 	jnz loc_439DA0
 	mov eax, [esi+398h]
@@ -70670,7 +70832,7 @@ loc_439EAD:
 	mov ebp, eax
 	mov ebx, [esi+39Ch]
 	mov eax, esi
-	call sub_440270
+	call getLaneChangeSpeed
 	test eax, eax
 	jle loc_439F2B
 	mov ebx, eax
@@ -70701,7 +70863,7 @@ loc_439EC7:
 	mov eax, dword [chosenLane]
 	cmp eax, [esi+500h]
 	jle loc_439F31
-	mov edi, dword [dword_50A970]
+	mov edi, dword [followSpeedPlus1]
 	jmp loc_439CB8
 
 loc_439F19:
@@ -70722,7 +70884,7 @@ loc_439F2B:
 	jmp loc_439EC7
 
 loc_439F31:
-	mov edi, dword [dword_50A968]
+	mov edi, dword [followSpeedMinus1]
 	jmp loc_439CB8
 
 loc_439F3C:
@@ -70791,7 +70953,7 @@ loc_439FBC:
 	pop ecx
 	pop ebx
 	ret
-;sub_439C70 endp
+;limitSpeedToCarAhead endp
 
 ;Stores the lane with the highest sum of scores, the own lane of the car or one next to it, kept within 0 to 13. eax = car
 pickBestLane: ;SUBROUTINE
@@ -70846,7 +71008,8 @@ loc_43A042:
 	ret
 ;pickBestLane endp
 
-sub_43A050: ;SUBROUTINE
+;Clears the lane scores. After the start phase also gives 1 to the lane towards the side of the road for the direction of the car and -1 to the one towards the other side. eax = car
+resetLaneScoresAndPreferSide: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, eax
@@ -70855,13 +71018,13 @@ sub_43A050: ;SUBROUTINE
 loc_43A056:
 	add eax, 0Ch
 	xor edx, edx
-	mov dword dword_50AB80[eax], edx
-	mov dword dword_50AB7C[eax], edx
-	mov dword dword_50AB84[eax], edx
+	mov dword trafficLaneOffsetThree[eax], edx
+	mov dword trafficLaneOffsetTwo[eax], edx
+	mov dword trafficLaneOffsetFour[eax], edx
 	cmp eax, 0D8h
 	jnz loc_43A056
 	mov eax, ecx
-	call sub_43B970
+	call isInStartPhase
 	test eax, eax
 	jnz loc_43A0BD
 	test byte [ecx+3A9h], 10h
@@ -70871,7 +71034,7 @@ loc_43A056:
 loc_43A08D:
 	xor eax, dword [trackBackwards]
 	jz loc_43A0C4
-	cmp dword [dword_50AC94], 1
+	cmp dword [trafficDrivingSide], 1
 	jnz loc_43A0C4
 
 loc_43A09E:
@@ -70879,7 +71042,7 @@ loc_43A09E:
 	dec eax
 	cmp eax, 7
 	jge loc_43A0B4
-	mov dword [dword_50AC48], 0FFFF0000h
+	mov dword [drivingSideScoreMinus1], 0FFFF0000h
 
 loc_43A0B4:
 	cmp dword [ecx+500h], 7
@@ -70902,7 +71065,7 @@ loc_43A0C4:
 loc_43A0D2:
 	xor eax, dword [trackBackwards]
 	jz loc_43A0E3
-	cmp dword [dword_50AC94], 0FFFFFFFFh
+	cmp dword [trafficDrivingSide], 0FFFFFFFFh
 	jz loc_43A09E
 
 loc_43A0E3:
@@ -70910,12 +71073,12 @@ loc_43A0E3:
 	inc eax
 	cmp eax, 7
 	jl loc_43A0F9
-	mov dword [dword_50AC50], 0FFFF0000h
+	mov dword [drivingSideScorePlus1], 0FFFF0000h
 
 loc_43A0F9:
 	cmp dword [ecx+500h], 7
 	jl loc_43A0BD
-	mov dword [dword_50AC48], 10000h
+	mov dword [drivingSideScoreMinus1], 10000h
 	pop edx
 	pop ecx
 	ret
@@ -70925,11 +71088,11 @@ loc_43A10F:
 	jmp loc_43A0D2
 
 loc_43A113:
-	mov dword [dword_50AC50], 10000h
+	mov dword [drivingSideScorePlus1], 10000h
 	pop edx
 	pop ecx
 	ret
-;sub_43A050 endp
+;resetLaneScoresAndPreferSide endp
 
 ;Stores the lane of a car (+500h), and in a table by car number the bits of all lanes its width covers. eax = car
 updateCoveredLanes: ;SUBROUTINE
@@ -71043,7 +71206,8 @@ loc_43A218:
 	ret
 ;findLeadingPlayer endp
 
-sub_43A230: ;SUBROUTINE
+;Sounds the horn of traffic: with the cheat RUSHHOUR behind a car in its lane, and outside split screen at random (10 of 256) when it drives against the race near a player and no car ahead holds it below 3 m/s. eax = car
+honkTrafficHorn: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -71074,15 +71238,15 @@ loc_43A26F:
 	jz loc_43A2E4
 	test edi, edi
 	jz loc_43A2E4
-	cmp dword [dword_50A96C], 0FFFD0000h
+	cmp dword [followSpeedOwn], 0FFFD0000h
 	jle loc_43A2E4
-	mov ebx, dword [dword_4D6A80]
-	mov eax, dword [dword_4D6A78]
+	mov ebx, dword [raceRandomMultiplier]
+	mov eax, dword [raceRandomState]
 	imul eax, ebx
-	mov dword [dword_4D6A7C], eax
+	mov dword [raceRandomProduct], eax
 	and eax, 0FFFFh
-	mov dword [dword_4D6A78], eax
-	mov eax, dword [dword_4D6A7C]
+	mov dword [raceRandomState], eax
+	mov eax, dword [raceRandomProduct]
 	and eax, 0FFFF00h
 	shr eax, 8
 	mov edi, dword [playMode]
@@ -71114,9 +71278,10 @@ loc_43A2EA:
 	pop ecx
 	pop ebx
 	ret
-;sub_43A230 endp
+;honkTrafficHorn endp
 
-sub_43A310: ;SUBROUTINE
+;Lane scores: takes 12 (opponent) or 38 (others) from the first lane beside the road, 100 more when the space there is narrower than half the car, and 1000 from lanes farther out. eax = car
+penalizeLanesBesideRoad: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -71149,10 +71314,10 @@ loc_43A336:
 	jnz loc_43A641
 
 loc_43A368:
-	mov ebx, dword [dword_50AC0C]
+	mov ebx, dword [besideRoadScoreMinus1]
 	add ebx, esi
 	mov edi, [eax+14h]
-	mov dword [dword_50AC0C], ebx
+	mov dword [besideRoadScoreMinus1], ebx
 	lea ebx, 0[edi*8]
 	add ebx, edi
 	shl ebx, 2
@@ -71171,7 +71336,7 @@ loc_43A368:
 	sub ebx, edi
 	cmp ebx, [eax+108h]
 	jge loc_43A3C2
-	sub dword [dword_50AC0C], 640000h
+	sub dword [besideRoadScoreMinus1], 640000h
 
 loc_43A3C2:
 	lea ebx, 0[ecx*8]
@@ -71201,10 +71366,10 @@ loc_43A405:
 	mov ebx, 1
 
 loc_43A419:
-	mov edi, dword [dword_50AC10]
+	mov edi, dword [besideRoadScoreOwn]
 	add edi, esi
 	mov [esp+8], ebx
-	mov dword [dword_50AC10], edi
+	mov dword [besideRoadScoreOwn], edi
 	test ebp, ebp
 	jz loc_43A687
 	mov ebx, [eax+14h]
@@ -71229,7 +71394,7 @@ loc_43A419:
 	jge loc_43A687
 
 loc_43A47B:
-	sub dword [dword_50AC10], 640000h
+	sub dword [besideRoadScoreOwn], 640000h
 
 loc_43A485:
 	test ebp, ebp
@@ -71251,12 +71416,12 @@ loc_43A485:
 	jnz loc_43A6EF
 
 loc_43A4BF:
-	mov edi, dword [dword_50AC10]
-	mov ebx, dword [dword_50AC0C]
+	mov edi, dword [besideRoadScoreOwn]
+	mov ebx, dword [besideRoadScoreMinus1]
 	sub edi, 640000h
 	sub ebx, 640000h
-	mov dword [dword_50AC10], edi
-	mov dword [dword_50AC0C], ebx
+	mov dword [besideRoadScoreOwn], edi
+	mov dword [besideRoadScoreMinus1], ebx
 
 loc_43A4E3:
 	lea ebx, 0[ecx*8]
@@ -71276,14 +71441,14 @@ loc_43A4E3:
 	jnz loc_43A75F
 
 loc_43A515:
-	mov ebp, dword [dword_50AC14]
+	mov ebp, dword [besideRoadScorePlus1]
 	add ebp, esi
 	mov esi, [eax+14h]
 	lea ebx, 0[esi*8]
 	add ebx, esi
 	shl ebx, 2
 	lea esi, [edx+ebx]
-	mov dword [dword_50AC14], ebp
+	mov dword [besideRoadScorePlus1], ebp
 	movzx edi, byte [esi+21h]
 	mov bl, [esi+1Fh]
 	shl edi, 0Fh
@@ -71298,7 +71463,7 @@ loc_43A515:
 	cmp ebx, esi
 	jge loc_43A56C
 	lea edi, [ebp-640000h]
-	mov dword [dword_50AC14], edi
+	mov dword [besideRoadScorePlus1], edi
 
 loc_43A56C:
 	lea ebx, 0[ecx*8]
@@ -71318,7 +71483,7 @@ loc_43A56C:
 	jge loc_43A77B
 
 loc_43A59E:
-	sub dword [dword_50AC0C], 3E80000h
+	sub dword [besideRoadScoreMinus1], 3E80000h
 
 loc_43A5A8:
 	lea ebx, 0[ecx*8]
@@ -71337,7 +71502,7 @@ loc_43A5A8:
 	jle loc_43A797
 
 loc_43A5D9:
-	sub dword [dword_50AC10], 3E80000h
+	sub dword [besideRoadScoreOwn], 3E80000h
 
 loc_43A5E3:
 	mov ebx, ecx
@@ -71495,7 +71660,7 @@ loc_43A797:
 	jmp loc_43A5E3
 
 loc_43A7B3:
-	sub dword [dword_50AC14], 3E80000h
+	sub dword [besideRoadScorePlus1], 3E80000h
 	mov dword [trackPoints], edx
 	add esp, 10h
 	pop ebp
@@ -71505,9 +71670,10 @@ loc_43A7B3:
 	pop ecx
 	pop ebx
 	ret
-;sub_43A310 endp
+;penalizeLanesBesideRoad endp
 
-sub_43A7D0: ;SUBROUTINE
+;Lane scores: takes 40 from each of the three lanes that exists at the track point of a car but no longer at the point 0.625 per m/s of speed ahead, at least 5 points. Goes by the number of lanes (+1Fh). eax = car
+penalizeEndingLanes: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -71591,7 +71757,7 @@ loc_43A876:
 	add eax, 6
 	cmp edx, eax
 	jg loc_43A8BD
-	sub dword [dword_50ABB8], 280000h
+	sub dword [endingLaneScoreMinus1], 280000h
 
 loc_43A8BD:
 	lea eax, 0[esi*8]
@@ -71630,7 +71796,7 @@ loc_43A8F1:
 	add eax, 6
 	cmp edx, eax
 	jg loc_43A939
-	sub dword [dword_50ABBC], 280000h
+	sub dword [endingLaneScoreOwn], 280000h
 
 loc_43A939:
 	lea eax, 0[esi*8]
@@ -71736,21 +71902,22 @@ loc_43AA20:
 	ret
 
 loc_43AA3B:
-	sub dword [dword_50ABC0], 280000h
+	sub dword [endingLaneScorePlus1], 280000h
 	pop edi
 	pop esi
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_43A7D0 endp
+;penalizeEndingLanes endp
 
-sub_43AA50: ;SUBROUTINE
+;Lane scores, only with traffic and after the start phase: takes 3 from the own lane and from the next lane away from the side to drive on, when they are on the side of the road for the other direction. eax = car
+penalizeOncomingSide: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, eax
 	mov edx, 0Fh
-	call sub_43B970
+	call isInStartPhase
 	test eax, eax
 	jnz loc_43AAA9
 	cmp dword [trafficCarCount], 0
@@ -71762,7 +71929,7 @@ sub_43AA50: ;SUBROUTINE
 loc_43AA79:
 	xor eax, dword [trackBackwards]
 	jz loc_43AAB0
-	cmp dword [dword_50AC94], 1
+	cmp dword [trafficDrivingSide], 1
 	jnz loc_43AAB0
 
 loc_43AA8A:
@@ -71770,7 +71937,7 @@ loc_43AA8A:
 	dec eax
 	cmp eax, 7
 	jge loc_43AAA0
-	sub dword [dword_50ABF4], 30000h
+	sub dword [wrongSideLowScoreMinus1], 30000h
 
 loc_43AAA0:
 	cmp dword [ecx+500h], 7
@@ -71793,20 +71960,20 @@ loc_43AAB0:
 loc_43AABE:
 	xor eax, dword [trackBackwards]
 	jz loc_43AACF
-	cmp dword [dword_50AC94], 0FFFFFFFFh
+	cmp dword [trafficDrivingSide], 0FFFFFFFFh
 	jz loc_43AA8A
 
 loc_43AACF:
 	cmp dword [ecx+500h], 7
 	jl loc_43AAE2
-	sub dword [dword_50AC04], 30000h
+	sub dword [wrongSideHighScoreOwn], 30000h
 
 loc_43AAE2:
 	mov eax, [ecx+500h]
 	inc eax
 	cmp eax, 7
 	jl loc_43AAA9
-	sub dword [dword_50AC08], 30000h
+	sub dword [wrongSideHighScorePlus1], 30000h
 	pop edx
 	pop ecx
 	ret
@@ -71816,11 +71983,11 @@ loc_43AAFB:
 	jmp loc_43AABE
 
 loc_43AAFF:
-	sub dword [dword_50ABF8], 30000h
+	sub dword [wrongSideLowScoreOwn], 30000h
 	pop edx
 	pop ecx
 	ret
-;sub_43AA50 endp
+;penalizeOncomingSide endp
 
 ;Finds the next car ahead (in the driving direction of the car) in its lane and in the lanes on both sides, and works out for each lane the speeds to keep behind that car. eax = car
 findCarsAheadInLanes: ;SUBROUTINE
@@ -71840,12 +72007,12 @@ findCarsAheadInLanes: ;SUBROUTINE
 
 loc_43AB30:
 	mov eax, [ebx+398h]
-	mov dword [dword_50A974], eax
-	mov dword [dword_50A968], eax
-	mov dword [dword_50A978], eax
-	mov dword [dword_50A96C], eax
-	mov dword [dword_50A97C], eax
-	mov dword [dword_50A970], eax
+	mov dword [strictFollowSpeedMinus1], eax
+	mov dword [followSpeedMinus1], eax
+	mov dword [strictFollowSpeedOwn], eax
+	mov dword [followSpeedOwn], eax
+	mov dword [strictFollowSpeedPlus1], eax
+	mov dword [followSpeedPlus1], eax
 	mov ah, [ebx+3A9h]
 	mov edx, [ebx+1F0h]
 	test ah, 10h
@@ -71989,12 +72156,12 @@ loc_43ACCF:
 	mov ecx, [esp]
 	mov eax, [esi+39Ch]
 	add eax, ecx
-	mov dword [dword_50A978], eax
+	mov dword [strictFollowSpeedOwn], eax
 	mov eax, [esi+39Ch]
 	mov dword [carAheadOwnLane], esi
 	add eax, edx
 	mov edx, [esp+40h]
-	mov dword [dword_50A96C], eax
+	mov dword [followSpeedOwn], eax
 	inc edx
 	mov eax, [esp+1Ch]
 	mov [esp+40h], edx
@@ -72019,14 +72186,14 @@ loc_43AD4A:
 	mov eax, [esi+39Ch]
 	add eax, ecx
 	mov ecx, [esp+38h]
-	mov dword [dword_50A974], eax
+	mov dword [strictFollowSpeedMinus1], eax
 	imul eax, ecx, 50000h
 	imul eax, ebp
 	mov [esp], eax
 	mov ecx, [esp]
 	mov eax, [esi+39Ch]
 	add eax, ecx
-	mov dword [dword_50A968], eax
+	mov dword [followSpeedMinus1], eax
 	mov eax, [esp+40h]
 	mov dword [carAheadLaneMinus1], esi
 	inc eax
@@ -72054,7 +72221,7 @@ loc_43ADBC:
 	mov eax, [esi+39Ch]
 	add eax, ecx
 	mov ecx, [esp+38h]
-	mov dword [dword_50A97C], eax
+	mov dword [strictFollowSpeedPlus1], eax
 	imul eax, ecx, 50000h
 	imul eax, ebp
 	mov dword [carAheadLanePlus1], esi
@@ -72065,7 +72232,7 @@ loc_43ADBC:
 	mov esi, [esp+40h]
 	add eax, ecx
 	inc esi
-	mov dword [dword_50A970], eax
+	mov dword [followSpeedPlus1], eax
 	mov [esp+40h], esi
 	jmp loc_43ABB4
 
@@ -72077,7 +72244,7 @@ loc_43AE48:
 loc_43AE51:
 	mov edx, esi
 	mov eax, ebx
-	call sub_43D450
+	call getDistanceAlongRoad
 	mov edx, eax
 	imul edx, ebp
 	jmp loc_43AC27
@@ -72145,29 +72312,29 @@ loc_43AEF3:
 	imul eax, ebp
 	cmp eax, 3
 	jge loc_43ABDB
-	mov esi, dword [dword_50A978]
-	mov ecx, dword [dword_50A96C]
+	mov esi, dword [strictFollowSpeedOwn]
+	mov ecx, dword [followSpeedOwn]
 	mov eax, dword [carAheadOwnLane]
 	mov edi, [ebx+398h]
 	sar esi, 1
 	sar ecx, 1
 	mov eax, [eax+39Ch]
-	mov dword [dword_50A978], esi
-	mov dword [dword_50A96C], ecx
+	mov dword [strictFollowSpeedOwn], esi
+	mov dword [followSpeedOwn], ecx
 	cmp eax, edi
 	jg loc_43ABDB
-	mov eax, dword [dword_50A974]
-	mov edx, dword [dword_50A970]
-	mov ecx, dword [dword_50A97C]
-	mov ebp, dword [dword_50A968]
+	mov eax, dword [strictFollowSpeedMinus1]
+	mov edx, dword [followSpeedPlus1]
+	mov ecx, dword [strictFollowSpeedPlus1]
+	mov ebp, dword [followSpeedMinus1]
 	sar eax, 1
 	sar edx, 1
 	sar ecx, 1
 	sar ebp, 1
-	mov dword [dword_50A974], eax
-	mov dword [dword_50A970], edx
-	mov dword [dword_50A97C], ecx
-	mov dword [dword_50A968], ebp
+	mov dword [strictFollowSpeedMinus1], eax
+	mov dword [followSpeedPlus1], edx
+	mov dword [strictFollowSpeedPlus1], ecx
+	mov dword [followSpeedMinus1], ebp
 	add esp, 44h
 	pop ebp
 	pop edi
@@ -72214,7 +72381,7 @@ loc_43AF9A:
 	mov ecx, [esp]
 	mov eax, [esi+39Ch]
 	add eax, ecx
-	mov dword [dword_50A978], eax
+	mov dword [strictFollowSpeedOwn], eax
 	imul eax, edx, 50000h
 	imul eax, ebp
 	mov [esp], eax
@@ -72223,7 +72390,7 @@ loc_43AF9A:
 	mov dword [carAheadOwnLane], esi
 	add eax, ecx
 	mov ecx, [esp+3Ch]
-	mov dword [dword_50A96C], eax
+	mov dword [followSpeedOwn], eax
 	inc ecx
 	mov eax, [esp+24h]
 	mov [esp+3Ch], ecx
@@ -72249,7 +72416,7 @@ loc_43B059:
 	mov ecx, [esp]
 	mov eax, [esi+39Ch]
 	add eax, ecx
-	mov dword [dword_50A974], eax
+	mov dword [strictFollowSpeedMinus1], eax
 	imul eax, edx, 50000h
 	imul eax, ebp
 	mov [esp], eax
@@ -72258,7 +72425,7 @@ loc_43B059:
 	mov dword [carAheadLaneMinus1], esi
 	add eax, ecx
 	mov ecx, [esp+3Ch]
-	mov dword [dword_50A968], eax
+	mov dword [followSpeedMinus1], eax
 	inc ecx
 	mov eax, [esp+18h]
 	mov [esp+3Ch], ecx
@@ -72288,8 +72455,8 @@ loc_43B0D3:
 	mov dword [carAheadLanePlus1], esi
 	add eax, ecx
 	add edx, ecx
-	mov dword [dword_50A97C], eax
-	mov dword [dword_50A970], edx
+	mov dword [strictFollowSpeedPlus1], eax
+	mov dword [followSpeedPlus1], edx
 	mov edx, [esp+3Ch]
 	mov eax, [esp+2Ch]
 	inc edx
@@ -72298,7 +72465,8 @@ loc_43B0D3:
 	jmp loc_43AECE
 ;findCarsAheadInLanes endp
 
-sub_43B160: ;SUBROUTINE
+;Lane scores of an opponent after the start phase: adds 5 to each of the three lanes in which no car is between 4 m behind and 106 m ahead. eax = car
+rewardFreeLanes: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -72326,19 +72494,19 @@ loc_43B17E:
 loc_43B188:
 	mov eax, esi
 	xor edx, edx
-	call sub_43B970
+	call isInStartPhase
 	test eax, eax
 	jnz loc_43B17E
-	mov dx, word [word_50AC26]
-	mov di, word [word_50AC2A]
-	mov ax, word [word_50AC2E]
+	mov dx, word [freeLaneScoreMinus1Whole]
+	mov di, word [freeLaneScoreOwnWhole]
+	mov ax, word [freeLaneScorePlus1Whole]
 	add edx, 5
 	add edi, 5
 	add eax, 5
-	mov word [word_50AC26], dx
-	mov word [word_50AC2A], di
+	mov word [freeLaneScoreMinus1Whole], dx
+	mov word [freeLaneScoreOwnWhole], di
 	mov dl, [esi+3A9h]
-	mov word [word_50AC2E], ax
+	mov word [freeLaneScorePlus1Whole], ax
 	test dl, 10h
 	jnz loc_43B27D
 	mov eax, 1
@@ -72426,7 +72594,7 @@ loc_43B29B:
 	mov edx, ecx
 	mov eax, esi
 	mov ecx, [esp+4]
-	call sub_43D450
+	call getDistanceAlongRoad
 	imul eax, ecx
 
 loc_43B2DF:
@@ -72445,7 +72613,7 @@ loc_43B2DF:
 	inc edi
 	xor ecx, ecx
 	or ebx, eax
-	mov dword [byte_50AC28], ecx
+	mov dword [freeLaneScoreOwn], ecx
 
 loc_43B31C:
 	mov eax, [esi+500h]
@@ -72462,7 +72630,7 @@ loc_43B31C:
 	inc edi
 	xor ecx, ecx
 	or ebx, eax
-	mov dword [byte_50AC24], ecx
+	mov dword [freeLaneScoreMinus1], ecx
 
 loc_43B34A:
 	mov ecx, [esi+500h]
@@ -72481,15 +72649,16 @@ loc_43B34A:
 	inc edi
 	xor ecx, ecx
 	or ebx, eax
-	mov dword [byte_50AC2C], ecx
+	mov dword [freeLaneScorePlus1], ecx
 	jmp loc_43B248
 
 loc_43B390:
 	shl eax, 12h
 	jmp loc_43B2DF
-;sub_43B160 endp
+;rewardFreeLanes endp
 
-sub_43B3A0: ;SUBROUTINE
+;Lane scores: takes points from a lane with a loose object ahead, at most one track point per m/s of speed away, half of the speed that is too high for the distance. eax = car
+penalizeLanesWithLooseObjects: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -72575,19 +72744,19 @@ loc_43B472:
 	mov edx, eax
 	cmp eax, edi
 	jnz loc_43B49E
-	add dword [dword_50ABDC], ebx
+	add dword [looseObjectScoreMinus1], ebx
 
 loc_43B49E:
 	cmp edx, [esi+500h]
 	jnz loc_43B4AC
-	add dword [dword_50ABE0], ebx
+	add dword [looseObjectScoreOwn], ebx
 
 loc_43B4AC:
 	mov eax, [esi+500h]
 	inc eax
 	cmp edx, eax
 	jnz loc_43B4BD
-	add dword [dword_50ABE4], ebx
+	add dword [looseObjectScorePlus1], ebx
 
 loc_43B4BD:
 	mov edi, [esp+4]
@@ -72635,9 +72804,10 @@ loc_43B508:
 	mov edx, 0FFFF8000h
 	sub eax, ecx
 	jmp loc_43B468
-;sub_43B3A0 endp
+;penalizeLanesWithLooseObjects endp
 
-sub_43B520: ;SUBROUTINE
+;Lane scores of an opponent: takes 5 from the lane on either side for each car in it that is less than 2.5 half lengths ahead or behind. eax = car
+penalizeLanesWithCarsBeside: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -72709,7 +72879,7 @@ loc_43B594:
 	jl loc_43B576
 	mov edx, ecx
 	mov eax, ebx
-	call sub_43D450
+	call getDistanceAlongRoad
 	imul eax, ebp
 	test eax, eax
 	jle loc_43B5F0
@@ -72722,7 +72892,7 @@ loc_43B5CE:
 	dec eax
 	cmp eax, edx
 	jnz loc_43B5F4
-	sub dword [dword_50AC18], 50000h
+	sub dword [carBesideScoreMinus1], 50000h
 	jmp loc_43B576
 
 loc_43B5F0:
@@ -72734,11 +72904,12 @@ loc_43B5F4:
 	inc eax
 	cmp eax, edx
 	jnz loc_43B576
-	sub dword [dword_50AC20], 50000h
+	sub dword [carBesideScorePlus1], 50000h
 	jmp loc_43B576
-;sub_43B520 endp
+;penalizeLanesWithCarsBeside endp
 
-sub_43B620: ;SUBROUTINE
+;Opponent: runs the routines that block a player behind and honk at a player ahead for every player on the track. eax = car
+reactToPlayersNearby: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -72784,15 +72955,16 @@ loc_43B655:
 	mov edx, ecx
 	mov eax, esi
 	mov ebx, [ecx+500h]
-	call sub_43B770
+	call scoreBlockingPlayer
 	mov edx, ecx
 	mov eax, esi
 	mov ebx, [ecx+500h]
-	call sub_43B690
+	call honkAtPlayerAhead
 	jmp loc_43B640
-;sub_43B620 endp
+;reactToPlayersNearby endp
 
-sub_43B690: ;SUBROUTINE
+;Sounds the horn of an opponent three times when a player in its lane is less than 50 track points ahead and would be reached in less than 0.3 s at its speed, 4 m counted for a point. Only with traffic and after 100 track points. eax = car, edx = player car, ebx = lane of the player
+honkAtPlayerAhead: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -72849,13 +73021,13 @@ loc_43B719:
 	jmp loc_43B6FA
 
 loc_43B71F:
-	mov eax, dword [dword_4D6A78]
-	mov ebp, dword [dword_4D6A80]
+	mov eax, dword [raceRandomState]
+	mov ebp, dword [raceRandomMultiplier]
 	imul eax, ebp
-	mov dword [dword_4D6A7C], eax
+	mov dword [raceRandomProduct], eax
 	and eax, 0FFFFh
 	mov ecx, 8
-	mov dword [dword_4D6A78], eax
+	mov dword [raceRandomState], eax
 	mov eax, [esi+3C0h]
 	mov ebx, 18h
 	inc eax
@@ -72871,9 +73043,10 @@ loc_43B75F:
 	pop esi
 	pop ecx
 	ret
-;sub_43B690 endp
+;honkAtPlayerAhead endp
 
-sub_43B770: ;SUBROUTINE
+;Lane scores: adds 4.5 to the lane that brings an opponent towards the lane of a player who drives faster than 20 m/s behind it, in the distance range of its driver record. Not for beginners, in the start phase (100 track points longer) or in bends to one side. eax = car, edx = player car, ebx = lane of the player
+scoreBlockingPlayer: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -72888,13 +73061,13 @@ sub_43B770: ;SUBROUTINE
 loc_43B78D:
 	mov edx, 64h
 	mov eax, ecx
-	call sub_43B970
+	call isInStartPhase
 	mov [esp], edi
 	test eax, eax
 	jnz loc_43B891
-	cmp dword [dword_512200], 0
+	cmp dword [raceSkillLevel], 0
 	jz loc_43B891
-	cmp dword [dword_50A9D0], 5
+	cmp dword [bendAhead], 5
 	jge loc_43B891
 	mov ebp, [esi+14h]
 	mov eax, [ecx+14h]
@@ -72907,7 +73080,7 @@ loc_43B78D:
 	jg loc_43B8A3
 	mov edx, esi
 	mov eax, ecx
-	call sub_43D450
+	call getDistanceAlongRoad
 	imul eax, edi
 
 loc_43B7EC:
@@ -72950,7 +73123,7 @@ loc_43B7EC:
 	cmp ebx, edi
 	jl loc_43B8AB
 	jnz loc_43B8B7
-	add dword [dword_50AC40], 48000h
+	add dword [blockingScoreOwn], 48000h
 
 loc_43B891:
 	add esp, 8
@@ -72969,20 +73142,21 @@ loc_43B8A3:
 	jmp loc_43B7EC
 
 loc_43B8AB:
-	add dword [dword_50AC3C], 48000h
+	add dword [blockingScoreMinus1], 48000h
 	jmp loc_43B891
 
 loc_43B8B7:
-	add dword [dword_50AC44], 48000h
+	add dword [blockingScorePlus1], 48000h
 	add esp, 8
 	pop ebp
 	pop edi
 	pop esi
 	pop ecx
 	ret
-;sub_43B770 endp
+;scoreBlockingPlayer endp
 
-sub_43B8D0: ;SUBROUTINE
+;Lane scores of a ranked car that has finished: adds 150 to the lane towards the edge of the road on its side of the track points, or to its own once it is in the first lane beside the road. eax = car
+scoreShoulderAfterFinish: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -73015,7 +73189,7 @@ sub_43B8D0: ;SUBROUTINE
 	jz loc_43B93F
 	cmp ebx, 7
 	jge loc_43B94C
-	add word [word_50ABC6], 96h
+	add word [finishedScoreMinus1Whole], 96h
 
 loc_43B93B:
 	pop edx
@@ -73024,21 +73198,22 @@ loc_43B93B:
 	ret
 
 loc_43B93F:
-	add word [word_50ABCA], 96h
+	add word [finishedScoreOwnWhole], 96h
 	pop edx
 	pop ecx
 	pop ebx
 	ret
 
 loc_43B94C:
-	add word [word_50ABCE], 96h
+	add word [finishedScorePlus1Whole], 96h
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_43B8D0 endp
+;scoreShoulderAfterFinish endp
 
-sub_43B970: ;SUBROUTINE
+;Returns 1 while 14 * place along the track (+1F0h) + track points driven (+6) is at most 50, 200 or 400 by number of opponents (26 less backwards) + edx. 0 for a car in the first lane beside the road. eax = car, edx = more points
+isInStartPhase: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -73114,9 +73289,10 @@ loc_43BA14:
 	pop ecx
 	pop ebx
 	ret
-;sub_43B970 endp
+;isInStartPhase endp
 
-sub_43BA20: ;SUBROUTINE
+;Lane scores: takes points from each of the three lanes with a car ahead for the speed and the target speed of a car above the speeds to keep behind that car. The target speed counts from 150 track points on. eax = car
+penalizeSlowLanes: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -73141,12 +73317,12 @@ loc_43BA44:
 	xor ebp, ebp
 
 loc_43BA63:
-	cmp ebx, dword dword_50A968[ecx]
+	cmp ebx, dword followSpeedMinus1[ecx]
 	jge loc_43BA90
 	cmp ebp, dword carAheadLaneMinus1[ecx]
 	jz loc_43BA90
 	mov eax, ebx
-	sub eax, dword dword_50A968[ecx]
+	sub eax, dword followSpeedMinus1[ecx]
 	mov edx, 14CCCh
 	imul edx
 	shl edx, 10h
@@ -73155,50 +73331,50 @@ loc_43BA63:
 	add dword laneScores[ecx], eax
 
 loc_43BA90:
-	cmp esi, dword dword_50A968[ecx]
+	cmp esi, dword followSpeedMinus1[ecx]
 	jge loc_43BAC1
 	cmp ebp, dword carAheadLaneMinus1[ecx]
 	jz loc_43BAC1
 	test edi, edi
 	jz loc_43BAC1
 	mov eax, esi
-	sub eax, dword dword_50A968[ecx]
+	sub eax, dword followSpeedMinus1[ecx]
 	mov edx, 8000h
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	add dword dword_50AB94[ecx], eax
+	add dword targetSpeedLaneScores[ecx], eax
 
 loc_43BAC1:
-	cmp ebx, dword dword_50A974[ecx]
+	cmp ebx, dword strictFollowSpeedMinus1[ecx]
 	jge loc_43BAEE
 	cmp ebp, dword carAheadLaneMinus1[ecx]
 	jz loc_43BAEE
 	mov eax, ebx
-	sub eax, dword dword_50A974[ecx]
+	sub eax, dword strictFollowSpeedMinus1[ecx]
 	mov edx, 8000h
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	add dword dword_50ABA0[ecx], eax
+	add dword strictSpeedLaneScores[ecx], eax
 
 loc_43BAEE:
-	cmp esi, dword dword_50A974[ecx]
+	cmp esi, dword strictFollowSpeedMinus1[ecx]
 	jge loc_43BB1F
 	cmp ebp, dword carAheadLaneMinus1[ecx]
 	jz loc_43BB1F
 	test edi, edi
 	jz loc_43BB1F
 	mov eax, esi
-	sub eax, dword dword_50A974[ecx]
+	sub eax, dword strictFollowSpeedMinus1[ecx]
 	mov edx, 1999h
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	add dword dword_50ABAC[ecx], eax
+	add dword strictTargetLaneScores[ecx], eax
 
 loc_43BB1F:
 	add ecx, 4
@@ -73218,12 +73394,12 @@ loc_43BB32:
 	xor ebp, ebp
 
 loc_43BB34:
-	cmp ebx, dword dword_50A968[ecx]
+	cmp ebx, dword followSpeedMinus1[ecx]
 	jle loc_43BB61
 	cmp ebp, dword carAheadLaneMinus1[ecx]
 	jz loc_43BB61
 	mov eax, ebx
-	sub eax, dword dword_50A968[ecx]
+	sub eax, dword followSpeedMinus1[ecx]
 	mov edx, 0FFFEB334h
 	imul edx
 	shl edx, 10h
@@ -73232,50 +73408,50 @@ loc_43BB34:
 	add dword laneScores[ecx], eax
 
 loc_43BB61:
-	cmp esi, dword dword_50A968[ecx]
+	cmp esi, dword followSpeedMinus1[ecx]
 	jle loc_43BB92
 	cmp ebp, dword carAheadLaneMinus1[ecx]
 	jz loc_43BB92
 	test edi, edi
 	jz loc_43BB92
 	mov eax, esi
-	sub eax, dword dword_50A968[ecx]
+	sub eax, dword followSpeedMinus1[ecx]
 	mov edx, 0FFFF8000h
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	add dword dword_50AB94[ecx], eax
+	add dword targetSpeedLaneScores[ecx], eax
 
 loc_43BB92:
-	cmp ebx, dword dword_50A974[ecx]
+	cmp ebx, dword strictFollowSpeedMinus1[ecx]
 	jle loc_43BBBF
 	cmp ebp, dword carAheadLaneMinus1[ecx]
 	jz loc_43BBBF
 	mov eax, ebx
-	sub eax, dword dword_50A974[ecx]
+	sub eax, dword strictFollowSpeedMinus1[ecx]
 	mov edx, 0FFFF8000h
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	add dword dword_50ABA0[ecx], eax
+	add dword strictSpeedLaneScores[ecx], eax
 
 loc_43BBBF:
-	cmp esi, dword dword_50A974[ecx]
+	cmp esi, dword strictFollowSpeedMinus1[ecx]
 	jle loc_43BBF0
 	cmp ebp, dword carAheadLaneMinus1[ecx]
 	jz loc_43BBF0
 	test edi, edi
 	jz loc_43BBF0
 	mov eax, esi
-	sub eax, dword dword_50A974[ecx]
+	sub eax, dword strictFollowSpeedMinus1[ecx]
 	mov edx, 0FFFFE667h
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	add dword dword_50ABAC[ecx], eax
+	add dword strictTargetLaneScores[ecx], eax
 
 loc_43BBF0:
 	add ecx, 4
@@ -73291,7 +73467,7 @@ loc_43BC01:
 	xor ebp, ebp
 
 loc_43BC17:
-	mov eax, dword dword_50A968[ecx]
+	mov eax, dword followSpeedMinus1[ecx]
 	cmp ebx, eax
 	jle loc_43BC40
 	cmp ebp, dword carAheadLaneMinus1[ecx]
@@ -73305,7 +73481,7 @@ loc_43BC17:
 	add dword laneScores[ecx], eax
 
 loc_43BC40:
-	mov eax, dword dword_50A968[ecx]
+	mov eax, dword followSpeedMinus1[ecx]
 	cmp esi, eax
 	jle loc_43BC66
 	cmp ebp, dword carAheadLaneMinus1[ecx]
@@ -73316,10 +73492,10 @@ loc_43BC40:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	add dword dword_50AB94[ecx], eax
+	add dword targetSpeedLaneScores[ecx], eax
 
 loc_43BC66:
-	mov eax, dword dword_50A974[ecx]
+	mov eax, dword strictFollowSpeedMinus1[ecx]
 	cmp ebx, eax
 	jle loc_43BC8C
 	cmp ebp, dword carAheadLaneMinus1[ecx]
@@ -73330,10 +73506,10 @@ loc_43BC66:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	add dword dword_50ABA0[ecx], eax
+	add dword strictSpeedLaneScores[ecx], eax
 
 loc_43BC8C:
-	mov eax, dword dword_50A974[ecx]
+	mov eax, dword strictFollowSpeedMinus1[ecx]
 	cmp esi, eax
 	jle loc_43BCB5
 	cmp ebp, dword carAheadLaneMinus1[ecx]
@@ -73344,7 +73520,7 @@ loc_43BC8C:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	add dword dword_50ABAC[ecx], eax
+	add dword strictTargetLaneScores[ecx], eax
 
 loc_43BCB5:
 	add ecx, 4
@@ -73358,7 +73534,7 @@ loc_43BCC6:
 	xor ebp, ebp
 
 loc_43BCCF:
-	mov eax, dword dword_50A968[ecx]
+	mov eax, dword followSpeedMinus1[ecx]
 	cmp ebx, eax
 	jge loc_43BCF8
 	cmp ebp, dword carAheadLaneMinus1[ecx]
@@ -73372,7 +73548,7 @@ loc_43BCCF:
 	add dword laneScores[ecx], eax
 
 loc_43BCF8:
-	mov eax, dword dword_50A968[ecx]
+	mov eax, dword followSpeedMinus1[ecx]
 	cmp esi, eax
 	jge loc_43BD1E
 	cmp ebp, dword carAheadLaneMinus1[ecx]
@@ -73383,10 +73559,10 @@ loc_43BCF8:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	add dword dword_50AB94[ecx], eax
+	add dword targetSpeedLaneScores[ecx], eax
 
 loc_43BD1E:
-	mov eax, dword dword_50A974[ecx]
+	mov eax, dword strictFollowSpeedMinus1[ecx]
 	cmp ebx, eax
 	jge loc_43BD44
 	cmp ebp, dword carAheadLaneMinus1[ecx]
@@ -73397,10 +73573,10 @@ loc_43BD1E:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	add dword dword_50ABA0[ecx], eax
+	add dword strictSpeedLaneScores[ecx], eax
 
 loc_43BD44:
-	mov eax, dword dword_50A974[ecx]
+	mov eax, dword strictFollowSpeedMinus1[ecx]
 	cmp esi, eax
 	jge loc_43BD6D
 	cmp ebp, dword carAheadLaneMinus1[ecx]
@@ -73411,16 +73587,17 @@ loc_43BD44:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	add dword dword_50ABAC[ecx], eax
+	add dword strictTargetLaneScores[ecx], eax
 
 loc_43BD6D:
 	add ecx, 4
 	cmp ecx, 0Ch
 	jz loc_43BB2B
 	jmp loc_43BCCF
-;sub_43BA20 endp
+;penalizeSlowLanes endp
 
-sub_43BD80: ;SUBROUTINE
+;Lane scores of an opponent: adds 2 to the lane that leads to the advised lane (advisedLanes, 0 = none) of the track point 0.3 per m/s of speed ahead. eax = car
+scoreAdvisedLane: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -73489,7 +73666,7 @@ loc_43BE09:
 	jmp loc_43BDDF
 
 loc_43BE18:
-	add word [word_50AC32], 2
+	add word [advisedLaneScoreMinus1Whole], 2
 	pop ebp
 	pop edx
 	pop ecx
@@ -73497,7 +73674,7 @@ loc_43BE18:
 	ret
 
 loc_43BE25:
-	add word [word_50AC36], 2
+	add word [advisedLaneScoreOwnWhole], 2
 	pop ebp
 	pop edx
 	pop ecx
@@ -73505,13 +73682,13 @@ loc_43BE25:
 	ret
 
 loc_43BE32:
-	add word [word_50AC3A], 2
+	add word [advisedLaneScorePlus1Whole], 2
 	pop ebp
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_43BD80 endp
+;scoreAdvisedLane endp
 
 ;Traffic car more than about 244 m away from its player (+3B0h): gives it to the next player in the order along the track and puts it down again near that one, or takes it off the track. eax = car
 recycleDistantTrafficCar: ;SUBROUTINE
@@ -73914,7 +74091,7 @@ placeTrafficCar: ;SUBROUTINE
 	sub esp, 18h
 	mov ebp, eax
 	mov edi, esp
-	mov esi, dword_4383A8
+	mov esi, startingTrafficOffset
 	movsd
 	movsd
 	movsd
@@ -73926,7 +74103,7 @@ placeTrafficCar: ;SUBROUTINE
 loc_43C25C:
 	xor eax, dword [trackBackwards]
 	jz loc_43C41D
-	cmp dword [dword_50AC94], 1
+	cmp dword [trafficDrivingSide], 1
 	jnz loc_43C41D
 
 loc_43C275:
@@ -73935,17 +74112,17 @@ loc_43C275:
 	add eax, edx
 	mov ecx, dword [trackPoints]
 	shl eax, 2
-	mov ebx, dword [dword_4D6A80]
+	mov ebx, dword [raceRandomMultiplier]
 	add ecx, eax
-	mov eax, dword [dword_4D6A78]
+	mov eax, dword [raceRandomState]
 	imul eax, ebx
 	xor edx, edx
 	mov dl, [ecx+21h]
 	shl edx, 0Fh
-	mov dword [dword_4D6A7C], eax
+	mov dword [raceRandomProduct], eax
 	and eax, 0FFFFh
-	mov ebx, dword [dword_4D6A7C]
-	mov dword [dword_4D6A78], eax
+	mov ebx, dword [raceRandomProduct]
+	mov dword [raceRandomState], eax
 	and ebx, 0FFFF00h
 	mov al, [ecx+1Fh]
 	shr ebx, 8
@@ -74059,7 +74236,7 @@ loc_43C41D:
 loc_43C42F:
 	xor eax, dword [trackBackwards]
 	jz loc_43C444
-	cmp dword [dword_50AC94], 0FFFFFFFFh
+	cmp dword [trafficDrivingSide], 0FFFFFFFFh
 	jz loc_43C275
 
 loc_43C444:
@@ -74068,15 +74245,15 @@ loc_43C444:
 	add eax, edx
 	mov ecx, dword [trackPoints]
 	shl eax, 2
-	mov edi, dword [dword_4D6A80]
+	mov edi, dword [raceRandomMultiplier]
 	add ecx, eax
-	mov eax, dword [dword_4D6A78]
+	mov eax, dword [raceRandomState]
 	imul eax, edi
-	mov dword [dword_4D6A7C], eax
+	mov dword [raceRandomProduct], eax
 	and eax, 0FFFFh
-	mov dword [dword_4D6A78], eax
+	mov dword [raceRandomState], eax
 	xor eax, eax
-	mov ebx, dword [dword_4D6A7C]
+	mov ebx, dword [raceRandomProduct]
 	mov al, [ecx+1Fh]
 	and ebx, 0FFFF00h
 	sar eax, 4
@@ -74121,19 +74298,19 @@ removeTrafficCar: ;SUBROUTINE
 	push edi
 	sub esp, 0Ch
 	mov ecx, eax
-	mov eax, dword [dword_4D6A78]
-	mov edx, dword [dword_4D6A80]
+	mov eax, dword [raceRandomState]
+	mov edx, dword [raceRandomMultiplier]
 	imul eax, edx
-	mov dword [dword_4D6A7C], eax
+	mov dword [raceRandomProduct], eax
 	and eax, 0FFFFh
-	mov dword [dword_4D6A78], eax
-	mov eax, dword [dword_4D6A7C]
+	mov dword [raceRandomState], eax
+	mov eax, dword [raceRandomProduct]
 	and eax, 0FFFF00h
 	mov ebx, dword [trafficLongestWait]
 	shr eax, 8
 	imul eax, ebx
 	mov edi, esp
-	mov esi, dword_43839C
+	mov esi, hiddenCarVelocity
 	movsd
 	movsd
 	movsd
@@ -74157,7 +74334,7 @@ removeTrafficCar: ;SUBROUTINE
 	add esi, eax
 	mov eax, 5
 	mov [ecx+0A0h], esi
-	call sub_44A690
+	call resetGroundPlace
 	mov word [ecx+6], 5
 	mov dword [ecx+1F8h], 0
 	mov esi, esp
@@ -74238,13 +74415,13 @@ loc_43C66D:
 
 loc_43C672:
 	mov [esp+0Ch], eax
-	mov edx, dword [dword_4D6A80]
-	mov eax, dword [dword_4D6A78]
+	mov edx, dword [raceRandomMultiplier]
+	mov eax, dword [raceRandomState]
 	imul eax, edx
-	mov dword [dword_4D6A7C], eax
+	mov dword [raceRandomProduct], eax
 	and eax, 0FFFFh
-	mov dword [dword_4D6A78], eax
-	mov eax, dword [dword_4D6A7C]
+	mov dword [raceRandomState], eax
+	mov eax, dword [raceRandomProduct]
 	and eax, 0FFFF00h
 	mov ecx, dword [allCarCount]
 	shr eax, 8
@@ -74288,15 +74465,15 @@ loc_43C709:
 	jl loc_43C6E5
 
 loc_43C71A:
-	mov ebp, dword [dword_4D6A80]
-	mov eax, dword [dword_4D6A78]
+	mov ebp, dword [raceRandomMultiplier]
+	mov eax, dword [raceRandomState]
 	imul eax, ebp
-	mov dword [dword_4D6A7C], eax
-	mov edx, dword [dword_4D6A7C]
+	mov dword [raceRandomProduct], eax
+	mov edx, dword [raceRandomProduct]
 	and edx, 0FFFF00h
 	and eax, 0FFFFh
 	shr edx, 8
-	mov dword [dword_4D6A78], eax
+	mov dword [raceRandomState], eax
 	lea eax, 0[edx*4]
 	sub eax, edx
 	shl eax, 2
@@ -74418,7 +74595,7 @@ setTrafficStartSpeed: ;SUBROUTINE
 	test dl, 10h
 	jz loc_43C8B4
 	mov eax, ecx
-	call sub_439080
+	call getOncomingTrafficSpeed
 	mov edx, eax
 	mov [ecx+39Ch], eax
 	neg edx
@@ -74431,13 +74608,13 @@ setTrafficStartSpeed: ;SUBROUTINE
 	ret
 
 loc_43C8B4:
-	mov edx, dword [dword_50AB74]
+	mov edx, dword [trafficBaseSpeed]
 	sar eax, 1
 	sar edx, 1
 	add edx, eax
 	mov eax, ecx
 	mov [ecx+398h], edx
-	call sub_439030
+	call applySpeedFactor
 	mov dh, [ecx+1F4h]
 	mov [ecx+398h], eax
 	test dh, 8
@@ -74473,20 +74650,21 @@ loc_43C906:
 	ret
 ;setTrafficStartSpeed endp
 
-sub_43C930: ;SUBROUTINE
+;Sets the computer drivers back for a new start: gives every opponent its driver record by race type and place on the start grid, and clears the results of the last lane choice
+resetComputerDrivers: ;SUBROUTINE
 	push ecx
 	push edx
 	push ebp
-	cmp dword [dword_5121F8], 2
+	cmp dword [currentRaceType], 2
 	jnz loc_43CA60
 	xor ecx, ecx
-	mov dword [dword_50AD04], ecx
+	mov dword [personalityHandicapsOn], ecx
 
 loc_43C948:
 	push edi
 	push esi
 	push ebx
-	call sub_43D2D0
+	call getGridAssignmentNumber
 	mov esi, dword [allCarCount]
 	mov edi, eax
 	test esi, esi
@@ -74497,7 +74675,7 @@ loc_43C948:
 loc_43C965:
 	add ecx, 4
 	xor ebp, ebp
-	mov dword dword_50A9D4[ecx], ebp
+	mov dword closedLaneSide[ecx], ebp
 	cmp ecx, ebx
 	jl loc_43C965
 
@@ -74517,9 +74695,9 @@ loc_43C981:
 	sub eax, edx
 	mov edx, edi
 	inc ebx
-	call sub_464400
-	mov dword dword_5126B0[ecx*4], eax
-	call sub_4643D0
+	call getPersonalityNumber
+	mov dword opponentPersonalityNumbers[ecx*4], eax
+	call getPersonality
 	mov dword opponentPersonalities[ecx*4], eax
 	mov ecx, dword [opponentCount]
 	add esi, 4
@@ -74538,18 +74716,18 @@ loc_43C9C4:
 	mov dword [dword_50A964], ebx
 	mov dword [dword_50A960], ebx
 	mov dword [dword_50A95C], ebx
-	mov dword [dword_50A970], ebx
-	mov dword [dword_50A96C], ebx
-	mov dword [dword_50A968], ebx
-	mov dword [dword_50A97C], ebx
-	mov dword [dword_50A978], ebx
-	mov dword [dword_50A974], ebx
+	mov dword [followSpeedPlus1], ebx
+	mov dword [followSpeedOwn], ebx
+	mov dword [followSpeedMinus1], ebx
+	mov dword [strictFollowSpeedPlus1], ebx
+	mov dword [strictFollowSpeedOwn], ebx
+	mov dword [strictFollowSpeedMinus1], ebx
 	mov dword [laneScorePlus1], ebx
 	mov dword [laneScoreOwn], ebx
 	mov dword [laneScoreMinus1], ebx
 	mov dword [chosenLane], ebx
-	mov dword [dword_50A9D0], ebx
-	mov dword [dword_50A9D4], ebx
+	mov dword [bendAhead], ebx
+	mov dword [closedLaneSide], ebx
 	pop ebx
 	pop esi
 	pop edi
@@ -74566,36 +74744,39 @@ loc_43CA4C:
 	ret
 
 loc_43CA60:
-	mov dword [dword_50AD04], 1
+	mov dword [personalityHandicapsOn], 1
 	jmp loc_43C948
-;sub_43C930 endp
+;resetComputerDrivers endp
 
-sub_43CA70: ;SUBROUTINE
+;Loads the files for computer drivers: trafcfg.dat, prsonal.dat, and the advised speeds and lanes of the track
+loadComputerDriverFiles: ;SUBROUTINE
 	call loadTrafficConfig
-	call sub_464440
-	call sub_440420
+	call initPersonalities
+	call loadAdvisedSpeedsAndLanes
 	ret
-;sub_43CA70 endp
+;loadComputerDriverFiles endp
 
-sub_43CA90: ;SUBROUTINE
+;Sets the number of hidden traffic cars to 0
+clearHiddenTrafficCount: ;SUBROUTINE
 	push edx
 	xor edx, edx
 	mov dword [hiddenTrafficCount], edx
 	pop edx
 	ret
-;sub_43CA90 endp
+;clearHiddenTrafficCount endp
 
-sub_43CAA0: ;SUBROUTINE
+;Makes the table of reciprocals for lane widths, clears the number of hidden traffic cars, and sets the limit, the longest wait, the directions and the side of traffic for the track
+initComputerDrivers: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	push esi
 	push edi
-	call sub_440700
+	call setUpTrafficSettings
 	mov edi, 4
 	xor edx, edx
 	mov esi, 10000h
-	mov dword [dword_50AA18], edx
+	mov dword [laneWidthReciprocals], edx
 
 loc_43CABC:
 	mov edx, esi
@@ -74622,26 +74803,27 @@ loc_43CABC:
 	jnz loc_43CABC
 	xor ecx, ecx
 	mov dword [hiddenTrafficCount], ecx
-	call sub_43D8E0
+	call getTrafficCarLimit
 	mov dword [trafficCarLimit], eax
-	call sub_43D8B0
+	call getTrafficLongestWait
 	mov dword [trafficLongestWait], eax
-	call sub_43D860
+	call isTrackOneWay
 	mov dword [trafficOneWay], eax
-	call sub_43D830
-	mov dword [dword_50AC94], eax
+	call getDrivingSide
+	mov dword [trafficDrivingSide], eax
 	pop edi
 	pop esi
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_43CAA0 endp
+;initComputerDrivers endp
 
-sub_43CB40: ;SUBROUTINE
-	call sub_440410
+;Frees the advised speeds and the advised lanes of the track
+freeComputerDriverData: ;SUBROUTINE
+	call freeAdvisedSpeedsAndLanes
 	ret
-;sub_43CB40 endp
+;freeComputerDriverData endp
 
 ;Reads the numbers for driving a car by computer: gear speeds, time of a gear change, acceleration for each m/s of speed and others. eax = car, edx = UDFF handle
 readComputerDrivingData: ;SUBROUTINE
@@ -74843,7 +75025,7 @@ loc_43CED9:
 	push ebx
 	lea edi, [esp+14h]
 	lea ebx, [esp+14h]
-	mov esi, dword_438390
+	mov esi, hiddenCarPlaceOffset
 	mov eax, ebp
 	xor edx, edx
 	movsd
@@ -74881,11 +75063,11 @@ loadTrafficConfig: ;SUBROUTINE
 	xor eax, eax
 	call openUdff
 	mov edx, eax
-	call sub_43CF70
+	call readTrafficSettings
 	mov eax, edx
-	call sub_43D110
+	call readGlueFactors
 	mov eax, edx
-	call sub_43CFF0
+	call readDrivingModelSettings
 	mov eax, edx
 	call closeUdff
 	add esp, 0FCh
@@ -74894,25 +75076,26 @@ loadTrafficConfig: ;SUBROUTINE
 	ret
 ;loadTrafficConfig endp
 
-sub_43CF70: ;SUBROUTINE
+;Reads the first part of trafcfg.dat: speed over the player, speed factors, base speed (km/h, turned into m/s) and lane offsets of traffic. eax = UDFF handle
+readTrafficSettings: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, eax
 	call readUdffNumber
-	mov dword [dword_50AB58], eax
+	mov dword [opponentLeadSpeed], eax
 	mov eax, ecx
 	call readUdffNumber
-	mov dword [dword_50AB5C], eax
+	mov dword [unusedTrafficDensity], eax
 	mov eax, ecx
 	xor edx, edx
 	call readUdffNumber
-	mov dword [dword_50AB60], eax
+	mov dword [unusedTrafficCount], eax
 
 loc_43CF98:
 	mov eax, ecx
 	add edx, 4
 	call readUdffNumber
-	mov dword dword_50AB60[edx], eax
+	mov dword unusedTrafficCount[edx], eax
 	cmp edx, 10h
 	jnz loc_43CF98
 	mov eax, ecx
@@ -74922,33 +75105,34 @@ loc_43CF98:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov dword [dword_50AB74], eax
+	mov dword [trafficBaseSpeed], eax
 	xor edx, edx
 
 loc_43CFCA:
 	mov eax, ecx
 	add edx, 4
 	call readUdffNumber
-	mov dword dword_50AB74[edx], eax
+	mov dword trafficBaseSpeed[edx], eax
 	cmp edx, 10h
 	jnz loc_43CFCA
 	pop edx
 	pop ecx
 	ret
-;sub_43CF70 endp
+;readTrafficSettings endp
 
-sub_43CFF0: ;SUBROUTINE
+;Reads the last part of trafcfg.dat, the numbers for steering and sliding of nearby computer cars: how far to look ahead by driving style, then 11 numbers each for a car in control and one out of control. eax = UDFF handle
+readDrivingModelSettings: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	push ebp
 	mov edx, eax
 	call readUdffNumber
-	mov dword [dword_50AC98], eax
+	mov dword [sidewaysSpeedLookAhead], eax
 	mov eax, edx
 	call readUdffNumber
 	mov ecx, dword [arcadeDriving]
-	mov dword [dword_50AC9C], eax
+	mov dword [steerPointsAheadMin], eax
 	test ecx, ecx
 	jz loc_43D0D3
 	mov eax, edx
@@ -74957,20 +75141,20 @@ sub_43CFF0: ;SUBROUTINE
 	call readUdffNumber
 	mov eax, edx
 	call readUdffNumber
-	mov dword [dword_50ACA0], eax
+	mov dword [steerPointsAheadMax], eax
 	mov eax, edx
 	call readUdffNumber
-	mov dword [dword_50ACA4], eax
+	mov dword [steerPointsAheadPerSpeed], eax
 
 loc_43D040:
 	mov eax, edx
 	call readUdffNumber
 	xor ebx, ebx
-	mov dword [dword_50ACA8], eax
-	mov ebp, dword_50ACD8
+	mov dword [skidSidewaysSpeed], eax
+	mov ebp, unusedUncontrolledSidewaysFactor
 
 loc_43D053:
-	mov ecx, dword_50ACAC
+	mov ecx, controlledSidewaysSpeedFactor
 
 loc_43D058:
 	mov eax, edx
@@ -75017,10 +75201,10 @@ loc_43D058:
 loc_43D0D3:
 	mov eax, edx
 	call readUdffNumber
-	mov dword [dword_50ACA0], eax
+	mov dword [steerPointsAheadMax], eax
 	mov eax, edx
 	call readUdffNumber
-	mov dword [dword_50ACA4], eax
+	mov dword [steerPointsAheadPerSpeed], eax
 	mov eax, edx
 	call readUdffNumber
 	mov eax, edx
@@ -75033,9 +75217,10 @@ loc_43D0FE:
 	pop ecx
 	pop ebx
 	ret
-;sub_43CFF0 endp
+;readDrivingModelSettings endp
 
-sub_43D110: ;SUBROUTINE
+;Reads the 120h bytes of factors from trafcfg.dat and multiplies those for the race type, laps, driving style, skill, traffic and number of opponents into one factor for speed and one for acceleration, and stores their reciprocals. eax = UDFF handle
+readGlueFactors: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -75052,7 +75237,7 @@ sub_43D110: ;SUBROUTINE
 	xor ebx, ebx
 
 loc_43D139:
-	mov edx, dword [dword_5121F8]
+	mov edx, dword [currentRaceType]
 	lea eax, 0[edx*4]
 	sub eax, edx
 	mov esi, esp
@@ -75086,7 +75271,7 @@ loc_43D18D:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov edx, dword [dword_512200]
+	mov edx, dword [raceSkillLevel]
 	shl edx, 3
 	add edx, esi
 	mov ebp, [edx+ebx+30h]
@@ -75131,10 +75316,10 @@ loc_43D18D:
 	cmp ecx, 2
 	jl loc_43D15E
 	mov eax, [esp+120h]
-	mov dword [dword_50AC80], eax
+	mov dword [speedGlueStrength], eax
 	mov eax, [esp+124h]
 	mov ebx, [esp+120h]
-	mov dword [dword_50AC88], eax
+	mov dword [accelerationGlueStrength], eax
 	mov eax, 10000h
 	cdq
 	idiv ebx
@@ -75145,8 +75330,8 @@ loc_43D18D:
 	idiv ebx
 	shl ecx, 10h
 	add eax, ecx
-	mov ebx, dword [dword_50AC88]
-	mov dword [dword_50AC74], eax
+	mov ebx, dword [accelerationGlueStrength]
+	mov dword [speedGlueReciprocal], eax
 	mov eax, 10000h
 	cdq
 	idiv ebx
@@ -75157,7 +75342,7 @@ loc_43D18D:
 	idiv ebx
 	shl ecx, 10h
 	add eax, ecx
-	mov dword [dword_50AC7C], eax
+	mov dword [accelerationGlueReciprocal], eax
 	add esp, 12Ch
 	pop ebp
 	pop edi
@@ -75184,10 +75369,11 @@ loc_43D2BA:
 loc_43D2C1:
 	xor eax, eax
 	jmp loc_43D18D
-;sub_43D110 endp
+;readGlueFactors endp
 
-sub_43D2D0: ;SUBROUTINE
-	mov eax, dword [dword_5121F8]
+;Returns which of the four rows of driver letters from prsonal.dat is used: 0 knockout, 1 tournament, 2 single race with one opponent, 3 single race with more
+getGridAssignmentNumber: ;SUBROUTINE
+	mov eax, dword [currentRaceType]
 	cmp eax, 1
 	jnb loc_43D2ED
 	test eax, eax
@@ -75216,7 +75402,7 @@ loc_43D2FE:
 	mov al, 1
 	movsx eax, al
 	ret
-;sub_43D2D0 endp
+;getGridAssignmentNumber endp
 
 ;Returns the lane, 0 to 13, lanes 0 to 6 on the negative side of the track line. eax = track point, edx = sideways position
 getLaneAtPosition: ;SUBROUTINE
@@ -75242,7 +75428,7 @@ loc_43D337:
 	shl edx, 10h
 	sbb eax, edx
 	sar eax, 10h
-	mov edx, dword dword_50AA18[eax*4]
+	mov edx, dword laneWidthReciprocals[eax*4]
 	mov eax, ebx
 	imul edx
 	shl edx, 10h
@@ -75365,7 +75551,8 @@ loc_43D438:
 	ret
 ;getSignedTrackDistance endp
 
-sub_43D450: ;SUBROUTINE
+;Returns how far one car is ahead of another in metres, 16.16, negative behind, measured along the direction of the road at the other (+130h), height not counted. eax = car to measure from, edx = car whose lead is returned
+getDistanceAlongRoad: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -75408,19 +75595,19 @@ sub_43D450: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_43D450 endp
+;getDistanceAlongRoad endp
 
 ;Gives a car one of four sideways offsets in its lane at random (+3A4h), an opponent one of its own four. eax = car
 chooseLaneOffset: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
-	mov ecx, dword [dword_4D6A80]
-	mov ebx, dword [dword_4D6A78]
+	mov ecx, dword [raceRandomMultiplier]
+	mov ebx, dword [raceRandomState]
 	imul ebx, ecx
 	mov edx, ebx
 	and edx, 0FFFFh
-	mov dword [dword_4D6A78], edx
+	mov dword [raceRandomState], edx
 	mov edx, ebx
 	and edx, 0FFFF00h
 	shr edx, 8
@@ -75433,23 +75620,24 @@ chooseLaneOffset: ;SUBROUTINE
 	mov ecx, dword opponentPersonalities[ecx*4]
 	mov edx, [ecx+edx+0C8h]
 	mov [eax+3A4h], edx
-	mov dword [dword_4D6A7C], ebx
+	mov dword [raceRandomProduct], ebx
 	pop edx
 	pop ecx
 	pop ebx
 	ret
 
 loc_43D530:
-	mov edx, dword dword_50AB78[edx]
+	mov edx, dword trafficLaneOffsets[edx]
 	mov [eax+3A4h], edx
-	mov dword [dword_4D6A7C], ebx
+	mov dword [raceRandomProduct], ebx
 	pop edx
 	pop ecx
 	pop ebx
 	ret
 ;chooseLaneOffset endp
 
-sub_43D550: ;SUBROUTINE
+;Gives a computer car a new offset in its lane (+3A4h) with a chance of 1 in the number of its driver record or its +564h. Opponents only on every 16th track point, traffic on every second, shifted by car number. eax = car
+changeLaneOffsetAtRandom: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -75499,13 +75687,13 @@ loc_43D5BB:
 	mov ecx, [ecx+0D8h]
 
 loc_43D5DB:
-	mov edi, dword [dword_4D6A80]
-	mov edx, dword [dword_4D6A78]
+	mov edi, dword [raceRandomMultiplier]
+	mov edx, dword [raceRandomState]
 	imul edx, edi
-	mov dword [dword_4D6A7C], edx
+	mov dword [raceRandomProduct], edx
 	and edx, 0FFFFh
-	mov dword [dword_4D6A78], edx
-	mov edx, dword [dword_4D6A7C]
+	mov dword [raceRandomState], edx
+	mov edx, dword [raceRandomProduct]
 	and edx, 0FFFF00h
 	shr edx, 8
 	imul edx, ecx
@@ -75564,7 +75752,7 @@ loc_43D67A:
 	pop ecx
 	pop ebx
 	ret
-;sub_43D550 endp
+;changeLaneOffsetAtRandom endp
 
 ;After a collision with another car (+164h): a slow car may change between driving backwards and forwards, and an opponent hit too often by the same player starts to go for him (+53Ch). eax = car
 reactToCarCollision: ;SUBROUTINE
@@ -75618,7 +75806,7 @@ loc_43D6EA:
 	jz loc_43D6C5
 	test byte [ecx+1F4h], 8
 	jz loc_43D6C5
-	cmp dword [dword_512200], 0
+	cmp dword [raceSkillLevel], 0
 	jz loc_43D6C5
 	mov eax, [ecx+544h]
 	mov dword [ecx+53Ch], 0
@@ -75647,7 +75835,8 @@ loc_43D74C:
 	jmp loc_43D719
 ;reactToCarCollision endp
 
-sub_43D760: ;SUBROUTINE
+;Lets a car that is not a player's and slower than 10 m/s change between driving forwards and backwards, for hitting a wall. eax = car
+reverseSlowCarAtWall: ;SUBROUTINE
 	push edx
 	test byte [eax+1F4h], 4
 	jnz loc_43D77C
@@ -75673,9 +75862,10 @@ loc_43D78A:
 	call switchReversing
 	pop edx
 	ret
-;sub_43D760 endp
+;reverseSlowCarAtWall endp
 
-sub_43D7A0: ;SUBROUTINE
+;Returns from how many track points driven the speed factor of the track counts, by track file number, 190h from 9 on
+getTrackSpeedFactorStart: ;SUBROUTINE
 	push edx
 	mov edx, dword [trackFileNumber]
 	cmp edx, 9
@@ -75684,7 +75874,7 @@ sub_43D7A0: ;SUBROUTINE
 	mov edx, eax
 	shl eax, 3
 	sub eax, edx
-	mov eax, dword dword_50AD30[eax]
+	mov eax, dword trackSpeedFactorStart[eax]
 	pop edx
 	ret
 
@@ -75692,9 +75882,10 @@ loc_43D7C2:
 	mov eax, 190h
 	pop edx
 	ret
-;sub_43D7A0 endp
+;getTrackSpeedFactorStart endp
 
-sub_43D7D0: ;SUBROUTINE
+;Returns the speed factor of the track for computer cars when arcadeDriving is on, by track file number, 1.0 from 9 on
+getArcadeTrackSpeedFactor: ;SUBROUTINE
 	push edx
 	mov edx, dword [trackFileNumber]
 	cmp edx, 9
@@ -75703,7 +75894,7 @@ sub_43D7D0: ;SUBROUTINE
 	mov edx, eax
 	shl eax, 3
 	sub eax, edx
-	mov eax, dword dword_50AD2C[eax]
+	mov eax, dword trackArcadeSpeedFactor[eax]
 	pop edx
 	ret
 
@@ -75711,9 +75902,10 @@ loc_43D7F2:
 	mov eax, 10000h
 	pop edx
 	ret
-;sub_43D7D0 endp
+;getArcadeTrackSpeedFactor endp
 
-sub_43D800: ;SUBROUTINE
+;Returns the speed factor of the track for computer cars in simulation, by track file number, 1.0 from 9 on
+getSimulationTrackSpeedFactor: ;SUBROUTINE
 	push edx
 	mov edx, dword [trackFileNumber]
 	cmp edx, 9
@@ -75722,7 +75914,7 @@ sub_43D800: ;SUBROUTINE
 	mov edx, eax
 	shl eax, 3
 	sub eax, edx
-	mov eax, dword dword_50AD28[eax]
+	mov eax, dword trackSimulationSpeedFactor[eax]
 	pop edx
 	ret
 
@@ -75730,9 +75922,10 @@ loc_43D822:
 	mov eax, 10000h
 	pop edx
 	ret
-;sub_43D800 endp
+;getSimulationTrackSpeedFactor endp
 
-sub_43D830: ;SUBROUTINE
+;Returns the side of the road to drive on by track file number: 1 the side along the side direction of the track points, -1 the other one
+getDrivingSide: ;SUBROUTINE
 	push edx
 	mov edx, dword [trackFileNumber]
 	cmp edx, 9
@@ -75741,7 +75934,7 @@ sub_43D830: ;SUBROUTINE
 	mov edx, eax
 	shl eax, 3
 	sub eax, edx
-	mov eax, dword dword_50AD24[eax]
+	mov eax, dword trackTrafficSide[eax]
 	pop edx
 	ret
 
@@ -75749,9 +75942,10 @@ loc_43D852:
 	mov eax, 1
 	pop edx
 	ret
-;sub_43D830 endp
+;getDrivingSide endp
 
-sub_43D860: ;SUBROUTINE
+;Returns not 0 when no traffic drives against the race, by track file number. From 9 on: 1 when track point 1 has no lanes against the side direction
+isTrackOneWay: ;SUBROUTINE
 	push edx
 	mov edx, dword [trackFileNumber]
 	cmp edx, 9
@@ -75771,7 +75965,7 @@ loc_43D887:
 	mov edx, eax
 	shl eax, 3
 	sub eax, edx
-	mov eax, dword dword_50AD20[eax]
+	mov eax, dword trackTrafficOneWay[eax]
 	pop edx
 	ret
 
@@ -75779,9 +75973,10 @@ loc_43D89D:
 	xor eax, eax
 	pop edx
 	ret
-;sub_43D860 endp
+;isTrackOneWay endp
 
-sub_43D8B0: ;SUBROUTINE
+;Returns the longest wait before a traffic car comes back, by track file number, 1F4h from 9 on
+getTrafficLongestWait: ;SUBROUTINE
 	push edx
 	mov edx, dword [trackFileNumber]
 	cmp edx, 9
@@ -75790,7 +75985,7 @@ sub_43D8B0: ;SUBROUTINE
 	mov edx, eax
 	shl eax, 3
 	sub eax, edx
-	mov eax, dword dword_50AD1C[eax]
+	mov eax, dword trackTrafficLongestWait[eax]
 	pop edx
 	ret
 
@@ -75798,9 +75993,10 @@ loc_43D8D2:
 	mov eax, 1F4h
 	pop edx
 	ret
-;sub_43D8B0 endp
+;getTrafficLongestWait endp
 
-sub_43D8E0: ;SUBROUTINE
+;Returns the highest number of traffic cars on the track at the same time, by track file number, 0Ch from 9 on
+getTrafficCarLimit: ;SUBROUTINE
 	push edx
 	mov edx, dword [trackFileNumber]
 	cmp edx, 9
@@ -75809,7 +76005,7 @@ sub_43D8E0: ;SUBROUTINE
 	mov edx, eax
 	shl eax, 3
 	sub eax, edx
-	mov eax, dword dword_50AD18[eax]
+	mov eax, dword trackTrafficLimit[eax]
 	pop edx
 	ret
 
@@ -75817,9 +76013,9 @@ loc_43D902:
 	mov eax, 0Ch
 	pop edx
 	ret
-;sub_43D8E0 endp
+;getTrafficCarLimit endp
 
-dword_43D910: times 4 dd 0
+startingExtraAcceleration: times 4 dd 0 ;Zeros, the first three are the starting value of an extra acceleration (sideways, turning, forward) in setAccelerationOutOfControl, which stays 0
 
 ;Drives a computer car for one step: smooth steering, traffic coming and going, gear, then the near or the distant model. Opponents stand still before the start. eax = car
 driveComputerCar: ;SUBROUTINE
@@ -76106,7 +76302,7 @@ loc_43DC33:
 	cmp word [ecx+14Ch], 0
 	jnz loc_43DC7D
 	mov eax, ecx
-	call sub_43DDD0
+	call updateReversing
 	mov eax, ecx
 	call collideCarWithTrackSide
 	test eax, eax
@@ -76121,15 +76317,15 @@ loc_43DC4F:
 
 loc_43DC5D:
 	mov eax, ecx
-	call sub_43EE10
+	call measureComputerCarState
 	mov eax, ecx
-	call sub_43E960
+	call isCarOutOfControl
 	test eax, eax
 	jz loc_43DCC1
 	mov eax, ecx
-	call sub_43DF70
+	call setAccelerationOutOfControl
 	mov eax, ecx
-	call sub_43E9B0
+	call applyDrivingAcceleration
 
 loc_43DC7D:
 	pop esi
@@ -76160,22 +76356,23 @@ loc_43DC8E:
 
 loc_43DCB4:
 	mov eax, ecx
-	call sub_43DCE0
+	call isOnSteepGroundOffRoad
 	test eax, eax
 	jnz loc_43DC4F
 	jmp loc_43DC5D
 
 loc_43DCC1:
 	mov eax, ecx
-	call sub_43E4F0
+	call setAccelerationInControl
 	mov eax, ecx
-	call sub_43E9B0
+	call applyDrivingAcceleration
 	pop esi
 	pop ecx
 	ret
 ;driveNearbyComputerCar endp
 
-sub_43DCE0: ;SUBROUTINE
+;Returns 1 when a computer car has just left the lanes, at most 4 steps of 1/32 s ago, and the ground there is steep (up part of its normal at most 0.85). Counts the time outside the lanes (+54Ch). eax = car
+isOnSteepGroundOffRoad: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -76275,9 +76472,10 @@ loc_43DDC0:
 	pop ecx
 	pop ebx
 	ret
-;sub_43DCE0 endp
+;isOnSteepGroundOffRoad endp
 
-sub_43DDD0: ;SUBROUTINE
+;While a computer car drives backwards: changes to forwards after the set time (+520h). The time stays at 18h steps while it is more than 10 m beside its steer target and moves towards it. Limits the target speed to 20 m/s and steers to the line of the track points. eax = car
+updateReversing: ;SUBROUTINE
 	push ebp
 	cmp dword [eax+524h], 0FFFFFFFFh
 	jnz loc_43DE82
@@ -76339,7 +76537,7 @@ loc_43DE84:
 	cmp dword [eax+538h], 0
 	jl loc_43DE08
 	jmp loc_43DE17
-;sub_43DDD0 endp
+;updateReversing endp
 
 ;Changes a computer car between driving forwards and backwards (+524h) when the last change is long enough ago, to backwards only below 20 m/s. eax = car, edx = length in steps
 switchReversing: ;SUBROUTINE
@@ -76416,7 +76614,8 @@ loc_43DF4B:
 	ret
 ;switchReversing endp
 
-sub_43DF70: ;SUBROUTINE
+;Works out the sideways, forward (+2A4h, +2ACh, axes of the car) and turning acceleration (+29Ch) of a nearby computer car for which isCarOutOfControl returns 1, with the numbers for "out of control" from trafcfg.dat, and the damping of its velocity (+55Ch). eax = car
+setAccelerationOutOfControl: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -76426,7 +76625,7 @@ sub_43DF70: ;SUBROUTINE
 	sub esp, 14h
 	mov ebp, eax
 	mov edi, esp
-	mov esi, dword_43D910
+	mov esi, startingExtraAcceleration
 	movsd
 	movsd
 	movsd
@@ -76460,10 +76659,10 @@ loc_43DFC6:
 
 loc_43DFE9:
 	mov ebx, [esp+0Ch]
-	imul ebx, dword [dword_50AC98]
+	imul ebx, dword [sidewaysSpeedLookAhead]
 	mov edx, [ebp+14h]
 	mov eax, ebp
-	call sub_43F4E0
+	call getSidewaysSpeedAhead
 	mov edx, [ebp+39Ch]
 	cmp edx, 0FFFE0000h
 	jle loc_43E33D
@@ -76505,19 +76704,19 @@ loc_43E022:
 loc_43E07C:
 	mov eax, 80h
 	mov ebx, [ebp+510h]
-	mov edx, dword [dword_50ACE8]
+	mov edx, dword [uncontrolledTurnFactor]
 	neg ebx
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
 	imul eax, ebx
-	mov ebx, dword [dword_50ACEC]
+	mov ebx, dword [uncontrolledTurnLimit]
 	cmp eax, ebx
 	jge loc_43E390
 
 loc_43E0AA:
-	mov edx, dword [dword_50ACEC]
+	mov edx, dword [uncontrolledTurnLimit]
 	neg edx
 	cmp eax, edx
 	jle loc_43E397
@@ -76529,12 +76728,12 @@ loc_43E0BA:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov edi, dword [dword_50ACDC]
+	mov edi, dword [uncontrolledSidewaysSpeedLimit]
 	cmp eax, edi
 	jge loc_43E39E
 
 loc_43E0D9:
-	mov edx, dword [dword_50ACDC]
+	mov edx, dword [uncontrolledSidewaysSpeedLimit]
 	neg edx
 	cmp eax, edx
 	jle loc_43E3A5
@@ -76552,14 +76751,14 @@ loc_43E0F7:
 
 loc_43E107:
 	mov ebx, eax
-	mov eax, dword [dword_50ACF8]
+	mov eax, dword [uncontrolledLowSpeed]
 	mov edi, [ebp+39Ch]
 	neg eax
 	cmp eax, edi
 	jge loc_43E186
-	cmp edi, dword [dword_50ACF8]
+	cmp edi, dword [uncontrolledLowSpeed]
 	jge loc_43E186
-	mov edx, dword [dword_50ACFC]
+	mov edx, dword [uncontrolledLowSpeedSidewaysFactor]
 	mov eax, [ebp+3A0h]
 	imul edx
 	shl edx, 10h
@@ -76580,7 +76779,7 @@ loc_43E148:
 	jle loc_43E3C1
 
 loc_43E152:
-	mov edx, dword [dword_50AD00]
+	mov edx, dword [uncontrolledLowSpeedTurnFactor]
 	mov ebx, eax
 	mov eax, [ebp+3A0h]
 	imul edx
@@ -76606,7 +76805,7 @@ loc_43E184:
 
 loc_43E186:
 	mov eax, [ebp+2C0h]
-	mov edx, dword [dword_50ACF0]
+	mov edx, dword [uncontrolledTurnAccelerationFactor]
 	sub eax, esi
 	imul edx
 	shl edx, 10h
@@ -76642,7 +76841,7 @@ loc_43E1D2:
 loc_43E1E2:
 	mov esi, edx
 	mov eax, [ebp+2B0h]
-	mov edx, dword [dword_50ACE0]
+	mov edx, dword [uncontrolledSidewaysAccelerationFactor]
 	sub eax, ebx
 	imul edx
 	shl edx, 10h
@@ -76846,7 +77045,7 @@ loc_43E3FB:
 	mov edx, [esp+0Ch]
 	mov eax, [ebp+2B8h]
 	imul eax, edx
-	mov edx, dword [dword_50ACF8]
+	mov edx, dword [uncontrolledLowSpeed]
 	neg edx
 	cmp edx, eax
 	jge loc_43E418
@@ -76857,7 +77056,7 @@ loc_43E418:
 	mov edx, [esp+0Ch]
 	mov eax, [ebp+2B8h]
 	imul eax, edx
-	cmp eax, dword [dword_50ACF8]
+	cmp eax, dword [uncontrolledLowSpeed]
 	jge loc_43E437
 	test eax, eax
 	jl loc_43E437
@@ -76928,9 +77127,10 @@ loc_43E4E0:
 	mov eax, ecx
 	neg eax
 	jmp loc_43E2E1
-;sub_43DF70 endp
+;setAccelerationOutOfControl endp
 
-sub_43E4F0: ;SUBROUTINE
+;Works out the sideways and forward acceleration along the road (+2C8h, +2D0h; +2A4h, +2ACh for a car that drives against the race) and the turning acceleration (+29Ch) of a nearby computer car for which isCarOutOfControl returns 0, with the numbers for "in control" from trafcfg.dat. eax = car
+setAccelerationInControl: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -76972,7 +77172,7 @@ loc_43E51E:
 	mov [esp+10h], eax
 	mov [esp+18h], eax
 	mov edx, ebx
-	mov eax, dword [dword_50ACB4]
+	mov eax, dword [controlledSidewaysAccelerationFactor]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -76997,7 +77197,7 @@ loc_43E51E:
 	mov [esp+0Ch], eax
 
 loc_43E5BF:
-	mov edx, dword [dword_50ACBC]
+	mov edx, dword [controlledTurnFactor]
 	mov eax, [ecx+398h]
 	mov ebx, [ecx+510h]
 	mov [esp+14h], eax
@@ -77008,31 +77208,31 @@ loc_43E5BF:
 	shr eax, 10h
 	adc eax, edx
 	imul eax, ebx
-	mov edx, dword [dword_50ACC0]
+	mov edx, dword [controlledTurnLimit]
 	cmp eax, edx
 	jge loc_43E83D
 
 loc_43E5F7:
-	mov edx, dword [dword_50ACC0]
+	mov edx, dword [controlledTurnLimit]
 	neg edx
 	cmp eax, edx
 	jle loc_43E844
 
 loc_43E607:
-	mov edx, dword [dword_50ACAC]
+	mov edx, dword [controlledSidewaysSpeedFactor]
 	mov [esp+20h], eax
 	mov eax, [esp]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov ebx, dword [dword_50ACB0]
+	mov ebx, dword [controlledSidewaysSpeedLimit]
 	neg eax
 	cmp eax, ebx
 	jge loc_43E84B
 
 loc_43E62E:
-	mov ebx, dword [dword_50ACB0]
+	mov ebx, dword [controlledSidewaysSpeedLimit]
 	neg ebx
 	cmp eax, ebx
 	jle loc_43E852
@@ -77050,14 +77250,14 @@ loc_43E64C:
 
 loc_43E65C:
 	mov [esp+1Ch], eax
-	mov eax, dword [dword_50ACCC]
+	mov eax, dword [controlledLowSpeed]
 	mov ebx, [ecx+39Ch]
 	neg eax
 	cmp eax, ebx
 	jge loc_43E6EF
-	cmp ebx, dword [dword_50ACCC]
+	cmp ebx, dword [controlledLowSpeed]
 	jge loc_43E6EF
-	mov edx, dword [dword_50ACD0]
+	mov edx, dword [controlledLowSpeedSidewaysFactor]
 	mov eax, [ecx+3A0h]
 	imul edx
 	shl edx, 10h
@@ -77080,7 +77280,7 @@ loc_43E6A9:
 	jle loc_43E86E
 
 loc_43E6B3:
-	mov edx, dword [dword_50ACD4]
+	mov edx, dword [controlledLowSpeedTurnFactor]
 	mov eax, [ecx+3A0h]
 	imul edx
 	shl edx, 10h
@@ -77109,7 +77309,7 @@ loc_43E6EF:
 	mov edx, [esp+20h]
 	mov eax, [ecx+2C0h]
 	sub eax, edx
-	mov edx, dword [dword_50ACC4]
+	mov edx, dword [controlledTurnAccelerationFactor]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -77159,7 +77359,7 @@ loc_43E777:
 	jle loc_43E902
 
 loc_43E77F:
-	mov edx, dword [dword_50ACA8]
+	mov edx, dword [skidSidewaysSpeed]
 	mov eax, ebp
 	sub eax, edx
 	test eax, eax
@@ -77316,9 +77516,10 @@ loc_43E91E:
 	mov [ecx+2ACh], eax
 	mov [ecx+2A4h], ebp
 	jmp loc_43E804
-;sub_43E4F0 endp
+;setAccelerationInControl endp
 
-sub_43E960: ;SUBROUTINE
+;Returns 1 when a nearby computer car is to be moved with the numbers for "out of control" of trafcfg.dat: its nose is more than 73h (40 degrees) off the direction it steers to (+510h), it drives backwards, or it is slower than uncontrolledLowSpeed less 3 m/s. Otherwise 0. eax = car
+isCarOutOfControl: ;SUBROUTINE
 	push ebx
 	push edx
 	mov edx, [eax+510h]
@@ -77336,7 +77537,7 @@ loc_43E96C:
 	mov eax, ebx
 
 loc_43E986:
-	mov edx, dword [dword_50ACF8]
+	mov edx, dword [uncontrolledLowSpeed]
 	sub edx, 30000h
 	cmp eax, edx
 	jge loc_43E9A8
@@ -77361,9 +77562,10 @@ loc_43E9A8:
 	pop edx
 	pop ebx
 	ret
-;sub_43E960 endp
+;isCarOutOfControl endp
 
-sub_43E9B0: ;SUBROUTINE
+;Adds the pull of a slope, turns the accelerations in the axes of the car (+2A4h) and of the road (+2C8h) and the turning acceleration (+298h) into those of the track, and adds them for one update to the velocity (+0A8h) and the spin (+0E8h). Damps the velocity by +55Ch. eax = car
+applyDrivingAcceleration: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -77696,9 +77898,10 @@ loc_43ED8C:
 	pop ecx
 	pop ebx
 	ret
-;sub_43E9B0 endp
+;applyDrivingAcceleration endp
 
-sub_43EE10: ;SUBROUTINE
+;Works out the values that the steering of a nearby computer car needs: speeds (+2B0h to +2B8h) and spins (+2BCh to +2C4h) along the axes of the car, its heading (+52Ch), the angle to the place to steer to (+510h) and its sideways speed on the road ahead (+538h). eax = car
+measureComputerCarState: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -77865,7 +78068,7 @@ loc_43F033:
 	mov ebx, eax
 	mov eax, ecx
 	mov [ecx+52Ch], ebx
-	call sub_43F240
+	call findSteerPoint
 	mov edx, [ecx+50Ch]
 	mov eax, [ecx+504h]
 	call getAngleOfVector
@@ -77878,11 +78081,11 @@ loc_43F033:
 
 loc_43F070:
 	mov [ecx+510h], edx
-	mov edx, dword [dword_50AC98]
+	mov edx, dword [sidewaysSpeedLookAhead]
 	imul edx, ebp
 	mov eax, ecx
 	mov [ecx+530h], esi
-	call sub_43F120
+	call getBendAhead
 	mov ebx, eax
 	test eax, eax
 	jle loc_43F0A0
@@ -77899,7 +78102,7 @@ loc_43F0A4:
 	mov ebx, edx
 	mov edx, eax
 	mov eax, ecx
-	call sub_43F4E0
+	call getSidewaysSpeedAhead
 	mov [ecx+538h], eax
 	add esp, 0Ch
 	pop ebp
@@ -77943,9 +78146,10 @@ loc_43F104:
 	sar eax, 1
 	mov edx, eax
 	jmp loc_43F0A4
-;sub_43EE10 endp
+;measureComputerCarState endp
 
-sub_43F120: ;SUBROUTINE
+;Returns how much the road bends within the next 3 track points in the direction of the race: the part of the track direction there that points to the side here, 16.16. The sign is changed when the car drives towards lower track points. eax = car
+getBendAhead: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -78055,14 +78259,15 @@ loc_43F229:
 	pop ecx
 	pop ebx
 	ret
-;sub_43F120 endp
+;getBendAhead endp
 
-sub_43F240: ;SUBROUTINE
+;Sets the vector from a computer car to the place it steers to (+504h): a point of the track line that is further ahead at higher speed, shifted sideways by +548h, or the player it goes for (steerAtChasedPlayer). eax = car
+findSteerPoint: ;SUBROUTINE
 	push ecx
 	push ebp
 	sub esp, 24h
 	mov ecx, eax
-	call sub_43F400
+	call steerAtChasedPlayer
 	test eax, eax
 	jnz loc_43F3C8
 	push edi
@@ -78076,7 +78281,7 @@ sub_43F240: ;SUBROUTINE
 
 loc_43F268:
 	mov eax, 4000h
-	mov edx, dword [dword_50ACA4]
+	mov edx, dword [steerPointsAheadPerSpeed]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -78093,7 +78298,7 @@ loc_43F268:
 	sar eax, 10h
 	test eax, eax
 	jl loc_43F2AA
-	mov esi, dword [dword_50AC9C]
+	mov esi, dword [steerPointsAheadMin]
 	cmp eax, esi
 	jge loc_43F2AA
 	test ebx, ebx
@@ -78101,7 +78306,7 @@ loc_43F268:
 	mov eax, esi
 
 loc_43F2AA:
-	mov edi, dword [dword_50ACA0]
+	mov edi, dword [steerPointsAheadMax]
 	cmp eax, edi
 	jle loc_43F3D7
 	mov edx, edi
@@ -78223,9 +78428,10 @@ loc_43F3E5:
 	jge loc_43F2FE
 	add eax, dword [trackPointCount]
 	jmp loc_43F2FE
-;sub_43F240 endp
+;findSteerPoint endp
 
-sub_43F400: ;SUBROUTINE
+;When a computer car that drives forwards goes for a player (+53Ch), sets the vector to the car of that player (+504h) and takes his sideways place (+3ACh) as the one to steer to (+548h). Only while he is less than 30 track points away on the side of the higher track points, for a car with bit 10h of +3A9h of the lower ones; trackBackwards is not looked at. Returns 1 then, otherwise 0. eax = car
+steerAtChasedPlayer: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -78308,9 +78514,10 @@ loc_43F4C8:
 loc_43F4D0:
 	neg eax
 	jmp loc_43F457
-;sub_43F400 endp
+;steerAtChasedPlayer endp
 
-sub_43F4E0: ;SUBROUTINE
+;Returns the speed of a car along the side direction of a track point ahead, m/s in 16.16. eax = car, edx = track point, ebx = points to add to it, not added when a car with flag 10h (+1F4h) is slower than 20 m/s
+getSidewaysSpeedAhead: ;SUBROUTINE
 	push ecx
 	push esi
 	push ebp
@@ -78393,7 +78600,7 @@ loc_43F5AB:
 	jge loc_43F520
 	add edx, dword [trackPointCount]
 	jmp loc_43F520
-;sub_43F4E0 endp
+;getSidewaysSpeedAhead endp
 
 ;Counts down the time a hidden traffic car has to wait (+3C4h), once the race is far enough, and brings it back when the track does not have its full number of traffic cars. eax = car
 updateHiddenTrafficCar: ;SUBROUTINE
@@ -78415,7 +78622,7 @@ updateHiddenTrafficCar: ;SUBROUTINE
 	lea eax, 0[edx*4]
 
 loc_43F5FE:
-	mov ecx, dword dword_511A88[eax]
+	mov ecx, dword carsByProgress[eax]
 	test byte [ecx+1F4h], 1
 	jz loc_43F6B7
 	xor esi, esi
@@ -78539,14 +78746,14 @@ returnHiddenCar: ;SUBROUTINE
 	mov [eax+3A8h], dx
 	mov ah, [eax+3A9h]
 	or ah, 8
-	mov edx, dword [dword_4D6A80]
+	mov edx, dword [raceRandomMultiplier]
 	mov [ebx+3A9h], ah
-	mov eax, dword [dword_4D6A78]
+	mov eax, dword [raceRandomState]
 	imul eax, edx
-	mov dword [dword_4D6A7C], eax
+	mov dword [raceRandomProduct], eax
 	and eax, 0FFFFh
-	mov dword [dword_4D6A78], eax
-	mov eax, dword [dword_4D6A7C]
+	mov dword [raceRandomState], eax
+	mov eax, dword [raceRandomProduct]
 	and eax, 0FFFF00h
 	shr eax, 8
 	mov ecx, dword [hiddenTrafficCount]
@@ -78559,15 +78766,15 @@ returnHiddenCar: ;SUBROUTINE
 	or byte [ebx+3A9h], 10h
 
 loc_43F78E:
-	mov eax, dword [dword_4D6A78]
-	mov esi, dword [dword_4D6A80]
+	mov eax, dword [raceRandomState]
+	mov esi, dword [raceRandomMultiplier]
 	imul eax, esi
-	mov dword [dword_4D6A7C], eax
-	mov edx, dword [dword_4D6A7C]
+	mov dword [raceRandomProduct], eax
+	mov edx, dword [raceRandomProduct]
 	and edx, 0FFFF00h
 	and eax, 0FFFFh
 	shr edx, 8
-	mov dword [dword_4D6A78], eax
+	mov dword [raceRandomState], eax
 	lea eax, 0[edx*4]
 	sub eax, edx
 	mov edx, eax
@@ -78953,15 +79160,15 @@ loc_43FBB4:
 	mov edi, [eax]
 	cmp edi, 0Fh
 	jge loc_43FC27
-	mov ebp, dword [dword_50AD04]
-	mov ebx, dword dword_4D5F74[edi*4]
+	mov ebp, dword [personalityHandicapsOn]
+	mov ebx, dword computerCarTopSpeeds[edi*4]
 	test ebp, ebp
 	jz loc_43FC03
-	mov edx, dword [dword_512200]
+	mov edx, dword [raceSkillLevel]
 	mov eax, [ecx+1E8h]
 	shl edx, 2
-	mov eax, dword dword_5126B0[eax*4]
-	mov edx, dword dword_4D57F8[edx+eax*8]
+	mov eax, dword opponentPersonalityNumbers[eax*4]
+	mov edx, dword personalitySpeedHandicaps[edx+eax*8]
 	mov eax, ebx
 	imul edx
 	shl edx, 10h
@@ -79004,7 +79211,7 @@ loc_43FC49:
 	jnz loc_43FCE1
 
 loc_43FC65:
-	cmp dword [dword_512200], 0
+	cmp dword [raceSkillLevel], 0
 	jnz loc_43FC88
 	cmp word [ecx+6], 64h
 	jbe loc_43FC88
@@ -79076,7 +79283,7 @@ loc_43FD03:
 
 loc_43FD24:
 	mov eax, ecx
-	call sub_4389F0
+	call getAccelerationGlue
 	mov edx, eax
 	mov eax, ebx
 	imul edx
@@ -79287,7 +79494,8 @@ loc_43FEC7:
 	ret
 ;updateComputerCarGear endp
 
-sub_43FEF0: ;SUBROUTINE
+;Records a hit of a car that is no player's on the side of the track (+160h, +164h, +168h) and turns the car towards the direction of the wall, by 0.2 to 0.75 of the way depending on its speed, or only by the steering when the angle is large. No turn when the impact is 15 m/s or more and the car drives forward faster than 20 m/s. eax = car, edx = impact speed, stack = direction of the wall (3 numbers), kind of the side
+turnCarAlongWall: ;SUBROUTINE
 	push ebx
 	push ecx
 	push ebp
@@ -79574,7 +79782,7 @@ loc_4401C4:
 	mov [esp+0Ch], edx
 	call normalizeVectorOfAnySize
 	jmp loc_440056
-;sub_43FEF0 endp
+;turnCarAlongWall endp
 
 ;Returns the speed below which a computer car changes down, 0 for gear 0. eax = car, edx = gear
 getGearLowestSpeed: ;SUBROUTINE
@@ -79588,7 +79796,8 @@ loc_44026C:
 	ret
 ;getGearLowestSpeed endp
 
-sub_440270: ;SUBROUTINE
+;Estimates the sideways speed of a computer car from its speed along the road: for an opponent times +0C0h and at most +0BCh of its driver record, for others times 0.25 and at most 3.2 m/s. With trackBackwards the speed is taken as negative, but the 3.2 is not, so a negative speed gives 3.2 for others. eax = car, edx = above 0 to keep the sign, otherwise it is changed, ebx = speed, 16.16
+getLaneChangeSpeed: ;SUBROUTINE
 	push ecx
 	mov ecx, edx
 	mov edx, ebx
@@ -79674,7 +79883,7 @@ loc_44031E:
 	mov eax, ebx
 	pop ecx
 	ret
-;sub_440270 endp
+;getLaneChangeSpeed endp
 
 ;Multiplies the 112 accelerations of a car of model 0 to 0Eh by the factor of its model, which differs between simulation and the other driving styles. eax = car, edx = table (car +408h)
 scaleAccelerationTable: ;SUBROUTINE
@@ -79719,7 +79928,8 @@ loc_4403BD:
 	jmp loc_4403A1
 ;scaleAccelerationTable endp
 
-sub_4403F0: ;SUBROUTINE
+;Frees advisedSpeeds
+freeAdvisedSpeeds: ;SUBROUTINE
 	push edx
 	mov edx, dword [advisedSpeeds]
 	test edx, edx
@@ -79736,10 +79946,11 @@ loc_4403FD:
 	pop ecx
 	pop edx
 	ret
-;sub_4403F0 endp
+;freeAdvisedSpeeds endp
 
-sub_440410: ;SUBROUTINE
-	call sub_4403F0
+;Frees advisedSpeeds and advisedLanes
+freeAdvisedSpeedsAndLanes: ;SUBROUTINE
+	call freeAdvisedSpeeds
 	push edx
 	mov edx, dword [advisedLanes]
 	test edx, edx
@@ -79756,22 +79967,24 @@ loc_4403DD:
 	pop ecx
 	pop edx
 	ret
-;sub_440410 endp
+;freeAdvisedSpeedsAndLanes endp
 
-sub_440420: ;SUBROUTINE
+;Chooses the files for simulation or arcade driving and loads advisedSpeeds and advisedLanes with readAdvisedFiles
+loadAdvisedSpeedsAndLanes: ;SUBROUTINE
 	cmp dword [arcadeDriving], 0
 	jnz loc_440435
 	xor eax, eax
-	mov dword [dword_50AD14], eax
-	jmp sub_4404D0
+	mov dword [advisedFilesArcade], eax
+	jmp readAdvisedFiles
 
 loc_440435:
 	mov eax, 1
-	mov dword [dword_50AD14], eax
-	jmp sub_4404D0
-;sub_440420 endp
+	mov dword [advisedFilesArcade], eax
+	jmp readAdvisedFiles
+;loadAdvisedSpeedsAndLanes endp
 
-sub_440450: ;SUBROUTINE
+;Fills advisedSpeeds with 50 m/s, only the even bytes, for a track without a file
+fillAdvisedSpeeds: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -79804,9 +80017,10 @@ loc_440480:
 	pop ecx
 	pop ebx
 	ret
-;sub_440450 endp
+;fillAdvisedSpeeds endp
 
-sub_4404A0: ;SUBROUTINE
+;Fills advisedLanes with 0 (none), for a track without a file
+clearAdvisedLanes: ;SUBROUTINE
 	push ecx
 	push edx
 	push esi
@@ -79830,9 +80044,10 @@ loc_4404C0:
 	pop edx
 	pop ecx
 	ret
-;sub_4404A0 endp
+;clearAdvisedLanes endp
 
-sub_4404D0: ;SUBROUTINE
+;Loads advisedSpeeds and advisedLanes from the files of the track, its direction and the driving style (.qps and .qpl or .qas and .qal), and makes default ones when a file is missing
+readAdvisedFiles: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -79842,9 +80057,9 @@ sub_4404D0: ;SUBROUTINE
 	mov ebp, esp
 	sub esp, 88h
 	sub ebp, 86h
-	mov edx, dword [dword_50AD14]
+	mov edx, dword [advisedFilesArcade]
 	lea eax, 0[edx*4]
-	mov esi, dword_4D579C
+	mov esi, advisedSpeedExtensions
 	add eax, edx
 	lea edi, [ebp+7Eh]
 	add esi, eax
@@ -79865,7 +80080,7 @@ loc_4404FE:
 loc_440516:
 	pop edi
 	lea eax, [ebp+7Eh]
-	call sub_463830
+	call shiftThreeLetters
 	lea eax, [ebp+7Eh]
 	mov edx, dword [trackBackwards]
 	push eax
@@ -79877,14 +80092,14 @@ loc_440536:
 	push eax
 	mov ecx, dword [trackFileNumber]
 	push ecx
-	mov ebx, dword [dword_51348C]
+	mov ebx, dword [trackSpeedsPath]
 	push ebx
 	push aStr02dS_S ; "%sTr%02d%s.%s"
 	lea eax, [ebp-2]
 	push eax
 	call sprintf_
-	mov edx, dword [dword_50AD14]
-	mov esi, word_4D57A6
+	mov edx, dword [advisedFilesArcade]
+	mov esi, advisedLaneExtensions
 	lea eax, 0[edx*4]
 	add esp, 18h
 	add eax, edx
@@ -79907,7 +80122,7 @@ loc_440570:
 loc_440588:
 	pop edi
 	lea eax, [ebp+7Eh]
-	call sub_463830
+	call shiftThreeLetters
 	lea eax, [ebp+7Eh]
 	mov esi, dword [trackBackwards]
 	push eax
@@ -79919,7 +80134,7 @@ loc_4405A8:
 	push eax
 	mov edi, dword [trackFileNumber]
 	push edi
-	mov eax, dword [dword_51348C]
+	mov eax, dword [trackSpeedsPath]
 	push eax
 	push aStr02dS_S ; "%sTr%02d%s.%s"
 	lea eax, [ebp+3Eh]
@@ -79989,7 +80204,7 @@ loc_44064E:
 	mov dword [abortSourceLine], ecx
 	call allocateMemory
 	mov dword [advisedSpeeds], eax
-	call sub_440450
+	call fillAdvisedSpeeds
 	jmp loc_4405DA
 
 loc_440692:
@@ -80002,7 +80217,7 @@ loc_440692:
 	mov dword [abortSourceLine], esi
 	call allocateMemory
 	mov dword [advisedLanes], eax
-	call sub_4404A0
+	call clearAdvisedLanes
 	jmp loc_4405F1
 
 loc_4406C9:
@@ -80023,9 +80238,10 @@ loc_4406C9:
 	pop ecx
 	pop ebx
 	ret
-;sub_4404D0 endp
+;readAdvisedFiles endp
 
-sub_440700: ;SUBROUTINE
+;Fills the traffic settings of track files 0 and 2 to 8 (trafficCarLimit and others)
+setUpTrafficSettings: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -80035,45 +80251,45 @@ sub_440700: ;SUBROUTINE
 	mov ecx, 1
 	mov ebx, 1F4h
 	push 1
-	mov eax, dword_50AD18
+	mov eax, trackTrafficLimit
 	xor edx, edx
-	call sub_440850
+	call setTrafficSettings
 	push 190h
 	push 10000h
 	push 10000h
 	mov ebx, 514h
 	mov edx, 4
 	push 0FFFFFFFFh
-	mov eax, dword_50AD50
+	mov eax, trafficSettingsTrack2
 	xor ecx, ecx
-	call sub_440850
+	call setTrafficSettings
 	push 190h
 	push 10A3Dh
 	push 10000h
 	mov ebx, 190h
 	mov edx, 0Ch
 	push 1
-	mov eax, dword_50AD6C
+	mov eax, trafficSettingsTrack3
 	xor ecx, ecx
-	call sub_440850
+	call setTrafficSettings
 	push 190h
 	push 10000h
 	push 10000h
 	mov ebx, 320h
 	mov edx, 8
 	push 1
-	mov eax, dword_50AD88
+	mov eax, trafficSettingsTrack4
 	xor ecx, ecx
-	call sub_440850
+	call setTrafficSettings
 	push 190h
 	push 0FAE1h
 	push 0F0A3h
 	mov ebx, 190h
 	mov edx, 0Ch
 	push 1
-	mov eax, dword_50ADA4
+	mov eax, trafficSettingsTrack5
 	xor ecx, ecx
-	call sub_440850
+	call setTrafficSettings
 	push 190h
 	push 10000h
 	push 10000h
@@ -80081,17 +80297,17 @@ sub_440700: ;SUBROUTINE
 	mov ebx, 1194h
 	push 1
 	mov edx, 3
-	mov eax, dword_50ADC0
-	call sub_440850
+	mov eax, trafficSettingsTrack6
+	call setTrafficSettings
 	push 190h
 	push 0F851h
 	push 0F333h
 	mov ebx, 1194h
 	mov edx, 3
 	push 1
-	mov eax, dword_50ADDC
+	mov eax, trafficSettingsTrack7
 	xor ecx, ecx
-	call sub_440850
+	call setTrafficSettings
 	push 190h
 	push 10000h
 	push 10000h
@@ -80099,15 +80315,16 @@ sub_440700: ;SUBROUTINE
 	mov ebx, 1194h
 	push 1
 	mov edx, 3
-	mov eax, dword_50ADF8
-	call sub_440850
+	mov eax, trafficSettingsTrack8
+	call setTrafficSettings
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_440700 endp
+;setUpTrafficSettings endp
 
-sub_440850: ;SUBROUTINE
+;Fills the traffic settings of one track, with a cheat always 15 cars that do not wait. eax = settings (1Ch bytes), edx = limit of cars, ebx = longest wait, ecx = 1 when no traffic drives against the race, stack = the four numbers from +0Ch on
+setTrafficSettings: ;SUBROUTINE
 	test byte [activeCheatsHigh], 4
 	jz loc_440888
 	mov dword [eax+4], 0
@@ -80129,7 +80346,7 @@ loc_440888:
 	mov [eax+4], ebx
 	mov [eax], edx
 	jmp loc_440866
-;sub_440850 endp
+;setTrafficSettings endp
 
 ;Returns 1 when the animation slot is in use, eax = slot
 isAnimationPlaying: ;SUBROUTINE
@@ -80180,7 +80397,7 @@ loc_4408CC:
 	sub ebx, ecx
 	mov ecx, edx
 	mov edx, ebp
-	call sub_440AB0
+	call interpolateAnimationPose
 	test eax, eax
 	jz loc_44094E
 	test byte animationFlags[edi], 1
@@ -80237,7 +80454,7 @@ getAnimationEndPose: ;SUBROUTINE
 	push esi
 	mov ebx, dword [tickCount]
 	mov eax, dword animationFiles[eax*4]
-	call sub_4409F0
+	call getLastAnimationPose
 	test byte [esp], 1
 	jnz loc_4409A0
 	mov eax, 1
@@ -80273,7 +80490,8 @@ loc_4409A0:
 	ret 4
 ;getAnimationEndPose endp
 
-sub_4409F0: ;SUBROUTINE
+;Gets the last pose of an animation. eax = animation, ecx = position out, stack = matrix out
+getLastAnimationPose: ;SUBROUTINE
 	push esi
 	push edi
 	sub esp, 8
@@ -80296,14 +80514,15 @@ sub_4409F0: ;SUBROUTINE
 	movsd
 	movsd
 	movsd
-	call sub_46C4A0
+	call makeMatrixFromQuaternion
 	add esp, 8
 	pop edi
 	pop esi
 	ret 4
-;sub_4409F0 endp
+;getLastAnimationPose endp
 
-sub_440A40: ;SUBROUTINE
+;Returns how far a running animation is. eax = slot, edx = where to put the number of the current pose, ebx = where to put the number of the last pose
+getAnimationProgress: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -80347,9 +80566,10 @@ loc_440A82:
 loc_440AA6:
 	mov edi, 6
 	jmp loc_440A82
-;sub_440A40 endp
+;getAnimationProgress endp
 
-sub_440AB0: ;SUBROUTINE
+;Works out the pose of an animation between two recorded ones. eax = animation, edx = play mode (2 = once), ebx = steps since its start, ecx = position out, stack = matrix out. Returns 1, or 0 when an animation that plays once is over
+interpolateAnimationPose: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -80450,17 +80670,17 @@ loc_440B0C:
 	movsd
 	movsd
 	movsd
-	call sub_46C590
+	call interpolateRotationAndPlace
 	mov edx, [esp+4Ch]
 	lea eax, [esp+20h]
-	call sub_46C4A0
+	call makeMatrixFromQuaternion
 	mov eax, 1
 	add esp, 3Ch
 	pop ebp
 	pop edi
 	pop esi
 	ret 4
-;sub_440AB0 endp
+;interpolateAnimationPose endp
 
 ;Frees an animation slot, eax = slot, returns 1, or -1 when it was free already
 stopAnimation: ;SUBROUTINE
@@ -81784,7 +82004,7 @@ loc_441803:
 	mov ebx, eax
 	mov eax, [esp+20h]
 	mov ebp, [esp+20h]
-	call sub_442710
+	call updateEngineAndAmbientSounds
 	mov ebp, [ebp+590h]
 	dec ebp
 	test ebp, ebp
@@ -82243,7 +82463,7 @@ updateCarSounds: ;SUBROUTINE
 	sub esp, 6Ch
 	cmp dword [playMode], 1
 	jz loc_441E47
-	cmp dword [dword_4D9550], 0
+	cmp dword [mirrorSuppressed], 0
 	jnz loc_441EB7
 	mov edx, esp
 	xor ebx, ebx
@@ -82520,7 +82740,7 @@ loc_442174:
 	call setMasterVolume
 	cmp edx, 80h
 	jl loc_442174
-	cmp byte [byte_4D5A48], 0
+	cmp byte [tunnelEchoOn], 0
 	jnz loc_442194
 	call resetRaceSounds
 	pop edx
@@ -82550,7 +82770,7 @@ loc_4421C4:
 	call setMasterVolume
 	cmp edx, 80h
 	jl loc_4421C4
-	cmp byte [byte_4D5A48], 0
+	cmp byte [tunnelEchoOn], 0
 	jnz loc_4421DF
 	pop edx
 	ret
@@ -82563,7 +82783,8 @@ loc_4421DF:
 	ret
 ;silenceRace endp
 
-sub_4421F0: ;SUBROUTINE
+;Sets the master volume to full and lets the music stream fade in from 0 to menuMusicVolume
+restoreMenuVolume: ;SUBROUTINE
 	push edx
 	mov eax, 7Fh
 	call setMasterVolume
@@ -82574,7 +82795,7 @@ sub_4421F0: ;SUBROUTINE
 	call fadeStreamVolume
 	pop edx
 	ret
-;sub_4421F0 endp
+;restoreMenuVolume endp
 
 ;Sets the master volume to full and the music back to its race volume
 unmuteSounds: ;SUBROUTINE
@@ -82676,7 +82897,7 @@ loc_442305:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv esi
-	mov dword [dword_50B47C], eax
+	mov dword [scaledSoundVolume], eax
 	sar eax, 1
 	jmp loc_4422C7
 
@@ -83099,7 +83320,8 @@ off_4426E0: dd loc_442891
 	dd loc_443771
 	dd loc_442891
 
-sub_442710: ;SUBROUTINE
+;Sets volume, pitch and pan of the engine sounds and the speed noise of a player's car, and plays what surrounds it: rain, echo in a tunnel, a repeated sound on some kinds of ground and the sounds of certain places of the tracks. Calls updateSpeechAndMusic first. eax = car, edx = squared distance of the listener in metres, ebx = pitch from the engine speed, ecx = direction (result of locateSoundSource)
+updateEngineAndAmbientSounds: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -83184,7 +83406,7 @@ loc_4427F6:
 	mov [ebp-3Ch], eax
 	test eax, eax
 	jz loc_443705
-	cmp byte [byte_4D5A48], 0
+	cmp byte [tunnelEchoOn], 0
 	jnz loc_442827
 	cmp dword [playMode], 1
 	jz loc_442827
@@ -83192,7 +83414,7 @@ loc_4427F6:
 	xor eax, eax
 	mov cl, 1
 	call sub_49DBA8
-	mov byte [byte_4D5A48], cl
+	mov byte [tunnelEchoOn], cl
 
 loc_442827:
 	mov eax, [ebp-0Ch]
@@ -83302,7 +83524,7 @@ loc_442966:
 
 loc_442977:
 	mov eax, [esi+1E8h]
-	cmp byte byte_50B38C[eax], 3
+	cmp byte trackSectionOfPlayer[eax], 3
 	jnz loc_4429ED
 	cmp dword [ebp-3Ch], 0
 	jz loc_4429ED
@@ -83558,7 +83780,7 @@ loc_442D4D:
 
 loc_442D52:
 	mov eax, [ebp-6Ch]
-	mov byte byte_4D5A0F[eax], 1
+	mov byte trackImpactSoundsOn[eax], 1
 
 loc_442D5C:
 	mov eax, [esi+228h]
@@ -83816,7 +84038,7 @@ loc_44308F:
 
 loc_4430AE:
 	mov eax, [esi+1E8h]
-	cmp byte byte_50B38C[eax], 3
+	cmp byte trackSectionOfPlayer[eax], 3
 	jnz loc_44313B
 	cmp dword [trackFileNumber], 8
 	jnz loc_44313B
@@ -83860,7 +84082,7 @@ loc_443136:
 
 loc_44313B:
 	mov eax, [esi+1E8h]
-	cmp byte byte_50B38C[eax], 4
+	cmp byte trackSectionOfPlayer[eax], 4
 	jnz loc_4431A6
 	cmp dword [trackFileNumber], 8
 	jnz loc_4431A6
@@ -83895,7 +84117,7 @@ loc_44319F:
 
 loc_4431A6:
 	mov eax, [esi+1E8h]
-	cmp byte byte_50B38C[eax], 5
+	cmp byte trackSectionOfPlayer[eax], 5
 	jnz loc_443223
 	cmp dword [trackFileNumber], 8
 	jnz loc_443223
@@ -84228,18 +84450,18 @@ loc_4435BA:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
-	mov dword [dword_50B47C], eax
+	mov dword [scaledSoundVolume], eax
 	mov cl, bl
-	mov edx, dword [dword_50B47C]
+	mov edx, dword [scaledSoundVolume]
 	sar eax, cl
 	sar edx, 1
 	add edx, eax
-	mov eax, dword [dword_50B28C]
+	mov eax, dword [speedNoiseSound2]
 	call setSoundVolume
 	mov edx, [ebp-28h]
-	mov eax, dword [dword_50B28C]
+	mov eax, dword [speedNoiseSound2]
 	call setSoundPitch
-	mov eax, dword [dword_50B28C]
+	mov eax, dword [speedNoiseSound2]
 	mov edx, edi
 	call setSoundPan
 	mov edx, [ebp-34h]
@@ -84248,18 +84470,18 @@ loc_4435BA:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
-	mov dword [dword_50B47C], eax
+	mov dword [scaledSoundVolume], eax
 	mov cl, bl
 	mov edx, eax
 	sar eax, 1
 	sar edx, cl
 	add edx, eax
-	mov eax, dword [dword_50B23C]
+	mov eax, dword [loadedEngineSound2]
 	call setSoundVolume
 	mov edx, [ebp-18h]
-	mov eax, dword [dword_50B23C]
+	mov eax, dword [loadedEngineSound2]
 	call setSoundPitch
-	mov eax, dword [dword_50B23C]
+	mov eax, dword [loadedEngineSound2]
 	mov edx, edi
 	call setSoundPan
 	mov edx, [ebp-30h]
@@ -84268,18 +84490,18 @@ loc_4435BA:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
-	mov dword [dword_50B47C], eax
+	mov dword [scaledSoundVolume], eax
 	mov cl, bl
 	mov edx, eax
 	sar eax, 1
 	sar edx, cl
 	add edx, eax
-	mov eax, dword [dword_50B24C]
+	mov eax, dword [idleEngineSound2]
 	call setSoundVolume
 	mov edx, [ebp-18h]
-	mov eax, dword [dword_50B24C]
+	mov eax, dword [idleEngineSound2]
 	call setSoundPitch
-	mov eax, dword [dword_50B24C]
+	mov eax, dword [idleEngineSound2]
 	mov edx, edi
 	call setSoundPan
 
@@ -84323,7 +84545,7 @@ loc_4436F1:
 	jmp loc_4427F6
 
 loc_443705:
-	cmp byte [byte_4D5A48], 0
+	cmp byte [tunnelEchoOn], 0
 	jz loc_442838
 	cmp dword [playMode], 1
 	jz loc_442838
@@ -84331,7 +84553,7 @@ loc_443705:
 	xor eax, eax
 	call sub_49DBA8
 	xor dl, dl
-	mov byte [byte_4D5A48], dl
+	mov byte [tunnelEchoOn], dl
 	jmp loc_442838
 
 loc_443735:
@@ -84371,16 +84593,16 @@ loc_443771:
 	jnz loc_4428B1 ; jumptable 0044288A default case
 
 loc_44379F:
-	mov ah, byte [byte_4D5BE8] ; jumptable 0044288A cases 4,7
+	mov ah, byte [groundSoundCounter] ; jumptable 0044288A cases 4,7
 	xor edx, edx
 	inc ah
 	mov ecx, [ebp-20h]
 	mov dl, ah
-	mov byte [byte_4D5BE8], ah
+	mov byte [groundSoundCounter], ah
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
-	mov byte [byte_4D5BE8], dl
+	mov byte [groundSoundCounter], dl
 	test dl, dl
 	jnz loc_4428B1 ; jumptable 0044288A default case
 	cmp dword [esi+15Ch], 3333h
@@ -84845,7 +85067,7 @@ loc_443D32:
 loc_443D46:
 	mov eax, [ebp-6Ch]
 	xor dh, dh
-	mov byte byte_4D5A0F[eax], dh
+	mov byte trackImpactSoundsOn[eax], dh
 	jmp loc_442D5C
 
 loc_443D56:
@@ -85496,18 +85718,18 @@ loc_4443FB:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
-	mov dword [dword_50B47C], eax
+	mov dword [scaledSoundVolume], eax
 	mov cl, bl
-	mov edx, dword [dword_50B47C]
+	mov edx, dword [scaledSoundVolume]
 	sar eax, cl
 	sar edx, 1
 	add edx, eax
-	mov eax, dword [dword_50B284]
+	mov eax, dword [speedNoiseSound1]
 	call setSoundVolume
 	mov edx, [ebp-28h]
-	mov eax, dword [dword_50B284]
+	mov eax, dword [speedNoiseSound1]
 	call setSoundPitch
-	mov eax, dword [dword_50B284]
+	mov eax, dword [speedNoiseSound1]
 	mov edx, edi
 	call setSoundPan
 	mov edx, [ebp-34h]
@@ -85516,9 +85738,9 @@ loc_4443FB:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
-	mov dword [dword_50B47C], eax
+	mov dword [scaledSoundVolume], eax
 	mov cl, bl
-	mov edx, dword [dword_50B47C]
+	mov edx, dword [scaledSoundVolume]
 	sar eax, cl
 	sar edx, 1
 	add edx, eax
@@ -85536,18 +85758,18 @@ loc_4443FB:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
-	mov dword [dword_50B47C], eax
+	mov dword [scaledSoundVolume], eax
 	mov cl, bl
 	mov edx, eax
 	sar eax, 1
 	sar edx, cl
 	add edx, eax
-	mov eax, dword [dword_50B244]
+	mov eax, dword [idleEngineSound1]
 	call setSoundVolume
 	mov edx, [ebp-18h]
-	mov eax, dword [dword_50B244]
+	mov eax, dword [idleEngineSound1]
 	call setSoundPitch
-	mov eax, dword [dword_50B244]
+	mov eax, dword [idleEngineSound1]
 	mov edx, edi
 	call setSoundPan
 	mov esp, ebp
@@ -85555,7 +85777,7 @@ loc_4443FB:
 	pop edi
 	pop esi
 	ret
-;sub_442710 endp
+;updateEngineAndAmbientSounds endp
 
 off_4444F0: dd loc_44461B
 	dd loc_444639 ; jump table for switch statement
@@ -85706,7 +85928,7 @@ loc_44468F:
 	sar edx, 1Fh
 	idiv ebp
 	mov edx, eax
-	mov dword [dword_50B47C], eax
+	mov dword [scaledSoundVolume], eax
 	sar edx, 1
 	mov eax, dword soundChannels[ecx]
 	call setSoundVolume
@@ -85781,7 +86003,8 @@ loc_44474C:
 	ret 4
 ;playOnSoundChannel endp
 
-sub_444770: ;SUBROUTINE
+;Starts a sound of the track on a channel. In split screen player 2 (20h) has the channel 7 higher, and each player hears it on his own side only. eax = channel, edx = sound, ebx = pitch, ecx = volume, stack = pan, mark of the track view (10h or 20h)
+playTrackSoundForView: ;SUBROUTINE
 	push esi
 	push edi
 	mov edi, [esp+10h]
@@ -85825,7 +86048,7 @@ loc_4447B9:
 	pop edi
 	pop esi
 	ret 8
-;sub_444770 endp
+;playTrackSoundForView endp
 
 ;Fades out the sound of a channel quickly: eax = channel
 stopSoundChannel: ;SUBROUTINE
@@ -85933,7 +86156,7 @@ loc_444899:
 	mov ebx, ecx
 	mov edx, eax
 	mov eax, edi
-	call sub_444F40
+	call getContactSoundVolume
 	mov ebx, eax
 	cmp edi, 6
 	jnz loc_444B25
@@ -86064,7 +86287,7 @@ loc_444A04:
 	jnz loc_444AEF
 	cmp dword [playMode], 1
 	jnz loc_444AD9
-	cmp byte [byte_4D5A0F], 1
+	cmp byte [trackImpactSoundsOn], 1
 	jnz loc_444AC6
 	cmp dword [ebp-10h], 0
 	jnz loc_444AC6
@@ -86117,7 +86340,7 @@ loc_444AA9:
 	ret 8
 
 loc_444AC6:
-	cmp byte [byte_4D5A10], 1
+	cmp byte [trackImpactSoundsOn2], 1
 	jnz loc_444AD9
 	cmp dword [ebp-10h], 1
 	jz loc_444A48
@@ -86125,7 +86348,7 @@ loc_444AC6:
 loc_444AD9:
 	cmp dword [playMode], 1
 	jz loc_444AEF
-	cmp byte [byte_4D5A0F], 1
+	cmp byte [trackImpactSoundsOn], 1
 	jz loc_444A48
 
 loc_444AEF:
@@ -86568,7 +86791,8 @@ loc_444F27:
 	ret
 ;chooseImpactSound endp
 
-sub_444F40: ;SUBROUTINE
+;Returns the volume (0 to 7Fh) for a contact sound of a strength, full from 10.0 on. Except on channels 6 and 7 it stays the same for as long as the same sound plays. eax = channel, edx = number of the sound, ebx = strength, 16.16
+getContactSoundVolume: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	mov eax, ebx
@@ -86609,16 +86833,16 @@ loc_444F6B:
 	mov eax, 7Fh
 
 loc_444F96:
-	mov byte byte_4D5BCA[ecx], al
+	mov byte contactSoundVolumes[ecx], al
 	pop ecx
 	ret
 
 loc_444F9E:
 	xor eax, eax
-	mov al, byte byte_4D5BCA[ecx]
+	mov al, byte contactSoundVolumes[ecx]
 	pop ecx
 	ret
-;sub_444F40 endp
+;getContactSoundVolume endp
 
 ;Starts the lasting engine sounds and the speed noise of the players at volume 0, unless they run already
 startEngineSounds: ;SUBROUTINE
@@ -86654,20 +86878,20 @@ loc_444FE2:
 	mov dword [soundChannelNumbers], edi
 	call playSound
 	push 40h
-	mov dword [dword_50B244], eax
+	mov dword [idleEngineSound1], eax
 	mov ebx, esi
 	xor ecx, ecx
 	xor edx, edx
 	mov eax, dword [generalSoundBank]
 	mov dword [dword_50B248], ebp
 	call playSound
-	mov dword [dword_50B284], eax
+	mov dword [speedNoiseSound1], eax
 	mov dword [dword_50B288], edi
 
 loc_445043:
 	cmp dword [playMode], 1
 	jnz loc_4450ED
-	cmp dword [dword_50B23C], 0FFFFFFFFh
+	cmp dword [loadedEngineSound2], 0FFFFFFFFh
 	jnz loc_4450ED
 	cmp dword [use3dSound], 0
 	jnz loc_445115
@@ -86681,7 +86905,7 @@ loc_445071:
 	call playSound
 	mov edi, dword [use3dSound]
 	xor esi, esi
-	mov dword [dword_50B23C], eax
+	mov dword [loadedEngineSound2], eax
 	mov dword [dword_50B240], esi
 	test edi, edi
 	jz loc_445121
@@ -86694,7 +86918,7 @@ loc_4450A1:
 	xor ecx, ecx
 	call playSound
 	mov ebp, 1
-	mov dword [dword_50B24C], eax
+	mov dword [idleEngineSound2], eax
 	mov eax, dword [use3dSound]
 	mov dword [dword_50B250], ebp
 	test eax, eax
@@ -86708,7 +86932,7 @@ loc_4450D2:
 	xor edx, edx
 	call playSound
 	xor edx, edx
-	mov dword [dword_50B28C], eax
+	mov dword [speedNoiseSound2], eax
 	mov dword [dword_50B290], edx
 
 loc_4450ED:
@@ -87932,7 +88156,7 @@ loc_445B4B:
 	mov dl, al
 	mov eax, [esi+1E8h]
 	mov ecx, dword [playMode]
-	mov byte byte_50B38C[eax], dl
+	mov byte trackSectionOfPlayer[eax], dl
 	cmp ecx, 1
 	jz loc_445ED3
 	mov eax, dword [localRacer]
@@ -88082,7 +88306,7 @@ loc_445D40:
 	jz loc_445EC3
 	cmp byte [musicIsSong], 0
 	jnz loc_445EC3
-	cmp dword [dword_4D5A38], 0
+	cmp dword [musicFollowsRace], 0
 	jz loc_445EC3
 	cmp dword [playMode], 1
 	jnz loc_445D93
@@ -88168,7 +88392,7 @@ loc_445E33:
 
 loc_445E6F:
 	mov eax, esi
-	call sub_449700
+	call getTrackSectionAhead
 	mov edi, dword [trackFileNumber]
 	mov bl, al
 	cmp edi, 7
@@ -88182,7 +88406,7 @@ loc_445E6F:
 
 loc_445EAE:
 	mov eax, [esi+1E8h]
-	mov dl, byte byte_50B38C[eax]
+	mov dl, byte trackSectionOfPlayer[eax]
 	cmp dl, 3
 	jz loc_446234
 
@@ -88603,7 +88827,7 @@ loc_446318:
 	jnz loc_446363
 
 loc_446335:
-	cmp byte [byte_4D5A48], 0
+	cmp byte [tunnelEchoOn], 0
 	jnz loc_446379
 
 loc_44633E:
@@ -88612,7 +88836,7 @@ loc_44633E:
 	call setMasterVolume
 	mov eax, dword [savedSoundEffectsVolume]
 	mov dword [soundEffectsVolume], eax
-	mov eax, dword [dword_4D5A3C]
+	mov eax, dword [soundDeviceWorks]
 	mov dword [musicAvailable], eax
 	pop edx
 	ret
@@ -88636,10 +88860,10 @@ resetRaceSounds: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
-	mov ah, byte [byte_50B480]
+	mov ah, byte [randomNumberIndex]
 	inc ah
 	mov edx, dword [soundEffectsAvailable]
-	mov byte [byte_50B480], ah
+	mov byte [randomNumberIndex], ah
 	test edx, edx
 	jnz loc_446429
 
@@ -88663,14 +88887,14 @@ loc_4463BA:
 	jl loc_4463BA
 	mov cl, 2
 	xor dh, dh
-	mov eax, dword [dword_512DB4]
+	mov eax, dword [lapRecordSteps]
 	mov byte [byte_4D5A0D], dh
 	mov byte [byte_4D5A0E], dh
 	mov dword [bestLapSteps], eax
 	mov byte [byte_4D5A04], cl
 	mov byte [byte_4D5A05], dh
 	mov al, 1
-	mov byte [byte_4D5A48], dh
+	mov byte [tunnelEchoOn], dh
 	mov byte [raceMusicOn], al
 	mov byte [raceSoundEffectsOn], al
 	pop edx
@@ -88685,7 +88909,8 @@ loc_446429:
 	jmp loc_4463AF
 ;resetRaceSounds endp
 
-sub_446440: ;SUBROUTINE
+;Loads a whole file into memory of its size and returns the address, ends the game when there is no memory. eax = file name
+loadFileOrAbort: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ecx, eax
@@ -88720,7 +88945,7 @@ loc_446462:
 	pop ecx
 	pop ebx
 	ret
-;sub_446440 endp
+;loadFileOrAbort endp
 
 ;As transformModel, with a matrix of the object in edx
 transformTurnedModel: ;SUBROUTINE
@@ -88802,29 +89027,31 @@ transformModel: ;SUBROUTINE
 	ret 4
 ;transformModel endp
 
-sub_4465C0: ;SUBROUTINE
+;Sets how far chunks are drawn and up to where they have full and middle detail: 500, 110 and 150 m, in split screen 440, 60 and 92 m for both players
+setViewDistances: ;SUBROUTINE
 	push edx
 	mov edx, dword [playMode]
 	cmp edx, 1
 	jnz loc_446641
-	mov dword [dword_50E108], 1B80000h
-	mov dword [dword_50E048], 1B80000h
-	mov dword [dword_50E10C], 3C0000h
-	mov dword [dword_50E04C], 3C0000h
-	mov dword [dword_50E110], 5C0000h
-	mov dword [dword_50E050], 5C0000h
+	mov dword [chunkViewDistance2], 1B80000h
+	mov dword [chunkViewDistance], 1B80000h
+	mov dword [fullDetailDistance2], 3C0000h
+	mov dword [fullDetailDistance], 3C0000h
+	mov dword [middleDetailDistance2], 5C0000h
+	mov dword [middleDetailDistance], 5C0000h
 	pop edx
 	ret
 
 loc_446641:
-	mov dword [dword_50E048], 1F40000h
-	mov dword [dword_50E04C], 6E0000h
-	mov dword [dword_50E050], 960000h
+	mov dword [chunkViewDistance], 1F40000h
+	mov dword [fullDetailDistance], 6E0000h
+	mov dword [middleDetailDistance], 960000h
 	pop edx
 	ret
-;sub_4465C0 endp
+;setViewDistances endp
 
-sub_4466C0: ;SUBROUTINE
+;Makes the matrix of a knocked over object that lies on the ground: a quarter turn around x in the direction of the hit. eax = heading of its model (getModelHeading, 10000h is a full turn), edx = direction of the hit, ebx = matrix out
+makeFallenObjectMatrix: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -88855,9 +89082,10 @@ sub_4466C0: ;SUBROUTINE
 	pop esi
 	pop ecx
 	ret
-;sub_4466C0 endp
+;makeFallenObjectMatrix endp
 
-sub_446720: ;SUBROUTINE
+;Turns the pose of an animated object that is falling over into the direction of the hit, and its own heading gradually into that direction. eax = part of the animation that is over, 16.16, edx = heading of its model, ebx = direction of the hit, 10000h is a full turn, ecx = matrix, changed in place
+turnFallingObjectMatrix: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -88899,9 +89127,10 @@ sub_446720: ;SUBROUTINE
 	pop edi
 	pop esi
 	ret
-;sub_446720 endp
+;turnFallingObjectMatrix endp
 
-sub_446790: ;SUBROUTINE
+;Returns the direction from the first to the second vertex of a model seen from above, minus a quarter turn, in 1/256 of a turn. eax = vertices, three 16-bit numbers each
+getModelHeading: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -88924,7 +89153,7 @@ sub_446790: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_446790 endp
+;getModelHeading endp
 
 ;Lets a car hit an object of its track chunk and starts the animation of the object if it is of kind 2 and the car is fast enough (11 m/s for a player, any speed for a computer car): returns -1 when it was hit now, 0 when it was hit before, 1 when it stands firm. eax = car, edx = number of the object in the chunk
 hitChunkObject: ;SUBROUTINE
@@ -89102,13 +89331,14 @@ loc_446985:
 	ret
 ;resetHitChunkObjects endp
 
-sub_4469B0: ;SUBROUTINE
+;Loads the .col file of a track and finds its parts: definitions of the textures, models and places of the objects of the whole track, and the track points. Does nothing when there is no such file. eax = file name
+loadTrackCollection: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, eax
 	xor edx, edx
-	mov dword [dword_5117D4], edx
-	mov dword [dword_5117C8], edx
+	mov dword [wholeTrackModels], edx
+	mov dword [wholeTrackObjects], edx
 	call sub_488570
 	test eax, eax
 	jnz loc_4469CE
@@ -89121,51 +89351,51 @@ loc_4469CE:
 	push esi
 	push ebx
 	mov eax, ecx
-	call sub_458800
+	call openCollectionFile
 	mov ecx, eax
 	mov edi, eax
-	call sub_458700
+	call getCollectionBlockCount
 	mov eax, ecx
 	xor ebx, ebx
-	call sub_458780
+	call getCollectionFileSize
 	cmp eax, 16800h
 	jle loc_446A71
 	mov eax, ecx
-	call sub_458780
+	call getCollectionFileSize
 
 loc_4469FC:
 	mov edx, eax
 	mov eax, aPersist ; "Persist"
-	call sub_4471C0
-	mov dword [dword_5117A4], eax
+	call allocateTrackMemory
+	mov dword [trackCollectionData], eax
 	mov edx, eax
 	mov eax, edi
-	call sub_458730
+	call readCollectionFile
 	test eax, eax
 	jz loc_446A64
 	mov eax, edi
-	call sub_458700
+	call getCollectionBlockCount
 	xor ebx, ebx
 	mov esi, eax
 	test eax, eax
 	jle loc_446A64
 
 loc_446A29:
-	mov eax, dword [dword_5117A4]
+	mov eax, dword [trackCollectionData]
 	mov edx, ebx
-	call sub_4586C0
+	call getCollectionBlock
 	mov ecx, eax
 	mov ax, [eax+4]
 	cmp ax, 7
 	jnb loc_446A78
 	cmp ax, 2
 	jnz loc_446A5F
-	mov edx, dword_50E2A0
+	mov edx, trackTextureTable
 	mov eax, ecx
-	call sub_446F50
-	mov edx, dword_50FBA0
+	call listTextureDefinitions
+	mov edx, trackTextureTable2
 	mov eax, ecx
-	call sub_446F50
+	call listTextureDefinitions
 
 loc_446A5F:
 	inc ebx
@@ -89174,7 +89404,7 @@ loc_446A5F:
 
 loc_446A64:
 	mov eax, edi
-	call sub_4587B0
+	call closeCollectionFile
 	pop ebx
 	pop esi
 	pop edi
@@ -89188,24 +89418,25 @@ loc_446A71:
 
 loc_446A78:
 	ja loc_446A82
-	mov dword [dword_5117C8], ecx
+	mov dword [wholeTrackObjects], ecx
 	jmp loc_446A5F
 
 loc_446A82:
 	cmp ax, 8
 	ja loc_446A90
-	mov dword [dword_5117D4], ecx
+	mov dword [wholeTrackModels], ecx
 	jmp loc_446A5F
 
 loc_446A90:
 	cmp ax, 0Fh
 	jnz loc_446A5F
 	mov eax, ecx
-	call sub_44B080
+	call setTrackPoints
 	jmp loc_446A5F
-;sub_4469B0 endp
+;loadTrackCollection endp
 
-sub_446AA0: ;SUBROUTINE
+;Tells whether the chunks from here on are left out because the track view has enough polygons (+0B4h), and remembers the place in the list (+90h) until the count there is 500 above the limit. eax = place in the list of chunks, edx = polygons so far. Returns 1 to stop
+isTrackPolygonLimitReached: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ecx, eax
@@ -89243,23 +89474,24 @@ loc_446AFF:
 	pop ecx
 	pop ebx
 	ret
-;sub_446AA0 endp
+;isTrackPolygonLimitReached endp
 
 off_446B10: dd loc_446B8C
 	dd loc_446B8C ; jump table for switch statement
 	dd loc_446B8C
 	dd loc_446C6E
 
-sub_446B20: ;SUBROUTINE
+;Fills the next track view with its distances and limits. eax = kind: 0 to 2 a camera, 3 the mirror with short distances and few polygons, edx = mark of the view (10h or 20h), ebx = memory for +98h, ecx = its texture table
+initTrackView: ;SUBROUTINE
 	push esi
 	push edi
 	mov esi, eax
 	mov edi, edx
-	mov edx, dword [dword_50DF9C]
+	mov edx, dword [trackViewCount]
 	lea eax, 0[edx*4]
 	sub eax, edx
 	shl eax, 6
-	add eax, dword_50DFA0
+	add eax, trackViews
 	mov dword [eax+90h], 0FFFFFFFFh
 	mov dword [eax+94h], 0FFFFFFFFh
 	mov dword [eax+0B4h], 0
@@ -89289,9 +89521,9 @@ loc_446BC8:
 	mov dword [eax+20h], 0
 
 loc_446BEC:
-	mov eax, dword [dword_50DF9C] ; jumptable 00446B85 default case
+	mov eax, dword [trackViewCount] ; jumptable 00446B85 default case
 	lea edx, [eax+1]
-	mov dword [dword_50DF9C], edx
+	mov dword [trackViewCount], edx
 	pop edi
 	pop esi
 	ret
@@ -89305,7 +89537,7 @@ loc_446C6E:
 	mov dword [eax+0B4h], 0FAh
 	mov dword [eax+0B8h], 6
 	jmp loc_446BC8
-;sub_446B20 endp
+;initTrackView endp
 
 ;Makes a track record and its visibility record current: eax = number of the camera
 selectTrackView: ;SUBROUTINE
@@ -89314,7 +89546,7 @@ selectTrackView: ;SUBROUTINE
 	mov edx, eax
 	shl eax, 2
 	sub eax, edx
-	mov ecx, dword_50DFA0
+	mov ecx, trackViews
 	shl eax, 6
 	mov edx, dword [currentView]
 	add ecx, eax
@@ -89327,22 +89559,23 @@ loc_446CCE:
 	sub eax, edx
 	shl eax, 3
 	add eax, edx
-	mov edx, dword_50E2A0
+	mov edx, trackTextureTable
 	shl eax, 8
 	add edx, eax
-	mov dword [dword_5117FC], edx
+	mov dword [currentTextureTable], edx
 	mov dword [currentTrackView], ecx
 	pop edx
 	pop ecx
 	ret
 
 loc_446CFB:
-	mov eax, dword [dword_50DFB0]
+	mov eax, dword [firstViewTrackPoint]
 	mov [ecx+10h], eax
 	jmp loc_446CCE
 ;selectTrackView endp
 
-sub_446D10: ;SUBROUTINE
+;Marks the 4 track views as unused, the next one made is number 0
+resetTrackViews: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -89350,7 +89583,7 @@ sub_446D10: ;SUBROUTINE
 	mov ebx, 0FFFFFFFFh
 	xor ecx, ecx
 	xor eax, eax
-	mov dword [dword_50DF9C], ecx
+	mov dword [trackViewCount], ecx
 	mov dword [dword_50DF98], edx
 
 loc_446D2D:
@@ -89362,9 +89595,10 @@ loc_446D2D:
 	pop ecx
 	pop ebx
 	ret
-;sub_446D10 endp
+;resetTrackViews endp
 
-sub_446D50: ;SUBROUTINE
+;Gives each texture definition of a track its texture records: the loaded ones, or turned and mirrored copies for definitions that ask for it. eax = texture table, edx = number of definitions, ebx = texture store (trackTextureStore)
+prepareTrackTextures: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -89548,13 +89782,14 @@ loc_446F32:
 	mov ebx, [esp+44h]
 	mov [ebx+4], eax
 	jmp loc_446E39
-;sub_446D50 endp
+;prepareTrackTextures endp
 
-sub_446F50: ;SUBROUTINE
+;Puts the address of each texture definition (0Ah bytes) of a part of the .col file into a texture table and keeps their number in trackTextureCount. eax = part of the file, 0 = nothing, edx = texture table
+listTextureDefinitions: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
-	mov ebx, dword [dword_511800]
+	mov ebx, dword [trackTextureCount]
 	mov ecx, edx
 	test eax, eax
 	jz loc_446F80
@@ -89575,19 +89810,20 @@ loc_446F70:
 	jl loc_446F70
 
 loc_446F80:
-	mov dword [dword_511800], ebx
+	mov dword [trackTextureCount], ebx
 	pop esi
 	pop ecx
 	pop ebx
 	ret
-;sub_446F50 endp
+;listTextureDefinitions endp
 
-sub_446F90: ;SUBROUTINE
+;Makes textures of the pictures of the track, prepares both texture tables with them, frees the pictures and sets the pictures of the horizon
+setUpTrackTextures: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_5117E0]
+	mov edx, dword [trackPictureFile]
 	test edx, edx
 	jnz loc_446FA7
-	mov eax, dword [dword_5117E8]
+	mov eax, dword [trackTextures]
 	call setHorizonPictures
 	pop edx
 	ret
@@ -89599,37 +89835,38 @@ loc_446FA7:
 	call sub_49E4F0
 	xor ecx, ecx
 	push 0
-	mov ebx, dword [dword_5117D0]
-	mov edx, dword [dword_5117E8]
-	mov dword [dword_5117E4], eax
-	mov eax, dword [dword_5117E0]
-	call sub_4470C0
-	mov ebx, dword_5117D8
-	mov eax, dword [dword_5117E4]
-	mov edx, dword [dword_511800]
-	mov dword [dword_5117EC], eax
-	mov dword [dword_5117F0], eax
-	mov eax, dword_50E2A0
-	call sub_446D50
-	mov ebx, dword_5117D8
-	mov eax, dword [dword_5117E4]
-	mov edx, dword [dword_511800]
-	mov dword [dword_5117EC], eax
-	mov eax, dword_50FBA0
-	call sub_446D50
-	mov eax, dword [dword_5117E0]
+	mov ebx, dword [trackPicturesLoaded]
+	mov edx, dword [trackTextures]
+	mov dword [trackPictureCount], eax
+	mov eax, dword [trackPictureFile]
+	call loadArchiveTextures
+	mov ebx, trackTextureStore
+	mov eax, dword [trackPictureCount]
+	mov edx, dword [trackTextureCount]
+	mov dword [nextTrackTexture], eax
+	mov dword [firstTextureCopy], eax
+	mov eax, trackTextureTable
+	call prepareTrackTextures
+	mov ebx, trackTextureStore
+	mov eax, dword [trackPictureCount]
+	mov edx, dword [trackTextureCount]
+	mov dword [nextTrackTexture], eax
+	mov eax, trackTextureTable2
+	call prepareTrackTextures
+	mov eax, dword [trackPictureFile]
 	xor ecx, ecx
 	call freeMemory
-	mov dword [dword_5117E0], ecx
+	mov dword [trackPictureFile], ecx
 	pop ebx
 	pop ecx
-	mov eax, dword [dword_5117E8]
+	mov eax, dword [trackTextures]
 	call setHorizonPictures
 	pop edx
 	ret
-;sub_446F90 endp
+;setUpTrackTextures endp
 
-sub_447040: ;SUBROUTINE
+;Loads the picture file of the track, 0.qfs or for a mirrored track 0m.qfs, and remembers the track in loadedTrackFile
+loadTrackPictures: ;SUBROUTINE
 	push ebx
 	push edx
 	mov eax, dword [trackFileNumber]
@@ -89639,9 +89876,9 @@ sub_447040: ;SUBROUTINE
 	jz loc_447089
 	mov eax, a0m_qfs ; "0m.qfs"
 	xor edx, edx
-	call sub_449640
+	call makeTrackFileName
 	call sub_488058
-	mov dword [dword_5117E0], eax
+	mov dword [trackPictureFile], eax
 	test eax, eax
 	jnz loc_447073
 
@@ -89654,28 +89891,29 @@ loc_447073:
 	mov edx, eax
 	xor ebx, ebx
 	mov eax, 1
-	mov dword [dword_5117D0], eax
+	mov dword [trackPicturesLoaded], eax
 	pop edx
 	pop ebx
 	ret
 
 loc_447089:
 	mov eax, a0_qfs ; "0.qfs"
-	call sub_449640
+	call makeTrackFileName
 	call sub_488058
-	mov dword [dword_5117E0], eax
+	mov dword [trackPictureFile], eax
 	test eax, eax
 	jz loc_447070
 	mov edx, eax
 	xor ebx, ebx
 	mov eax, 1
-	mov dword [dword_5117D0], eax
+	mov dword [trackPicturesLoaded], eax
 	pop edx
 	pop ebx
 	ret
-;sub_447040 endp
+;loadTrackPictures endp
 
-sub_4470C0: ;SUBROUTINE
+;Makes textures of all pictures of a picture file in their order, and keeps the address of its palette. eax = picture file, edx = texture records to fill, 1Ch bytes each
+loadArchiveTextures: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -89757,9 +89995,10 @@ loc_447166:
 	add ebp, 1Ch
 	inc edi
 	jmp loc_447120
-;sub_4470C0 endp
+;loadArchiveTextures endp
 
-sub_447180: ;SUBROUTINE
+;Gets memory for texture records and resets the texture store. eax = texture store, edx = number of records, 24h bytes are taken for each
+allocateTrackTextures: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ecx, eax
@@ -89770,20 +90009,21 @@ sub_447180: ;SUBROUTINE
 	add edx, eax
 	mov eax, aArtres ; "ArtRes"
 	shl edx, 2
-	call sub_4471C0
+	call allocateTrackMemory
 	mov dword [ecx+0Ch], 0
 	mov [ecx+10h], eax
 	pop ecx
 	pop ebx
 	ret
-;sub_447180 endp
+;allocateTrackTextures endp
 
-sub_4471C0: ;SUBROUTINE
+;Gets memory for the track, ends the game when there is none. eax = name (not used), edx = size
+allocateTrackMemory: ;SUBROUTINE
 	push ecx
-	mov ecx, dword [dword_4D5C3C]
+	mov ecx, dword [trackMemorySize]
 	add ecx, edx
 	mov eax, edx
-	mov dword [dword_4D5C3C], ecx
+	mov dword [trackMemorySize], ecx
 	call sub_49E3E0
 	mov ecx, eax
 	test eax, eax
@@ -89806,7 +90046,7 @@ loc_4471E0:
 	mov eax, ecx
 	pop ecx
 	ret
-;sub_4471C0 endp
+;allocateTrackMemory endp
 
 playTrackObjectSound: ;SUBROUTINE
 	push ecx
@@ -89857,7 +90097,7 @@ loc_44724D:
 	shl edx, 3
 	sbb eax, edx
 	sar eax, 3
-	cmp eax, dword [dword_4D5C38]
+	cmp eax, dword [nextRandomSoundSlot]
 	jz loc_4472B1
 
 loc_44729A:
@@ -89887,10 +90127,10 @@ loc_4472B1:
 	xor edx, edx
 	mov ebx, 40h
 	mov dx, [edi+0Ch]
-	call sub_444770
+	call playTrackSoundForView
 	call gameRandom
 	and eax, 7
-	mov dword [dword_4D5C38], eax
+	mov dword [nextRandomSoundSlot], eax
 	jmp loc_44729A
 
 loc_4472DE:
@@ -89905,7 +90145,7 @@ loc_4472DE:
 	mov ebx, 40h
 	mov dx, [edi+0Ch]
 	mov esi, 1
-	call sub_444770
+	call playTrackSoundForView
 	mov eax, esi
 	add esp, 8
 	pop edi
@@ -89914,7 +90154,8 @@ loc_4472DE:
 	ret
 ;playTrackObjectSound endp
 
-sub_447310: ;SUBROUTINE
+;Copies the list of the chunks that can be seen from a chunk (part 4 of its data) into its chunk record (+4Ch) and fills the rest of 100 places with -1. eax = number of the chunk record
+readVisibleChunkList: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -89933,7 +90174,7 @@ sub_447310: ;SUBROUTINE
 	mov edx, 4
 	mov eax, [eax+450h]
 	xor edi, edi
-	call sub_475080
+	call findChunkBlock
 	mov esi, dword [trackChunks]
 	lea edx, [eax+8]
 	mov di, [eax+6]
@@ -89985,7 +90226,7 @@ loc_4473C4:
 	pop ecx
 	pop ebx
 	ret
-;sub_447310 endp
+;readVisibleChunkList endp
 
 drawTrackObjects: ;SUBROUTINE
 	push esi
@@ -90052,7 +90293,7 @@ loc_447474:
 	jmp loc_447474
 
 loc_4474CC:
-	mov dword dword_50B4B0[edx], eax
+	mov dword trackObjectModels[edx], eax
 	add edx, 4
 	mov edi, [eax]
 	inc ecx
@@ -90066,15 +90307,15 @@ loc_4474DF:
 	push eax
 	mov ebx, dword [stepCounter]
 	mov eax, esi
-	call sub_440AB0
+	call interpolateAnimationPose
 	xor eax, eax
 	mov al, [esi+3]
-	mov edi, dword dword_50B4B0[eax*4]
+	mov edi, dword trackObjectModels[eax*4]
 	xor eax, eax
 	lea ecx, [esp+48h]
 	mov ax, [edi+4]
 	mov edx, esp
-	call sub_4496C0
+	call allocateVertices
 	mov [esp+78h], eax
 	push eax
 	lea eax, [edi+8]
@@ -90087,7 +90328,7 @@ loc_4474DF:
 	jz loc_44762C
 	mov edx, [esp+90h]
 	lea eax, [esp+48h]
-	call sub_4495E0
+	call getSquaredGroundDistance
 	cmp eax, [esp+98h]
 	jl loc_44762C
 	xor eax, eax
@@ -90098,11 +90339,11 @@ loc_4474DF:
 loc_447562:
 	xor eax, eax
 	mov al, [esi+3]
-	mov edi, dword dword_50B4B0[eax*4]
+	mov edi, dword trackObjectModels[eax*4]
 	xor eax, eax
 	mov ax, [edi+4]
 	mov edx, [esp+88h]
-	call sub_4496C0
+	call allocateVertices
 	mov [esp+68h], eax
 	mov [esp+78h], eax
 	mov eax, dword [trackChunks]
@@ -90131,14 +90372,14 @@ loc_447562:
 	jnz loc_44769F
 	mov eax, edx
 	lea ebx, [esp+24h]
-	call sub_446790
+	call getModelHeading
 	movsx edx, byte [ecx+1]
 	mov [ecx+2], al
 	movsx eax, al
 	shl edx, 8
 	shl eax, 8
 	mov ecx, [esp+68h]
-	call sub_4466C0
+	call makeFallenObjectMatrix
 	mov ebx, [esp+0A4h]
 	push ecx
 	lea edx, [esp+28h]
@@ -90171,7 +90412,7 @@ loc_44762C:
 	xor eax, eax
 	mov ecx, [esp+80h]
 	mov ax, [edi+6]
-	call dword [dword_5117CC]
+	call dword [addPolygonsRoutine]
 	test eax, eax
 	jnz loc_447804
 
@@ -90212,7 +90453,7 @@ loc_4476C5:
 
 loc_4476E7:
 	mov eax, [esp+0A4h]
-	call sub_446790
+	call getModelHeading
 	mov [ecx+2], al
 	mov eax, [esp+54h]
 	mov ebx, [esp+48h]
@@ -90229,7 +90470,7 @@ loc_4476E7:
 	mov [esp+50h], ebx
 	lea ebx, [esp+70h]
 	movsx eax, byte [ecx]
-	call sub_440A40
+	call getAnimationProgress
 	mov edx, [esp+6Ch]
 	movsx ebx, byte [ecx+1]
 	movsx eax, byte [ecx+2]
@@ -90243,7 +90484,7 @@ loc_4476E7:
 	shl ebx, 8
 	lea ecx, [esp+24h]
 	mov edx, [esp+74h]
-	call sub_446720
+	call turnFallingObjectMatrix
 	mov ebx, [esp+68h]
 	mov eax, [esp+0A4h]
 	push ebx
@@ -90263,10 +90504,10 @@ loc_44777F:
 	mov [esp+50h], eax
 	xor eax, eax
 	mov al, [esi+3]
-	mov edi, dword dword_50B4B0[eax*4]
+	mov edi, dword trackObjectModels[eax*4]
 	xor eax, eax
 	mov ax, [edi+4]
-	call sub_4496C0
+	call allocateVertices
 	mov [esp+78h], eax
 	test eax, eax
 	jz loc_447474
@@ -90274,7 +90515,7 @@ loc_44777F:
 	jz loc_4477E6
 	mov edx, [esp+90h]
 	lea eax, [esp+48h]
-	call sub_4495E0
+	call getSquaredGroundDistance
 	cmp eax, [esp+98h]
 	jl loc_4477E6
 	xor eax, eax
@@ -90337,7 +90578,7 @@ listTrackPolygons: ;SUBROUTINE
 	mov edi, eax
 	mov [esp+114h], edx
 	mov [esp+110h], ebx
-	call sub_4493C0
+	call getChunkListLength
 	mov [esp+120h], eax
 	xor eax, eax
 
@@ -90396,13 +90637,13 @@ loc_447947:
 	mov eax, [esp+13Ch]
 	mov edx, ebp
 	lea esi, [eax+1]
-	call sub_446AA0
+	call isTrackPolygonLimitReached
 	mov [esp+13Ch], esi
 	test eax, eax
 	jz loc_4479ED
 
 loc_447967:
-	cmp dword [dword_5117C8], 0
+	cmp dword [wholeTrackObjects], 0
 	jnz loc_447FDF
 
 loc_447974:
@@ -90432,7 +90673,7 @@ loc_4479A3:
 	mov eax, 23h
 	xor ebp, ebp
 	call isKeyDown
-	mov dword [dword_4D5C2C], ebp
+	mov dword [allocatedVertexCount], ebp
 	add esp, 164h
 	pop ebp
 	pop edi
@@ -90467,11 +90708,11 @@ loc_447A37:
 	jz loc_447A03
 	lea ebx, [esp+0E0h]
 	mov edx, [esp+158h]
-	mov eax, dword [dword_511804]
-	call sub_4751F0
+	mov eax, dword [openTrackFile]
+	call copyChunkCenter
 	mov edx, [esp+12Ch]
 	lea eax, [esp+0E0h]
-	call sub_4495E0
+	call getSquaredGroundDistance
 	mov edx, dword [currentTrackView]
 	mov edx, [edx+0A8h]
 	sar edx, 0Ch
@@ -90486,7 +90727,7 @@ loc_447A37:
 	mov edx, dword [trackChunks]
 	mov eax, [edx+eax+450h]
 	mov ebx, 4
-	call sub_475030
+	call getChunkCorners
 	mov edx, [esp+11Ch]
 	mov ecx, eax
 	mov eax, [esp+120h]
@@ -90501,8 +90742,8 @@ loc_447A37:
 loc_447B42:
 	mov edx, [esp+108h]
 	mov eax, edi
-	call sub_449670
-	mov edx, dword_4D5BFC
+	call chooseChunkDetail
+	mov edx, chunkDetailLevels
 	shl eax, 4
 	add edx, eax
 	mov eax, [edx+4]
@@ -90510,7 +90751,7 @@ loc_447B42:
 	mov [esp+160h], eax
 	mov eax, [edx+0Ch]
 	mov edx, [esp+158h]
-	mov dword [dword_5117CC], eax
+	mov dword [addPolygonsRoutine], eax
 	mov eax, dword [lastChunk]
 	inc edx
 	lea ebx, [esp+0ECh]
@@ -90519,15 +90760,15 @@ loc_447B42:
 	xor edx, edx
 
 loc_447B8D:
-	mov eax, dword [dword_511804]
-	call sub_4751F0
+	mov eax, dword [openTrackFile]
+	call copyChunkCenter
 	mov edx, [esp+12Ch]
 	lea eax, [esp+0ECh]
-	call sub_4495E0
+	call getSquaredGroundDistance
 	mov edx, eax
 	mov eax, edi
-	call sub_449670
-	mov edx, dword_4D5BFC
+	call chooseChunkDetail
+	mov edx, chunkDetailLevels
 	shl eax, 4
 	add edx, eax
 	mov [esp+124h], edx
@@ -90559,7 +90800,7 @@ loc_447BE3:
 	mov eax, [esp+130h]
 	mov ecx, [esp+148h]
 	add eax, ecx
-	call sub_4496C0
+	call allocateVertices
 	mov [esp+154h], eax
 	mov [esp+134h], eax
 	test eax, eax
@@ -90589,7 +90830,7 @@ loc_447BE3:
 	add eax, ebx
 	mov eax, [eax+454h]
 	lea ebx, [esp+0E4h]
-	call sub_475130
+	call getModelVertices
 	mov edx, [esp+134h]
 	add ecx, eax
 	mov eax, edi
@@ -90605,7 +90846,7 @@ loc_447BE3:
 	push ecx
 	mov eax, [eax+454h]
 	lea ebx, [esp+0F0h]
-	call sub_475130
+	call getModelVertices
 	mov ecx, eax
 	mov eax, edi
 	call transformModel
@@ -90624,7 +90865,7 @@ loc_447BE3:
 	push 0
 	mov ax, [ecx+0Ch]
 	mov ecx, [esp+15Ch]
-	call dword [dword_5117CC]
+	call dword [addPolygonsRoutine]
 	test eax, eax
 	jz loc_447DC6
 	imul edx, eax, 24h
@@ -90669,7 +90910,7 @@ loc_447DC6:
 	push 0
 	mov ax, [ecx+0Eh]
 	mov ecx, [esp+13Ch]
-	call dword [dword_5117CC]
+	call dword [addPolygonsRoutine]
 	test eax, eax
 	jz loc_447E92
 	imul edx, eax, 24h
@@ -90697,7 +90938,7 @@ loc_447E92:
 	mov edx, dword [trackChunks]
 	mov eax, [edx+eax+454h]
 	lea ebx, [esp+0F4h]
-	call sub_475130
+	call getModelVertices
 	lea edx, [esp+0E8h]
 	mov ecx, eax
 	mov eax, esi
@@ -90779,15 +91020,15 @@ loc_447FD1:
 	jmp loc_447E79
 
 loc_447FDF:
-	mov eax, dword [dword_4D5BFC+0Ch]
-	mov dword [dword_5117CC], eax ;Not set yet when no chunk was drawn
+	mov eax, dword [chunkDetailLevels+0Ch]
+	mov dword [addPolygonsRoutine], eax ;Not set yet when no chunk was drawn
 	mov eax, 0Bh
 	call sub_480A00
 	mov eax, dword [currentTrackView]
 	mov edx, [eax+0A4h]
 	push edx
-	mov ecx, dword [dword_5117D4]
-	mov ebx, dword [dword_5117C8]
+	mov ecx, dword [wholeTrackModels]
+	mov ebx, dword [wholeTrackObjects]
 	push ecx
 	mov eax, edi
 	lea edx, [esp+0E0h]
@@ -90938,7 +91179,7 @@ drawTrack: ;SUBROUTINE
 	push ebp
 	call sortPolygonsByDepth
 	push 0
-	mov eax, dword [dword_5117BC]
+	mov eax, dword [trackSortDepthOffset]
 	push eax
 	mov edx, [esp+1Ch]
 	push edx
@@ -90983,7 +91224,7 @@ loc_4481C0:
 	jle loc_448230
 	cmp esi, 64h
 	jge loc_448230
-	mov dword [dword_5117BC], 0FFF00000h
+	mov dword [trackSortDepthOffset], 0FFF00000h
 
 loc_4481E8:
 	mov edx, dword [currentTrackView]
@@ -91024,19 +91265,19 @@ loc_448229:
 
 loc_448230:
 	xor ebp, ebp
-	mov dword [dword_5117BC], ebp
+	mov dword [trackSortDepthOffset], ebp
 	jmp loc_4481E8
 ;collectTrackPolygons endp
 
 ;Loads track chunks that were wanted and are not loaded yet, then clears the wanted marks
 loadNeededChunks: ;SUBROUTINE
-	call sub_448B80
+	call findWantedChunk
 	cmp dword [loadingChunk], 0FFFFFFFFh
-	jle sub_448B50
+	jle clearChunkMarks
 	cmp dword [loadingChunkData], 0
-	jz sub_448B50
-	call sub_448BD0
-	jmp sub_448B50
+	jz clearChunkMarks
+	call addLoadedChunks
+	jmp clearChunkMarks
 ;loadNeededChunks endp
 
 addModelPolygons: ;SUBROUTINE
@@ -91120,7 +91361,7 @@ loc_448322:
 	mov [ebx], eax
 	mov dx, [esi]
 	lea ecx, 0[edx*8]
-	mov edx, dword [dword_5117FC]
+	mov edx, dword [currentTextureTable]
 	add edx, ecx
 	mov ecx, [edx]
 	mov ebp, [edx+4]
@@ -91158,7 +91399,7 @@ loc_448382:
 	imul edx, 1Ch
 	mov [esp], edx
 	xor edx, edx
-	mov ebp, dword [dword_5117FC]
+	mov ebp, dword [currentTextureTable]
 	mov dx, [esi]
 	mov eax, [esp]
 	mov edx, [ebp+edx*8+4]
@@ -91213,7 +91454,7 @@ transformRoadMarkings: ;SUBROUTINE
 	shl ecx, 3
 	mov edx, 9
 	mov eax, [ecx+eax+450h]
-	call sub_475080
+	call findChunkBlock
 	mov edx, eax
 	mov [esp+10h], eax
 	test eax, eax
@@ -91229,14 +91470,14 @@ loc_44846E:
 	xor eax, eax
 	mov ax, [edx+6]
 	shl eax, 2
-	call sub_4496C0
+	call allocateVertices
 	mov esi, eax
 	test eax, eax
 	jz loc_448466
 	push edi
 	mov eax, dword [trackChunks]
 	mov eax, [ecx+eax+450h]
-	call sub_475060
+	call getChunkFirstTrackPoint
 	mov [esp+24h], eax
 	mov eax, dword [trackChunks]
 	add edx, 8
@@ -91732,7 +91973,8 @@ loc_448B1C:
 	ret
 ;locateViewOnTrack endp
 
-sub_448B50: ;SUBROUTINE
+;Clears the marks of all 300 chunks except 4 (loaded), 8 and 80h, so that the mark for wanted (2) goes too
+clearChunkMarks: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -91752,9 +91994,10 @@ loc_448B5D:
 	pop ecx
 	pop ebx
 	ret
-;sub_448B50 endp
+;clearChunkMarks endp
 
-sub_448B80: ;SUBROUTINE
+;Looks for the first chunk that is wanted and not loaded and finds its data with findChunkData
+findWantedChunk: ;SUBROUTINE
 	push ebx
 	push edx
 	xor eax, eax
@@ -91777,15 +92020,16 @@ loc_448B9C:
 	ret
 
 loc_448BA7:
-	call sub_448FF0
+	call findChunkData
 	pop edx
 	pop ebx
 	ret
-;sub_448B80 endp
+;findWantedChunk endp
 
-sub_448BB0: ;SUBROUTINE
+;Returns the address of part 0Ch of the data of a chunk behind its head, 0 when there is none. Its only caller does not use the result. eax = data of the chunk
+getChunkPartTwelve: ;SUBROUTINE
 	mov edx, 0Ch
-	call sub_475080
+	call findChunkBlock
 	test eax, eax
 	jnz loc_448BBF
 	ret
@@ -91794,9 +92038,10 @@ loc_448BBF:
 	add eax, 8
 	xor edx, edx
 	ret
-;sub_448BB0 endp
+;getChunkPartTwelve endp
 
-sub_448BD0: ;SUBROUTINE
+;Fills the chunk records of all chunks in loadingChunkData that are not loaded yet with the addresses of their parts, marks them as loaded and empties loadingChunk
+addLoadedChunks: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -91816,10 +92061,10 @@ sub_448BD0: ;SUBROUTINE
 loc_448BF5:
 	mov edx, [esp+10h]
 	mov eax, dword [loadingChunkData]
-	call sub_475190
+	call getChunkInGroup
 	mov edx, eax
 	mov [esp+8], eax
-	call sub_475040
+	call getChunkDataNumber
 	mov ebx, eax
 	mov esi, eax
 	mov eax, dword [trackChunks]
@@ -91858,72 +92103,72 @@ loc_448C4F:
 	mov eax, dword [trackChunks]
 	mov [ecx+eax+450h], edx
 	mov eax, edx
-	call sub_475140
+	call getChunkModel
 	mov ebp, dword [trackChunks]
 	add ebp, ecx
 	mov [ebp+454h], eax
 	mov eax, edx
-	call sub_475060
+	call getChunkFirstTrackPoint
 	mov edx, dword [trackChunks]
 	mov [ecx+edx+564h], eax
 	mov eax, [ecx+edx+450h]
 	mov edx, 8
-	call sub_475080
+	call findChunkBlock
 	mov edx, dword [trackChunks]
 	mov [ecx+edx+45Ch], eax
 	mov eax, [ecx+edx+450h]
 	mov edx, 7
-	call sub_475080
+	call findChunkBlock
 	mov edx, dword [trackChunks]
 	add edx, ecx
 	mov [edx+460h], eax
 	mov eax, [edx+450h]
 	mov edx, 13h
-	call sub_475080
+	call findChunkBlock
 	mov edx, dword [trackChunks]
 	mov [ecx+edx+464h], eax
 	mov eax, [ecx+edx+450h]
 	mov edx, 12h
-	call sub_475080
+	call findChunkBlock
 	mov edx, eax
 	mov eax, dword [trackChunks]
 	mov [ecx+eax+468h], edx
 	mov edx, 11h
 	mov eax, [ecx+eax+450h]
-	call sub_475080
+	call findChunkBlock
 	mov edx, eax
 	mov eax, dword [trackChunks]
 	mov [ecx+eax+47Ch], edx
 	mov edx, 0Ah
 	mov eax, [ecx+eax+450h]
-	call sub_475080
+	call findChunkBlock
 	mov edx, eax
 	mov eax, dword [trackChunks]
 	mov [ecx+eax+480h], edx
 	mov edx, 5
 	mov eax, [ecx+eax+450h]
-	call sub_475080
+	call findChunkBlock
 	mov edx, dword [trackChunks]
 	mov [ecx+edx+474h], eax
 	mov eax, [ecx+edx+450h]
 	mov edx, 0Dh
-	call sub_475080
+	call findChunkBlock
 	mov edx, dword [trackChunks]
 	add edx, ecx
 	mov [edx+470h], eax
 	mov eax, [edx+450h]
 	mov edx, 6
-	call sub_475080
+	call findChunkBlock
 	mov edx, dword [trackChunks]
 	mov [ecx+edx+46Ch], eax
 	mov eax, [ecx+edx+450h]
 	mov edx, 0Bh
-	call sub_475080
+	call findChunkBlock
 	mov edx, dword [trackChunks]
 	mov [ecx+edx+478h], eax
 	mov edx, [ecx+edx+454h]
 	mov eax, edx
-	call sub_4750F0
+	call getModelPolygons
 	mov [esp], eax
 	mov eax, dword [trackChunks]
 	mov ebp, [esp]
@@ -91969,14 +92214,15 @@ loc_448E8D:
 	or byte [esi+eax+320h], 6
 	mov eax, [esp+0Ch]
 	mov edx, esi
-	call sub_447310
+	call readVisibleChunkList
 	mov eax, [esp+8]
 	mov edx, esi
-	call sub_448BB0
+	call getChunkPartTwelve
 	jmp loc_448C21
-;sub_448BD0 endp
+;addLoadedChunks endp
 
-sub_448FF0: ;SUBROUTINE
+;Finds the data block with a chunk in the track file and puts both into loadingChunkData and loadingChunk. Returns 0, or -1 when the chunk is loaded or another one waits. eax = chunk, a wrong number becomes 0
+findChunkData: ;SUBROUTINE
 	push esi
 	mov esi, eax
 	cmp eax, 0FFFFFFFFh
@@ -92002,7 +92248,7 @@ loc_44901E:
 	ret
 
 loc_449025:
-	cmp dword [dword_5117C0], 1234h
+	cmp dword [trackIsLoaded], 1234h
 	jnz loc_44900D
 	jmp loc_44900F
 
@@ -92013,9 +92259,9 @@ loc_449033:
 	push ebx
 	mov eax, esi
 	mov ebx, dword [loadingChunkData]
-	call sub_475150
+	call getChunkGroup
 	xor ecx, ecx
-	mov edi, dword [dword_511804]
+	mov edi, dword [openTrackFile]
 	mov edx, eax
 	mov eax, edi
 	call sub_47FA30
@@ -92028,18 +92274,19 @@ loc_449033:
 	pop edi
 	pop esi
 	ret
-;sub_448FF0 endp
+;findChunkData endp
 
-sub_449070: ;SUBROUTINE
+;Loads a track chunk completely, and before it one that still waits in loadingChunk. eax = chunk, always returns 1
+loadChunk: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	cmp dword [loadingChunk], 0FFFFFFFFh
 	jle loc_449081
-	call sub_448BD0
+	call addLoadedChunks
 
 loc_449081:
 	mov eax, edx
-	call sub_448FF0
+	call findChunkData
 	cmp eax, 0FFFFFFFFh
 	jnz loc_449094
 	mov eax, 1
@@ -92047,19 +92294,20 @@ loc_449081:
 	ret
 
 loc_449094:
-	call sub_448BD0
+	call addLoadedChunks
 	mov eax, 1
 	pop edx
 	ret
-;sub_449070 endp
+;loadChunk endp
 
-sub_4490A0: ;SUBROUTINE
+;Frees everything that loadTrack loaded: chunks, track file, animations, textures and the .col file
+unloadTrack: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	xor edx, edx
-	mov ecx, dword [dword_5117E0]
-	mov dword [dword_5117C0], edx
+	mov ecx, dword [trackPictureFile]
+	mov dword [trackIsLoaded], edx
 	test ecx, ecx
 	jz loc_4490BC
 	mov eax, ecx
@@ -92068,17 +92316,17 @@ sub_4490A0: ;SUBROUTINE
 loc_4490BC:
 	mov eax, dword [trackChunks]
 	call sub_49E448
-	mov eax, dword [dword_5117A8]
+	mov eax, dword [disFileData]
 	call freeMemory
-	mov eax, dword [dword_511804]
+	mov eax, dword [openTrackFile]
 	call sub_47FA50
-	call sub_4752D0
-	call sub_446D10
-	mov ebx, dword [dword_5117A4]
+	call closeTrackFile
+	call resetTrackViews
+	mov ebx, dword [trackCollectionData]
 	test ebx, ebx
 	jnz loc_449106
 	call freeAnimations
-	mov eax, dword [dword_5117E8]
+	mov eax, dword [trackTextures]
 	call sub_49E448
 	pop edx
 	pop ecx
@@ -92089,15 +92337,16 @@ loc_449106:
 	mov eax, ebx
 	call sub_49E448
 	call freeAnimations
-	mov eax, dword [dword_5117E8]
+	mov eax, dword [trackTextures]
 	call sub_49E448
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_4490A0 endp
+;unloadTrack endp
 
-sub_449120: ;SUBROUTINE
+;Loads the track for a race: animations, track views, .col file, textures, the chunk file (copied to smain.trk first) and the chunk at the start, and sets up the fog
+loadTrack: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -92107,54 +92356,54 @@ sub_449120: ;SUBROUTINE
 	xor edx, edx
 	mov ebx, 0FFFFFFFFh
 	mov dword [trackChunks], edx
-	mov dword [dword_5117C0], ecx
+	mov dword [trackIsLoaded], ecx
 	mov dword [loadingChunk], ebx
 	call resetHitChunkObjects
 	mov edi, dword [trackFileNumber]
-	mov dword [dword_5117BC], edx
+	mov dword [trackSortDepthOffset], edx
 	cmp edi, 2
 	jnz loc_449165
-	mov dword [dword_5117BC], 0FFF40000h
+	mov dword [trackSortDepthOffset], 0FFF40000h
 
 loc_449165:
 	mov eax, dword_4CBFB8
 	mov edx, 320h
-	call sub_449610
+	call makeTrackDataFileName
 	call loadAnimations
-	mov eax, dword_5117D8
-	call sub_447180
-	call sub_446D10
+	mov eax, trackTextureStore
+	call allocateTrackTextures
+	call resetTrackViews
 	mov eax, dword [playMode]
 	cmp eax, 1
 	jnz loc_449214
-	mov ecx, dword_50E2A0
+	mov ecx, trackTextureTable
 	mov ebx, dword_50DF50
 	mov edx, 10h
-	call sub_446B20
-	mov ecx, dword_50FBA0
+	call initTrackView
+	mov ecx, trackTextureTable2
 	mov ebx, dword_50DF74
 	mov edx, 20h
 	mov eax, 2
 
 loc_4491BE:
-	call sub_446B20
+	call initTrackView
 	xor eax, eax
 	call selectTrackView
-	call sub_4465C0
+	call setViewDistances
 	mov eax, a_col ; ".col"
-	call sub_449640
-	call sub_4469B0
-	call sub_446F90
-	call sub_4752F0
+	call makeTrackFileName
+	call loadTrackCollection
+	call setUpTrackTextures
+	call returnOne
 	test eax, eax
 	jnz loc_449243
 
 loc_4491EC:
-	call sub_449410
+	call loadDisFile
 	mov eax, 5
 	call sub_47D4C0
 	xor eax, eax
-	call sub_449070
+	call loadChunk
 	mov eax, dword [loadedTrackFile]
 	call setupTrackFog
 	add esp, 70h
@@ -92165,15 +92414,15 @@ loc_4491EC:
 	ret
 
 loc_449214:
-	mov ecx, dword_50E2A0
+	mov ecx, trackTextureTable
 	mov ebx, dword_50DF50
 	mov edx, 10h
 	xor eax, eax
-	call sub_446B20
-	mov dword [dword_50DFA0+0A4h], 0B500000h ;Single player only: the longest distance whose square fits.
-	mov dword [dword_50DFA0+0B4h], 3FFFFFFFh ;No polygon limit
-	mov dword [dword_50DFA0+0B8h], 12Ch ;The whole track
-	mov ecx, dword_50FBA0
+	call initTrackView
+	mov dword [trackViews+0A4h], 0B500000h ;Single player only: the longest distance whose square fits.
+	mov dword [trackViews+0B4h], 3FFFFFFFh ;No polygon limit
+	mov dword [trackViews+0B8h], 12Ch ;The whole track
+	mov ecx, trackTextureTable2
 	mov ebx, dword_50DF74
 	mov edx, 10h
 	mov eax, 3
@@ -92182,9 +92431,9 @@ loc_449214:
 loc_449243:
 	push esi
 	mov eax, a_trk ; ".trk"
-	call sub_449640
+	call makeTrackFileName
 	call sub_49E380
-	mov edx, dword [dword_513484]
+	mov edx, dword [tempFilesPath]
 	push edx
 	push aSmain_trk ; "%smain.trk"
 	mov edi, eax
@@ -92194,11 +92443,11 @@ loc_449243:
 	add esp, 0Ch
 	mov eax, a_trk ; ".trk"
 	xor edx, edx
-	call sub_449640
-	call sub_446440
+	call makeTrackFileName
+	call loadFileOrAbort
 	mov esi, eax
-	push dword_5117C8 ;Placed whole-track objects
-	push dword_5117D4 ;Models of whole-track objects
+	push wholeTrackObjects ;Placed whole-track objects
+	push wholeTrackModels ;Models of whole-track objects
 	push edi ;Track file size
 	push esi ;Track file
 	push dword [loadedTrackFile] ;Track number
@@ -92208,11 +92457,11 @@ loc_449243:
 	jz loc_chunk_distance_kept ;Monolithic Studios
 	cmp dword [playMode], 1
 	jz loc_chunk_distance_kept ;Split screen
-	mov dword [dword_50E048], 0B500000h ;Chunk view distance, 500 m in sub_4465C0: the longest whose square fits
-	mov dword [dword_50DFA0+164h], 0B500000h ;The same for the rear view mirror, which showed 6 chunks up to 100 m
-	mov dword [dword_50DFA0+168h], 0B500000h
-	mov dword [dword_50DFA0+174h], 3FFFFFFFh ;No polygon limit
-	mov dword [dword_50DFA0+178h], 12Ch ;The whole track
+	mov dword [chunkViewDistance], 0B500000h ;Chunk view distance, 500 m in setViewDistances: the longest whose square fits
+	mov dword [trackViews+164h], 0B500000h ;The same for the rear view mirror, which showed 6 chunks up to 100 m
+	mov dword [trackViews+168h], 0B500000h
+	mov dword [trackViews+174h], 3FFFFFFFh ;No polygon limit
+	mov dword [trackViews+178h], 12Ch ;The whole track
 
 loc_chunk_distance_kept:
 	lea eax, [esp+4]
@@ -92240,29 +92489,29 @@ loc_449292:
 	call sub_49E448
 	lea eax, [esp+4]
 	call sub_47FAE0
-	mov dword [dword_511804], eax
+	mov dword [openTrackFile], eax
 	mov eax, a_trk ; ".trk"
-	call sub_449640
-	mov eax, dword [dword_511804]
-	call sub_475270
-	mov eax, dword [dword_511804]
+	call makeTrackFileName
+	mov eax, dword [openTrackFile]
+	call getChunkGroupCount
+	mov eax, dword [openTrackFile]
 	call sub_475240
-	mov eax, dword [dword_511804]
+	mov eax, dword [openTrackFile]
 	call sub_475210
-	mov eax, dword [dword_511804]
+	mov eax, dword [openTrackFile]
 	xor ecx, ecx
 	call sub_475210
-	mov eax, dword [dword_511804]
+	mov eax, dword [openTrackFile]
 	mov edx, 14EC8h ;300 records and the list of chunks to draw
-	call sub_4752A0
+	call getTrackChunkCount
 	dec eax
 	xor ebx, ebx
 	mov dword [lastChunk], eax
-	mov eax, dword [dword_511804]
+	mov eax, dword [openTrackFile]
 	mov dword [loadingChunkData], ecx
 	call sub_475210
 	mov eax, aChunklist ; "ChunkList"
-	call sub_4471C0
+	call allocateTrackMemory
 	mov dword [trackChunks], eax
 	xor edx, edx
 	xor eax, eax
@@ -92289,27 +92538,29 @@ loc_449380:
 	cmp eax, 12Ch
 	jl loc_449380
 	jmp loc_4491EC
-;sub_449120 endp
+;loadTrack endp
 
-sub_4493C0: ;SUBROUTINE
+;Returns 300, the number of chunks that listTrackPolygons looks at
+getChunkListLength: ;SUBROUTINE
 	mov eax, 12Ch ;Length of the list of chunks to draw; ignores reduced view distances from .DIS files
 	ret
-;sub_4493C0 endp
+;getChunkListLength endp
 
-sub_449410: ;SUBROUTINE
+;Loads the .dis file of the track into disFileData. When there is none, takes memory of 8 bytes for each track point instead and fills the first quarter of it with 64h
+loadDisFile: ;SUBROUTINE
 	push ecx
 	push edx
-	mov ecx, dword [dword_5117A8]
+	mov ecx, dword [disFileData]
 	mov eax, a_dis ; ".dis"
 	xor edx, edx
-	call sub_449640
+	call makeTrackFileName
 	call sub_486F50
 	mov ecx, eax
 	test eax, eax
 	jz loc_449438
 
 loc_44942F:
-	mov dword [dword_5117A8], ecx
+	mov dword [disFileData], ecx
 	pop edx
 	pop ecx
 	ret
@@ -92324,7 +92575,7 @@ loc_449438:
 	mov edx, dword [trackPointCount]
 	xor ebx, ebx
 	shl edx, 3
-	mov dword [dword_5117A8], ecx
+	mov dword [disFileData], ecx
 	call allocateMemory
 	mov ecx, eax
 	xor eax, eax
@@ -92339,9 +92590,10 @@ loc_44946F:
 	mov byte [edx+eax], 64h
 	inc eax
 	jmp loc_44946F
-;sub_449410 endp
+;loadDisFile endp
 
-sub_449490: ;SUBROUTINE
+;Returns 1 when the vector at +18h of a record (the forward axis if the record is a matrix) points in the direction of the track at cameraTrackPoint, otherwise 0. Nothing calls it. eax = record
+isVectorAlongTrack: ;SUBROUTINE
 	push ecx
 	push edx
 	push esi
@@ -92409,7 +92661,7 @@ loc_44952B:
 	pop edx
 	pop ecx
 	ret
-;sub_449490 endp
+;isVectorAlongTrack endp
 
 ;Marks all track chunks as not loaded and loads the ones at the start line
 resetTrackChunks: ;SUBROUTINE
@@ -92445,13 +92697,13 @@ loc_44958A:
 	jl loc_44958A
 	mov eax, dword [lastChunk]
 	sub eax, 8
-	call sub_449070
+	call loadChunk
 	mov eax, dword [lastChunk]
-	call sub_449070
+	call loadChunk
 	xor eax, eax
-	call sub_449070
+	call loadChunk
 	mov eax, 8
-	call sub_449070
+	call loadChunk
 	call clearAnimationSlots
 	pop edx
 	pop ecx
@@ -92459,7 +92711,8 @@ loc_44958A:
 	ret
 ;resetTrackChunks endp
 
-sub_4495E0: ;SUBROUTINE
+;Returns the squared distance of two places without their height, in quarters of a square metre. eax, edx = places
+getSquaredGroundDistance: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -92482,27 +92735,29 @@ sub_4495E0: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_4495E0 endp
+;getSquaredGroundDistance endp
 
-sub_449610: ;SUBROUTINE
+;Makes the name of a file of the loaded track in the folder trackDataPath, as Tr and its number. eax = rest of the name, returns the address of the name
+makeTrackDataFileName: ;SUBROUTINE
 	push ecx
 	push edx
 	push eax
 	mov edx, dword [loadedTrackFile]
 	push edx
-	mov ecx, dword [dword_513488]
+	mov ecx, dword [trackDataPath]
 	push ecx
 	push aStr02dS ; "%sTr%02d%s"
-	push dword_511850
+	push trackDataFileNameBuffer
 	call sprintf_
-	mov eax, dword_511850
+	mov eax, trackDataFileNameBuffer
 	add esp, 14h
 	pop edx
 	pop ecx
 	ret
-;sub_449610 endp
+;makeTrackDataFileName endp
 
-sub_449640: ;SUBROUTINE
+;Makes the name of a file of the loaded track in the folder trackPath, as Tr and its number. eax = rest of the name, returns the address of the name
+makeTrackFileName: ;SUBROUTINE
 	push ecx
 	push edx
 	push eax
@@ -92511,16 +92766,17 @@ sub_449640: ;SUBROUTINE
 	mov ecx, dword [trackPath]
 	push ecx
 	push aStr02dS ; "%sTr%02d%s"
-	push dword_511810
+	push trackFileNameBuffer
 	call sprintf_
-	mov eax, dword_511810
+	mov eax, trackFileNameBuffer
 	add esp, 14h
 	pop edx
 	pop ecx
 	ret
-;sub_449640 endp
+;makeTrackFileName endp
 
-sub_449670: ;SUBROUTINE
+;Chooses the detail of a track chunk by its distance: 2 full, 1 middle, 0 low, always 2 with detailLevel 0. eax = view (the mirror gets 0), edx = squared distance from getSquaredGroundDistance
+chooseChunkDetail: ;SUBROUTINE
 	push ecx
 	cmp byte [detailLevel], 0 ; Level of detail
 	jz loc_4496AD
@@ -92552,9 +92808,10 @@ loc_4496AD:
 	mov eax, 2
 	pop ecx
 	ret
-;sub_449670 endp
+;chooseChunkDetail endp
 
-sub_4496C0: ;SUBROUTINE
+;Takes memory for transformed vertices from the drawing memory of the frame, 30h bytes each. eax = number, returns the address. Does not report when the memory is full
+allocateVertices: ;SUBROUTINE
 	push ecx
 	push edx
 	sub esp, 4
@@ -92564,17 +92821,18 @@ sub_4496C0: ;SUBROUTINE
 	mov eax, esp
 	shl edx, 4
 	call allocDrawMemory
-	mov edx, dword [dword_4D5C2C]
+	mov edx, dword [allocatedVertexCount]
 	add edx, ecx
 	mov eax, [esp]
-	mov dword [dword_4D5C2C], edx
+	mov dword [allocatedVertexCount], edx
 	add esp, 4
 	pop edx
 	pop ecx
 	ret
-;sub_4496C0 endp
+;allocateVertices endp
 
-sub_449700: ;SUBROUTINE
+;Returns the number of the section of the track (byte +3 of the polygon row) ahead of a car, 0 when that chunk is not loaded. It looks one track point ahead for each m/s (sum of the speeds along x and z), up to 100, towards lower track points with trackBackwards or when the car faces the wrong way (+288h). eax = car
+getTrackSectionAhead: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -92692,7 +92950,7 @@ loc_449827:
 	pop ecx
 	pop ebx
 	ret
-;sub_449700 endp
+;getTrackSectionAhead endp
 
 ;Returns 1 when the track near the camera is covered, as in a tunnel: rain and snow that come into range there stay hidden, eax = camera view
 isCameraUnderCover: ;SUBROUTINE
@@ -93013,7 +93271,8 @@ loc_449B09:
 	ret
 ;getGroundSurface endp
 
-sub_449B10: ;SUBROUTINE
+;Works out the place of a camera beside the road: at the nearest track point that is a multiple of tracksideCameraSpacing, at the outer edge of the lanes, tracksideCameraHeight above the road. eax = location record, edx = place out, ebx = 0 for the edge against the side direction. Returns the track point
+getTracksideCameraPlace: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -93022,7 +93281,7 @@ sub_449B10: ;SUBROUTINE
 	mov ecx, eax
 	mov ebp, edx
 	mov [esp+0Ch], ebx
-	mov eax, dword [dword_511890]
+	mov eax, dword [tracksideCameraSpacing]
 	mov edx, eax
 	sar edx, 1Fh
 	sub eax, edx
@@ -93040,7 +93299,7 @@ loc_449B46:
 	mov ecx, eax
 	mov edx, ecx
 	neg edx
-	mov ebx, dword [dword_511890]
+	mov ebx, dword [tracksideCameraSpacing]
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ebx
@@ -93123,7 +93382,7 @@ loc_449C32:
 	add eax, edx
 	mov edx, [eax+9]
 	sar edx, 18h
-	mov ecx, dword [dword_511894]
+	mov ecx, dword [tracksideCameraHeight]
 	shl edx, 9
 	imul edx, ecx
 	mov esi, [esp]
@@ -93228,13 +93487,14 @@ loc_449CC8:
 	sub ecx, eax
 	mov [esp+8], ecx
 	jmp loc_449C32
-;sub_449B10 endp
+;getTracksideCameraPlace endp
 
-sub_449D80: ;SUBROUTINE
-	mov dword [dword_511890], edx
-	mov dword [dword_511894], eax
+;Sets where getTracksideCameraPlace puts trackside cameras. eax = height above the road in metres, edx = distance between two places in track points
+setTracksideCameraPlaces: ;SUBROUTINE
+	mov dword [tracksideCameraSpacing], edx
+	mov dword [tracksideCameraHeight], eax
 	ret
-;sub_449D80 endp
+;setTracksideCameraPlaces endp
 
 ;Copies the position and radius of an object of a track chunk, returns 0, or -1 when the chunk is not loaded or the number is too high. eax = location record (car +8), edx = number of the object, ebx = where to put the position, ecx = where to put the radius (word, 1/256 m)
 getChunkObject: ;SUBROUTINE
@@ -93329,7 +93589,8 @@ loc_449E52:
 	ret
 ;getChunkObjectCount endp
 
-sub_449E60: ;SUBROUTINE
+;Searches the ground polygon under a position: the polygon row of the track point in the record and of up to seven more near it, each row from the polygon found last forwards, then backwards. Fills +10h, +14h, +18h, +70h and the corners, +68h = 2 when found, 1 and +70h = -1 when not, surfaces of kind 0Eh are skipped. eax = position, edx = place on the ground (car +8), ebx = not 0: leave a row as soon as its polygons get further away
+findGroundPolygon: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -93352,9 +93613,9 @@ sub_449E60: ;SUBROUTINE
 
 loc_449E99:
 	mov eax, ebp
-	call sub_44ADA0
+	call updatePlacePolygonRow
 	mov eax, [ebp+74h]
-	call sub_4751D0
+	call getChunkCenter
 	mov [esp+24h], eax
 	mov eax, [ebp+74h]
 	mov ebx, dword [lastChunk]
@@ -93366,7 +93627,7 @@ loc_449E99:
 loc_449EBC:
 	mov edx, [esp+1Ch]
 	mov ecx, [esp+24h]
-	call sub_4751D0
+	call getChunkCenter
 	mov edx, [edx]
 	mov esi, [ecx]
 	sub edx, esi
@@ -93390,7 +93651,7 @@ loc_449EBC:
 	imul eax, [ebp+78h], 118h
 	mov edx, dword [trackChunks]
 	mov eax, [edx+eax+454h]
-	call sub_475130
+	call getModelVertices
 	mov esi, eax
 	imul edx, [ebp+78h], 118h
 	mov eax, dword [trackChunks]
@@ -93440,7 +93701,7 @@ loc_449F7B:
 	mov eax, ebp
 	mov [ebp+10h], edx
 	mov edx, esp
-	call sub_44AAD0
+	call loadPolygonCorners
 	xor ecx, ecx
 	mov ebx, [esp+8]
 	mov [esp+78h], ecx
@@ -93553,7 +93814,7 @@ loc_44A0CC:
 	mov eax, ebp
 	mov [ebp+10h], edx
 	mov edx, esp
-	call sub_44AAD0
+	call loadPolygonCorners
 	xor ecx, ecx
 	mov ebx, [esp+30h]
 	mov [esp+74h], ecx
@@ -93629,14 +93890,14 @@ loc_44A1D3:
 
 loc_44A1EA:
 	mov eax, [esp+28h]
-	mov ebx, dword dword_4D5C50[eax]
+	mov ebx, dword groundSearchSteps[eax]
 	test ebx, ebx
 	jle loc_44A5FE
 	mov eax, ebx
 
 loc_44A1FE:
 	mov edx, [esp+28h]
-	cmp dword dword_4D5C50[edx], 0
+	cmp dword groundSearchSteps[edx], 0
 	jle loc_44A607
 
 loc_44A20F:
@@ -93656,7 +93917,7 @@ loc_44A22F:
 	mov eax, [esp+28h]
 	mov edi, [esp+28h]
 	mov esi, [esp+20h]
-	mov eax, dword dword_4D5C50[eax]
+	mov eax, dword groundSearchSteps[eax]
 	add edi, 4
 	add esi, eax
 	mov [esp+28h], edi
@@ -93807,7 +94068,7 @@ loc_44A3DB:
 	add esi, eax
 	mov eax, ebp
 	mov [ebp+18h], esi
-	call sub_44ABA0
+	call storeGroundCorners
 	add esp, 84h
 	pop ebp
 	pop edi
@@ -93832,7 +94093,7 @@ loc_44A44A:
 	mov ebx, esi
 	mov [ebp+10h], eax
 	mov eax, ebp
-	call sub_44AA50
+	call stepCornersToNextPolygon
 	mov edx, [esp+78h]
 	inc edx
 	mov ecx, [esp+8]
@@ -93949,7 +94210,7 @@ loc_44A5CA:
 	mov ebx, esi
 	mov [ebp+10h], eax
 	mov eax, ebp
-	call sub_44A9D0
+	call stepCornersToPreviousPolygon
 	mov edx, [esp+74h]
 	inc edx
 	mov ecx, [esp+30h]
@@ -94003,7 +94264,7 @@ loc_44A63A:
 
 loc_44A658:
 	mov eax, ebp
-	call sub_44ADA0
+	call updatePlacePolygonRow
 	mov dword [ebp+10h], 0
 	mov dword [ebp+14h], 0
 	mov dword [ebp+68h], 1
@@ -94014,9 +94275,10 @@ loc_44A658:
 	pop esi
 	pop ecx
 	ret
-;sub_449E60 endp
+;findGroundPolygon endp
 
-sub_44A690: ;SUBROUTINE
+;Makes a place on the ground empty, without a polygon, and sets its track point. eax = track point, edx = place on the ground
+resetGroundPlace: ;SUBROUTINE
 	mov dword [edx+1Ch], 0
 	mov dword [edx+10h], 0
 	mov dword [edx+14h], 0
@@ -94027,7 +94289,7 @@ sub_44A690: ;SUBROUTINE
 	mov dword [edx+70h], 0FFFFFFFFh
 	mov [edx+0Ch], eax
 	ret
-;sub_44A690 endp
+;resetGroundPlace endp
 
 ;Finds the track point nearest to a position, starting from the one in the record, and the ground polygon under it. eax = position, edx = location record (car +8), ebx = 0: track point only
 locateOnTrack: ;SUBROUTINE
@@ -94036,7 +94298,7 @@ locateOnTrack: ;SUBROUTINE
 	mov [edx+7Ch], ebx
 	test ebx, ebx
 	jz loc_44A700
-	call sub_44A720
+	call locateTrackPointAndGround
 	mov edx, dword [trackChunks]
 	mov ebx, eax
 	mov eax, [ecx+74h]
@@ -94053,12 +94315,13 @@ loc_44A700:
 	mov [edx+1Ch], ebx
 	mov [edx+10h], ebx
 	mov [edx+14h], ebx
-	call sub_44AF60
+	call findNearestTrackPoint
 	pop ecx
 	ret
 ;locateOnTrack endp
 
-sub_44A720: ;SUBROUTINE
+;Finds the nearest track point and the ground polygon under a position, when there is none also from the nearer one of the two other track points in the polygon row, and at last for the position moved by 1/8 towards the track point. eax = position, edx = place on the ground, returns 1 when the track point changed (also +6Ch)
+locateTrackPointAndGround: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -94070,13 +94333,13 @@ sub_44A720: ;SUBROUTINE
 	mov eax, [edx+0Ch]
 	mov [esp+8Ch], eax
 	mov eax, [esp+90h]
-	call sub_44AF60
+	call findNearestTrackPoint
 	mov eax, ebp
 	mov ebx, 1
-	call sub_44A960
+	call loadPlaceChunk
 	mov edx, ebp
 	mov eax, [esp+90h]
-	call sub_449E60
+	call findGroundPolygon
 	cmp dword [ebp+10h], 0
 	jnz loc_44A865
 	mov eax, [ebp+1Ch]
@@ -94104,7 +94367,7 @@ loc_44A780:
 	shl edx, 2
 	add eax, edx
 	mov edx, [esp+90h]
-	call sub_4495E0
+	call getSquaredGroundDistance
 	mov ecx, eax
 
 loc_44A7BE:
@@ -94120,7 +94383,7 @@ loc_44A7BE:
 	shl edx, 2
 	add eax, edx
 	mov edx, [esp+90h]
-	call sub_4495E0
+	call getSquaredGroundDistance
 	mov ebx, eax
 
 loc_44A7EB:
@@ -94133,10 +94396,10 @@ loc_44A7EB:
 	mov [ebp+0Ch], eax
 	mov eax, [esp+90h]
 	mov ebx, 1
-	call sub_44AF60
+	call findNearestTrackPoint
 	mov eax, [esp+90h]
 	mov edx, ebp
-	call sub_449E60
+	call findGroundPolygon
 	cmp dword [ebp+70h], 0FFFFFFFFh
 	jz loc_44A90D
 
@@ -94192,7 +94455,7 @@ loc_44A865:
 	lea eax, [esp+80h]
 	mov [esp+88h], edx
 	mov edx, ebp
-	call sub_449E60
+	call findGroundPolygon
 	jmp loc_44A82A
 
 loc_44A8D6:
@@ -94203,10 +94466,10 @@ loc_44A8D6:
 	mov [ebp+0Ch], eax
 	mov eax, [esp+90h]
 	mov ebx, 1
-	call sub_44AF60
+	call findNearestTrackPoint
 	mov eax, [esp+90h]
 	mov edx, ebp
-	call sub_449E60
+	call findGroundPolygon
 	cmp dword [ebp+70h], 0FFFFFFFFh
 	jnz loc_44A82A
 
@@ -94221,9 +94484,10 @@ loc_44A90D:
 loc_44A924:
 	xor eax, ebx
 	jmp loc_44A841
-;sub_44A720 endp
+;locateTrackPointAndGround endp
 
-sub_44A930: ;SUBROUTINE
+;Sets the chunk number (+74h) of a place on the ground from its track point, returns 1. eax = place on the ground
+updatePlaceChunk: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	mov edx, [eax+0Ch]
@@ -94236,9 +94500,10 @@ sub_44A930: ;SUBROUTINE
 	mov eax, 1
 	pop ecx
 	ret
-;sub_44A930 endp
+;updatePlaceChunk endp
 
-sub_44A960: ;SUBROUTINE
+;Sets the chunk (+74h) and the number of its record (+78h) of a place on the ground from its track point, sets the flags 42h of the chunk, returns 1. When the chunk set before is not loaded, loadChunk is called for it first. eax = place on the ground
+loadPlaceChunk: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -94273,11 +94538,12 @@ loc_44A978:
 
 loc_44A9C0:
 	mov eax, ecx
-	call sub_449070
+	call loadChunk
 	jmp loc_44A978
-;sub_44A960 endp
+;loadPlaceChunk endp
 
-sub_44A9D0: ;SUBROUTINE
+;Goes on to the polygon before in a row: the two middle ones of the four corners become the first and last one and the other two are read from the polygon at +10h. eax = place on the ground, edx = offset of the next chunk in 1/256 m (words, x at +0, z at +4), ebx = vertices, ecx = number of vertices that belong to the next chunk
+stepCornersToPreviousPolygon: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -94331,9 +94597,10 @@ loc_44AA48:
 	movsd
 	movsw
 	jmp loc_44AA24
-;sub_44A9D0 endp
+;stepCornersToPreviousPolygon endp
 
-sub_44AA50: ;SUBROUTINE
+;Goes on to the next polygon in a row: the first and last of the four corners become the two in the middle and the other two are read from the polygon at +10h. eax = place on the ground, edx = offset of the next chunk in 1/256 m, ebx = vertices, ecx = number of vertices that belong to the next chunk
+stepCornersToNextPolygon: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -94387,9 +94654,10 @@ loc_44AAC7:
 	movsd
 	movsw
 	jmp loc_44AAA3
-;sub_44AA50 endp
+;stepCornersToNextPolygon endp
 
-sub_44AAD0: ;SUBROUTINE
+;Reads the four corners of the polygon at +10h into +50h, 6 bytes each, in 1/256 m from the origin of the chunk. eax = place on the ground, edx = offset of the next chunk in 1/256 m, added to the vertices of that chunk, ebx = vertices, ecx = number of vertices that belong to the next chunk
+loadPolygonCorners: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -94470,9 +94738,10 @@ loc_44AB7F:
 	movsd
 	movsw
 	jmp loc_44AB4A
-;sub_44AAD0 endp
+;loadPolygonCorners endp
 
-sub_44ABA0: ;SUBROUTINE
+;Writes the places of the four corners of the ground polygon (+10h) to +20h, 16.16, 0Ch bytes each. eax = place on the ground, edx = origin of the chunk, ebx = origin of the next chunk, to which the first vertices belong
+storeGroundCorners: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -94489,7 +94758,7 @@ sub_44ABA0: ;SUBROUTINE
 	sub eax, edx
 	mov edx, dword [trackChunks]
 	mov eax, [edx+eax*8+454h]
-	call sub_475130
+	call getModelVertices
 	mov edx, [ecx+78h]
 	mov [esp+8], eax
 	lea eax, 0[edx*8]
@@ -94658,9 +94927,10 @@ loc_44AD5A:
 	pop esi
 	pop ecx
 	ret
-;sub_44ABA0 endp
+;storeGroundCorners endp
 
-sub_44ADA0: ;SUBROUTINE
+;Sets the chunk (+74h, +78h) and the address of the polygon row (+1Ch) of a place on the ground from its track point. eax = place on the ground
+updatePlacePolygonRow: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -94675,7 +94945,7 @@ sub_44ADA0: ;SUBROUTINE
 	and eax, 0FFFFh
 	mov [edx+74h], eax
 	mov eax, edx
-	call sub_44A960
+	call loadPlaceChunk
 	mov ecx, [edx+78h]
 	lea eax, 0[ecx*8]
 	add eax, ecx
@@ -94697,9 +94967,10 @@ sub_44ADA0: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_44ADA0 endp
+;updatePlacePolygonRow endp
 
-sub_44AE10: ;SUBROUTINE
+;Goes from the track point of the record (+0Ch) from neighbour to neighbour as long as that gets nearer to the position, round the lap if needed. Does nothing when it is -1. eax = position, edx = place on the ground
+walkToNearestTrackPoint: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -94737,7 +95008,7 @@ loc_44AE56:
 	mov [esp+8], eax
 	mov eax, esp
 	mov edx, ebx
-	call sub_44B0B0
+	call horizontalDistanceSquared
 	mov ebp, eax
 	mov [esp+1Ch], eax
 	lea edx, [ecx+1]
@@ -94750,7 +95021,7 @@ loc_44AE56:
 	mov [esp+8], eax
 	mov edx, ebx
 	mov eax, esp
-	call sub_44B0B0
+	call horizontalDistanceSquared
 	cmp eax, ebp
 	jge loc_44AEE9
 	inc ecx
@@ -94785,7 +95056,7 @@ loc_44AEB6:
 	mov [esp+8], eax
 	mov edx, ebx
 	mov eax, esp
-	call sub_44B0B0
+	call horizontalDistanceSquared
 	cmp eax, ebp
 	jge loc_44AEE9
 	inc ecx
@@ -94811,7 +95082,7 @@ loc_44AEE9:
 	mov [esp+8], eax
 	mov edx, ebx
 	mov eax, esp
-	call sub_44B0B0
+	call horizontalDistanceSquared
 	cmp eax, [esp+1Ch]
 	jge loc_44AF1A
 	dec ecx
@@ -94836,21 +95107,22 @@ loc_44AF2C:
 	mov edx, ebx
 	mov eax, esp
 	mov ebp, [esp+1Ch]
-	call sub_44B0B0
+	call horizontalDistanceSquared
 	cmp eax, ebp
 	jge loc_44AE9B
 	dec ecx
 	jmp loc_44AE9B
-;sub_44AE10 endp
+;walkToNearestTrackPoint endp
 
-sub_44AF60: ;SUBROUTINE
+;Sets the track point (+0Ch) nearest to a position and its chunk (+74h): searches the neighbours, and the whole track when that ends more than 128 m away. eax = position, edx = place on the ground, returns 1 when the track point changed, also in +6Ch and +6Eh
+findNearestTrackPoint: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
 	mov ebx, eax
 	mov ecx, edx
 	mov esi, [edx+0Ch]
-	call sub_44AE10
+	call walkToNearestTrackPoint
 	mov edx, [ecx+0Ch]
 	lea eax, 0[edx*8]
 	add eax, edx
@@ -94858,7 +95130,7 @@ sub_44AF60: ;SUBROUTINE
 	shl eax, 2
 	add eax, edx
 	mov edx, ebx
-	call sub_4495E0
+	call getSquaredGroundDistance
 	cmp eax, 10000h
 	jg loc_44AFCB
 
@@ -94890,13 +95162,13 @@ loc_44AFCB:
 	shl eax, 2
 	add eax, edx
 	mov edx, ebx
-	call sub_4495E0
+	call getSquaredGroundDistance
 	mov edx, ecx
 	mov eax, ebx
-	call sub_44B010
+	call scanTrackPoints
 	mov edx, ecx
 	mov eax, ebx
-	call sub_44AE10
+	call walkToNearestTrackPoint
 	jmp loc_44AF94
 
 loc_44AFFD:
@@ -94908,9 +95180,10 @@ loc_44AFFD:
 	pop ecx
 	pop ebx
 	ret
-;sub_44AF60 endp
+;findNearestTrackPoint endp
 
-sub_44B010: ;SUBROUTINE
+;Sets the track point (+0Ch) nearest to a position among every eighth point of the whole track. eax = position, edx = place on the ground
+scanTrackPoints: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -94932,7 +95205,7 @@ loc_44B038:
 	mov eax, dword [trackPoints]
 	mov edx, esi
 	add eax, ebx
-	call sub_4495E0
+	call getSquaredGroundDistance
 	cmp eax, edi
 	jge loc_44B04E
 	mov edi, eax
@@ -94955,13 +95228,14 @@ loc_44B05F:
 	pop ecx
 	pop ebx
 	ret
-;sub_44B010 endp
+;scanTrackPoints endp
 
-sub_44B080: ;SUBROUTINE
+;Sets trackPoints and trackPointCount from the block of the track file with the track points: number at +6 (16 bits), list from +8. eax = block, returns 1
+setTrackPoints: ;SUBROUTINE
 	push edx
-	mov dword [dword_511898], eax
+	mov dword [trackPointBlock], eax
 	lea edx, [eax+8]
-	mov dword [dword_51189C], edx
+	mov dword [trackPointsCopy], edx
 	mov dword [trackPoints], edx
 	mov ax, [eax+6]
 	and eax, 0FFFFh
@@ -94969,9 +95243,10 @@ sub_44B080: ;SUBROUTINE
 	mov eax, 1
 	pop edx
 	ret
-;sub_44B080 endp
+;setTrackPoints endp
 
-sub_44B0B0: ;SUBROUTINE
+;Square of the distance between two places without the height, in units of 1/128 m before squaring. eax, edx = places
+horizontalDistanceSquared: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -94992,7 +95267,7 @@ sub_44B0B0: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_44B0B0 endp
+;horizontalDistanceSquared endp
 
 dword_44B0E0: dd 0
 	dd 30000h, 0FFF60000h
@@ -96258,7 +96533,7 @@ keepCameraInsideWalls: ;SUBROUTINE
 	mov [edx+0Ch], eax
 	mov eax, ebp
 	mov [esp+6Ch], edx
-	call sub_44AF60
+	call findNearestTrackPoint
 	mov eax, [esp+6Ch]
 	mov eax, [eax+0Ch]
 	mov [esp+90h], eax
@@ -97042,7 +97317,7 @@ loc_44C8C7:
 	mov edi, 0FFFFFFFFh
 	xor ecx, ecx
 	mov dword cameraTracksidePlace[eax], edi
-	mov esi, dword [dword_5121F8]
+	mov esi, dword [currentRaceType]
 	mov dword cameraFlybyStarted[eax], ecx
 	test esi, esi
 	jnz loc_44CA7E
@@ -97059,7 +97334,7 @@ loc_44C98E:
 	mov dword dword_4D5C44[eax], ecx
 	mov dword dword_4D5C48[eax], esi
 	mov dword dword_4D5C4C[eax], esi
-	mov dword dword_4D5C50[eax], esi
+	mov dword groundSearchSteps[eax], esi
 	mov dword dword_4D5C54[eax], esi
 	mov dword dword_4D5C58[eax], esi
 	mov dword dword_4D5C5C[eax], esi
@@ -97098,7 +97373,7 @@ loc_44CA0F:
 	mov edx, 1Eh
 	mov eax, 3
 	xor edi, edi
-	call sub_449D80
+	call setTracksideCameraPlaces
 	mov dword [alongTrackCameraSteps], edi
 	mov dword [dword_4D5E98], edi
 	mov dword [alongTrackCameraPosition], edi
@@ -97211,7 +97486,7 @@ loc_44CBAE:
 	cmp dword [esi+17Ch], 0
 	jle loc_44CBE6
 	mov eax, ecx
-	call sub_44CCA0
+	call updateCameraAfterWallHit
 
 loc_44CBBE:
 	mov esi, dword [lastCamera] ; jumptable 0044CC10 cases 9,10
@@ -97307,7 +97582,8 @@ loc_44CC8F:
 	jmp loc_44CBBE ; jumptable 0044CC10 cases 9,10
 ;updateCameras endp
 
-sub_44CCA0: ;SUBROUTINE
+;Camera while +17Ch of its car is set after a hard hit on a wall, does nothing when the car is more than 150 m away: goes 5 % of the way to 4 m above the car per call, only when that place is between the limits of the track, and sets the camera to aim at the target car. eax = number of the camera
+updateCameraAfterWallHit: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -97461,7 +97737,7 @@ loc_44CE0F:
 	pop ecx
 	pop ebx
 	ret
-;sub_44CCA0 endp
+;updateCameraAfterWallHit endp
 
 updateCameraAlongTrack: ;SUBROUTINE
 	push ebx
@@ -97651,7 +97927,7 @@ loc_44CFCD:
 	add eax, edx
 	mov ax, [eax+18h]
 	and eax, 0FFFFh
-	call sub_44DEF0
+	call hasGapInBits
 	test eax, eax
 	jz loc_44D384
 
@@ -97902,7 +98178,7 @@ loc_44D384:
 	mov edx, dword [trackPoints]
 	mov ax, [edx+eax*4+18h]
 	and eax, 0FFFFh
-	call sub_44DEF0
+	call hasGapInBits
 	test eax, eax
 	jnz loc_44D0C2
 	jmp loc_44D199
@@ -98685,7 +98961,7 @@ updateCameraTrackside: ;SUBROUTINE
 	add ecx, 8
 	mov ax, [edx+eax*4+18h]
 	and eax, 0FFFFh
-	call sub_44DEF0
+	call hasGapInBits
 	test eax, eax
 	jz loc_44DE8B
 
@@ -98702,7 +98978,7 @@ loc_44DC8C:
 loc_44DCAE:
 	mov edx, esp
 	mov eax, ecx
-	call sub_449B10
+	call getTracksideCameraPlace
 	mov edx, eax
 	mov [esp+1Ch], eax
 	mov eax, ebp
@@ -98849,7 +99125,7 @@ loc_44DE8B:
 	mov edx, dword [trackPoints]
 	mov ax, [edx+eax*4+18h]
 	and eax, 0FFFFh
-	call sub_44DEF0
+	call hasGapInBits
 	test eax, eax
 	jnz loc_44DC8C
 	jmp loc_44DCAE
@@ -98878,7 +99154,8 @@ loc_44DED0:
 	jmp loc_44DD62
 ;updateCameraTrackside endp
 
-sub_44DEF0: ;SUBROUTINE
+;Returns 1 when the set bits of a 16-bit number are not all next to each other, 0 when they are or when it is 0. Used on the lane bits of a track point (+18h). eax = number
+hasGapInBits: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -98923,7 +99200,7 @@ loc_44DF2C:
 	pop ecx
 	pop ebx
 	ret
-;sub_44DEF0 endp
+;hasGapInBits endp
 
 ;Circles around the car for 30h steps after it was put back on the road: eax = camera number
 updateCameraCarReset: ;SUBROUTINE
@@ -100303,7 +100580,7 @@ loc_44F010:
 
 dword_44F050: times 8 dd 0
 
-;Sorts carsAlongTrack by track point in the racing direction and stores the place of each car in it (+1F0h), then sorts dword_511A88 by race progress (+6), the leader first
+;Sorts carsAlongTrack by track point in the racing direction and stores the place of each car in it (+1F0h), then sorts carsByProgress by race progress (+6), the leader first
 sortCarsByTrackAndProgress: ;SUBROUTINE
 	push ebx
 	push ecx
@@ -100408,7 +100685,7 @@ loc_44F158:
 
 loc_44F171:
 	lea edx, [edi-1]
-	mov eax, dword dword_511A88[ebp]
+	mov eax, dword carsByProgress[ebp]
 	xor esi, esi
 	mov [esp+58h], eax
 	mov si, [eax+6]
@@ -100825,17 +101102,17 @@ loc_44F5E1:
 	mov eax, dword allCars[ecx]
 	xor edi, edi
 	call freeMemory
-	mov ebp, dword dword_511B88[ecx]
+	mov ebp, dword carTextureFiles[ecx]
 	mov dword allCars[ecx], edi
 	test ebp, ebp
 	jz loc_44F61C
-	mov dword dword_511B88[ecx], edi
+	mov dword carTextureFiles[ecx], edi
 
 loc_44F61C:
-	cmp dword dword_5118E8[ecx], 0
+	cmp dword modelTextureFiles[ecx], 0
 	jz loc_44F62D
 	xor ebx, ebx
-	mov dword dword_5118E8[ecx], ebx
+	mov dword modelTextureFiles[ecx], ebx
 
 loc_44F62D:
 	mov ebx, dword [allCarCount]
@@ -101076,7 +101353,8 @@ loc_44F904:
 	ret
 ;zeroBytes endp
 
-sub_44F910: ;SUBROUTINE
+;Loads the texture file of the model of every driven car and of loose objects from model 0Fh on, each model once: name + a.qfs, from model 11h on name + .qfs
+loadCarTextureFiles: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -101133,7 +101411,7 @@ loc_44F98C:
 loc_44F99C:
 	mov eax, [ebp+0]
 	shl eax, 2
-	mov ecx, dword dword_5118E8[eax]
+	mov ecx, dword modelTextureFiles[eax]
 	test ecx, ecx
 	jnz loc_44FA6A
 	mov edi, esp
@@ -101210,11 +101488,11 @@ loc_44FA30:
 	xor edx, edx
 	mov esi, [esp+100h]
 	call sub_488064
-	mov dword dword_511B88[esi], eax
+	mov dword carTextureFiles[esi], eax
 	mov eax, [esp+100h]
 	mov esi, [ebp+0]
-	mov eax, dword dword_511B88[eax]
-	mov dword dword_5118E8[esi*4], eax
+	mov eax, dword carTextureFiles[eax]
+	mov dword modelTextureFiles[esi*4], eax
 	jmp loc_44F978
 
 loc_44FA63:
@@ -101223,7 +101501,7 @@ loc_44FA63:
 
 loc_44FA6A:
 	mov esi, [esp+100h]
-	mov dword dword_511B88[esi], ecx
+	mov dword carTextureFiles[esi], ecx
 	jmp loc_44F978
 
 loc_44FA7C:
@@ -101236,7 +101514,7 @@ loc_44FA7C:
 	pop ecx
 	pop ebx
 	ret
-;sub_44F910 endp
+;loadCarTextureFiles endp
 
 ;Reads the two sets of tuning numbers from SimTune.dat
 loadSimTune: ;SUBROUTINE
@@ -101351,7 +101629,8 @@ loc_44FBF4:
 	ret
 ;loadSimTune endp
 
-sub_44FC40: ;SUBROUTINE
+;Calls resetCarToStart for every car with its number, puts the lists carsAlongTrack and carsByProgress back into the order of allCars and sets barrierBreakUnlocked to 0
+resetCarsToStart: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -101397,7 +101676,7 @@ loc_44FCA0:
 	pop ecx
 	pop ebx
 	ret
-;sub_44FC40 endp
+;resetCarsToStart endp
 
 ;Frees the carSpecs block of a car (+2ECh) and all sets of transform nodes, which belong to every car, but not the car record. eax = car
 freeCarSpecsAndNodes: ;SUBROUTINE
@@ -101407,7 +101686,7 @@ freeCarSpecsAndNodes: ;SUBROUTINE
 	test edx, edx
 	jnz loc_44FCC6
 	mov eax, ecx
-	call sub_46DFB0
+	call freeCarNodes
 	pop ecx
 	ret
 
@@ -101416,7 +101695,7 @@ loc_44FCC6:
 	call freeMemory
 	mov dword [ecx+2ECh], 0
 	mov eax, ecx
-	call sub_46DFB0
+	call freeCarNodes
 	pop ecx
 	ret
 ;freeCarSpecsAndNodes endp
@@ -101865,7 +102144,7 @@ loc_45046C:
 	mov edi, 1
 
 loc_45048B:
-	call sub_43D860
+	call isTrackOneWay
 	test eax, eax
 	jz loc_450579
 	mov edx, [ecx]
@@ -105050,7 +105329,7 @@ addCarToLists: ;SUBROUTINE
 	mov ecx, [ecx+4]
 	mov dword allCars[eax*4], edx
 	mov dword carsAlongTrack[eax*4], edx
-	mov dword dword_511A88[eax*4], edx
+	mov dword carsByProgress[eax*4], edx
 	mov dword [edx+1F4h], 0
 	mov [edx+1E8h], eax
 	mov edi, dword [allCarCount]
@@ -105263,7 +105542,8 @@ addContactSound: ;SUBROUTINE
 	ret 0Ch
 ;addContactSound endp
 
-sub_452F30: ;SUBROUTINE
+;Reads two numbers of the engine data of a car (+2ECh). eax = car, edx = where to put the highest engine speed (+0F0h), ebx = where to put the top speed (+0F4h), m/s in 16.16
+getMaxRpmAndTopSpeed: ;SUBROUTINE
 	push ecx
 	mov ecx, [eax+2ECh]
 	mov ecx, [ecx+0F0h]
@@ -105273,7 +105553,7 @@ sub_452F30: ;SUBROUTINE
 	mov [ebx], eax
 	pop ecx
 	ret
-;sub_452F30 endp
+;getMaxRpmAndTopSpeed endp
 
 ;Turns a player's car by its spin for one physics step, used in place of turnPlayerCar when the catch-up option is on, the spin itself is not scaled. eax = car
 turnPlayerCarCatchUp: ;SUBROUTINE
@@ -105987,8 +106267,9 @@ loc_45375B:
 	ret
 ;applySlopeGravity endp
 
-sub_453780: ;SUBROUTINE
-	cmp dword [dword_4D6260], 0
+;Takes timerTick off the timer if startRaceTimer put it there
+stopRaceTimer: ;SUBROUTINE
+	cmp dword [raceTimerRunning], 0
 	jnz loc_45378A
 	ret
 
@@ -105996,17 +106277,18 @@ loc_45378A:
 	push ecx
 	xor ecx, ecx
 	mov eax, timerTick
-	mov dword [dword_4D6260], ecx
+	mov dword [raceTimerRunning], ecx
 	call sub_483AC0
 	pop ecx
 	ret
-;sub_453780 endp
+;stopRaceTimer endp
 
-sub_4537A0: ;SUBROUTINE
+;Sets tick128Hz, tick64Hz, tick32Hz, inputPacketsRead and forceFeedbackTicks to 0 and makes the timer call timerTick, sets only forceFeedbackTicks to 0 when it does so already
+startRaceTimer: ;SUBROUTINE
 	push edx
 	xor edx, edx
 	mov dword [forceFeedbackTicks], edx
-	cmp dword [dword_4D6260], 0
+	cmp dword [raceTimerRunning], 0
 	jz loc_4537B4
 	pop edx
 	ret
@@ -106015,7 +106297,7 @@ loc_4537B4:
 	push ebx
 	mov ebx, 1
 	mov eax, timerTick
-	mov dword [dword_4D6260], ebx
+	mov dword [raceTimerRunning], ebx
 	call sub_483A70
 	mov dword [tick128Hz], edx
 	mov dword [tick64Hz], edx
@@ -106024,7 +106306,7 @@ loc_4537B4:
 	pop ebx
 	pop edx
 	ret
-;sub_4537A0 endp
+;startRaceTimer endp
 
 timerTick: ;SUBROUTINE
 	push edx
@@ -107092,7 +107374,7 @@ findCarContact: ;SUBROUTINE
 	add ecx, eax
 	mov edx, [edx+0D0h]
 	mov eax, [ebp+0C4h]
-	mov dword [dword_511F18], ecx
+	mov dword [firstSideDotSecondSide], ecx
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -107117,7 +107399,7 @@ findCarContact: ;SUBROUTINE
 	add ecx, eax
 	mov edx, [edx+0DCh]
 	mov eax, [ebp+0C4h]
-	mov dword [dword_511F1C], ecx
+	mov dword [firstSideDotSecondUp], ecx
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -107142,7 +107424,7 @@ findCarContact: ;SUBROUTINE
 	add ecx, eax
 	mov edx, [edx+0C4h]
 	mov eax, [ebp+0D0h]
-	mov dword [dword_511F20], ecx
+	mov dword [firstSideDotSecondForward], ecx
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -107165,7 +107447,7 @@ findCarContact: ;SUBROUTINE
 	adc eax, edx
 	add ecx, eax
 	xor esi, esi
-	mov dword [dword_511F24], ecx
+	mov dword [firstUpDotSecondSide], ecx
 	mov eax, [esp+64h]
 	mov edx, [eax+0D0h]
 	mov eax, [ebp+0D0h]
@@ -107193,7 +107475,7 @@ findCarContact: ;SUBROUTINE
 	add ecx, eax
 	mov edx, [edx+0DCh]
 	mov eax, [ebp+0D0h]
-	mov dword [dword_511F28], ecx
+	mov dword [firstUpDotSecondUp], ecx
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -107218,7 +107500,7 @@ findCarContact: ;SUBROUTINE
 	add ecx, eax
 	mov edx, [edx+0C4h]
 	mov eax, [ebp+0DCh]
-	mov dword [dword_511F2C], ecx
+	mov dword [firstUpDotSecondForward], ecx
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -107243,7 +107525,7 @@ findCarContact: ;SUBROUTINE
 	add ecx, eax
 	mov edx, [edx+0D0h]
 	mov eax, [ebp+0DCh]
-	mov dword [dword_511F30], ecx
+	mov dword [firstForwardDotSecondSide], ecx
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -107265,7 +107547,7 @@ findCarContact: ;SUBROUTINE
 	shr eax, 10h
 	adc eax, edx
 	add ecx, eax
-	mov dword [dword_511F34], ecx
+	mov dword [firstForwardDotSecondUp], ecx
 	mov eax, [esp+64h]
 	mov edx, [eax+0DCh]
 	mov eax, [ebp+0DCh]
@@ -107291,142 +107573,142 @@ findCarContact: ;SUBROUTINE
 	adc eax, edx
 	mov edx, [esp+64h]
 	add ecx, eax
-	mov eax, dword [dword_511F18]
+	mov eax, dword [firstSideDotSecondSide]
 	mov edx, [edx+108h]
-	mov dword [dword_511F38], ecx
+	mov dword [firstForwardDotSecondForward], ecx
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
 	mov edx, [esp+64h]
-	mov dword [dword_511ECC], eax
-	mov eax, dword [dword_511F1C]
+	mov dword [secondHalfWidthSide], eax
+	mov eax, dword [firstSideDotSecondUp]
 	mov edx, [edx+10Ch]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
 	mov edx, [esp+64h]
-	mov dword [dword_511ED0], eax
-	mov eax, dword [dword_511F20]
+	mov dword [secondHalfHeightSide], eax
+	mov eax, dword [firstSideDotSecondForward]
 	mov edx, [edx+110h]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
 	mov edx, [esp+64h]
-	mov dword [dword_511ED4], eax
-	mov eax, dword [dword_511F24]
+	mov dword [secondHalfLengthSide], eax
+	mov eax, dword [firstUpDotSecondSide]
 	mov edx, [edx+108h]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
 	mov edx, [esp+64h]
-	mov dword [dword_511ED8], eax
-	mov eax, dword [dword_511F28]
+	mov dword [secondHalfWidthUp], eax
+	mov eax, dword [firstUpDotSecondUp]
 	mov edx, [edx+10Ch]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
 	mov edx, [esp+64h]
-	mov dword [dword_511EDC], eax
-	mov eax, dword [dword_511F2C]
+	mov dword [secondHalfHeightUp], eax
+	mov eax, dword [firstUpDotSecondForward]
 	mov edx, [edx+110h]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
 	mov edx, [esp+64h]
-	mov dword [dword_511EE0], eax
-	mov eax, dword [dword_511F30]
+	mov dword [secondHalfLengthUp], eax
+	mov eax, dword [firstForwardDotSecondSide]
 	mov edx, [edx+108h]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
 	mov edx, [esp+64h]
-	mov dword [dword_511EE4], eax
-	mov eax, dword [dword_511F34]
+	mov dword [secondHalfWidthForward], eax
+	mov eax, dword [firstForwardDotSecondUp]
 	mov edx, [edx+10Ch]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov dword [dword_511EE8], eax
+	mov dword [secondHalfHeightForward], eax
 	mov edx, [esp+64h]
-	mov eax, dword [dword_511F38]
+	mov eax, dword [firstForwardDotSecondForward]
 	mov edx, [edx+110h]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov dword [dword_511EEC], eax
+	mov dword [secondHalfLengthForward], eax
 	mov edx, [ebp+108h]
-	mov eax, dword [dword_511F18]
+	mov eax, dword [firstSideDotSecondSide]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov dword [dword_511EF4], eax
+	mov dword [firstHalfWidthSide], eax
 	mov edx, [ebp+108h]
-	mov eax, dword [dword_511F1C]
+	mov eax, dword [firstSideDotSecondUp]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov dword [dword_511EF8], eax
+	mov dword [firstHalfWidthUp], eax
 	mov edx, [ebp+108h]
-	mov eax, dword [dword_511F20]
+	mov eax, dword [firstSideDotSecondForward]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov dword [dword_511EFC], eax
+	mov dword [firstHalfWidthForward], eax
 	mov edx, [ebp+10Ch]
-	mov eax, dword [dword_511F24]
+	mov eax, dword [firstUpDotSecondSide]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov dword [dword_511F00], eax
+	mov dword [firstHalfHeightSide], eax
 	mov edx, [ebp+10Ch]
-	mov eax, dword [dword_511F28]
+	mov eax, dword [firstUpDotSecondUp]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov dword [dword_511F04], eax
+	mov dword [firstHalfHeightUp], eax
 	mov edx, [ebp+10Ch]
-	mov eax, dword [dword_511F2C]
+	mov eax, dword [firstUpDotSecondForward]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov dword [dword_511F08], eax
+	mov dword [firstHalfHeightForward], eax
 	mov edx, [ebp+110h]
-	mov eax, dword [dword_511F30]
+	mov eax, dword [firstForwardDotSecondSide]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov dword [dword_511F0C], eax
+	mov dword [firstHalfLengthSide], eax
 	mov edx, [ebp+110h]
-	mov eax, dword [dword_511F34]
+	mov eax, dword [firstForwardDotSecondUp]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov dword [dword_511F10], eax
+	mov dword [firstHalfLengthUp], eax
 	mov edx, [ebp+110h]
-	mov eax, dword [dword_511F38]
+	mov eax, dword [firstForwardDotSecondForward]
 	mov [esp+60h], esi
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov dword [dword_511F14], eax
+	mov dword [firstHalfLengthForward], eax
 
 loc_454928:
 	mov edx, [esp+64h]
@@ -107467,7 +107749,7 @@ loc_454928:
 	mov edx, [esp+30h]
 	add ebx, eax
 	mov eax, [ebp+0D0h]
-	mov dword [dword_511EB4], ebx
+	mov dword [carDistanceFirstSide], ebx
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -107489,7 +107771,7 @@ loc_454928:
 	mov edx, [esp+30h]
 	add ebx, eax
 	mov eax, [ebp+0DCh]
-	mov dword [dword_511EB8], ebx
+	mov dword [carDistanceFirstUp], ebx
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -107512,7 +107794,7 @@ loc_454928:
 	mov eax, [esp+64h]
 	mov edx, [esp+30h]
 	mov eax, [eax+0C4h]
-	mov dword [dword_511EBC], ebx
+	mov dword [carDistanceFirstForward], ebx
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -107534,7 +107816,7 @@ loc_454928:
 	shr eax, 10h
 	adc eax, edx
 	add ebx, eax
-	mov dword [dword_511EC0], ebx
+	mov dword [carDistanceSecondSide], ebx
 	mov eax, [esp+64h]
 	mov edx, [esp+30h]
 	mov eax, [eax+0D0h]
@@ -107562,7 +107844,7 @@ loc_454928:
 	mov eax, [esp+64h]
 	mov edx, [esp+30h]
 	mov eax, [eax+0DCh]
-	mov dword [dword_511EC4], ebx
+	mov dword [carDistanceSecondUp], ebx
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -107583,16 +107865,16 @@ loc_454928:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	push dword_511EB4
+	push carDistanceFirstSide
 	mov ecx, [esp+5Ch]
 	add ebx, eax
-	push dword_511EF4
+	push firstHalfWidthSide
 	mov edx, [esp+6Ch]
-	mov dword [dword_511EC8], ebx
-	push dword_511ECC
+	mov dword [carDistanceSecondForward], ebx
+	push secondHalfWidthSide
 	mov eax, ebp
 	mov ebx, [esp+60h]
-	call sub_455100
+	call findBoxContact
 	test eax, eax
 	jz loc_454BF1
 	test esi, esi
@@ -107682,7 +107964,7 @@ loc_454C6A:
 	jle loc_454E5F
 
 loc_454C72:
-	cmp eax, dword [dword_4D62B0]
+	cmp eax, dword [carBackOutSpeed]
 	jle loc_454FB5
 	mov esi, [esp+30h]
 	test esi, esi
@@ -107726,14 +108008,14 @@ loc_454CD6:
 	mov eax, edx
 
 loc_454CD8:
-	mov edi, dword [dword_4D62B4]
+	mov edi, dword [carBackOutDistance]
 	mov [esp+5Ch], eax
 	cmp esi, edi
 	jge loc_454ED5
 	cmp dword [dword_4D6280], 0
 	jnz loc_454ED5
 	lea eax, [esp+18h]
-	call sub_45EB60
+	call getVectorLength
 	mov edx, eax
 	sar edx, 1Fh
 	sub eax, edx
@@ -107951,14 +108233,14 @@ loc_454ED5:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov edx, dword [dword_4D62BC]
+	mov edx, dword [carBackOutCosine]
 	add eax, esi
 	cmp eax, edx
 	jle loc_454F72
 	cmp dword [dword_4D6284], 0
 	jnz loc_454F72
 	lea eax, [esp+18h]
-	call sub_45EB60
+	call getVectorLength
 	mov edx, eax
 	sar edx, 1Fh
 	sub eax, edx
@@ -107978,7 +108260,7 @@ loc_454F72:
 	cmp eax, dword [dword_4D62B8]
 	jge loc_454FB5
 	lea eax, [esp+18h]
-	call sub_45EB60
+	call getVectorLength
 	mov edx, eax
 	sar edx, 1Fh
 	sub eax, edx
@@ -108102,21 +108384,22 @@ loc_454FB5:
 	jmp loc_454B70
 ;findCarContact endp
 
-sub_455100: ;SUBROUTINE
+;Finds where the boxes of two cars touch: tests the middles of the faces of each box in the other, then the corners. The normal of a hit by a corner is the axis of the box it is in along which the car with the corner moves fastest when the velocities of the two cars differ by more than 15 m/s along an axis of the track, otherwise the one with the least depth. eax, edx = cars, ebx = receives the contact point, ecx = the normal, pointing from the second car to the first, the three values on the stack are not used, returns 1 on contact
+findBoxContact: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
 	sub esp, 64h
 	mov [esp+60h], eax
 	mov ebp, edx
-	mov dword [dword_511F40], eax
-	mov dword [dword_511F3C], edx
-	mov dword [dword_511F44], ebx
+	mov dword [collisionFirstCar], eax
+	mov dword [collisionSecondCar], edx
+	mov dword [contactPointAddress], ebx
 	mov eax, 1
 	xor ebx, ebx
 	xor edx, edx
-	mov dword [dword_511EF0], ecx
-	call sub_457CD0
+	mov dword [contactNormalAddress], ecx
+	call isSecondCarFaceInside
 	test eax, eax
 	jz loc_455143
 
@@ -108131,78 +108414,78 @@ loc_455135:
 loc_455143:
 	mov edx, 1
 	xor ebx, ebx
-	call sub_457CD0
+	call isSecondCarFaceInside
 	test eax, eax
 	jnz loc_455135
 	mov ebx, 1
 	xor edx, edx
-	call sub_457CD0
+	call isSecondCarFaceInside
 	test eax, eax
 	jnz loc_455135
 	mov eax, 0FFFFFFFFh
 	xor ebx, ebx
 	xor edx, edx
-	call sub_457CD0
+	call isSecondCarFaceInside
 	test eax, eax
 	jnz loc_455135
 	mov edx, 0FFFFFFFFh
 	xor ebx, ebx
-	call sub_457CD0
+	call isSecondCarFaceInside
 	test eax, eax
 	jnz loc_455135
 	mov ebx, 0FFFFFFFFh
 	xor edx, edx
-	call sub_457CD0
+	call isSecondCarFaceInside
 	test eax, eax
 	jnz loc_455135
 	mov eax, 1
 	xor ebx, ebx
 	xor edx, edx
-	call sub_457A10
+	call isFirstCarFaceInside
 	test eax, eax
 	jnz loc_455135
 	mov edx, 1
 	xor ebx, ebx
-	call sub_457A10
+	call isFirstCarFaceInside
 	test eax, eax
 	jnz loc_455135
 	mov ebx, 1
 	xor edx, edx
-	call sub_457A10
+	call isFirstCarFaceInside
 	test eax, eax
 	jnz loc_455135
 	mov eax, 0FFFFFFFFh
 	xor ebx, ebx
 	xor edx, edx
-	call sub_457A10
+	call isFirstCarFaceInside
 	test eax, eax
 	jnz loc_455135
 	mov edx, 0FFFFFFFFh
 	xor ebx, ebx
-	call sub_457A10
+	call isFirstCarFaceInside
 	test eax, eax
 	jnz loc_455135
 	mov ebx, 0FFFFFFFFh
 	xor edx, edx
-	call sub_457A10
+	call isFirstCarFaceInside
 	test eax, eax
 	jnz loc_455135
 	mov ebx, 1
 	mov edx, ebx
 	mov eax, ebx
-	call sub_4577D0
+	call isSecondCarCornerInside
 	test eax, eax
 	jz loc_4553EE
 
 loc_455223:
 	xor ebx, ebx
-	mov esi, dword [dword_4D6278]
-	mov dword [dword_511F54], ebx
+	mov esi, dword [alwaysVelocityNormal]
+	mov dword [normalFromVelocity], ebx
 	test esi, esi
 	jz loc_4556D8
 
 loc_455239:
-	mov dword [dword_511F54], 1
+	mov dword [normalFromVelocity], 1
 
 loc_455243:
 	lea edi, [esp+30h]
@@ -108228,7 +108511,7 @@ loc_455243:
 	movsd
 	movsd
 	movsd
-	cmp dword [dword_511F50], 0
+	cmp dword [testedPointSide], 0
 	jle loc_4552AA
 	mov eax, [esp+28h]
 	mov edx, [esp+2Ch]
@@ -108241,7 +108524,7 @@ loc_455243:
 	mov [esp+24h], ebp
 
 loc_4552AA:
-	cmp dword [dword_511F48], 0
+	cmp dword [testedPointUp], 0
 	jle loc_4552D1
 	mov edi, [esp+58h]
 	mov ebp, [esp+5Ch]
@@ -108254,7 +108537,7 @@ loc_4552AA:
 	mov [esp+54h], esi
 
 loc_4552D1:
-	cmp dword [dword_511F4C], 0
+	cmp dword [testedPointForward], 0
 	jle loc_4552F8
 	mov ebx, [esp+1Ch]
 	mov esi, [esp+20h]
@@ -108363,61 +108646,61 @@ loc_4553EE:
 	mov edx, 1
 	mov ebx, 0FFFFFFFFh
 	mov eax, edx
-	call sub_4577D0
+	call isSecondCarCornerInside
 	test eax, eax
 	jnz loc_455223
 	mov ebx, 1
 	mov edx, 0FFFFFFFFh
 	mov eax, ebx
-	call sub_4577D0
+	call isSecondCarCornerInside
 	test eax, eax
 	jnz loc_455223
 	mov ebx, 0FFFFFFFFh
 	mov eax, 1
 	mov edx, ebx
-	call sub_4577D0
+	call isSecondCarCornerInside
 	test eax, eax
 	jnz loc_455223
 	mov ebx, 1
 	mov eax, 0FFFFFFFFh
 	mov edx, ebx
-	call sub_4577D0
+	call isSecondCarCornerInside
 	test eax, eax
 	jnz loc_455223
 	mov ebx, 0FFFFFFFFh
 	mov edx, 1
 	mov eax, ebx
-	call sub_4577D0
+	call isSecondCarCornerInside
 	test eax, eax
 	jnz loc_455223
 	mov edx, 0FFFFFFFFh
 	mov ebx, 1
 	mov eax, edx
-	call sub_4577D0
+	call isSecondCarCornerInside
 	test eax, eax
 	jnz loc_455223
 	mov ebx, 0FFFFFFFFh
 	mov edx, ebx
 	mov eax, ebx
-	call sub_4577D0
+	call isSecondCarCornerInside
 	test eax, eax
 	jnz loc_455223
 	mov ebx, 1
 	mov edx, ebx
 	mov eax, ebx
-	call sub_457590
+	call isFirstCarCornerInside
 	test eax, eax
 	jz loc_455623
 
 loc_4554B0:
 	xor edx, edx
-	mov ebx, dword [dword_4D6278]
-	mov dword [dword_511F54], edx
+	mov ebx, dword [alwaysVelocityNormal]
+	mov dword [normalFromVelocity], edx
 	test ebx, ebx
 	jz loc_4558F8
 
 loc_4554C6:
-	mov dword [dword_511F54], 1
+	mov dword [normalFromVelocity], 1
 
 loc_4554D0:
 	mov esi, [esp+60h]
@@ -108438,7 +108721,7 @@ loc_4554D0:
 	movsd
 	lea edi, [esp+0Ch]
 	lea esi, [ebp+0DCh]
-	mov ebx, dword [dword_511F50]
+	mov ebx, dword [testedPointSide]
 	movsd
 	movsd
 	movsd
@@ -108446,11 +108729,11 @@ loc_4554D0:
 	jl loc_455A09
 
 loc_455514:
-	cmp dword [dword_511F48], 0
+	cmp dword [testedPointUp], 0
 	jl loc_455A2C
 
 loc_455521:
-	cmp dword [dword_511F4C], 0
+	cmp dword [testedPointForward], 0
 	jl loc_455A4D
 
 loc_45552E:
@@ -108550,43 +108833,43 @@ loc_455623:
 	mov edx, 1
 	mov ebx, 0FFFFFFFFh
 	mov eax, edx
-	call sub_457590
+	call isFirstCarCornerInside
 	test eax, eax
 	jnz loc_4554B0
 	mov ebx, 1
 	mov edx, 0FFFFFFFFh
 	mov eax, ebx
-	call sub_457590
+	call isFirstCarCornerInside
 	test eax, eax
 	jnz loc_4554B0
 	mov ebx, 0FFFFFFFFh
 	mov eax, 1
 	mov edx, ebx
-	call sub_457590
+	call isFirstCarCornerInside
 	test eax, eax
 	jnz loc_4554B0
 	mov ebx, 1
 	mov eax, 0FFFFFFFFh
 	mov edx, ebx
-	call sub_457590
+	call isFirstCarCornerInside
 	test eax, eax
 	jnz loc_4554B0
 	mov ebx, 0FFFFFFFFh
 	mov edx, 1
 	mov eax, ebx
-	call sub_457590
+	call isFirstCarCornerInside
 	test eax, eax
 	jnz loc_4554B0
 	mov edx, 0FFFFFFFFh
 	mov ebx, 1
 	mov eax, edx
-	call sub_457590
+	call isFirstCarCornerInside
 	test eax, eax
 	jnz loc_4554B0
 	mov ebx, 0FFFFFFFFh
 	mov edx, ebx
 	mov eax, ebx
-	call sub_457590
+	call isFirstCarCornerInside
 	test eax, eax
 	jnz loc_4554B0
 	add esp, 64h
@@ -108596,7 +108879,7 @@ loc_455623:
 	ret 0Ch
 
 loc_4556D8:
-	cmp dword [dword_4D627C], 0
+	cmp dword [fastVelocityNormal], 0
 	jz loc_45574D
 	mov edx, [esp+60h]
 	mov eax, [ebp+0A8h]
@@ -108650,9 +108933,9 @@ loc_455749:
 	jmp loc_455725
 
 loc_45574D:
-	cmp dword [dword_511F54], 0
+	cmp dword [normalFromVelocity], 0
 	jnz loc_455243
-	mov edx, dword [dword_511F50]
+	mov edx, dword [testedPointSide]
 	test edx, edx
 	jl loc_45583F
 	mov ebp, [esp+60h]
@@ -108660,7 +108943,7 @@ loc_45574D:
 	sub ebp, edx
 
 loc_455774:
-	mov edi, dword [dword_511F48]
+	mov edi, dword [testedPointUp]
 	test edi, edi
 	jl loc_455850
 	mov ebx, [esp+60h]
@@ -108668,7 +108951,7 @@ loc_455774:
 	sub ebx, edi
 
 loc_45578E:
-	mov esi, dword [dword_511F4C]
+	mov esi, dword [testedPointForward]
 	test esi, esi
 	jl loc_455862
 	mov eax, [esp+60h]
@@ -108686,7 +108969,7 @@ loc_4557A8:
 	movsd
 	movsd
 	movsd
-	cmp dword [dword_511F50], 0
+	cmp dword [testedPointSide], 0
 	jle loc_455135
 	mov eax, [ecx+4]
 	mov edx, [ecx+8]
@@ -108768,7 +109051,7 @@ loc_455873:
 	mov esi, [esp+60h]
 	mov edi, ecx
 	lea esi, [esi+0D0h]
-	mov eax, dword [dword_511F48]
+	mov eax, dword [testedPointUp]
 	movsd
 	movsd
 	movsd
@@ -108794,7 +109077,7 @@ loc_4558B7:
 	mov esi, [esp+60h]
 	mov edi, ecx
 	lea esi, [esi+0DCh]
-	mov ebx, dword [dword_511F4C]
+	mov ebx, dword [testedPointForward]
 	movsd
 	movsd
 	movsd
@@ -108817,7 +109100,7 @@ loc_4558B7:
 	ret 0Ch
 
 loc_4558F8:
-	cmp dword [dword_4D627C], 0
+	cmp dword [fastVelocityNormal], 0
 	jz loc_45596D
 	mov edx, [esp+60h]
 	mov eax, [ebp+0A8h]
@@ -108871,23 +109154,23 @@ loc_455969:
 	jmp loc_455945
 
 loc_45596D:
-	cmp dword [dword_511F54], 0
+	cmp dword [normalFromVelocity], 0
 	jnz loc_4554D0
-	mov edx, dword [dword_511F50]
+	mov edx, dword [testedPointSide]
 	test edx, edx
 	jl loc_455AB5
 	mov ebx, [ebp+108h]
 	sub ebx, edx
 
 loc_455990:
-	mov edi, dword [dword_511F48]
+	mov edi, dword [testedPointUp]
 	test edi, edi
 	jl loc_455AC2
 	mov edx, [ebp+10Ch]
 	sub edx, edi
 
 loc_4559A6:
-	mov edi, dword [dword_511F4C]
+	mov edi, dword [testedPointForward]
 	test edi, edi
 	jl loc_455ACF
 	mov eax, [ebp+110h]
@@ -108900,7 +109183,7 @@ loc_4559BC:
 	jge loc_455ADC
 	mov edi, ecx
 	lea esi, [ebp+0C4h]
-	mov edx, dword [dword_511F50]
+	mov edx, dword [testedPointSide]
 	movsd
 	movsd
 	movsd
@@ -109021,7 +109304,7 @@ loc_455ADC:
 	movsd
 	movsd
 	movsd
-	cmp dword [dword_511F48], 0
+	cmp dword [testedPointUp], 0
 	jge loc_455135
 	mov ebp, [ecx+4]
 	mov eax, [ecx+8]
@@ -109042,7 +109325,7 @@ loc_455ADC:
 loc_455B1C:
 	mov edi, ecx
 	lea esi, [ebp+0DCh]
-	mov ebp, dword [dword_511F4C]
+	mov ebp, dword [testedPointForward]
 	movsd
 	movsd
 	movsd
@@ -109063,7 +109346,7 @@ loc_455B1C:
 	pop edi
 	pop esi
 	ret 0Ch
-;sub_455100 endp
+;findBoxContact endp
 
 ;Changes speed and spin of two cars that hit each other and stores the strength of the hit in both (+160h). eax, edx = cars, ebx = contact point, ecx = normal, returns 0 when they already move apart
 applyCarImpulse: ;SUBROUTINE
@@ -111267,65 +111550,66 @@ loc_457541:
 	jmp loc_456E88
 ;applyHitToCar endp
 
-sub_457590: ;SUBROUTINE
+;Tests whether a corner of the box of the first car of findBoxContact is inside the box of the second and stores its place as the contact point. eax, edx, ebx = -1 or 1: side, height and length of the corner, returns 1 when it is inside
+isFirstCarCornerInside: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
 	push ebp
 	mov ecx, eax
 	mov esi, edx
-	mov eax, dword [dword_511EF4]
+	mov eax, dword [firstHalfWidthSide]
 	imul eax, ecx
-	mov edx, dword [dword_511F00]
+	mov edx, dword [firstHalfHeightSide]
 	imul edx, esi
 	add edx, eax
-	mov eax, dword [dword_511F0C]
+	mov eax, dword [firstHalfLengthSide]
 	imul eax, ebx
 	add eax, edx
-	mov edx, dword [dword_511EC0]
+	mov edx, dword [carDistanceSecondSide]
 	sub eax, edx
-	mov edx, dword [dword_511EF8]
+	mov edx, dword [firstHalfWidthUp]
 	imul edx, ecx
-	mov dword [dword_511F50], eax
-	mov eax, dword [dword_511F04]
+	mov dword [testedPointSide], eax
+	mov eax, dword [firstHalfHeightUp]
 	imul eax, esi
 	add edx, eax
-	mov eax, dword [dword_511F10]
+	mov eax, dword [firstHalfLengthUp]
 	imul eax, ebx
 	add eax, edx
-	mov edx, dword [dword_511EC4]
+	mov edx, dword [carDistanceSecondUp]
 	sub eax, edx
-	mov edx, dword [dword_511EFC]
+	mov edx, dword [firstHalfWidthForward]
 	imul edx, ecx
-	mov dword [dword_511F48], eax
-	mov eax, dword [dword_511F08]
+	mov dword [testedPointUp], eax
+	mov eax, dword [firstHalfHeightForward]
 	imul eax, esi
 	add edx, eax
-	mov eax, dword [dword_511F14]
+	mov eax, dword [firstHalfLengthForward]
 	imul eax, ebx
 	add edx, eax
-	mov eax, dword [dword_511EC8]
+	mov eax, dword [carDistanceSecondForward]
 	sub edx, eax
-	mov eax, dword [dword_511F3C]
+	mov eax, dword [collisionSecondCar]
 	mov edi, [eax+110h]
-	mov dword [dword_511F4C], edx
+	mov dword [testedPointForward], edx
 	cmp edx, edi
 	jg loc_457669
 	mov edx, edi
-	mov ebp, dword [dword_511F4C]
+	mov ebp, dword [testedPointForward]
 	neg edx
 	cmp edx, ebp
 	jg loc_457669
-	mov edx, dword [dword_511F50]
+	mov edx, dword [testedPointSide]
 	mov edi, [eax+108h]
 	cmp edx, edi
 	jg loc_457669
 	mov edx, edi
-	mov ebp, dword [dword_511F50]
+	mov ebp, dword [testedPointSide]
 	neg edx
 	cmp edx, ebp
 	jg loc_457669
-	mov edx, dword [dword_511F48]
+	mov edx, dword [testedPointUp]
 	mov edi, [eax+10Ch]
 	cmp edx, edi
 	jg loc_457669
@@ -111343,7 +111627,7 @@ loc_457669:
 	ret
 
 loc_457670:
-	mov eax, dword [dword_511F40]
+	mov eax, dword [collisionFirstCar]
 	mov edx, [eax+108h]
 	mov eax, [eax+0C4h]
 	imul edx
@@ -111352,7 +111636,7 @@ loc_457670:
 	adc eax, edx
 	mov edi, eax
 	imul edi, ecx
-	mov eax, dword [dword_511F40]
+	mov eax, dword [collisionFirstCar]
 	add edi, [eax+9Ch]
 	mov edx, [eax+10Ch]
 	mov eax, [eax+0D0h]
@@ -111362,7 +111646,7 @@ loc_457670:
 	adc eax, edx
 	imul eax, esi
 	add edi, eax
-	mov eax, dword [dword_511F40]
+	mov eax, dword [collisionFirstCar]
 	mov edx, [eax+110h]
 	mov eax, [eax+0DCh]
 	imul edx
@@ -111371,9 +111655,9 @@ loc_457670:
 	adc eax, edx
 	imul eax, ebx
 	add edi, eax
-	mov eax, dword [dword_511F44]
+	mov eax, dword [contactPointAddress]
 	mov [eax], edi
-	mov eax, dword [dword_511F40]
+	mov eax, dword [collisionFirstCar]
 	mov edx, [eax+108h]
 	mov eax, [eax+0C8h]
 	imul edx
@@ -111382,7 +111666,7 @@ loc_457670:
 	adc eax, edx
 	mov edi, eax
 	imul edi, ecx
-	mov eax, dword [dword_511F40]
+	mov eax, dword [collisionFirstCar]
 	mov ebp, [eax+0A0h]
 	mov edx, [eax+10Ch]
 	mov eax, [eax+0D4h]
@@ -111393,7 +111677,7 @@ loc_457670:
 	imul eax, esi
 	add edi, ebp
 	add edi, eax
-	mov eax, dword [dword_511F40]
+	mov eax, dword [collisionFirstCar]
 	mov edx, [eax+110h]
 	mov eax, [eax+0E0h]
 	imul edx
@@ -111401,10 +111685,10 @@ loc_457670:
 	shr eax, 10h
 	adc eax, edx
 	imul eax, ebx
-	mov edx, dword [dword_511F44]
+	mov edx, dword [contactPointAddress]
 	add eax, edi
 	mov [edx+4], eax
-	mov eax, dword [dword_511F40]
+	mov eax, dword [collisionFirstCar]
 	mov edx, [eax+108h]
 	mov eax, [eax+0CCh]
 	imul edx
@@ -111412,7 +111696,7 @@ loc_457670:
 	shr eax, 10h
 	adc eax, edx
 	imul ecx, eax
-	mov eax, dword [dword_511F40]
+	mov eax, dword [collisionFirstCar]
 	add ecx, [eax+0A4h]
 	mov edx, [eax+10Ch]
 	mov eax, [eax+0D8h]
@@ -111422,7 +111706,7 @@ loc_457670:
 	adc eax, edx
 	imul eax, esi
 	add ecx, eax
-	mov eax, dword [dword_511F40]
+	mov eax, dword [collisionFirstCar]
 	mov edx, [eax+110h]
 	mov eax, [eax+0E4h]
 	imul edx
@@ -111431,7 +111715,7 @@ loc_457670:
 	adc eax, edx
 	imul eax, ebx
 	add ecx, eax
-	mov eax, dword [dword_511F44]
+	mov eax, dword [contactPointAddress]
 	mov [eax+8], ecx
 	mov eax, 1
 	pop ebp
@@ -111439,67 +111723,68 @@ loc_457670:
 	pop esi
 	pop ecx
 	ret
-;sub_457590 endp
+;isFirstCarCornerInside endp
 
-sub_4577D0: ;SUBROUTINE
+;Tests whether a corner of the box of the second car of findBoxContact is inside the box of the first and stores its place as the contact point. eax, edx, ebx = -1 or 1: side, height and length of the corner, returns 1 when it is inside
+isSecondCarCornerInside: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
 	push ebp
 	mov ecx, eax
 	mov esi, edx
-	mov eax, dword [dword_511ECC]
+	mov eax, dword [secondHalfWidthSide]
 	imul eax, ecx
-	mov edx, dword [dword_511ED0]
+	mov edx, dword [secondHalfHeightSide]
 	imul edx, esi
 	add edx, eax
-	mov eax, dword [dword_511ED4]
+	mov eax, dword [secondHalfLengthSide]
 	imul eax, ebx
 	add eax, edx
-	mov edx, dword [dword_511EB4]
+	mov edx, dword [carDistanceFirstSide]
 	add eax, edx
-	mov edx, dword [dword_511ED8]
+	mov edx, dword [secondHalfWidthUp]
 	imul edx, ecx
-	mov dword [dword_511F50], eax
-	mov eax, dword [dword_511EDC]
+	mov dword [testedPointSide], eax
+	mov eax, dword [secondHalfHeightUp]
 	imul eax, esi
 	add edx, eax
-	mov eax, dword [dword_511EE0]
+	mov eax, dword [secondHalfLengthUp]
 	imul eax, ebx
 	add eax, edx
-	mov edx, dword [dword_511EB8]
+	mov edx, dword [carDistanceFirstUp]
 	add eax, edx
-	mov edx, dword [dword_511EE4]
+	mov edx, dword [secondHalfWidthForward]
 	imul edx, ecx
-	mov dword [dword_511F48], eax
-	mov eax, dword [dword_511EE8]
+	mov dword [testedPointUp], eax
+	mov eax, dword [secondHalfHeightForward]
 	imul eax, esi
 	add edx, eax
-	mov eax, dword [dword_511EEC]
+	mov eax, dword [secondHalfLengthForward]
 	imul eax, ebx
 	add edx, eax
-	mov eax, dword [dword_511EBC]
+	mov eax, dword [carDistanceFirstForward]
 	add edx, eax
-	mov eax, dword [dword_511F40]
+	mov eax, dword [collisionFirstCar]
 	mov edi, [eax+110h]
-	mov dword [dword_511F4C], edx
+	mov dword [testedPointForward], edx
 	cmp edx, edi
 	jg loc_4578A9
 	mov edx, edi
-	mov ebp, dword [dword_511F4C]
+	mov ebp, dword [testedPointForward]
 	neg edx
 	cmp edx, ebp
 	jg loc_4578A9
-	mov edx, dword [dword_511F50]
+	mov edx, dword [testedPointSide]
 	mov edi, [eax+108h]
 	cmp edx, edi
 	jg loc_4578A9
 	mov edx, edi
-	mov ebp, dword [dword_511F50]
+	mov ebp, dword [testedPointSide]
 	neg edx
 	cmp edx, ebp
 	jg loc_4578A9
-	mov edx, dword [dword_511F48]
+	mov edx, dword [testedPointUp]
 	mov edi, [eax+10Ch]
 	cmp edx, edi
 	jg loc_4578A9
@@ -111517,7 +111802,7 @@ loc_4578A9:
 	ret
 
 loc_4578B0:
-	mov eax, dword [dword_511F3C]
+	mov eax, dword [collisionSecondCar]
 	mov edx, [eax+108h]
 	mov eax, [eax+0C4h]
 	imul edx
@@ -111526,7 +111811,7 @@ loc_4578B0:
 	adc eax, edx
 	mov edi, eax
 	imul edi, ecx
-	mov eax, dword [dword_511F3C]
+	mov eax, dword [collisionSecondCar]
 	add edi, [eax+9Ch]
 	mov edx, [eax+10Ch]
 	mov eax, [eax+0D0h]
@@ -111536,7 +111821,7 @@ loc_4578B0:
 	adc eax, edx
 	imul eax, esi
 	add edi, eax
-	mov eax, dword [dword_511F3C]
+	mov eax, dword [collisionSecondCar]
 	mov edx, [eax+110h]
 	mov eax, [eax+0DCh]
 	imul edx
@@ -111545,9 +111830,9 @@ loc_4578B0:
 	adc eax, edx
 	imul eax, ebx
 	add edi, eax
-	mov eax, dword [dword_511F44]
+	mov eax, dword [contactPointAddress]
 	mov [eax], edi
-	mov eax, dword [dword_511F3C]
+	mov eax, dword [collisionSecondCar]
 	mov edx, [eax+108h]
 	mov eax, [eax+0C8h]
 	imul edx
@@ -111556,7 +111841,7 @@ loc_4578B0:
 	adc eax, edx
 	mov edi, eax
 	imul edi, ecx
-	mov eax, dword [dword_511F3C]
+	mov eax, dword [collisionSecondCar]
 	mov ebp, [eax+0A0h]
 	mov edx, [eax+10Ch]
 	mov eax, [eax+0D4h]
@@ -111567,7 +111852,7 @@ loc_4578B0:
 	imul eax, esi
 	add edi, ebp
 	add edi, eax
-	mov eax, dword [dword_511F3C]
+	mov eax, dword [collisionSecondCar]
 	mov edx, [eax+110h]
 	mov eax, [eax+0E0h]
 	imul edx
@@ -111575,10 +111860,10 @@ loc_4578B0:
 	shr eax, 10h
 	adc eax, edx
 	imul eax, ebx
-	mov edx, dword [dword_511F44]
+	mov edx, dword [contactPointAddress]
 	add eax, edi
 	mov [edx+4], eax
-	mov eax, dword [dword_511F3C]
+	mov eax, dword [collisionSecondCar]
 	mov edx, [eax+108h]
 	mov eax, [eax+0CCh]
 	imul edx
@@ -111586,7 +111871,7 @@ loc_4578B0:
 	shr eax, 10h
 	adc eax, edx
 	imul ecx, eax
-	mov eax, dword [dword_511F3C]
+	mov eax, dword [collisionSecondCar]
 	add ecx, [eax+0A4h]
 	mov edx, [eax+10Ch]
 	mov eax, [eax+0D8h]
@@ -111596,7 +111881,7 @@ loc_4578B0:
 	adc eax, edx
 	imul eax, esi
 	add ecx, eax
-	mov eax, dword [dword_511F3C]
+	mov eax, dword [collisionSecondCar]
 	mov edx, [eax+110h]
 	mov eax, [eax+0E4h]
 	imul edx
@@ -111605,7 +111890,7 @@ loc_4578B0:
 	adc eax, edx
 	imul eax, ebx
 	add ecx, eax
-	mov eax, dword [dword_511F44]
+	mov eax, dword [contactPointAddress]
 	mov [eax+8], ecx
 	mov eax, 1
 	pop ebp
@@ -111613,9 +111898,10 @@ loc_4578B0:
 	pop esi
 	pop ecx
 	ret
-;sub_4577D0 endp
+;isSecondCarCornerInside endp
 
-sub_457A10: ;SUBROUTINE
+;Tests whether the middle of a face of the box of the first car of findBoxContact is inside the box of the second and stores it as the contact point, the direction into the first car as the normal. eax, edx, ebx = -1 or 1 for the side, the height or the length, the others 0, returns 1 when it is inside
+isFirstCarFaceInside: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -111623,58 +111909,58 @@ sub_457A10: ;SUBROUTINE
 	sub esp, 4
 	mov ecx, eax
 	mov esi, edx
-	mov eax, dword [dword_511EF4]
+	mov eax, dword [firstHalfWidthSide]
 	imul eax, ecx
-	mov edx, dword [dword_511F00]
+	mov edx, dword [firstHalfHeightSide]
 	imul edx, esi
 	add edx, eax
-	mov eax, dword [dword_511F0C]
+	mov eax, dword [firstHalfLengthSide]
 	imul eax, ebx
 	add edx, eax
-	mov eax, dword [dword_511EC0]
+	mov eax, dword [carDistanceSecondSide]
 	sub edx, eax
-	mov eax, dword [dword_511F04]
+	mov eax, dword [firstHalfHeightUp]
 	imul eax, esi
-	mov dword [dword_511F50], edx
-	mov edx, dword [dword_511EF8]
+	mov dword [testedPointSide], edx
+	mov edx, dword [firstHalfWidthUp]
 	imul edx, ecx
 	add eax, edx
-	mov edx, dword [dword_511F10]
+	mov edx, dword [firstHalfLengthUp]
 	imul edx, ebx
 	add eax, edx
-	mov edx, dword [dword_511EC4]
+	mov edx, dword [carDistanceSecondUp]
 	sub eax, edx
-	mov edx, dword [dword_511F08]
+	mov edx, dword [firstHalfHeightForward]
 	imul edx, esi
-	mov dword [dword_511F48], eax
-	mov eax, dword [dword_511EFC]
+	mov dword [testedPointUp], eax
+	mov eax, dword [firstHalfWidthForward]
 	imul eax, ecx
 	add edx, eax
-	mov eax, dword [dword_511F14]
+	mov eax, dword [firstHalfLengthForward]
 	imul eax, ebx
 	add edx, eax
-	mov eax, dword [dword_511EC8]
+	mov eax, dword [carDistanceSecondForward]
 	sub edx, eax
-	mov eax, dword [dword_511F3C]
+	mov eax, dword [collisionSecondCar]
 	mov edi, [eax+110h]
-	mov dword [dword_511F4C], edx
+	mov dword [testedPointForward], edx
 	cmp edx, edi
 	jg loc_457AED
 	mov edx, edi
-	mov ebp, dword [dword_511F4C]
+	mov ebp, dword [testedPointForward]
 	neg edx
 	cmp edx, ebp
 	jg loc_457AED
-	mov edx, dword [dword_511F50]
+	mov edx, dword [testedPointSide]
 	mov edi, [eax+108h]
 	cmp edx, edi
 	jg loc_457AED
 	mov edx, edi
-	mov ebp, dword [dword_511F50]
+	mov ebp, dword [testedPointSide]
 	neg edx
 	cmp edx, ebp
 	jg loc_457AED
-	mov edx, dword [dword_511F48]
+	mov edx, dword [testedPointUp]
 	mov edi, [eax+10Ch]
 	cmp edx, edi
 	jg loc_457AED
@@ -111693,7 +111979,7 @@ loc_457AED:
 	ret
 
 loc_457AF7:
-	mov eax, dword [dword_511F40]
+	mov eax, dword [collisionFirstCar]
 	mov edi, [eax+0C4h]
 	imul edi, ecx
 	mov edx, [eax+0D0h]
@@ -111702,7 +111988,7 @@ loc_457AF7:
 	mov edi, [eax+0DCh]
 	imul edi, ebx
 	add edi, edx
-	mov edx, dword [dword_511EF0]
+	mov edx, dword [contactNormalAddress]
 	neg edi
 	mov [edx], edi
 	mov edi, [eax+0C8h]
@@ -111736,7 +112022,7 @@ loc_457AF7:
 	adc eax, edx
 	mov edi, eax
 	imul edi, ecx
-	mov eax, dword [dword_511F40]
+	mov eax, dword [collisionFirstCar]
 	add edi, [eax+9Ch]
 	mov edx, [eax+10Ch]
 	mov eax, [eax+0D0h]
@@ -111746,7 +112032,7 @@ loc_457AF7:
 	adc eax, edx
 	imul eax, esi
 	add edi, eax
-	mov eax, dword [dword_511F40]
+	mov eax, dword [collisionFirstCar]
 	mov edx, [eax+110h]
 	mov eax, [eax+0DCh]
 	imul edx
@@ -111754,10 +112040,10 @@ loc_457AF7:
 	shr eax, 10h
 	adc eax, edx
 	imul eax, ebx
-	mov edx, dword [dword_511F44]
+	mov edx, dword [contactPointAddress]
 	add eax, edi
 	mov [edx], eax
-	mov eax, dword [dword_511F40]
+	mov eax, dword [collisionFirstCar]
 	mov edx, [eax+108h]
 	mov eax, [eax+0C8h]
 	mov edi, ecx
@@ -111766,7 +112052,7 @@ loc_457AF7:
 	shr eax, 10h
 	adc eax, edx
 	imul edi, eax
-	mov eax, dword [dword_511F40]
+	mov eax, dword [collisionFirstCar]
 	mov ebp, [eax+0A0h]
 	mov edx, [eax+10Ch]
 	mov eax, [eax+0D4h]
@@ -111777,7 +112063,7 @@ loc_457AF7:
 	imul eax, esi
 	add edi, ebp
 	add edi, eax
-	mov eax, dword [dword_511F40]
+	mov eax, dword [collisionFirstCar]
 	mov edx, [eax+110h]
 	mov eax, [eax+0E0h]
 	imul edx
@@ -111786,9 +112072,9 @@ loc_457AF7:
 	adc eax, edx
 	imul eax, ebx
 	lea edx, [edi+eax]
-	mov eax, dword [dword_511F44]
+	mov eax, dword [contactPointAddress]
 	mov [eax+4], edx
-	mov eax, dword [dword_511F40]
+	mov eax, dword [collisionFirstCar]
 	mov edx, [eax+108h]
 	mov eax, [eax+0CCh]
 	imul edx
@@ -111796,7 +112082,7 @@ loc_457AF7:
 	shr eax, 10h
 	adc eax, edx
 	imul ecx, eax
-	mov eax, dword [dword_511F40]
+	mov eax, dword [collisionFirstCar]
 	add ecx, [eax+0A4h]
 	mov edx, [eax+10Ch]
 	mov eax, [eax+0D8h]
@@ -111806,7 +112092,7 @@ loc_457AF7:
 	adc eax, edx
 	imul eax, esi
 	add ecx, eax
-	mov eax, dword [dword_511F40]
+	mov eax, dword [collisionFirstCar]
 	mov edx, [eax+110h]
 	mov eax, [eax+0E4h]
 	imul edx
@@ -111814,7 +112100,7 @@ loc_457AF7:
 	shr eax, 10h
 	adc eax, edx
 	imul eax, ebx
-	mov edx, dword [dword_511F44]
+	mov edx, dword [contactPointAddress]
 	add eax, ecx
 	mov [edx+8], eax
 	mov eax, 1
@@ -111824,9 +112110,10 @@ loc_457AF7:
 	pop esi
 	pop ecx
 	ret
-;sub_457A10 endp
+;isFirstCarFaceInside endp
 
-sub_457CD0: ;SUBROUTINE
+;Tests whether the middle of a face of the box of the second car of findBoxContact is inside the box of the first and stores it as the contact point, the direction out of the second car as the normal. eax, edx, ebx = -1 or 1 for the side, the height or the length, the others 0, returns 1 when it is inside
+isSecondCarFaceInside: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -111834,58 +112121,58 @@ sub_457CD0: ;SUBROUTINE
 	sub esp, 4
 	mov ecx, eax
 	mov esi, edx
-	mov eax, dword [dword_511ECC]
+	mov eax, dword [secondHalfWidthSide]
 	imul eax, ecx
-	mov edx, dword [dword_511ED0]
+	mov edx, dword [secondHalfHeightSide]
 	imul edx, esi
 	add edx, eax
-	mov eax, dword [dword_511ED4]
+	mov eax, dword [secondHalfLengthSide]
 	imul eax, ebx
 	add edx, eax
-	mov eax, dword [dword_511EB4]
+	mov eax, dword [carDistanceFirstSide]
 	add edx, eax
-	mov eax, dword [dword_511EDC]
+	mov eax, dword [secondHalfHeightUp]
 	imul eax, esi
-	mov dword [dword_511F50], edx
-	mov edx, dword [dword_511ED8]
+	mov dword [testedPointSide], edx
+	mov edx, dword [secondHalfWidthUp]
 	imul edx, ecx
 	add eax, edx
-	mov edx, dword [dword_511EE0]
+	mov edx, dword [secondHalfLengthUp]
 	imul edx, ebx
 	add edx, eax
-	mov eax, dword [dword_511EB8]
+	mov eax, dword [carDistanceFirstUp]
 	add edx, eax
-	mov eax, dword [dword_511EE8]
+	mov eax, dword [secondHalfHeightForward]
 	imul eax, esi
-	mov dword [dword_511F48], edx
-	mov edx, dword [dword_511EE4]
+	mov dword [testedPointUp], edx
+	mov edx, dword [secondHalfWidthForward]
 	imul edx, ecx
 	add eax, edx
-	mov edx, dword [dword_511EEC]
+	mov edx, dword [secondHalfLengthForward]
 	imul edx, ebx
 	add edx, eax
-	mov eax, dword [dword_511EBC]
+	mov eax, dword [carDistanceFirstForward]
 	add edx, eax
-	mov eax, dword [dword_511F40]
+	mov eax, dword [collisionFirstCar]
 	mov edi, [eax+110h]
-	mov dword [dword_511F4C], edx
+	mov dword [testedPointForward], edx
 	cmp edx, edi
 	jg loc_457DAE
 	mov edx, edi
-	mov ebp, dword [dword_511F4C]
+	mov ebp, dword [testedPointForward]
 	neg edx
 	cmp edx, ebp
 	jg loc_457DAE
-	mov edx, dword [dword_511F50]
+	mov edx, dword [testedPointSide]
 	mov edi, [eax+108h]
 	cmp edx, edi
 	jg loc_457DAE
 	mov edx, edi
-	mov ebp, dword [dword_511F50]
+	mov ebp, dword [testedPointSide]
 	neg edx
 	cmp edx, ebp
 	jg loc_457DAE
-	mov edx, dword [dword_511F48]
+	mov edx, dword [testedPointUp]
 	mov edi, [eax+10Ch]
 	cmp edx, edi
 	jg loc_457DAE
@@ -111904,7 +112191,7 @@ loc_457DAE:
 	ret
 
 loc_457DB8:
-	mov eax, dword [dword_511F3C]
+	mov eax, dword [collisionSecondCar]
 	mov edx, [eax+0C4h]
 	imul edx, ecx
 	mov edi, [eax+0D0h]
@@ -111913,7 +112200,7 @@ loc_457DB8:
 	mov edx, [eax+0DCh]
 	imul edx, ebx
 	add edi, edx
-	mov edx, dword [dword_511EF0]
+	mov edx, dword [contactNormalAddress]
 	mov [edx], edi
 	mov edi, [eax+0C8h]
 	imul edi, ecx
@@ -111944,7 +112231,7 @@ loc_457DB8:
 	adc eax, edx
 	mov edi, eax
 	imul edi, ecx
-	mov eax, dword [dword_511F3C]
+	mov eax, dword [collisionSecondCar]
 	add edi, [eax+9Ch]
 	mov edx, [eax+10Ch]
 	mov eax, [eax+0D0h]
@@ -111954,7 +112241,7 @@ loc_457DB8:
 	adc eax, edx
 	imul eax, esi
 	add edi, eax
-	mov eax, dword [dword_511F3C]
+	mov eax, dword [collisionSecondCar]
 	mov edx, [eax+110h]
 	mov eax, [eax+0DCh]
 	imul edx
@@ -111962,10 +112249,10 @@ loc_457DB8:
 	shr eax, 10h
 	adc eax, edx
 	imul eax, ebx
-	mov edx, dword [dword_511F44]
+	mov edx, dword [contactPointAddress]
 	add eax, edi
 	mov [edx], eax
-	mov eax, dword [dword_511F3C]
+	mov eax, dword [collisionSecondCar]
 	mov edx, [eax+108h]
 	mov eax, [eax+0C8h]
 	imul edx
@@ -111974,7 +112261,7 @@ loc_457DB8:
 	adc eax, edx
 	mov edx, ecx
 	imul edx, eax
-	mov eax, dword [dword_511F3C]
+	mov eax, dword [collisionSecondCar]
 	mov edi, [eax+0A0h]
 	add edi, edx
 	mov edx, [eax+10Ch]
@@ -111985,7 +112272,7 @@ loc_457DB8:
 	adc eax, edx
 	imul eax, esi
 	add edi, eax
-	mov eax, dword [dword_511F3C]
+	mov eax, dword [collisionSecondCar]
 	mov edx, [eax+110h]
 	mov eax, [eax+0E0h]
 	imul edx
@@ -111993,10 +112280,10 @@ loc_457DB8:
 	shr eax, 10h
 	adc eax, edx
 	imul eax, ebx
-	mov edx, dword [dword_511F44]
+	mov edx, dword [contactPointAddress]
 	add eax, edi
 	mov [edx+4], eax
-	mov eax, dword [dword_511F3C]
+	mov eax, dword [collisionSecondCar]
 	mov edx, [eax+108h]
 	mov eax, [eax+0CCh]
 	imul edx
@@ -112004,7 +112291,7 @@ loc_457DB8:
 	shr eax, 10h
 	adc eax, edx
 	imul ecx, eax
-	mov eax, dword [dword_511F3C]
+	mov eax, dword [collisionSecondCar]
 	mov edi, [eax+0A4h]
 	mov edx, [eax+10Ch]
 	mov eax, [eax+0D8h]
@@ -112015,7 +112302,7 @@ loc_457DB8:
 	imul eax, esi
 	add ecx, edi
 	add ecx, eax
-	mov eax, dword [dword_511F3C]
+	mov eax, dword [collisionSecondCar]
 	mov edx, [eax+110h]
 	mov eax, [eax+0E4h]
 	imul edx
@@ -112024,7 +112311,7 @@ loc_457DB8:
 	adc eax, edx
 	imul eax, ebx
 	lea edx, [ecx+eax]
-	mov eax, dword [dword_511F44]
+	mov eax, dword [contactPointAddress]
 	mov [eax+8], edx
 	mov eax, 1
 	add esp, 4
@@ -112033,7 +112320,7 @@ loc_457DB8:
 	pop esi
 	pop ecx
 	ret
-;sub_457CD0 endp
+;isSecondCarFaceInside endp
 
 off_457F90: dd loc_45813B
 	dd loc_45814C ; jump table for switch statement
@@ -112513,7 +112800,8 @@ loc_45841B:
 	ret 8
 ;convertRgbToHsv endp
 
-sub_458430: ;SUBROUTINE
+;Gives the green entries of a palette (red and blue below 56h, green from 80h on) the colour of a car. edx = number of the car colour, ebx = palette, 3 bytes each, ecx = number of entries, eax is not used
+recolorGreenPaint: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -112522,13 +112810,13 @@ sub_458430: ;SUBROUTINE
 	mov esi, ebx
 	mov ebp, ecx
 	mov eax, edx
-	mov byte byte_511F64[eax], 1
+	mov byte usedCarColors[eax], 1
 	lea edx, [esp+24h]
 	lea ecx, [esp+20h]
 	push edx
 	lea ebx, [esp+20h]
 	lea edx, [esp+1Ch]
-	call sub_458670
+	call getCarColorHsv
 	lea eax, [esp+14h]
 	lea ecx, [esp+0Ch]
 	mov ebx, [esp+20h]
@@ -112563,7 +112851,7 @@ loc_458483:
 	mov edx, [esp+24h]
 	mov eax, esp
 	mov ecx, esi
-	call sub_4584E0
+	call recolorGreenPixel
 
 loc_4584C4:
 	inc edi
@@ -112577,9 +112865,10 @@ loc_4584CC:
 	pop edi
 	pop esi
 	ret
-;sub_458430 endp
+;recolorGreenPaint endp
 
-sub_4584E0: ;SUBROUTINE
+;Turns a shade of green into the same shade of another colour: black for green 80h, the colour itself at 80h + edx, up to 4 times as bright at 0FFh. When the source has both red and blue, 1.5 times these and half the green above 80h are added. eax = source (red, green, blue, 4 bytes each), edx = threshold, ebx = colour (4 bytes each), ecx = result (3 bytes)
+recolorGreenPixel: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -112722,7 +113011,7 @@ loc_458610:
 loc_458640:
 	mov [esp+0Ch], eax
 	jmp loc_458546
-;sub_4584E0 endp
+;recolorGreenPixel endp
 
 sub_458650: ;SUBROUTINE
 	push edx
@@ -112743,23 +113032,25 @@ loc_45865D:
 	ret
 ;sub_458650 endp
 
-sub_458670: ;SUBROUTINE
+;Reads a car colour from the table. eax = number of the colour, edx, ebx, ecx = where to put hue, saturation and value, stack = where to put the threshold for recolorGreenPixel
+getCarColorHsv: ;SUBROUTINE
 	push esi
 	shl eax, 4
-	mov esi, dword dword_4D62C8[eax]
+	mov esi, dword carColorHues[eax]
 	mov [edx], esi
-	mov edx, dword dword_4D62CC[eax]
+	mov edx, dword carColorSaturations[eax]
 	mov [ebx], edx
-	mov edx, dword dword_4D62D0[eax]
+	mov edx, dword carColorValues[eax]
 	mov [ecx], edx
 	mov edx, [esp+8]
-	mov eax, dword dword_4D62D4[eax]
+	mov eax, dword carColorThresholds[eax]
 	mov [edx], eax
 	pop esi
 	ret 4
-;sub_458670 endp
+;getCarColorHsv endp
 
-sub_4586A0: ;SUBROUTINE
+;Sets the 59h marks of the car colours that recolorGreenPaint has used to 0
+clearUsedCarColors: ;SUBROUTINE
 	push edx
 	xor eax, eax
 
@@ -112771,14 +113062,15 @@ loc_4586A3:
 	jl loc_4586A3
 	pop edx
 	ret
-;sub_4586A0 endp
+;clearUsedCarColors endp
 
-sub_4586C0: ;SUBROUTINE
+;Address of a block of a collection (.col) file in memory. eax = the file without its first 10h bytes, edx = number of the block
+getCollectionBlock: ;SUBROUTINE
 	push ecx
 	push esi
 	mov ecx, eax
 	mov esi, edx
-	cmp esi, dword [dword_511FCC]
+	cmp esi, dword [collectionBlockCount]
 	jnb loc_4586D6
 	mov eax, [ecx+esi*4]
 	add eax, ecx
@@ -112792,33 +113084,35 @@ loc_4586D6:
 	pop esi
 	pop ecx
 	ret
-;sub_4586C0 endp
+;getCollectionBlock endp
 
-sub_458700: ;SUBROUTINE
-	cmp eax, dword [dword_511FD0]
+;Returns the number of blocks of the collection file opened last, from its header. eax = file handle, has no effect
+getCollectionBlockCount: ;SUBROUTINE
+	cmp eax, dword [collectionFile]
 	jnz loc_45870E
-	mov eax, dword [dword_511FCC]
+	mov eax, dword [collectionBlockCount]
 	ret
 
 loc_45870E:
-	mov eax, dword [dword_511FCC]
+	mov eax, dword [collectionBlockCount]
 	ret
-;sub_458700 endp
+;getCollectionBlockCount endp
 
-sub_458730: ;SUBROUTINE
+;Reads all of a collection file behind its header of 10h bytes. eax = file handle, edx = destination, returns 1
+readCollectionFile: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
 	mov ecx, eax
 	mov esi, edx
-	cmp eax, dword [dword_511FD0]
+	cmp eax, dword [collectionFile]
 	jnz loc_45873F
 
 loc_45873F:
 	mov edx, 10h
 	mov eax, ecx
 	call sub_487968
-	mov ebx, dword [dword_511FC8]
+	mov ebx, dword [collectionFileSize]
 	mov edx, esi
 	mov eax, ecx
 	sub ebx, 10h
@@ -112828,28 +113122,30 @@ loc_45873F:
 	pop ecx
 	pop ebx
 	ret
-;sub_458730 endp
+;readCollectionFile endp
 
-sub_458780: ;SUBROUTINE
-	cmp eax, dword [dword_511FD0]
+;Returns the size of the collection file opened last, from its header. eax = file handle, has no effect
+getCollectionFileSize: ;SUBROUTINE
+	cmp eax, dword [collectionFile]
 	jnz loc_45878E
-	mov eax, dword [dword_511FC8]
+	mov eax, dword [collectionFileSize]
 	ret
 
 loc_45878E:
-	mov eax, dword [dword_511FC8]
+	mov eax, dword [collectionFileSize]
 	ret
-;sub_458780 endp
+;getCollectionFileSize endp
 
-sub_4587B0: ;SUBROUTINE
+;Closes a collection file. eax = file handle
+closeCollectionFile: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
-	cmp eax, dword [dword_511FD0]
+	cmp eax, dword [collectionFile]
 	jnz loc_4587CC
 	mov eax, ecx
 	xor ecx, ecx
 	call closeFile
-	mov dword [dword_511FD0], ecx
+	mov dword [collectionFile], ecx
 	pop ecx
 	ret
 
@@ -112857,35 +113153,36 @@ loc_4587CC:
 	mov eax, ecx
 	xor ecx, ecx
 	call closeFile
-	mov dword [dword_511FD0], ecx
+	mov dword [collectionFile], ecx
 	pop ecx
 	ret
-;sub_4587B0 endp
+;closeCollectionFile endp
 
-sub_458800: ;SUBROUTINE
+;Opens a collection file and reads its header, which must begin with COLL and have the version 0Bh. A file still open is closed first. eax = name, returns the file handle or 0
+openCollectionFile: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	push esi
 	sub esp, 8
 	mov esi, eax
-	cmp dword [dword_511FD0], 0
+	cmp dword [collectionFile], 0
 	jz loc_458829
 	push aCol_opencolfil ; "Col_OpenColFile: ERROR: collection file"...
 	call printDebugText
 	add esp, 4
-	mov eax, dword [dword_511FD0]
-	call sub_4587B0
+	mov eax, dword [collectionFile]
+	call closeCollectionFile
 
 loc_458829:
 	lea ecx, [esp+4]
 	mov ebx, esp
-	mov edx, dword_511FD0
+	mov edx, collectionFile
 	mov eax, esi
 	call sub_4877B4
 	mov ebx, 10h
-	mov edx, dword_511FC0
-	mov eax, dword [dword_511FD0]
+	mov edx, collectionHeader
+	mov eax, dword [collectionFile]
 	call readFromFile
 	test eax, eax
 	jnz loc_45887D
@@ -112895,10 +113192,10 @@ loc_458829:
 	add esp, 8
 
 loc_458861:
-	mov eax, dword [dword_511FD0]
+	mov eax, dword [collectionFile]
 	xor ebx, ebx
 	call closeFile
-	mov dword [dword_511FD0], ebx
+	mov dword [collectionFile], ebx
 	xor eax, eax
 	add esp, 8
 	pop esi
@@ -112910,13 +113207,13 @@ loc_458861:
 loc_45887D:
 	mov ebx, 4
 	mov edx, aColl ; "COLL"
-	mov eax, dword_511FC0
+	mov eax, collectionHeader
 	call strncmp_
 	test eax, eax
 	jnz loc_4588AB
-	cmp dword [dword_511FC4], 0Bh
+	cmp dword [collectionVersion], 0Bh
 	jnz loc_4588BA
-	mov eax, dword [dword_511FD0]
+	mov eax, dword [collectionFile]
 	add esp, 8
 	pop esi
 	pop edx
@@ -112935,7 +113232,7 @@ loc_4588BA:
 	call printDebugText
 	add esp, 4
 	jmp loc_458861
-;sub_458800 endp
+;openCollectionFile endp
 
 ;Reads the input of a player's car for this step into the controls of the car (+2D4h to +2E0h), button bit 40h puts the car back on the road. With computer cars in the race it also runs updateLaneAndTargetSpeed and chooseComputerCarLane for it. eax = car
 updatePlayerControls: ;SUBROUTINE
@@ -113059,7 +113356,7 @@ buildHud: ;SUBROUTINE
 	sub esp, 10h
 	mov edx, esi
 	mov esi, esp
-	call sub_477620
+	call makeEmptyHudList
 	lea esi, [esp+8]
 	call buildHudMessage
 	mov ecx, [esp+0Ch]
@@ -113125,7 +113422,7 @@ loc_458A93:
 
 loc_458ACA:
 	lea esi, [esp+8]
-	call sub_47ADA0
+	call makeEmptySplitHudList
 	mov eax, [esp+0Ch]
 	push eax
 	mov ecx, [esp+0Ch]
@@ -113257,11 +113554,11 @@ loc_458C16:
 	mov eax, esp
 	mov edx, dword [hudLapTime]
 	lea esi, [esp+100h]
-	call sub_459050
+	call formatRaceTime
 	xor ebx, ebx
 	mov eax, esp
 	mov edx, ecx
-	call sub_47B2F0
+	call buildHudNumber
 	mov esi, [esp+104h]
 	push esi
 	mov eax, [esp+104h]
@@ -113298,7 +113595,7 @@ loc_458C16:
 	mov edx, ecx
 
 loc_458CD7:
-	call sub_47B2F0
+	call buildHudNumber
 	mov ebx, [esp+104h]
 	push ebx
 	mov esi, [esp+104h]
@@ -113338,7 +113635,7 @@ loc_458CD7:
 	call sprintf_
 	lea eax, [esp+10h]
 	add esp, 10h
-	call sub_47B2F0
+	call buildHudNumber
 	mov eax, [esp+104h]
 	push eax
 	mov edx, [esp+104h]
@@ -113360,7 +113657,7 @@ loc_458CD7:
 	call sprintf_
 	lea eax, [esp+0Ch]
 	add esp, 0Ch
-	call sub_47B2F0
+	call buildHudNumber
 	mov edx, [esp+104h]
 	push edx
 	mov ebx, [esp+104h]
@@ -113392,7 +113689,7 @@ loc_458CD7:
 	mov eax, esp
 	lea esi, [esp+100h]
 	mov edx, ecx
-	call sub_47B2F0
+	call buildHudNumber
 	mov edx, [esp+104h]
 	push edx
 	mov ebx, [esp+104h]
@@ -113407,7 +113704,7 @@ loc_458CD7:
 	mov ebx, dword [hudMaxRpm]
 	mov edx, dword [hudRpm]
 	mov eax, ecx
-	call sub_47A418
+	call buildTachometer
 	mov edx, [esp+10Ch]
 	push edx
 	mov ebx, [esp+10Ch]
@@ -113444,10 +113741,10 @@ loc_458F2A:
 	mov ebx, 0Bh
 	mov edx, dword [hudBestLapTime]
 	lea esi, [esp+100h]
-	call sub_459050
+	call formatRaceTime
 	mov eax, esp
 	mov edx, ecx
-	call sub_47B2F0
+	call buildHudNumber
 	mov esi, [esp+104h]
 	push esi
 	mov eax, [esp+104h]
@@ -113524,7 +113821,8 @@ loc_45902E:
 	ret
 ;buildInstruments endp
 
-sub_459050: ;SUBROUTINE
+;Writes a time as minutes, seconds and hundredths in the way of the language. eax = destination, edx = time in physics steps (1/64 s), the sign is dropped
+formatRaceTime: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -113582,7 +113880,7 @@ loc_459074:
 	push ecx
 	mov eax, dword [languageNumber]
 	push edi
-	mov edx, dword off_4D69E0[eax*4]
+	mov edx, dword raceTimeFormats[eax*4]
 	push edx
 	push esi
 	call sprintf_
@@ -113601,7 +113899,7 @@ loc_4590EA:
 loc_4590F1:
 	neg ebx
 	jmp loc_459074
-;sub_459050 endp
+;formatRaceTime endp
 
 ;eax = player: works out the values the HUD shows
 updateHudValues: ;SUBROUTINE
@@ -113675,10 +113973,10 @@ loc_4591EF:
 	mov dword [hudRivalCar], eax
 
 loc_4591F9:
-	mov ebx, dword_512040
+	mov ebx, hudTopSpeed
 	mov edx, hudMaxRpm
 	mov eax, esi
-	call sub_452F30
+	call getMaxRpmAndTopSpeed
 	push dword_512068
 	push dword_512064
 	mov ecx, hudSpeed
@@ -113694,13 +113992,13 @@ loc_4591F9:
 
 loc_45923F:
 	mov dword [hudSpeed], eax
-	mov eax, dword [dword_512040]
+	mov eax, dword [hudTopSpeed]
 	mov edx, eax
 	sar edx, 1Fh
 	shl edx, 10h
 	sbb eax, edx
 	sar eax, 10h
-	mov dword [dword_512040], eax
+	mov dword [hudTopSpeed], eax
 	pop ebx
 	pop edi
 
@@ -113923,7 +114221,8 @@ sub_4594D0: ;SUBROUTINE
 	ret
 ;sub_4594D0 endp
 
-sub_4594E0: ;SUBROUTINE
+;Calls sub_47C2B0 and frees hudTexts
+freeHud: ;SUBROUTINE
 	call sub_47C2B0
 	push ecx
 	push edx
@@ -113944,7 +114243,7 @@ loc_459957:
 	pop edx
 	pop ecx
 	ret
-;sub_4594E0 endp
+;freeHud endp
 
 ;Marks everything on the HUD as not drawn yet
 resetHudDrawing: ;SUBROUTINE
@@ -113952,7 +114251,8 @@ resetHudDrawing: ;SUBROUTINE
 	jmp clearHudCache
 ;resetHudDrawing endp
 
-sub_459500: ;SUBROUTINE
+;Writes the 98h bytes from hudSplitScreen to hudcon.dat, not when playMode is 1 and only when raceKind is 0
+saveHudSettings: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -114021,9 +114321,10 @@ loc_459539:
 	pop ecx
 	pop ebx
 	ret
-;sub_459500 endp
+;saveHudSettings endp
 
-sub_4595D0: ;SUBROUTINE
+;Returns dashboardCar when it is not negative, otherwise leaves eax as it was. The only caller ignores the result
+getDashboardCar: ;SUBROUTINE
 	push edx
 	mov edx, dword [dashboardCar]
 	test edx, edx
@@ -114035,9 +114336,10 @@ loc_4595DD:
 	mov eax, edx
 	pop edx
 	ret
-;sub_4595D0 endp
+;getDashboardCar endp
 
-sub_4595F0: ;SUBROUTINE
+;Sets the HUD up for a race: reads hudcon.dat (not when playMode is 1 and only when raceKind is 0), sets dashboardCar, the units, the mirror, the instruments and the map, and loads the texts and pictures
+setUpHud: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -114108,14 +114410,14 @@ loc_4596C5:
 
 loc_4596F8:
 	mov byte [byte_cameraModeSaved], 1
-	mov ebp, dword [dword_4D69C0]
+	mov ebp, dword [showMirrorOnce]
 	test ebp, ebp
 	jz loc_4598BB
 	cmp dword [raceKind], 0
 	jnz loc_4598AE
 	mov dword [mirrorShown], ebp
 	lea eax, [ebp-1]
-	mov dword [dword_4D69C0], eax
+	mov dword [showMirrorOnce], eax
 
 loc_459721:
 	cmp dword [hudSplitScreen], 0
@@ -114148,14 +114450,14 @@ loc_45977E:
 	mov dword [wrongWayState], eax
 	cmp ebx, 2
 	jge loc_45979F
-	mov eax, dword [dword_51223C]
+	mov eax, dword [startingBestLapTime]
 
 loc_45979F:
 	mov dword [hudBestLapTime], eax
 	xor edi, edi
 	mov eax, dword [languageNumber]
 	mov dword [hudRivalCar], edi
-	call sub_459990
+	call loadHudTexts
 	mov eax, dword [dashboardCar]
 	call sub_47C3F0
 	call sub_47CD80
@@ -114269,7 +114571,7 @@ loc_459910:
 loc_45992C:
 	mov dword [mapShown], 1
 	jmp loc_45977E
-;sub_4595F0 endp
+;setUpHud endp
 
 ;eax = text number: returns the text from hudTexts
 getHudText: ;SUBROUTINE
@@ -114282,7 +114584,8 @@ getHudText: ;SUBROUTINE
 	ret
 ;getHudText endp
 
-sub_459990: ;SUBROUTINE
+;Loads the textsim file of a language into hudTexts, frees the one before. eax = number of the language, above 6 counts as 0
+loadHudTexts: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -114299,7 +114602,7 @@ loc_4599A3:
 	jnz loc_4599E7
 
 loc_4599AD:
-	mov ebx, dword off_4D69C4[edx*4]
+	mov ebx, dword hudTextFiles[edx*4]
 	push ebx
 	mov esi, dword [dashPath]
 	push esi
@@ -114323,9 +114626,10 @@ loc_4599E7:
 	mov eax, ecx
 	call freeMemory
 	jmp loc_4599AD
-;sub_459990 endp
+;loadHudTexts endp
 
-sub_4599F0: ;SUBROUTINE
+;Cuts off or extends an open file. eax = file handle, edx = new size, returns what SetEndOfFile returns, 0 for a handle that is not open
+setFileSize: ;SUBROUTINE
 	push ebx
 	push ecx
 	push ebp
@@ -114354,7 +114658,7 @@ loc_459A1E:
 	push esi
 	mov esi, [eax+0Ah]
 	sar esi, 10h
-	mov eax, dword dword_512160[esi*4]
+	mov eax, dword fileLocks[esi*4]
 	call enterCriticalSection
 	push 0 ; dwMoveMethod
 	push 0 ; lpDistanceToMoveHigh
@@ -114371,7 +114675,7 @@ loc_459A1E:
 	mov edx, eax
 	mov eax, dword [openFiles]
 	mov word [ebx+eax+0Eh], 0
-	mov eax, dword dword_512160[esi*4]
+	mov eax, dword fileLocks[esi*4]
 	call leaveCriticalSection
 	mov eax, edx
 	pop esi
@@ -114379,7 +114683,7 @@ loc_459A1E:
 	pop ecx
 	pop ebx
 	ret
-;sub_4599F0 endp
+;setFileSize endp
 
 ;Lets the thread that copies a file into memory run freely (edx = 1) or stop after every 32 blocks (0). eax = file, returns the earlier setting
 setMirrorReadAhead: ;SUBROUTINE
@@ -114400,7 +114704,7 @@ loc_459AA2:
 
 loc_459AA6:
 	mov edx, dword [mirrorReadEvent]
-	mov eax, dword_5121E0
+	mov eax, mirrorThread
 	call signalEvent
 	mov eax, ecx
 	pop ecx
@@ -114411,7 +114715,8 @@ loc_459ABA:
 	ret
 ;setMirrorReadAhead endp
 
-sub_459AC0: ;SUBROUTINE
+;Returns the address of a file that is mapped into memory (+14h), 0 when it is not mapped or not open. eax = file handle
+getMappedFileAddress: ;SUBROUTINE
 	push edx
 	mov edx, dword [openFiles]
 	not eax
@@ -114437,9 +114742,10 @@ loc_459AF5:
 	xor eax, eax
 	pop edx
 	ret
-;sub_459AC0 endp
+;getMappedFileAddress endp
 
-sub_459B00: ;SUBROUTINE
+;Leaves the critical section of an open file, returns 1, or 0 when it is not open. eax = file handle
+unlockFile: ;SUBROUTINE
 	push edx
 	mov edx, dword [openFiles]
 	not eax
@@ -114462,14 +114768,15 @@ loc_459B23:
 loc_459B27:
 	mov eax, [eax+0Ah]
 	sar eax, 10h
-	mov eax, dword dword_512160[eax*4]
+	mov eax, dword fileLocks[eax*4]
 	call leaveCriticalSection
 	mov eax, 1
 	pop edx
 	ret
-;sub_459B00 endp
+;unlockFile endp
 
-sub_459B40: ;SUBROUTINE
+;Enters the critical section of an open file, returns 0 when it is not open. eax = file handle
+lockFile: ;SUBROUTINE
 	push edx
 	mov edx, dword [openFiles]
 	not eax
@@ -114492,11 +114799,11 @@ loc_459B63:
 loc_459B67:
 	mov eax, [eax+0Ah]
 	sar eax, 10h
-	mov eax, dword dword_512160[eax*4]
+	mov eax, dword fileLocks[eax*4]
 	call enterCriticalSection
 	pop edx
 	ret
-;sub_459B40 endp
+;lockFile endp
 
 ;Closes a file, mapped or not, and frees its record, eax = handle, result 1 when it was open
 closeFileHandle: ;SUBROUTINE
@@ -114534,7 +114841,7 @@ loc_459BB6:
 	push ecx
 	mov ebx, [ebx+0Ah]
 	sar ebx, 10h
-	mov eax, dword dword_512160[ebx*4]
+	mov eax, dword fileLocks[ebx*4]
 	call enterCriticalSection
 	mov eax, dword [openFiles]
 	add eax, edi
@@ -114556,9 +114863,9 @@ loc_459BF2:
 	cmp dword [mirrorReadEvent], 0
 	jz loc_459C58
 	mov edx, dword [mirrorReadEvent]
-	mov eax, dword_5121E0
+	mov eax, mirrorThread
 	call signalEvent
-	mov eax, dword dword_512160[ebx*4]
+	mov eax, dword fileLocks[ebx*4]
 	call leaveCriticalSection
 	cmp dword [mirrorReadEvent], 0
 	jz loc_459C4C
@@ -114571,7 +114878,7 @@ loc_459C39:
 	jnz loc_459C39
 
 loc_459C4C:
-	mov eax, dword dword_512160[ebx*4]
+	mov eax, dword fileLocks[ebx*4]
 	call enterCriticalSection
 
 loc_459C58:
@@ -114588,7 +114895,7 @@ loc_459C76:
 	mov edx, [esi+eax]
 	push edx ; hObject
 	call CloseHandle_wrap
-	mov eax, dword dword_512160[ebx*4]
+	mov eax, dword fileLocks[ebx*4]
 	call leaveCriticalSection
 	mov eax, dword [openFiles]
 	mov dword [esi+eax], 0FFFFFFFFh
@@ -114602,7 +114909,8 @@ loc_459C76:
 	ret
 ;closeFileHandle endp
 
-sub_459CB0: ;SUBROUTINE
+;Returns the position in an open file (+18h), which is first set to the one Windows has when the file is not mapped. eax = file handle
+getFilePosition: ;SUBROUTINE
 	push ebx
 	push edx
 	push esi
@@ -114663,7 +114971,7 @@ loc_459D00:
 	mov eax, dword [openFiles]
 	mov [esi+eax+18h], ebp
 	jmp loc_459CE6
-;sub_459CB0 endp
+;getFilePosition endp
 
 ;Sets the position in a file, eax = handle, edx = offset from the start
 seekFile: ;SUBROUTINE
@@ -114698,7 +115006,7 @@ loc_459D94:
 	push esi
 	mov esi, [eax+0Ah]
 	sar esi, 10h
-	mov eax, dword dword_512160[esi*4]
+	mov eax, dword fileLocks[esi*4]
 	call enterCriticalSection
 	mov eax, dword [openFiles]
 	add ecx, eax
@@ -114746,7 +115054,7 @@ loc_459DE4:
 	mov [ebx+eax+18h], edx
 
 loc_459E1C:
-	mov eax, dword dword_512160[esi*4]
+	mov eax, dword fileLocks[esi*4]
 	call leaveCriticalSection
 	mov eax, edi
 	pop esi
@@ -114763,7 +115071,8 @@ loc_459E30:
 	jmp loc_459DE4
 ;seekFile endp
 
-sub_459E40: ;SUBROUTINE
+;Writes to an open file at its position in pieces of 1000h bytes or of its block size when that is larger, tries again when a piece fails. eax = file handle, edx = data, ebx = number of bytes, returns the bytes written. For a mapped file it copies the data into the mapping, up to the size of the file, and returns 0, also 0 when the file is not open
+writeToFileHandle: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -114803,7 +115112,7 @@ loc_459E87:
 	mov eax, [eax+0Ah]
 	sar eax, 10h
 	mov [esp+8], eax
-	mov eax, dword dword_512160[eax*4]
+	mov eax, dword fileLocks[eax*4]
 	mov ebx, [esp+4]
 	call enterCriticalSection
 	mov eax, dword [openFiles]
@@ -114937,7 +115246,7 @@ loc_459FE6:
 
 loc_45A00C:
 	mov eax, [esp+8]
-	mov eax, dword dword_512160[eax*4]
+	mov eax, dword fileLocks[eax*4]
 	call leaveCriticalSection
 	mov eax, ebp
 	add esp, 14h
@@ -114955,7 +115264,7 @@ loc_45A05E:
 	mov eax, 1
 	call sleepMilliseconds
 	jmp loc_459FB0
-;sub_459E40 endp
+;writeToFileHandle endp
 
 ;Reads from the present position of an open file, from disk, from the mirror of the file or from memory, eax = handle, edx = destination, ebx = number of bytes, result = bytes read, 0 for a file in memory
 readFromFileHandle: ;SUBROUTINE
@@ -114997,7 +115306,7 @@ loc_45A0B8:
 	mov eax, [eax+0Ah]
 	sar eax, 10h
 	mov [esp+8], eax
-	mov eax, dword dword_512160[eax*4]
+	mov eax, dword fileLocks[eax*4]
 	call enterCriticalSection
 	mov eax, dword [openFiles]
 	add eax, ebx
@@ -115048,7 +115357,7 @@ loc_45A11A:
 
 loc_45A148:
 	mov eax, [esp+8]
-	mov eax, dword dword_512160[eax*4]
+	mov eax, dword fileLocks[eax*4]
 	call leaveCriticalSection
 	mov eax, [esp+14h]
 	pop esi
@@ -115279,7 +115588,8 @@ loc_45A411:
 	jmp loc_45A2A8
 ;readFromFileHandle endp
 
-sub_45A420: ;SUBROUTINE
+;Reads the record of an open file. eax = file handle, edx, ebx, ecx = where to put how it was opened (+4), the block size (+8) and the size (+1Ch), 0 for none, the value on the stack has no effect, returns 1, or 0 when it is not open
+getFileDetails: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -115315,7 +115625,7 @@ loc_45A466:
 	mov eax, [eax+0Ah]
 	sar eax, 10h
 	mov [esp+18h], eax
-	mov eax, dword dword_512160[eax*4]
+	mov eax, dword fileLocks[eax*4]
 	call enterCriticalSection
 	test esi, esi
 	jz loc_45A490
@@ -115369,7 +115679,7 @@ loc_45A4E0:
 
 loc_45A51E:
 	mov eax, [esp+18h]
-	mov eax, dword dword_512160[eax*4]
+	mov eax, dword fileLocks[eax*4]
 	call leaveCriticalSection
 	mov eax, ebp
 	add esp, 1Ch
@@ -115377,7 +115687,7 @@ loc_45A51E:
 	pop edi
 	pop esi
 	ret 4
-;sub_45A420 endp
+;getFileDetails endp
 
 ;Opens a file and fills a record in openFiles: eax = name, edx = flags (bit 0 read, 1 write, 0Bh mapped, 0Ch copied into memory), ebx = sector size, ecx = where the handle goes. Returns 1 when it worked
 openFileHandle: ;SUBROUTINE
@@ -115399,7 +115709,7 @@ openFileHandle: ;SUBROUTINE
 	test esi, esi
 	jnz loc_45A5AF
 	xor eax, eax
-	call sub_45AC50
+	call createOpenFiles
 
 loc_45A5AF:
 	mov edi, ebp
@@ -115504,13 +115814,13 @@ loc_45A6D9:
 	lea edi, [eax-41h]
 	mov [ecx+0Ch], di
 	lea edx, 0[edi*4]
-	cmp dword dword_512160[edx], 0
+	cmp dword fileLocks[edx], 0
 	jnz loc_45A721
 	call createCriticalSection
-	mov dword dword_512160[edx], eax
+	mov dword fileLocks[edx], eax
 
 loc_45A721:
-	mov eax, dword dword_512160[edi*4]
+	mov eax, dword fileLocks[edi*4]
 	call enterCriticalSection
 	mov dword [esp+108h], 800h
 	push 0 ; hTemplateFile
@@ -115623,7 +115933,7 @@ loc_45A8C1:
 	mov [eax], esi
 
 loc_45A8DA:
-	mov eax, dword dword_512160[edi*4]
+	mov eax, dword fileLocks[edi*4]
 	call leaveCriticalSection
 
 loc_45A8E6:
@@ -115791,7 +116101,7 @@ loc_45AA1F:
 	mov eax, ecx
 	not ebx
 	call clearMemory
-	push dword_5121E0
+	push mirrorThread
 	mov ecx, 0FFFFFFFFh
 	mov eax, mirrorFileThread
 	mov dword [mirroredFile], esi
@@ -115821,7 +116131,8 @@ loc_45AB50:
 	jmp loc_45A8C1
 ;openFileHandle endp
 
-sub_45ABA0: ;SUBROUTINE
+;Closes all open files and frees the table openFiles and the critical sections of the files
+freeOpenFiles: ;SUBROUTINE
 	push ecx
 	push edx
 	push ebp
@@ -115869,12 +116180,12 @@ loc_45ABEC:
 	pop esi
 
 loc_45AC04:
-	mov ebp, dword dword_512160[edx]
+	mov ebp, dword fileLocks[edx]
 	cmp ecx, ebp
 	jz loc_45AC1B
 	mov eax, ebp
 	call deleteCriticalSection
-	mov dword dword_512160[edx], ecx
+	mov dword fileLocks[edx], ecx
 
 loc_45AC1B:
 	add edx, 4
@@ -115890,9 +116201,10 @@ loc_45AC1B:
 	pop edx
 	pop ecx
 	ret
-;sub_45ABA0 endp
+;freeOpenFiles endp
 
-sub_45AC50: ;SUBROUTINE
+;Makes an empty table openFiles, a table from before is freed first. eax = number of records, 0 for 40h
+createOpenFiles: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -115905,7 +116217,7 @@ sub_45AC50: ;SUBROUTINE
 loc_45AC60:
 	cmp dword [openFiles], 0
 	jz loc_45AC6E
-	call sub_45ABA0
+	call freeOpenFiles
 
 loc_45AC6E:
 	mov eax, dword [openFilesLock]
@@ -115948,7 +116260,7 @@ loc_45ACD8:
 	mov edx, esi
 	call sub_48A026
 	mov edx, 80h
-	mov eax, dword_512160
+	mov eax, fileLocks
 	call clearMemory
 	mov eax, dword [openFilesLock]
 	call leaveCriticalSection
@@ -115958,9 +116270,10 @@ loc_45ACD8:
 	pop ecx
 	pop ebx
 	ret
-;sub_45AC50 endp
+;createOpenFiles endp
 
-sub_45AD10: ;SUBROUTINE
+;Writes the current directory of Windows. eax = destination of 100h bytes
+getCurrentDirectory: ;SUBROUTINE
 	push ecx
 	push edx
 	push eax ; lpBuffer
@@ -115969,7 +116282,7 @@ sub_45AD10: ;SUBROUTINE
 	pop edx
 	pop ecx
 	ret
-;sub_45AD10 endp
+;getCurrentDirectory endp
 
 ;Thread that copies a file into memory, 32 blocks at a time, and marks the blocks that are there
 mirrorFileThread: ;SUBROUTINE
@@ -115993,7 +116306,7 @@ mirrorFileThread: ;SUBROUTINE
 loc_45B10D:
 	mov eax, [ebx+0Ah]
 	sar eax, 10h
-	mov eax, dword dword_512160[eax*4]
+	mov eax, dword fileLocks[eax*4]
 	call enterCriticalSection
 	cmp esi, [ebx+1Ch]
 	jle loc_45B126
@@ -116067,7 +116380,7 @@ loc_45B1CB:
 loc_45B1D3:
 	mov eax, [ebx+0Ah]
 	sar eax, 10h
-	mov eax, dword dword_512160[eax*4]
+	mov eax, dword fileLocks[eax*4]
 	call leaveCriticalSection
 	cmp dword [mirrorReadAhead], 0
 	jnz loc_45B1FB
@@ -116173,7 +116486,8 @@ loc_45B2D2:
 	jmp loc_45B1D3
 ;mirrorFileThread endp
 
-sub_45B2E0: ;SUBROUTINE
+;Starts the random numbers of the computer and traffic cars from a seed: the multiplier (raceRandomMultiplier) is the seed, made odd, and the first number (raceRandomState) follows from it. eax = seed
+seedRaceRandom: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -116205,9 +116519,9 @@ loc_45B2F7:
 	imul edx, ebx
 	mov ecx, edx
 	and ecx, 0FFFFh
-	mov dword [dword_4D6A7C], edx
-	mov dword [dword_4D6A78], ecx
-	mov dword [dword_4D6A80], ebx
+	mov dword [raceRandomProduct], edx
+	mov dword [raceRandomState], ecx
+	mov dword [raceRandomMultiplier], ebx
 	pop edx
 	pop ecx
 	pop ebx
@@ -116220,9 +116534,10 @@ loc_45B357:
 loc_45B35A:
 	inc edx
 	jmp loc_45B2F7
-;sub_45B2E0 endp
+;seedRaceRandom endp
 
-sub_45B380: ;SUBROUTINE
+;Reads the list of numbers and values that sub_405DD4 made from the menus into controlBindings, carSetups and the variables of the table raceSettings, frees the list and sets the name of every driven car (+34h of its setup). eax = list, ends with 0
+applyRaceSettings: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -116240,8 +116555,8 @@ loc_45B395:
 	mov ebp, [edx]
 	cmp ebp, 7Bh
 	jl loc_45B462
-	mov eax, dword_4D6C58
-	mov esi, dword [dword_4D6C58]
+	mov eax, raceSettings
+	mov esi, dword [raceSettings]
 	xor ebx, ebx
 	test esi, esi
 	jz loc_45B3C4
@@ -116282,13 +116597,13 @@ loc_45B3DD:
 	test edi, edi
 	jle loc_45B430
 	mov ecx, carSetups
-	mov edi, byte_512E84
+	mov edi, racePlayerNames
 	add ecx, 34h
 
 loc_45B3FD:
 	mov eax, esi
 	shl eax, 6
-	mov ebx, dword dword_512274[eax]
+	mov ebx, dword carSetupKind[eax]
 	cmp ebx, 1
 	jnz loc_45B50F
 	mov ebx, 9
@@ -116305,10 +116620,10 @@ loc_45B41A:
 	jl loc_45B3FD
 
 loc_45B430:
-	call sub_477C70
-	cmp dword [dword_5121F8], 0
+	call bindActionKeys
+	cmp dword [currentRaceType], 0
 	jz loc_45B448
-	mov dword [dword_512200], 1
+	mov dword [raceSkillLevel], 1
 
 loc_45B448:
 	mov ah, byte [gameType]
@@ -116348,8 +116663,8 @@ loc_45B49D:
 	jmp loc_45B3D8
 
 loc_45B4A5:
-	mov eax, dword_4D6C58
-	mov ecx, dword [dword_4D6C58]
+	mov eax, raceSettings
+	mov ecx, dword [raceSettings]
 	xor esi, esi
 	test ecx, ecx
 	jz loc_45B4C9
@@ -116407,10 +116722,10 @@ loc_45B508:
 loc_45B50F:
 	cmp ebx, 2
 	jnz loc_45B52D
-	mov edx, dword dword_5122A0[eax]
+	mov edx, dword carSetupDriver[eax]
 	mov ebx, 8
 	mov eax, ecx
-	mov edx, dword off_4D4A9C[edx*4]
+	mov edx, dword opponentNames[edx*4]
 	jmp loc_45B41A
 
 loc_45B52D:
@@ -116422,7 +116737,7 @@ loc_45B52D:
 	jmp loc_45B41A
 
 loc_45B548:
-	call sub_472B10
+	call shareRaceSettings
 	pop ebp
 	pop edi
 	pop esi
@@ -116430,7 +116745,7 @@ loc_45B548:
 	pop ecx
 	pop ebx
 	ret
-;sub_45B380 endp
+;applyRaceSettings endp
 
 dword_45B560: times 3 dd 0
 dword_45B56C: times 5 dd 0
@@ -116556,15 +116871,17 @@ loc_45B61E:
 
 ;	Attributes: thunk
 
-sub_45B670: ;SUBROUTINE
+;Jumps to freeHorizonPoints
+freeHorizonPointsJump: ;SUBROUTINE
 	jmp freeHorizonPoints
-;sub_45B670 endp
+;freeHorizonPointsJump endp
 
 ;	Attributes: thunk
 
-sub_45B680: ;SUBROUTINE
+;Jumps to createHorizonPoints
+createHorizonPointsJump: ;SUBROUTINE
 	jmp createHorizonPoints
-;sub_45B680 endp
+;createHorizonPointsJump endp
 
 ;Works out where points are on the screen. eax = number, edx = points relative to the camera, ebx = where to store x and y, ecx = address of x and y to add
 projectPoints: ;SUBROUTINE
@@ -116601,12 +116918,12 @@ loc_45B6C3:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -116635,15 +116952,15 @@ loc_45B6C3:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_45B7D0
 	cmp eax, ecx
 	jge loc_45B7D0
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_45B7A4
 	cmp eax, ecx
@@ -116660,8 +116977,8 @@ loc_45B7A4:
 loc_45B7A8:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_45B7CB
 	cmp eax, ecx
@@ -116742,7 +117059,7 @@ rotatePointsToView: ;SUBROUTINE
 	push ecx
 	mov eax, esi
 	mov ecx, ebp
-	call sub_45B890
+	call rotateAndMovePoints
 	add esp, 1Ch
 	pop ebp
 	pop edi
@@ -116750,7 +117067,8 @@ rotatePointsToView: ;SUBROUTINE
 	ret
 ;rotatePointsToView endp
 
-sub_45B890: ;SUBROUTINE
+;Turns points with a matrix and adds an offset to each. eax = matrix, edx = offset, ebx = number of points, ecx = points, stack = result
+rotateAndMovePoints: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -116792,7 +117110,7 @@ loc_45B8E0:
 	pop edi
 	pop esi
 	ret 4
-;sub_45B890 endp
+;rotateAndMovePoints endp
 
 ;Tells whether control 0 of the current input packet is set, which ends the race
 isQuitRacePressed: ;SUBROUTINE
@@ -117070,7 +117388,7 @@ loc_45BB23:
 
 loc_45BB42:
 	mov eax, dword_512A30
-	call sub_472A00
+	call sendLocalInput
 	pop edx
 	pop ebx
 	ret
@@ -117085,10 +117403,10 @@ sampleControls: ;SUBROUTINE
 	push edi
 	push ebp
 	sub esp, 4
-	call sub_4779D0
+	call pollJoysticks
 	mov ecx, controlBindings
 	mov edi, dword_512A30
-	mov edx, off_4D98A4
+	mov edx, controlKinds
 	xor ebp, ebp
 	mov [esp], edx
 
@@ -117096,7 +117414,7 @@ loc_45BB72:
 	mov eax, [ecx]
 	and eax, 0FFh
 	imul eax, 0Ch
-	mov edx, off_4D98A4
+	mov edx, controlKinds
 	add edx, eax
 	mov eax, [ecx]
 	sar eax, 8
@@ -117105,7 +117423,7 @@ loc_45BB72:
 	mov eax, [ecx+4]
 	and eax, 0FFh
 	imul eax, 0Ch
-	mov ebx, off_4D98A4
+	mov ebx, controlKinds
 	add ebx, eax
 	mov eax, [ecx+4]
 	sar eax, 8
@@ -117120,7 +117438,7 @@ loc_45BB72:
 	and edx, 0FFh
 	imul edx, 0Ch
 	mov eax, [ecx+8]
-	add edx, off_4D98A4
+	add edx, controlKinds
 	sar eax, 8
 	call dword [edx+4]
 	mov [edi+1], al
@@ -117129,7 +117447,7 @@ loc_45BB72:
 	imul eax, 0Ch
 	add ecx, 4
 	add ecx, 4
-	mov edx, off_4D98A4
+	mov edx, controlKinds
 	add ecx, 4
 	add edx, eax
 	mov eax, [ecx]
@@ -117236,7 +117554,7 @@ loc_45BCD0:
 	and esi, 0FFh
 	imul esi, 0Ch
 	mov eax, [ecx]
-	add esi, off_4D98A4
+	add esi, controlKinds
 	sar eax, 8
 	call dword [esi+4]
 	test eax, eax
@@ -117248,7 +117566,7 @@ loc_45BCD0:
 ;Clears controlBindings and the stored actions and extra controls. Returns controlBindings
 clearControls: ;SUBROUTINE
 	push edx
-	call sub_478060
+	call resetJoystickPolling
 	mov edx, controlBindings
 	xor eax, eax
 
@@ -117323,15 +117641,15 @@ addRoadMarkings: ;SUBROUTINE
 	call hasDrawMemory
 	test eax, eax
 	jz loc_45BFC8
-	mov ecx, sub_45D960
-	mov esi, sub_45D210
-	mov edi, sub_45C8F0
-	mov ebp, sub_45BFF0
-	mov edx, sub_45E050
+	mov ecx, addMarkingShortCentreStrip
+	mov esi, addMarkingSideStrips
+	mov edi, addMarkingShortFirstStrip
+	mov ebp, addFullAndHalfMarking
+	mov edx, addMarkingCentreStrip
 	xor eax, eax
 	mov [esp+4], ecx
-	mov dword [dword_512A9C], eax
-	mov dword [dword_512A94], eax
+	mov dword [roadMarkingListStart], eax
+	mov dword [roadMarkingListLast], eax
 	mov eax, [esp+58h]
 	mov [esp+8], esi
 	shl eax, 2
@@ -117360,17 +117678,17 @@ loc_45BE1E:
 	jle loc_45BED2
 	mov ecx, dword [drawMemoryNext]
 	lea eax, [ecx+24h]
-	mov edi, dword [dword_512A9C]
+	mov edi, dword [roadMarkingListStart]
 	mov dword [drawMemoryNext], eax
 	test edi, edi
 	jnz loc_45BEC9
-	mov dword [dword_512A9C], ecx
+	mov dword [roadMarkingListStart], ecx
 
 loc_45BE76:
 	mov edx, 3
 	mov eax, 1
-	mov dword [dword_512A94], ecx
-	mov eax, dword [dword_500CF4]
+	mov dword [roadMarkingListLast], ecx
+	mov eax, dword [secondRoadMarkingTexture]
 
 loc_45BE90:
 	mov dword [ecx+4], 8
@@ -117390,28 +117708,28 @@ loc_45BE90:
 	jmp loc_45BE1E
 
 loc_45BEC9:
-	mov eax, dword [dword_512A94]
+	mov eax, dword [roadMarkingListLast]
 	mov [eax], ecx
 	jmp loc_45BE76
 
 loc_45BED2:
 	mov ecx, dword [drawMemoryNext]
 	lea eax, [ecx+24h]
-	mov ebx, dword [dword_512A9C]
+	mov ebx, dword [roadMarkingListStart]
 	mov dword [drawMemoryNext], eax
 	test ebx, ebx
 	jnz loc_45BF0C
-	mov dword [dword_512A9C], ecx
+	mov dword [roadMarkingListStart], ecx
 
 loc_45BEF0:
 	mov edx, 3
 	mov eax, 1
-	mov dword [dword_512A94], ecx
-	mov eax, dword [dword_500CF0]
+	mov dword [roadMarkingListLast], ecx
+	mov eax, dword [roadMarkingTextures]
 	jmp loc_45BE90
 
 loc_45BF0C:
-	mov eax, dword [dword_512A94]
+	mov eax, dword [roadMarkingListLast]
 	mov [eax], ecx
 	jmp loc_45BEF0
 
@@ -117472,15 +117790,15 @@ loc_45BF93:
 	mov esi, dword [roadMarkingListCount]
 	cmp esi, 0Ah
 	jl loc_road_markings_kept
-	cmp dword [dword_50E048], 0B500000h ;Set only when the whole track is drawn
+	cmp dword [chunkViewDistance], 0B500000h ;Set only when the whole track is drawn
 	jnz loc_45BFC8
 	cmp esi, 12Ch
 	jge loc_45BFC8
 
 loc_road_markings_kept:
-	mov ecx, dword [dword_512A9C]
+	mov ecx, dword [roadMarkingListStart]
 	mov dword roadMarkingLists[esi*8], ecx
-	mov ecx, dword [dword_512A94]
+	mov ecx, dword [roadMarkingListLast]
 	mov dword roadMarkingListEnds[esi*8], ecx
 	test ecx, ecx
 	jz loc_45BFC2
@@ -117508,7 +117826,8 @@ clearRoadMarkings: ;SUBROUTINE
 	ret
 ;clearRoadMarkings endp
 
-sub_45BFF0: ;SUBROUTINE
+;Adds a road marking of two strips to the current list: one over the whole length of the polygon along the side of its first and last corner, and one over half the length, towards the third and last corner, along the other side. Each has 5/16 of the width. eax = transformed polygon, edx = 1 for the kinds above 4, otherwise 0, ebx, ecx and two on the stack = the four corners
+addFullAndHalfMarking: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -117520,24 +117839,24 @@ sub_45BFF0: ;SUBROUTINE
 	and eax, 6
 	or eax, edx
 	mov ebp, dword [drawMemoryNext]
-	mov ecx, dword dword_4D6DC0[eax*4]
+	mov ecx, dword roadMarkingTextureNumbers[eax*4]
 	lea eax, [ebp+0F0h]
 	mov dword [drawMemoryNext], eax
 	mov ebx, eax
 	add eax, 24h
-	mov edx, dword [dword_512A9C]
+	mov edx, dword [roadMarkingListStart]
 	mov dword [drawMemoryNext], eax
 	test edx, edx
 	jz loc_45C8D0
-	mov eax, dword [dword_512A94]
+	mov eax, dword [roadMarkingListLast]
 	mov [eax], ebx
 
 loc_45C03D:
 	mov edx, 3
 	mov eax, 1
-	mov dword [dword_512A94], ebx
+	mov dword [roadMarkingListLast], ebx
 	mov dword [ebx+4], 8
-	mov eax, dword dword_500CF0[ecx*4]
+	mov eax, dword roadMarkingTextures[ecx*4]
 	mov [ebx+1Ch], eax
 	mov eax, [esp+64h]
 	mov eax, [eax+4]
@@ -117556,18 +117875,18 @@ loc_45C03D:
 	mov ebx, dword [drawMemoryNext]
 	lea eax, [ebx+24h]
 	mov dword [drawMemoryNext], eax
-	mov eax, dword [dword_512A9C]
-	mov ecx, dword dword_4D6DC8[ecx*4]
+	mov eax, dword [roadMarkingListStart]
+	mov ecx, dword secondMarkingTextureNumbers[ecx*4]
 	test eax, eax
 	jnz loc_45C8DB
-	mov dword [dword_512A9C], ebx
+	mov dword [roadMarkingListStart], ebx
 
 loc_45C0C1:
 	mov edx, 3
 	mov eax, 1
-	mov dword [dword_512A94], ebx
+	mov dword [roadMarkingListLast], ebx
 	mov dword [ebx+4], 8
-	mov eax, dword dword_500CF0[ecx*4]
+	mov eax, dword roadMarkingTextures[ecx*4]
 	mov [ebx+1Ch], eax
 	mov eax, [esp+64h]
 	mov eax, [eax+4]
@@ -117727,12 +118046,12 @@ loc_45C2B7:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -117761,15 +118080,15 @@ loc_45C2B7:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_45C3C6
 	cmp eax, ecx
 	jge loc_45C3C6
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_45C39A
 	cmp eax, ecx
@@ -117786,8 +118105,8 @@ loc_45C39A:
 loc_45C39E:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_45C3C1
 	cmp eax, ecx
@@ -117830,12 +118149,12 @@ loc_45C3EE:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -117864,15 +118183,15 @@ loc_45C3EE:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_45C4FD
 	cmp eax, ecx
 	jge loc_45C4FD
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_45C4D1
 	cmp eax, ecx
@@ -117889,8 +118208,8 @@ loc_45C4D1:
 loc_45C4D5:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_45C4F8
 	cmp eax, ecx
@@ -117933,12 +118252,12 @@ loc_45C524:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -117967,15 +118286,15 @@ loc_45C524:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_45C634
 	cmp eax, ecx
 	jge loc_45C634
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_45C608
 	cmp eax, ecx
@@ -117992,8 +118311,8 @@ loc_45C608:
 loc_45C60C:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_45C62F
 	cmp eax, ecx
@@ -118036,12 +118355,12 @@ loc_45C665:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -118070,15 +118389,15 @@ loc_45C665:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_45C77A
 	cmp eax, ecx
 	jge loc_45C77A
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_45C74E
 	cmp eax, ecx
@@ -118095,8 +118414,8 @@ loc_45C74E:
 loc_45C752:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_45C775
 	cmp eax, ecx
@@ -118139,12 +118458,12 @@ loc_45C7AB:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -118173,15 +118492,15 @@ loc_45C7AB:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_45C8C0
 	cmp eax, ecx
 	jge loc_45C8C0
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_45C894
 	cmp eax, ecx
@@ -118198,8 +118517,8 @@ loc_45C894:
 loc_45C898:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_45C8BB
 	cmp eax, ecx
@@ -118225,16 +118544,17 @@ loc_45C8C5:
 	ret 8
 
 loc_45C8D0:
-	mov dword [dword_512A9C], ebx
+	mov dword [roadMarkingListStart], ebx
 	jmp loc_45C03D
 
 loc_45C8DB:
-	mov eax, dword [dword_512A94]
+	mov eax, dword [roadMarkingListLast]
 	mov [eax], ebx
 	jmp loc_45C0C1
-;sub_45BFF0 endp
+;addFullAndHalfMarking endp
 
-sub_45C8F0: ;SUBROUTINE
+;Adds two strips of a road marking to the list that is built: the one at corners 0 and 3 only over the half at corners 2 and 3, the one at corners 1 and 2 over the full length. eax = marking, edx = 1 for kinds above 4 (other pictures), ebx, ecx and stack = the four corners seen from the camera
+addMarkingShortFirstStrip: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -118246,24 +118566,24 @@ sub_45C8F0: ;SUBROUTINE
 	and eax, 6
 	or eax, edx
 	mov ebp, dword [drawMemoryNext]
-	mov ecx, dword dword_4D6DC0[eax*4]
+	mov ecx, dword roadMarkingTextureNumbers[eax*4]
 	lea eax, [ebp+0F0h]
 	mov dword [drawMemoryNext], eax
 	mov ebx, eax
 	add eax, 24h
-	mov edx, dword [dword_512A9C]
+	mov edx, dword [roadMarkingListStart]
 	mov dword [drawMemoryNext], eax
 	test edx, edx
 	jz loc_45D1EB
-	mov eax, dword [dword_512A94]
+	mov eax, dword [roadMarkingListLast]
 	mov [eax], ebx
 
 loc_45C93D:
 	mov edx, 3
 	mov eax, 1
-	mov dword [dword_512A94], ebx
+	mov dword [roadMarkingListLast], ebx
 	mov dword [ebx+4], 8
-	mov eax, dword dword_500CF0[ecx*4]
+	mov eax, dword roadMarkingTextures[ecx*4]
 	mov [ebx+1Ch], eax
 	mov eax, [edi+4]
 	mov word [ebx+8], 1
@@ -118279,18 +118599,18 @@ loc_45C93D:
 	mov ebx, dword [drawMemoryNext]
 	lea eax, [ebx+24h]
 	mov dword [drawMemoryNext], eax
-	mov eax, dword [dword_512A9C]
-	mov ecx, dword dword_4D6DC8[ecx*4]
+	mov eax, dword [roadMarkingListStart]
+	mov ecx, dword secondMarkingTextureNumbers[ecx*4]
 	test eax, eax
 	jnz loc_45D1F6
-	mov dword [dword_512A9C], ebx
+	mov dword [roadMarkingListStart], ebx
 
 loc_45C9B8:
 	mov edx, 3
 	mov eax, 1
-	mov dword [dword_512A94], ebx
+	mov dword [roadMarkingListLast], ebx
 	mov dword [ebx+4], 8
-	mov eax, dword dword_500CF0[ecx*4]
+	mov eax, dword roadMarkingTextures[ecx*4]
 	mov [ebx+1Ch], eax
 	mov eax, [edi+4]
 	mov word [ebx+8], 1
@@ -118457,12 +118777,12 @@ loc_45CBD2:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -118491,15 +118811,15 @@ loc_45CBD2:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_45CCE1
 	cmp eax, ecx
 	jge loc_45CCE1
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_45CCB5
 	cmp eax, ecx
@@ -118516,8 +118836,8 @@ loc_45CCB5:
 loc_45CCB9:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_45CCDC
 	cmp eax, ecx
@@ -118560,12 +118880,12 @@ loc_45CD09:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -118594,15 +118914,15 @@ loc_45CD09:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_45CE18
 	cmp eax, ecx
 	jge loc_45CE18
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_45CDEC
 	cmp eax, ecx
@@ -118619,8 +118939,8 @@ loc_45CDEC:
 loc_45CDF0:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_45CE13
 	cmp eax, ecx
@@ -118663,12 +118983,12 @@ loc_45CE3F:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -118697,15 +119017,15 @@ loc_45CE3F:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_45CF4F
 	cmp eax, ecx
 	jge loc_45CF4F
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_45CF23
 	cmp eax, ecx
@@ -118722,8 +119042,8 @@ loc_45CF23:
 loc_45CF27:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_45CF4A
 	cmp eax, ecx
@@ -118766,12 +119086,12 @@ loc_45CF80:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -118800,15 +119120,15 @@ loc_45CF80:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_45D095
 	cmp eax, ecx
 	jge loc_45D095
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_45D069
 	cmp eax, ecx
@@ -118825,8 +119145,8 @@ loc_45D069:
 loc_45D06D:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_45D090
 	cmp eax, ecx
@@ -118869,12 +119189,12 @@ loc_45D0C6:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -118903,15 +119223,15 @@ loc_45D0C6:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_45D1DB
 	cmp eax, ecx
 	jge loc_45D1DB
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_45D1AF
 	cmp eax, ecx
@@ -118928,8 +119248,8 @@ loc_45D1AF:
 loc_45D1B3:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_45D1D6
 	cmp eax, ecx
@@ -118955,16 +119275,17 @@ loc_45D1E0:
 	ret 8
 
 loc_45D1EB:
-	mov dword [dword_512A9C], ebx
+	mov dword [roadMarkingListStart], ebx
 	jmp loc_45C93D
 
 loc_45D1F6:
-	mov eax, dword [dword_512A94]
+	mov eax, dword [roadMarkingListLast]
 	mov [eax], ebx
 	jmp loc_45C9B8
-;sub_45C8F0 endp
+;addMarkingShortFirstStrip endp
 
-sub_45D210: ;SUBROUTINE
+;Adds two strips of a road marking to the list that is built, one along each side, each 5/16 of its width, both over the full length. eax = marking, edx = 1 for kinds above 4 (other pictures), ebx, ecx and stack = the four corners seen from the camera
+addMarkingSideStrips: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -118976,24 +119297,24 @@ sub_45D210: ;SUBROUTINE
 	and eax, 6
 	or eax, edx
 	mov ebp, dword [drawMemoryNext]
-	mov ecx, dword dword_4D6DC0[eax*4]
+	mov ecx, dword roadMarkingTextureNumbers[eax*4]
 	lea eax, [ebp+0C0h]
 	mov dword [drawMemoryNext], eax
 	mov ebx, eax
 	add eax, 24h
-	mov edx, dword [dword_512A9C]
+	mov edx, dword [roadMarkingListStart]
 	mov dword [drawMemoryNext], eax
 	test edx, edx
 	jz loc_45D940
-	mov eax, dword [dword_512A94]
+	mov eax, dword [roadMarkingListLast]
 	mov [eax], ebx
 
 loc_45D25D:
 	mov edx, 3
 	mov eax, 1
-	mov dword [dword_512A94], ebx
+	mov dword [roadMarkingListLast], ebx
 	mov dword [ebx+4], 8
-	mov eax, dword dword_500CF0[ecx*4]
+	mov eax, dword roadMarkingTextures[ecx*4]
 	mov [ebx+1Ch], eax
 	mov eax, [esi+4]
 	mov word [ebx+8], 1
@@ -119009,18 +119330,18 @@ loc_45D25D:
 	mov ebx, dword [drawMemoryNext]
 	lea eax, [ebx+24h]
 	mov dword [drawMemoryNext], eax
-	mov eax, dword [dword_512A9C]
-	mov ecx, dword dword_4D6DC8[ecx*4]
+	mov eax, dword [roadMarkingListStart]
+	mov ecx, dword secondMarkingTextureNumbers[ecx*4]
 	test eax, eax
 	jnz loc_45D94B
-	mov dword [dword_512A9C], ebx
+	mov dword [roadMarkingListStart], ebx
 
 loc_45D2D5:
 	mov edx, 3
 	mov eax, 1
-	mov dword [dword_512A94], ebx
+	mov dword [roadMarkingListLast], ebx
 	mov dword [ebx+4], 8
-	mov eax, dword dword_500CF0[ecx*4]
+	mov eax, dword roadMarkingTextures[ecx*4]
 	mov [ebx+1Ch], eax
 	mov eax, [esi+4]
 	mov word [ebx+8], 1
@@ -119156,12 +119477,12 @@ loc_45D46C:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -119190,15 +119511,15 @@ loc_45D46C:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_45D579
 	cmp eax, ecx
 	jge loc_45D579
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_45D54D
 	cmp eax, ecx
@@ -119215,8 +119536,8 @@ loc_45D54D:
 loc_45D551:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_45D574
 	cmp eax, ecx
@@ -119259,12 +119580,12 @@ loc_45D5A1:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -119293,15 +119614,15 @@ loc_45D5A1:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_45D6B0
 	cmp eax, ecx
 	jge loc_45D6B0
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_45D684
 	cmp eax, ecx
@@ -119318,8 +119639,8 @@ loc_45D684:
 loc_45D688:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_45D6AB
 	cmp eax, ecx
@@ -119362,12 +119683,12 @@ loc_45D6D8:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -119396,15 +119717,15 @@ loc_45D6D8:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_45D7EA
 	cmp eax, ecx
 	jge loc_45D7EA
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_45D7BE
 	cmp eax, ecx
@@ -119421,8 +119742,8 @@ loc_45D7BE:
 loc_45D7C2:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_45D7E5
 	cmp eax, ecx
@@ -119465,12 +119786,12 @@ loc_45D81B:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -119499,15 +119820,15 @@ loc_45D81B:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_45D930
 	cmp eax, ecx
 	jge loc_45D930
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_45D904
 	cmp eax, ecx
@@ -119524,8 +119845,8 @@ loc_45D904:
 loc_45D908:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_45D92B
 	cmp eax, ecx
@@ -119551,16 +119872,17 @@ loc_45D935:
 	ret 8
 
 loc_45D940:
-	mov dword [dword_512A9C], ebx
+	mov dword [roadMarkingListStart], ebx
 	jmp loc_45D25D
 
 loc_45D94B:
-	mov eax, dword [dword_512A94]
+	mov eax, dword [roadMarkingListLast]
 	mov [eax], ebx
 	jmp loc_45D2D5
-;sub_45D210 endp
+;addMarkingSideStrips endp
 
-sub_45D960: ;SUBROUTINE
+;Adds one strip of a road marking to the list that is built: the middle 6/16 of its width, only over the half at corners 2 and 3. eax = marking, edx = 1 for kinds above 4 (other pictures), ebx, ecx and stack = the four corners seen from the camera
+addMarkingShortCentreStrip: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -119572,24 +119894,24 @@ sub_45D960: ;SUBROUTINE
 	and eax, 6
 	or eax, edx
 	mov ebp, dword [drawMemoryNext]
-	mov ecx, dword dword_4D6DC0[eax*4]
+	mov ecx, dword roadMarkingTextureNumbers[eax*4]
 	lea eax, [ebp+0C0h]
 	mov dword [drawMemoryNext], eax
 	mov ebx, eax
 	add eax, 24h
-	mov edx, dword [dword_512A9C]
+	mov edx, dword [roadMarkingListStart]
 	mov dword [drawMemoryNext], eax
 	test edx, edx
 	jz loc_45E036
-	mov eax, dword [dword_512A94]
+	mov eax, dword [roadMarkingListLast]
 	mov [eax], ebx
 
 loc_45D9AD:
 	mov edx, 3
 	mov eax, 1
-	mov dword [dword_512A94], ebx
+	mov dword [roadMarkingListLast], ebx
 	mov dword [ebx+4], 8
-	mov eax, dword dword_500CF0[ecx*4]
+	mov eax, dword roadMarkingTextures[ecx*4]
 	mov [ebx+1Ch], eax
 	mov eax, [esp+50h]
 	mov eax, [eax+4]
@@ -119737,12 +120059,12 @@ loc_45DB63:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -119771,15 +120093,15 @@ loc_45DB63:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_45DC72
 	cmp eax, ecx
 	jge loc_45DC72
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_45DC46
 	cmp eax, ecx
@@ -119796,8 +120118,8 @@ loc_45DC46:
 loc_45DC4A:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_45DC6D
 	cmp eax, ecx
@@ -119840,12 +120162,12 @@ loc_45DC9A:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -119874,15 +120196,15 @@ loc_45DC9A:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_45DDA9
 	cmp eax, ecx
 	jge loc_45DDA9
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_45DD7D
 	cmp eax, ecx
@@ -119899,8 +120221,8 @@ loc_45DD7D:
 loc_45DD81:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_45DDA4
 	cmp eax, ecx
@@ -119943,12 +120265,12 @@ loc_45DDD0:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -119977,15 +120299,15 @@ loc_45DDD0:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_45DEE0
 	cmp eax, ecx
 	jge loc_45DEE0
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_45DEB4
 	cmp eax, ecx
@@ -120002,8 +120324,8 @@ loc_45DEB4:
 loc_45DEB8:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_45DEDB
 	cmp eax, ecx
@@ -120046,12 +120368,12 @@ loc_45DF11:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -120080,15 +120402,15 @@ loc_45DF11:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_45E026
 	cmp eax, ecx
 	jge loc_45E026
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_45DFFA
 	cmp eax, ecx
@@ -120105,8 +120427,8 @@ loc_45DFFA:
 loc_45DFFE:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_45E021
 	cmp eax, ecx
@@ -120132,11 +120454,12 @@ loc_45E02B:
 	ret 8
 
 loc_45E036:
-	mov dword [dword_512A9C], ebx
+	mov dword [roadMarkingListStart], ebx
 	jmp loc_45D9AD
-;sub_45D960 endp
+;addMarkingShortCentreStrip endp
 
-sub_45E050: ;SUBROUTINE
+;Adds one strip of a road marking to the list that is built: the middle 6/16 of its width over the full length. eax = marking, edx = 1 for kinds above 4 (other pictures), ebx, ecx and stack = the four corners seen from the camera
+addMarkingCentreStrip: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -120148,24 +120471,24 @@ sub_45E050: ;SUBROUTINE
 	and eax, 6
 	or eax, edx
 	mov ebp, dword [drawMemoryNext]
-	mov ecx, dword dword_4D6DC0[eax*4]
+	mov ecx, dword roadMarkingTextureNumbers[eax*4]
 	lea eax, [ebp+0C0h]
 	mov dword [drawMemoryNext], eax
 	mov ebx, eax
 	add eax, 24h
-	mov edx, dword [dword_512A9C]
+	mov edx, dword [roadMarkingListStart]
 	mov dword [drawMemoryNext], eax
 	test edx, edx
 	jz loc_45E6F6
-	mov eax, dword [dword_512A94]
+	mov eax, dword [roadMarkingListLast]
 	mov [eax], ebx
 
 loc_45E09D:
 	mov edx, 3
 	mov eax, 1
-	mov dword [dword_512A94], ebx
+	mov dword [roadMarkingListLast], ebx
 	mov dword [ebx+4], 8
-	mov eax, dword dword_500CF0[ecx*4]
+	mov eax, dword roadMarkingTextures[ecx*4]
 	mov [ebx+1Ch], eax
 	mov eax, [esp+50h]
 	mov eax, [eax+4]
@@ -120296,12 +120619,12 @@ loc_45E223:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -120330,15 +120653,15 @@ loc_45E223:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_45E332
 	cmp eax, ecx
 	jge loc_45E332
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_45E306
 	cmp eax, ecx
@@ -120355,8 +120678,8 @@ loc_45E306:
 loc_45E30A:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_45E32D
 	cmp eax, ecx
@@ -120399,12 +120722,12 @@ loc_45E359:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -120433,15 +120756,15 @@ loc_45E359:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_45E466
 	cmp eax, ecx
 	jge loc_45E466
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_45E43A
 	cmp eax, ecx
@@ -120458,8 +120781,8 @@ loc_45E43A:
 loc_45E43E:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_45E461
 	cmp eax, ecx
@@ -120502,12 +120825,12 @@ loc_45E48E:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -120536,15 +120859,15 @@ loc_45E48E:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_45E5A0
 	cmp eax, ecx
 	jge loc_45E5A0
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_45E574
 	cmp eax, ecx
@@ -120561,8 +120884,8 @@ loc_45E574:
 loc_45E578:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_45E59B
 	cmp eax, ecx
@@ -120605,12 +120928,12 @@ loc_45E5D1:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -120639,15 +120962,15 @@ loc_45E5D1:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_45E6E6
 	cmp eax, ecx
 	jge loc_45E6E6
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_45E6BA
 	cmp eax, ecx
@@ -120664,8 +120987,8 @@ loc_45E6BA:
 loc_45E6BE:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_45E6E1
 	cmp eax, ecx
@@ -120691,9 +121014,9 @@ loc_45E6EB:
 	ret 8
 
 loc_45E6F6:
-	mov dword [dword_512A9C], ebx
+	mov dword [roadMarkingListStart], ebx
 	jmp loc_45E09D
-;sub_45E050 endp
+;addMarkingCentreStrip endp
 
 ;Returns eax - edx for two angles of 400h for a full turn (-200h..200h), taken the shorter way round
 getAngleDifference: ;SUBROUTINE
@@ -121004,7 +121327,8 @@ loc_45E91A:
 	ret
 ;normalizeVectorOfAnySize endp
 
-sub_45E990: ;SUBROUTINE
+;Limits each of the three parts of a vector to -1.0 to 1.0 (16.16). eax = vector
+clampVectorParts: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -121088,7 +121412,7 @@ loc_45EA26:
 	pop ecx
 	pop ebx
 	ret
-;sub_45E990 endp
+;clampVectorParts endp
 
 ;Returns the squared length of a 16.16 vector, scaled down while squaring and scaled back at the end: eax = vector
 getVectorLengthSquared: ;SUBROUTINE
@@ -121234,7 +121558,8 @@ loc_45EB4C:
 	ret
 ;getVectorLengthSquared endp
 
-sub_45EB60: ;SUBROUTINE
+;Returns the length of a 16.16 vector with the approximate square root of squareRootSlopes, scaled down while squaring and scaled back at the end: eax = vector
+getVectorLength: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -121373,7 +121698,7 @@ loc_45EC6C:
 	pop ecx
 	pop ebx
 	ret
-;sub_45EB60 endp
+;getVectorLength endp
 
 ;Turns a vector of two parts: eax = x, edx = y, ebx = angle (1000000h is a full turn), ecx = where x goes, stack: where y goes
 rotateVector2D: ;SUBROUTINE
@@ -121726,7 +122051,8 @@ loc_45EF5A:
 	ret
 ;approximateFlatDistance endp
 
-sub_45EF70: ;SUBROUTINE
+;Allocates the "FE Data Stream" block, writes the 0 that ends it and shrinks it to these 4 bytes, returns its address
+createEmptyMenuDataStream: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -121749,7 +122075,7 @@ sub_45EF70: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_45EF70 endp
+;createEmptyMenuDataStream endp
 
 ;Sets up the pause menu when the game is paused: first page, slider positions, items that cannot be chosen
 resetPauseMenu: ;SUBROUTINE
@@ -121780,7 +122106,7 @@ resetPauseMenu: ;SUBROUTINE
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
-	mov esi, dword [dword_5121F8]
+	mov esi, dword [currentRaceType]
 	mov dword [pauseMenuSoundSlider], eax
 	test esi, esi
 	jnz loc_45FA39
@@ -123344,7 +123670,7 @@ loc_460C29:
 	mov [ecx+160h], eax
 	mov eax, ecx
 	mov dword [ecx+168h], 20003h
-	call sub_478C70
+	call playFixedForceJolt
 
 loc_460C40:
 	test esi, esi
@@ -123944,7 +124270,7 @@ loc_4612E2:
 	mov ebx, 4E3h
 	mov edx, aCNfs2seGameC_9 ; "c:\\nfs2se\\game\\common\\newton.c"
 	mov eax, esp
-	call sub_44A930
+	call updatePlaceChunk
 	test eax, eax
 	jz loc_4613C2
 	cmp dword [esp+10h], 0
@@ -123988,7 +124314,7 @@ loc_46130A:
 	movsd
 	movsd
 	movsd
-	call sub_43D760
+	call reverseSlowCarAtWall
 	add esp, 0C8h
 	pop ebp
 	pop edi
@@ -124209,14 +124535,14 @@ loc_4615D1:
 	mov edx, eax
 	mov eax, 4
 	mov ecx, [esp+38h]
-	call sub_46B9B0
+	call setTrackSideKind
 	push ecx
 	mov ebx, [esp+38h]
 	push ebx
 	mov edi, [esp+38h]
 	push edi
 	mov eax, esi
-	call sub_46B790
+	call hitCarOnTrackSide
 	add esp, 48h
 	pop ebp
 	pop edi
@@ -125365,7 +125691,7 @@ placeCarOnTrack: ;SUBROUTINE
 	mov [esp+30h], eax
 	mov edx, eax
 	mov eax, edi
-	call sub_44A690
+	call resetGroundPlace
 	mov eax, edi
 	shl eax, 3
 	add eax, edi
@@ -125896,7 +126222,7 @@ loc_462B0F:
 	call updateCarGroundAxes
 	mov eax, ecx
 	mov edx, esp
-	call sub_462E60
+	call keepCarInsideTrackSides
 	mov eax, ecx
 	call getGroundHeightUnderCar
 	mov dword [ecx+180h], 1
@@ -126165,7 +126491,8 @@ loc_462E4E:
 	jmp loc_462DB4
 ;getLowestCornerHeight endp
 
-sub_462E60: ;SUBROUTINE
+;Checks a car against the limits of the track (collideCarWithTrackSide), and when it hit one clears the hit (+160h and +164h), finds its track point again and updates its ground axes. eax = car
+keepCarInsideTrackSides: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	call collideCarWithTrackSide
@@ -126183,7 +126510,7 @@ loc_462E6E:
 	call updateCarGroundAxes
 	pop edx
 	ret
-;sub_462E60 endp
+;keepCarInsideTrackSides endp
 
 ;Returns the height (y) of the ground plane at the position of a car, 83000000h when the ground is too steep, and copies the ground normal to edx: eax = car
 getGroundHeightUnderCar: ;SUBROUTINE
@@ -126465,7 +126792,7 @@ loc_463173:
 	mov ebx, 0ABh
 	mov edx, aCNfs2seGameC_9 ; "c:\\nfs2se\\game\\common\\newton.c"
 	lea eax, [ecx+8]
-	call sub_44A930
+	call updatePlaceChunk
 	test eax, eax
 	jz loc_462FCA
 	cmp dword [ecx+18h], 0
@@ -126683,7 +127010,7 @@ loc_46344B:
 
 	xor eax, eax ;ARGC
 	xor edx, edx ;ARGV[]
-	call sub_45EF70
+	call createEmptyMenuDataStream
 
 ;	xor ecx, ecx
 	call sub_405DD4
@@ -126725,7 +127052,7 @@ loc_4634C3:
 	call waitForAllPlayers
 
 loc_4634F1:
-	call sub_473B80
+	call resetInputQueue
 	call raceLoop ;Funkcja gry
 	jmp loc_463478
 
@@ -126747,9 +127074,9 @@ loc_46350A:
 	call freeMusicBuffer
 	mov eax, 12Ch
 	call allocateMusicBuffer
-	cmp dword [dword_4D5A08], 0
+	cmp dword [techMusicTurn], 0
 	jnz loc_463566
-	mov dword [dword_4D5A08], 1
+	mov dword [techMusicTurn], 1
 
 loc_463550:
 	cmp word [word_4D21A4], 1
@@ -126760,7 +127087,7 @@ loc_463550:
 
 loc_463566:
 	xor ecx, ecx
-	mov dword [dword_4D5A08], ecx
+	mov dword [techMusicTurn], ecx
 	jmp loc_463550
 
 loc_463570:
@@ -126781,7 +127108,7 @@ loc_46358C:
 	call clearRenderBuffer
 	call showRenderBuffer
 	call stopAsyncReader
-	call sub_476C40
+	call deleteTempMusicFile
 	call shutDownGame
 	pop ebp
 	pop ecx
@@ -126795,7 +127122,7 @@ unloadRace: ;SUBROUTINE
 	push edx
 	push esi
 	push edi
-	call sub_46F670
+	call freeRaceGraphics
 	cmp dword [raceResults], 0
 	jz loc_463627
 
@@ -126841,10 +127168,10 @@ loc_463627:
 
 loc_46365A:
 	call finishReplay
-	call sub_453780
-	call sub_472620
-	call sub_45B670
-	call sub_4490A0
+	call stopRaceTimer
+	call tearDownRace
+	call freeHorizonPointsJump
+	call unloadTrack
 	pop edi
 	pop esi
 	pop edx
@@ -126856,14 +127183,14 @@ loc_46365A:
 loadRace: ;SUBROUTINE
 	push ecx
 	push edx
-	call sub_45B380
+	call applyRaceSettings
 	call setUpReplay
-	call sub_463850
+	call copyThreeLetterNames
 	xor eax, eax
 	call sub_47D5E0
 	call loadLooseObjects
 	call sub_47F160
-	call sub_447040
+	call loadTrackPictures
 	mov edx, dword [playMode]
 	cmp edx, 1
 	jnz loc_4636BE
@@ -126871,8 +127198,8 @@ loadRace: ;SUBROUTINE
 	call sub_47D5E0
 
 loc_4636BE:
-	call sub_4637B0
-	call sub_44F910
+	call loadFxtextArchive
+	call loadCarTextureFiles
 	call sub_47CBB0
 	call loadHorizon
 	mov eax, 2
@@ -126893,31 +127220,31 @@ loc_4636BE:
 	call freeMusicBuffer
 	mov eax, 64h
 	call allocateMusicBuffer
-	call sub_4537A0
+	call startRaceTimer
 	call loadRaceSoundBanks
-	call sub_46F710
+	call loadRaceGraphics
 	mov eax, dword [fxtextArchive]
 	call freeMemory
 	call sub_47CB90
 	mov eax, 4
 	call sub_47D4C0
-	call sub_449120
+	call loadTrack
 	mov eax, 6
 	call sub_47D4C0
-	call sub_45B680
+	call createHorizonPointsJump
 	mov eax, 7
 	call sub_47D4C0
-	call sub_472750
-	call sub_46F6C0
+	call setUpRace
+	call prepareRaceDrawing
 	call prepareMapTrack
 	call sub_49F978
 	cmp dword [playMode], 1
 	jle loc_463793
-	call sub_472D10
+	call showSynchronizingText
 
 loc_463793:
 	call sub_cockpit_preload
-	call sub_473CA0
+	call openInputQueue
 	pop edx
 	pop ecx
 	ret
@@ -126929,7 +127256,8 @@ loc_463793:
 ;	ret
 ;loadRace endp
 
-sub_4637B0: ;SUBROUTINE
+;Loads sfxtext.fsh from renderPath and stores its address in fxtextArchive and the six other variables that lead to it
+loadFxtextArchive: ;SUBROUTINE
 	push edx
 	sub esp, 100h
 	mov edx, dword [renderPath]
@@ -126943,16 +127271,16 @@ sub_4637B0: ;SUBROUTINE
 	mov eax, esp
 	call loadFile
 	mov dword [fxtextArchive], eax
-	mov dword [dword_51206C], eax
-	mov dword [dword_55E3BC], eax
-	mov dword [dword_55E430], eax
-	mov dword [dword_4F227C], eax
-	mov dword [dword_4F2280], eax
-	mov dword [dword_512AAC], eax
+	mov dword [hudShapeArchive], eax
+	mov dword [unusedFxtextArchive], eax
+	mov dword [hudTextureArchive], eax
+	mov dword [particleTextureArchive], eax
+	mov dword [sprayTextureArchive], eax
+	mov dword [pauseMenuTextureArchive], eax
 	add esp, 100h
 	pop edx
 	ret
-;sub_4637B0 endp
+;loadFxtextArchive endp
 
 ;Puts everything back to the start of the race to play the replay again
 resetRaceForReplay: ;SUBROUTINE
@@ -126963,7 +127291,8 @@ resetRaceForReplay: ;SUBROUTINE
 	jmp resetCarSoundSources
 ;resetRaceForReplay endp
 
-sub_463830: ;SUBROUTINE
+;Adds 1 to each of the first three characters of a text, which decodes the file name endings of the advised speeds and lanes. eax = text
+shiftThreeLetters: ;SUBROUTINE
 	push ebx
 	push edx
 	mov dl, [eax]
@@ -126978,15 +127307,16 @@ sub_463830: ;SUBROUTINE
 	pop edx
 	pop ebx
 	ret
-;sub_463830 endp
+;shiftThreeLetters endp
 
-sub_463850: ;SUBROUTINE
+;Copies each of the 14 names of three letters at threeLetterNames to the same 4 bytes at threeLetterNameBuffer, so that only the last one stays there
+copyThreeLetterNames: ;SUBROUTINE
 	push ecx
 	push edx
 	push esi
 	push edi
-	mov edx, dword_4D76D0
-	mov edi, dword_513058
+	mov edx, threeLetterNames
+	mov edi, threeLetterNameBuffer
 	lea ecx, [edx+38h]
 
 loc_463861:
@@ -127015,14 +127345,15 @@ loc_46387F:
 	pop edx
 	pop ecx
 	ret
-;sub_463850 endp
+;copyThreeLetterNames endp
 
 ;Jumps to shutDownGame
 quitGame: ;SUBROUTINE
 	jmp shutDownGame
 ;quitGame endp
 
-sub_4638A0: ;SUBROUTINE
+;Network message 3: notes the number of the meeting point (+2) that the sender reached, on the host for its player, otherwise for the host. 17h from the host sets connectionLost instead. eax = connection, edx = message
+receiveMeetingPoint: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	cmp word [isNetworkHost], 0
@@ -127035,14 +127366,14 @@ sub_4638A0: ;SUBROUTINE
 	ret
 
 loc_4638C0:
-	mov eax, dword [dword_4D770C]
+	mov eax, dword [meetingPointLock]
 	call enterCriticalSection
 	mov eax, ecx
 	call findPlayerOfConnection
 	movsx ecx, ax
 	mov ax, [edx+2]
-	mov word (dword_513436+2)[ecx*2], ax
-	mov eax, dword [dword_4D770C]
+	mov word (playerMeetingPoints+2)[ecx*2], ax
+	mov eax, dword [meetingPointLock]
 	call leaveCriticalSection
 	pop ecx
 	ret
@@ -127050,22 +127381,22 @@ loc_4638C0:
 loc_4638EC:
 	push edi
 	mov edi, 1
-	mov word [word_51345C], di
+	mov word [connectionLostMessageDue], di
 	mov word [connectionLost], di
 	pop edi
 	pop ecx
 	ret
 
 loc_463903:
-	mov eax, dword [dword_4D770C]
+	mov eax, dword [meetingPointLock]
 	call enterCriticalSection
 	mov ax, [edx+2]
-	mov word [dword_513428+2], ax
-	mov eax, dword [dword_4D770C]
+	mov word [netMenuChoicesChanged+2], ax
+	mov eax, dword [meetingPointLock]
 	call leaveCriticalSection
 	pop ecx
 	ret
-;sub_4638A0 endp
+;receiveMeetingPoint endp
 
 ;eax = time limit in timer ticks, 0 = none, dl = number of the meeting point: network play only, waits until every player has reached it
 waitForAllPlayers: ;SUBROUTINE
@@ -127077,7 +127408,7 @@ waitForAllPlayers: ;SUBROUTINE
 	sub esp, 0Ch
 	mov ecx, eax
 	mov [esp+8], dl
-	cmp byte [byte_51345E], 0
+	cmp byte [networkSession], 0
 	jz loc_4639C5
 	cmp word [connectionLost], 0
 	jnz loc_4639C5
@@ -127096,23 +127427,23 @@ loc_463959:
 
 loc_463977:
 	mov edx, [esp+5]
-	mov eax, dword [dword_513428]
+	mov eax, dword [netMenuChoicesChanged]
 	sar edx, 18h
 	sar eax, 10h
 	cmp eax, edx
 	jnz loc_463AFC
-	mov eax, dword [dword_4D770C]
+	mov eax, dword [meetingPointLock]
 	call enterCriticalSection
-	mov eax, dword [dword_513428]
+	mov eax, dword [netMenuChoicesChanged]
 	sar eax, 10h
 	cmp eax, edx
 	jnz loc_4639AD
 	xor ecx, ecx
-	mov word [dword_513428+2], cx
+	mov word [netMenuChoicesChanged+2], cx
 
 loc_4639AD:
 	mov ebx, 4
-	mov eax, dword [dword_4D770C]
+	mov eax, dword [meetingPointLock]
 	mov edx, esp
 	call leaveCriticalSection
 	xor eax, eax
@@ -127143,7 +127474,7 @@ loc_4639D7:
 	mov [esp+4], edx
 
 loc_4639F8:
-	mov eax, dword [dword_513408]
+	mov eax, dword [networkPlayerCount]
 	mov edx, [esp+4]
 	sar eax, 10h
 	cmp eax, edx
@@ -127158,26 +127489,26 @@ loc_4639F8:
 
 loc_463A22:
 	mov edx, [esp+5]
-	mov eax, dword dword_513436[ebx]
+	mov eax, dword playerMeetingPoints[ebx]
 	sar edx, 18h
 	sar eax, 10h
 	cmp eax, edx
 	jnz loc_463A83
 
 loc_463A36:
-	mov eax, dword [dword_4D770C]
+	mov eax, dword [meetingPointLock]
 	mov edx, [esp+5]
 	call enterCriticalSection
-	mov eax, dword dword_513436[edi]
+	mov eax, dword playerMeetingPoints[edi]
 	sar edx, 18h
 	sar eax, 10h
 	cmp eax, edx
 	jnz loc_463A5D
 	xor eax, edx
-	mov word (dword_513436+2)[edi], ax
+	mov word (playerMeetingPoints+2)[edi], ax
 
 loc_463A5D:
-	mov eax, dword [dword_4D770C]
+	mov eax, dword [meetingPointLock]
 	call leaveCriticalSection
 
 loc_463A67:
@@ -127190,7 +127521,7 @@ loc_463A67:
 
 loc_463A78:
 	xor edx, edx
-	mov word (dword_513436+2)[edi], dx
+	mov word (playerMeetingPoints+2)[edi], dx
 	jmp loc_463A67
 
 loc_463A83:
@@ -127202,12 +127533,12 @@ loc_463A83:
 	cmp dword [eax+4], 0
 	jnz loc_463ABD
 	xor esi, esi
-	mov word (dword_513436+2)[ebx], si
+	mov word (playerMeetingPoints+2)[ebx], si
 	jmp loc_463A36
 
 loc_463AAB:
 	xor edx, edx
-	mov word (dword_513436+2)[ebx], dx
+	mov word (playerMeetingPoints+2)[ebx], dx
 	add esp, 0Ch
 	pop ebp
 	pop edi
@@ -127224,7 +127555,7 @@ loc_463ABD:
 	jle loc_463A22
 	xor edx, edx
 	mov eax, dword playerConnections[esi]
-	mov word (dword_513436+2)[ebx], dx
+	mov word (playerMeetingPoints+2)[ebx], dx
 	mov ebx, 17h
 	mov edx, esp
 	mov [esp+2], bx
@@ -127237,7 +127568,7 @@ loc_463AFC:
 	call runPeriodicTasks
 	cmp bx, word [connectionLost]
 	jnz loc_463B4E
-	cmp ebx, dword [dword_5130A4]
+	cmp ebx, dword [connectionOpen]
 	jz loc_463B4E
 	test ecx, ecx
 	jz loc_463977
@@ -127246,8 +127577,8 @@ loc_463AFC:
 	jle loc_463977
 	mov edi, 1
 	xor edx, edx
-	mov word [word_51345C], di
-	mov word [dword_513428+2], dx
+	mov word [connectionLostMessageDue], di
+	mov word [netMenuChoicesChanged+2], dx
 	mov word [connectionLost], di
 	add esp, 0Ch
 	pop ebp
@@ -127260,8 +127591,8 @@ loc_463AFC:
 loc_463B4E:
 	mov ebx, 1
 	xor esi, esi
-	mov word [word_51345C], bx
-	mov word [dword_513428+2], si
+	mov word [connectionLostMessageDue], bx
+	mov word [netMenuChoicesChanged+2], si
 	mov word [connectionLost], bx
 	add esp, 0Ch
 	pop ebp
@@ -127272,7 +127603,8 @@ loc_463B4E:
 	ret
 ;waitForAllPlayers endp
 
-sub_463B80: ;SUBROUTINE
+;Returns 1 and clears netPlayersChanged when it is set, otherwise 0
+takeNetPlayersChanged: ;SUBROUTINE
 	cmp word [netPlayersChanged], 0
 	jnz loc_463B8D
 	xor eax, eax
@@ -127280,23 +127612,24 @@ sub_463B80: ;SUBROUTINE
 
 loc_463B8D:
 	push ebx
-	mov eax, dword [dword_4D7708]
+	mov eax, dword [networkPlayersLock]
 	call enterCriticalSection
 	xor ebx, ebx
-	mov eax, dword [dword_4D7708]
+	mov eax, dword [networkPlayersLock]
 	mov word [netPlayersChanged], bx
 	call leaveCriticalSection
 	mov eax, 1
 	pop ebx
 	ret
-;sub_463B80 endp
+;takeNetPlayersChanged endp
 
-sub_463BC0: ;SUBROUTINE
+;Network message 0: copies the list of players from the host (60h bytes), clears the drop states and sets netPlayersChanged. edx = message
+receivePlayerList: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
 	mov esi, edx
-	cmp dword [byte_513420], 0
+	cmp dword [playerListReceived], 0
 	jnz loc_463C1F
 
 loc_463BCE:
@@ -127309,7 +127642,7 @@ loc_463BD0:
 	cmp eax, 10h
 	jnz loc_463BD0
 	mov ecx, 60h
-	mov edi, byte_5133C0
+	mov edi, playerListMessage
 	mov ebx, 1
 	push edi
 	mov eax, ecx
@@ -127319,32 +127652,33 @@ loc_463BD0:
 	and cl, 3
 	rep movsb
 	pop edi
-	mov ecx, dword [byte_513420]
+	mov ecx, dword [playerListReceived]
 	mov word [netPlayersChanged], bx
 	test ecx, ecx
 	jnz loc_463C2B
-	mov dword [byte_513420], 1
+	mov dword [playerListReceived], 1
 	pop edi
 	pop esi
 	pop ecx
 	ret
 
 loc_463C1F:
-	mov eax, dword [dword_4D7708]
+	mov eax, dword [networkPlayersLock]
 	call enterCriticalSection
 	jmp loc_463BCE
 
 loc_463C2B:
-	mov eax, dword [dword_4D7708]
+	mov eax, dword [networkPlayersLock]
 	call leaveCriticalSection
-	mov dword [byte_513420], 1
+	mov dword [playerListReceived], 1
 	pop edi
 	pop esi
 	pop ecx
 	ret
-;sub_463BC0 endp
+;receivePlayerList endp
 
-sub_463C50: ;SUBROUTINE
+;Host: numbers the players anew by the connections in use (the host is player 0), fills playerConnections and the list of names, and sends every player the list with its own number
+sendPlayerList: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -127356,17 +127690,17 @@ sub_463C50: ;SUBROUTINE
 	xor ah, ah
 	xor ecx, ecx
 	xor edx, edx
-	mov byte [byte_5133C0], ah
+	mov byte [playerListMessage], ah
 	mov word [netPlayersChanged], cx
-	mov word [dword_51340C], dx
-	mov word [dword_513408+2], bx
-	mov ecx, dword_513378
+	mov word [networkPlayerNumbers], dx
+	mov word [networkPlayerCount+2], bx
+	mov ecx, connectionPlayerNames
 	mov al, byte [networkPlayersMode]
 	xor edx, edx
-	mov byte [byte_51341E], al
+	mov byte [receivedPlayersMode], al
 
 loc_463C90:
-	cmp dword dword_5130A4[edx], 0
+	cmp dword connectionOpen[edx], 0
 	jnz loc_463D4D
 
 loc_463C9D:
@@ -127378,7 +127712,7 @@ loc_463C9D:
 	xor edi, edi
 	mov edx, 2
 	mov word [playerDropState], di
-	mov word [dword_51340C+2], di
+	mov word [networkPlayerNumbers+2], di
 
 loc_463CC5:
 	add edx, 2
@@ -127387,14 +127721,14 @@ loc_463CC5:
 	mov word word_513446[edx], bx
 	call findPlayerOfConnection
 	add ecx, 68h
-	mov word dword_51340C[edx], ax
+	mov word networkPlayerNumbers[edx], ax
 	cmp edx, 10h
 	jnz loc_463CC5
 	mov esi, 8
 	mov ecx, 60h
 	mov edi, esp
 	mov [esp+60h], esi
-	mov esi, byte_5133C0
+	mov esi, playerListMessage
 	push edi
 	mov eax, ecx
 	shr ecx, 2
@@ -127404,19 +127738,19 @@ loc_463CC5:
 	rep movsb
 	pop edi
 	mov edi, 1
-	mov eax, dword [dword_4D7708]
+	mov eax, dword [networkPlayersLock]
 	mov ecx, 4
 	call enterCriticalSection
 	mov [esp+60h], edi
 	mov edi, 60h
 
 loc_463D29:
-	mov eax, dword [dword_513408]
+	mov eax, dword [networkPlayerCount]
 	mov ebp, [esp+60h]
 	sar eax, 10h
 	cmp eax, ebp
 	jg loc_463D95
-	mov eax, dword [dword_4D7708]
+	mov eax, dword [networkPlayersLock]
 	call leaveCriticalSection
 	add esp, 64h
 	pop ebp
@@ -127428,11 +127762,11 @@ loc_463D29:
 	ret
 
 loc_463D4D:
-	mov eax, dword [dword_513408]
+	mov eax, dword [networkPlayerCount]
 	mov ebx, connections
 	sar eax, 10h
 	add ebx, edx
-	mov edi, byte_5133C1
+	mov edi, networkPlayerNames
 	mov dword playerConnections[eax*4], ebx
 	lea eax, [eax+eax*8]
 	mov esi, ecx
@@ -127453,7 +127787,7 @@ loc_463D70:
 
 loc_463D88:
 	pop edi
-	inc word [dword_513408+2]
+	inc word [networkPlayerCount+2]
 	jmp loc_463C9D
 
 loc_463D95:
@@ -127467,9 +127801,10 @@ loc_463D95:
 	add ecx, 4
 	mov [esp+60h], eax
 	jmp loc_463D29
-;sub_463C50 endp
+;sendPlayerList endp
 
-sub_463DC0: ;SUBROUTINE
+;Returns the slot, 0 for the host or 1 + index in connections, of the player with a number, -1 when there is none. ax = player number
+findSlotOfNetworkPlayer: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -127480,7 +127815,7 @@ sub_463DC0: ;SUBROUTINE
 	xor edx, edx
 
 loc_463DCD:
-	mov ecx, dword dword_51340C[eax]
+	mov ecx, dword networkPlayerNumbers[eax]
 	sar ecx, 10h
 	cmp ecx, ebx
 	jz loc_463DED
@@ -127502,7 +127837,7 @@ loc_463DED:
 	pop ecx
 	pop ebx
 	ret
-;sub_463DC0 endp
+;findSlotOfNetworkPlayer endp
 
 ;eax = connection: returns the player number or -1
 findPlayerOfConnection: ;SUBROUTINE
@@ -127514,7 +127849,7 @@ findPlayerOfConnection: ;SUBROUTINE
 	mov eax, 1
 
 loc_463E0F:
-	mov ecx, dword [dword_513408]
+	mov ecx, dword [networkPlayerCount]
 	sar ecx, 10h
 	cmp eax, ecx
 	jge loc_463E2E
@@ -127538,7 +127873,8 @@ loc_463E2E:
 	ret
 ;findPlayerOfConnection endp
 
-sub_463E40: ;SUBROUTINE
+;Runs the periodic tasks, closes the connections of the network game, frees its locks and clears its state
+closeNetworkGame: ;SUBROUTINE
 	xor eax, eax
 	call runPeriodicTasks
 	call sub_48A2B4
@@ -127546,23 +127882,24 @@ sub_463E40: ;SUBROUTINE
 	call runPeriodicTasks
 	call sub_47E2B0
 	call sub_421420
-	call sub_40EA70
+	call deleteNetworkLocks
 	xor eax, eax
-	jmp sub_464030
-;sub_463E40 endp
+	jmp resetNetworkState
+;closeNetworkGame endp
 
-sub_463E70: ;SUBROUTINE
+;Runs the periodic tasks and returns 1 when waiting for the network shall end (isNetworkWaitOver), after the Escape key was let go
+pollNetworkWaitOver: ;SUBROUTINE
 	push edx
 	xor eax, eax
 	call runPeriodicTasks
 	xor eax, eax
-	call sub_463F10
+	call isNetworkWaitOver
 	mov edx, eax
 	test eax, eax
 	jz loc_463E8F
 
 loc_463E8B:
-	mov ah, byte [byte_4DB2F5]
+	mov ah, byte [escapeKeyState]
 	test ah, ah
 	jnz loc_463E8B
 
@@ -127570,9 +127907,10 @@ loc_463E8F:
 	mov eax, edx
 	pop edx
 	ret
-;sub_463E70 endp
+;pollNetworkWaitOver endp
 
-sub_463EA0: ;SUBROUTINE
+;Clears the meeting points, drop states and connections and creates the locks for a new network game
+initNetworkGame: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -127590,13 +127928,13 @@ loc_463EB8:
 	add eax, 2
 	xor ebx, ebx
 	mov word word_513446[eax], bx
-	mov word dword_513436[eax], bx
+	mov word playerMeetingPoints[eax], bx
 	cmp eax, 10h
 	jnz loc_463EB8
 	xor edx, edx
 	mov ecx, 20h
-	mov dword [byte_513420], edx
-	call sub_40EAC0
+	mov dword [playerListReceived], edx
+	call createNetworkLocks
 	mov dword [dword_4DABE8], ecx
 	call sub_48A270
 	mov eax, connections
@@ -127607,19 +127945,20 @@ loc_463EB8:
 	pop ecx
 	pop ebx
 	ret
-;sub_463EA0 endp
+;initNetworkGame endp
 
-sub_463F10: ;SUBROUTINE
+;Returns 1 while the Escape key is down, or on the host of a network game after the time for a new player to join has run out, otherwise 0
+isNetworkWaitOver: ;SUBROUTINE
 	cmp word [isNetworkHost], 0
 	jz loc_463F30
-	cmp byte [byte_51345E], 3
+	cmp byte [networkSession], 3
 	jnz loc_463F30
 	mov eax, dword [tickCount]
-	cmp eax, dword [dword_4DA1BC]
+	cmp eax, dword [joinDeadline]
 	jg loc_463F39
 
 loc_463F30:
-	cmp byte [byte_4DB2F5], 0
+	cmp byte [escapeKeyState], 0
 	jz loc_463F3F
 
 loc_463F39:
@@ -127629,11 +127968,12 @@ loc_463F39:
 loc_463F3F:
 	xor eax, eax
 	ret
-;sub_463F10 endp
+;isNetworkWaitOver endp
 
-sub_463F50: ;SUBROUTINE
+;Called for a connection that failed: the host marks its player as about to be dropped, any other computer sets connectionLost, both set netPlayersChanged. eax = connection, returns 0
+handleLostConnection: ;SUBROUTINE
 	mov word [netPlayersChanged], 1
-	cmp byte [byte_51345E], 3
+	cmp byte [networkSession], 3
 	jnz loc_463F6C
 	cmp word [isNetworkHost], 0
 	jnz loc_463F84
@@ -127641,7 +127981,7 @@ sub_463F50: ;SUBROUTINE
 loc_463F6C:
 	push ecx
 	mov ecx, 1
-	mov word [word_51345C], cx
+	mov word [connectionLostMessageDue], cx
 	mov word [connectionLost], cx
 	pop ecx
 	xor eax, eax
@@ -127653,9 +127993,10 @@ loc_463F84:
 	call sub_47E470
 	xor eax, eax
 	ret
-;sub_463F50 endp
+;handleLostConnection endp
 
-sub_463FA0: ;SUBROUTINE
+;Calls the routine for a received network message by its first byte (0 to 9), stops the program for a larger one, ignores it when the connection is lost. eax = connection, edx = message, ebx = size, returns 1
+dispatchNetworkMessage: ;SUBROUTINE
 	push ecx
 	push esi
 	mov ecx, ebx
@@ -127668,7 +128009,7 @@ sub_463FA0: ;SUBROUTINE
 	and ebx, 0FFh
 	lea esi, 0[ebx*4]
 	mov ebx, ecx
-	call dword off_4D7710[esi]
+	call dword networkMessageHandlers[esi]
 
 loc_463FCC:
 	mov eax, 1
@@ -127691,26 +128032,28 @@ loc_463FD4:
 	pop esi
 	pop ecx
 	ret
-;sub_463FA0 endp
+;dispatchNetworkMessage endp
 
-sub_464010: ;SUBROUTINE
-	mov dword [eax+18h], sub_463F50
-	mov dword [eax+20h], sub_463FA0
+;Sets the routines of a connection for waiting (+14h), loss (+18h) and received messages (+20h). eax = connection
+setConnectionCallbacks: ;SUBROUTINE
+	mov dword [eax+18h], handleLostConnection
+	mov dword [eax+20h], dispatchNetworkMessage
 	mov dword [eax+1Ch], 0
-	mov dword [eax+14h], sub_463F10
+	mov dword [eax+14h], isNetworkWaitOver
 	ret
-;sub_464010 endp
+;setConnectionCallbacks endp
 
-sub_464030: ;SUBROUTINE
+;Sets the state without a network game: one player, this computer as host, no lost connection. eax = not 0: also drops the message about a lost connection that is due
+resetNetworkState: ;SUBROUTINE
 	push ecx
 	push edx
 	mov edx, 1
 	xor ecx, ecx
 	mov word [isNetworkHost], dx
-	mov word [dword_513408+2], dx
+	mov word [networkPlayerCount+2], dx
 	xor dl, dl
 	mov word [connectionLost], cx
-	mov byte [byte_51345E], dl
+	mov byte [networkSession], dl
 	test eax, eax
 	jnz loc_46405D
 	pop edx
@@ -127718,11 +128061,11 @@ sub_464030: ;SUBROUTINE
 	ret
 
 loc_46405D:
-	mov word [word_51345C], cx
+	mov word [connectionLostMessageDue], cx
 	pop edx
 	pop ecx
 	ret
-;sub_464030 endp
+;resetNetworkState endp
 
 ;eax = connection, 0 = all, edx = data, ebx = size: sends a network message
 sendToPlayers: ;SUBROUTINE
@@ -127740,7 +128083,7 @@ sendToPlayers: ;SUBROUTINE
 	jnz loc_4640A2
 
 loc_464091:
-	cmp dword [dword_5130A4], 0
+	cmp dword [connectionOpen], 0
 	jnz loc_464103
 
 loc_46409A:
@@ -127773,10 +128116,10 @@ loc_4640D3:
 	jz loc_4641AB
 
 loc_4640E1:
-	cmp byte [byte_51345E], 3
+	cmp byte [networkSession], 3
 	jz loc_4641E3
 	mov edx, 1
-	mov word [word_51345C], dx
+	mov word [connectionLostMessageDue], dx
 	mov word [connectionLost], dx
 	jmp loc_46409A
 
@@ -127793,7 +128136,7 @@ loc_464103:
 	jz loc_46415A
 
 loc_464127:
-	cmp dword [dword_5130A4], 0
+	cmp dword [connectionOpen], 0
 	jz loc_46413F
 	mov ecx, 0Ah
 
@@ -127803,7 +128146,7 @@ loc_464135:
 
 loc_46413F:
 	mov edx, 1
-	mov word [word_51345C], dx
+	mov word [connectionLostMessageDue], dx
 	mov word [connectionLost], dx
 	add esp, 4
 	pop ebp
@@ -127813,7 +128156,7 @@ loc_46413F:
 	ret
 
 loc_46415A:
-	mov dword [dword_513460], 1
+	mov dword [inputSendFailed], 1
 	add esp, 4
 	pop ebp
 	pop edi
@@ -127825,7 +128168,7 @@ loc_46416C:
 	add ecx, 32h
 	cmp ecx, 1CCh
 	jge loc_46413F
-	cmp dword [dword_5130A4], 0
+	cmp dword [connectionOpen], 0
 	jz loc_46413F
 	jmp loc_464135
 
@@ -127841,7 +128184,7 @@ loc_464182:
 
 loc_46419B:
 	xor esi, esi
-	mov dword [dword_513460], esi
+	mov dword [inputSendFailed], esi
 	add esp, 4
 	pop ebp
 	pop edi
@@ -127885,7 +128228,7 @@ loc_4641FE:
 	mov eax, [esp-2]
 	sar eax, 10h
 	imul eax, 68h
-	cmp dword dword_5130A4[eax], 0
+	cmp dword connectionOpen[eax], 0
 	jz loc_464264
 	add eax, connections
 	mov ebx, edi
@@ -127900,13 +128243,13 @@ loc_46422A:
 	mov edx, [esp-2]
 	sar edx, 10h
 	imul edx, 68h
-	cmp dword dword_5130A4[edx], 0
+	cmp dword connectionOpen[edx], 0
 	jnz loc_464285
 
 loc_46423D:
 	test ebp, ebp
 	jnz loc_464264
-	cmp byte [byte_51345E], 3
+	cmp byte [networkSession], 3
 	jnz loc_4642AC
 	mov eax, [esp-2]
 	sar eax, 10h
@@ -127946,7 +128289,7 @@ loc_464285:
 
 loc_4642AC:
 	mov edx, 1
-	mov word [word_51345C], dx
+	mov word [connectionLostMessageDue], dx
 	mov word [connectionLost], dx
 	jmp loc_464264
 ;sendToPlayers endp
@@ -127961,11 +128304,11 @@ setDataPaths: ;SUBROUTINE
 	mov eax, aPathGamedataTracksSe
 	mov dword [trackPath], eax
 	mov eax, aPathGamedataTmptrk
-	mov dword [dword_513484], eax
+	mov dword [tempFilesPath], eax
 	mov eax, aPathGamedataTracksDataPc
-	mov dword [dword_513488], eax
+	mov dword [trackDataPath], eax
 	mov eax, aPathGamedataTracksSpeeds
-	mov dword [dword_51348C], eax
+	mov dword [trackSpeedsPath], eax
 	mov eax, aPathGamedataCarmodelPc
 	mov dword [carModelPath], eax
 	mov eax, aPathGamedataRenderPc
@@ -128002,7 +128345,8 @@ setDataPaths: ;SUBROUTINE
 	ret
 ;setDataPaths endp
 
-sub_4643D0: ;SUBROUTINE
+;Returns the driver record of a personality, 0E4h bytes each, hangs for a number above 13. eax = number
+getPersonality: ;SUBROUTINE
 	push edx
 	cmp eax, 0Dh
 	jle loc_4643D8
@@ -128016,19 +128360,20 @@ loc_4643D8:
 	sub eax, edx
 	shl eax, 3
 	add eax, edx
-	mov edx, dword [dword_513508]
+	mov edx, dword [personalities]
 	shl eax, 2
 	add eax, edx
 	pop edx
 	ret
-;sub_4643D0 endp
+;getPersonality endp
 
-sub_464400: ;SUBROUTINE
+;Returns the personality for a place on the start grid from the 4 lists of 12 letters, a = 0, also 0 for other characters. eax = place on the grid, 0 = the first, edx = list
+getPersonalityNumber: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	lea eax, 0[edx*4]
 	sub eax, edx
-	mov edx, dword [dword_51350C]
+	mov edx, dword [personalityLetters]
 	shl eax, 2
 	add eax, edx
 	mov al, [ecx+eax]
@@ -128045,22 +128390,24 @@ loc_46442D:
 	xor eax, eax
 	pop ecx
 	ret
-;sub_464400 endp
+;getPersonalityNumber endp
 
-sub_464440: ;SUBROUTINE
+;Sets the pointers to the lists of letters and the driver records, then reads both from prsonal.dat
+initPersonalities: ;SUBROUTINE
 	push ecx
 	push edx
-	mov edx, dword_4D7738
-	mov ecx, dword_4D7768
-	mov dword [dword_51350C], edx
-	mov dword [dword_513508], ecx
-	call sub_464470
+	mov edx, personalityLetterTable
+	mov ecx, personalityTable
+	mov dword [personalityLetters], edx
+	mov dword [personalities], ecx
+	call readPersonalities
 	pop edx
 	pop ecx
 	ret
-;sub_464440 endp
+;initPersonalities endp
 
-sub_464470: ;SUBROUTINE
+;Reads prsonal.dat: 4 lists of 12 letters, then 13 driver records of a letter and 56 numbers, hangs when the letters do not go up from a
+readPersonalities: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -128088,7 +128435,7 @@ loc_4644A3:
 loc_4644A7:
 	mov eax, edx
 	call readUdffByte
-	mov ebx, dword [dword_51350C]
+	mov ebx, dword [personalityLetters]
 	inc ecx
 	add ebx, esi
 	mov [ecx+ebx-1], al
@@ -128104,7 +128451,7 @@ loc_4644A7:
 loc_4644D3:
 	mov eax, edx
 	call readUdffByte
-	mov ecx, dword [dword_513508]
+	mov ecx, dword [personalities]
 	mov [ecx+edi], al
 	mov eax, edx
 	call readUdffByte
@@ -128112,7 +128459,7 @@ loc_4644D3:
 	call readUdffByte
 	mov eax, edx
 	call readUdffByte
-	mov eax, dword [dword_513508]
+	mov eax, dword [personalities]
 	mov al, [edi+eax]
 	mov ebx, [esp+28h]
 	and eax, 0FFh
@@ -128129,7 +128476,7 @@ loc_464513:
 loc_464517:
 	mov eax, edx
 	call readUdffNumber
-	mov ebx, dword [dword_513508]
+	mov ebx, dword [personalities]
 	add ecx, 4
 	add ebx, esi
 	mov [ecx+ebx], eax
@@ -128141,7 +128488,7 @@ loc_464517:
 loc_464535:
 	mov eax, edx
 	call readUdffNumber
-	mov ebx, dword [dword_513508]
+	mov ebx, dword [personalities]
 	add ecx, 4
 	add ebx, esi
 	mov [ecx+ebx+54h], eax
@@ -128149,59 +128496,59 @@ loc_464535:
 	jnz loc_464535
 	mov eax, edx
 	call readUdffNumber
-	mov ecx, dword [dword_513508]
+	mov ecx, dword [personalities]
 	mov [ecx+esi+0ACh], eax
 	mov eax, edx
 	call readUdffNumber
-	mov ecx, dword [dword_513508]
+	mov ecx, dword [personalities]
 	mov [ecx+esi+0B0h], eax
 	mov eax, edx
 	call readUdffNumber
-	mov ecx, dword [dword_513508]
+	mov ecx, dword [personalities]
 	mov [ecx+esi+0B4h], eax
 	mov eax, edx
 	call readUdffNumber
-	mov ecx, dword [dword_513508]
+	mov ecx, dword [personalities]
 	mov [ecx+esi+0B8h], eax
 	mov eax, edx
 	call readUdffNumber
-	mov ecx, dword [dword_513508]
+	mov ecx, dword [personalities]
 	mov [ecx+esi+0BCh], eax
 	mov eax, edx
 	call readUdffNumber
-	mov ecx, dword [dword_513508]
+	mov ecx, dword [personalities]
 	mov [ecx+esi+0C0h], eax
 	mov eax, edx
 	call readUdffNumber
-	mov ecx, dword [dword_513508]
+	mov ecx, dword [personalities]
 	mov [ecx+esi+0C4h], eax
 	mov eax, edx
 	call readUdffNumber
-	mov ecx, dword [dword_513508]
+	mov ecx, dword [personalities]
 	mov [ecx+esi+0C8h], eax
 	mov eax, edx
 	call readUdffNumber
-	mov ecx, dword [dword_513508]
+	mov ecx, dword [personalities]
 	mov [ecx+esi+0CCh], eax
 	mov eax, edx
 	call readUdffNumber
-	mov ecx, dword [dword_513508]
+	mov ecx, dword [personalities]
 	mov [ecx+esi+0D0h], eax
 	mov eax, edx
 	call readUdffNumber
-	mov ecx, dword [dword_513508]
+	mov ecx, dword [personalities]
 	mov [ecx+esi+0D4h], eax
 	mov eax, edx
 	call readUdffNumber
-	mov ecx, dword [dword_513508]
+	mov ecx, dword [personalities]
 	mov [ecx+esi+0D8h], eax
 	mov eax, edx
 	call readUdffNumber
-	mov ecx, dword [dword_513508]
+	mov ecx, dword [personalities]
 	mov [ecx+esi+0DCh], eax
 	mov eax, edx
 	call readUdffNumber
-	mov ecx, dword [dword_513508]
+	mov ecx, dword [personalities]
 	mov [ecx+esi+0E0h], eax
 	mov esi, [esp+28h]
 	inc esi
@@ -128218,7 +128565,7 @@ loc_464535:
 	pop ecx
 	pop ebx
 	ret
-;sub_464470 endp
+;readPersonalities endp
 
 dword_4646A0: times 2 dd 10000h
 	dd 9999h, 0E666h, 18000h, 10000h
@@ -130383,7 +130730,7 @@ loc_465FA2:
 	idiv ebx
 	mov edx, eax
 	mov eax, ecx
-	call sub_466200
+	call getRoadSideMiddle
 	mov ebx, [ecx+3ACh]
 	add eax, edx
 	sub ebx, eax
@@ -130606,11 +130953,12 @@ loc_4661E2:
 	ret
 ;steerSlotCar endp
 
-sub_466200: ;SUBROUTINE
+;Returns the distance sideways (16.16) from the track points to the middle of the lanes on one side of the road: number of lanes times their width, halved, along the side direction when getDrivingSide returns 1, otherwise against it. eax = car
+getRoadSideMiddle: ;SUBROUTINE
 	push ecx
 	push edx
 	mov edx, [eax+14h]
-	call sub_43D830
+	call getDrivingSide
 	mov ecx, eax
 	lea eax, 0[edx*8]
 	add eax, edx
@@ -130657,7 +131005,7 @@ loc_466247:
 	pop edx
 	pop ecx
 	ret
-;sub_466200 endp
+;getRoadSideMiddle endp
 
 ;Arcade: works out the speed of turn a car should have (+30Ch) from steering, speed, slide and the curve of the road, eax = car
 updateArcadeSteering: ;SUBROUTINE
@@ -137977,7 +138325,7 @@ loc_46B705:
 	push edi
 	mov eax, ecx
 	mov [esp+28h], ebx
-	call sub_46B790
+	call hitCarOnTrackSide
 	mov eax, esi
 	add esp, 68h
 	pop ebp
@@ -138002,7 +138350,8 @@ loc_46B789:
 	jmp loc_46B705
 ;collideCarWithTrackSide endp
 
-sub_46B790: ;SUBROUTINE
+;Notes a hit on a wall in the car (+160h strength, +164h, +168h kind) and for a car of a player turns it (+0E8h) toward the direction of the wall, unless it is a hit of 15 or more above 20 m/s. Other cars go to turnCarAlongWall. eax = car, edx = speed into the wall, stack: direction along the wall
+hitCarOnTrackSide: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -138138,7 +138487,7 @@ loc_46B91E:
 	push edx
 	mov edx, eax
 	mov eax, ecx
-	call sub_43FEF0
+	call turnCarAlongWall
 	add esp, 0Ch
 	pop ebp
 	pop edi
@@ -138162,7 +138511,7 @@ loc_46B947:
 	pop esi
 	pop ecx
 	ret 0Ch
-;sub_46B790 endp
+;hitCarOnTrackSide endp
 
 ;Returns the entry of the torque curve of a car, eax = car, edx = engine speed / 256, limited to 0 to 40
 getEngineTorque: ;SUBROUTINE
@@ -138188,10 +138537,11 @@ loc_46B99A:
 	ret
 ;getEngineTorque endp
 
-sub_46B9B0: ;SUBROUTINE
+;Stores eax in trackSideKind
+setTrackSideKind: ;SUBROUTINE
 	mov dword [trackSideKind], eax
 	ret
-;sub_46B9B0 endp
+;setTrackSideKind endp
 
 ;Moves a car out of a barrier, takes away its speed toward it and lowers its speed along it by friction, returns half the speed toward it, eax = car, edx = signed distance, ebx = matrix with the axes of the barrier, the first across it
 pushCarBackFromBarrier: ;SUBROUTINE
@@ -139069,7 +139419,8 @@ loc_46C34D:
 	ret
 ;readCarSpecs endp
 
-sub_46C4A0: ;SUBROUTINE
+;Makes a 16.16 matrix from a rotation stored as a quaternion: eax = x, y, z, w in 16 bits (4000h = 1.0), edx = matrix
+makeMatrixFromQuaternion: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -139153,9 +139504,10 @@ sub_46C4A0: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_46C4A0 endp
+;makeMatrixFromQuaternion endp
 
-sub_46C590: ;SUBROUTINE
+;Mixes two rotations (four 16-bit numbers) and two places linearly. eax and edx = rotations, ebx and ecx = places, stack: share of the second one (16.16), resulting rotation, resulting place
+interpolateRotationAndPlace: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -139299,7 +139651,7 @@ sub_46C590: ;SUBROUTINE
 	pop edi
 	pop esi
 	ret 0Ch
-;sub_46C590 endp
+;interpolateRotationAndPlace endp
 
 ;Draws all visible cars of a view and their shadows. eax = view
 drawCars: ;SUBROUTINE
@@ -140075,13 +140427,13 @@ loc_46CE51:
 loc_46CFA3:
 	mov edx, [esp+0A0h]
 	lea eax, [ebp+1ACh]
-	call sub_4755C0
+	call createCarShadowEntry
 	mov ecx, eax
 	mov eax, ebp
 	call getGroundLight
 	cwde
 	call sub_4802B0
-	call sub_475350
+	call clearCarPartLists
 	mov eax, [ebp+21Ch]
 	cmp dword [eax], 0Eh
 	jnz loc_46D280
@@ -140101,10 +140453,10 @@ loc_46CFEA:
 	jz loc_46D287
 
 loc_46D017:
-	mov dword [dword_4D9538], 1
+	mov dword [carShineOn], 1
 	mov eax, ebp
-	call sub_46F5D0
-	mov dword [dword_4D953C], eax
+	call getCarShineAlpha
+	mov dword [carShineAlpha], eax
 
 loc_46D02D:
 	mov edi, [esp+9Ch]
@@ -140117,11 +140469,11 @@ loc_46D02D:
 	mov dword [dword_4D9284], edx
 	mov dword [dword_4D9280], edx
 	mov dword [dword_4D9288], edx
-	mov dword [dword_4D9538], edx
+	mov dword [carShineOn], edx
 	call makeEmptyDrawList
 	lea edx, [esp+78h]
 	mov eax, [ebp+edi*4+568h]
-	call sub_475300
+	call joinCarPartLists
 	cmp dword [esp+78h], 0
 	jnz loc_46D092
 	cmp dword [esp+7Ch], 0
@@ -140134,7 +140486,7 @@ loc_46D092:
 	push edi
 	mov eax, [ebp+614h]
 	lea esi, [esp+88h]
-	call sub_475880
+	call createPaletteEntry
 	call makeDrawList
 	mov eax, [esp+8Ch]
 	push eax
@@ -140231,7 +140583,7 @@ loc_46D1C8:
 	push 0A0000h
 	lea edx, [esp+10h]
 	lea eax, [esp+10h]
-	call sub_471050
+	call addListToDepthSlot
 
 loc_46D233:
 	call sub_4809F0
@@ -140271,7 +140623,7 @@ loc_46D287:
 
 loc_46D28F:
 	xor edi, edi
-	mov dword [dword_4D9538], edi
+	mov dword [carShineOn], edi
 	jmp loc_46D02D
 
 loc_46D29C:
@@ -140532,7 +140884,7 @@ loc_46D5FE:
 	mov edx, [edx]
 	mov ebp, eax
 	mov dword carGeometries[edx*4], eax
-	inc dword [dword_4D9540]
+	inc dword [loadedCarModelCount]
 
 loc_46D646:
 	mov ecx, [esp+8Ch]
@@ -140717,12 +141069,12 @@ loc_46D903:
 	xor edx, edx
 	call loadCarGeometry
 	mov edx, [esp+8Ch]
-	mov edi, dword [dword_4D9544]
+	mov edi, dword [loadedObjectModelCount]
 	mov edx, [edx+21Ch]
 	inc edi
 	mov edx, [edx]
 	mov ebp, eax
-	mov dword [dword_4D9544], edi
+	mov dword [loadedObjectModelCount], edi
 	mov dword carGeometries[edx*4], eax
 	jmp loc_46D646
 
@@ -140862,7 +141214,7 @@ loc_46DB01:
 	mov [edx+0B8h], eax
 	test byte [edx+1F4h], 2
 	jz loc_46DDCA
-	cmp dword [dword_512200], 0
+	cmp dword [raceSkillLevel], 0
 	jnz loc_46DD97
 	mov edx, [esp+8Ch]
 	mov edx, [edx+0B4h]
@@ -141059,7 +141411,7 @@ loc_46DD97:
 	jmp loc_46DB97
 
 loc_46DDCA:
-	cmp dword [dword_512200], 0
+	cmp dword [raceSkillLevel], 0
 	jnz loc_46DE06
 	mov edx, [esp+8Ch]
 	mov edx, [edx+0B4h]
@@ -141200,7 +141552,8 @@ loc_46DFA4:
 	jmp loc_46DCD3
 ;buildCarModel endp
 
-sub_46DFB0: ;SUBROUTINE
+;Frees the transform nodes of all cars and clears the pointers to the trees of one car (+568h to +570h). eax = car
+freeCarNodes: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	call freeTransformNodes
@@ -141214,7 +141567,7 @@ loc_46DFBD:
 	jnz loc_46DFBD
 	pop edx
 	ret
-;sub_46DFB0 endp
+;freeCarNodes endp
 
 ;Lists the polygons of part 11 that have a picture count (bits 5-7 of their flags) at car+64Ch, their number at +65Ch, animateCarBody switches their picture with the brake. eax = car, edx = geometry
 collectBrakeLightPolygons: ;SUBROUTINE
@@ -141348,7 +141701,8 @@ loc_46E0B9:
 	ret
 ;freeCarModels endp
 
-sub_46E0D0: ;SUBROUTINE
+;Clears carGeometries and the counters of loaded models and vertex normals before the cars are made
+clearCarModels: ;SUBROUTINE
 	push edx
 	xor eax, eax
 
@@ -141358,24 +141712,25 @@ loc_46E0D3:
 	mov dword frontGripFactor[eax], edx ;The index starts at 4, this clears carGeometries, not frontGripFactor
 	cmp eax, 0E0h
 	jnz loc_46E0D3
-	mov dword [dword_4D9544], edx
+	mov dword [loadedObjectModelCount], edx
 	mov dword [partNormalCount], edx
-	mov dword [dword_4D9538], edx
-	mov dword [dword_4D9540], edx
+	mov dword [carShineOn], edx
+	mov dword [loadedCarModelCount], edx
 	pop edx
 	ret
-;sub_46E0D0 endp
+;clearCarModels endp
 
-sub_46E100: ;SUBROUTINE
+;Clears the counters of loaded models and vertex normals and carShineOn
+resetCarModelCounters: ;SUBROUTINE
 	push edx
 	xor edx, edx
-	mov dword [dword_4D9544], edx
+	mov dword [loadedObjectModelCount], edx
 	mov dword [partNormalCount], edx
-	mov dword [dword_4D9538], edx
-	mov dword [dword_4D9540], edx
+	mov dword [carShineOn], edx
+	mov dword [loadedCarModelCount], edx
 	pop edx
 	ret
-;sub_46E100 endp
+;resetCarModelCounters endp
 
 ;Adds a node with two wheel parts to a car. eax = parent node, edx and ebx = part numbers, ecx = 1 for the front wheels, which steer, stack: car, geometry
 addWheelPairNode: ;SUBROUTINE
@@ -141624,7 +141979,7 @@ loc_46E355:
 
 loc_46E37A:
 	mov eax, [ecx+4]
-	call sub_46ED30
+	call shiftFirstPolygonSideways
 
 loc_46E382:
 	cmp ebx, 10h
@@ -141643,7 +141998,7 @@ loc_46E38B:
 
 loc_46E3B0:
 	mov eax, [ecx+4]
-	call sub_46ECD0
+	call shiftFirstQuadSideways
 
 loc_46E3B8:
 	inc ebx
@@ -142228,7 +142583,7 @@ loc_46EA42:
 	mov ebx, 3FFh
 	mov edx, aCNfs2seGameC_8 ; "c:\\nfs2se\\game\\common\\R3DCar.c"
 	lea eax, [ecx+8]
-	call sub_44A930
+	call updatePlaceChunk
 	test eax, eax
 	jz loc_46EA29
 	mov edx, [ecx+18h]
@@ -142246,7 +142601,8 @@ loc_46EA42:
 	ret
 ;getGroundLight endp
 
-sub_46EA80: ;SUBROUTINE
+;Movement routine of a car part: turns it about its x axis, above 44 m/s by 147h more per step while the angle is below 2147h, otherwise by 147h less until it is 0. eax = part, edx = car
+tiltCarPartAtSpeed: ;SUBROUTINE
 	push ebx
 	push edi
 	push ebp
@@ -142284,9 +142640,10 @@ loc_46EABB:
 	pop edi
 	pop ebx
 	ret
-;sub_46EA80 endp
+;tiltCarPartAtSpeed endp
 
-sub_46EAF0: ;SUBROUTINE
+;Movement routine of a car part: turns it about its z axis to the other side every step, for a player less the faster the engine turns (0 up to 1000 rpm), by 800h for other cars. eax = part, edx = car
+shakeCarPartByEngine: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -142359,9 +142716,10 @@ loc_46EB7F:
 loc_46EB86:
 	mov dword [ecx+660h], 0
 	jmp loc_46EB4F
-;sub_46EAF0 endp
+;shakeCarPartByEngine endp
 
-sub_46EBA0: ;SUBROUTINE
+;Movement routine of a car part: turns it about its x axis step by step toward 147Ah when braking above 10 m/s, 0A3Dh above 67 m/s, otherwise 0. eax = part, edx = car
+tiltCarPartBySpeedOrBrake: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edi
@@ -142411,9 +142769,10 @@ loc_46EC07:
 	pop ecx
 	pop ebx
 	ret
-;sub_46EBA0 endp
+;tiltCarPartBySpeedOrBrake endp
 
-sub_46EC30: ;SUBROUTINE
+;Movement routine of a car part: turns it about its x axis step by step toward 28F5h when braking above 14 m/s, 0F5Ch above 14 m/s without the brake, otherwise 0. eax = part, edx = car
+tiltCarPartBySpeedAndBrake: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -142463,7 +142822,7 @@ loc_46EC93:
 	pop ecx
 	pop ebx
 	ret
-;sub_46EC30 endp
+;tiltCarPartBySpeedAndBrake endp
 
 ;Movement routine of car parts that do not move: gives the part a matrix without a turn. eax = part
 straightenCarPart: ;SUBROUTINE
@@ -142472,7 +142831,8 @@ straightenCarPart: ;SUBROUTINE
 	jmp makeRotationX
 ;straightenCarPart endp
 
-sub_46ECD0: ;SUBROUTINE
+;Moves the four corners of the first polygon of a car part along x, edx = 0: by 5, otherwise by -5. Only when it is a quad. eax = part
+shiftFirstQuadSideways: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -142520,9 +142880,10 @@ loc_46ED09:
 	pop ecx
 	pop ebx
 	ret
-;sub_46ECD0 endp
+;shiftFirstQuadSideways endp
 
-sub_46ED30: ;SUBROUTINE
+;Moves the four corners of the first polygon of a car part along x, edx = 0: by 5, otherwise by -5. eax = part
+shiftFirstPolygonSideways: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -142564,7 +142925,7 @@ loc_46ED5E:
 	pop ecx
 	pop ebx
 	ret
-;sub_46ED30 endp
+;shiftFirstPolygonSideways endp
 
 ;Makes a normal for every vertex of a part from the polygons around it, not for parts with more than 125 vertices or 65 polygons. edx = geometry, ebx = part number
 makePartNormals: ;SUBROUTINE
@@ -142629,7 +142990,7 @@ loc_46EE08:
 	add edx, eax
 	lea eax, [esp+14B4h]
 	mov [esp+14C4h], edi
-	call sub_46F490
+	call getTriangleNormal
 
 loc_46EE7B:
 	mov eax, [esp+14C0h]
@@ -142749,11 +143110,11 @@ loc_46F011:
 	mov edx, [esp+14CCh]
 	mov eax, [esp+14D0h]
 	mov ecx, edi
-	call sub_46F160
+	call addNeighbourPartNormals
 	lea eax, [esp+14A8h]
 	call normalizeVectorOfAnySize
 	lea eax, [esp+14A8h]
-	call sub_45E990
+	call clampVectorParts
 	cmp word [edi], 0
 	jnz loc_46F056
 	xor edx, edx
@@ -142827,11 +143188,12 @@ loc_46F0F2:
 	mov edx, [esp+14E4h]
 	add edx, eax
 	lea eax, [esp+14B8h]
-	call sub_46F430
+	call getQuadNormal
 	jmp loc_46EE7B
 ;makePartNormals endp
 
-sub_46F160: ;SUBROUTINE
+;Adds to a vertex normal the normals of the polygons of the other parts that have a corner near the vertex, without parts 0, 2, 9, 10 and 11. eax = geometry, edx = own part, ebx = normal, ecx = vertex, stack: largest difference of each coordinate, returns the number of polygons added
+addNeighbourPartNormals: ;SUBROUTINE
 	push ebp
 	sub esp, 2Ch
 	mov [esp+10h], edx
@@ -142922,7 +143284,7 @@ loc_46F20E:
 	mov ebx, [esp+3Ch]
 	mov eax, ebp
 	add edx, edi
-	call sub_46F3D0
+	call areVerticesClose
 	test eax, eax
 	jz loc_46F2F5
 
@@ -142945,7 +143307,7 @@ loc_46F245:
 	lea ebx, [edi+eax]
 	lea eax, [esp+0Ch]
 	add edx, edi
-	call sub_46F430
+	call getQuadNormal
 
 loc_46F278:
 	mov ecx, 1
@@ -143000,7 +143362,7 @@ loc_46F2F5:
 	mov ebx, [esp+3Ch]
 	mov eax, ebp
 	add edx, edi
-	call sub_46F3D0
+	call areVerticesClose
 	test eax, eax
 	jnz loc_46F245
 	mov al, [esi+6]
@@ -143008,7 +143370,7 @@ loc_46F2F5:
 	mov ebx, [esp+3Ch]
 	lea edx, [edi+eax]
 	mov eax, ebp
-	call sub_46F3D0
+	call areVerticesClose
 	test eax, eax
 	jnz loc_46F245
 	mov al, [esi+7]
@@ -143016,7 +143378,7 @@ loc_46F2F5:
 	mov ebx, [esp+3Ch]
 	lea edx, [edi+eax]
 	mov eax, ebp
-	call sub_46F3D0
+	call areVerticesClose
 	test eax, eax
 	jnz loc_46F245
 	jmp loc_46F27D
@@ -143028,7 +143390,7 @@ loc_46F34F:
 	mov ebx, [esp+3Ch]
 	mov eax, ebp
 	add edx, edi
-	call sub_46F3D0
+	call areVerticesClose
 	test eax, eax
 	jnz loc_46F380
 	mov al, [esi+5]
@@ -143036,7 +143398,7 @@ loc_46F34F:
 	mov ebx, [esp+3Ch]
 	lea edx, [edi+eax]
 	mov eax, ebp
-	call sub_46F3D0
+	call areVerticesClose
 	test eax, eax
 	jz loc_46F3AD
 
@@ -143054,7 +143416,7 @@ loc_46F380:
 	add ebx, edi
 	lea edx, [edi+eax]
 	lea eax, [esp+8]
-	call sub_46F490
+	call getTriangleNormal
 	jmp loc_46F278
 
 loc_46F3AD:
@@ -143063,13 +143425,14 @@ loc_46F3AD:
 	mov ebx, [esp+3Ch]
 	lea edx, [edi+eax]
 	mov eax, ebp
-	call sub_46F3D0
+	call areVerticesClose
 	test eax, eax
 	jnz loc_46F380
 	jmp loc_46F27D
-;sub_46F160 endp
+;addNeighbourPartNormals endp
 
-sub_46F3D0: ;SUBROUTINE
+;Returns 1 when none of the three coordinates of two model vertices differs by more than a limit, otherwise 0. eax and edx = vertices (three 16-bit numbers), ebx = limit
+areVerticesClose: ;SUBROUTINE
 	push ecx
 	push esi
 	movsx esi, word [edx]
@@ -143131,9 +143494,10 @@ loc_46F426:
 	pop esi
 	pop ecx
 	ret
-;sub_46F3D0 endp
+;areVerticesClose endp
 
-sub_46F430: ;SUBROUTINE
+;Works out the normal of a quad as the middle of the normals of its two triangles, length 1.0. eax = resulting vector, edx, ebx, ecx and stack = model vertices
+getQuadNormal: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -143142,12 +143506,12 @@ sub_46F430: ;SUBROUTINE
 	mov ebp, edx
 	mov edi, ecx
 	lea eax, [esp+0Ch]
-	call sub_46F490
+	call getTriangleNormal
 	mov ecx, [esp+28h]
 	mov eax, esp
 	mov ebx, edi
 	mov edx, ebp
-	call sub_46F490
+	call getTriangleNormal
 	mov eax, [esp+0Ch]
 	add eax, [esp]
 	sar eax, 1
@@ -143167,9 +143531,10 @@ sub_46F430: ;SUBROUTINE
 	pop edi
 	pop esi
 	ret 4
-;sub_46F430 endp
+;getQuadNormal endp
 
-sub_46F490: ;SUBROUTINE
+;Works out the normal of a triangle, length 1.0. eax = resulting vector, edx, ebx and ecx = model vertices (three 16-bit numbers)
+getTriangleNormal: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -143281,9 +143646,10 @@ sub_46F490: ;SUBROUTINE
 	pop edi
 	pop esi
 	ret
-;sub_46F490 endp
+;getTriangleNormal endp
 
-sub_46F5D0: ;SUBROUTINE
+;Returns the alpha (top byte) for the second drawing of a car with the light texture: 80h, 70h or 90h for some models, otherwise 40h plus a quarter of the brightness of its colour. eax = car
+getCarShineAlpha: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -143296,7 +143662,7 @@ sub_46F5D0: ;SUBROUTINE
 	push eax
 	lea edx, [esp+4]
 	mov eax, [esi+60Ch]
-	call sub_458670
+	call getCarColorHsv
 	mov eax, [esi+21Ch]
 	mov edx, [eax]
 	cmp edx, 4
@@ -143336,12 +143702,12 @@ loc_46F62C:
 	pop ecx
 	pop ebx
 	ret
-;sub_46F5D0 endp
+;getCarShineAlpha endp
 
 
 ;Fills drawListRoutines
 installDrawRoutines: ;SUBROUTINE
-	call sub_470D40
+	call fillSplineWeights
 	call sub_49C110
 	push ebx
 	push ecx
@@ -143416,7 +143782,8 @@ installDrawRoutines: ;SUBROUTINE
 	ret
 ;installDrawRoutines endp
 
-sub_46F670: ;SUBROUTINE
+;Frees the drawing memory, depth slots, skid marks, HUD texts and other drawing data when a race is unloaded
+freeRaceGraphics: ;SUBROUTINE
 	push edx
 	mov eax, dword [drawMemory]
 	xor edx, edx
@@ -143427,14 +143794,15 @@ sub_46F670: ;SUBROUTINE
 	call sub_47F150
 	call sub_434F10
 	call sub_47F2A0
-	call sub_4594E0
+	call freeHud
 	call sub_4594D0
 	call freeDepthSlots
 	pop edx
 	ret
-;sub_46F670 endp
+;freeRaceGraphics endp
 
-sub_46F6C0: ;SUBROUTINE
+;Sets the clear colour to the sky, marks the pause menu as not shown and allocates the drawing memory
+prepareRaceDrawing: ;SUBROUTINE
 	push edx
 	xor edx, edx
 	call sub_434F20
@@ -143442,53 +143810,56 @@ sub_46F6C0: ;SUBROUTINE
 	call initDrawMemory
 	pop edx
 	ret
-;sub_46F6C0 endp
+;prepareRaceDrawing endp
 
-sub_46F6E0: ;SUBROUTINE
+;Clears skid marks, particles and car effects and starts the weather and the change of the sky colour anew
+resetRaceEffects: ;SUBROUTINE
 	call sub_47F2B0
-	call sub_474260
-	call sub_475B40
+	call clearParticlesForStart
+	call resetCarEffectsForStart
 	call resetSkyHueTimer
-	jmp sub_4381C0
-;sub_46F6E0 endp
+	jmp resetRaceWeather
+;resetRaceEffects endp
 
-sub_46F710: ;SUBROUTINE
+;Sets the view sizes, loads the textures of particles, HUD and pause menu, and sets up skid marks, car effects, weather and the depth slots
+loadRaceGraphics: ;SUBROUTINE
 	call initViewSizes
 	call sub_434F30
-	call sub_474280
+	call clearParticlesForLoad
 	call resetSkidMarks
 	call resetCarEffects
-	call sub_4595F0
+	call setUpHud
 	mov eax, 3
 	call sub_47D4C0
-	call sub_4595D0
+	call getDashboardCar
 	call createPauseMenuTexture
 	call initSkyHueTimer
 	call initWeather
 	jmp createDepthSlots
-;sub_46F710 endp
+;loadRaceGraphics endp
 
-sub_46F760: ;SUBROUTINE
+;Switches mirrorSuppressed between 0 and 1 when the first extra control is newly pressed, called in single player and split screen
+toggleMirrorSuppressed: ;SUBROUTINE
 	push edx
 	mov edx, 1
 	xor eax, eax
 	call isExtraControlPressed
 	test eax, eax
 	jz loc_46F78D
-	mov edx, dword [dword_4D9550]
+	mov edx, dword [mirrorSuppressed]
 	inc edx
-	mov dword [dword_4D9550], edx
+	mov dword [mirrorSuppressed], edx
 	cmp edx, 1
 	jle loc_46F78D
 	push ebx
 	xor ebx, ebx
-	mov dword [dword_4D9550], ebx
+	mov dword [mirrorSuppressed], ebx
 	pop ebx
 
 loc_46F78D:
 	pop edx
 	ret
-;sub_46F760 endp
+;toggleMirrorSuppressed endp
 
 drawFrame: ;SUBROUTINE
 	push ebx
@@ -143512,7 +143883,7 @@ drawFrame: ;SUBROUTINE
 	call sub_cockpit_prepare
 	cmp dword [pauseMenuShown], 0
 	jnz loc_46F841
-	cmp dword [dword_4D9550], 0
+	cmp dword [mirrorSuppressed], 0
 	jnz loc_46F81D
 	cmp dword [dword_cockpitState], 0
 	jz loc_cockpit_hud_mirror_check
@@ -143538,7 +143909,7 @@ loc_mirror_render:
 	lea ebx, [esp+8]
 	lea edx, [esp+4]
 	mov eax, esp
-	call sub_477710
+	call clearThreeNumbers
 	mov ebp, [esp+8]
 	mov ecx, [esp+4]
 	mov ebx, [esp]
@@ -144822,7 +145193,7 @@ saveReplay: ;SUBROUTINE
 loc_47049E:
 	mov ecx, 16Ch
 	mov edi, replayFile
-	mov esi, dword_5121F8
+	mov esi, currentRaceType
 	mov ebx, 1E5B4h
 	mov edx, replayFile
 	rep movsd
@@ -145467,7 +145838,7 @@ loc_470BF6:
 	mov esi, languageNumber
 	rep movsd
 	mov ecx, 16Ch
-	mov edi, dword_5121F8
+	mov edi, currentRaceType
 	mov esi, replayFile
 	call loadReplay
 	rep movsd
@@ -145610,7 +145981,8 @@ loc_470D23:
 	jmp loc_470D00
 ;packRunLengths endp
 
-sub_470D40: ;SUBROUTINE
+;Fills the four tables with the weights of a cubic B-spline for 20 steps of t from 0 to 1, 16.16
+fillSplineWeights: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -145680,21 +146052,21 @@ loc_470D95:
 	idiv ebx
 	shl ecx, 10h
 	add eax, ecx
-	mov dword dword_540E5C[ebp], eax
+	mov dword splineWeightsFour[ebp], eax
 	mov eax, [esp]
 	sub eax, edi
 	add eax, esi
 	mov ecx, [esp+8]
 	sar eax, 1
 	add eax, ecx
-	mov dword dword_540EAC[ebp], eax
+	mov dword splineWeightsThree[ebp], eax
 	mov eax, edi
 	mov ebx, [esp]
 	sar eax, 1
 	mov edx, [esp+4]
 	sub eax, ebx
 	add eax, edx
-	mov dword dword_540DBC[ebp], eax
+	mov dword splineWeightsTwo[ebp], eax
 	mov eax, ebx
 	add ebp, 4
 	sub eax, esi
@@ -145717,7 +146089,7 @@ loc_470D95:
 	inc edx
 	lea eax, [esi+ecx]
 	mov [esp+0Eh], dx
-	mov dword dword_540E08[ebp], eax
+	mov dword splineWeightsOne[ebp], eax
 	cmp ebp, 50h
 	jnz loc_470D95
 	add esp, 10h
@@ -145728,7 +146100,7 @@ loc_470D95:
 	pop ecx
 	pop ebx
 	ret
-;sub_470D40 endp
+;fillSplineWeights endp
 
 ;eax, edx = points, ebx = limit: 1 when they are closer on the ground plane (larger of dx, dz plus a quarter of the other, height is ignored)
 isWithinDistance: ;SUBROUTINE
@@ -145801,7 +146173,7 @@ readNextNumber: ;SUBROUTINE
 loc_470ED2:
 	xor eax, eax
 	mov al, [edx]
-	call sub_470F30
+	call isNumberCharacter
 	test al, al
 	jz loc_470EF7
 	pop ebx
@@ -145809,7 +146181,7 @@ loc_470ED2:
 loc_470EE0:
 	xor eax, eax
 	mov al, [edx]
-	call sub_470F30
+	call isNumberCharacter
 	test al, al
 	jz loc_470F0B
 	inc ecx
@@ -145845,7 +146217,8 @@ loc_470F0B:
 	ret
 ;readNextNumber endp
 
-sub_470F30: ;SUBROUTINE
+;Returns al = 1 when the character in al is a digit, minus or plus, otherwise 0
+isNumberCharacter: ;SUBROUTINE
 	cmp al, 30h
 	jb loc_470F38
 	cmp al, 39h
@@ -145864,7 +146237,7 @@ loc_470F40:
 loc_470F43:
 	xor al, al
 	ret
-;sub_470F30 endp
+;isNumberCharacter endp
 
 ;Frees depthSlotFirst and depthSlotLast
 freeDepthSlots: ;SUBROUTINE
@@ -145959,7 +146332,8 @@ loc_47103E:
 	jmp loc_471000
 ;joinDepthSlots endp
 
-sub_471050: ;SUBROUTINE
+;Puts a drawing list into the depth slot of the mean depth of four points, 0.5 m per slot, the last slot takes all farther ones. eax, edx, ebx and ecx = points, stack: depth of the first slot plus 0A0000h, first entry, last entry, 1 to leave it out when the points are outside the view. Returns 1 when it was added
+addListToDepthSlot: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -146050,9 +146424,10 @@ loc_47115B:
 	pop edi
 	pop esi
 	ret 10h
-;sub_471050 endp
+;addListToDepthSlot endp
 
-sub_471170: ;SUBROUTINE
+;Puts one drawing entry into the depth slot of the mean depth of four points, unless they are outside the view. eax, edx, ebx and ecx = points, stack: depth of the first slot plus 0A0000h, entry. Returns 1 when it was added
+addEntryToDepthSlot: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -146138,7 +146513,7 @@ loc_47126D:
 	pop edi
 	pop esi
 	ret 8
-;sub_471170 endp
+;addEntryToDepthSlot endp
 
 sortPolygonsByDepth: ;SUBROUTINE
 	push ebx
@@ -146750,7 +147125,7 @@ loc_471CFA:
 	cmp dword [raceKind], 1
 	jg loc_471D14
 	mov ebx, 1
-	mov dword [dword_4D9680], ebx
+	mov dword [clientInputsStopped], ebx
 	mov dword [inputQueueStopped], ebx
 
 loc_471D14:
@@ -146782,7 +147157,7 @@ loc_471D4F:
 loc_471D5E:
 	cmp ebp, dword [playMode]
 	jle loc_471D6B
-	call sub_46F760
+	call toggleMirrorSuppressed
 
 loc_471D6B:
 	cmp ebp, dword [replayState]
@@ -147103,7 +147478,7 @@ loc_47213C:
 
 loc_47214E:
 	mov eax, 1
-	mov dword [dword_4D9680], eax
+	mov dword [clientInputsStopped], eax
 	mov dword [inputQueueStopped], eax
 	add esp, 4
 	pop ebp
@@ -147534,48 +147909,50 @@ loc_472610:
 	jmp loc_step_done
 ;physicsStep endp
 
-sub_472620: ;SUBROUTINE
+;Ends the simulation of a race: stops force feedback and the input queue, removes the cars and their models, frees both schedules and saves the view settings
+tearDownRace: ;SUBROUTINE
 	push ebx
 	push edx
 	call disableForceFeedback
-	call sub_473B50
+	call closeInputQueue
 	mov edx, updateCameras
 	mov eax, dword [schedule64Hz]
 	xor ebx, ebx
 	call removeFromSchedule
-	call sub_43CB40
+	call freeComputerDriverData
 	call removeCars
 	call freeCarModels
-	call sub_476EF0
+	call freeCarTextures
 	mov eax, dword [schedule32Hz]
 	call freeSchedule
 	mov eax, dword [schedule64Hz]
 	call freeSchedule
-	call sub_459500
-	call sub_472690
+	call saveHudSettings
+	call saveViewSettings
 	pop edx
 	pop ebx
 	ret
-;sub_472620 endp
+;tearDownRace endp
 
-sub_472690: ;SUBROUTINE
+;At the end of a race: copies the size and shift of the world view and the setting of the horizon back to the race settings and the configuration, which it saves
+saveViewSettings: ;SUBROUTINE
 	call getWorldViewSize
-	mov dword [dword_512240], eax
-	mov byte [byte_512ECE], al
+	mov dword [raceWorldViewSize], eax
+	mov byte [worldViewSizeSetting], al
 	call getWorldViewShiftNumber
-	mov dword [dword_512244], eax
-	mov byte [byte_512ECF], al
+	mov dword [raceWorldViewShift], eax
+	mov byte [worldViewShiftSetting], al
 	mov eax, dword [horizonHidden]
-	mov dword [dword_512250], eax
+	mov dword [raceHorizonHidden], eax
 	mov byte [horizonSetting], al
 	jmp saveSettings
-;sub_472690 endp
+;saveViewSettings endp
 
 ;Sets the step counters, race flags and cars back for a new start of the same race
 resetRaceState: ;SUBROUTINE
 	push edx
 	xor edx, edx
-	mov eax, dword [dword_512224]
+	mov eax, dword [raceRandomSeed]
 	mov dword [raceOver], edx
 	mov dword [inPauseMenu], edx
 	mov dword [replayPaused], edx
@@ -147583,12 +147960,12 @@ resetRaceState: ;SUBROUTINE
 	mov dword [stepsRun], edx
 	mov dword [raceStarted], edx
 	mov dword [stepCounter], edx
-	call sub_45B2E0
-	call sub_43CA90
-	call sub_46E100
-	call sub_44FC40
-	call sub_43C930
-	call sub_46F6E0
+	call seedRaceRandom
+	call clearHiddenTrafficCount
+	call resetCarModelCounters
+	call resetCarsToStart
+	call resetComputerDrivers
+	call resetRaceEffects
 	call enableForceFeedback
 	mov eax, dword [inputPacketsRead]
 	mov dword [inputPacketsUsed], eax
@@ -147596,7 +147973,8 @@ resetRaceState: ;SUBROUTINE
 	ret
 ;resetRaceState endp
 
-sub_472750: ;SUBROUTINE
+;Creates the two schedules, clears the counters and flags of the race, starts the random numbers, creates the cars, and adds updateCarTrackPositions to schedule32Hz and updateCameras to schedule64Hz
+setUpRace: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -147623,11 +148001,11 @@ sub_472750: ;SUBROUTINE
 	mov dword [schedule64Hz], eax
 	mov eax, dword [schedule32Hz]
 	call addToSchedule
-	mov eax, dword [dword_512224]
-	call sub_45B2E0
-	call sub_43CAA0
-	call sub_46E0D0
-	call sub_476F10
+	mov eax, dword [raceRandomSeed]
+	call seedRaceRandom
+	call initComputerDrivers
+	call clearCarModels
+	call allocateCarTextures
 	call createCars
 	call startForceFeedback
 	mov eax, 8
@@ -147636,7 +148014,7 @@ sub_472750: ;SUBROUTINE
 	mov eax, 9
 	mov edx, updateCameras
 	call sub_47D4C0
-	call sub_43CA70
+	call loadComputerDriverFiles
 	mov eax, 0Ah
 	xor ebx, ebx
 	call sub_47D4C0
@@ -147648,12 +148026,13 @@ sub_472750: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_472750 endp
+;setUpRace endp
 
-sub_472950: ;SUBROUTINE
+;Network message 5: with up to eight players a player takes the inputs of all players from the host (+1, 4 bytes each). Otherwise byte +1 goes to noteReportedInputLead and the input (+2) of the sender into its queue. Ignored while inputQueueLockReady is 0. eax = connection, edx = message
+receiveInput: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
-	cmp dword [dword_4D9670], 0
+	cmp dword [inputQueueLockReady], 0
 	jz loc_472998
 	cmp word [isNetworkHost], 0
 	jnz loc_47299A
@@ -147682,7 +148061,7 @@ loc_472998:
 
 loc_47299A:
 	movsx eax, byte [edx+1]
-	call sub_473650
+	call noteReportedInputLead
 	mov bl, byte [networkPlayersMode]
 	add edx, 2
 	cmp bl, 1
@@ -147700,7 +148079,7 @@ loc_4729C6:
 	mov eax, ecx
 	call findPlayerOfConnection
 	cwde
-	call sub_4738E0
+	call queueClientInput
 	mov eax, dword [inputQueueLock]
 	call leaveCriticalSection
 	pop ecx
@@ -147711,9 +148090,10 @@ loc_4729E9:
 	call queueInput
 	pop ecx
 	ret
-;sub_472950 endp
+;receiveInput endp
 
-sub_472A00: ;SUBROUTINE
+;Network play: sends the input of this computer. Two players: puts it in the own queue first and sends nothing when that fails. Up to eight: the host puts its own in the queue and sends the inputs of all players, the others only send theirs to the host. eax = 4 input bytes
+sendLocalInput: ;SUBROUTINE
 	push ebx
 	push edx
 	push esi
@@ -147745,7 +148125,7 @@ loc_472A44:
 loc_472A4B:
 	lea eax, [esp+1]
 	mov ebx, 21h
-	call sub_4736E0
+	call buildHostInputPacket
 	mov eax, dword [inputQueueLock]
 	mov edx, esp
 	call leaveCriticalSection
@@ -147754,9 +148134,9 @@ loc_472A4B:
 	jmp loc_472A44
 
 loc_472A6E:
-	call sub_473670
+	call getInputLeadToReport
 	mov dl, byte [networkPlayersMode]
-	mov byte [byte_540F79], al
+	mov byte [inputMessageLead], al
 	test dl, dl
 	jnz loc_472A92
 	mov eax, dword [localRacer]
@@ -147770,9 +148150,9 @@ loc_472A92:
 	push ecx
 	mov dh, 5
 	mov ecx, 4
-	mov edi, word_540F7A
+	mov edi, inputMessageBytes
 	mov ebx, 6
-	mov byte [byte_540F78], dh
+	mov byte [inputMessage], dh
 	push edi
 	mov eax, ecx
 	shr ecx, 2
@@ -147781,7 +148161,7 @@ loc_472A92:
 	and cl, 3
 	rep movsb
 	pop edi
-	mov edx, byte_540F78
+	mov edx, inputMessage
 	xor eax, eax
 	call sendToPlayers
 	pop ecx
@@ -147791,15 +148171,16 @@ loc_472A92:
 	pop edx
 	pop ebx
 	ret
-;sub_472A00 endp
+;sendLocalInput endp
 
-sub_472AD0: ;SUBROUTINE
+;Network message 4: adds a piece of the race settings of the host behind the pieces received before. edx = message, ebx = size
+receiveSettingsPiece: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
 	mov esi, edx
-	mov edi, dword [dword_540F5C]
-	mov ecx, dword [dword_540F58]
+	mov edi, dword [settingsTransferPointer]
+	mov ecx, dword [settingsBytesReceived]
 	lea edx, [ebx-1]
 	inc esi
 	add edi, ecx
@@ -147812,14 +148193,15 @@ sub_472AD0: ;SUBROUTINE
 	and cl, 3
 	rep movsb
 	pop edi
-	add dword [dword_540F58], edx
+	add dword [settingsBytesReceived], edx
 	pop edi
 	pop esi
 	pop ecx
 	ret
-;sub_472AD0 endp
+;receiveSettingsPiece endp
 
-sub_472B10: ;SUBROUTINE
+;Network play: the host sends its race settings, player names and the running tournament or knockout to all players, every computer keeps its own language and view settings, and localRacer becomes the own player number
+shareRaceSettings: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -147839,11 +148221,11 @@ sub_472B10: ;SUBROUTINE
 	rep movsb
 	pop edi
 	xor edx, edx
-	mov ecx, dword_5121F8
+	mov ecx, currentRaceType
 	mov eax, 2D00h
-	mov dword [dword_540F58], edx
+	mov dword [settingsBytesReceived], edx
 	mov edx, 3
-	mov dword [dword_540F5C], ecx
+	mov dword [settingsTransferPointer], ecx
 	call waitForAllPlayers
 	cmp word [isNetworkHost], 0
 	jz loc_472C4A
@@ -147851,7 +148233,7 @@ sub_472B10: ;SUBROUTINE
 	test ebx, ebx
 	jz loc_472B90
 	mov ecx, 12h
-	mov edi, dword_512704
+	mov edi, sharedKnockoutRecord
 	mov esi, ebx
 	push edi
 	mov eax, ecx
@@ -147869,8 +148251,8 @@ loc_472B90:
 
 loc_472B9E:
 	mov ecx, 48h
-	mov esi, byte_512E84
-	mov edi, word_512716
+	mov esi, racePlayerNames
+	mov edi, sharedPlayerNames
 	push edi
 	mov eax, ecx
 	shr ecx, 2
@@ -147889,7 +148271,7 @@ loc_472BCE:
 
 loc_472BD3:
 	lea edi, [esp+1]
-	mov esi, dword [dword_540F5C]
+	mov esi, dword [settingsTransferPointer]
 	mov ecx, ebp
 	mov edx, esp
 	push edi
@@ -147903,11 +148285,11 @@ loc_472BD3:
 	lea ebx, [ebp+1]
 	xor eax, eax
 	call sendToPlayers
-	mov eax, dword [dword_540F5C]
+	mov eax, dword [settingsTransferPointer]
 	mov edx, [esp+90h]
 	add eax, ebp
 	sub edx, 62h
-	mov dword [dword_540F5C], eax
+	mov dword [settingsTransferPointer], eax
 	mov [esp+90h], edx
 	test edx, edx
 	jle loc_472C4A
@@ -147918,7 +148300,7 @@ loc_472BD3:
 
 loc_472C25:
 	mov ecx, 10h
-	mov edi, dword_5126F4
+	mov edi, sharedTournamentPart
 	add esi, 2B0h
 	push edi
 	mov eax, ecx
@@ -147935,7 +148317,7 @@ loc_472C4A:
 	mov eax, 0F00h
 	mov ecx, 2Ch
 	call waitForAllPlayers
-	mov edx, dword [dword_513408+2]
+	mov edx, dword [networkPlayerCount+2]
 	lea esi, [esp+64h]
 	sar edx, 10h
 	mov edi, languageNumber
@@ -147953,7 +148335,7 @@ loc_472C4A:
 	jz loc_472CAC
 	mov ecx, 12h
 	mov edi, esi
-	mov esi, dword_512704
+	mov esi, sharedKnockoutRecord
 	push edi
 	mov eax, ecx
 	shr ecx, 2
@@ -147970,8 +148352,8 @@ loc_472CAC:
 
 loc_472CB6:
 	mov ecx, 48h
-	mov esi, word_512716
-	mov edi, byte_512E84
+	mov esi, sharedPlayerNames
+	mov edi, racePlayerNames
 	push edi
 	mov eax, ecx
 	shr ecx, 2
@@ -147991,7 +148373,7 @@ loc_472CB6:
 
 loc_472CE2:
 	mov ecx, 10h
-	mov esi, dword_5126F4
+	mov esi, sharedTournamentPart
 	add edi, 2B0h
 	push edi
 	mov eax, ecx
@@ -148002,9 +148384,10 @@ loc_472CE2:
 	rep movsb
 	pop edi
 	jmp loc_472CB6
-;sub_472B10 endp
+;shareRaceSettings endp
 
-sub_472D10: ;SUBROUTINE
+;Shows the HUD text SYNCHRONIZING with three dots on an empty screen, not for a saved replay
+showSynchronizingText: ;SUBROUTINE
 	sub esp, 28h
 	cmp dword [raceKind], 1
 	jle loc_472D20
@@ -148082,7 +148465,7 @@ loc_472D96:
 	mov ebx, 0E6h
 	sub edx, eax
 	lea eax, [esp+14h]
-	call sub_47BDC0
+	call drawTextOnScreen
 	call showRenderBuffer
 	push 2
 	call selectRenderBuffer
@@ -148095,14 +148478,15 @@ loc_472D96:
 	pop edi
 	add esp, 28h
 	ret
-;sub_472D10 endp
+;showSynchronizingText endp
 
 off_472DF0: dd loc_472E16
 	dd loc_472E61 ; jump table for switch statement
 	dd loc_472E82
 	dd loc_472E97
 
-sub_472E00: ;SUBROUTINE
+;Network message 7 by its byte +1: 0 asks for or sets agreedPauseStep (+4), 1, 2 and 3 are the choices in the pause menu to go on, start again and leave the race, kept for agreeOnPauseChoice. eax = connection, edx = message
+receivePauseMessage: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	mov al, [edx+1]
@@ -148126,7 +148510,7 @@ loc_472E29:
 	call enterCriticalSection
 	cmp dword [agreedPauseStep], 0
 	jnz loc_472E55
-	call sub_4736D0
+	call choosePauseStep
 	mov ebx, 8
 	mov dword [agreedPauseStep], eax
 	mov [edx+4], eax
@@ -148142,41 +148526,41 @@ loc_472E55:
 loc_472E61:
 	cmp word [isNetworkHost], 0 ; jumptable 00472E0F case 1
 	jz loc_472E77
-	mov dword [dword_540F60], 1
+	mov dword [continueRequested], 1
 	pop ecx
 	ret
 
 loc_472E77:
-	mov word [dword_513428+2], 12h
+	mov word [netMenuChoicesChanged+2], 12h
 	pop ecx
 	ret
 
 loc_472E82:
 	cmp word [isNetworkHost], 0 ; jumptable 00472E0F case 2
 	jnz loc_472E27
-	mov word [dword_513428+2], 15h
+	mov word [netMenuChoicesChanged+2], 15h
 	pop ecx
 	ret
 
 loc_472E97:
 	cmp word [isNetworkHost], 0 ; jumptable 00472E0F case 3
 	jnz loc_472EAC
-	mov word [dword_513428+2], 16h
+	mov word [netMenuChoicesChanged+2], 16h
 	pop ecx
 	ret
 
 loc_472EAC:
-	mov eax, dword [dword_4D770C]
+	mov eax, dword [meetingPointLock]
 	call enterCriticalSection
 	mov eax, ecx
 	call findPlayerOfConnection
 	cwde
-	mov word (dword_513436+2)[eax*2], 16h
-	mov eax, dword [dword_4D770C]
+	mov word (playerMeetingPoints+2)[eax*2], 16h
+	mov eax, dword [meetingPointLock]
 	call leaveCriticalSection
 	pop ecx
 	ret
-;sub_472E00 endp
+;receivePauseMessage endp
 
 ;eax = choice in the pause menu: returns the choice to carry out, in network play sends it to the host, obeys the host and lets the player type chat text
 agreeOnPauseChoice: ;SUBROUTINE
@@ -148247,7 +148631,7 @@ loc_472F71:
 	mov edx, 2
 
 loc_472F95:
-	cmp dword [dword_540F60], 0
+	cmp dword [continueRequested], 0
 	jz loc_473006
 
 loc_472F9E:
@@ -148256,8 +148640,8 @@ loc_472F9E:
 	call waitForAllPlayers
 	xor edi, edi
 	mov edx, 1
-	mov dword [dword_4D9680], edi
-	mov dword [dword_540F60], edi
+	mov dword [clientInputsStopped], edi
+	mov dword [continueRequested], edi
 	call sub_420FC0
 	mov eax, 0A00h
 	call waitForAllPlayers
@@ -148287,7 +148671,7 @@ loc_472FFE:
 	jmp loc_472F65
 
 loc_473006:
-	mov ax, word (dword_513436+2)[edx]
+	mov ax, word (playerMeetingPoints+2)[edx]
 	test ax, ax
 	jbe loc_47304F
 	cmp ax, 16h
@@ -148298,15 +148682,15 @@ loc_473006:
 	call sub_47E470
 
 loc_473028:
-	mov eax, dword [dword_4D770C]
+	mov eax, dword [meetingPointLock]
 	call enterCriticalSection
-	cmp word (dword_513436+2)[edx], 16h
+	cmp word (playerMeetingPoints+2)[edx], 16h
 	jnz loc_473045
 	xor edi, edi
-	mov word (dword_513436+2)[edx], di
+	mov word (playerMeetingPoints+2)[edx], di
 
 loc_473045:
-	mov eax, dword [dword_4D770C]
+	mov eax, dword [meetingPointLock]
 	call leaveCriticalSection
 
 loc_47304F:
@@ -148339,12 +148723,12 @@ loc_47307D:
 	jmp loc_473028
 
 loc_473084:
-	mov eax, dword [dword_4D770C]
+	mov eax, dword [meetingPointLock]
 	call enterCriticalSection
-	cmp word (dword_513436+2)[edx], 16h
+	cmp word (playerMeetingPoints+2)[edx], 16h
 	jz loc_473045
 	xor esi, esi
-	mov word (dword_513436+2)[edx], si
+	mov word (playerMeetingPoints+2)[edx], si
 	jmp loc_473045
 
 loc_4730A3:
@@ -148399,7 +148783,7 @@ loc_4730FD:
 	ret
 
 loc_473122:
-	mov ax, word [dword_513428+2]
+	mov ax, word [netMenuChoicesChanged+2]
 	cmp ax, 15h
 	jnb loc_47316B
 	cmp ax, 12h
@@ -148471,7 +148855,7 @@ loc_4731C5:
 	call waitForAllPlayers
 	xor ebx, ebx
 	mov edx, 1
-	mov dword [dword_4D9680], ebx
+	mov dword [clientInputsStopped], ebx
 	call sub_420FC0
 	mov eax, 0A00h
 	call waitForAllPlayers
@@ -148501,7 +148885,7 @@ loc_473201:
 	jnz loc_47315D
 	mov ebx, 1
 	mov edx, 3
-	mov word [word_51345C], bx
+	mov word [connectionLostMessageDue], bx
 	mov word [connectionLost], bx
 	mov eax, edx
 	add esp, 10h
@@ -148574,7 +148958,7 @@ loc_4732F4:
 	mov eax, dword [inputQueueLock]
 	mov edx, esp
 	call enterCriticalSection
-	call sub_4736D0
+	call choosePauseStep
 	mov dword [agreedPauseStep], eax
 	mov [esp+4], eax
 	xor eax, eax
@@ -148596,7 +148980,7 @@ loc_473326:
 	call waitForAllPlayers
 	mov eax, dword [agreedPauseStep]
 	mov dword [pauseRequestSent], edi
-	mov dword [dword_540F60], edi
+	mov dword [continueRequested], edi
 	xor edx, edx
 	mov dword [lastPauseStep], eax
 	mov dword [agreedPauseStep], edi
@@ -148620,14 +149004,15 @@ loc_473381:
 	ret
 ;agreeOnPause endp
 
-sub_473390: ;SUBROUTINE
+;Waits for all players at meeting point 10h (network play only), deletes inputQueueLock and closes the connections when the connection was lost
+deleteInputQueueLock: ;SUBROUTINE
 	push edx
 	mov edx, 10h
 	mov eax, 3C00h
 	call waitForAllPlayers
 	xor edx, edx
 	mov eax, dword [inputQueueLock]
-	mov dword [dword_4D9670], edx
+	mov dword [inputQueueLockReady], edx
 	call deleteCriticalSection
 	cmp word [connectionLost], 0
 	jnz loc_4733BE
@@ -148638,9 +149023,10 @@ loc_4733BE:
 	call sub_48A2B4
 	pop edx
 	ret
-;sub_473390 endp
+;deleteInputQueueLock endp
 
-sub_4733D0: ;SUBROUTINE
+;Sets lastPauseStep to 20h and agreedPauseStep to none for a new race
+resetPauseAgreement: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, 20h
@@ -148650,17 +149036,18 @@ sub_4733D0: ;SUBROUTINE
 	pop edx
 	pop ecx
 	ret
-;sub_4733D0 endp
+;resetPauseAgreement endp
 
-sub_4733F0: ;SUBROUTINE
+;Creates inputQueueLock and marks it as usable
+createInputQueueLock: ;SUBROUTINE
 	push edx
 	call createCriticalSection
 	mov edx, 1
 	mov dword [inputQueueLock], eax
-	mov dword [dword_4D9670], edx
+	mov dword [inputQueueLockReady], edx
 	pop edx
 	ret
-;sub_4733F0 endp
+;createInputQueueLock endp
 
 off_473410: dd loc_47343F
 	dd loc_473541 ; jump table for switch statement
@@ -148668,7 +149055,8 @@ off_473410: dd loc_47343F
 	dd loc_473465
 	dd loc_473465
 
-sub_473424: ;SUBROUTINE
+;Returns 1 when the next input of a player is not to be queued because enough are waiting, in network play also now and then when another computer is too far behind, otherwise 0. eax = player
+isInputQueueFull: ;SUBROUTINE
 	push ebx
 	push edx
 	push esi
@@ -148680,7 +149068,7 @@ sub_473424: ;SUBROUTINE
 	jmp off_473410[edx*4] ; switch jump
 
 loc_47343F:
-	mov ebp, dword [dword_5423CC] ; jumptable 00473438 case 0
+	mov ebp, dword [inputQueueLimit] ; jumptable 00473438 case 0
 	mov eax, dword [inputStepsUsed]
 	mov edx, dword [inputStepsQueued]
 	add eax, ebp
@@ -148701,7 +149089,7 @@ loc_473465:
 	jnz loc_4734C8
 	cmp dword [localRacer], 0
 	jnz loc_4734AE
-	cmp dword [dword_4D9680], 0
+	cmp dword [clientInputsStopped], 0
 	jz loc_473484
 	test eax, eax
 	jnz loc_47345A
@@ -148709,13 +149097,13 @@ loc_473465:
 loc_473484:
 	test eax, eax
 	jnz loc_473497
-	mov ebx, dword [dword_5423C8]
-	mov al, byte [byte_5423D0]
+	mov ebx, dword [inputBacklogLimit]
+	mov al, byte [reportedInputLead]
 	cmp eax, ebx
 	jg loc_4734B6
 
 loc_473497:
-	mov esi, dword [dword_5423CC]
+	mov esi, dword [inputQueueLimit]
 	mov eax, dword [inputStepsUsed]
 	mov edi, dword [inputStepsQueued]
 	add eax, esi
@@ -148733,7 +149121,7 @@ loc_4734AE:
 
 loc_4734B6:
 	sar eax, 1
-	mov byte [byte_5423D0], al
+	mov byte [reportedInputLead], al
 	mov eax, 1
 	pop ebp
 	pop edi
@@ -148747,24 +149135,24 @@ loc_4734C8:
 	cmp eax, ebx
 	jnz loc_4734AE
 	xor edx, edx
-	mov dl, byte [byte_5423D0]
+	mov dl, byte [reportedInputLead]
 	cmp edx, 8
 	jg loc_47352E
 	lea edx, 0[ebx*4]
 	mov eax, dword [inputStepsUsed]
-	mov esi, dword [dword_5423C8]
+	mov esi, dword [inputBacklogLimit]
 	mov edi, dword inputStepsQueued[edx]
 	add eax, esi
 	cmp eax, edi
 	jle loc_47345A
-	mov eax, dword [dword_5423AC]
+	mov eax, dword [inputStepsQueuedTwo]
 	mov edx, dword [inputStepsQueued]
 	cmp edx, eax
 	jle loc_473512
 	mov edx, eax
 
 loc_473512:
-	mov ebp, dword [dword_5423CC]
+	mov ebp, dword [inputQueueLimit]
 	mov eax, dword [inputStepsUsed]
 	add eax, ebp
 	cmp edx, eax
@@ -148780,7 +149168,7 @@ loc_473512:
 loc_47352E:
 	xor dh, dh
 	mov eax, 1
-	mov byte [byte_5423D0], dh
+	mov byte [reportedInputLead], dh
 	pop ebp
 	pop edi
 	pop esi
@@ -148818,7 +149206,7 @@ loc_473551:
 	pop edx
 	pop ebx
 	ret
-;sub_473424 endp
+;isInputQueueFull endp
 
 off_473580: dd loc_4735B3
 	dd loc_4735B3 ; jump table for switch statement
@@ -148826,11 +149214,12 @@ off_473580: dd loc_4735B3
 	dd loc_47362E
 	dd loc_4735C7
 
-sub_473594: ;SUBROUTINE
+;Sets how many inputs may wait in the queues by the play mode and the kind of network game
+setInputQueueLimits: ;SUBROUTINE
 	push ecx
 	push edx
-	mov edx, dword [dword_5423CC]
-	mov ecx, dword [dword_5423C8]
+	mov edx, dword [inputQueueLimit]
+	mov ecx, dword [inputBacklogLimit]
 	mov eax, dword [playMode]
 	cmp eax, 4 ; switch 5 cases
 	ja loc_4735B8 ; jumptable 004735AC default case
@@ -148840,8 +149229,8 @@ loc_4735B3:
 	mov edx, 4 ; jumptable 004735AC cases 0,1
 
 loc_4735B8:
-	mov dword [dword_5423C8], ecx ; jumptable 004735AC default case
-	mov dword [dword_5423CC], edx
+	mov dword [inputBacklogLimit], ecx ; jumptable 004735AC default case
+	mov dword [inputQueueLimit], edx
 	pop edx
 	pop ecx
 	ret
@@ -148853,10 +149242,10 @@ loc_4735C7:
 	mov ebx, 2
 	mov ecx, 10h
 	mov edx, 8
-	mov dword [byte_540FA0], ebx
+	mov dword [maxClientInputLead], ebx
 	pop ebx
-	mov dword [dword_5423C8], ecx
-	mov dword [dword_5423CC], edx
+	mov dword [inputBacklogLimit], ecx
+	mov dword [inputQueueLimit], edx
 	pop edx
 	pop ecx
 	ret
@@ -148864,9 +149253,9 @@ loc_4735C7:
 loc_4735F6:
 	mov edx, 10h
 	mov ecx, 20h
-	mov dword [byte_540FA0], edx
-	mov dword [dword_5423C8], ecx
-	mov dword [dword_5423CC], edx
+	mov dword [maxClientInputLead], edx
+	mov dword [inputBacklogLimit], ecx
+	mov dword [inputQueueLimit], edx
 	pop edx
 	pop ecx
 	ret
@@ -148874,8 +149263,8 @@ loc_4735F6:
 loc_473615:
 	mov ecx, 18h ; jumptable 004735AC case 2
 	mov edx, 8
-	mov dword [dword_5423C8], ecx
-	mov dword [dword_5423CC], edx
+	mov dword [inputBacklogLimit], ecx
+	mov dword [inputQueueLimit], edx
 	pop edx
 	pop ecx
 	ret
@@ -148883,31 +149272,33 @@ loc_473615:
 loc_47362E:
 	mov edx, 4 ; jumptable 004735AC case 3
 	mov ecx, edx
-	mov dword [dword_5423C8], ecx
-	mov dword [dword_5423CC], edx
+	mov dword [inputBacklogLimit], ecx
+	mov dword [inputQueueLimit], edx
 	pop edx
 	pop ecx
 	ret
-;sub_473594 endp
+;setInputQueueLimits endp
 
-sub_473650: ;SUBROUTINE
+;Keeps the largest input lead that another player has reported since it was last used in reportedInputLead. eax = lead in input steps
+noteReportedInputLead: ;SUBROUTINE
 	push edx
 	xor edx, edx
-	mov dl, byte [byte_5423D0]
+	mov dl, byte [reportedInputLead]
 	cmp eax, edx
 	jle loc_473664
-	mov byte [byte_5423D0], al
+	mov byte [reportedInputLead], al
 	pop edx
 	ret
 
 loc_473664:
 	mov eax, edx
-	mov byte [byte_5423D0], al
+	mov byte [reportedInputLead], al
 	pop edx
 	ret
-;sub_473650 endp
+;noteReportedInputLead endp
 
-sub_473670: ;SUBROUTINE
+;Returns in al the number of input steps that goes out with every own input: with two players how many more steps are queued of the other player than of the own one, with client and server how many steps of the first player wait in the queue
+getInputLeadToReport: ;SUBROUTINE
 	push edx
 	cmp byte [networkPlayersMode], 1
 	jz loc_47369E
@@ -148934,7 +149325,7 @@ loc_47369E:
 loc_4736AF:
 	xor eax, eax
 	jmp loc_473688
-;sub_473670 endp
+;getInputLeadToReport endp
 
 ;Returns how many input steps the race has taken from the queue
 getInputStepsUsed: ;SUBROUTINE
@@ -148942,13 +149333,15 @@ getInputStepsUsed: ;SUBROUTINE
 	ret
 ;getInputStepsUsed endp
 
-sub_4736D0: ;SUBROUTINE
+;Returns the input step at which a network race pauses when it is asked for now: the number of steps queued of the first player plus 2, compared with the steps used
+choosePauseStep: ;SUBROUTINE
 	mov eax, dword [inputStepsQueued]
 	add eax, 2
 	ret
-;sub_4736D0 endp
+;choosePauseStep endp
 
-sub_4736E0: ;SUBROUTINE
+;Host of a network race: writes the 4 input bytes of every player for the step queued last. A player whose input is missing gets the one of the step before without the gear and back on the road buttons. Counts inputTickCounter, eax = destination
+buildHostInputPacket: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -149006,7 +149399,7 @@ loc_47375D:
 	and cl, 3
 	rep movsb
 	pop edi
-	and byte byte_540FA7[ebp], 0BCh
+	and byte queuedInputButtons[ebp], 0BCh
 
 loc_47378C:
 	mov ecx, 4
@@ -149046,7 +149439,7 @@ loc_4737D7:
 loc_4737E7:
 	mov eax, 7Fh
 	jmp loc_47375D
-;sub_4736E0 endp
+;buildHostInputPacket endp
 
 ;Copies the 4 input bytes of a player for this step: eax = player, edx = destination
 getStepInput: ;SUBROUTINE
@@ -149143,14 +149536,15 @@ loc_4738D2:
 	ret
 ;takeStepInputs endp
 
-sub_4738E0: ;SUBROUTINE
+;Host of a network race: puts an input of a client in its queue unless isInputQueueFull refuses it or its place is taken, and drops the oldest one waiting when the client is more than maxClientInputLead steps ahead of the first player. eax = player, edx = 4 input bytes
+queueClientInput: ;SUBROUTINE
 	push ebp
 	sub esp, 8
 	mov [esp], eax
 	mov [esp+4], edx
 	lea edx, 0[eax*4]
 	mov ebp, dword inputStepsQueued[edx]
-	call sub_473424
+	call isInputQueueFull
 	and ebp, 7Fh
 	test eax, eax
 	jnz loc_4739ED
@@ -149163,7 +149557,7 @@ sub_4738E0: ;SUBROUTINE
 	push esi
 	push ecx
 	push ebx
-	mov ebx, dword [byte_540FA0]
+	mov ebx, dword [maxClientInputLead]
 	mov ecx, dword [inputStepsQueued]
 	mov esi, dword inputStepsQueued[edx]
 	add ecx, ebx
@@ -149236,7 +149630,7 @@ loc_4739ED:
 	add esp, 8
 	pop ebp
 	ret
-;sub_4738E0 endp
+;queueClientInput endp
 
 off_473A00: dd loc_473AD5
 	dd loc_473B36 ; jump table for switch statement
@@ -149271,7 +149665,7 @@ queueInput: ;SUBROUTINE
 	ret
 
 loc_473A4D:
-	call sub_473424
+	call isInputQueueFull
 	test eax, eax
 	jnz loc_473A82
 	mov ebp, ebx
@@ -149282,7 +149676,7 @@ loc_473A4D:
 	cmp dword [playMode], 1
 	jle loc_473A82
 	mov esi, 1
-	mov word [word_51345C], si
+	mov word [connectionLostMessageDue], si
 	mov word [connectionLost], si
 
 loc_473A82:
@@ -149350,7 +149744,7 @@ loc_473AE8:
 	ret
 
 loc_473B11:
-	mov edx, dword [dword_5423AC]
+	mov edx, dword [inputStepsQueuedTwo]
 	mov eax, dword [inputStepsQueued]
 	cmp eax, edx
 	jge loc_473B22
@@ -149382,7 +149776,8 @@ loc_473B36:
 	ret
 ;queueInput endp
 
-sub_473B50: ;SUBROUTINE
+;Stops the input queue at the end of a race, waits for the other players and deletes the lock, does nothing in a saved replay
+closeInputQueue: ;SUBROUTINE
 	cmp dword [raceKind], 1
 	jle loc_473B5A
 	ret
@@ -149391,13 +149786,14 @@ loc_473B5A:
 	push ecx
 	mov ecx, 1
 	mov dword [inputQueueStopped], ecx
-	mov dword [dword_4D9680], ecx
-	call sub_473390
+	mov dword [clientInputsStopped], ecx
+	call deleteInputQueueLock
 	pop ecx
 	ret
-;sub_473B50 endp
+;closeInputQueue endp
 
-sub_473B80: ;SUBROUTINE
+;Empties the input queue of all 8 players, fills the first 4 steps with zeros and waits for the other players. In a saved replay it only sets inputTickCounter to 0
+resetInputQueue: ;SUBROUTINE
 	push ebp
 	sub esp, 0Ch
 	cmp dword [raceKind], 1
@@ -149409,7 +149805,7 @@ sub_473B80: ;SUBROUTINE
 	push ebx
 	mov ecx, 1
 	xor esi, esi
-	mov dword [dword_4D9680], ecx
+	mov dword [clientInputsStopped], ecx
 	mov [esp+1Ch], esi
 	mov [esp+14h], esi
 	mov [esp+18h], esi
@@ -149437,7 +149833,7 @@ loc_473BDA:
 	inc ecx
 	mov byte byte_540FA3[eax], bl
 	inc edx
-	mov byte byte_540FA0[eax], bl
+	mov byte maxClientInputLead[eax], bl
 	cmp edx, 80h
 	jge loc_473C18
 	cmp edx, 4
@@ -149471,12 +149867,12 @@ loc_473C18:
 	xor ecx, ecx
 	mov dword [inputStepsUsed], eax
 	mov dword [inputTickCounter], edx
-	call sub_4733D0
+	call resetPauseAgreement
 	xor ah, ah
 	mov edx, 0Fh
-	mov byte [byte_5423D0], ah
+	mov byte [reportedInputLead], ah
 	mov eax, 1E00h
-	mov dword [dword_4D9680], ecx
+	mov dword [clientInputsStopped], ecx
 	call waitForAllPlayers
 	mov dword [inputQueueStopped], ecx
 	pop ebx
@@ -149487,9 +149883,10 @@ loc_473C18:
 	add esp, 0Ch
 	pop ebp
 	ret
-;sub_473B80 endp
+;resetInputQueue endp
 
-sub_473CA0: ;SUBROUTINE
+;Makes the lock of the input queue and sets its limits for the kind of game, the queue stays stopped. Does nothing in a saved replay
+openInputQueue: ;SUBROUTINE
 	cmp dword [raceKind], 1
 	jle loc_473CAA
 	ret
@@ -149498,12 +149895,12 @@ loc_473CAA:
 	push ecx
 	mov ecx, 1
 	mov dword [inputQueueStopped], ecx
-	mov dword [dword_4D9680], ecx
-	call sub_4733F0
-	call sub_473594
+	mov dword [clientInputsStopped], ecx
+	call createInputQueueLock
+	call setInputQueueLimits
 	pop ecx
 	ret
-;sub_473CA0 endp
+;openInputQueue endp
 
 ;Reads the models and places of the loose objects of a track from its Sm file, at most looseObjectCount, which is lowered to the number in the file
 loadLooseObjects: ;SUBROUTINE
@@ -149515,7 +149912,7 @@ loadLooseObjects: ;SUBROUTINE
 	mov eax, a_dat ; ".dat"
 	mov ebx, 1
 	xor edx, edx
-	call sub_473E20
+	call getLooseObjectFileName
 	call openUdff
 	mov edx, eax
 	call readUdffNumber
@@ -149606,23 +150003,24 @@ placeLooseObject: ;SUBROUTINE
 	ret
 ;placeLooseObject endp
 
-sub_473E20: ;SUBROUTINE
+;Builds the path of the Sm file of the track in looseObjectFileName and returns its address, eax = file extension
+getLooseObjectFileName: ;SUBROUTINE
 	push ecx
 	push edx
 	push eax
 	mov edx, dword [trackFileNumber]
 	push edx
-	mov ecx, dword [dword_513488]
+	mov ecx, dword [trackDataPath]
 	push ecx
 	push aSsm02dS ; "%sSm%02d%s"
-	push dword_542594
+	push looseObjectFileName
 	call sprintf_
-	mov eax, dword_542594
+	mov eax, looseObjectFileName
 	add esp, 14h
 	pop edx
 	pop ecx
 	ret
-;sub_473E20 endp
+;getLooseObjectFileName endp
 
 ;Slows a loose object down, throws it up when a hit (+160h) was harder than the first SimTune number, and stops it when its timer (+578h) runs out. eax = its car record
 settleLooseObject: ;SUBROUTINE
@@ -149935,27 +150333,29 @@ stopCarOnGround: ;SUBROUTINE
 	ret
 ;stopCarOnGround endp
 
-sub_474260: ;SUBROUTINE
+;Removes all particles, sets their step counter to the present step and the angle of their drift (particleDriftAngle) to 0, before every start of a race and of its replay. Same code as clearParticlesForLoad
+clearParticlesForStart: ;SUBROUTINE
 	push edx
 	mov eax, dword [stepCounter]
 	xor edx, edx
-	mov dword [dword_5450FC], eax
-	mov dword [dword_5450F4], edx
+	mov dword [lastParticleStep], eax
+	mov dword [particleDriftAngle], edx
 	mov dword [particleCount], edx
 	pop edx
 	ret
-;sub_474260 endp
+;clearParticlesForStart endp
 
-sub_474280: ;SUBROUTINE
+;Removes all particles, sets their step counter to the present step and the angle of their drift (particleDriftAngle) to 0, when a race is loaded. Same code as clearParticlesForStart
+clearParticlesForLoad: ;SUBROUTINE
 	push edx
 	mov eax, dword [stepCounter]
 	xor edx, edx
-	mov dword [dword_5450FC], eax
-	mov dword [dword_5450F4], edx
+	mov dword [lastParticleStep], eax
+	mov dword [particleDriftAngle], edx
 	mov dword [particleCount], edx
 	pop edx
 	ret
-;sub_474280 endp
+;clearParticlesForLoad endp
 
 ;eax = view: transforms the particles closer than 50 m and adds them to the picture, sorted by depth
 drawParticles: ;SUBROUTINE
@@ -150142,13 +150542,13 @@ updateParticles: ;SUBROUTINE
 	push ebp
 	sub esp, 0Ch
 	mov ebp, dword [particleCount]
-	mov edx, dword [dword_5450FC]
+	mov edx, dword [lastParticleStep]
 	mov eax, dword [stepCounter]
 	sub eax, edx
 	cmp eax, 3
 	jle loc_474569
 	mov eax, dword [stepCounter]
-	mov dword [dword_5450FC], eax
+	mov dword [lastParticleStep], eax
 	test ebp, ebp
 	jnz loc_474579
 
@@ -150227,10 +150627,10 @@ loc_474569:
 	ret
 
 loc_474579:
-	mov ecx, dword [dword_5450F4]
+	mov ecx, dword [particleDriftAngle]
 	add ecx, 2
 	mov eax, ecx
-	mov dword [dword_5450F4], ecx
+	mov dword [particleDriftAngle], ecx
 	lea ecx, [eax+100h]
 	shl ch, 7
 	sbb edx, edx
@@ -150248,7 +150648,7 @@ loc_474579:
 	shr eax, 10h
 	adc eax, edx
 	mov [esp], eax
-	mov eax, dword [dword_5450F4]
+	mov eax, dword [particleDriftAngle]
 	xor ebx, ebx
 	shl ah, 7
 	sbb edx, edx
@@ -150373,12 +150773,12 @@ loc_474709:
 
 loc_474720:
 	mov eax, edx ; jumptable 00474719 cases 0-2,5
-	call sub_4747E0
+	call setRandomParticleVelocity
 	mov eax, edx
 	mov byte [edx+2], 1
 
 loc_47472D:
-	call sub_4747C0
+	call setRandomParticleSpin
 
 loc_474732:
 	mov eax, edx ; jumptable 00474719 default case
@@ -150452,7 +150852,8 @@ loc_4747A7:
 	ret
 ;spinParticle endp
 
-sub_4747C0: ;SUBROUTINE
+;Gives a particle a random angle (+8) and a random spin from -3Fh to 40h (+0Ch), eax = particle
+setRandomParticleSpin: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	call gameRandom
@@ -150463,9 +150864,10 @@ sub_4747C0: ;SUBROUTINE
 	mov [edx+0Ch], eax
 	pop edx
 	ret
-;sub_4747C0 endp
+;setRandomParticleSpin endp
 
-sub_4747E0: ;SUBROUTINE
+;Gives a particle a random speed per update: +1Ch and +24h sideways from 0 to 3FFh, +20h up from 7FFh to 0BFEh, 16.16. eax = particle
+setRandomParticleVelocity: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	call gameRandom
@@ -150480,7 +150882,7 @@ sub_4747E0: ;SUBROUTINE
 	mov [edx+20h], eax
 	pop edx
 	ret
-;sub_4747E0 endp
+;setRandomParticleVelocity endp
 
 ;Ends the race when all player cars have finished (or their players have left) and 5 s have passed since
 checkRaceFinished: ;SUBROUTINE
@@ -150614,7 +151016,7 @@ loc_474957:
 loc_474963:
 	cmp edi, 1
 	jnz loc_474980
-	cmp edi, dword [dword_5121F8]
+	cmp edi, dword [currentRaceType]
 	jz loc_474A8C
 	mov eax, dword playerCars[ecx]
 
@@ -150694,7 +151096,7 @@ loc_474A23:
 loc_474A3C:
 	mov edx, dword playerCars[ecx]
 	mov [edx+234h], eax
-	cmp dword [dword_5121F8], 1
+	cmp dword [currentRaceType], 1
 	jz loc_474A82
 
 loc_474A51:
@@ -150773,7 +151175,7 @@ updateCarProgress: ;SUBROUTINE
 	cmp dword [playMode], 2
 	jl loc_474D75
 	imul eax, [ebp+1E8h], 1999h
-	mov edx, dword dword_4D5F74[ebx*4]
+	mov edx, dword computerCarTopSpeeds[ebx*4]
 	sub edx, eax
 	mov ebx, [ebp+2B8h]
 	mov eax, edx
@@ -150927,7 +151329,7 @@ loc_474D75:
 	mov edx, eax
 	shl eax, 2
 	sub eax, edx
-	mov edx, dword dword_4D5F74[ebx*4]
+	mov edx, dword computerCarTopSpeeds[ebx*4]
 	mov edi, [ebp+2B8h]
 	sub edx, eax
 	cmp edx, edi
@@ -150938,7 +151340,7 @@ loc_474D75:
 	mov edx, eax
 	shl eax, 2
 	sub eax, edx
-	mov edx, dword dword_4D5F74[ecx*4]
+	mov edx, dword computerCarTopSpeeds[ecx*4]
 	sub edx, eax
 	mov eax, edx
 	jmp loc_474B6C
@@ -151055,11 +151457,11 @@ clearStandings: ;SUBROUTINE
 
 loc_474EAF:
 	add eax, 10h
-	mov dword dword_5450F4[eax], ecx ;The index starts at 10h, this is standingsProgress of a place
+	mov dword particleDriftAngle[eax], ecx ;The index starts at 10h, this is standingsProgress of a place
 	xor ebx, ebx
 	mov dword dword_5450F0[eax], edx ;The index starts at 10h, this is standingsCar of a place
 	mov dword particleCount[eax], ebx ;The index starts at 10h, this is standingsStep of a place, not particleCount
-	mov dword dword_5450FC[eax], ebx ;The index starts at 10h, this is the fourth field of a place in the standings
+	mov dword lastParticleStep[eax], ebx ;The index starts at 10h, this is the fourth field of a place in the standings
 	cmp eax, 0C0h
 	jnz loc_474EAF
 	pop edx
@@ -151178,23 +151580,25 @@ loc_474FFA:
 	jmp loc_474FA3
 ;updatePositionsAndCatchUp endp
 
-dword_475014: dd 8
-dword_475018: dd 0Ah
-dword_47501C: dd 0Ch
-dword_475020: dd 10h
-dword_475024: dd 40h
-dword_475028: dd 18h
+chunkBlockCountOffset: dd 8 ;Place of the number of extra blocks in the data of a chunk: 8
+chunkTrackPointOffset: dd 0Ah ;Place of the first track point in the data of a chunk: 0Ah
+chunkNumberOffset: dd 0Ch ;Place of the number of the chunk in its data: 0Ch
+chunkCornersOffset: dd 10h ;Place of the four corners in the data of a chunk: 10h
+chunkModelOffset: dd 40h ;Place of the model in the data of a chunk: 40h
+modelVerticesOffset: dd 18h ;Place of the vertices in a chunk model: 18h
 
-sub_475030: ;SUBROUTINE
-	add eax, dword [dword_475020]
+;Returns the address of the four corner points of a chunk, eax = data of the chunk from the track file
+getChunkCorners: ;SUBROUTINE
+	add eax, dword [chunkCornersOffset]
 	ret
-;sub_475030 endp
+;getChunkCorners endp
 
-sub_475040: ;SUBROUTINE
+;Returns the number of the chunk that stands in its data at +0Ch, eax = data of the chunk from the track file
+getChunkDataNumber: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
-	mov ecx, dword [dword_47501C]
+	mov ecx, dword [chunkNumberOffset]
 	mov ebx, eax
 	mov edx, ecx
 	mov eax, ecx
@@ -151206,13 +151610,14 @@ sub_475040: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_475040 endp
+;getChunkDataNumber endp
 
-sub_475060: ;SUBROUTINE
+;Returns the first track point of a chunk from +0Ah of its data, eax = data of the chunk from the track file
+getChunkFirstTrackPoint: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
-	mov ecx, dword [dword_475018]
+	mov ecx, dword [chunkTrackPointOffset]
 	mov ebx, eax
 	mov edx, ecx
 	mov eax, ecx
@@ -151224,9 +151629,10 @@ sub_475060: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_475060 endp
+;getChunkFirstTrackPoint endp
 
-sub_475080: ;SUBROUTINE
+;Returns the address of the extra block of a chunk with the type edx (+4 of the block), 0 when there is none. eax = data of the chunk from the track file
+findChunkBlock: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -151236,7 +151642,7 @@ sub_475080: ;SUBROUTINE
 	mov esi, eax
 	mov ebp, edx
 	xor edx, edx
-	mov eax, dword [dword_475014]
+	mov eax, dword [chunkBlockCountOffset]
 	mov [esp], edx
 	mov edx, eax
 	sar edx, 1Fh
@@ -151245,7 +151651,7 @@ sub_475080: ;SUBROUTINE
 	movsx edi, word [esi+eax*2]
 	test edi, edi
 	jz loc_4750CE
-	mov eax, dword [dword_475024]
+	mov eax, dword [chunkModelOffset]
 	add eax, esi
 	mov edx, [eax]
 	add edx, eax
@@ -151285,9 +151691,10 @@ loc_4750DA:
 	pop ecx
 	pop ebx
 	ret
-;sub_475080 endp
+;findChunkBlock endp
 
-sub_4750F0: ;SUBROUTINE
+;Returns the address of the first polygon of a chunk model, behind its vertices of 6 bytes each (+4 and +0Ah are their numbers), eax = model
+getModelPolygons: ;SUBROUTINE
 	push ecx
 	push edx
 	mov edx, eax
@@ -151295,7 +151702,7 @@ sub_4750F0: ;SUBROUTINE
 	mov cx, [eax+0Ah]
 	lea eax, 0[ecx*4]
 	sub eax, ecx
-	mov ecx, dword [dword_475028]
+	mov ecx, dword [modelVerticesOffset]
 	add eax, eax
 	add ecx, edx
 	mov dx, [edx+4]
@@ -151308,36 +151715,40 @@ sub_4750F0: ;SUBROUTINE
 	pop edx
 	pop ecx
 	ret
-;sub_4750F0 endp
+;getModelPolygons endp
 
-sub_475130: ;SUBROUTINE
-	add eax, dword [dword_475028]
+;Returns the address of the vertices of a chunk model, 6 bytes each, eax = model
+getModelVertices: ;SUBROUTINE
+	add eax, dword [modelVerticesOffset]
 	ret
-;sub_475130 endp
+;getModelVertices endp
 
-sub_475140: ;SUBROUTINE
-	add eax, dword [dword_475024]
+;Returns the address of the model of a chunk, eax = data of the chunk from the track file
+getChunkModel: ;SUBROUTINE
+	add eax, dword [chunkModelOffset]
 	ret
-;sub_475140 endp
+;getChunkModel endp
 
-sub_475150: ;SUBROUTINE
+;Returns the number of the chunk group in the track file that holds a chunk, eax = chunk
+getChunkGroup: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
-	cmp eax, dword [dword_5451DC]
+	cmp eax, dword [trackFileChunkCount]
 	jnb loc_475166
-	mov eax, dword [dword_4D968C]
+	mov eax, dword [chunkGroups]
 	movsx eax, word [eax+ecx*2]
 	pop ecx
 	ret
 
 loc_475166:
-	mov eax, dword [dword_4D968C]
+	mov eax, dword [chunkGroups]
 	movsx eax, word [eax+ecx*2]
 	pop ecx
 	ret
-;sub_475150 endp
+;getChunkGroup endp
 
-sub_475190: ;SUBROUTINE
+;Returns the address of the data of a chunk in a chunk group, eax = data of the group, edx = index in the group
+getChunkInGroup: ;SUBROUTINE
 	push ecx
 	push esi
 	mov ecx, eax
@@ -151360,26 +151771,28 @@ loc_4751AB:
 	pop esi
 	pop ecx
 	ret
-;sub_475190 endp
+;getChunkInGroup endp
 
-sub_4751D0: ;SUBROUTINE
+;Returns the address of the centre of a chunk (x, y, z) in chunkCenters, eax = chunk
+getChunkCenter: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	shl eax, 2
 	sub eax, edx
-	mov edx, dword [dword_4D9688]
+	mov edx, dword [chunkCenters]
 	shl eax, 2
 	add eax, edx
 	pop edx
 	ret
-;sub_4751D0 endp
+;getChunkCenter endp
 
-sub_4751F0: ;SUBROUTINE
+;Copies the centre of a chunk from chunkCenters, edx = chunk, ebx = destination of 0Ch bytes
+copyChunkCenter: ;SUBROUTINE
 	push esi
 	push edi
 	lea eax, 0[edx*4]
 	sub eax, edx
-	mov esi, dword [dword_4D9688]
+	mov esi, dword [chunkCenters]
 	shl eax, 2
 	mov edi, ebx
 	add esi, eax
@@ -151389,10 +151802,10 @@ sub_4751F0: ;SUBROUTINE
 	pop edi
 	pop esi
 	ret
-;sub_4751F0 endp
+;copyChunkCenter endp
 
 sub_475210: ;SUBROUTINE
-	cmp eax, dword [dword_5451E0]
+	cmp eax, dword [trackFileHandle]
 	jnz loc_47521E
 	mov eax, dword [dword_5451CC]
 	ret
@@ -151403,7 +151816,7 @@ loc_47521E:
 ;sub_475210 endp
 
 sub_475240: ;SUBROUTINE
-	cmp eax, dword [dword_5451E0]
+	cmp eax, dword [trackFileHandle]
 	jnz loc_47524E
 	mov eax, dword [dword_5451C8]
 	ret
@@ -151413,31 +151826,34 @@ loc_47524E:
 	ret
 ;sub_475240 endp
 
-sub_475270: ;SUBROUTINE
-	cmp eax, dword [dword_5451E0]
+;Returns the number of chunk groups in the track file, its only caller ignores it
+getChunkGroupCount: ;SUBROUTINE
+	cmp eax, dword [trackFileHandle]
 	jnz loc_47527E
-	mov eax, dword [dword_5451D8]
+	mov eax, dword [trackFileGroupCount]
 	ret
 
 loc_47527E:
-	mov eax, dword [dword_5451D8]
+	mov eax, dword [trackFileGroupCount]
 	ret
-;sub_475270 endp
+;getChunkGroupCount endp
 
-sub_4752A0: ;SUBROUTINE
-	cmp eax, dword [dword_5451E0]
+;Returns the number of chunks in the track file
+getTrackChunkCount: ;SUBROUTINE
+	cmp eax, dword [trackFileHandle]
 	jnz loc_4752AE
-	mov eax, dword [dword_5451DC]
+	mov eax, dword [trackFileChunkCount]
 	ret
 
 loc_4752AE:
-	mov eax, dword [dword_5451DC]
+	mov eax, dword [trackFileChunkCount]
 	ret
-;sub_4752A0 endp
+;getTrackChunkCount endp
 
-sub_4752D0: ;SUBROUTINE
+;Closes the track file and frees its tables when it is open, with sub_47FA50
+closeTrackFile: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_5451E0]
+	mov edx, dword [trackFileHandle]
 	test edx, edx
 	jnz loc_4752DD
 	pop edx
@@ -151448,14 +151864,16 @@ loc_4752DD:
 	call sub_47FA50
 	pop edx
 	ret
-;sub_4752D0 endp
+;closeTrackFile endp
 
-sub_4752F0: ;SUBROUTINE
+;Always returns 1. Its only caller loadTrack reads the .trk file of the track when the result is not 0
+returnOne: ;SUBROUTINE
 	mov eax, 1
 	ret
-;sub_4752F0 endp
+;returnOne endp
 
-sub_475300: ;SUBROUTINE
+;Joins the 32 lists of carPartLists to a list, in order of their index. edx = address of the list (first and last entry), which is changed
+joinCarPartLists: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -151466,9 +151884,9 @@ sub_475300: ;SUBROUTINE
 	xor edx, edx
 
 loc_47530C:
-	mov ebx, dword dword_545230[edx]
+	mov ebx, dword carPartListEnds[edx]
 	push ebx
-	mov esi, dword dword_54522C[edx]
+	mov esi, dword carPartLists[edx]
 	push esi
 	mov edi, [ecx+4]
 	push edi
@@ -151490,9 +151908,10 @@ loc_47530C:
 	pop ecx
 	pop ebx
 	ret
-;sub_475300 endp
+;joinCarPartLists endp
 
-sub_475350: ;SUBROUTINE
+;Makes the 32 lists of carPartLists empty, before the parts of a car are drawn
+clearCarPartLists: ;SUBROUTINE
 	push edx
 	push esi
 	push edi
@@ -151503,7 +151922,7 @@ loc_475358:
 	mov esi, esp
 	call makeEmptyDrawList
 	mov esi, esp
-	lea edi, dword dword_54522C[edx]
+	lea edi, dword carPartLists[edx]
 	add edx, 8
 	movsd
 	movsd
@@ -151514,7 +151933,7 @@ loc_475358:
 	pop esi
 	pop edx
 	ret
-;sub_475350 endp
+;clearCarPartLists endp
 
 ;Calls the routine of a transform node, places the node relative to its parent, then does the same for its children or draws its parts. eax = node, edx = view, ebx = number of the model's first texture
 drawTransformNode: ;SUBROUTINE
@@ -151713,7 +152132,8 @@ loc_475581:
 	jmp loc_4754D2
 ;drawTransformNode endp
 
-sub_4755C0: ;SUBROUTINE
+;Makes the drawing list entry of the shadow of a car (type 0Ah with the texture shad) from four corners and returns it, 0 when the drawing memory is full. eax = the four corners (car+1ACh), edx = view
+createCarShadowEntry: ;SUBROUTINE
 	push ebx
 	push ecx
 	sub esp, 8
@@ -151739,7 +152159,7 @@ loc_4755E1:
 	lea eax, [ecx+44h]
 	mov ecx, ebx
 	mov ebx, 4
-	call sub_475690
+	call projectRaisedPoints
 	mov edx, 24h
 	lea eax, [esp+4]
 	call allocDrawMemory
@@ -151750,7 +152170,7 @@ loc_4755E1:
 	mov eax, [esp+4]
 	mov dword [eax+4], 0Ah
 	mov eax, [esp+4]
-	mov edx, dword [dword_500F40]
+	mov edx, dword [shadowTexture]
 	mov [eax+1Ch], edx
 	mov eax, [esp+4]
 	mov dword [eax+20h], 8FFFFFFFh
@@ -151777,9 +152197,10 @@ loc_4755E1:
 	pop ecx
 	pop ebx
 	ret
-;sub_4755C0 endp
+;createCarShadowEntry endp
 
-sub_475690: ;SUBROUTINE
+;Turns points of 0Ch bytes into transformed vertices of 30h bytes and raises them by 2000h along the up axis of the camera. eax = view matrix, edx = offset added after the turn, ecx = points, ebx = their number, on the stack the destination
+projectRaisedPoints: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -151850,12 +152271,12 @@ loc_47573B:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -151884,15 +152305,15 @@ loc_47573B:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_475845
 	cmp eax, ecx
 	jge loc_475845
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_475819
 	cmp eax, ecx
@@ -151909,8 +152330,8 @@ loc_475819:
 loc_47581D:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_475840
 	cmp eax, ecx
@@ -151947,9 +152368,10 @@ loc_475855:
 loc_475877:
 	mov eax, 1
 	jmp loc_475855
-;sub_475690 endp
+;projectRaisedPoints endp
 
-sub_475880: ;SUBROUTINE
+;Makes a drawing list entry of type 1Ah that chooses a palette and returns it in eax, al = number of the palette
+createPaletteEntry: ;SUBROUTINE
 	push ebx
 	push edx
 	sub esp, 4
@@ -151976,7 +152398,7 @@ loc_47589D:
 	pop edx
 	pop ebx
 	ret
-;sub_475880 endp
+;createPaletteEntry endp
 
 ;Adds a child node that has model parts. eax = parent, edx = its routine or 0, ebx = car handed to the routine
 addPartsNode: ;SUBROUTINE
@@ -152106,7 +152528,7 @@ loc_475A3E:
 	add edx, 4
 	xor ebx, ebx
 	inc ecx
-	mov dword dword_5451E0[edx], ebx ;The index starts at 4, transformNodeSets
+	mov dword trackFileHandle[edx], ebx ;The index starts at 4, transformNodeSets
 	cmp ecx, esi
 	jl loc_475A34
 
@@ -152141,7 +152563,7 @@ takePooledTransformNode: ;SUBROUTINE
 	sub eax, ecx
 	shl eax, 3
 	add eax, ecx
-	mov edx, dword dword_5451E0[ebx]
+	mov edx, dword trackFileHandle[ebx]
 	shl eax, 3
 	inc ecx
 	lea esi, [edx+eax]
@@ -152172,7 +152594,7 @@ loc_475ACE:
 	inc ecx
 	mov dword transformNodeSets[edx*4], eax
 	mov dword [transformNodeSetCount], esi
-	mov eax, dword dword_5451E0[esi*4]
+	mov eax, dword trackFileHandle[esi*4]
 	mov dword [usedNodesInSet], ecx
 	pop esi
 	pop ecx
@@ -152181,9 +152603,10 @@ loc_475ACE:
 
 ;	Attributes: thunk
 
-sub_475B40: ;SUBROUTINE
+;Only jumps to resetCarEffects, before every start of a race and of its replay
+resetCarEffectsForStart: ;SUBROUTINE
 	jmp resetCarEffects
-;sub_475B40 endp
+;resetCarEffectsForStart endp
 
 ;Forgets the skid marks that the wheels of all cars have under way and the steps in which smoke and particles were last added for cars
 resetCarEffects: ;SUBROUTINE
@@ -152754,7 +153177,7 @@ loc_476061:
 	ret
 ;openUdff endp
 
-dword_4760A0: dd 9, 0
+racingTuneMusic: dd 9, 0 ;Number of the music for the 16 fixed tunes of the setting racingTune, and for the random choice
 	dd 0Bh, 2, 0Dh, 4, 0Eh, 5, 0Ch, 3, 0Fh, 6, 10h, 7, 11h
 	dd 8
 
@@ -152929,7 +153352,8 @@ loc_476263:
 	ret
 ;freeMusicBuffer endp
 
-sub_476280: ;SUBROUTINE
+;Stops the music at once and frees its map file
+stopMusic: ;SUBROUTINE
 	push ecx
 	cmp byte [byte_512ECC], 0
 	jnz loc_476293
@@ -152964,7 +153388,7 @@ loc_4762AF:
 loc_4762CC:
 	call sub_49DFEC
 	jmp loc_4762AF
-;sub_476280 endp
+;stopMusic endp
 
 ;Fades the music out, waits for it, stops it and frees its map file
 fadeOutMusic: ;SUBROUTINE
@@ -153018,7 +153442,8 @@ loc_476346:
 	jmp loc_476328
 ;fadeOutMusic endp
 
-sub_476350: ;SUBROUTINE
+;Starts the .asf song of a piece of music, or its techno version when techMusicTurn is 1 and interactive music is on. eax = number of the music, 63h counts as 0, above 13h nothing happens, edx = volume
+startSong: ;SUBROUTINE
 	push ebx
 	push ebp
 	sub esp, 110h
@@ -153036,10 +153461,10 @@ loc_476361:
 	jg loc_476443
 	test eax, eax
 	jnz loc_47644C
-	mov dword [dword_4D5A38], eax
+	mov dword [musicFollowsRace], eax
 
 loc_476391:
-	cmp dword [dword_4D5A08], 1
+	cmp dword [techMusicTurn], 1
 	jnz loc_4763AB
 	cmp eax, 9
 	jge loc_4763AB
@@ -153053,7 +153478,7 @@ loc_4763AB:
 	push ecx
 	cmp eax, 12h
 	jz loc_47645B
-	mov edx, dword off_4D9758[eax*4]
+	mov edx, dword musicFileNames[eax*4]
 	push edx
 	mov ecx, dword [audioPath]
 	push ecx
@@ -153111,11 +153536,11 @@ loc_476443:
 	ret
 
 loc_47644C:
-	mov dword [dword_4D5A38], 1
+	mov dword [musicFollowsRace], 1
 	jmp loc_476391
 
 loc_47645B:
-	cmp byte [byte_4D97AA], 0
+	cmp byte [songShowTwoNext], 0
 	jz loc_476491
 	mov eax, dword [audioPath]
 	push eax
@@ -153126,10 +153551,10 @@ loc_47646F:
 	push eax
 	call sprintf_
 	add esp, 0Ch
-	cmp byte [byte_4D97AA], 0
+	cmp byte [songShowTwoNext], 0
 	jnz loc_47649F
 	mov al, 1
-	mov byte [byte_4D97AA], al
+	mov byte [songShowTwoNext], al
 	jmp loc_4763D8
 
 loc_476491:
@@ -153140,9 +153565,9 @@ loc_476491:
 
 loc_47649F:
 	xor al, al
-	mov byte [byte_4D97AA], al
+	mov byte [songShowTwoNext], al
 	jmp loc_4763D8
-;sub_476350 endp
+;startSong endp
 
 ;eax = track file number, edx = volume: starts the .map/.mus music or the .asf song of the track
 startRaceMusic: ;SUBROUTINE
@@ -153176,13 +153601,13 @@ loc_4764D0:
 	cmp byte [racingTune], 0
 	jbe loc_476510
 	mov eax, ebp
-	call sub_4766D0
+	call chooseRacingTune
 	mov ebp, eax
 
 loc_476510:
 	mov edx, [esp+100h]
 	mov eax, ebp
-	call sub_476350
+	call startSong
 	mov byte [musicIsSong], 1
 
 loc_476525:
@@ -153197,10 +153622,10 @@ loc_476525:
 loc_476531:
 	test ebp, ebp
 	jnz loc_476668
-	mov dword [dword_4D5A38], ebp
+	mov dword [musicFollowsRace], ebp
 
 loc_47653F:
-	cmp dword [dword_4D5A08], 1
+	cmp dword [techMusicTurn], 1
 	jnz loc_476550
 	cmp ebp, 9
 	jge loc_476550
@@ -153209,7 +153634,7 @@ loc_47653F:
 loc_476550:
 	cmp ebp, 12h
 	jz loc_476677
-	mov ecx, dword off_4D9758[ebp*4]
+	mov ecx, dword musicFileNames[ebp*4]
 	push ecx
 	mov esi, dword [audioPath]
 	push esi
@@ -153248,7 +153673,7 @@ loc_4765A7:
 	call loadFile
 	mov dword [musicMap], eax
 	call sub_49DDD4
-	mov edi, dword [dword_513484]
+	mov edi, dword [tempFilesPath]
 	push edi
 	push aStemp ; "%stemp"
 	lea eax, [esp+8]
@@ -153293,7 +153718,7 @@ loc_4765FC:
 	jz loc_476525
 	cmp ebp, 9
 	jz loc_476525
-	mov al, byte byte_4D96B8[ebp*4]
+	mov al, byte backwardsMusicParts[ebp*4]
 	mov byte [byte_4D5A04], al
 	xor eax, eax
 	xor edx, edx
@@ -153308,11 +153733,11 @@ loc_4765FC:
 	ret
 
 loc_476668:
-	mov dword [dword_4D5A38], 1
+	mov dword [musicFollowsRace], 1
 	jmp loc_47653F
 
 loc_476677:
-	cmp byte [byte_4D97A9], 0
+	cmp byte [raceShowTwoNext], 0
 	jz loc_4766AE
 	mov edx, dword [audioPath]
 	push edx
@@ -153323,10 +153748,10 @@ loc_47668C:
 	push eax
 	call sprintf_
 	add esp, 0Ch
-	cmp byte [byte_4D97A9], 0
+	cmp byte [raceShowTwoNext], 0
 	jnz loc_4766BB
 	mov al, 1
-	mov byte [byte_4D97A9], al
+	mov byte [raceShowTwoNext], al
 	jmp loc_47657A
 
 loc_4766AE:
@@ -153337,11 +153762,12 @@ loc_4766AE:
 
 loc_4766BB:
 	xor al, al
-	mov byte [byte_4D97A9], al
+	mov byte [raceShowTwoNext], al
 	jmp loc_47657A
 ;startRaceMusic endp
 
-sub_4766D0: ;SUBROUTINE
+;Returns the number of the music for the setting racingTune: a fixed one from racingTuneMusic or a random one. With interactive music eax comes back unchanged. The setting must not be 0
+chooseRacingTune: ;SUBROUTINE
 	push ecx
 	push edx
 	push esi
@@ -153349,7 +153775,7 @@ sub_4766D0: ;SUBROUTINE
 	sub esp, 40h
 	mov ecx, 10h
 	mov edi, esp
-	mov esi, dword_4760A0
+	mov esi, racingTuneMusic
 	mov dl, byte [interactiveMusicOn]
 	rep movsd
 	test dl, dl
@@ -153371,17 +153797,17 @@ loc_476702:
 
 loc_47670A:
 	push ebx
-	mov bl, byte [byte_50B480]
+	mov bl, byte [randomNumberIndex]
 	xor edx, edx
 	mov dl, bl
-	mov dl, byte byte_4D5A49[edx]
+	mov dl, byte randomNumbers[edx]
 	and edx, 0FFh
 	mov ecx, 10h
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
 	inc bl
-	mov byte [byte_50B480], bl
+	mov byte [randomNumberIndex], bl
 	mov eax, [esp+edx*4+4]
 	pop ebx
 	add esp, 40h
@@ -153390,9 +153816,10 @@ loc_47670A:
 	pop edx
 	pop ecx
 	ret
-;sub_4766D0 endp
+;chooseRacingTune endp
 
-sub_476750: ;SUBROUTINE
+;Starts music outside of a race: the .map/.mus music straight from the audio folder, or with interactive music off and a number below 9 the .asf song. eax = number of the music, 63h counts as 0, edx = volume
+startMenuMusic: ;SUBROUTINE
 	push ebx
 	push ebp
 	sub esp, 104h
@@ -153421,10 +153848,10 @@ loc_47676E:
 loc_4767AC:
 	test ebx, ebx
 	jnz loc_4768F3
-	mov dword [dword_4D5A38], ebx
+	mov dword [musicFollowsRace], ebx
 
 loc_4767BA:
-	cmp dword [dword_4D5A08], 1
+	cmp dword [techMusicTurn], 1
 	jnz loc_4767CB
 	cmp ebx, 9
 	jge loc_4767CB
@@ -153436,7 +153863,7 @@ loc_4767CB:
 	push ecx
 	cmp ebx, 12h
 	jz loc_476902
-	mov esi, dword off_4D9758[ebx*4]
+	mov esi, dword musicFileNames[ebx*4]
 	push esi
 	mov edi, dword [audioPath]
 	push edi
@@ -153477,7 +153904,7 @@ loc_476827:
 	call sub_49DDD4
 	cmp ebx, 12h
 	jz loc_476956
-	mov ecx, dword off_4D9708[ebx*4]
+	mov ecx, dword musicDataFileNames[ebx*4]
 	push ecx
 	mov ebx, dword [audioPath]
 	push ebx
@@ -153538,7 +153965,7 @@ loc_4768D1:
 loc_4768DA:
 	mov edx, ebp
 	mov eax, ebx
-	call sub_476350
+	call startSong
 	mov byte [musicIsSong], 1
 	add esp, 104h
 	pop ebp
@@ -153546,16 +153973,16 @@ loc_4768DA:
 	ret
 
 loc_4768F3:
-	mov dword [dword_4D5A38], 1
+	mov dword [musicFollowsRace], 1
 	jmp loc_4767BA
 
 loc_476902:
-	cmp byte [byte_4D97A8], 0
+	cmp byte [menuPlayedShowTwo], 0
 	jnz loc_476934
 	mov al, 1
 
 loc_47690D:
-	mov byte [byte_4D97A8], al
+	mov byte [menuPlayedShowTwo], al
 	test al, al
 	jz loc_476938
 	mov ecx, dword [audioPath]
@@ -153582,7 +154009,7 @@ loc_476938:
 	jmp loc_4767F8
 
 loc_476956:
-	cmp byte [byte_4D97A8], 0
+	cmp byte [menuPlayedShowTwo], 0
 	jz loc_47697D
 	mov edx, dword [audioPath]
 	push edx
@@ -153602,7 +154029,7 @@ loc_47697D:
 	call sprintf_
 	add esp, 0Ch
 	jmp loc_476865
-;sub_476750 endp
+;startMenuMusic endp
 
 ;eax = size in KB: allocates musicBuffer, when sound and music are in use
 allocateMusicBuffer: ;SUBROUTINE
@@ -153627,7 +154054,8 @@ loc_4769B3:
 	ret
 ;allocateMusicBuffer endp
 
-sub_4769D0: ;SUBROUTINE
+;Allocates musicBuffer with 300 KB for the menus, when sound and music are in use
+allocateMenuMusicBuffer: ;SUBROUTINE
 	cmp byte [byte_512ECC], 0
 	jnz locret_4769E2
 	cmp dword [musicAvailable], 0
@@ -153647,9 +154075,10 @@ loc_4769E3:
 	pop ebx
 	pop edx
 	ret
-;sub_4769D0 endp
+;allocateMenuMusicBuffer endp
 
-sub_476A00: ;SUBROUTINE
+;Copies the .mus file of a piece of music in steps of 512 KB to temp.mus in the folder for temporary files, only with interactive music on. eax = number of the music
+copyMusicToTemp: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -153664,7 +154093,7 @@ sub_476A00: ;SUBROUTINE
 	jz loc_476B83
 	cmp byte [byte_512ECC], 0
 	jnz loc_476B83
-	cmp dword [dword_4D5A08], 1
+	cmp dword [techMusicTurn], 1
 	jnz loc_476A46
 	cmp ecx, 9
 	jge loc_476A46
@@ -153681,7 +154110,7 @@ loc_476A46:
 	mov eax, aBufptr ; "bufPtr"
 	mov dword [abortSourceFile], ebp
 	call allocateMemory
-	mov edx, dword off_4D9708[ecx*4]
+	mov edx, dword musicDataFileNames[ecx*4]
 	push edx
 	mov ecx, dword [audioPath]
 	push ecx
@@ -153691,7 +154120,7 @@ loc_476A46:
 	push eax
 	call sprintf_
 	add esp, 10h
-	mov ebx, dword [dword_513484]
+	mov ebx, dword [tempFilesPath]
 	push ebx
 	push aStemp_mus ; "%stemp.mus"
 	lea eax, [esp+90h]
@@ -153757,15 +154186,16 @@ loc_476B83:
 	pop esi
 	pop ecx
 	ret
-;sub_476A00 endp
+;copyMusicToTemp endp
 
-sub_476BB0: ;SUBROUTINE
+;Makes temp.mus new with a size of 15 MB for copyMusicToTemp, returns 0 when that fails
+reserveTempMusicFile: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	push esi
 	sub esp, 8Ch
-	mov edx, dword [dword_513484]
+	mov edx, dword [tempFilesPath]
 	push edx
 	push aStemp_mus ; "%stemp.mus"
 	lea eax, [esp+8]
@@ -153786,7 +154216,7 @@ loc_476BE3:
 	call sub_4877C4
 	mov eax, [esp+80h]
 	mov edx, esi
-	call sub_4599F0
+	call setFileSize
 	mov edx, eax
 	mov eax, [esp+80h]
 	call closeFile
@@ -153802,12 +154232,13 @@ loc_476C28:
 	mov eax, esp
 	call sub_4879AE
 	jmp loc_476BE3
-;sub_476BB0 endp
+;reserveTempMusicFile endp
 
-sub_476C40: ;SUBROUTINE
+;Deletes temp.mus when it exists, at the end of the game
+deleteTempMusicFile: ;SUBROUTINE
 	push edx
 	sub esp, 80h
-	mov edx, dword [dword_513484]
+	mov edx, dword [tempFilesPath]
 	push edx
 	push aStemp_mus ; "%stemp.mus"
 	lea eax, [esp+8]
@@ -153830,15 +154261,16 @@ loc_476C73:
 	add esp, 80h
 	pop edx
 	ret
-;sub_476C40 endp
+;deleteTempMusicFile endp
 
-sub_476CA0: ;SUBROUTINE
+;Calls shutDownSoundLibrary when sound effects or music are available
+shutDownSoundIfUsed: ;SUBROUTINE
 	cmp dword [soundEffectsAvailable], 0
 	jnz shutDownSoundLibrary
 	cmp dword [musicAvailable], 0
 	jnz shutDownSoundLibrary
 	ret
-;sub_476CA0 endp
+;shutDownSoundIfUsed endp
 
 ;Stops all sounds and the sound library
 shutDownSoundLibrary: ;SUBROUTINE
@@ -153898,7 +154330,8 @@ loc_49FDD9:
 	ret
 ;shutDownSoundLibrary endp
 
-sub_476CC0: ;SUBROUTINE
+;Starts the sound library again after the audio menu has shut it down, and the tunnel echo. Without success sound effects and music become unavailable. edx = audioMode, ebx is tested like the abilities of the sound device that sub_48883C returns, but the caller does not set it
+restartSoundLibrary: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -153931,7 +154364,7 @@ loc_476CFA:
 	jge loc_476D9D
 	xor ecx, ecx
 	mov dword [musicAvailable], ecx
-	mov dword [dword_4D5A3C], ecx
+	mov dword [soundDeviceWorks], ecx
 	mov dword [soundEffectsAvailable], ecx
 	pop edi
 	pop esi
@@ -154001,9 +154434,10 @@ loc_476D9D:
 	pop ecx
 	pop ebx
 	ret
-;sub_476CC0 endp
+;restartSoundLibrary endp
 
-sub_476DC0: ;SUBROUTINE
+;Starts the sound library for audioMode and engineSoundsMode at the start of the game and numbers gameSoundBanks. Without success sound effects and music become unavailable
+setUpSound: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -154112,7 +154546,7 @@ loc_476EA7:
 loc_476ECA:
 	xor ecx, ecx
 	mov dword [musicAvailable], ecx
-	mov dword [dword_4D5A3C], ecx
+	mov dword [soundDeviceWorks], ecx
 	mov dword [soundEffectsAvailable], ecx
 	pop edi
 	pop esi
@@ -154124,9 +154558,10 @@ loc_476ECA:
 loc_476EE4:
 	mov eax, 0FFFFFFCEh
 	jmp loc_476E4A
-;sub_476DC0 endp
+;setUpSound endp
 
-sub_476EF0: ;SUBROUTINE
+;Frees carTextures
+freeCarTextures: ;SUBROUTINE
 	push edx
 	mov edx, dword [carTextures]
 	test edx, edx
@@ -154143,9 +154578,10 @@ loc_476EFD:
 	pop ecx
 	pop edx
 	ret
-;sub_476EF0 endp
+;freeCarTextures endp
 
-sub_476F10: ;SUBROUTINE
+;Allocates carTextures, room for 3000 records, unless it exists, and sets carTextureCount to 0
+allocateCarTextures: ;SUBROUTINE
 	push ecx
 	push edx
 	xor edx, edx
@@ -154174,7 +154610,7 @@ loc_476F27:
 	pop edx
 	pop ecx
 	ret
-;sub_476F10 endp
+;allocateCarTextures endp
 
 ;Loads the textures of all parts of a car and stores their numbers, counted from the car's first texture, in the polygons. eax = geometry, edx = car
 loadCarTextures: ;SUBROUTINE
@@ -154188,7 +154624,7 @@ loadCarTextures: ;SUBROUTINE
 	mov esi, edx
 	mov eax, [edx]
 	and eax, 0Fh
-	mov eax, dword dword_511B88[eax*4]
+	mov eax, dword carTextureFiles[eax*4]
 	mov [edx+610h], eax
 	mov edx, [esp+5Ch]
 	mov [edx+88h], eax
@@ -154551,7 +154987,7 @@ makeCarPalette: ;SUBROUTINE
 	mov edi, ebx
 	mov eax, [eax]
 	and eax, 0Fh
-	mov eax, dword dword_511B88[eax*4]
+	mov eax, dword carTextureFiles[eax*4]
 	mov ecx, dword [nextCarPalette]
 	mov [esi+610h], eax
 	cmp ecx, 40h
@@ -154583,7 +155019,7 @@ loc_477423:
 	call sub_47F1C0
 	mov eax, 2
 	mov edx, edi
-	call sub_458430
+	call recolorGreenPaint
 	lea eax, [esp+300h]
 	lea ecx, [esp+30Ch]
 	push eax
@@ -154591,7 +155027,7 @@ loc_477423:
 	lea ebx, [esp+30Ch]
 	lea edx, [esp+308h]
 	mov eax, [eax+0Ch]
-	call sub_458670
+	call getCarColorHsv
 	mov ecx, [esp+304h]
 	mov ebp, dword [off_4DA200]
 	test ecx, ecx
@@ -154705,7 +155141,8 @@ loc_4775B8:
 	ret
 ;makeCarPalette endp
 
-sub_477620: ;SUBROUTINE
+;Writes an empty drawing list to the address in esi, buildHud starts with it
+makeEmptyHudList: ;SUBROUTINE
 	push edx
 	push edi
 	sub esp, 8
@@ -154721,33 +155158,34 @@ sub_477620: ;SUBROUTINE
 	pop edi
 	pop edx
 	ret
-;sub_477620 endp
+;makeEmptyHudList endp
 
-sub_477640: ;SUBROUTINE
+;esi = result list: at the first call of the game a list with one entry of type 1Ch, which draws nothing, afterwards an empty list. al = value stored at +8 of the entry
+listNoOpEntryOnce: ;SUBROUTINE
 	push edx
 	push edi
 	sub esp, 10h
 	mov edx, esi
-	mov ah, byte [byte_557518]
+	mov ah, byte [noOpEntryListed]
 	test ah, ah
 	jnz loc_47769C
 	push ecx
 	push ebx
 	mov ebx, 1Ch
-	mov esi, dword_55750C
+	mov esi, noOpEntry
 	lea edi, [esp+8]
-	mov byte [byte_557514], al
+	mov byte [noOpEntryValue], al
 	xor ecx, ecx
-	mov dword [dword_557510], ebx
+	mov dword [noOpEntryType], ebx
 	mov [esp+10h], esi
 	mov [esp+14h], esi
 	lea esi, [esp+10h]
 	mov bl, ah
-	mov dword [dword_55750C], ecx
+	mov dword [noOpEntry], ecx
 	inc bl
 	movsd
 	movsd
-	mov byte [byte_557518], bl
+	mov byte [noOpEntryListed], bl
 	pop ebx
 	pop ecx
 	mov esi, esp
@@ -154772,9 +155210,10 @@ loc_47769C:
 	pop edi
 	pop edx
 	ret
-;sub_477640 endp
+;listNoOpEntryOnce endp
 
-sub_4776C0: ;SUBROUTINE
+;Returns the y coordinate on the 640x480 screen where the view of the road ends: the lower edge of the rectangle of the dashboard, or 1E0h when the camera of the first view is not in mode 0 or +2DEh of its car is not 0
+getRoadViewBottom: ;SUBROUTINE
 	push edx
 	xor eax, eax
 	call getCameraTargetCar
@@ -154786,7 +155225,7 @@ sub_4776C0: ;SUBROUTINE
 	cmp byte [edx+2DEh], 0
 	jnz loc_4776EC
 	mov eax, dword [dashboardCar]
-	mov eax, dword dword_4D986C[eax*4]
+	mov eax, dword dashboardViewBottoms[eax*4]
 	pop edx
 	ret
 
@@ -154794,7 +155233,7 @@ loc_4776EC:
 	mov eax, 1E0h
 	pop edx
 	ret
-;sub_4776C0 endp
+;getRoadViewBottom endp
 
 ;Returns the address of the rectangle of the windscreen of the dashboard: x, y, width, height as 16-bit numbers
 getDashboardViewRectangle: ;SUBROUTINE
@@ -154804,12 +155243,13 @@ getDashboardViewRectangle: ;SUBROUTINE
 	ret
 ;getDashboardViewRectangle endp
 
-sub_477710: ;SUBROUTINE
+;Sets the three numbers at the addresses in eax, edx and ebx to 0
+clearThreeNumbers: ;SUBROUTINE
 	mov dword [eax], 0
 	mov dword [edx], 0
 	mov dword [ebx], 0
 	ret
-;sub_477710 endp
+;clearThreeNumbers endp
 
 sub_477730: ;SUBROUTINE
 	push edx
@@ -154825,45 +155265,47 @@ nullsub_56: ;SUBROUTINE
 
 dword_477780: times 8 dd 0
 
-sub_4777A0: ;SUBROUTINE
+;Reads a control of kind 0, to which nothing is bound: returns 0
+readNullControl: ;SUBROUTINE
 	xor eax, eax
 	ret
-;sub_4777A0 endp
+;readNullControl endp
 
-sub_4777B0: ;SUBROUTINE
+;Reads a control of kind 4: returns 0FFh when the key is down or a joystick stands for it (arrow keys and Enter, joystickMenuKeys), otherwise 0. eax = binding without its low 8 bits
+readMenuKeyControl: ;SUBROUTINE
 	and eax, 0FFh
 	jnz loc_477810
-	test byte [dword_557968], 20h
+	test byte [joystickMenuKeys], 20h
 	jnz loc_47780A
 
 loc_4777C4:
 	cmp eax, 4Bh
 	jnz loc_4777D2
-	test byte [dword_557968], 4
+	test byte [joystickMenuKeys], 4
 	jnz loc_47780A
 
 loc_4777D2:
 	cmp eax, 4Dh
 	jnz loc_4777E0
-	test byte [dword_557968], 8
+	test byte [joystickMenuKeys], 8
 	jnz loc_47780A
 
 loc_4777E0:
 	cmp eax, 48h
 	jnz loc_4777EE
-	test byte [dword_557968], 1
+	test byte [joystickMenuKeys], 1
 	jnz loc_47780A
 
 loc_4777EE:
 	cmp eax, 50h
 	jnz loc_4777FC
-	test byte [dword_557968], 2
+	test byte [joystickMenuKeys], 2
 	jnz loc_47780A
 
 loc_4777FC:
 	cmp eax, 1Ch
 	jnz loc_47781B
-	test byte [dword_557968], 10h
+	test byte [joystickMenuKeys], 10h
 	jz loc_47781B
 
 loc_47780A:
@@ -154878,9 +155320,10 @@ loc_477810:
 loc_47781B:
 	xor eax, eax
 	ret
-;sub_4777B0 endp
+;readMenuKeyControl endp
 
-sub_477820: ;SUBROUTINE
+;Reads a control of kind 3: returns 0FFh when the key is down, otherwise 0. eax = binding without its low 8 bits
+readKeyControl: ;SUBROUTINE
 	and eax, 0FFh
 	cmp byte keyStates[eax], 0
 	jnz loc_477831
@@ -154894,9 +155337,10 @@ loc_477831:
 	mov byte [byte_4DB32B], dh
 	pop edx
 	ret
-;sub_477820 endp
+;readKeyControl endp
 
-sub_477850: ;SUBROUTINE
+;Reads a control of kind 1 with processAxes, eax = binding without its low 8 bits
+readAxisControl: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -154905,31 +155349,33 @@ sub_477850: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_477850 endp
+;readAxisControl endp
 
-sub_4778F0: ;SUBROUTINE
+;Makes pollJoysticks read the axis of a control of kind 1, eax = binding without its low 8 bits
+prepareAxisControl: ;SUBROUTINE
 	push ecx
 	push edx
 	mov edx, eax
 	shr eax, 14h
 	shr edx, 10h
 	mov ecx, eax
-	call sub_4779A0
-	mov eax, dword_557520
+	call addJoystickToPoll
+	mov eax, joystickInputs
 	shl ecx, 6
 	and edx, 7
 	add eax, ecx
 	shl edx, 2
 	add eax, 20h
 	add eax, edx
-	mov dword dword_557520[ecx+edx], eax
+	mov dword joystickInputs[ecx+edx], eax
 	xor eax, eax
 	pop edx
 	pop ecx
 	ret
-;sub_4778F0 endp
+;prepareAxisControl endp
 
-sub_477930: ;SUBROUTINE
+;Reads a control of kind 2: returns 0FFh when the button was down at the last pollJoysticks, otherwise 0. eax = binding without its low 8 bits
+readButtonControl: ;SUBROUTINE
 	push ecx
 	push edx
 	mov edx, eax
@@ -154939,7 +155385,7 @@ sub_477930: ;SUBROUTINE
 	mov eax, 1
 	shl edx, 6
 	shl eax, cl
-	test dword dword_55755C[edx], eax
+	test dword joystickButtons[edx], eax
 	jz loc_477956
 	mov eax, 0FFh
 	pop edx
@@ -154951,9 +155397,10 @@ loc_477956:
 	pop edx
 	pop ecx
 	ret
-;sub_477930 endp
+;readButtonControl endp
 
-sub_477960: ;SUBROUTINE
+;Makes pollJoysticks read the buttons of the joystick of a control of kind 2 and takes the button out of unboundJoystickButtons, eax = binding without its low 8 bits
+prepareButtonControl: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	shr edx, 10h
@@ -154965,27 +155412,28 @@ sub_477960: ;SUBROUTINE
 	mov eax, 1
 	shl eax, cl
 	not eax
-	and dword dword_557920[edx*4], eax
+	and dword unboundJoystickButtons[edx*4], eax
 	pop ecx
 
 loc_477982:
 	mov eax, edx
-	call sub_4779A0
-	mov eax, dword_557520
+	call addJoystickToPoll
+	mov eax, joystickInputs
 	shl edx, 6
 	add eax, edx
 	add eax, 3Ch
-	mov dword dword_55753C[edx], eax
+	mov dword joystickButtonTargets[edx], eax
 	xor eax, eax
 	pop edx
 	ret
-;sub_477960 endp
+;prepareButtonControl endp
 
-sub_4779A0: ;SUBROUTINE
+;Adds a joystick to polledJoysticks unless it is in the list, eax = joystick
+addJoystickToPoll: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, eax
-	mov eax, byte_55796C
+	mov eax, polledJoysticks
 
 loc_4779A9:
 	movsx edx, byte [eax]
@@ -155009,9 +155457,10 @@ loc_4779C0:
 	pop edx
 	pop ecx
 	ret
-;sub_4779A0 endp
+;addJoystickToPoll endp
 
-sub_4779D0: ;SUBROUTINE
+;Reads the joysticks of polledJoysticks into joystickInputs. In the pause menu and in a saved replay, unless Tab is down, it also works out joystickMenuKeys
+pollJoysticks: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -155020,8 +155469,8 @@ sub_4779D0: ;SUBROUTINE
 	push ebp
 	sub esp, 10h
 	xor edx, edx
-	mov edi, byte_55796C
-	mov dword [dword_557968], edx
+	mov edi, polledJoysticks
+	mov dword [joystickMenuKeys], edx
 
 loc_4779E6:
 	movsx esi, byte [edi]
@@ -155029,7 +155478,7 @@ loc_4779E6:
 	jle loc_477A1E
 	mov eax, esi
 	shl eax, 6
-	add eax, dword_557520
+	add eax, joystickInputs
 	mov ebp, [eax+18h]
 	push ebp
 	mov edx, [eax+14h]
@@ -155045,7 +155494,7 @@ loc_4779E6:
 	mov ebx, [eax]
 	mov eax, esi
 	inc edi
-	call sub_477C10
+	call readJoystick
 	jmp loc_4779E6
 
 loc_477A1E:
@@ -155057,7 +155506,7 @@ loc_477A1E:
 	jz loc_477A70
 
 loc_477A35:
-	mov edi, dword [dword_557964]
+	mov edi, dword [menuJoystickCount]
 	xor esi, esi
 	test edi, edi
 	jle loc_477A79
@@ -155067,7 +155516,7 @@ loc_477A45:
 	lea ebp, [esp+4]
 	lea edi, [esp+8]
 	xor ebx, ebx
-	mov ecx, byte_55796C
+	mov ecx, polledJoysticks
 	mov [esp+4], ebx
 	mov [esp+8], ebx
 	mov [esp], ebx
@@ -155099,7 +155548,7 @@ loc_477A79:
 	ret
 
 loc_477A83:
-	mov edx, dword_557520
+	mov edx, joystickInputs
 	shl eax, 6
 	add edx, eax
 	mov eax, [edx]
@@ -155135,37 +155584,37 @@ loc_477ABA:
 	push 0
 	mov edx, edi
 	mov eax, esi
-	call sub_477C10
+	call readJoystick
 	test eax, eax
 	jz loc_477B21
 	mov eax, [esp]
 	cmp eax, 4000h
 	jge loc_477B40
-	or byte [dword_557968], 4
+	or byte [joystickMenuKeys], 4
 
 loc_477AE4:
 	mov ecx, [esp+4]
 	cmp ecx, 4000h
 	jge loc_477B50
-	or byte [dword_557968], 1
+	or byte [joystickMenuKeys], 1
 
 loc_477AF7:
-	mov edx, dword [dword_557968]
+	mov edx, dword [joystickMenuKeys]
 	mov edi, dword [raceKind]
 	or dl, 10h
 	cmp edi, 2
 	jl loc_477B61
 	mov ecx, [esp+0Ch]
 	mov eax, [esp+8]
-	test dword dword_557920[ecx], eax
+	test dword unboundJoystickButtons[ecx], eax
 
 loc_477B19:
 	jz loc_477B21
-	mov dword [dword_557968], edx
+	mov dword [joystickMenuKeys], edx
 
 loc_477B21:
 	mov eax, [esp+0Ch]
-	mov edx, dword [dword_557964]
+	mov edx, dword [menuJoystickCount]
 	add eax, 4
 	inc esi
 	mov [esp+0Ch], eax
@@ -155176,19 +155625,19 @@ loc_477B21:
 loc_477B40:
 	cmp eax, 0C000h
 	jle loc_477AE4
-	or byte [dword_557968], 8
+	or byte [joystickMenuKeys], 8
 	jmp loc_477AE4
 
 loc_477B50:
 	cmp ecx, 0C000h
 	jle loc_477AF7
-	or byte [dword_557968], 2
+	or byte [joystickMenuKeys], 2
 	jmp loc_477AF7
 
 loc_477B61:
 	cmp dword [esp+8], 0
 	jmp loc_477B19
-;sub_4779D0 endp
+;pollJoysticks endp
 
 ;Returns the pressed buttons of a joystick as bits, 0 when it cannot be read, eax = joystick
 readJoystickButtons: ;SUBROUTINE
@@ -155206,7 +155655,7 @@ readJoystickButtons: ;SUBROUTINE
 	push edx
 	mov [esp+14h], edx
 	lea edx, [esp+14h]
-	call sub_477C10
+	call readJoystick
 	mov eax, [esp]
 	add esp, 4
 	pop edx
@@ -155248,7 +155697,7 @@ loc_477BCF:
 	push ebp
 	xor edx, edx
 	mov ebx, [esp+14h]
-	call sub_477C10
+	call readJoystick
 	mov eax, [esp+18h]
 	add esp, 1Ch
 	pop ebp
@@ -155259,7 +155708,8 @@ loc_477BCF:
 	ret
 ;readJoystickAxis endp
 
-sub_477C10: ;SUBROUTINE
+;Reads a joystick, returns 1 when it worked. eax = joystick, addresses for the results, 0 = not wanted: edx = buttons, ebx = X, ecx = Y, on the stack five more axes
+readJoystick: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -155278,7 +155728,7 @@ sub_477C10: ;SUBROUTINE
 	pop edi
 	pop esi
 	ret 14h
-;sub_477C10 endp
+;readJoystick endp
 
 ;Returns 1 when the player has just pressed the camera key: eax = player
 isNextCameraPressed: ;SUBROUTINE
@@ -155298,14 +155748,15 @@ loc_477C56:
 	ret
 ;isNextCameraPressed endp
 
-sub_477C70: ;SUBROUTINE
+;Applies the calibration to the axes in controlBindings and sets the fixed keys of the actions (F1 to F10, arrows, Enter, Esc, Tab). In a saved replay all joystick buttons except those for looking back stand for Enter
+bindActionKeys: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	push esi
 	push edi
 	push ebp
-	cmp dword [dword_557960], 0
+	cmp dword [joystickCalibration], 0
 	jz loc_477CA8
 	xor edx, edx
 
@@ -155316,7 +155767,7 @@ loc_477C81:
 	jnz loc_477C9D
 	mov eax, edx
 	add eax, controlBindings
-	call sub_477E20
+	call calibrateAxisControl
 
 loc_477C9D:
 	add edx, 4
@@ -155331,13 +155782,13 @@ loc_477CA8:
 	mov eax, 4D04h
 	mov edx, 1C04h
 	xor ebx, ebx
-	mov dword [dword_512948], ecx
-	mov dword [dword_51294C], ebx
-	mov dword [dword_512934], esi
-	mov dword [dword_512938], edi
-	mov dword [dword_51293C], ebp
-	mov dword [dword_512940], eax
-	mov dword [dword_512944], edx
+	mov dword [escapeBinding], ecx
+	mov dword [secondEmptyActionBinding], ebx
+	mov dword [upArrowBinding], esi
+	mov dword [downArrowBinding], edi
+	mov dword [leftArrowBinding], ebp
+	mov dword [rightArrowBinding], eax
+	mov dword [enterBinding], edx
 	mov ecx, 0F03h
 	mov ebx, 3B03h
 	mov esi, 3C03h
@@ -155345,24 +155796,24 @@ loc_477CA8:
 	mov ebp, 3E03h
 	mov eax, 3F03h
 	mov edx, 4003h
-	mov dword [dword_512950], ecx
-	mov dword [dword_51295C], ebx
-	mov dword [dword_512958], esi
-	mov dword [dword_512964], edi
-	mov dword [dword_512968], ebp
-	mov dword [dword_512978], eax
-	mov dword [dword_51297C], edx
+	mov dword [tabBinding], ecx
+	mov dword [f1Binding], ebx
+	mov dword [f2Binding], esi
+	mov dword [f3Binding], edi
+	mov dword [f4Binding], ebp
+	mov dword [f5Binding], eax
+	mov dword [f6Binding], edx
 	mov ecx, 4103h
 	mov ebx, 4203h
 	mov esi, 4303h
 	mov edi, 4403h
 	mov eax, dword [raceKind]
 	xor ebp, ebp
-	mov dword [dword_512974], ecx
-	mov dword [dword_512988], ebx
-	mov dword [dword_512984], esi
-	mov dword [dword_512954], edi
-	mov dword [dword_512930], ebp
+	mov dword [f7Binding], ecx
+	mov dword [f8Binding], ebx
+	mov dword [f9Binding], esi
+	mov dword [f10Binding], edi
+	mov dword [emptyActionBinding], ebp
 	cmp eax, 2
 	jl loc_477DED
 	mov ecx, 0FFFFFFFFh
@@ -155373,7 +155824,7 @@ loc_477D86:
 	mov dword dword_55791C[edx], ecx
 	cmp edx, 40h
 	jnz loc_477D86
-	mov eax, dword [dword_51298C]
+	mov eax, dword [lookBackBinding]
 	mov edx, eax
 	and edx, 0FFh
 	cmp edx, 2
@@ -155387,13 +155838,13 @@ loc_477D86:
 	mov eax, 1
 	and ecx, 1Fh
 	shl eax, cl
-	mov ebx, dword dword_557920[edx*4]
+	mov ebx, dword unboundJoystickButtons[edx*4]
 	not eax
 	and ebx, eax
-	mov dword dword_557920[edx*4], ebx
+	mov dword unboundJoystickButtons[edx*4], ebx
 
 loc_477DD1:
-	mov eax, dword [dword_512994]
+	mov eax, dword [secondLookBackBinding]
 	mov edx, eax
 	and edx, 0FFh
 	cmp edx, 2
@@ -155418,10 +155869,10 @@ loc_477DF4:
 	mov eax, 1
 	and ecx, 1Fh
 	shl eax, cl
-	mov esi, dword dword_557920[edx*4]
+	mov esi, dword unboundJoystickButtons[edx*4]
 	not eax
 	and esi, eax
-	mov dword dword_557920[edx*4], esi
+	mov dword unboundJoystickButtons[edx*4], esi
 	pop ebp
 	pop edi
 	pop esi
@@ -155429,9 +155880,10 @@ loc_477DF4:
 	pop ecx
 	pop ebx
 	ret
-;sub_477C70 endp
+;bindActionKeys endp
 
-sub_477E20: ;SUBROUTINE
+;Converts the two ends of the range in a control of kind 1 (bits 8-15 and 16-23) with the record of its axis in joystickCalibration, eax = address of the binding
+calibrateAxisControl: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -155442,7 +155894,7 @@ sub_477E20: ;SUBROUTINE
 	mov [esp+0Ch], eax
 	mov ebx, [esp+0Ch]
 	mov esi, [esp+0Ch]
-	mov ecx, dword [dword_557960]
+	mov ecx, dword [joystickCalibration]
 	mov eax, [eax]
 	xor edi, edi
 	sar eax, 1Ch
@@ -155465,7 +155917,7 @@ sub_477E20: ;SUBROUTINE
 	mov [esp], edx
 
 loc_477E7B:
-	mov eax, dword [dword_557960]
+	mov eax, dword [joystickCalibration]
 	cmp edi, [eax]
 	jge loc_478007
 	mov ebp, [esp+8]
@@ -155631,11 +156083,12 @@ loc_478007:
 	pop ecx
 	pop ebx
 	ret
-;sub_477E20 endp
+;calibrateAxisControl endp
 
-sub_478020: ;SUBROUTINE
+;Frees joystickCalibration when it was loaded
+freeJoystickCalibration: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_557960]
+	mov edx, dword [joystickCalibration]
 	test edx, edx
 	jnz loc_47802D
 	pop edx
@@ -155646,19 +156099,21 @@ loc_47802D:
 	call freeMemory
 	pop edx
 	ret
-;sub_478020 endp
+;freeJoystickCalibration endp
 
-sub_478040: ;SUBROUTINE
+;Loads JOYCAL.CFG to joystickCalibration, 0 when there is no such file
+loadJoystickCalibration: ;SUBROUTINE
 	push edx
 	mov eax, aJoycal_cfg ; "JOYCAL.CFG"
 	xor edx, edx
 	call sub_486F50
-	mov dword [dword_557960], eax
+	mov dword [joystickCalibration], eax
 	pop edx
 	ret
-;sub_478040 endp
+;loadJoystickCalibration endp
 
-sub_478060: ;SUBROUTINE
+;Empties polledJoysticks and joystickInputs, marks all buttons as unbound and sets the number of joysticks to 2
+resetJoystickPolling: ;SUBROUTINE
 	push edx
 	push ecx
 	call sub_421F10
@@ -155666,7 +156121,7 @@ sub_478060: ;SUBROUTINE
 
 loc_478078:
 	mov edx, 0FFFFFFFFh
-	mov dword [dword_557964], eax
+	mov dword [menuJoystickCount], eax
 	xor eax, eax
 	pop ecx
 
@@ -155676,14 +156131,15 @@ loc_478085:
 	cmp eax, 40h
 	jnz loc_478085
 	mov edx, 400h
-	mov eax, dword_557520
+	mov eax, joystickInputs
 	call clearMemory
-	mov byte [byte_55796C], 0FFh
+	mov byte [polledJoysticks], 0FFh
 	pop edx
 	ret
-;sub_478060 endp
+;resetJoystickPolling endp
 
-sub_4780C0: ;SUBROUTINE
+;Returns 1 when one of the ten controls from controlSteerLeft to controlShiftDown is on an axis or button of a joystick, otherwise 0
+isJoystickUsedForDriving: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -155730,7 +156186,7 @@ loc_478128:
 	pop ecx
 	pop ebx
 	ret
-;sub_4780C0 endp
+;isJoystickUsedForDriving endp
 
 ;Returns the forward speed of a car without sign in miles per hour, from +2B8h, or from +3A0h when localRacer is not below playerCarCount, eax = car
 getCarSpeedMph: ;SUBROUTINE
@@ -155783,7 +156239,7 @@ stopSpringForce: ;SUBROUTINE
 	ret
 
 loc_4781A6:
-	mov eax, dword [dword_557982]
+	mov eax, dword [vibrationEffect]
 	sar eax, 10h
 	call sub_422980
 	xor ebx, ebx
@@ -155807,7 +156263,7 @@ loc_4781CA:
 	ret
 
 loc_4781E0:
-	mov eax, dword [dword_55797E+2]
+	mov eax, dword [forceEffectNumbers+2]
 	sar eax, 10h
 	call sub_422980
 	jmp loc_4781CA
@@ -155835,7 +156291,7 @@ loc_478201:
 	add esi, ecx
 	mov ebx, eax
 	mov dword [nextJoltTick], esi
-	mov esi, dword [dword_55797E]
+	mov esi, dword [forceEffectNumbers]
 	mov ecx, edx
 	sar esi, 10h
 	mov edx, 1
@@ -155889,7 +156345,7 @@ loc_478292:
 	mov ebp, 2710h
 	mov ecx, 72E4h
 	mov edx, esp
-	mov word [dword_55797E+2], ax
+	mov word [forceEffectNumbers+2], ax
 	mov [esp+8], esi
 	mov [esp+0Ch], esi
 	mov [esp], bl
@@ -155902,7 +156358,7 @@ loc_478292:
 	test ax, ax
 	jl loc_478287
 	mov bh, 9
-	mov word [dword_557982], ax
+	mov word [vibrationEffect], ax
 	mov [esp+4], esi
 	mov [esp+0Ch], ebp
 	mov [esp+8], ebp
@@ -155924,7 +156380,7 @@ loc_478292:
 	call sub_422A34
 	test ax, ax
 	jl loc_478287
-	mov word [dword_557982+2], ax
+	mov word [vibrationEffect+2], ax
 	mov eax, 1
 	add esp, 58h
 	pop ebp
@@ -156270,7 +156726,7 @@ loc_4786CA:
 	mov [esp+0Ch], edx
 	push eax
 	mov [esp+14h], edx
-	mov eax, dword [dword_55797E+2]
+	mov eax, dword [forceEffectNumbers+2]
 	push edx
 	mov edx, 1
 	fadd qword [dbl_4CE858]
@@ -156307,7 +156763,7 @@ loc_478748:
 	mov [esp+0Ch], ebx
 	push eax
 	mov [esp+14h], ebx
-	mov eax, dword [dword_55797E+2]
+	mov eax, dword [forceEffectNumbers+2]
 	push ebx
 	fadd qword [dbl_4CE858]
 	sar eax, 10h
@@ -156344,7 +156800,7 @@ loc_4787C5:
 	xor ecx, ecx
 	push eax
 	xor ebx, ebx
-	mov eax, dword [dword_55797E+2]
+	mov eax, dword [forceEffectNumbers+2]
 	push ecx
 	fadd qword [dbl_4CE858]
 	sar eax, 10h
@@ -156380,7 +156836,7 @@ loc_478845:
 	mov [esp+0Ch], ecx
 	push eax
 	mov [esp+14h], ecx
-	mov eax, dword [dword_55797E+2]
+	mov eax, dword [forceEffectNumbers+2]
 	push ecx
 	fadd qword [dbl_4CE858]
 	sar eax, 10h
@@ -156417,7 +156873,7 @@ loc_4788C4:
 	xor ecx, ecx
 	push eax
 	xor ebx, ebx
-	mov eax, dword [dword_55797E+2]
+	mov eax, dword [forceEffectNumbers+2]
 	push ecx
 	fadd qword [dbl_4CE858]
 	sar eax, 10h
@@ -156572,7 +157028,7 @@ loc_478A3F:
 	shl esi, 2
 	push eax
 	xor edx, edx
-	mov eax, dword [dword_557982]
+	mov eax, dword [vibrationEffect]
 	push edx
 	mov edx, 1
 	sar eax, 10h
@@ -156685,7 +157141,7 @@ loc_478B77:
 	mov [esp+0Ch], edi
 	push eax
 	xor ebx, ebx
-	mov eax, dword [dword_55797E+2]
+	mov eax, dword [forceEffectNumbers+2]
 	push edi
 	sar eax, 10h
 	mov [esp+18h], edi
@@ -156758,7 +157214,8 @@ loc_478C54:
 	jmp loc_478BFB
 ;playGearShiftForce endp
 
-sub_478C70: ;SUBROUTINE
+;Plays a jolt of fixed strength (direction 270 degrees, 90 ms, 8000 of 10000) if the car may have force effects. Its only caller is settleCarOnRoad, after it has stored a hit at +160h. eax = car
+playFixedForceJolt: ;SUBROUTINE
 	sub esp, 20h
 	call canPlayForceEffects
 	test eax, eax
@@ -156785,7 +157242,7 @@ loc_478C80:
 	pop edx
 	add esp, 20h
 	ret
-;sub_478C70 endp
+;playFixedForceJolt endp
 
 ;Plays the jolt of a hit against the side of the track, eax = car, edx = side (below 0, above 0, 0 = not known, then from the front) seen along the track, turned round when the car faces backwards
 playTrackSideHitForce: ;SUBROUTINE
@@ -157190,7 +157647,7 @@ startForceFeedback: ;SUBROUTINE
 	push ebp
 	call getForceFeedbackPlayer
 	mov ebx, dword playerCars[eax*4]
-	call sub_4780C0
+	call isJoystickUsedForDriving
 	test eax, eax
 	jz loc_479185
 	cmp dword [forceFeedbackReady], 0
@@ -157369,22 +157826,24 @@ loc_4792AA:
 	jmp sub_422FC0
 ;pauseForceFeedback endp
 
-sub_4792C0: ;SUBROUTINE
+;Sets the strength of all force feedback devices, eax = percent
+setForceFeedbackStrength: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	mov eax, 10h
 	call sub_422D60
 	pop edx
 	ret
-;sub_4792C0 endp
+;setForceFeedbackStrength endp
 
-sub_4792D0: ;SUBROUTINE
+;Takes the vibration effect off the device and releases it from its joystick button
+releaseVibrationFromButton: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	sub esp, 4
 	mov byte [esp], 0FFh
-	mov eax, dword [dword_55797E+2]
+	mov eax, dword [forceEffectNumbers+2]
 	sar eax, 10h
 	call sub_4228F0
 	push 0
@@ -157394,7 +157853,7 @@ sub_4792D0: ;SUBROUTINE
 	xor ebx, ebx
 	push 0
 	xor edx, edx
-	mov eax, dword [dword_55797E+2]
+	mov eax, dword [forceEffectNumbers+2]
 	push 0
 	sar eax, 10h
 	call sub_4225C0
@@ -157403,9 +157862,10 @@ sub_4792D0: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_4792D0 endp
+;releaseVibrationFromButton endp
 
-sub_479310: ;SUBROUTINE
+;Sets the strength of all force feedback devices and starts the vibration effect, on a Microsoft device only the strength. eax = percent
+setStrengthAndVibrate: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	mov eax, 10h
@@ -157416,14 +157876,15 @@ sub_479310: ;SUBROUTINE
 	ret
 
 loc_479329:
-	mov eax, dword [dword_55797E+2]
+	mov eax, dword [forceEffectNumbers+2]
 	sar eax, 10h
 	call sub_4229B0
 	pop edx
 	ret
-;sub_479310 endp
+;setStrengthAndVibrate endp
 
-sub_479340: ;SUBROUTINE
+;Binds the vibration effect to joystick button 0 with strength 5000 of 10000, a period of 29412 microseconds and no time limit. It also starts at once, on a Microsoft device it is only sent
+bindVibrationToButton: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -157454,7 +157915,7 @@ loc_47937F:
 	xor ebx, ebx
 	push edx
 	movsx edx, al
-	mov eax, dword [dword_55797E+2]
+	mov eax, dword [forceEffectNumbers+2]
 	push 0
 	sar eax, 10h
 	call sub_4225C0
@@ -157468,7 +157929,7 @@ loc_47937F:
 loc_4793AB:
 	mov al, 1
 	jmp loc_47937F
-;sub_479340 endp
+;bindVibrationToButton endp
 
 ;Starts force feedback, creates its effects and sets its strength, result 2 when it is ready, 0 when there is none
 setUpForceFeedback: ;SUBROUTINE
@@ -157491,7 +157952,7 @@ loc_4793C7:
 	test eax, eax
 	jz loc_479433
 	push ebx
-	call sub_4421F0
+	call restoreMenuVolume
 	mov eax, 10h
 	mov dl, byte [dword_512ED4]
 	call sub_422D60
@@ -157515,13 +157976,13 @@ loc_479422:
 	ret
 
 loc_47942A:
-	call sub_4421F0
+	call restoreMenuVolume
 	xor eax, eax
 	pop edx
 	ret
 
 loc_479433:
-	call sub_4421F0
+	call restoreMenuVolume
 	mov dword [forceFeedbackReady], edx
 	xor eax, eax
 	pop edx
@@ -157850,7 +158311,7 @@ loc_47985F:
 	mov [eax+4], ecx
 	mov eax, [esp]
 	mov edx, edi
-	mov dword [eax+20h], dword_5588C8
+	mov dword [eax+20h], hudTexture
 	lea eax, 0[edx*4]
 	sub eax, edx
 	mov edx, dword dword_4D9958[eax*8]
@@ -158422,7 +158883,7 @@ loc_479F10:
 	imul eax, [esp+2Ch]
 	add edi, eax
 	imul eax, ebx, 28h
-	mov dword dword_55BF80[eax], dword_5588C8
+	mov dword dword_55BF80[eax], hudTexture
 	xor ebp, ebp
 	mov dword dword_55BF78[eax], ebp
 	mov ebp, 2Ch
@@ -158483,7 +158944,7 @@ loc_47A011:
 	lea edx, 0[ebx*4]
 	add edx, ebx
 	xor edi, edi
-	mov ecx, dword_5588C8
+	mov ecx, hudTexture
 	mov dword mapCarSprites[edx*8], edi
 	mov ebp, 1Eh
 	mov dword dword_55BF80[edx*8], ecx
@@ -158801,7 +159262,8 @@ loc_47A368:
 	ret
 ;prepareMapTrack endp
 
-sub_47A3A0: ;SUBROUTINE
+;esi = result list: the background picture of the instruments for wrongWayState of the first player, hudBack0, hudBack1 or hudBack2. Not for split screen
+listHudBackground: ;SUBROUTINE
 	push edx
 	push edi
 	sub esp, 8
@@ -158852,7 +159314,7 @@ loc_47A3E6:
 	pop edi
 	pop edx
 	ret
-;sub_47A3A0 endp
+;listHudBackground endp
 
 off_47A400: dd loc_47A553
 	dd loc_47AC54 ; jump table for switch statement
@@ -158861,7 +159323,8 @@ off_47A400: dd loc_47A553
 	dd loc_47ACE6
 	dd loc_47AD15
 
-sub_47A418: ;SUBROUTINE
+;esi = result list: the bar of the engine speed in 15 steps with its pictures. eax = player in split screen, edx = engine speed, ebx = highest engine speed
+buildTachometer: ;SUBROUTINE
 	push ecx
 	push edi
 	push ebp
@@ -158888,7 +159351,7 @@ loc_47A43E:
 	mov dword [esp+38h], 0Eh
 
 loc_47A467:
-	mov edx, dword_558C98
+	mov edx, hudGradientQuads
 	push 52h
 	mov eax, dword [nextHudSprite]
 	mov ebp, dword [nextHudQuad]
@@ -158914,7 +159377,7 @@ loc_47A467:
 	push 0Ah
 	mov [esp+28h], eax
 	lea esi, [edi+20h]
-	mov eax, dword [dword_4D993C]
+	mov eax, dword [nextHudGradientQuad]
 	push ebp
 	mov ecx, esi
 	shl eax, 6
@@ -158954,7 +159417,7 @@ loc_47A467:
 	mov eax, 69h
 	call sub_47D1A0
 	mov eax, [esp+38h]
-	mov al, byte byte_4D9CE2[eax]
+	mov al, byte tachometerStartPieces[eax]
 	cmp al, 5
 	ja loc_47A553 ; jumptable 0047A54C case 0
 	and eax, 0FFh ; switch 6 cases
@@ -158962,7 +159425,7 @@ loc_47A467:
 
 loc_47A553:
 	mov eax, [esp+38h] ; jumptable 0047A54C case 0
-	cmp byte byte_4D9CF1[eax], 6
+	cmp byte tachometerMiddlePieces[eax], 6
 	jbe loc_47AA8C
 	push 0
 	push 0AEh
@@ -158981,7 +159444,7 @@ loc_47A553:
 	mov eax, 27h
 	call sub_47D1A0
 	mov eax, [esp+38h]
-	cmp byte byte_4D9CF1[eax], 7
+	cmp byte tachometerMiddlePieces[eax], 7
 	jbe loc_47AA8C
 	push 0
 	push 0A2h
@@ -159011,7 +159474,7 @@ loc_47A553:
 	mov eax, 27h
 	call sub_47D040
 	mov eax, [esp+38h]
-	cmp byte byte_4D9CF1[eax], 8
+	cmp byte tachometerMiddlePieces[eax], 8
 	jbe loc_47AA8C
 	push 0
 	push 96h
@@ -159042,7 +159505,7 @@ loc_47A553:
 	mov ecx, 0D1h
 	call sub_47D040
 	mov eax, [esp+38h]
-	cmp byte byte_4D9CF1[eax], 9
+	cmp byte tachometerMiddlePieces[eax], 9
 	jbe loc_47AA8C
 	push 0
 	push 96h
@@ -159071,7 +159534,7 @@ loc_47A553:
 	mov eax, 39h
 	call sub_47D040
 	mov eax, [esp+38h]
-	cmp byte byte_4D9CF1[eax], 0Ah
+	cmp byte tachometerMiddlePieces[eax], 0Ah
 	jbe loc_47AA8C
 	push 4
 	push 91h
@@ -159099,7 +159562,7 @@ loc_47A553:
 	mov edx, ebp
 	call sub_47D040
 	mov eax, [esp+38h]
-	cmp byte byte_4D9CF1[eax], 0Bh
+	cmp byte tachometerMiddlePieces[eax], 0Bh
 	jbe loc_47AA8C
 	push 8
 	push 8Ch
@@ -159127,7 +159590,7 @@ loc_47A553:
 	mov edx, esi
 	call sub_47D040
 	mov eax, [esp+38h]
-	cmp byte byte_4D9CF1[eax], 0Ch
+	cmp byte tachometerMiddlePieces[eax], 0Ch
 	jbe loc_47AA8C
 	push 8
 	push 8Ch
@@ -159181,7 +159644,7 @@ loc_47A553:
 	mov edx, esi
 	call sub_47D040
 	mov eax, [esp+38h]
-	cmp byte byte_4D9D00[eax], 0Fh
+	cmp byte tachometerEndPieces[eax], 0Fh
 	jbe loc_47AA8C
 	push 10h
 	push 82h
@@ -159209,7 +159672,7 @@ loc_47A553:
 	mov edx, ebp
 	call sub_47D040
 	mov eax, [esp+38h]
-	cmp byte byte_4D9D00[eax], 10h
+	cmp byte tachometerEndPieces[eax], 10h
 	jbe loc_47AA8C
 	push 10h
 	push 82h
@@ -159237,7 +159700,7 @@ loc_47A553:
 	mov edx, esi
 	call sub_47D040
 	mov eax, [esp+38h]
-	cmp byte byte_4D9D00[eax], 11h
+	cmp byte tachometerEndPieces[eax], 11h
 	jbe loc_47AA8C
 	push 3Ah
 	push 3Dh
@@ -159290,7 +159753,7 @@ loc_47A553:
 	mov edx, ebp
 	call sub_47D040
 	mov eax, [esp+38h]
-	cmp byte byte_4D9D00[eax], 12h
+	cmp byte tachometerEndPieces[eax], 12h
 	jbe loc_47AA8C
 	push 10h
 	push 10h
@@ -159323,7 +159786,7 @@ loc_47AA8C:
 	push 2Bh
 	push 35h
 	mov ebx, 0Ah
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	push 0
 	mov eax, 14h
 	lea ecx, [edi+20h]
@@ -159332,7 +159795,7 @@ loc_47AA8C:
 	push 49h
 	push 4Fh
 	mov ebx, 20h
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	push 0
 	mov eax, 14h
 	lea ecx, [edi+8]
@@ -159341,7 +159804,7 @@ loc_47AA8C:
 	push 47h
 	push 67h
 	mov ebx, 69h
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	push 0
 	mov eax, 14h
 	lea ecx, [edi+7]
@@ -159350,7 +159813,7 @@ loc_47AA8C:
 	push 20h
 	push 73h
 	mov ebx, 3
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	push 0
 	mov eax, 14h
 	lea ecx, [edi+2]
@@ -159404,9 +159867,9 @@ loc_47AB8C:
 	add eax, esi
 	mov [esp+14h], eax
 	mov eax, [esp+38h]
-	cmp byte byte_4D9CF1[eax], 7
+	cmp byte tachometerMiddlePieces[eax], 7
 	jbe loc_47AD80
-	mov eax, dword [dword_4D993C]
+	mov eax, dword [nextHudGradientQuad]
 	test eax, eax
 	jle loc_47AD6C
 	dec eax
@@ -159414,14 +159877,14 @@ loc_47AB8C:
 loc_47ABC7:
 	shl eax, 6
 	xor edx, edx
-	mov ecx, dword [dword_4D993C]
-	mov dword dword_558C98[eax], edx
+	mov ecx, dword [nextHudGradientQuad]
+	mov dword hudGradientQuads[eax], edx
 	test ecx, ecx
 	jle loc_47AD76
 	lea eax, [ecx-1]
 
 loc_47ABE3:
-	mov edx, dword_558C98
+	mov edx, hudGradientQuads
 	mov ebx, [esp+1Ch]
 	mov esi, [esp+18h]
 	push ebx
@@ -159582,9 +160045,10 @@ loc_47AD80:
 	mov ebp, [esp+1Ch]
 	push ebp
 	jmp loc_47AC1E
-;sub_47A418 endp
+;buildTachometer endp
 
-sub_47ADA0: ;SUBROUTINE
+;Writes an empty drawing list to the address in esi, buildHud adds it in split screen only
+makeEmptySplitHudList: ;SUBROUTINE
 	push edx
 	push edi
 	sub esp, 8
@@ -159600,7 +160064,7 @@ sub_47ADA0: ;SUBROUTINE
 	pop edi
 	pop edx
 	ret
-;sub_47ADA0 endp
+;makeEmptySplitHudList endp
 
 ;esi = result list: the text hudMessage in the middle of the HUD, empty when it is -1
 buildHudMessage: ;SUBROUTINE
@@ -159674,7 +160138,7 @@ buildHudText: ;SUBROUTINE
 
 loc_47AE7D:
 	mov eax, [esp+20h]
-	call sub_47B110
+	call isBlankText
 	test eax, eax
 	jnz loc_47AF27
 	cmp dword [hudSplitScreen], 0
@@ -159682,7 +160146,7 @@ loc_47AE7D:
 	shl edx, 4
 	lea eax, 0[edx*8]
 	sub eax, edx
-	add eax, dword_557C18
+	add eax, hudSplitFieldPlaces
 
 loc_47AEAC:
 	mov edx, [esp+18h]
@@ -159717,9 +160181,9 @@ loc_47AEDF:
 	jge loc_47AF59
 	xor eax, eax
 	mov al, [edx]
-	call sub_47B150
+	call getHudLetter
 	and eax, 0FFh
-	mov eax, dword dword_558880[eax*4]
+	mov eax, dword hudLetters[eax*4]
 	test eax, eax
 	jz loc_47AF54
 	mov eax, [eax]
@@ -159750,7 +160214,7 @@ loc_47AF27:
 	ret
 
 loc_47AF40:
-	mov eax, dword_557BA8
+	mov eax, hudFieldPlaces
 	jmp loc_47AEAC
 
 loc_47AF4A:
@@ -159768,7 +160232,7 @@ loc_47AF59:
 	mov al, [eax+ebp]
 	and eax, 0FFh
 	call toupper_
-	mov eax, dword dword_558880[eax*4]
+	mov eax, dword hudLetters[eax*4]
 	test eax, eax
 	jz loc_47B0C1
 	mov eax, [eax]
@@ -159817,9 +160281,9 @@ loc_47AFEA:
 	mov edx, [esp+28h]
 	xor eax, eax
 	mov al, [edx]
-	call sub_47B150
+	call getHudLetter
 	and eax, 0FFh
-	mov edi, dword dword_558880[eax*4]
+	mov edi, dword hudLetters[eax*4]
 	test edi, edi
 	jz loc_47B0EE
 	mov eax, [edi]
@@ -159928,7 +160392,8 @@ loc_47B100:
 	jmp loc_47B08F
 ;buildHudText endp
 
-sub_47B110: ;SUBROUTINE
+;Returns 1 when a text is empty or has only spaces, otherwise 0. eax = text
+isBlankText: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -159971,9 +160436,10 @@ loc_47B145:
 	pop ecx
 	pop ebx
 	ret
-;sub_47B110 endp
+;isBlankText endp
 
-sub_47B150: ;SUBROUTINE
+;Returns the character that the HUD draws for a letter: upper case, accented letters by their upper case code, square brackets, braces, 7Ch and the accents 5Eh and 60h by similar characters. al = character
+getHudLetter: ;SUBROUTINE
 	mov ah, al
 	cmp al, 0E4h
 	jnb loc_47B176
@@ -160095,7 +160561,7 @@ loc_47B274:
 	mov al, 0DAh
 	and eax, 0FFh
 	jmp toupper_
-;sub_47B150 endp
+;getHudLetter endp
 
 off_47B280: dd loc_47B41F
 	dd loc_47B4DA ; jump table for switch statement
@@ -160126,7 +160592,8 @@ off_47B2C8: dd loc_47B6C3
 	dd loc_47B77E
 	dd loc_47B798
 
-sub_47B2F0: ;SUBROUTINE
+;esi = result list: a number of the instruments from digit pictures, set from right to left. eax = text, edx = player, ebx = number of the place in hudFieldPlaces (3 gear, 4 speed). 0Bh goes to buildHudText, 0 to 2 are left out when driving the wrong way
+buildHudNumber: ;SUBROUTINE
 	push ecx
 	push edi
 	push ebp
@@ -160150,7 +160617,7 @@ loc_47B322:
 	mov edx, eax
 	shl eax, 3
 	sub eax, edx
-	add eax, dword_557C18
+	add eax, hudSplitFieldPlaces
 
 loc_47B342:
 	mov ebp, [esp+30h]
@@ -160205,7 +160672,7 @@ loc_47B3BD:
 	mov eax, [esp+20h]
 	mov dl, [edx]
 	lea ecx, [esp+10h]
-	mov byte byte_5579E8[edi+eax], dl
+	mov byte hudNumberTexts[edi+eax], dl
 	lea eax, [esp+14h]
 	mov edx, [esp+18h]
 	push eax
@@ -160231,7 +160698,7 @@ loc_47B41F:
 	push 18h ; jumptable 0047B418 case 0
 	push 1Eh
 	push 2Fh
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 2Bh
 
@@ -160304,14 +160771,14 @@ loc_47B4C5:
 	jmp loc_47B4A5
 
 loc_47B4D0:
-	mov eax, dword_557BA8
+	mov eax, hudFieldPlaces
 	jmp loc_47B342
 
 loc_47B4DA:
 	push 18h ; jumptable 0047B418 case 1
 	push 1Dh
 	push 2Fh
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 48h
 	jmp loc_47B431
@@ -160320,7 +160787,7 @@ loc_47B4F1:
 	push 18h ; jumptable 0047B418 case 2
 	push 1Eh
 	push 2Fh
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 65h
 	jmp loc_47B431
@@ -160329,7 +160796,7 @@ loc_47B508:
 	push 18h ; jumptable 0047B418 case 3
 	push 1Eh
 	push 2Fh
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 82h
 	jmp loc_47B431
@@ -160338,7 +160805,7 @@ loc_47B522:
 	push 18h ; jumptable 0047B418 case 4
 	push 1Eh
 	push 2Fh
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 0A0h
 	jmp loc_47B431
@@ -160347,7 +160814,7 @@ loc_47B53C:
 	push 18h ; jumptable 0047B418 case 5
 	push 1Eh
 	push 2Fh
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 0BDh
 	jmp loc_47B431
@@ -160356,7 +160823,7 @@ loc_47B556:
 	push 18h ; jumptable 0047B418 case 6
 	push 1Dh
 	push 2Fh
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 0DAh
 	jmp loc_47B431
@@ -160365,7 +160832,7 @@ loc_47B570:
 	push 18h ; jumptable 0047B418 case 7
 	push 1Dh
 	push 47h
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 49h
 	jmp loc_47B431
@@ -160374,7 +160841,7 @@ loc_47B587:
 	push 18h ; jumptable 0047B418 case 8
 	push 1Eh
 	push 47h
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 66h
 	jmp loc_47B431
@@ -160383,7 +160850,7 @@ loc_47B59E:
 	push 18h ; jumptable 0047B418 case 9
 	push 1Eh
 	push 47h
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 83h
 	jmp loc_47B431
@@ -160403,7 +160870,7 @@ loc_47B5DD:
 	push 18h ; jumptable 0047B5D6 case 0
 	push 0Eh
 	push 5Fh
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 57h
 	jmp loc_47B431
@@ -160412,7 +160879,7 @@ loc_47B5F4:
 	push 18h ; jumptable 0047B5D6 case 1
 	push 0Eh
 	push 5Fh
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 49h
 	jmp loc_47B431
@@ -160421,7 +160888,7 @@ loc_47B60B:
 	push 18h ; jumptable 0047B5D6 case 2
 	push 0Eh
 	push 47h
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 0A0h
 	jmp loc_47B431
@@ -160430,7 +160897,7 @@ loc_47B625:
 	push 18h ; jumptable 0047B5D6 case 3
 	push 0Eh
 	push 47h
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 0AEh
 	jmp loc_47B431
@@ -160439,7 +160906,7 @@ loc_47B63F:
 	push 18h ; jumptable 0047B5D6 case 4
 	push 0Eh
 	push 47h
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 0BCh
 	jmp loc_47B431
@@ -160448,7 +160915,7 @@ loc_47B659:
 	push 18h ; jumptable 0047B5D6 case 5
 	push 0Eh
 	push 47h
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 0CAh
 	jmp loc_47B431
@@ -160457,7 +160924,7 @@ loc_47B673:
 	push 18h ; jumptable 0047B5D6 case 6
 	push 0Eh
 	push 47h
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 0D8h
 	jmp loc_47B431
@@ -160466,7 +160933,7 @@ loc_47B68D:
 	push 18h ; jumptable 0047B5D6 case 7
 	push 0Eh
 	push 47h
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 0E6h
 	jmp loc_47B431
@@ -160484,7 +160951,7 @@ loc_47B6C3:
 	push 1Ah ; jumptable 0047B6BC case 0
 	push 0Ch
 	push 15h
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 30h
 	jmp loc_47B431
@@ -160493,7 +160960,7 @@ loc_47B6DA:
 	push 1Ah ; jumptable 0047B6BC case 1
 	push 0Ch
 	push 15h
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 3Ch
 	jmp loc_47B431
@@ -160502,7 +160969,7 @@ loc_47B6F1:
 	push 1Ah ; jumptable 0047B6BC case 2
 	push 0Ch
 	push 15h
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 48h
 	jmp loc_47B431
@@ -160511,7 +160978,7 @@ loc_47B708:
 	push 1Ah ; jumptable 0047B6BC case 3
 	push 0Ch
 	push 15h
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 54h
 	jmp loc_47B431
@@ -160520,7 +160987,7 @@ loc_47B71F:
 	push 1Ah ; jumptable 0047B6BC case 4
 	push 0Ch
 	push 15h
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 60h
 	jmp loc_47B431
@@ -160529,7 +160996,7 @@ loc_47B736:
 	push 1Ah ; jumptable 0047B6BC case 5
 	push 0Ch
 	push 15h
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 6Ch
 	jmp loc_47B431
@@ -160538,7 +161005,7 @@ loc_47B74D:
 	push 1Ah ; jumptable 0047B6BC case 6
 	push 0Ch
 	push 15h
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 78h
 	jmp loc_47B431
@@ -160547,7 +161014,7 @@ loc_47B764:
 	push 1Ah ; jumptable 0047B6BC case 7
 	push 0Ch
 	push 15h
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 84h
 	jmp loc_47B431
@@ -160556,7 +161023,7 @@ loc_47B77E:
 	push 1Ah ; jumptable 0047B6BC case 8
 	push 0Ch
 	push 15h
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 90h
 	jmp loc_47B431
@@ -160565,7 +161032,7 @@ loc_47B798:
 	push 1Ah ; jumptable 0047B6BC case 9
 	push 0Ch
 	push 15h
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	mov eax, 14h
 	push 9Ch
 	jmp loc_47B431
@@ -160577,7 +161044,7 @@ loc_47B7B2:
 loc_47B7BC:
 	mov edx, 77h
 	jmp loc_47B486
-;sub_47B2F0 endp
+;buildHudNumber endp
 
 ;esi = result list: updates the values of the HUD and builds mirror frame, panel background and instruments
 buildInstrumentPanel: ;SUBROUTINE
@@ -160601,7 +161068,7 @@ loc_47B7F3:
 	mov esi, esp
 	call updateHudValues
 	mov eax, 1
-	call sub_477640
+	call listNoOpEntryOnce
 	cmp dword [replayPanelDrawn], 0
 	jnz loc_47B849
 	cmp dword [replayState], 2
@@ -160704,7 +161171,7 @@ loc_47B90F:
 
 loc_47B91D:
 	lea esi, [esp+8]
-	call sub_47A3A0
+	call listHudBackground
 	jmp loc_47B8A1
 ;buildInstrumentPanel endp
 
@@ -160785,7 +161252,7 @@ drawStartLight: ;SUBROUTINE
 	mov [esp+0D8h], edx
 	lea edi, [esp+0B0h]
 	mov esi, startLightColors
-	mov edx, dword_5588C8
+	mov edx, hudTexture
 	movsd
 	movsd
 	movsd
@@ -161058,7 +161525,8 @@ loc_47BDAA:
 	jmp loc_47BD76
 ;buildMirrorFrame endp
 
-sub_47BDC0: ;SUBROUTINE
+;Draws a text with the letters of the HUD at once, without a drawing list. Every letter takes hudLetterWidth, a line break goes 0Fh down. eax = text, edx = x, ebx = y
+drawTextOnScreen: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -161089,12 +161557,12 @@ loc_47BDDE:
 loc_47BE04:
 	and eax, 0FFh
 	call toupper_
-	mov esi, dword dword_558880[eax*4]
+	mov esi, dword hudLetters[eax*4]
 	test esi, esi
 	jz loc_47BFFD
 	mov eax, [esi]
 	mov eax, [eax+2]
-	mov ebx, dword [dword_55E438]
+	mov ebx, dword [hudLetterWidth]
 	sar eax, 10h
 	sub ebx, eax
 	mov eax, ebx
@@ -161299,7 +161767,7 @@ loc_47BFD1:
 	ja loc_47BFE9
 	mov ecx, [esp+8]
 	mov al, 20h
-	mov ebx, dword [dword_55E438]
+	mov ebx, dword [hudLetterWidth]
 	add ebp, 0Fh
 	sub ecx, ebx
 	jmp loc_47BE04
@@ -161312,7 +161780,7 @@ loc_47BFE9:
 	jmp loc_47BE04
 
 loc_47BFFD:
-	add ecx, dword [dword_55E438]
+	add ecx, dword [hudLetterWidth]
 	mov dl, [edi+1]
 	inc edi
 	test dl, dl
@@ -161323,7 +161791,7 @@ loc_47BFFD:
 	pop esi
 	pop ecx
 	ret
-;sub_47BDC0 endp
+;drawTextOnScreen endp
 
 sub_47C020: ;SUBROUTINE
 	push ecx
@@ -161788,7 +162256,7 @@ loc_47C473:
 	mov ebx, ebp
 	call sprintf_
 	add esp, 0Ch
-	mov eax, dword [dword_55E430]
+	mov eax, dword [hudTextureArchive]
 	add ecx, dword_558820
 	call loadTexture
 	add edi, dword_558820
@@ -161809,7 +162277,7 @@ loc_47C4D4:
 	push eax
 	lea edx, [esp+124h]
 	mov eax, esi
-	call sub_458670
+	call getCarColorHsv
 	cmp ebp, [esp+124h]
 	jge loc_47C508
 	mov [esp+124h], ebp
@@ -161841,7 +162309,7 @@ loc_47C508:
 	mov edi, 20h
 	xor ecx, ecx
 	xor ebp, ebp
-	mov dword [dword_55E438], ecx
+	mov dword [hudLetterWidth], ecx
 
 loc_47C584:
 	push edi
@@ -161851,7 +162319,7 @@ loc_47C584:
 	call sprintf_
 	add esp, 0Ch
 	lea edx, [esp+104h]
-	mov eax, dword [dword_51206C]
+	mov eax, dword [hudShapeArchive]
 	call findOptionalShape
 	test eax, eax
 	jz loc_47CA1B
@@ -161861,15 +162329,15 @@ loc_47C584:
 	xor ebx, ebx
 	mov ecx, eax
 	mov [esi], eax
-	mov eax, dword [dword_51206C]
+	mov eax, dword [hudShapeArchive]
 	call loadTexture
 	mov eax, dword dword_557D30[ebp]
 	mov eax, [eax+2]
-	mov ebx, dword [dword_55E438]
+	mov ebx, dword [hudLetterWidth]
 	sar eax, 10h
 	cmp eax, ebx
 	jle loc_47C5EC
-	mov dword [dword_55E438], eax
+	mov dword [hudLetterWidth], eax
 
 loc_47C5EC:
 	add ebp, 1Ch
@@ -162156,7 +162624,7 @@ loc_47C985:
 	call sprintf_
 	add esp, 0Ch
 	mov ecx, edi
-	mov eax, dword [dword_55E430]
+	mov eax, dword [hudTextureArchive]
 	call loadTexture
 	jmp loc_47C4BE
 
@@ -162170,7 +162638,7 @@ loc_47C9DA:
 	call sprintf_
 	add esp, 0Ch
 	mov ebx, ebp
-	mov eax, dword [dword_55E430]
+	mov eax, dword [hudTextureArchive]
 	call loadTexture
 	jmp loc_47C4BE
 
@@ -162485,12 +162953,12 @@ sub_47CD80: ;SUBROUTINE
 	push edx
 	push esi
 	push ebp
-	mov eax, dword_557BA8
+	mov eax, hudFieldPlaces
 	mov ecx, 13Eh
 	xor edx, edx
 	mov esi, 45h
 	call sub_47CF20
-	mov eax, dword_557C18
+	mov eax, hudSplitFieldPlaces
 	xor edx, edx
 	mov ebp, 135h
 	call sub_47CF20
@@ -162499,7 +162967,7 @@ sub_47CD80: ;SUBROUTINE
 	xor ebx, ebx
 	call sub_47CF20
 	mov edx, 214h
-	mov eax, dword [dword_51206C]
+	mov eax, dword [hudShapeArchive]
 	mov dword [dword_557BD4], ecx
 	mov dword [dword_557C40], ebx
 	mov dword [dword_557C44], esi
@@ -162539,7 +163007,7 @@ sub_47CD80: ;SUBROUTINE
 	mov eax, dword [dword_557C70]
 	lea ecx, [edx-0F0h]
 	mov dword [dword_557CE0], eax
-	mov eax, dword [dword_51206C]
+	mov eax, dword [hudShapeArchive]
 	mov dword [dword_557C74], ecx
 	mov dword [dword_557CE4], edx
 	mov ecx, dword [dword_557C78]
@@ -162592,7 +163060,7 @@ sub_47CF20: ;SUBROUTINE
 	mov ecx, eax
 	mov ebx, edx
 	mov edx, aHud0 ; "hud0"
-	mov eax, dword [dword_51206C]
+	mov eax, dword [hudShapeArchive]
 	call findShape
 	mov edx, eax
 	call sub_49E584
@@ -162699,19 +163167,19 @@ sub_47D040: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
-	mov esi, dword [dword_4D993C]
+	mov esi, dword [nextHudGradientQuad]
 	mov edi, eax
 	cmp esi, 77h
 	jl loc_47D17C
 	xor eax, eax
 
 loc_47D056:
-	mov ebp, dword_558C98
+	mov ebp, hudGradientQuads
 	shl eax, 6
 	add ebp, eax
 	mov eax, esi
 	shl eax, 6
-	mov dword dword_558C98[eax], ebp
+	mov dword hudGradientQuads[eax], ebp
 	mov dword dword_558CA0[eax], edi
 	mov dword dword_558CA4[eax], edx
 	mov byte byte_558CC0[eax], bl
@@ -162765,7 +163233,7 @@ loc_47D056:
 	cmp esi, 77h
 	jl loc_47D184
 	xor esi, esi
-	mov dword [dword_4D993C], esi
+	mov dword [nextHudGradientQuad], esi
 	pop ebp
 	pop edi
 	pop esi
@@ -162777,7 +163245,7 @@ loc_47D17C:
 
 loc_47D184:
 	inc esi
-	mov dword [dword_4D993C], esi
+	mov dword [nextHudGradientQuad], esi
 	pop ebp
 	pop edi
 	pop esi
@@ -163155,7 +163623,7 @@ loc_47D67F:
 	cmp dword [playMode], 4
 	jnz loc_47D6AD
 	mov edx, dword [localRacer]
-	cmp word (dword_512F98+2)[edx*2], 24h
+	cmp word (networkRaceCars+2)[edx*2], 24h
 	jnz loc_47D6AD
 	cmp dword [raceKind], 0
 	jz loc_47D668
@@ -163211,7 +163679,7 @@ loc_47D746:
 	inc ebx
 	cmp ebp, 1
 	jnz loc_47D97F
-	mov eax, dword [dword_5121F8]
+	mov eax, dword [currentRaceType]
 	cmp eax, 2
 	jnz loc_47D97F
 	cmp eax, dword [playerCount]
@@ -163234,17 +163702,17 @@ loc_47D792:
 loc_47D797:
 	cmp si, 0Ch
 	jge loc_47DA34
-	mov cl, byte [byte_50B480]
+	mov cl, byte [randomNumberIndex]
 	xor edx, edx
 	mov dl, cl
-	mov dl, byte byte_4D5A49[edx]
+	mov dl, byte randomNumbers[edx]
 	and edx, 0FFh
 	movsx ebp, di
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ebp
 	inc cl
-	mov byte [byte_50B480], cl
+	mov byte [randomNumberIndex], cl
 	inc edx
 
 loc_47D7CA:
@@ -163364,7 +163832,7 @@ loc_47D943:
 	jnz loc_47D668
 	mov eax, dword [trackFileNumber]
 	mov edi, 1
-	call sub_476A00
+	call copyMusicToTemp
 	mov dword [dword_4DA11C], edi
 	add esp, 1B8h
 	pop ebp
@@ -163493,7 +163961,7 @@ loc_47DAFA:
 	cmp dword [playMode], 4
 	jnz loc_47DB2F
 	mov eax, dword [localRacer]
-	cmp word (dword_512F98+2)[eax*2], 24h
+	cmp word (networkRaceCars+2)[eax*2], 24h
 	jz loc_47D943
 
 loc_47DB2F:
@@ -163808,7 +164276,7 @@ loc_47DE33:
 
 sub_47DE50: ;SUBROUTINE
 	sub esp, 0Ch
-	cmp dword [dword_4DA1B8], 0
+	cmp dword [newPlayersRefused], 0
 	jnz loc_47DE65
 	cmp dword [netConnectionCount], 7
 	jl loc_47DE6B
@@ -163847,7 +164315,7 @@ loc_47DE7F:
 ;sub_47DE50 endp
 
 sub_47DEC0: ;SUBROUTINE
-	cmp dword [dword_4DA1B8], 0
+	cmp dword [newPlayersRefused], 0
 	jnz loc_47DED4
 	mov ebx, dword [netConnectionCount]
 	cmp ebx, 7
@@ -164173,13 +164641,13 @@ sub_47E240: ;SUBROUTINE
 	sar eax, 2
 	mov ecx, 3E8h
 	mov [ebx+24h], eax
-	mov dword [dword_4DBABC], ecx
+	mov dword [connectionTimeout], ecx
 	mov [ebx+28h], eax
 	mov ecx, 14h
 	mov [ebx+2Ch], eax
 	mov eax, ebx
 	lea edi, [ebx+30h]
-	call sub_464010
+	call setConnectionCallbacks
 	push edi
 	mov eax, ecx
 	shr ecx, 2
@@ -164197,7 +164665,7 @@ sub_47E240: ;SUBROUTINE
 ;sub_47E240 endp
 
 sub_47E2B0: ;SUBROUTINE
-	cmp byte [byte_51345E], 3
+	cmp byte [networkSession], 3
 	jnz locret_47E351
 	push esi
 	push edx
@@ -164257,7 +164725,7 @@ sub_47E360: ;SUBROUTINE
 	jnz loc_47E3AD
 	cmp dword [dword_4DA1D8], 0
 	jz loc_47E3AD
-	cmp byte [byte_51345E], 3
+	cmp byte [networkSession], 3
 	jnz loc_47E3AD
 	mov edx, dword [dword_4DA1C0]
 	lea eax, 0[edx*8]
@@ -164293,7 +164761,7 @@ sub_47E3D0: ;SUBROUTINE
 	jnz locret_47E41E
 	cmp dword [dword_4DA1D8], 0
 	jnz locret_47E41E
-	cmp byte [byte_51345E], 3
+	cmp byte [networkSession], 3
 	jnz locret_47E41E
 	push edx
 	mov edx, dword [dword_4DA1C0]
@@ -164496,7 +164964,7 @@ sub_47E610: ;SUBROUTINE
 	push ebp
 	sub esp, 24h
 	xor edx, edx
-	mov ah, byte [byte_51345E]
+	mov ah, byte [networkSession]
 	mov [esp+20h], dx
 	cmp ah, 3
 	jnz loc_47E712
@@ -164511,7 +164979,7 @@ sub_47E610: ;SUBROUTINE
 loc_47E63F:
 	movsx eax, dx
 	imul eax, 68h
-	mov ebx, dword dword_5130A4[eax]
+	mov ebx, dword connectionOpen[eax]
 	cmp ecx, ebx
 	jnz loc_47E66B
 	cmp ebx, dword dword_5130B0[eax]
@@ -164538,9 +165006,9 @@ loc_47E677:
 loc_47E68F:
 	movsx eax, dx
 	imul ecx, eax, 68h
-	cmp dword dword_5130A4[ecx], 0
+	cmp dword connectionOpen[ecx], 0
 	jnz loc_47E721
-	mov edi, dword_513378
+	mov edi, connectionPlayerNames
 	lea eax, [eax+eax*8]
 	lea esi, [esp+10h]
 	add edi, eax
@@ -164566,7 +165034,7 @@ loc_47E6CA:
 	mov ecx, dword_56289C
 	add eax, 280h
 	movsx edx, dx
-	mov dword [dword_4DA1BC], eax
+	mov dword [joinDeadline], eax
 	lea eax, [esp+19h]
 	mov ebx, 7
 	call sub_47E240
@@ -164575,7 +165043,7 @@ loc_47E6CA:
 	test eax, eax
 	jnz loc_47E754
 	dec dword [netConnectionCount]
-	mov dword [dword_4DA1BC], 0FFFFFFFh
+	mov dword [joinDeadline], 0FFFFFFFh
 	jmp loc_47E677
 
 loc_47E712:
@@ -164588,7 +165056,7 @@ loc_47E714:
 	ret
 
 loc_47E71A:
-	call sub_463B80
+	call takeNetPlayersChanged
 	jmp loc_47E714
 
 loc_47E721:
@@ -164609,11 +165077,11 @@ loc_47E744:
 
 loc_47E754:
 	mov edx, 1
-	mov bx, word [dword_513408+2]
+	mov bx, word [networkPlayerCount+2]
 	add ebx, edx
 	mov [esp+30h], dx
-	mov word [dword_513408+2], bx
-	mov dword [dword_4DA1BC], 0FFFFFFFh
+	mov word [networkPlayerCount+2], bx
+	mov dword [joinDeadline], 0FFFFFFFh
 	jmp loc_47E677
 
 loc_47E77D:
@@ -164622,7 +165090,7 @@ loc_47E77D:
 	or di, ax
 	mov [esp+30h], di
 	jz loc_47E796
-	call sub_463C50
+	call sendPlayerList
 
 loc_47E796:
 	mov eax, [esp+2Eh]
@@ -164747,13 +165215,13 @@ sub_47E8B0: ;SUBROUTINE
 	mov [esp], al
 	mov eax, 1
 	xor ebx, ebx
-	call sub_464030
-	mov word [dword_51340C], dx
+	call resetNetworkState
+	mov word [networkPlayerNumbers], dx
 	xor ah, ah
 	mov dl, 3
-	mov byte [byte_5133C0], ah
+	mov byte [playerListMessage], ah
 	mov eax, 304h
-	mov byte [byte_51345E], dl
+	mov byte [networkSession], dl
 	mov edx, 307h
 	mov word [isNetworkHost], bx
 	call sub_4023D0
@@ -164778,7 +165246,7 @@ loc_47E938:
 	jz loc_47E9E2
 
 loc_47E944:
-	call sub_463EA0
+	call initNetworkGame
 	mov eax, dword_5628B8
 	mov ecx, dword_56289C
 	xor edx, edx
@@ -164821,7 +165289,7 @@ loc_47E9BE:
 
 loc_47E9D0:
 	xor eax, eax
-	call sub_464030
+	call resetNetworkState
 
 loc_47E9D7:
 	xor eax, eax
@@ -164834,7 +165302,7 @@ loc_47E9D7:
 	ret
 
 loc_47E9E2:
-	call sub_463E70
+	call pollNetworkWaitOver
 	test eax, eax
 	jz loc_47E938
 	mov edx, 303h
@@ -164850,7 +165318,7 @@ loc_47EA00:
 	test eax, eax
 	jz loc_47EA00
 	xor eax, eax
-	call sub_464030
+	call resetNetworkState
 	xor eax, eax
 	add esp, 4
 	pop edi
@@ -164869,9 +165337,9 @@ loc_47EA24:
 	jz loc_47EA24
 
 loc_47EA36:
-	call sub_40EA70
+	call deleteNetworkLocks
 	xor eax, eax
-	call sub_464030
+	call resetNetworkState
 	xor eax, eax
 	add esp, 4
 	pop edi
@@ -164887,7 +165355,7 @@ loc_47EA4D:
 loc_47EA4F:
 	cmp cx, word [netPlayersChanged]
 	jnz loc_47EAAC
-	call sub_463E70
+	call pollNetworkWaitOver
 	test eax, eax
 	jz loc_47EA4F
 	mov edx, 303h
@@ -164898,7 +165366,7 @@ loc_47EA4F:
 	mov word [connectionLost], ax
 	call sub_48A2B4
 	mov word [connectionLost], dx
-	call sub_463E40
+	call closeNetworkGame
 
 loc_47EA8B:
 	call isTimeoutOver
@@ -164917,7 +165385,7 @@ loc_47EA8B:
 	ret
 
 loc_47EAAC:
-	mov al, byte [byte_51341E]
+	mov al, byte [receivedPlayersMode]
 	xor edx, edx
 	mov byte [networkPlayersMode], al
 	call sub_421430
@@ -164943,22 +165411,22 @@ sub_47EAE0: ;SUBROUTINE
 	sub esp, 10h
 	mov ecx, eax
 	mov ebx, 1
-	mov edi, byte_5133C1
+	mov edi, networkPlayerNames
 	mov al, byte [byte_47DBBB]
 	xor dl, dl
 	mov [esp+0Ch], al
 	call sub_47DE30
 	mov eax, 1
 	xor esi, esi
-	call sub_464030
+	call resetNetworkState
 	mov ah, 3
-	mov byte [byte_5133C0], dl
-	mov word [dword_513408+2], bx
-	mov word [dword_51340C+2], si
-	mov byte [byte_51345E], ah
+	mov byte [playerListMessage], dl
+	mov word [networkPlayerCount+2], bx
+	mov word [networkPlayerNumbers+2], si
+	mov byte [networkSession], ah
 	xor dh, dh
 	mov esi, ecx
-	mov word [dword_51340C], dx
+	mov word [networkPlayerNumbers], dx
 	push edi
 
 loc_47EB39:
@@ -164981,7 +165449,7 @@ loc_47EB51:
 loc_47EB59:
 	movsx edx, ax
 	inc eax
-	mov word (dword_51340C+2)[edx*2], di
+	mov word (networkPlayerNumbers+2)[edx*2], di
 	cmp ax, 8
 	jl loc_47EB59
 	mov edi, dword_562948
@@ -165051,7 +165519,7 @@ loc_47EC24:
 
 loc_47EC36:
 	xor eax, eax
-	call sub_464030
+	call resetNetworkState
 	xor eax, eax
 	add esp, 10h
 	pop ebp
@@ -165075,7 +165543,7 @@ loc_47EC67:
 	mov dword [dword_4DA1C4], 1
 
 loc_47EC71:
-	call sub_463EA0
+	call initNetworkGame
 	call sub_421430
 	mov edx, dword [dword_4DA1C0]
 	lea eax, 0[edx*8]
@@ -165110,9 +165578,9 @@ loc_47ECE2:
 
 loc_47ECF4:
 	call sub_421420
-	call sub_40EA70
+	call deleteNetworkLocks
 	xor eax, eax
-	call sub_464030
+	call resetNetworkState
 	xor eax, eax
 	add esp, 10h
 	pop ebp
@@ -165357,7 +165825,7 @@ loc_47EF64:
 	mov byte [networkPlayersMode], 1
 	mov eax, aTcpGather ; "TCP gather"
 	mov edx, 64h
-	call sub_41DD10
+	call registerTcpService
 	mov dword [dword_4DA1CC], eax
 	mov eax, 2580h
 	call sub_47E120
@@ -165527,7 +165995,7 @@ sub_47F150: ;SUBROUTINE
 sub_47F160: ;SUBROUTINE
 	push ebx
 	push edx
-	call sub_4586A0
+	call clearUsedCarColors
 	call sub_47F120
 	call sub_47F060
 	call sub_47F100
@@ -165957,12 +166425,12 @@ loc_47F5F2:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -165991,15 +166459,15 @@ loc_47F5F2:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_47F6FC
 	cmp eax, ecx
 	jge loc_47F6FC
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_47F6D0
 	cmp eax, ecx
@@ -166016,8 +166484,8 @@ loc_47F6D0:
 loc_47F6D4:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_47F6F7
 	cmp eax, ecx
@@ -166351,16 +166819,16 @@ sub_47FA50: ;SUBROUTINE
 	push edx
 	push esi
 	push ebp
-	cmp eax, dword [dword_5451E0]
+	cmp eax, dword [trackFileHandle]
 	jz loc_47FA72
 
 loc_47FA72:
-	mov eax, dword [dword_5451E0]
+	mov eax, dword [trackFileHandle]
 	call closeFileHandle
 	xor ecx, ecx
 	mov esi, dword [dword_4D9684]
 	mov dword [dword_4DAB04], ecx
-	mov dword [dword_5451E0], ecx
+	mov dword [trackFileHandle], ecx
 	test esi, esi
 	jz loc_47FAA1
 	mov eax, esi
@@ -166368,16 +166836,16 @@ loc_47FA72:
 	mov dword [dword_4D9684], ecx
 
 loc_47FAA1:
-	mov ebp, dword [dword_4D9688]
+	mov ebp, dword [chunkCenters]
 	test ebp, ebp
 	jz loc_47FAB9
 	mov eax, ebp
 	call freeMemory
 	xor eax, eax
-	mov dword [dword_4D9688], eax
+	mov dword [chunkCenters], eax
 
 loc_47FAB9:
-	mov edx, dword [dword_4D968C]
+	mov edx, dword [chunkGroups]
 	test edx, edx
 	jnz loc_47FAC8
 	pop ebp
@@ -166390,7 +166858,7 @@ loc_47FAC8:
 	mov eax, edx
 	xor ecx, ecx
 	call freeMemory
-	mov dword [dword_4D968C], ecx
+	mov dword [chunkGroups], ecx
 	pop ebp
 	pop esi
 	pop edx
@@ -166404,7 +166872,7 @@ sub_47FAE0: ;SUBROUTINE
 	push edx
 	push edi
 	push ebp
-	mov ecx, dword_5451E0
+	mov ecx, trackFileHandle
 	mov ebx, 800h
 	mov edx, 801h
 	call openFileHandle
@@ -166419,14 +166887,14 @@ sub_47FAE0: ;SUBROUTINE
 	add esp, 4
 
 loc_47FB20:
-	mov eax, dword [dword_5451E0]
+	mov eax, dword [trackFileHandle]
 	mov edx, dword_5451C0
-	call sub_459AC0
+	call getMappedFileAddress
 	xor ebx, ebx
 	mov dword [dword_563108], eax
 	mov dword [dword_563104], ebx
 	mov ebx, 20h
-	mov eax, dword [dword_5451E0]
+	mov eax, dword [trackFileHandle]
 	call sub_47FCA0
 	test eax, eax
 	jz loc_47FC79
@@ -166441,14 +166909,14 @@ loc_47FB20:
 	mov edi, aCNfs2seGameP_0 ; "c:\\nfs2se\\game\\pc\\stmrdpc.c"
 	mov ebp, 82h
 	mov eax, aStmchunkf ; "StmChunkF"
-	mov edx, dword [dword_5451D8]
+	mov edx, dword [trackFileGroupCount]
 	xor ebx, ebx
 	mov dword [abortSourceFile], edi
 	shl edx, 2
 	mov dword [abortSourceLine], ebp
 	call allocateMemory
-	mov ebx, dword [dword_5451D8]
-	mov ecx, dword [dword_5451E0]
+	mov ebx, dword [trackFileGroupCount]
+	mov ecx, dword [trackFileHandle]
 	mov dword [dword_4D9684], eax
 	mov edx, eax
 	shl ebx, 2
@@ -166457,7 +166925,7 @@ loc_47FB20:
 	test eax, eax
 	jz loc_47FC79
 	mov dword [abortSourceLine], 87h
-	mov edx, dword [dword_5451DC]
+	mov edx, dword [trackFileChunkCount]
 	lea eax, 0[edx*4]
 	sub eax, edx
 	lea edx, 0[eax*4]
@@ -166465,34 +166933,34 @@ loc_47FB20:
 	mov eax, aStmcenter ; "StmCenter"
 	mov dword [abortSourceFile], edi
 	call allocateMemory
-	mov ebx, dword [dword_5451DC]
+	mov ebx, dword [trackFileChunkCount]
 	mov edx, eax
-	mov dword [dword_4D9688], eax
+	mov dword [chunkCenters], eax
 	lea eax, 0[ebx*4]
 	sub eax, ebx
 	lea ebx, 0[eax*4]
-	mov eax, dword [dword_5451E0]
+	mov eax, dword [trackFileHandle]
 	call sub_47FCA0
 	test eax, eax
 	jz loc_47FC79
 	mov ebx, 8Ch
 	mov eax, aStmmetai ; "StmMetaI"
-	mov edx, dword [dword_5451DC]
+	mov edx, dword [trackFileChunkCount]
 	mov dword [abortSourceLine], ebx
 	add edx, edx
 	xor ebx, ebx
 	mov dword [abortSourceFile], edi
 	call allocateMemory
-	mov ebx, dword [dword_5451DC]
-	mov ecx, dword [dword_5451E0]
-	mov dword [dword_4D968C], eax
+	mov ebx, dword [trackFileChunkCount]
+	mov ecx, dword [trackFileHandle]
+	mov dword [chunkGroups], eax
 	mov edx, eax
 	mov eax, ecx
 	add ebx, ebx
 	call sub_47FCA0
 	test eax, eax
 	jz loc_47FC79
-	mov eax, dword [dword_5451E0]
+	mov eax, dword [trackFileHandle]
 	pop ebp
 	pop edi
 	pop edx
@@ -166502,10 +166970,10 @@ loc_47FB20:
 
 loc_47FC79:
 	push esi
-	mov eax, dword [dword_5451E0]
+	mov eax, dword [trackFileHandle]
 	xor esi, esi
 	call closeFileHandle
-	mov dword [dword_5451E0], esi
+	mov dword [trackFileHandle], esi
 	xor eax, eax
 	pop esi
 	pop ebp
@@ -166542,7 +167010,7 @@ transformCarPart: ;SUBROUTINE
 	mov ebp, edx
 	mov esi, ebx
 	mov edi, ecx
-	cmp dword [dword_4D9538], 0
+	cmp dword [carShineOn], 0
 	jz loc_47FF1B
 	cmp byte [eax+20h], 0
 	jz loc_47FF1B
@@ -166704,7 +167172,7 @@ loc_47FEDC:
 	mov edx, [esp+38h]
 	mov eax, [esp+0Ch]
 	mov ecx, [esp+18h]
-	mov dword dword_54522C[edx*8], eax
+	mov dword carPartLists[edx*8], eax
 	mov ecx, [ecx+4]
 	dec ecx
 	lea eax, 0[ecx*8]
@@ -166712,7 +167180,7 @@ loc_47FEDC:
 	mov ebx, [esp+0Ch]
 	shl eax, 2
 	add eax, ebx
-	mov dword dword_545230[edx*8], eax
+	mov dword carPartListEnds[edx*8], eax
 	mov dword [eax], 0
 	add esp, 24h
 	pop ebp
@@ -166854,14 +167322,14 @@ loc_480078:
 	jmp loc_47FE8A
 
 loc_480082:
-	mov edx, dword [dword_500F40]
+	mov edx, dword [shadowTexture]
 	jmp loc_47FEA4
 
 loc_48008D:
 	mov esi, esp
 	call makeEmptyDrawList
 	mov esi, [esp+38h]
-	lea edi, dword dword_54522C[esi*8]
+	lea edi, dword carPartLists[esi*8]
 	mov esi, esp
 	movsd
 	movsd
@@ -166883,7 +167351,7 @@ sub_4800B0: ;SUBROUTINE
 	mov [esp+1Ch], ebx
 	mov esi, ecx
 	mov ecx, [esp+44h]
-	mov eax, dword [dword_4D953C]
+	mov eax, dword [carShineAlpha]
 	sar eax, 18h
 	mov ebx, dword [groundLight]
 	and eax, 0FFh
@@ -167037,7 +167505,7 @@ loc_480274:
 	lea eax, [esp+0Ch]
 	call normalizeVectorOfAnySize
 	lea eax, [esp+0Ch]
-	call sub_45E990
+	call clampVectorParts
 	jmp loc_4801DC
 
 loc_48028B:
@@ -167196,12 +167664,12 @@ loc_4803FE:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -167230,15 +167698,15 @@ loc_4803FE:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_48050D
 	cmp eax, ecx
 	jge loc_48050D
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_4804E1
 	cmp eax, ecx
@@ -167255,8 +167723,8 @@ loc_4804E1:
 loc_4804E5:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_480508
 	cmp eax, ecx
@@ -167357,12 +167825,12 @@ loc_4805DE:
 	and ecx, 0FF800000h
 	and ebx, 0FFh
 	fld dword [eax]
-	mov ebx, dword dword_4F19E4[ebx*4]
+	mov ebx, dword reciprocalGuesses[ebx*4]
 	sub ebx, ecx
-	mov dword [dword_4F1E14], ebx
-	fmul dword [dword_4F1E14]
+	mov dword [reciprocalGuess], ebx
+	fmul dword [reciprocalGuess]
 	fsubr dword [flt_4D52AC]
-	fmul dword [dword_4F1E14]
+	fmul dword [reciprocalGuess]
 	fld st0
 	fmul dword [eax]
 	fsubr dword [flt_4D52AC]
@@ -167391,15 +167859,15 @@ loc_4805DE:
 	fstp dword [ebx+4]
 	fstp dword [ebx]
 	mov eax, [esi+0Ch]
-	mov ecx, dword [dword_4F1E04]
+	mov ecx, dword [outsideDepthLimit]
 	test eax, 80000000h
 	jnz loc_4806EB
 	cmp eax, ecx
 	jge loc_4806EB
 	mov eax, [esi+4]
 	mov ebx, 0
-	mov ecx, dword [dword_4F1E10]
-	mov edx, dword [dword_4F1E0C]
+	mov ecx, dword [outsideTopLimit]
+	mov edx, dword [outsideBottomLimit]
 	test eax, 80000000h
 	jnz loc_4806BF
 	cmp eax, ecx
@@ -167416,8 +167884,8 @@ loc_4806BF:
 loc_4806C3:
 	mov eax, [esi]
 	nop
-	mov ecx, dword [dword_4F1E08]
-	mov edx, dword [dword_4F1E18]
+	mov ecx, dword [outsideLeftLimit]
+	mov edx, dword [outsideRightLimit]
 	test eax, 80000000h
 	jnz loc_4806E6
 	cmp eax, ecx
@@ -173679,7 +174147,7 @@ loc_485D74:
 	call sub_4A513C
 	mov eax, [esp+100h]
 	mov edx, [esp+104h]
-	call sub_459B40
+	call lockFile
 	mov eax, [esp+100h]
 	mov edx, [edx+0Ch]
 	mov ebx, [esp+104h]
@@ -173696,7 +174164,7 @@ loc_485D74:
 
 loc_485DD4:
 	mov eax, [esp+100h]
-	call sub_459B00
+	call unlockFile
 	mov eax, [esp+100h]
 	xor esi, esi
 	call closeFile
@@ -173799,7 +174267,7 @@ loc_485F33:
 	call sub_4A513C
 	mov eax, dword [asyncReaderState]
 	mov eax, [eax+8]
-	call sub_459B40
+	call lockFile
 	mov eax, dword [asyncReaderState]
 	mov edx, [ebp+0Ch]
 	mov eax, [eax+8]
@@ -173816,7 +174284,7 @@ loc_485F33:
 loc_485F93:
 	mov eax, dword [asyncReaderState]
 	mov eax, [eax+8]
-	call sub_459B00
+	call unlockFile
 
 loc_485FA0:
 	mov eax, [esp+104h]
@@ -176211,7 +176679,7 @@ loc_48776C:
 	xor edx, edx
 	mov [esp+14h], ebx
 	xor ebx, ebx
-	call sub_45A420
+	call getFileDetails
 	test eax, eax
 	jnz loc_4876CD
 	mov eax, [esi]
@@ -176285,7 +176753,7 @@ loc_48780A:
 	xor ebx, ebx
 	mov [esp+0Ch], edx
 	xor edx, edx
-	call sub_45A420
+	call getFileDetails
 	test eax, eax
 	jnz loc_4877F8
 	mov eax, [edi]
@@ -176354,11 +176822,11 @@ loc_4878C2:
 	mov eax, [esi]
 	xor ebx, ebx
 	xor edx, edx
-	call sub_45A420
+	call getFileDetails
 	test eax, eax
 	jz loc_4878E2
 	mov eax, [esi]
-	call sub_459AC0
+	call getMappedFileAddress
 	mov [esp+10h], eax
 	jmp loc_4878B5
 
@@ -176379,7 +176847,7 @@ loc_4878F7:
 	jz loc_4878B5
 	mov eax, [esi]
 	mov edx, [esp+0Ch]
-	call sub_459AC0
+	call getMappedFileAddress
 	mov esi, eax
 	call dword [fileFinderHook]
 	mov [ebp+0], eax
@@ -176413,7 +176881,7 @@ readFromFile: ;SUBROUTINE
 ;	Attributes: thunk
 
 sub_487960: ;SUBROUTINE
-	jmp sub_459E40
+	jmp writeToFileHandle
 ;sub_487960 endp
 
 sub_487968: ;SUBROUTINE
@@ -176427,7 +176895,7 @@ sub_487968: ;SUBROUTINE
 
 loc_487976:
 	mov eax, ecx
-	call sub_459CB0
+	call getFilePosition
 	pop ecx
 	ret
 ;sub_487968 endp
@@ -179707,7 +180175,7 @@ sub_48A170: ;SUBROUTINE
 	push ebx
 	push edx
 	mov edx, sub_48A158
-	mov eax, dword_56428C
+	mov eax, activeConnections
 	xor ebx, ebx
 	call sub_48BF74
 	pop edx
@@ -179824,10 +180292,10 @@ sub_48A270: ;SUBROUTINE
 loc_48A27D:
 	push ecx
 	push ebx
-	mov eax, dword_56428C
+	mov eax, activeConnections
 	xor ebx, ebx
 	call initLinkedList
-	mov eax, dword_564270
+	mov eax, closedConnections
 	xor ebx, ebx
 	xor edx, edx
 	call initLinkedList
@@ -179845,14 +180313,14 @@ sub_48A2B4: ;SUBROUTINE
 	jz loc_48A2DE
 
 loc_48A2BE:
-	mov eax, dword_56428C
+	mov eax, activeConnections
 	xor edx, edx
 	call sub_48BD74
 	test eax, eax
 	jnz loc_48A2E0
 
 loc_48A2CE:
-	mov eax, dword_564270
+	mov eax, closedConnections
 	xor edx, edx
 	call sub_48BD74
 	test eax, eax
@@ -180057,7 +180525,7 @@ sub_48B02C: ;SUBROUTINE
 	mov edi, ecx
 	mov eax, 1
 	xor edx, edx
-	mov ecx, dword [dword_4DBADC]
+	mov ecx, dword [networkServiceCount]
 	mov [esp+0Ch], edx
 	test ecx, ecx
 	jle loc_48B097
@@ -180066,13 +180534,13 @@ sub_48B02C: ;SUBROUTINE
 loc_48B056:
 	test eax, eax
 	jz loc_48B097
-	mov edx, dword dword_564324[esi]
+	mov edx, dword networkSessionDrivers[esi]
 	mov ecx, [edx+4]
 	test ecx, ecx
 	jnz loc_48B09E
 	cmp edi, 20h
 	ja loc_48B081
-	mov eax, dword dword_564344[esi]
+	mov eax, dword networkServices[esi]
 	add eax, 4
 	mov ebx, 0FAh
 	mov edx, [eax-4]
@@ -180080,7 +180548,7 @@ loc_48B056:
 
 loc_48B081:
 	mov ebx, [esp+0Ch]
-	mov ebp, dword [dword_4DBADC]
+	mov ebp, dword [networkServiceCount]
 	inc ebx
 	add esi, 4
 	mov [esp+0Ch], ebx
@@ -180132,7 +180600,7 @@ loc_48B0EF:
 	mov eax, esi
 	call clearMemory
 	xor ebp, ebp
-	mov eax, dword [dword_4DBADC]
+	mov eax, dword [networkServiceCount]
 	mov [esp+0Ch], ebp
 	test eax, eax
 	jle loc_48B16C
@@ -180141,9 +180609,9 @@ loc_48B0EF:
 loc_48B10C:
 	test ecx, ecx
 	jnz loc_48B16C
-	mov eax, dword dword_564344[edi]
+	mov eax, dword networkServices[edi]
 	mov [esi+8], eax
-	mov eax, dword dword_564324[edi]
+	mov eax, dword networkSessionDrivers[edi]
 	mov [esi+4], eax
 	mov eax, [esp+4]
 	mov [esi+10h], eax
@@ -180166,7 +180634,7 @@ loc_48B136:
 
 loc_48B156:
 	mov edx, [esp+0Ch]
-	mov ebx, dword [dword_4DBADC]
+	mov ebx, dword [networkServiceCount]
 	inc edx
 	add edi, 4
 	mov [esp+0Ch], edx
@@ -180202,7 +180670,7 @@ loc_48B1B4:
 	jmp loc_48B0D7
 
 loc_48B1C3:
-	mov eax, dword dword_564344[edi]
+	mov eax, dword networkServices[edi]
 	mov edx, [esp+8]
 	add eax, 4
 	call sub_48AF90
@@ -183802,7 +184270,7 @@ loc_48DC65:
 	pop edi
 
 loc_48DC6D:
-	mov edx, dword_4D4BC8
+	mov edx, packetConnectionDriver
 	push ecx
 	mov eax, esi
 	mov ecx, ebx
@@ -185316,7 +185784,7 @@ sub_48EBB8: ;SUBROUTINE
 	mov dword [edx+8], 1
 
 loc_48EBC5:
-	mov edx, dword_4D4B50
+	mov edx, tcpConnectionDriver
 	push ecx
 	mov ecx, ebx
 	xor ebx, ebx
@@ -185727,7 +186195,7 @@ loc_491970:
 	jz loc_4919C5
 	push edx
 	push ecx
-	mov eax, dword [dword_4DB6A0]
+	mov eax, dword [surfaceAndSocketLock]
 	call enterCriticalSection
 	mov eax, ebx
 	call sub_491018
@@ -185745,7 +186213,7 @@ loc_49199E:
 	mov dword [ebx+10h], 0
 	mov dword [ebx+4], 0
 	mov dword [ebx+24h], 0
-	mov eax, dword [dword_4DB6A0]
+	mov eax, dword [surfaceAndSocketLock]
 	mov dword [ebx], 0
 	call leaveCriticalSection
 	pop ecx
@@ -185864,7 +186332,7 @@ loc_491C53:
 	jmp loc_491C4B
 
 loc_491C5A:
-	mov eax, dword [dword_4DB6A0]
+	mov eax, dword [surfaceAndSocketLock]
 	call enterCriticalSection
 	cmp byte [esi+45Dh], 0
 	jnz loc_491CD9
@@ -185892,7 +186360,7 @@ loc_491C7A:
 loc_491CA6:
 	mov ebx, 1
 	mov dword [esi+440h], 0
-	mov eax, dword [dword_4DB6A0]
+	mov eax, dword [surfaceAndSocketLock]
 	mov dword [esi+43Ch], 0
 	call leaveCriticalSection
 	mov dword [dword_4DABDC], ebx
@@ -185985,7 +186453,7 @@ loc_491D80:
 	mov dword [dword_4DBF2C], eax
 
 loc_491DCA:
-	mov eax, dword [dword_4DB6A0]
+	mov eax, dword [surfaceAndSocketLock]
 	call leaveCriticalSection
 	pop ecx
 	xor esi, esi
@@ -210572,7 +211040,7 @@ loc_4AD3DC:
 	mov ecx, ebp
 	mov eax, [esi]
 	xor edx, edx
-	call sub_45A420
+	call getFileDetails
 	test eax, eax
 	jz loc_4AD408
 	mov eax, [esp]
@@ -210626,7 +211094,7 @@ sub_4AD454: ;SUBROUTINE
 	push edi
 	xor ecx, ecx
 	xor edx, edx
-	call sub_45A420
+	call getFileDetails
 	test eax, eax
 	jnz loc_4AD481
 
@@ -210671,7 +211139,7 @@ sub_4AD4DC: ;SUBROUTINE
 	mov ecx, eax
 	call seekFile
 	mov eax, ecx
-	call sub_459CB0
+	call getFilePosition
 	pop ecx
 	ret
 ;sub_4AD4DC endp
@@ -219587,9 +220055,9 @@ loc_4BB544:
 	ret
 
 loc_4BB581:
-	mov eax, dword [dword_4DB6A0]
+	mov eax, dword [surfaceAndSocketLock]
 	call enterCriticalSection
-	mov eax, dword [dword_4DB6A0]
+	mov eax, dword [surfaceAndSocketLock]
 	call leaveCriticalSection
 	jmp loc_4BB544
 
@@ -228063,13 +228531,13 @@ a_stf: db '.stf',0
 aSrec: db '%srec',0
 aSinfo: db '%sinfo',0
 a01dC02dC02d: db '%01d%c%02d%c%02d',0
-dbl_4C8F70: dq 1.5625
+dbl_4C8F70: dq 1.5625 ;hundredthsPerStep: Physics steps to hundredths of a second: 100 / 64
 aRecords_0: db 'records',0
 aTrkrcrds_0: db 'trkrcrds',0
 aS: db '%s',0
 a5_2f: db '%5.2f',0
-flt_4C8FB4: dd 0.000034133187
-flt_4C8FB8: dd 0.000054932982
+flt_4C8FB4: dd 0.000034133187 ;fixedSpeedToMph: Speed in m/s, 16.16, to miles per hour
+flt_4C8FB8: dd 0.000054932982 ;fixedSpeedToKmh: Speed in m/s, 16.16, to km/h
 aText_eng: db 'text.eng',0
 aText_ger: db 'text.ger',0
 aText_fre: db 'text.fre',0
@@ -228319,7 +228787,7 @@ aAel2DDDDDDD: db 'AEL 2 %d (%d %d %d) (%d %d %d)',0
 aAel2aD: db 'AEL 2a [%d]',0
 aAel3Purg: db 'AEL 3 purg ',0
 aAelXDD: db 'AEL X (%d %d)',0
-dbl_4CB98C: dq 4.0
+dbl_4CB98C: dq 4.0 ;blockingMetresPerPoint: 4.0, turns the longest distance for blocking a player from track points into metres
 dbl_4CB994: dq 65536.0
 aAiPoaclXDDDDD: db 'AI-POACL X (%d) [%d] [%d %d %d] ',0
 aAiCaXDDD: db 'AI-CA X (%d) [%d %d]',0
@@ -228860,7 +229328,7 @@ goCodeNumber: dd 0 ;The number nn of GOnn, goes to byte_4D1FE8 and byte_4D1FE9, 
 word_4D21A4: dw 0
 	times 2 db 0
 	dd 0
-dword_4D21AC: dd 0
+menuMusicStarted: dd 0 ;1 once the music of the menus or result screens has been started, 0 again when it is faded out
 dword_4D21B0: dd 1
 word_4D21B4: dw 0
 	times 2 db 0
@@ -228945,29 +229413,29 @@ dword_4D2308: dd 10000h
 	dd 12666h
 mousePointerShown: dd 0 ;1: presentMenuFrame and the information screens draw the mouse pointer
 dword_4D2314: dd 0
-word_4D2318: dw 0
+shownSidePicture: dw 0 ;Which of the buffers menuSidePictures (0) and dword_4D2320 (1) is complete and shown. The next picture goes into the other one
 menuDrawingInterruptible: dw 0 ;Not 0: input makes sub_40BBE0 stop before its picture of the menu is complete, 0 until the first one is done
-dword_4D231C: dd 0
+menuSidePictures: dd 0 ;Address of the first of two draw buffers, 157h wide, in which the animated left side of the menus is drawn in turn, see shownSidePicture. The second is dword_4D2320
 dword_4D2320: dd 0
 dword_4D2324: dd 0
-dword_4D2328: dd 0
-word_4D232C: dw 1
+nextDemoFilm: dd 0 ;Number of the next demo film of the main menu, 0 to 2
+menuOpeningPending: dw 1 ;1: the next start of the main menu begins with its opening animation
 	dw 0
-dword_4D2330: dd 0Ch
+carTopSpeedBars: dd 0Ch ;Length of the top speed bar in the graph of each car, 1 to 0Ch, by car
 	dd 8, 4, 0Bh, 5, 3, 0Ah, 7, 1, 6, 2, 9
 	times 3 dd 0
-dword_4D236C: dd 0Ah
+carAccelerationBars: dd 0Ah ;Length of the acceleration bar in the graph of each car, 1 to 0Ch, by car
 	dd 0Ch, 1, 0Bh, 7, 5, 9, 6, 3, 4, 2, 8
 	times 3 dd 0
-dword_4D23A8: dd 9
+carHandlingBars: dd 9 ;Length of the handling bar in the graph of each car, 1 to 0Ch, by car
 	dd 8, 4, 6, 0Ch, 5, 1, 0Bh, 3, 0Ah, 7, 2
 	times 3 dd 0
-dword_4D23E4: dd 0Ch
+carBrakingBars: dd 0Ch ;Length of the braking bar in the graph of each car, 1 to 0Ch, by car
 	dd 8, 5, 2, 0Bh, 4, 3, 0Ah, 7, 6, 9, 1
 	times 3 dd 0
 dword_4D2420: dd 0
-off_4D2424: dd dword_4D26F0
-off_4D2428: dd dword_4D26D4
+quickChoiceItems: dd dword_4D26F0 ;Menu items that left and right change from the main menu: race type, game type, track, car one, car two, opponents
+quickGameTypeItem: dd dword_4D26D4 ;Second entry of quickChoiceItems: the item of the game type
 	dd dword_4D298C
 	dd dword_4D2F50
 	dd dword_4D3088
@@ -229013,9 +229481,9 @@ dword_4D24CC: dd 0
 	dd 1, 0
 byte_4D24D8: db 0
 	times 3 db 0
-dword_4D24DC: dd 0
-dword_4D24E0: dd 0
-dword_4D24E4: dd 0
+allNetworkPlayersReady: dd 0 ;1: every player in the network menu is ready (green light)
+raceSettingsLock: dd 0 ;Critical section for the race settings message at raceSettingsMessage
+tournamentEndRequested: dd 0 ;1: the host has changed the race type while a tournament runs, the tournament is ended at the next chance
 noChoices: dd 0 ;Empty list of text ids, for menu items that do not choose from a list
 dword_4D25A4: dd 2C0002h
 	dd networkRaceMenu
@@ -229077,7 +229545,7 @@ dword_4D26F0: dd 0A0002h, 0
 	dd raceType
 	dd dword_4D26E8
 dword_4D2704: dd 1B0019h, 1Ah, 0B0002h, 0
-byte_4D2714: db 4
+drivingStyleItemFlags: db 4 ;Flags of the item of the driving style, bit 0 disabled: a tournament runs
 	times 3 db 0
 	dd drivingStyle
 	dd dword_4D2704
@@ -229101,11 +229569,11 @@ dword_4D277C: dd 100002h, 0FFFFFFFFh, 10h, 0
 gameSetupMenu: dd aMain ;Menu record, see mainMenu
 	dd aBlk4_0 ; "blk4"
 	db 2, 0
-word_4D279A: dw 0
+gameSetupSelection: dw 0 ;Selected item of gameSetupMenu
 	dd dword_4D26D4
 	dd dword_4D26F0
 	dd dword_4D2704+8
-off_4D27A8: dd dword_4D272C
+catchUpItem: dd dword_4D272C ;Entry of gameSetupMenu: item of the setting catchUpOn
 	dd dword_4D2740
 	dd dword_4D2754
 	dd dword_4D2768
@@ -229156,7 +229624,7 @@ dword_4D289C: dd 0AD0002h
 dword_4D28B0: dd 0B20002h, 0FFFFFFFFh
 	times 2 dd 0
 	dd noChoices
-dword_4D28C4: dd 0
+raceTrackRecordsMenu: dd 0 ;Menu record (number 16h) that view records on the race summary and the lap times opens
 	dd aBack_4 ; "back"
 	dd 16h
 	dd dword_4D2888
@@ -229188,12 +229656,12 @@ trackRecordsMenu: dd 0 ;Menu record of the track records
 	dd dword_4D291C
 	dd dword_4D2930
 	dd 0
-dword_4D2968: dd 410040h, 430042h, 450044h, 46h
-dword_4D2978: dd 410040h, 430042h, 450044h, 470046h, 0
+trackNameTexts: dd 410040h, 430042h, 450044h, 46h ;Text ids of the seven tracks without Monolithic Studios, words, 0 at the end
+allTrackNameTexts: dd 410040h, 430042h, 450044h, 470046h, 0 ;Text ids of the eight tracks with Monolithic Studios, words, 0 at the end
 dword_4D298C: dd 390002h, 0
 	dd 4
 	dd selectedTrack
-off_4D299C: dd dword_4D2968
+trackChoices: dd trackNameTexts ;Text ids that the track item of the track menu offers
 dword_4D29A0: dd 490048h, 4Ah
 dword_4D29A8: dd 3A0002h, 0
 	dd 1604h
@@ -229218,13 +229686,13 @@ dword_4D2A0C: dd 3F0002h, 0FFFFFFFFh, 10h, 0
 trackMenu: dd aMain ;Menu record: track, laps and the way to the track information
 	dd aBlk4_0 ; "blk4"
 	db 2, 0
-word_4D2A2A: dw 0
-off_4D2A2C: dd dword_4D298C
-off_4D2A30: dd dword_4D29A8
+trackMenuSelection: dw 0 ;Selected item of trackMenu
+trackChoiceItem: dd dword_4D298C ;Entry of trackMenu: item of the track
+lapsChoiceItem: dd dword_4D29A8 ;Entry of trackMenu: item of the laps
 	dd dword_4D29BC
 	dd dword_4D29D0
-off_4D2A3C: dd dword_4D29E4
-off_4D2A40: dd dword_4D29F8
+personalStatsItem: dd dword_4D29E4 ;Entry of trackMenu: item that opens the personal racing history
+trackDoneItem: dd dword_4D29F8 ;Entry of trackMenu: the item DONE
 	dd dword_4D2A0C
 	dd 0
 dword_4D2A4C: dd 0DC0171h, 0DEh, 0D20002h, 0
@@ -229362,49 +229830,49 @@ dword_4D2D38: dd 0E90002h, 0FFFFFFFFh
 	times 2 dd 0
 	dd noChoices
 byte_4D2D4C: times 2 db 0
-word_4D2D4E: dw 181h
+showcaseHeadingOne: dw 181h ;Text id of heading 1 on the data page of the showcase
 	times 4 dd 0
 byte_4D2D60: times 2 db 0
-word_4D2D62: dw 182h
+showcaseHeadingTwo: dw 182h ;Text id of heading 2 on the data page of the showcase
 	times 4 dd 0
 byte_4D2D74: times 2 db 0
-word_4D2D76: dw 183h
+showcaseHeadingThree: dw 183h ;Text id of heading 3 on the data page of the showcase
 	times 4 dd 0
 byte_4D2D88: times 2 db 0
-word_4D2D8A: dw 15Ah
+showcaseHeadingFour: dw 15Ah ;Text id of heading 4 on the data page of the showcase
 	times 4 dd 0
 byte_4D2D9C: times 2 db 0
-word_4D2D9E: dw 15Ah
+showcaseHeadingFive: dw 15Ah ;Text id of heading 5 on the data page of the showcase
 	times 4 dd 0
 byte_4D2DB0: times 2 db 0
-word_4D2DB2: dw 15Ah
+showcaseHeadingSix: dw 15Ah ;Text id of heading 6 on the data page of the showcase
 	times 4 dd 0
 byte_4D2DC4: times 2 db 0
-word_4D2DC6: dw 15Ah
+showcaseHeadingSeven: dw 15Ah ;Text id of heading 7 on the data page of the showcase
 	times 4 dd 0
 byte_4D2DD8: times 2 db 0
-word_4D2DDA: dw 15Ah
+showcaseHeadingEight: dw 15Ah ;Text id of heading 8 on the data page of the showcase
 	times 4 dd 0
 byte_4D2DEC: times 2 db 0
-word_4D2DEE: dw 15Ah
+showcaseValueOne: dw 15Ah ;Text id of value 1 on the data page of the showcase
 	times 4 dd 0
 byte_4D2E00: times 2 db 0
-word_4D2E02: dw 15Ah
+showcaseValueTwo: dw 15Ah ;Text id of value 2 on the data page of the showcase
 	times 4 dd 0
 byte_4D2E14: times 2 db 0
-word_4D2E16: dw 15Ah
+showcaseValueThree: dw 15Ah ;Text id of value 3 on the data page of the showcase
 	times 4 dd 0
 byte_4D2E28: times 2 db 0
-word_4D2E2A: dw 15Ah
+showcaseValueFour: dw 15Ah ;Text id of value 4 on the data page of the showcase
 	times 4 dd 0
 byte_4D2E3C: times 2 db 0
-word_4D2E3E: dw 15Ah
+showcaseValueFive: dw 15Ah ;Text id of value 5 on the data page of the showcase
 	times 4 dd 0
 byte_4D2E50: times 2 db 0
-word_4D2E52: dw 15Ah
+showcaseValueSix: dw 15Ah ;Text id of value 6 on the data page of the showcase
 	times 4 dd 0
 byte_4D2E64: times 2 db 0
-word_4D2E66: dw 15Ah
+showcaseValueSeven: dw 15Ah ;Text id of value 7 on the data page of the showcase
 	times 4 dd 0
 showcaseMenu: times 2 dd 0 ;Menu record of the car showcase
 	dd 7
@@ -229430,39 +229898,39 @@ showcaseMenu: times 2 dd 0 ;Menu record of the car showcase
 	dd byte_4D2E50
 	dd byte_4D2E64
 	dd 0
-dword_4D2EDC: dd 610060h, 630062h, 650064h, 670066h, 690068h, 6B006Ah
+carNameTexts: dd 610060h, 630062h, 650064h, 670066h, 690068h, 6B006Ah ;Text ids of the 12 standard cars, words, 0 at the end
 	times 2 db 0
-word_4D2EF6: dw 60h
+carNameTextsWithBomber: dw 60h ;Text ids of the cars with the Bomber BFS, 0 at the end
 	dd 620061h, 640063h, 660065h, 680067h, 6A0069h, 6C006Bh
 	times 2 db 0
-word_4D2F12: dw 60h
+carNameTextsWithTombstone: dw 60h ;Text ids of the cars with Bomber BFS and Tombstone, 0 at the end
 	dd 620061h, 640063h, 660065h, 680067h, 6A0069h, 6C006Bh
 	dd 6Dh
-dword_4D2F30: dd 610060h, 630062h, 650064h, 670066h, 690068h, 6B006Ah
+allCarNameTexts: dd 610060h, 630062h, 650064h, 670066h, 690068h, 6B006Ah ;Text ids of the cars with all three bonus cars, 0 at the end
 	dd 6D006Ch, 6Eh
 dword_4D2F50: dd 4D0002h, 0
 	dd 4
 	dd selectedCarOne
-off_4D2F60: dd dword_4D2EDC
+carChoicesOne: dd carNameTexts ;Text ids that the car item of player one offers
 dword_4D2F64: dd 5E005Fh, 0
 dword_4D2F6C: dd 4E0002h, 0
 	dd 4
 	dd transmissionOne
 	dd dword_4D2F64
 dword_4D2F80: dd 4F0002h, 0
-byte_4D2F88: db 4
+colorItemFlagsOne: db 4 ;Flags of the color item of player one, bit 0 disabled: the car has one color
 	db 10h
 	times 2 db 0
 	dd 1
 	dd noChoices
 dword_4D2F94: dd 530002h, 0
-byte_4D2F9C: db 4
+slotCarItemFlagsOne: db 4 ;Flags of the slot car item of player one, bit 0 disabled: only with the cheat in a single race
 	times 3 db 0
 	dd slotCarOne
 	dd dword_4D2720+6
 dword_4D2FA8: dd 0DA00DBh, 0
 dword_4D2FB0: dd 500002h, 0
-byte_4D2FB8: db 4
+graphItemFlags: db 4 ;Flags of the item for the car graph, bit 0 disabled: bonus car or class
 	times 3 db 0
 	dd carGraphShown
 	dd dword_4D2FA8
@@ -229472,7 +229940,7 @@ dword_4D2FC4: dd 510002h
 	dd noChoices
 dword_4D2FD8: dd 520002h
 	dd showcaseMenu
-byte_4D2FE0: db 2
+showcaseItemFlags: db 2 ;Flags of the item for the showcase, bit 0 disabled: bonus car or class
 	times 7 db 0
 	dd noChoices
 dword_4D2FEC: dd 540002h, 0FFFFFFFFh, 8, 0
@@ -229492,7 +229960,7 @@ playerOneMenu: dd aMain ;Menu record: car and its settings of player one
 	dd dword_4D2F6C
 	dd dword_4D2F80
 	dd dword_4D2FB0
-off_4D306C: dd dword_4D2FC4
+carSetupItemOne: dd dword_4D2FC4 ;Entry of playerOneMenu: item that opens the car settings
 	dd dword_4D2FD8
 off_4D3074: dd dword_4D2F94
 off_4D3078: dd dword_4D2FEC
@@ -229502,15 +229970,15 @@ dword_4D3084: dd 0
 dword_4D3088: dd 4D0002h, 0
 	dd 4
 	dd selectedCarTwo
-off_4D3098: dd dword_4D2EDC
+carChoicesTwo: dd carNameTexts ;Text ids that the car item of player two offers
 dword_4D309C: dd 4F0002h, 0
-byte_4D30A4: db 4
+colorItemFlagsTwo: db 4 ;Flags of the color item of player two, bit 0 disabled: the car has one color
 	db 10h
 	times 2 db 0
 	dd 2
 	dd noChoices
 dword_4D30B0: dd 530002h, 0
-byte_4D30B8: db 4
+slotCarItemFlagsTwo: db 4 ;Flags of the slot car item of player two, bit 0 disabled: only with the cheat in a single race
 	times 3 db 0
 	dd slotCarTwo
 	dd dword_4D2720+6
@@ -229531,7 +229999,7 @@ playerTwoMenu: dd aMain ;Menu record: car and its settings of player two
 	dd dword_4D30C4
 	dd dword_4D309C
 	dd dword_4D2FB0
-off_4D311C: dd dword_4D30D8
+carSetupItemTwo: dd dword_4D30D8 ;Entry of playerTwoMenu: item that opens the car settings
 	dd dword_4D2FD8
 off_4D3124: dd dword_4D30B0
 off_4D3128: dd dword_4D2FEC
@@ -229547,7 +230015,7 @@ dword_4D317C: dd 710002h, 0
 	dd opponentCar
 	dd dword_4D3138
 dword_4D3190: dd 740002h, 0
-byte_4D3198: db 4
+trafficItemFlags: db 4 ;Flags of the traffic item, bit 0 disabled: the first track or a full grid
 	db 17h
 	times 2 db 0
 	dd trafficChoice
@@ -229558,7 +230026,7 @@ dword_4D31A4: dd 7A0079h, 7Bh, 720002h, 0
 	dd dword_4D31A4
 dword_4D31C0: dd 1D001Ch, 0
 dword_4D31C8: dd 730002h, 0
-byte_4D31D0: db 4
+opponentSkillItemFlags: db 4 ;Flags of the item of the opponents' skill, bit 0 disabled: no opponents
 	times 3 db 0
 	dd opponentSkill
 	dd dword_4D31C0
@@ -229569,7 +230037,7 @@ dword_4D31F0: dd 760002h, 0FFFFFFFFh, 10h, 0
 opponentsMenu: dd aMain ;Menu record: opponents and traffic
 	dd aBlk4_0 ; "blk4"
 	db 2, 0
-word_4D320E: dw 0
+opponentsMenuSelection: dw 0 ;Selected item of opponentsMenu
 	dd dword_4D317C
 	dd dword_4D31A4+8
 	dd dword_4D31C8
@@ -229621,7 +230089,7 @@ dword_4D3320: dd 0F70002h, 0FFFFFFFFh, 10h, 0
 	dd noChoices
 dword_4D3334: dd 0ED0000h
 	times 4 dd 0
-off_4D3348: dd aMain
+audioMenu: dd aMain ;Menu record: music, sound effects and audio mode
 	dd aBlk4_0 ; "blk4"
 	dd 0Eh
 	dd dword_4D322C
@@ -229686,7 +230154,7 @@ dword_4D3474: dd 11E0002h, 0FFFFFFFFh, 10h, 0
 	dd noChoices
 dword_4D3488: dd 1120000h
 	times 4 dd 0
-off_4D349C: dd aMain
+controlsMenu: dd aMain ;Menu record: keys and buttons of a single player
 	dd aBlk4_0 ; "blk4"
 	dd 0
 	dd dword_4D3384
@@ -229750,7 +230218,7 @@ dword_4D35C0: dd 1390000h
 	times 4 dd 0
 dword_4D35D4: dd 13A0000h
 	times 4 dd 0
-off_4D35E8: dd aMain
+splitControlsMenu: dd aMain ;Menu record: keys and buttons of two players in split screen
 	dd aBlk4_0 ; "blk4"
 	dd 13h
 	dd dword_4D34E4
@@ -229783,7 +230251,7 @@ dword_4D3680: dd 1550002h, 0FFFFFFFFh, 10h, 0
 	dd noChoices
 dword_4D3694: dd 1520000h
 	times 4 dd 0
-off_4D36A8: dd aMain
+steeringSensitivityMenu: dd aMain ;Menu record: steering sensitivity of analog controls
 	dd aBlk4_0 ; "blk4"
 	dd 0
 	dd dword_4D3658
@@ -229815,12 +230283,12 @@ off_4D372C: dd aMain
 dword_4D3750: dd 1450000h
 	times 4 dd 0
 dword_4D3764: dd 1480002h
-	dd off_4D349C
+	dd controlsMenu
 	dd 2, 0
 	dd noChoices
 dword_4D3778: dd 1490002h
-	dd off_4D36A8
-byte_4D3780: db 2
+	dd steeringSensitivityMenu
+steeringItemFlags: db 2 ;Flags of the item that opens the steering sensitivity menu, bit 0 disabled: a player steers with a key or button
 	times 7 db 0
 	dd noChoices
 dword_4D378C: dd 14A0002h
@@ -229832,7 +230300,7 @@ dword_4D37A0: dd 14B0002h, 0FFFFFFFFh
 	dd noChoices
 	dd 14C0002h, 0FFFFFFFFh, 10h, 0
 	dd noChoices
-off_4D37C8: dd aMain
+controlsSetupMenu: dd aMain ;Menu record: the way to controls, steering sensitivity and force feedback
 	dd aBlk4_0 ; "blk4"
 	dd 0
 	dd dword_4D3764
@@ -229867,7 +230335,7 @@ dword_4D38B0: dd 16B0002h, 0FFFFFFFFh, 10h, 0
 	dd noChoices
 dword_4D38C4: dd 1610000h
 	times 4 dd 0
-off_4D38D8: dd aMain
+graphicsMenu: dd aMain ;Menu record: display mode, brightness, horizon and level of detail
 	dd aBlk4_0 ; "blk4"
 	dd 0
 	dd dword_4D3814+12
@@ -229905,7 +230373,7 @@ dword_4D3980: dd 17F0002h, 0FFFFFFFFh
 	dd noChoices
 dword_4D3994: dd 1780000h
 	times 4 dd 0
-off_4D39A8: dd aMain
+loadSaveMenu: dd aMain ;Menu record: saving and loading tournaments and replays
 	dd aBlk4_0 ; "blk4"
 	dd 9
 	dd dword_4D3908
@@ -229923,19 +230391,19 @@ dword_4D39E0: dd 7F0002h, 0
 	dd speedUnit
 	dd dword_4D39D8
 dword_4D39F4: dd 800002h
-	dd off_4D3348
+	dd audioMenu
 	dd 2, 0
 	dd noChoices
 dword_4D3A08: dd 810002h
-	dd off_4D37C8
+	dd controlsSetupMenu
 	dd 2, 0
 	dd noChoices
 dword_4D3A1C: dd 830002h
-	dd off_4D38D8
+	dd graphicsMenu
 	dd 2, 0
 	dd noChoices
 dword_4D3A30: dd 820002h
-	dd off_4D39A8
+	dd loadSaveMenu
 byte_4D3A38: db 2
 	times 7 db 0
 	dd noChoices
@@ -229976,7 +230444,7 @@ dword_4D3AE0: dd 2E10002h, 0FFFFFFFDh
 	dd 2E20002h, 0FFFFFFFFh
 	times 2 dd 0
 	dd noChoices
-off_4D3B08: dd aPost
+knockoutSummaryMenu: dd aPost ;Menu record: summary of the knockout after its last race
 	dd aBack_4 ; "back"
 	dd 10h
 	dd dword_4D3AB8
@@ -229984,8 +230452,8 @@ off_4D3B08: dd aPost
 	dd dword_4D3AE0
 	dd 0
 byte_4D3B24: db 2, 0
-word_4D3B26: dw 2DBh
-	dd off_4D3B08
+knockoutStandingsNextText: dw 2DBh ;Text number of the first item of the knockout standings: 2DCh next race, 2DDh main menu, 2DEh comms menu
+	dd knockoutSummaryMenu
 	times 2 dd 0
 	dd noChoices
 dword_4D3B38: dd 2DF0002h, 0FFFFFFFFh
@@ -229997,7 +230465,7 @@ dword_4D3B4C: dd 2E10002h, 0FFFFFFFDh
 dword_4D3B60: dd 2E20002h, 0FFFFFFFCh
 	times 2 dd 0
 	dd noChoices
-off_4D3B74: dd aPost
+knockoutStandingsMenu: dd aPost ;Menu record: standings of the knockout
 	dd aBack_4 ; "back"
 	dd 0Fh
 	dd byte_4D3B24
@@ -230006,22 +230474,22 @@ off_4D3B74: dd aPost
 	dd dword_4D3B60
 	dd 0
 byte_4D3B94: db 2, 0
-word_4D3B96: dw 2CDh
-	dd off_4D3B74
+tournamentSummaryNextText: dw 2CDh ;Text number of the first item of the tournament summary: 2C1h main menu, 2CEh comms menu
+	dd knockoutStandingsMenu
 	times 2 dd 0
 	dd noChoices
 dword_4D3BA8: dd 2CF0002h, 0FFFFFFFFh
 	times 2 dd 0
 	dd noChoices
 byte_4D3BBC: db 2, 0
-word_4D3BBE: dw 2D0h
+tournamentSummaryReplayText: dw 2D0h ;Text id of the replay item of the tournament summary: 2D0h replay, 2D1h save replay in a network game
 	dd 0FFFFFFFDh
 	times 2 dd 0
 	dd noChoices
 	dd 2D20002h, 0FFFFFFFFh
 	times 2 dd 0
 	dd noChoices
-off_4D3BE4: dd aPost
+tournamentSummaryMenu: dd aPost ;Menu record: summary of the tournament after its last race
 	dd aBack_4 ; "back"
 	dd 6
 	dd byte_4D3B94
@@ -230029,22 +230497,22 @@ off_4D3BE4: dd aPost
 	dd byte_4D3BBC
 	dd 0
 byte_4D3C00: db 2, 0
-word_4D3C02: dw 2C0h
-	dd off_4D3BE4
+tournamentStandingsNextText: dw 2C0h ;Text number of the first item of the tournament standings: 2C0h continue, 2C1h main menu, 2C2h comms menu
+	dd tournamentSummaryMenu
 	dd 0, 0
 	dd noChoices
 dword_4D3C14: dd 2C30002h, 0FFFFFFFFh
 	times 2 dd 0
 	dd noChoices
 byte_4D3C28: db 2, 0
-word_4D3C2A: dw 2C4h
+tournamentStandingsReplayText: dw 2C4h ;Text id of the replay item of the tournament standings: 2C4h replay, 2C5h save replay in a network game
 	dd 0FFFFFFFDh
 	times 2 dd 0
 	dd noChoices
 	dd 2C60002h, 0FFFFFFFFh
 	times 2 dd 0
 	dd noChoices
-off_4D3C50: dd aPost
+tournamentStandingsMenu: dd aPost ;Menu record: standings of the tournament
 	dd aBack_4 ; "back"
 	dd 5
 	dd byte_4D3C00
@@ -230052,8 +230520,8 @@ off_4D3C50: dd aPost
 	dd byte_4D3C28
 	dd 0
 byte_4D3C6C: db 2, 0
-word_4D3C6E: dw 2ACh
-	dd off_4D3C50
+lapTimesNextText: dw 2ACh ;Text number of the first item of the lap times: 2ACh continue, 2ADh main menu, 2AEh comms menu
+	dd tournamentStandingsMenu
 	times 2 dd 0
 	dd noChoices
 dword_4D3C80: dd 2AF0002h, 0FFFFFFFFh
@@ -230063,7 +230531,7 @@ dword_4D3C94: dd 2B20002h, 0FFFFFFFDh
 	times 2 dd 0
 	dd noChoices
 byte_4D3CA8: db 2, 0
-word_4D3CAA: dw 2B0h
+lapTimesReplayText: dw 2B0h ;Text id of the replay item of the lap times: 2B0h replay, 2B1h save replay in a network game
 	dd 0FFFFFFFDh
 	times 2 dd 0
 	dd noChoices
@@ -230074,7 +230542,7 @@ dword_4D3CD0: dd 1, 666C7774h, 666C7974h, 1, 74727774h, 74727974h, 2B40002h
 	dd 0FFFFFFFFh
 	times 2 dd 0
 	dd noChoices
-off_4D3CFC: dd aPost
+lapTimesMenu: dd aPost ;Menu record: lap times of the race
 	dd aBack_4 ; "back"
 	dd 4
 	dd byte_4D3C6C
@@ -230086,14 +230554,14 @@ off_4D3CFC: dd aPost
 	dd dword_4D3CD0+0Ch
 	dd 0
 dword_4D3D28: dd 27F0002h
-	dd off_4D3CFC
+	dd lapTimesMenu
 	times 2 dd 0
 	dd noChoices
 dword_4D3D3C: dd 2800002h, 0FFFFFFFDh
 	times 2 dd 0
 	dd noChoices
 byte_4D3D50: db 2, 0
-word_4D3D52: dw 281h
+raceSummaryReplayText: dw 281h ;Text id of the replay item of the race summary: 281h replay, 282h save replay in a network game
 	dd 0FFFFFFFDh
 	times 2 dd 0
 	dd noChoices
@@ -230101,7 +230569,7 @@ dword_4D3D64: dd 2830002h
 	times 3 dd 0
 	dd noChoices
 dword_4D3D78: dd 1, 666C7762h, 666C7962h, 1, 74727762h, 74727962h
-off_4D3D90: dd aPost
+raceSummaryMenu: dd aPost ;Menu record: summary of the race, the first menu after a race
 	dd aBack_4 ; "back"
 	dd 3
 	dd dword_4D3D28
@@ -230111,7 +230579,7 @@ off_4D3D90: dd aPost
 	dd dword_4D3D78
 	dd dword_4D3D78+0Ch
 	dd 0
-off_4D3DB8: dd aVictory
+winnerMenu: dd aVictory ;Menu record of the winner screen, its art file is victory.qfs
 	dd aBack_4 ; "back"
 	dd 0
 	dd dword_4D3D28
@@ -230140,7 +230608,7 @@ byte_4D3E2C: db 0
 	dd noChoices
 dword_4D3E38: dd 10002h
 	dd trackMenu
-byte_4D3E40: db 0
+locationItemFlags: db 0 ;Flags of the main menu item of the location, bit 0 disabled: knockout
 	times 7 db 0
 	dd noChoices
 dword_4D3E4C: dd 20002h
@@ -230149,17 +230617,17 @@ dword_4D3E4C: dd 20002h
 	dd noChoices
 dword_4D3E60: dd 30002h
 	dd playerTwoMenu
-byte_4D3E68: db 0
+playerTwoItemFlags: db 0 ;Flags of the main menu item of player two, bit 0 disabled: not split screen
 	times 7 db 0
 	dd noChoices
 dword_4D3E74: dd 40002h
 	dd opponentsMenu
-byte_4D3E7C: db 0
+opponentsItemFlags: db 0 ;Flags of the main menu item of the opponents, bit 0 disabled: tournament or knockout
 	times 3 db 0
 	dd 0
 	dd noChoices
 byte_4D3E88: db 2, 0
-word_4D3E8A: dw 5
+raceItemText: dw 5 ;Text id of the item that starts the race: 5 RACE, 6 CONNECT
 	dd 0FFFFFFFDh
 	times 2 dd 0
 	dd noChoices
@@ -230172,13 +230640,13 @@ dword_4D3EB0: dd 80002h, 0FFFFFFFFh
 	dd noChoices
 mainMenu: dd aMain ;Menu record: name of the art file, backdrop shape, number (word at +8), selected item (word at +0Ah, 64h = none), then pointers to the items, 0 at the end
 mainMenuBackdrop: dd aBlk6_0 ;Name of the backdrop shape of mainMenu
-byte_4D3ECC: db 1, 0
-word_4D3ECE: dw 0
+mainMenuNumber: db 1, 0 ;Word at +8 of mainMenu, its number 1. Read as a dword for the selected item in the high word
+mainMenuSelection: dw 0 ;Selected item of mainMenu
 mainMenuItems: dd dword_4D3E24 ;Items of mainMenu, 0 at the end
 	dd dword_4D3E38
 	dd dword_4D3E4C
 	dd dword_4D3E60
-off_4D3EE0: dd dword_4D3E74
+opponentsMenuItem: dd dword_4D3E74 ;Entry of mainMenu: item that opens the opponents menu
 	dd byte_4D3E88
 	dd dword_4D3E9C
 	dd dword_4D3EB0
@@ -230190,7 +230658,7 @@ dword_4D3EF4: dd 890002h, 0
 dword_4D3F08: dd 8F0002h, 0
 	dd 4
 	dd selectedTrack
-off_4D3F18: dd dword_4D2978
+networkTrackChoices: dd allTrackNameTexts ;Text ids that the track item of the network race menu offers
 dword_4D3F1C: dd 900002h, 0
 	dd 4
 	dd lapsChoice
@@ -230218,13 +230686,13 @@ dword_4D3FBC: dd 920002h, 0
 dword_4D3FD0: dd 940002h, 0
 	dd 4
 	dd selectedCarOne
-off_4D3FE0: dd dword_4D2EDC
+networkCarChoices: dd carNameTexts ;Text ids that the car item of the network race menu offers
 dword_4D3FE4: dd 950002h, 0
 	dd 4
 	dd transmissionOne
 	dd dword_4D2F64
 dword_4D3FF8: dd 960002h, 0
-byte_4D4000: db 4
+networkColorItemFlags: db 4 ;Flags of the color item of the network race menu, bit 0 disabled: the car has one color
 	db 10h
 	times 2 db 0
 	dd 1
@@ -230232,7 +230700,7 @@ byte_4D4000: db 4
 dword_4D400C: dd 15A015Ah, 0
 dword_4D4014: dd 970002h, 0
 	dd 4
-	dd byte_512F45
+	dd playerReady
 	dd dword_4D400C
 dword_4D4028: dd 9A0002h, 0FFFFFFFFh
 	times 2 dd 0
@@ -230267,75 +230735,75 @@ menuArtPrefixes: dd aE ;Letter by language in front of the file name of translat
 carColorChanged: dd 0 ;Not 0 after the color item of a menu was changed
 menuArt: dd 0 ;Shape file of the open menu
 networkServiceName: dd 0 ;Name of the chosen network protocol, 0 when there is none
-menuRunners: dd sub_4101C0 ;Routine that runs a menu, by the menu number at +8 of the menu record
+menuRunners: dd runPlainMenu ;Routine that runs a menu, by the menu number at +8 of the menu record
 	dd runMainMenu
 	dd runMainSubmenu
-	dd sub_419044
-	dd sub_417DD4
-	dd sub_417900
-	dd sub_417230
+	dd runRaceSummary
+	dd runLapTimes
+	dd runTournamentStandings
+	dd runTournamentSummary
 	dd runShowcase
-	dd sub_411BD0
+	dd runCarHistory
 	dd sub_40938C
 	dd runTrackRecords
 	dd runTrackInfo
 	dd runCarSlideShow
 	dd runNetworkRaceMenu
 	dd sub_40A570
-	dd sub_416884
-	dd sub_415E60
+	dd runKnockoutStandings
+	dd runKnockoutSummary
 	dd sub_403C20
 	dd runCredits
 	dd runSplitScreenControlsMenu
 	dd sub_40B2C0
 	dd runPersonalStats
-	dd sub_41B8D0
+	dd runRaceTrackRecords
 	dd 10000h, 20001h, 80008h, 40003h, 50005h, 70006h
-off_4D4134: dd aEngl_0
+historyShapeNames: dd aEngl_0 ;Name of the shape drawn over the backdrop of the history page, by language
 	dd aGerm_3 ; "germ"
 	dd aFren_3 ; "fren"
 	dd aSpan_3 ; "span"
 	dd aItly_3 ; "itly"
 	dd aSpan_3 ; "span"
 	times 2 dd 0
-dword_4D4154: dd 0
-off_4D4158: dd aE1
+slideShowLeft: dd 0 ;1: the slide show has just ended, runShowcase starts its clock from 0 and clears this
+raceSummaryTitleShapes: dd aE1 ;Name of the title picture of the race summary by language
 	dd aG1 ; "g1 "
 	dd aF1 ; "f1 "
 	dd aS1 ; "s1 "
 	dd aI1 ; "i1 "
 	dd aW1 ; "w1 "
-off_4D4170: dd aE2
+lapTimesTitleShapes: dd aE2 ;Name of the title picture of the lap times by language
 	dd aG2 ; "g2 "
 	dd aF2 ; "f2 "
 	dd aS2 ; "s2 "
 	dd aI2 ; "i2 "
 	dd aW2 ; "w2 "
-off_4D4188: dd aE3
+tournamentStandingsTitleShapes: dd aE3 ;Name of the title picture of the tournament standings by language
 	dd aG3 ; "g3 "
 	dd aF3 ; "f3 "
 	dd aS3 ; "s3 "
 	dd aI3 ; "i3 "
 	dd aW3 ; "w3 "
-off_4D41A0: dd aE4
+tournamentSummaryTitleShapes: dd aE4 ;Name of the title picture of the tournament summary by language
 	dd aG4 ; "g4 "
 	dd aF4 ; "f4 "
 	dd aS4 ; "s4 "
 	dd aI4 ; "i4 "
 	dd aW4 ; "w4 "
-off_4D41B8: dd aE6
+knockoutStandingsTitleShapes: dd aE6 ;Name of the title picture of the knockout standings by language
 	dd aG6 ; "g6 "
 	dd aF6 ; "f6 "
 	dd aS6 ; "s6 "
 	dd aI6 ; "i6 "
 	dd aW6 ; "w6 "
-off_4D41D0: dd aE5
+knockoutSummaryTitleShapes: dd aE5 ;Name of the title picture of the knockout summary by language
 	dd aG5 ; "g5 "
 	dd aF5 ; "f5 "
 	dd aS5_0 ; "s5 "
 	dd aI5 ; "i5 "
 	dd aW5 ; "w5 "
-off_4D41E8: dd aEmeg
+timeKeeperShapes: dd aEmeg ;Name of the picture "official time keeper" by language, on the race summary and the lap times
 	dd aGmeg ; "gmeg"
 	dd aFmeg ; "fmeg"
 	dd aSmeg ; "smeg"
@@ -230343,10 +230811,10 @@ off_4D41E8: dd aEmeg
 	dd aWmeg ; "wmeg"
 word_4D4200: dw 0
 word_4D4202: dw 1
-word_4D4204: dw 1
+personalStatsPending: dw 1 ;1 until the race summary has added the race to the personal statistics
 	dw 0
-dword_4D4208: dd 0
-off_4D4A48: dd aOval
+resultTitleArt: dd 0 ;Art file (car or track) with the turning picture of a result screen, 0 when none is loaded
+trackInfoArtNames: dd aOval ;First part of the name of the track info art by track index, "info" follows
 	dd aOz ; "oz"
 	dd aLrt ; "lrt"
 	dd aNort ; "nort"
@@ -230354,7 +230822,7 @@ off_4D4A48: dd aOval
 	dd aMed_0 ; "med"
 	dd aMyst ; "myst"
 	dd aMono ; "mono"
-off_4D4A68: dd aOval
+trackRecordsArtNames: dd aOval ;First part of the name of the track records art by track index, "rec" follows
 	dd aOz ; "oz"
 	dd aLast ; "last"
 	dd aNort ; "nort"
@@ -230362,15 +230830,15 @@ off_4D4A68: dd aOval
 	dd aMed_0 ; "med"
 	dd aMyst ; "myst"
 	dd aMono ; "mono"
-byte_4D4A88: db 3Ah
+minuteSeparators: db 3Ah ;Character between minutes and seconds by menu language
 	db 3Ah
 	times 2 db 27h
 	db 27h, 2Eh
-byte_4D4A8E: db 2Eh
+secondSeparators: db 2Eh ;Character between seconds and hundredths by menu language, 6 bytes
 	db 2Eh
 	dd 2C222222h
 aJacques: db 'Jacques',0
-off_4D4A9C: dd aSlick
+opponentNames: dd aSlick ;Names of the 11 drivers of computer cars, by +30h of the car setup
 	dd aJammin ; "Jammin"
 	dd aShusaka ; "Shusaka"
 	dd aNatasha ; "Natasha"
@@ -230389,34 +230857,34 @@ menuTextFiles: dd aText_eng ;File name by language
 	dd aText_swe ; "text.swe"
 menuTexts: dd 0 ;Text file: records of 12 bytes by text id (font size, color, color when selected, alignment, x word, y word, offset of the string)
 	times 2 dd 0
-dword_4D4B4C: dd 0
-dword_4D4B50: dd 1
-	dd sub_41E330
-	dd sub_41E220
+winsockUseCount: dd 0 ;Number of startWinsock calls not undone by releaseWinsock yet
+tcpConnectionDriver: dd 1 ;Routines of TCP connections: +0 kind (1), +4 open, +8 send, +0Ch update (none), +10h close
+	dd openTcpConnection
+	dd sendTcpPacket
 	dd 0
-	dd sub_41E1B0
-off_4D4B64: dd aTcpIp
+	dd closeTcpConnection
+tcpService: dd aTcpIp ;Network service for TCP/IP: +0 name, +4 number of 16 bytes, +14h start, +18h stop, +1Ch open listener, +20h close listener, +38h host name to address, +3Ch compare addresses, +40h own address
 	dd 0F784E080h, 11D0575Dh, 0A000569Eh, 0B32BCE24h
-	dd sub_41E0C0
-	dd sub_41E090
-	dd sub_41DFA0
-	dd sub_41DF40
+	dd startWinsock
+	dd releaseWinsock
+	dd openTcpListener
+	dd closeTcpListener
 	dd sub_41DF30
 	dd sub_41DF20
 	dd sub_41DF10
 	dd sub_41DF00
 	dd sub_41DEF0
-	dd sub_41DE10
-	dd sub_41DDE0
-	dd sub_41DDA0
+	dd resolveTcpAddress
+	dd areTcpAddressesEqual
+	dd getTcpListenerAddress
 	times 6 dd 0
-dword_4D4BC0: dd 0
-dword_4D4BC4: dd 1
-dword_4D4BC8: dd 0
-	dd sub_41EF30
-	dd sub_41EE60
-	dd sub_41ED70
-	dd sub_41EC30
+tcpServiceRegistered: dd 0 ;1 once TCP/IP is in the list networkServices
+nextPacketConnectionNumber: dd 1 ;Number for the next connection of the packet layer, its low byte appears in the packet log
+packetConnectionDriver: dd 0 ;Routines of connections of the packet layer, which keeps the order and repeats lost packets over a link: +0 kind (0), +4 open, +8 send, +0Ch update, +10h close
+	dd openPacketConnection
+	dd sendReliablePacket
+	dd updatePacketConnection
+	dd closePacketConnection
 off_4D4BF4: times 3 dd 0
 dword_4D4C00: dd 0
 dword_4D4C04: dd 133h
@@ -230823,23 +231291,23 @@ insectWingPhase: dd 0 ;Changes between 0 and 1 with every drawn view: whether th
 	dd 0
 advisedSpeeds: dd 0 ;Pointer to the advised driving speeds in m/s, a byte for each track point, only the even ones are read
 advisedLanes: dd 0 ;Pointer to the best lane for opponents, a byte for each track point, 0 = none
-dword_4D579C: dd 726F70h, 72607000h
+advisedSpeedExtensions: dd 726F70h, 72607000h ;File name endings of the advised speeds for simulation and arcade, 5 bytes each, every letter one too low: qps and qas
 	times 2 db 0
-word_4D57A6: dw 6F70h
+advisedLaneExtensions: dw 6F70h ;File name endings of the advised lanes for simulation and arcade, 5 bytes each, every letter one too low: qpl and qal
 	dd 7000006Bh, 6B60h
-dword_4D57B0: dd 0EB85h
+opponentTrackHandicaps: dd 0EB85h ;16.16, two for each track file 0 to 8, by skill level (beginner, advanced). Multiply the speed of opponents from 100 track points on
 	dd 0FAE1h
 	times 2 dd 10000h
 	dd 0D999h, 10000h, 0CCCCh, 10000h
 	dd 0DEB8h, 10000h, 0CCCCh, 10000h, 0CCCCh, 10000h, 0CCCCh
 	dd 10000h, 0D999h, 10000h
-dword_4D57F8: dd 10000h
+personalitySpeedHandicaps: dd 10000h ;16.16, two for each of the 14 drivers, by skill level (beginner, advanced). Multiply the speed of opponents and the speed above which they stop accelerating, not in a knockout
 	dd 10000h, 0F851h, 0FAE1h, 0F0A3h, 0F5C2h, 0E8F5h, 0F0A3h
 	dd 0E147h, 0EB85h, 0D999h, 0E666h, 0D1EBh, 0E666h, 0CA3Dh
 	dd 0E147h, 0C28Fh, 0E147h, 0BAE1h, 0E147h, 0B5C2h, 0E147h
 	dd 0B5C2h, 0E147h
 	times 4 dd 10000h
-dword_4D5868: dd 10000h
+personalityAccelerationHandicaps: dd 10000h ;16.16, two for each of the 14 drivers, by skill level (beginner, advanced). Multiply the acceleration of opponents in a single race
 	dd 10000h, 0FAE1h, 0FD70h, 0F5C2h, 0FAE1h, 0F0A3h, 0F851h
 	dd 0EB85h, 0F5C2h, 0E666h, 0F333h, 0E147h, 0F0A3h, 0DC28h
 	dd 0EE14h, 0D70Ah, 0EB85h, 0D1EBh, 0E8F5h, 0CCCCh, 0E666h
@@ -230855,10 +231323,10 @@ dword_4D58DC: dd 10B85h
 	times 2 dd 10000h
 	dd 1051Eh, 1147Ah, 1051Eh, 0FD70h
 	dd 0F5C2h, 0FD70h, 0F5C2h, 0FD70h, 0F5C2h, 10F5Ch, 10B85h
-dword_4D5950: dd 12Ch
-dword_4D5954: dd 1F4h
-dword_4D5958: dd 28Ah
-dword_4D595C: dd 320h
+speedGlueDistances: dd 12Ch ;3 rows (2 laps, 4 laps, other) of 4 distances in track points from which a quarter, half, three quarters and all of the speed glue count. This field is the first
+speedGlueHalfDistances: dd 1F4h ;Second field of speedGlueDistances: half of the speed glue counts beyond it
+speedGlueThreeQuarterDistances: dd 28Ah ;Third field of speedGlueDistances: three quarters of the speed glue count beyond it
+speedGlueFullDistances: dd 320h ;Fourth field of speedGlueDistances: all of the speed glue counts beyond it
 	dd 1F4h, 2EEh, 320h, 3E8h, 2EEh, 3E8h, 4E2h, 5DCh
 otherCarHornVolumes: db 40h ;Volume factor by car model, 40h is normal
 	times 3 db 40h
@@ -230878,12 +231346,12 @@ soundChannelBanks: db 0, 0, 0, 0 ;Index in gameSoundBanks for each channel, 4 by
 byte_4D5A04: db 2
 byte_4D5A05: db 0
 	times 2 db 0
-dword_4D5A08: dd 0
+techMusicTurn: dd 0 ;Changes between 0 and 1 after every race. 1: the music numbers 0 to 8 are replaced by the techno versions 9 to 11h, in startSong only with interactive music on
 startCountdown: db 4 ;4 before the countdown, then 3, 2, 1, and 0 when the race has started
 byte_4D5A0D: db 0
 byte_4D5A0E: db 0
-byte_4D5A0F: db 0
-byte_4D5A10: db 0
+trackImpactSoundsOn: db 0 ;1 while player 1 is between track points 596h and 5D4h of track 7, where the sound of an impact on surface kind 0Ah is taken from the sounds of the track. A byte for each player
+trackImpactSoundsOn2: db 0 ;As trackImpactSoundsOn, for player 2 in split screen
 	times 3 db 0
 bestLapSteps: dd 0 ;Lap to beat in physics steps, for the spoken messages: starts as the record of the track, 0 when there is none
 raceMusicOn: db 1
@@ -230896,12 +231364,12 @@ menuMusicVolume: dd 7Fh ;0 to 7Fh
 raceMusicVolume: dd 7Fh ;0 to 127
 soundEffectsVolume: dd 7Fh ;0..7Fh, 0 while the effects are turned off in a race
 savedSoundEffectsVolume: dd 7Fh ;Value to return to when the effects are turned on again
-dword_4D5A38: dd 1
-dword_4D5A3C: dd 1
+musicFollowsRace: dd 1 ;0 when music number 0 was started, then updateSpeechAndMusic does not change the music by what happens in the race
+soundDeviceWorks: dd 1 ;0 when the sound device could not be opened, musicAvailable gets this value back after a race
 soundsStarted: dd 0 ;Counts sounds started, minus those stopped on a channel. Never used for a decision
 stereoSound: dd 1 ;0 = mono: every sound is played in the middle
-byte_4D5A48: db 0
-byte_4D5A49: db 5Ah
+tunnelEchoOn: db 0 ;1 while the echo of a tunnel is turned on
+randomNumbers: db 5Ah ;The 256 numbers from 0 to 0FFh in mixed order, for random choices of menus and music, read with randomNumberIndex
 	dw 0E692h
 	dd 0BBCD3642h, 5796A473h, 7D5F8FDEh, 0B961243Dh, 0A5D1EFD7h
 	dd 0A7507A1h, 0B685460h, 8A299799h, 0BEEB89FEh, 0ACEEF22Dh
@@ -230927,20 +231395,20 @@ engineBlendCurve: db 0 ;Volume 0..7Fh by engine load 0..7Fh, the second engine s
 	dd 75757474h, 77777676h, 79787877h, 7A7A7A79h, 7C7C7B7Bh
 	dd 7E7D7D7Dh
 	times 2 db 7Fh
-byte_4D5BCA: db 40h
+contactSoundVolumes: db 40h ;Volume of the lasting contact sound on each of the 24 channels, 0 to 7Fh
 	db 40h
 	times 5 dd 40404040h
 	times 2 db 40h
 byte_4D5BE2: db 0
 	db 0
 lastImpactSound: dd 63h ;So that the same impact sound is not repeated
-byte_4D5BE8: db 0
+groundSoundCounter: db 0 ;Counts the calls of updateEngineAndAmbientSounds on ground of kind 4 and 7, on track 4 also 0Bh and 0Ch, and goes round after 3 to 8 depending on the speed. At 0 sound 1Dh of generalSoundBank starts, if +15Ch of the car is below 3333h
 	times 3 db 0
 dword_4D5BEC: dd 40h
 dword_4D5BF0: dd 40h
 	dd 0
 	dd 0F423Fh
-dword_4D5BFC: dd 1, 0
+chunkDetailLevels: dd 1, 0 ;Low, middle and full detail of a track chunk (chooseChunkDetail), 10h bytes each: +0 number of the vertex count in the model (+4), +4 number of the polygon list, +0Ch routine that adds the polygons
 	dd 0Bh
 	dd addModelPolygons
 	times 2 dd 2
@@ -230948,14 +231416,14 @@ dword_4D5BFC: dd 1, 0
 	dd addModelPolygons
 	dd 3, 4, 9
 	dd addModelPolygons
-dword_4D5C2C: dd 0
+allocatedVertexCount: dd 0 ;Transformed vertices that allocateVertices took, set to 0 by listTrackPolygons, nothing else reads it
 	dd 64h, 0
-dword_4D5C38: dd 1
-dword_4D5C3C: dd 0
+nextRandomSoundSlot: dd 1 ;Eighth of a round of 40h pictures in which the next random track sound may start, 0 to 7
+trackMemorySize: dd 0 ;Sum of the sizes asked from allocateTrackMemory, nothing else reads it
 dword_4D5C44: dd 10000h
 dword_4D5C48: dd 8CCCh
 dword_4D5C4C: dd 6666h
-dword_4D5C50: dd 1
+groundSearchSteps: dd 1 ;Eight steps in track points from one polygon row to the next while the ground polygon is searched: 1, -2, 3, -4 and so on, so the rows alternate ahead and behind. initCameras also uses the label, but with an index from 110h on, which is inside the camera records
 dword_4D5C54: dd 0FFFFFFFEh
 dword_4D5C58: dd 3
 dword_4D5C5C: dd 0FFFFFFFCh
@@ -231021,7 +231489,7 @@ carBodyShakeLimits: dd 9999h ;Limit of the shaking of the body (+67Ch), 8 bytes 
 	dd 20h, 0B333h, 2Dh, 3333h, 1Ah, 0C000h, 2Dh, 1999h, 20h
 	dd 0B333h, 20h, 0B333h, 2Dh, 9999h, 41h, 0CCCCh, 41h, 0CCCCh
 	dd 20h, 3333h
-dword_4D5F74: dd 674CCCh
+computerCarTopSpeeds: dd 674CCCh ;Top speed of the car models 0 to 0Eh when the computer drives them, m/s in 16.16
 	dd 5A4CCCh, 51CCCCh, 626666h, 508000h, 504CCCh, 5E3333h
 	dd 573333h, 4E3333h, 564CCCh, 50E666h, 5ECCCCh, 49B333h
 	dd 5DE666h, 7AE666h
@@ -231101,14 +231569,14 @@ bodySwayCurve: dd 0 ;Swaying of the body after a hit by the steps that are left 
 	dd 0FFFFFFECh, 0FFFFFFEEh, 0FFFFFFF1h, 0FFFFFFF5h, 0FFFFFFFAh
 	dd 0
 	dd 8, 10h, 18h, 20h, 2Ah, 36h
-dword_4D6260: dd 0
+raceTimerRunning: dd 0 ;1 while the timer calls timerTick
 pushCarOutOfSurface: dd 1 ;Always 1: a car that went into a surface is moved out by half the depth, and its upward speed is corrected for that
 dword_4D6268: dd 0
 lastSurfaceDistance: dd 0 ;Only written: distance of the nearest corner of a car from the surface it is tested against, negative behind the surface
 lastCarCollisionImpulse: dd 0 ;Only written: strength of the impulse of the last collision of two cars
 	dd 1
-dword_4D6278: dd 0
-dword_4D627C: dd 1
+alwaysVelocityNormal: dd 0 ;Always 0. Not 0: the normal of a hit by a corner of a car comes from the speed of that car, however fast the two are
+fastVelocityNormal: dd 1 ;Always 1: the normal of a hit by a corner of a car comes from the speed of that car when the velocities of the two differ by more than 15 m/s along an axis of the track
 dword_4D6280: dd 0
 dword_4D6284: dd 0
 dword_4D6288: dd 0
@@ -231121,16 +231589,16 @@ tossRollSpin: dd 10000h ;Throwing a car into the air: spin added about the axis 
 	dd 1D999h
 tossUpSpeed: dd 10000h ;throwCarIntoAir: speed in 16.16 m/s added along the ground normal, before the part that depends on the speed of the car: simulation or placed object, then the other driving styles
 	dd 3B333h
-dword_4D62B0: dd 140000h
-dword_4D62B4: dd 3333h
+carBackOutSpeed: dd 140000h ;Cars that overlap can be moved back along their own velocities only when these differ by more than this along an axis, otherwise they go apart along the line between their centres, m/s in 16.16
+carBackOutDistance: dd 3333h ;Cars whose centres are nearer than this along every axis are moved back along their velocities, if carBackOutSpeed is exceeded, metres in 16.16
 dword_4D62B8: dd 9999h
-dword_4D62BC: dd 0D999h
+carBackOutCosine: dd 0D999h ;Cars are moved back along their velocities, if carBackOutSpeed is exceeded, when the cosine between the speed difference and the line between the centres is above this, 16.16
 dword_4D62C0: dd 0C000h
 collisionCarCount: dd 0
-dword_4D62C8: dd 0
-dword_4D62CC: dd 0
-dword_4D62D0: dd 0D2h
-dword_4D62D4: dd 50h
+carColorHues: dd 0 ;Table of 59h car colours, 10h bytes each. First field: hue
+carColorSaturations: dd 0 ;Second field of the table of car colours: saturation
+carColorValues: dd 0D2h ;Third field of the table of car colours: value (brightness)
+carColorThresholds: dd 50h ;Fourth field of the table of car colours: the amount of green above 80h in the texture at which the plain colour is shown
 	dd 0, 0
 	dd 3Ch, 6Eh, 0FEh, 0D7h, 0F9h, 60h, 0FDh, 0DBh, 85h, 64h
 	dd 0F9h, 0B3h, 65h, 51h, 1Ch, 0FDh, 0D1h, 3Ah, 0Dh, 0E1h
@@ -231199,15 +231667,15 @@ dword_4D62D4: dd 50h
 	dd 2, 5, 1, 0Ah, 0
 	dd 2, 0
 dword_4D69BC: dd 0
-dword_4D69C0: dd 0
-off_4D69C4: dd aTextsim_eng
+showMirrorOnce: dd 0 ;1 after the graphics settings were reset: the next race of raceKind 0 shows the mirror whatever hudcon.dat says (not in split screen), then it is 0
+hudTextFiles: dd aTextsim_eng ;File names of the HUD texts for six languages
 	dd aTextsim_ger ; "textsim.ger"
 	dd aTextsim_fre ; "textsim.fre"
 	dd aTextsim_spa ; "textsim.spa"
 	dd aTextsim_ita ; "textsim.ita"
 	dd aTextsim_swe ; "textsim.swe"
 hudTexts: dd 0 ;Pointer to the loaded textsim file of the language: offsets (word, every 4 bytes), then the texts
-off_4D69E0: dd a2d02d_02d
+raceTimeFormats: dd a2d02d_02d ;Format of a time for each language, with minutes, seconds and hundredths
 	dd a2d02d02d ; "%2d:%02d:%02d"
 	dd a2d02d02d_0 ; "%2d'%02d''%02d"
 	dd a2d02d02d_0 ; "%2d'%02d''%02d"
@@ -231227,9 +231695,9 @@ mirrorReadAhead: dd 0 ;0: the thread stops after every step and waits for mirror
 mirrorBlocksLeft: dd 0 ;Blocks of the file that are not in memory yet
 fileMirror: dd 0 ;Copy of the file in memory
 fileMirrorBlocks: dd 0 ;One bit per block that is already in memory
-dword_4D6A78: dd 0F874AF01h
-dword_4D6A7C: dd 0
-dword_4D6A80: dd 1
+raceRandomState: dd 0F874AF01h ;Random numbers of the computer and traffic cars: low 16 bits of the last product, multiplied by raceRandomMultiplier for the next one
+raceRandomProduct: dd 0 ;Random numbers of the computer and traffic cars: last product, its bits 8 to 23 are the random number
+raceRandomMultiplier: dd 1 ;Random numbers of the computer and traffic cars: the seed of the race, made odd
 aMcf1: db 'MCF1',0
 	times 3 db 0
 	db 'FF50',0
@@ -231344,12 +231812,12 @@ aMcf1: db 'MCF1',0
 	times 3 db 0
 	db 'BADCAR!',0
 	times 2 dd 0
-dword_4D6C58: dd 2
-	dd dword_5121F8
+raceSettings: dd 2 ;Number of each race setting and address of its variable, two fields each, ends with 0. Settings from 7Bh on are fields of the car setups
+	dd currentRaceType
 	dd 3
 	dd lapCount
 	dd 4
-	dd dword_512200
+	dd raceSkillLevel
 	dd 5
 	dd arcadeDriving
 	dd 6
@@ -231365,7 +231833,7 @@ dword_4D6C58: dd 2
 	dd 0Bh
 	dd dword_512220
 	dd 0Ch
-	dd dword_512224
+	dd raceRandomSeed
 	dd 0Dh
 	dd drivenCarCount
 	dd 10h
@@ -231383,13 +231851,13 @@ dword_4D6C58: dd 2
 	dd 1Eh
 	dd metricUnits
 	dd 1Dh
-	dd dword_51223C
+	dd startingBestLapTime
 	dd 15h
-	dd dword_512240
+	dd raceWorldViewSize
 	dd 16h
-	dd dword_512244
+	dd raceWorldViewShift
 	dd 19h
-	dd dword_512250
+	dd raceHorizonHidden
 	dd 1Ah
 	dd dword_512254
 	dd 1Bh
@@ -231399,7 +231867,7 @@ dword_4D6C58: dd 2
 	dd 7Bh
 	dd carSetups
 	dd 7Ch
-	dd dword_512274
+	dd carSetupKind
 	dd 7Dh
 	dd automaticTransmission
 	dd 7Fh
@@ -231421,7 +231889,7 @@ dword_4D6C58: dd 2
 	dd 86h
 	dd dword_51229C
 	dd 87h
-	dd dword_5122A0
+	dd carSetupDriver
 	dd 1Fh
 	dd trackBackwards
 	dd 20h
@@ -231429,9 +231897,9 @@ dword_4D6C58: dd 2
 	dd 21h
 	dd wildDriving
 	times 2 dd 0
-dword_4D6DC0: dd 2
+roadMarkingTextureNumbers: dd 2 ;Index in roadMarkingTextures of the texture of a road marking, by the bits 1 and 2 of its flags (+8) plus 1 for the kinds above 4. Eight entries, the last six are in secondMarkingTextureNumbers
 	dd 3
-dword_4D6DC8: dd 4
+secondMarkingTextureNumbers: dd 4 ;Index in roadMarkingTextures of the texture of the second strip of a road marking, by that of the first, 2 to 7. The first six entries also belong to roadMarkingTextureNumbers
 	dd 5, 6, 7, 4, 5, 2, 3
 pauseMenuItemAbove: db 5 ;Item reached with the key up: [no exit][no music][no restart][item]
 	db 0
@@ -231446,37 +231914,37 @@ raceMusicPlaying: db 1
 	times 3 db 0
 tournamentRecord: dd 0 ;Address of the saved state of the tournament (2C8h bytes), 0 when none runs
 knockoutRecord: dd 0 ;Address of the state of the knockout, 0 when none runs
-byte_4D76C0: db 1
-byte_4D76C1: db 1
-byte_4D76C2: db 1
-byte_4D76C3: db 1
-byte_4D76C4: db 1
-byte_4D76C5: db 1
+raceSummaryPending: db 1 ;1 until the race summary has shown the winner screen and checked the total times for records, keys are ignored until then
+bestLapCheckPending: db 1 ;1 until the lap times screen has dealt with a best lap record, or the player has left the screen
+tournamentPointsPending: db 1 ;1 until the race summary has given the tournament points of the race
+knockoutResultPending: db 1 ;1 until the race summary has put a car out of the knockout
+knockoutNarrationPending: db 1 ;1 until a knockout screen has started its narration
+tournamentNarrationPending: db 1 ;1 until the tournament summary has started its narration
 byte_4D76C6: db 0
 byte_4D76C7: db 0
 byte_4D76C8: db 0
 	times 3 db 0
-dword_4D76CC: dd 0
-dword_4D76D0: dd 6C7071h, 696961h, 647073h, 6C6171h, 6C6173h, 617464h
+raceNameShift: dd 0 ;Random number 0 to 10, chosen when the menus start, added to the number of the opponent (from 0) for the index in opponentNames outside a tournament and network play
+threeLetterNames: dd 6C7071h, 696961h, 647073h, 6C6171h, 6C6173h, 617464h ;14 names of three letters, 4 bytes each: qpl, aii, spd, qal, sal and so on
 	dd 737071h, 666E69h, 616471h, 726163h, 736171h, 746471h
 	dd 6C7073h, 657073h
-dword_4D7708: dd 0
-dword_4D770C: dd 0
-off_4D7710: dd sub_463BC0
-	dd sub_40DFD0
-	dd sub_40DF40
-	dd sub_4638A0
-	dd sub_472AD0
-	dd sub_472950
+networkPlayersLock: dd 0 ;Critical section for the lobby records of the players and the player list
+meetingPointLock: dd 0 ;Critical section for the meeting points that other players have reported
+networkMessageHandlers: dd receivePlayerList ;Handlers of the network messages by their first byte, 0 to 9: 0 player list, 1 race settings, 2 player settings, 3 meeting point, 8 key of the chat, 9 drop states
+	dd receiveRaceSettings
+	dd receivePlayerSettings
+	dd receiveMeetingPoint
+	dd receiveSettingsPiece
+	dd receiveInput
 	dd nullsub_46
-	dd sub_472E00
+	dd receivePauseMessage
 	dd sub_4214D0
 	dd sub_47E440
-dword_4D7738: dd 64636261h, 68676665h, 6C6B6A69h, 64636261h, 68676665h
+personalityLetterTable: dd 64636261h, 68676665h, 6C6B6A69h, 64636261h, 68676665h ;4 lists of 12 letters, overwritten from prsonal.dat
 	dd 6C6B6A69h
 	times 3 dd 6D6D6D6Dh
 	dd 64636261h, 68676665h, 6C6B6A69h
-dword_4D7768: dd 61616161h
+personalityTable: dd 61616161h ;Driver records of 0E4h bytes, the first 13 are overwritten from prsonal.dat
 	times 2 dd 2CCCCh
 	dd 2B333h, 29999h, 24CCCh, 21999h
 	dd 1D1EAh, 1C189h, 18000h, 13333h, 10000h, 0F2AFh
@@ -231932,13 +232400,13 @@ dword_4D9288: dd 0
 dword_4D928C: dd 0
 dword_4D9290: dd 3
 carModelMasses: dd 0B570Ah ;Mass of each car model, one every 0Ch bytes, 16.16, copied to car +0B4h
-carExtraPartRoutines: dd sub_46EBA0 ;Per car model, one every 0Ch bytes: movement routine of part 9, the moving part of the body
+carExtraPartRoutines: dd tiltCarPartBySpeedOrBrake ;Per car model, one every 0Ch bytes: movement routine of part 9, the moving part of the body
 	dd 3, 0DF5C2h
 	dd straightenCarPart
 	dd 3, 0DF5C2h
 	dd straightenCarPart
 	dd 3, 0E8A3Dh
-	dd sub_46EA80
+	dd tiltCarPartAtSpeed
 	dd 3, 0A6E14h
 	dd straightenCarPart
 	dd 3, 0E8A3Dh
@@ -231954,9 +232422,9 @@ carExtraPartRoutines: dd sub_46EBA0 ;Per car model, one every 0Ch bytes: movemen
 	dd 3, 0D0000h
 	dd straightenCarPart
 	dd 3, 0ECCCCh
-	dd sub_46EC30
+	dd tiltCarPartBySpeedAndBrake
 	dd 3, 280000h
-	dd sub_46EAF0
+	dd shakeCarPartByEngine
 	dd 3, 0D0000h
 	dd straightenCarPart
 	dd 3, 0D0000h
@@ -231964,7 +232432,7 @@ carExtraPartRoutines: dd sub_46EBA0 ;Per car model, one every 0Ch bytes: movemen
 	dd 3, 8000h
 	dd straightenCarPart
 	dd 3, 0B0000h
-	dd sub_46EA80
+	dd tiltCarPartAtSpeed
 	dd 3, 0A0000h
 	dd straightenCarPart
 	dd 3, 60000h
@@ -232046,13 +232514,13 @@ carExtraPartRoutines: dd sub_46EBA0 ;Per car model, one every 0Ch bytes: movemen
 word_4D9530: dw 7FFFh
 	dw 0
 partNormalCount: dd 0 ;Number of vertex normals of car parts in carPartNormals, room for 5000
-dword_4D9538: dd 0
-dword_4D953C: dd 60000000h
-dword_4D9540: dd 0
-dword_4D9544: dd 0
+carShineOn: dd 0 ;1 while drawCar draws a car that gets the second drawing with the light texture
+carShineAlpha: dd 60000000h ;Alpha (top byte) of the second drawing of a car with the light texture
+loadedCarModelCount: dd 0 ;Counts the loaded models of kinds below 11h, never read
+loadedObjectModelCount: dd 0 ;Counts the loaded models of kinds from 11h on, only counted
 dword_4D9548: dd 0
 	times 4 db 0
-dword_4D9550: dd 0
+mirrorSuppressed: dd 0 ;1: in single player the mirror is not drawn and the cars are heard from the camera of the view drawn last (dword_5222E4, the place in currentView) instead of from placeListener. Switched by the first extra control
 	times 2 dd 0
 replayLength: dd 0 ;Steps in the replay
 replayCameraModes: dd 0Ah ;cameraMode of every choice of the camera button, 10: changes by itself
@@ -232085,14 +232553,14 @@ slowMotionIdleTurn: dd 0 ;1: this turn of a slow motion replay makes no physics 
 	times 2 dd 0
 screenshotNumber: dd 0 ;Number of the last screenshot, scnNNNN.tga
 pauseMenuHidden: dd 0 ;1: the pause menu is not drawn, for a free look at the car
-dword_4D9670: dd 0
+inputQueueLockReady: dd 0 ;1 while inputQueueLock exists, inputs of other computers are ignored before
 pauseRequestSent: dd 0 ;1: this computer has asked the host for a pause
 inputTickCounter: dd 0FFFFFFFFh ;32 per second; the step target is twice this
 inputQueueStopped: dd 1 ;1: queueLocalInput puts nothing in the queue (pause, waiting for network players, race over)
-dword_4D9680: dd 1
+clientInputsStopped: dd 1 ;1: the host of a network race takes no inputs from the other players, they are thrown away
 dword_4D9684: dd 0
-dword_4D9688: dd 0
-dword_4D968C: dd 0
+chunkCenters: dd 0 ;Address of the table with the centre of each chunk: x, y, z, 16.16
+chunkGroups: dd 0 ;Address of the table with the number of the chunk group of each chunk, 16 bits each
 transformNodeSetCount: dd 0 ;Number of allocated sets of 10 transform nodes
 usedNodesInSet: dd 0 ;Nodes taken from the last set, 0 when all 10 are used
 	dd 2, 0
@@ -232103,7 +232571,7 @@ musicBuffer: dd 0 ;Pointer to the stream record (CDSTREAM) with the buffer the m
 	dd 0
 use3dSound: dd 0 ;Angles instead of pan. Every place that sets it writes 0
 dword_4D96B4: dd 0
-byte_4D96B8: db 0, 0, 0, 0
+backwardsMusicParts: db 0, 0, 0, 0 ;Part of the music with which a race on a backwards track starts, 4 bytes for each piece of music
 	dd 0
 	dd 4
 	times 2 dd 2
@@ -232115,7 +232583,7 @@ byte_4D96B8: db 0, 0, 0, 0
 	times 2 dd 5
 	dd 6, 5
 	times 2 dd 0
-off_4D9708: dd aPionrock
+musicDataFileNames: dd aPionrock ;Names of the .mus files of the 20 pieces of music, in the order of musicFileNames
 	dd aNcntrock ; "ncntrock"
 	dd aObakrock ; "obakrock"
 	dd aPacrock ; "pacrock"
@@ -232135,7 +232603,7 @@ off_4D9708: dd aPionrock
 	dd aHollytec ; "hollytec"
 	dd aShow ; "show"
 	dd aCredits_0 ; "credits"
-off_4D9758: dd aPionrock
+musicFileNames: dd aPionrock ;Names of the .map and .asf files of the 20 pieces of music: 9 rock, 9 techno, show, credits
 	dd aNcntrock ; "ncntrock"
 	dd aObakrock ; "obakrock"
 	dd aPacrock ; "pacrock"
@@ -232155,9 +232623,9 @@ off_4D9758: dd aPionrock
 	dd aHollytec ; "hollytec"
 	dd aShow ; "show"
 	dd aCredits_0 ; "credits"
-byte_4D97A8: db 0
-byte_4D97A9: db 0
-byte_4D97AA: db 0
+menuPlayedShowTwo: db 0 ;1: startMenuMusic played show2 the last time, show is next
+raceShowTwoNext: db 0 ;1: startRaceMusic played show the last time, show2 is next
+songShowTwoNext: db 0 ;1: startSong played show the last time, show2 is next
 	db 0
 carTextures: dd 0 ;Texture records of all cars, 1Ch bytes each, room for 3000
 carTextureCount: dd 0 ;Number of used car texture records at carTextures, 1Ch bytes each
@@ -232169,24 +232637,24 @@ dashboardViewRectangles: dd 200000h, 1090280h, 240000h, 1200280h, 240000h, 12002
 	dd 12C0280h, 1C0000h, 1150280h, 420000h, 10F0280h, 220000h
 	dd 1240280h, 0
 	dd 13B0280h, 1F0000h, 1130280h, 270000h, 11B0280h
-dword_4D986C: dd 129h
+dashboardViewBottoms: dd 129h ;Lower edge of the rectangle in dashboardViewRectangles for each dashboard, y on the 640x480 screen
 	times 2 dd 144h
 	dd 136h, 138h, 12Ch, 131h, 151h, 146h, 13Bh
 	dd 132h, 142h, 32314E52h, 36353433h
-off_4D98A4: dd aNull
-	dd sub_4777A0
+controlKinds: dd aNull ;The five kinds of controls, 0Ch bytes each: name, routine that reads the control, routine called when it is bound or 0
+	dd readNullControl
 dword_4D98AC: dd 0
 	dd aAnalog ; "Analog"
-	dd sub_477850
-	dd sub_4778F0
+	dd readAxisControl
+	dd prepareAxisControl
 	dd aButton ; "Button"
-	dd sub_477930
-	dd sub_477960
+	dd readButtonControl
+	dd prepareButtonControl
 	dd aKey ; "Key"
-	dd sub_477820
+	dd readKeyControl
 	dd 0
 	dd aIntface ; "Intface"
-	dd sub_4777B0
+	dd readMenuKeyControl
 	times 4 dd 0
 forceFeedbackReady: dd 0 ;Not 0: force feedback is set up, stays set while the motors are off
 raceForceFeedbackOn: dd 0 ;1: force feedback is used in this race
@@ -232210,7 +232678,7 @@ springForwardOffset: dd 0 ;Centre of the steering spring forwards, -10000 to 100
 springUpdateDelay: dd 0 ;Steps of 1/32 second until the next update of the steering spring
 nextHudSprite: dd 0 ;Index in hudSprites
 nextHudQuad: dd 0 ;Index in hudQuads
-dword_4D993C: dd 0
+nextHudGradientQuad: dd 0 ;Index in hudGradientQuads
 dword_4D9940: dd 0
 replayPanelPictures: dd 2Fh ;Pictures of the replay panel, 18h bytes each: u, v, width, height, x, y
 dword_4D994C: dd 0D9h
@@ -232266,15 +232734,15 @@ dword_4D9CD0: dd 0C818109h
 	dd 0C0C0905h
 	times 2 dd 0C0C0C0Ch
 	times 2 db 5
-byte_4D9CE2: db 0
+tachometerStartPieces: db 0 ;For each of the 15 steps of the tachometer the piece that is drawn at the start of the bar, 0 none
 	db 1
 	dd 5040302h
 	times 2 dd 5050505h
 	db 5
-byte_4D9CF1: db 6
+tachometerMiddlePieces: db 6 ;For each of the 15 steps of the tachometer how far the middle of the bar is drawn, 6 none to 0Dh all
 	dw 606h
 	dd 9080706h, 0D0C0B0Ah, 0D0D0D0Dh
-byte_4D9D00: db 0Eh
+tachometerEndPieces: db 0Eh ;For each of the 15 steps of the tachometer how far the end of the bar is drawn, 0Eh and 0Fh none to 13h all
 	times 3 db 0Eh
 	dd 0E0E0E0Eh, 100F0E0Eh, 131211h
 mapTrackX: dd 0 ;x of the 128 track points of the map in units of 8 m
@@ -232309,8 +232777,8 @@ flt_4DA188: dd 0.0
 dword_4DA1A4: dd 0
 	dd 1, 2, 3
 dword_4DA1B4: dd 0
-dword_4DA1B8: dd 0
-dword_4DA1BC: dd 0FFFFFFFh
+newPlayersRefused: dd 0 ;1: no further computer may join the network game
+joinDeadline: dd 0FFFFFFFh ;tickCount up to which the host waits for the connection of a new player, 0FFFFFFFh none
 dword_4DA1C0: dd 0
 dword_4DA1C4: dd 0
 dword_4DA1C8: dd 0
@@ -232622,7 +233090,7 @@ dword_4DB2EC: dd 1
 capsLockOn: dd 0
 ;	char keyStates[]
 keyStates: db 0 ;One byte per scan code (128), 1 while the key is down
-byte_4DB2F5: db 0
+escapeKeyState: db 0 ;Entry 1 of keyStates: 1 while the Escape key is down
 	dw 0
 	times 6 dd 0
 	db 0
@@ -232753,7 +233221,7 @@ dword_4DB670: dd 0
 dword_4DB674: dd 0
 dword_4DB678: dd 0
 dword_4DB67C: dd 0
-dword_4DB6A0: dd 0
+surfaceAndSocketLock: dd 0 ;Critical section held while a DirectDraw surface is locked or released and while TCP connections send or receive
 dword_4DB6A4: dd 20h
 freeCriticalSections: dd 0 ;List of unused critical sections, linked at +0, marked "FREE"
 	dd 0, 0
@@ -232793,8 +233261,8 @@ quarterSineTable: dd 0 ;sin in 16.16 for 0 to 90 degrees in 256 parts
 	dd 0FEC4h, 0FEEAh, 0FF0Eh, 0FF2Fh, 0FF4Eh, 0FF6Ah, 0FF84h
 	dd 0FF9Ch, 0FFB1h, 0FFC3h, 0FFD3h, 0FFE1h, 0FFECh, 0FFF4h
 	dd 0FFFBh, 0FFFEh, 10000h
-dword_4DBAB8: dd 0
-dword_4DBABC: dd 190h
+packetLogLevel: dd 0 ;Events up to this level (1 to 5) go to logPacket, nothing sets it
+connectionTimeout: dd 190h ;Updates without a valid packet after which a connection of the packet layer ends, a network game sets 3E8h
 dword_4DBAC0: dd 0
 dword_4DBAC4: dd 0
 	dd 0
@@ -232802,7 +233270,7 @@ dword_4DBACC: dd 1C2h
 dword_4DBAD0: dd 64h
 dword_4DBAD4: dd 0
 dword_4DBAD8: dd 0
-dword_4DBADC: dd 0
+networkServiceCount: dd 0 ;Entries in use in the lists networkServices and networkSessionDrivers
 dword_4DBAE0: dd 0
 packetLogLock: dd 0 ;Critical section for packetLog, nothing creates it
 packetLog: dd 0 ;Pointer to a ring of 40h byte records, 0: no log, nothing sets it
@@ -234074,10 +234542,10 @@ byte_4E551A: db ?
 dword_4E5528: dd ?
 	times 0F9h dd ?
 dword_4E5910: dd ?
-dword_4E5914: dd ?
+mainMenuTicks: dd ? ;Clock of the main menu in timer ticks, 0 again after each change of a value with left or right. After 0C80h without input the demo film starts
 	times 3 dd ?
 dword_4E5924: dd ?
-dword_4E5928: dd ?
+shownChoicePicture: dd ? ;Low word: track or car whose picture the menu shows, 270Fh none. High word: last key in the main menu
 dword_4E592C: dd ?
 dword_4E5930: dd ?
 word_4E5934: dw ?
@@ -234086,61 +234554,61 @@ word_4E5938: dw ?
 word_4E593A: dw ?
 word_4E593C: dw ?
 word_4E593E: dw ?
-dword_4E5940: dd ?
-dword_4E5944: dd ?
-byte_4E5948: db ?
+lobbyPlayers: dd ? ;Eight records of 20h bytes, one per player slot, with the last player settings message of each player
+lobbyPlayerSlot: dd ? ;+4 of the records at lobbyPlayers: the number of the slot once the settings of the player have arrived, 0 before
+lobbyPlayerReady: db ? ;+8 of the records at lobbyPlayers: 1 when the player is ready
 	times 5 db ?
 	dd ?
-byte_4E5952: db ?
-byte_4E5953: db ?
-byte_4E5954: db ?
-byte_4E5955: db ?
-byte_4E5956: db ?
-byte_4E5957: db ?
-byte_4E5958: db ?
-byte_4E5959: db ?
-byte_4E595A: db ?
-byte_4E595B: db ?
-byte_4E595C: db ?
+lobbyPlayerCar: db ? ;+12h of the records at lobbyPlayers: car
+lobbyPlayerTransmission: db ? ;+13h of the records at lobbyPlayers: 0 manual, 1 automatic
+lobbyPlayerCarColor: db ? ;+14h of the records at lobbyPlayers: color of the car
+lobbyPlayerDigitalSteering: db ? ;+15h of the records at lobbyPlayers: 1 = the steering moves gradually
+lobbyPlayerDigitalThrottle: db ? ;+16h of the records at lobbyPlayers: 1 = the accelerator moves at most 10h per step instead of 18h
+lobbyPlayerDigitalBrake: db ? ;+17h of the records at lobbyPlayers: 1 = the brake moves gradually
+lobbyPlayerFrontDownforce: db ? ;+18h of the records at lobbyPlayers: 0 stock, 1 medium, 2 high
+lobbyPlayerRearDownforce: db ? ;+19h of the records at lobbyPlayers: 0 stock, 1 medium, 2 high
+lobbyPlayerCarSteering: db ? ;+1Ah of the records at lobbyPlayers: 0 low, 1 stock, 2 high
+lobbyPlayerBrakeBias: db ? ;+1Bh of the records at lobbyPlayers: 0 front, 1 stock, 2 rear
+lobbyPlayerGearRatios: db ? ;+1Ch of the records at lobbyPlayers: 0 short, 1 stock, 2 tall
 	times 3 db ?
 	times 38h dd ?
-byte_4E5A40: db ?
+ownPlayerMessage: db ? ;Network message 2, 20h bytes, with the settings of the player at this computer: this byte is the number of the message, same layout as the records at lobbyPlayers
 	times 3 db ?
-dword_4E5A44: dd ?
-byte_4E5A48: db ?
-byte_4E5A49: times 3 db ?
+ownMessageSlot: dd ? ;Slot of the player in ownPlayerMessage
+ownMessageReady: db ? ;Ready mark in ownPlayerMessage
+ownMessageName: times 3 db ? ;Name of the player in ownPlayerMessage, 8 characters and 0
 	dd ?
 	times 2 db ?
-byte_4E5A52: db ?
-byte_4E5A53: db ?
-byte_4E5A54: db ?
-byte_4E5A55: db ?
-byte_4E5A56: db ?
-byte_4E5A57: db ?
-byte_4E5A58: db ?
-byte_4E5A59: db ?
-byte_4E5A5A: db ?
-byte_4E5A5B: db ?
-byte_4E5A5C: db ?
+ownMessageCar: db ? ;Car in ownPlayerMessage
+ownMessageTransmission: db ? ;Transmission in ownPlayerMessage: 0 manual, 1 automatic
+ownMessageCarColor: db ? ;Color of the car in ownPlayerMessage
+ownMessageDigitalSteering: db ? ;1 in ownPlayerMessage: the steering moves gradually
+ownMessageDigitalThrottle: db ? ;1 in ownPlayerMessage: the accelerator moves at most 10h per step instead of 18h
+ownMessageDigitalBrake: db ? ;1 in ownPlayerMessage: the brake moves gradually
+ownMessageFrontDownforce: db ? ;frontDownforceOne in ownPlayerMessage
+ownMessageRearDownforce: db ? ;rearDownforceOne in ownPlayerMessage
+ownMessageCarSteering: db ? ;carSteeringOne in ownPlayerMessage
+ownMessageBrakeBias: db ? ;brakeBiasOne in ownPlayerMessage
+ownMessageGearRatios: db ? ;gearRatiosOne in ownPlayerMessage
 	times 3 db ?
-byte_4E5A60: db ?
-byte_4E5A61: db ?
-byte_4E5A62: db ?
-byte_4E5A63: db ?
-byte_4E5A64: db ?
-byte_4E5A65: db ?
-byte_4E5A66: db ?
-byte_4E5A67: db ?
-byte_4E5A68: db ?
-byte_4E5A69: db ?
-word_4E5A6A: dw ?
-dword_4E5A6C: dd ?
-dword_4E5A70: times 2 dd ?
+raceSettingsMessage: db ? ;Network message 1, 0Ch bytes, as sent by the host or received from it: this byte is the number of the message, the race settings follow
+messageRaceType: db ? ;raceType in raceSettingsMessage
+messageDrivingStyle: db ? ;drivingStyle in raceSettingsMessage
+messageTrack: db ? ;selectedTrack in raceSettingsMessage
+messageCarClass: db ? ;networkCarClass in raceSettingsMessage
+messageLapCount: db ? ;Number of laps (2, 4 or 8) in raceSettingsMessage
+messageLapsChoice: db ? ;lapsChoice in raceSettingsMessage
+messageOpponentCar: db ? ;networkOpponentCar in raceSettingsMessage
+messageTraffic: db ? ;trafficChoice in raceSettingsMessage
+messageTrackMirrored: db ? ;trackMirroredSetting in raceSettingsMessage
+messageRandomSeed: dw ? ;Seed of the race (word at dword_512D9E+2) in raceSettingsMessage
+networkServiceIsDirectPlay: dd ? ;1: the chosen network service is one of DirectPlay, 0: the own TCP
+submenuSettingsBackup: times 2 dd ? ;The same as menuSettingsBackup for menus opened from such a menu
 	times 2 db ?
 byte_4E5A7A: db ?
 	db ?
 	times 0A8h dd ?
-dword_4E5D1C: times 2 dd ?
+menuSettingsBackup: times 2 dd ? ;Copy of the settings (2ACh bytes from dword_512D9E+2) from before a menu was opened from the first menu, to restore them when it is cancelled
 	times 2 db ?
 byte_4E5D26: db ?
 	db ?
@@ -234148,19 +234616,19 @@ byte_4E5D26: db ?
 loadedMenuArtName: db ? ;Name of the file in menuArt, so that it is not loaded twice
 	times 3 db ?
 	times 4 dd ?
-dword_4E5FDC: dd ?
-dword_4E5FE0: dd ?
+lastMenuKey: dd ? ;Key of the last call of handleMenuKey
+storedNetworkPlayerNumbers: dd ? ;Eight words by slot, copied from networkPlayerNumbers+2 during a tournament, to find players who leave
 	times 3 dd ?
-dword_4E5FF0: times 2 dd ?
-dword_4E5FF8: dd ?
-dword_4E5FFC: dd ?
+slideArtName: times 2 dd ? ;Name of the slide file that setSlideArtName makes, such as sldmac2. Its end reaches into the next variable
+showcaseCarCount: dd ? ;High word: number of cars in the showcase, 0Ch
+totalTimeRecordPlaces: dd ? ;12 dwords by car number: place from 1 that the race time got in the track records, written by saveTotalTimeRecords, 0 without a new record
 	times 0Ch dd ?
-;	struct WSAData dword_4E6030
-dword_4E6030: times 62h dd ?
-word_4E61B8: times 4 dd ?
+;	struct WSAData winsockData
+winsockData: times 62h dd ? ;WSAData filled by WSAStartup
+winsockMaxDatagram: times 4 dd ? ;Field iMaxUdpDg of the WSAData at winsockData: largest packet of Winsock, 0 = not stated, then 400h is used
 
-dword_4E61C0: times 8 dd ?
-dword_4E61E0: dd ?
+ownIpAddress: times 8 dd ? ;IP address of this computer as text, nothing reads it
+tcpListenerToStart: dd ? ;Listener that the new thread runTcpListener takes over
 	times 3 dd ?
 dword_4E732C: dd ?
 dword_4E7330: dd ?
@@ -234504,7 +234972,7 @@ flt_4EFD18: dd ?
 dword_4F15FC: times 32h dd ?
 dword_4F16C4: times 0C7h dd ?
 dword_4F19E0: dd ?
-dword_4F19E4: dd ?
+reciprocalGuesses: dd ? ;256 entries by the top 8 bits of the fraction of a float: minus the exponent bits of the float it gives the bits of a first guess of 1 / x
 	times 0FFh dd ?
 dword_4F1DE4: dd ?
 dword_4F1DE8: dd ?
@@ -234514,12 +234982,12 @@ dword_4F1DF4: dd ?
 dword_4F1DF8: dd ?
 dword_4F1DFC: dd ?
 dword_4F1E00: dd ?
-dword_4F1E04: dd ?
-dword_4F1E08: dd ?
-dword_4F1E0C: dd ?
-dword_4F1E10: dd ?
-dword_4F1E14: dd ?
-dword_4F1E18: dd ?
+outsideDepthLimit: dd ? ;Float: a vertex with a larger or negative 1 / depth is outside of the view (flag 10h)
+outsideLeftLimit: dd ? ;Float: a vertex with a smaller x on the screen is outside of the view (flag 1)
+outsideBottomLimit: dd ? ;Float: a vertex with a larger y on the screen is outside of the view (flag 4)
+outsideTopLimit: dd ? ;Float: a vertex with a smaller y on the screen is outside of the view (flag 8)
+reciprocalGuess: dd ? ;First guess of 1 / x as a float, improved in two steps after it
+outsideRightLimit: dd ? ;Float: a vertex with a larger x on the screen is outside of the view (flag 2)
 dword_4F1E1C: times 5 dd ?
 dword_4F1E30: dd ?
 	times 2 dd ?
@@ -234545,16 +235013,16 @@ snowSprayTextures: times 15h dd ? ;3 frames (sn00-sn02), white bits that wheels 
 brownSprayTextures: times 15h dd ? ;3 frames (ga00-ga02), brown bits that wheels throw up
 dword_4F2224: dd ?
 greySprayTextures: times 15h dd ? ;3 frames (gr00-gr02), grey-brown bits that wheels throw up
-dword_4F227C: dd ?
-dword_4F2280: dd ?
+particleTextureArchive: dd ? ;Address of sfxtext.fsh, for the smoke and dirt textures
+sprayTextureArchive: dd ? ;Address of sfxtext.fsh, for the spray and spark textures
 byte_4F2284: db ?
 byte_4F2285: db ?
 	times 0Ah db ?
 pictureHeaders: times 375Ch dd ? ;Ring of 3000 copies of picture headers, 14h bytes each
 dword_500000: times 33Bh dd ?
 dword_500CEC: dd ?
-dword_500CF0: dd ?
-dword_500CF4: dd ?
+roadMarkingTextures: dd ? ;Addresses of the 8 texture records lin0 to lin7, the other 7 follow
+secondRoadMarkingTexture: dd ? ;Second entry of roadMarkingTextures (lin1), for far road markings of a kind above 4
 	times 6 dd ?
 skidMarkTextures: dd ? ;Four pointers, textures skd0 to skd3
 dword_500D14: dd ?
@@ -234572,7 +235040,7 @@ dword_500E44: times 7 dd ?
 dword_500E60: times 7 dd ?
 dword_500E7C: times 7 dd ?
 dword_500E98: times 2Ah dd ?
-dword_500F40: dd ?
+shadowTexture: dd ? ;Address of the texture record of the picture shad: shadow of a car, also for car polygons without a texture of their own
 	times 4 dd ?
 dword_500F54: dd ?
 	dd ?
@@ -234644,154 +235112,154 @@ carAheadLanePlus1: dd ? ;Next car ahead in the lane with the number one higher t
 dword_50A95C: dd ?
 dword_50A960: dd ?
 dword_50A964: dd ?
-dword_50A968: dd ?
-dword_50A96C: dd ?
-dword_50A970: dd ?
-dword_50A974: dd ?
-dword_50A978: dd ?
-dword_50A97C: dd ?
+followSpeedMinus1: dd ? ;Speed along the track to keep in the lane one lower: that of the car ahead plus 5 m/s for each track point of distance less 2, or the target speed without a car
+followSpeedOwn: dd ? ;The same as followSpeedMinus1 for the lane the car is in
+followSpeedPlus1: dd ? ;The same as followSpeedMinus1 for the lane one higher
+strictFollowSpeedMinus1: dd ? ;Like followSpeedMinus1 with 1.72 m/s for each track point of distance, only used for the lane scores
+strictFollowSpeedOwn: dd ? ;The same as strictFollowSpeedMinus1 for the lane the car is in
+strictFollowSpeedPlus1: dd ? ;The same as strictFollowSpeedMinus1 for the lane one higher
 laneScoreMinus1: dd ? ;Sum of laneScores for the lane with the number one lower
 laneScoreOwn: dd ? ;Sum of laneScores for the lane the car is in
 laneScorePlus1: dd ? ;Sum of laneScores for the lane with the number one higher
 coveredLanes: dd ? ;For each car number the lanes the car covers, bit 0 is lane 0
 	times 0Fh dd ?
 chosenLane: dd ? ;Lane picked for the car being handled, 0 to 13
-dword_50A9D0: dd ?
-dword_50A9D4: dd ?
-opponentPersonalities: dd ? ;For each car number a pointer to its driver record of 0E4h bytes from sprsonal.dat, only set for opponents
+bendAhead: dd ? ;Turn of the road from the track point of the last measured opponent to the next one in its direction, signed, 400h is a full turn, 0 after another car
+closedLaneSide: dd ? ;Side on which a lane is closed for the car being handled: -1 the lane one lower, 1 the one higher, 0 none or only its own. Moves the steer target away by half a car
+opponentPersonalities: dd ? ;For each car number a pointer to its driver record of 0E4h bytes from prsonal.dat, only set for opponents
 	times 0Eh dd ?
 dword_50AA14: dd ?
-dword_50AA18: dd ?
+laneWidthReciprocals: dd ? ;16.16, 1 / width in metres of a lane of 0 to 79 quarter metres, the first is 0
 	times 4Fh dd ?
-dword_50AB58: dd ?
-dword_50AB5C: dd ?
-dword_50AB60: dd ?
-dword_50AB64: dd ?
+opponentLeadSpeed: dd ? ;Read from trafcfg.dat: m/s in 16.16 by which the target speed of an opponent is first set above the speed of the leading player, always overwritten
+unusedTrafficDensity: dd ? ;Read from trafcfg.dat, nothing uses it
+unusedTrafficCount: dd ? ;Number of traffic cars from trafcfg.dat, nothing uses it
+trafficSpeedFactors: dd ? ;Four speed factors in 16.16 from trafcfg.dat, a traffic car gets one at random each time it is put on the track
 	times 3 dd ?
-dword_50AB74: dd ?
-dword_50AB78: dd ?
-dword_50AB7C: dd ?
-dword_50AB80: dd ?
-dword_50AB84: dd ?
+trafficBaseSpeed: dd ? ;Base speed of traffic in m/s, 16.16. Half of it plus half the speed of the leading player is the speed of traffic, before its limits
+trafficLaneOffsets: dd ? ;Four sideways offsets in the lane in metres, 16.16, from trafcfg.dat, traffic gets one at random
+trafficLaneOffsetTwo: dd ? ;Second of trafficLaneOffsets
+trafficLaneOffsetThree: dd ? ;Third of trafficLaneOffsets
+trafficLaneOffsetFour: dd ? ;Fourth of trafficLaneOffsets
 laneScores: dd ? ;18 rows, one for each reason, of three numbers: lane one lower, own lane, lane one higher. 16.16, the highest sum wins
 	times 2 dd ?
-dword_50AB94: dd ?
+targetSpeedLaneScores: dd ? ;Second row of laneScores: target speed above followSpeedMinus1 and the two after it, times -0.5
 	times 2 dd ?
-dword_50ABA0: dd ?
+strictSpeedLaneScores: dd ? ;Third row of laneScores: speed above strictFollowSpeedMinus1 and the two after it, times -0.5
 	times 2 dd ?
-dword_50ABAC: dd ?
+strictTargetLaneScores: dd ? ;Fourth row of laneScores: target speed above strictFollowSpeedMinus1 and the two after it, times -0.1
 	times 2 dd ?
-dword_50ABB8: dd ?
-dword_50ABBC: dd ?
-dword_50ABC0: dd ?
+endingLaneScoreMinus1: dd ? ;Row 5 of laneScores, lane one lower: -40 when the number of lanes ahead no longer reaches it
+endingLaneScoreOwn: dd ? ;Row 5 of laneScores, own lane: -40 when the number of lanes ahead no longer reaches it
+endingLaneScorePlus1: dd ? ;Row 5 of laneScores, lane one higher: -40 when the number of lanes ahead no longer reaches it
 	times 2 db ?
-word_50ABC6: dw ?
+finishedScoreMinus1Whole: dw ? ;Row 6 of laneScores, lane one lower, whole part: 150 leads a car that has finished off the road
 	times 2 db ?
-word_50ABCA: dw ?
+finishedScoreOwnWhole: dw ? ;Row 6 of laneScores, own lane, whole part: 150 keeps a car that has finished beside the road
 	times 2 db ?
-word_50ABCE: dw ?
-dword_50ABD0: dd ?
-dword_50ABD4: dd ?
-dword_50ABD8: dd ?
-dword_50ABDC: dd ?
-dword_50ABE0: dd ?
-dword_50ABE4: dd ?
-dword_50ABE8: dd ?
-dword_50ABEC: dd ?
-dword_50ABF0: dd ?
-dword_50ABF4: dd ?
-dword_50ABF8: dd ?
+finishedScorePlus1Whole: dw ? ;Row 6 of laneScores, lane one higher, whole part: 150 leads a car that has finished off the road
+closedAheadScoreMinus1: dd ? ;Row 7 of laneScores, lane one lower: -40 when it is closed on a track point ahead
+closedAheadScoreOwn: dd ? ;Row 7 of laneScores, own lane: -40 when it is closed on a track point ahead
+closedAheadScorePlus1: dd ? ;Row 7 of laneScores, lane one higher: -40 when it is closed on a track point ahead
+looseObjectScoreMinus1: dd ? ;Row 8 of laneScores, lane one lower: negative for loose objects ahead
+looseObjectScoreOwn: dd ? ;Row 8 of laneScores, own lane: negative for loose objects ahead
+looseObjectScorePlus1: dd ? ;Row 8 of laneScores, lane one higher: negative for loose objects ahead
+closedHereScoreMinus1: dd ? ;Row 9 of laneScores, lane one lower: -10 when it is closed at the track point of the car
+closedHereScoreOwn: dd ? ;Row 9 of laneScores, own lane: -10 when it is closed at the track point of the car
+closedHereScorePlus1: dd ? ;Row 9 of laneScores, lane one higher: -10 when it is closed at the track point of the car
+wrongSideLowScoreMinus1: dd ? ;Row 10 of laneScores, lane one lower: -3 when the lanes 0 to 6 are for the other direction
+wrongSideLowScoreOwn: dd ? ;Row 10 of laneScores, own lane: -3 when the lanes 0 to 6 are for the other direction
 	times 2 dd ?
-dword_50AC04: dd ?
-dword_50AC08: dd ?
-dword_50AC0C: dd ?
-dword_50AC10: dd ?
-dword_50AC14: dd ?
-dword_50AC18: dd ?
+wrongSideHighScoreOwn: dd ? ;Row 11 of laneScores, own lane: -3 when the lanes 7 to 13 are for the other direction
+wrongSideHighScorePlus1: dd ? ;Row 11 of laneScores, lane one higher: -3 when the lanes 7 to 13 are for the other direction
+besideRoadScoreMinus1: dd ? ;Row 12 of laneScores, lane one lower: negative when it is beside the road
+besideRoadScoreOwn: dd ? ;Row 12 of laneScores, own lane: negative when it is beside the road
+besideRoadScorePlus1: dd ? ;Row 12 of laneScores, lane one higher: negative when it is beside the road
+carBesideScoreMinus1: dd ? ;Row 13 of laneScores, lane one lower: -5 for each car there beside the opponent
 	dd ?
-dword_50AC20: dd ?
-byte_50AC24: times 2 db ?
-word_50AC26: dw ?
-byte_50AC28: times 2 db ?
-word_50AC2A: dw ?
-byte_50AC2C: times 2 db ?
-word_50AC2E: dw ?
+carBesideScorePlus1: dd ? ;Row 13 of laneScores, lane one higher: -5 for each car there beside the opponent
+freeLaneScoreMinus1: times 2 db ? ;Row 14 of laneScores, lane one lower: 5 when the lane is free near the opponent, 16.16
+freeLaneScoreMinus1Whole: dw ? ;Whole part of freeLaneScoreMinus1
+freeLaneScoreOwn: times 2 db ? ;Row 14 of laneScores, own lane: 5 when the lane is free near the opponent, 16.16
+freeLaneScoreOwnWhole: dw ? ;Whole part of freeLaneScoreOwn
+freeLaneScorePlus1: times 2 db ? ;Row 14 of laneScores, lane one higher: 5 when the lane is free near the opponent, 16.16
+freeLaneScorePlus1Whole: dw ? ;Whole part of freeLaneScorePlus1
 	times 2 db ?
-word_50AC32: dw ?
+advisedLaneScoreMinus1Whole: dw ? ;Row 15 of laneScores, lane one lower, whole part: 2 when the advised lane is lower
 	times 2 db ?
-word_50AC36: dw ?
+advisedLaneScoreOwnWhole: dw ? ;Row 15 of laneScores, own lane, whole part: 2 when it is the advised lane
 	times 2 db ?
-word_50AC3A: dw ?
-dword_50AC3C: dd ?
-dword_50AC40: dd ?
-dword_50AC44: dd ?
-dword_50AC48: dd ?
+advisedLaneScorePlus1Whole: dw ? ;Row 15 of laneScores, lane one higher, whole part: 2 when the advised lane is higher
+blockingScoreMinus1: dd ? ;Row 16 of laneScores, lane one lower: 4.5 for each player to block in a lower lane
+blockingScoreOwn: dd ? ;Row 16 of laneScores, own lane: 4.5 for each player to block in it
+blockingScorePlus1: dd ? ;Row 16 of laneScores, lane one higher: 4.5 for each player to block in a higher lane
+drivingSideScoreMinus1: dd ? ;Row 17 of laneScores, lane one lower: 1 towards the side to drive on, -1 away from it
 	dd ?
-dword_50AC50: dd ?
+drivingSideScorePlus1: dd ? ;Row 17 of laneScores, lane one higher: 1 towards the side to drive on, -1 away from it
 	dd ?
-dword_50AC58: dd ?
+oncomingCarScores: dd ? ;Row 18 of laneScores, this label is the own lane, the lane one lower is 4 bytes before it. For a car that drives against the race when the car ahead in its lane drives faster than 10 m/s towards higher track points: -30 for the next lane in the direction of trafficDrivingSide
 	dd ?
 laneUpdateSeconds: dd ? ;laneUpdateInterval in seconds, 16.16, nothing reads it
 trafficCarLimit: dd ? ;Highest number of traffic cars on the track at the same time, by track
 trafficLongestWait: dd ? ;Upper end of the random wait before a traffic or police car may come back on the track, in 1/32 s, by track
 laneUpdateInterval: dd ? ;Time between two lane choices of the car being handled, in 1/32 s, by its distance to the players
 laneUpdateRate: dd ? ;Lane choices per second for the car being handled, nothing reads it
-dword_50AC74: dd ?
+speedGlueReciprocal: dd ? ;16.16, 1 / speedGlueStrength, used for factors below 1.0
 trafficOneWay: dd ? ;Not 0: no traffic drives against the race, by track
-dword_50AC7C: dd ?
-dword_50AC80: dd ?
+accelerationGlueReciprocal: dd ? ;16.16, 1 / accelerationGlueStrength, used for factors below 1.0
+speedGlueStrength: dd ? ;16.16, multiplies the speed factor of opponents more than 30 track points from the leading player when it is 1.0 or more. Product of factors from trafcfg.dat for the kind of race
 leadingPlayerCarNumber: dd ? ;Car number (+1E8h) of leadingPlayerCar, nothing uses it
-dword_50AC88: dd ?
+accelerationGlueStrength: dd ? ;16.16, multiplies the acceleration factor of opponents when it is 1.0 or more. Product of factors from trafcfg.dat for the kind of race
 hiddenTrafficCount: dd ? ;Traffic and police cars that are off the track at the moment
 leadingPlayerCar: dd ? ;Car of the player farthest ahead in the race
-dword_50AC94: dd ?
-dword_50AC98: dd ?
-dword_50AC9C: dd ?
-dword_50ACA0: dd ?
-dword_50ACA4: dd ?
-dword_50ACA8: dd ?
-dword_50ACAC: dd ?
-dword_50ACB0: dd ?
-dword_50ACB4: dd ?
+trafficDrivingSide: dd ? ;Side of the road for cars that drive along the track points: 1 lanes 7 and up (along the side direction), -1 lanes 6 and down, by track
+sidewaysSpeedLookAhead: dd ? ;Nearby computer cars: track points ahead of the car at which the side direction for its sideways speed (+538h) is taken. Half of it before a bend when the car is on the inner side of its steer target, 0 for traffic slower than 20 m/s
+steerPointsAheadMin: dd ? ;Computer cars: least number of track points between the car and the point it steers to
+steerPointsAheadMax: dd ? ;Computer cars: greatest number of track points between the car and the point it steers to
+steerPointsAheadPerSpeed: dd ? ;Computer cars: a quarter of it is the number of track points to the point to steer to for each m/s of speed, 16.16
+skidSidewaysSpeed: dd ? ;Nearby computer cars in control: sideways speed in m/s, 16.16, above which the rest counts as slip of the tyres (+324h, +328h)
+controlledSidewaysSpeedFactor: dd ? ;Computer car in control, 16.16: wanted sideways speed for each metre beside the steer target
+controlledSidewaysSpeedLimit: dd ? ;Computer car in control: highest wanted sideways speed, m/s in 16.16
+controlledSidewaysAccelerationFactor: dd ? ;Computer car in control, 16.16: sideways acceleration for each m/s between the sideways speed and the wanted one
 	dd ?
-dword_50ACBC: dd ?
-dword_50ACC0: dd ?
-dword_50ACC4: dd ?
+controlledTurnFactor: dd ? ;Computer car in control, 16.16: wanted turning speed for the angle to the direction it steers to, full turn = 2.0
+controlledTurnLimit: dd ? ;Computer car in control, 16.16: highest wanted turning speed
+controlledTurnAccelerationFactor: dd ? ;Computer car in control, 16.16: turning acceleration for the difference between the turning speed and the wanted one
 	dd ?
-dword_50ACCC: dd ?
-dword_50ACD0: dd ?
-dword_50ACD4: dd ?
-dword_50ACD8: dd ?
-dword_50ACDC: dd ?
-dword_50ACE0: dd ?
+controlledLowSpeed: dd ? ;Computer car in control: speed along the track in m/s, 16.16, below which the wanted sideways and turning speed are limited by the speed
+controlledLowSpeedSidewaysFactor: dd ? ;Computer car in control below controlledLowSpeed, 16.16: highest wanted sideways speed for each m/s of speed
+controlledLowSpeedTurnFactor: dd ? ;Computer car in control below controlledLowSpeed, 16.16: highest wanted turning speed for each m/s of speed
+unusedUncontrolledSidewaysFactor: dd ? ;First of the 11 numbers for a computer car out of control, belongs to controlledSidewaysSpeedFactor, nothing uses it
+uncontrolledSidewaysSpeedLimit: dd ? ;Computer car out of control: highest wanted sideways speed, m/s in 16.16
+uncontrolledSidewaysAccelerationFactor: dd ? ;Computer car out of control, 16.16: sideways acceleration for each m/s between the sideways speed of the car and the wanted one
 	dd ?
-dword_50ACE8: dd ?
-dword_50ACEC: dd ?
-dword_50ACF0: dd ?
+uncontrolledTurnFactor: dd ? ;Computer car out of control, 16.16: wanted turning speed for the angle to the direction it steers to, full turn = 2.0
+uncontrolledTurnLimit: dd ? ;Computer car out of control, 16.16: highest wanted turning speed
+uncontrolledTurnAccelerationFactor: dd ? ;Computer car out of control, 16.16: turning acceleration for the difference between the turning speed and the wanted one
 	dd ?
-dword_50ACF8: dd ?
-dword_50ACFC: dd ?
-dword_50AD00: dd ?
-dword_50AD04: dd ?
+uncontrolledLowSpeed: dd ? ;Computer car out of control: speed along the track in m/s, 16.16, below which the wanted sideways and turning speed are limited by the speed. 3 m/s below it a car counts as out of control
+uncontrolledLowSpeedSidewaysFactor: dd ? ;Computer car out of control below uncontrolledLowSpeed, 16.16: highest wanted sideways speed for each m/s of speed
+uncontrolledLowSpeedTurnFactor: dd ? ;Computer car out of control below uncontrolledLowSpeed, 16.16: highest wanted turning speed for each m/s of speed
+personalityHandicapsOn: dd ? ;0 in a knockout, otherwise 1: personalitySpeedHandicaps lowers the speed of opponents
 driveUpdateRate: dd ? ;Updates per second of the routine that drives the computer car being handled (its +37Ch), nothing reads it
 driveUpdateInterval: dd ? ;Time between two updates of the routine that drives the computer car being handled (its +37Ch), in 1/32 s, by its distance to the players
 computerCarUpdateSeconds: dd ? ;Time between two updates of the computer's car being moved, in seconds, 16.16, longer for some cars than the step of 1/32
-dword_50AD14: dd ?
-dword_50AD18: dd ?
-dword_50AD1C: dd ?
-dword_50AD20: dd ?
-dword_50AD24: dd ?
-dword_50AD28: dd ?
-dword_50AD2C: dd ?
-dword_50AD30: dd ?
+advisedFilesArcade: dd ? ;Which advised speeds and lanes are loaded: 0 simulation, 1 arcade
+trackTrafficLimit: dd ? ;Traffic settings, 1Ch bytes for each trackFileNumber: the value for trafficCarLimit
+trackTrafficLongestWait: dd ? ;Second field of the traffic settings: the value for trafficLongestWait
+trackTrafficOneWay: dd ? ;Third field of the traffic settings: the value for trafficOneWay
+trackTrafficSide: dd ? ;Fourth field of the traffic settings: side of the road for traffic that drives towards higher track points, 1 along the side direction of the track points, -1 (track 2) against it. Traffic the other way uses the other side
+trackSimulationSpeedFactor: dd ? ;Fifth field of the traffic settings: speed factor of opponents in simulation once they have driven trackSpeedFactorStart track points, 16.16
+trackArcadeSpeedFactor: dd ? ;Sixth field of the traffic settings: speed factor of opponents when arcadeDriving is on, once they have driven trackSpeedFactorStart track points, 16.16
+trackSpeedFactorStart: dd ? ;Seventh field of the traffic settings: track points an opponent must have driven (+6) before the speed factor is used, 190h for all tracks
 	times 7 dd ?
-dword_50AD50: times 7 dd ?
-dword_50AD6C: times 7 dd ?
-dword_50AD88: times 7 dd ?
-dword_50ADA4: times 7 dd ?
-dword_50ADC0: times 7 dd ?
-dword_50ADDC: times 7 dd ?
-dword_50ADF8: dd ?
+trafficSettingsTrack2: times 7 dd ? ;Traffic settings of track file 2
+trafficSettingsTrack3: times 7 dd ? ;Traffic settings of track file 3
+trafficSettingsTrack4: times 7 dd ? ;Traffic settings of track file 4
+trafficSettingsTrack5: times 7 dd ? ;Traffic settings of track file 5
+trafficSettingsTrack6: times 7 dd ? ;Traffic settings of track file 6
+trafficSettingsTrack7: times 7 dd ? ;Traffic settings of track file 7
+trafficSettingsTrack8: dd ? ;Traffic settings of track file 8, 7 numbers that go on in the next labels
 dword_50ADFC: dd ?
 dword_50AE00: dd ?
 dword_50AE04: dd ?
@@ -234814,16 +235282,16 @@ honkLength: dd ? ;Steps the horn sounds each time
 honkTimer: dd ? ;Counts down while the horn sounds, and up from a negative value in the pause between honks
 soundChannels: dd ? ;Sounds on the 24 channels, 8 bytes each: +0 handle, +4 number in the bank, -1 = empty. 0 to 3 engines of the players, 4 and 5 engines of other cars, 0Ah and 0Bh speed noise, 0Ch and 0Dh horns of the players, 10h and 11h contacts of other cars, 12h and 17h surroundings, 13h horn of another car, 14h impacts
 soundChannelNumbers: dd ? ;Second field of soundChannels: number of the sound in its bank
-dword_50B23C: dd ?
+loadedEngineSound2: dd ? ;Channel 1: handle of the sound of the engine under load of player 2 in split screen
 dword_50B240: dd ?
-dword_50B244: dd ?
+idleEngineSound1: dd ? ;Channel 2: handle of the sound of the engine without load of the player, player 1 in split screen
 dword_50B248: dd ?
-dword_50B24C: dd ?
+idleEngineSound2: dd ? ;Channel 3: handle of the sound of the engine without load of player 2 in split screen
 dword_50B250: dd ?
 	times 0Ch dd ?
-dword_50B284: dd ?
+speedNoiseSound1: dd ? ;Channel 0Ah: handle of the speed noise of the player, player 1 in split screen
 dword_50B288: dd ?
-dword_50B28C: dd ?
+speedNoiseSound2: dd ? ;Channel 0Bh: handle of the speed noise of player 2 in split screen
 dword_50B290: dd ?
 	times 18h dd ?
 ambienceVolumes: dd ? ;Volume and also pitch of the sound of the surroundings, one per player. Moves by 1 towards ambienceTargetVolumes
@@ -234849,7 +235317,7 @@ byte_50B383: db ?
 lastLapSpeechWaiting: db ? ;One byte per player: the last lap is announced after the best lap message that still plays
 	times 3 db ?
 	dd ?
-byte_50B38C: db ?
+trackSectionOfPlayer: db ? ;Number of the section of the track each player is in (byte +3 of the polygon row of the car), chooses music and some sounds of the surroundings. A byte for each player
 	times 3 db ?
 	dd ?
 bestLapSpeechHandles: dd ? ;Sound handle of the spoken message about a best lap or record, one per player
@@ -234886,12 +235354,12 @@ winnerSpeechBank2: dd ? ;Record 7 of gameSoundBanks: speech when player 2 wins i
 	times 2 dd ?
 rainSoundBank: dd ?
 	times 2 dd ?
-dword_50B47C: dd ?
-byte_50B480: db ?
+scaledSoundVolume: dd ? ;Volume just multiplied by soundEffectsVolume, only for use within a calculation
+randomNumberIndex: db ? ;Index of the next number in randomNumbers, goes round at 100h
 	times 3 db ?
 dword_50B484: dd ?
 	times 0Ah dd ?
-dword_50B4B0: dd ?
+trackObjectModels: dd ? ;Addresses of the models that drawTrackObjects is drawing with, filled for every call
 	times 79h dd ?
 dword_50B698: dd ?
 	dd ?
@@ -234913,20 +235381,20 @@ dword_50DEE0: dd ?
 dword_50DF50: times 9 dd ?
 dword_50DF74: times 9 dd ?
 dword_50DF98: dd ?
-dword_50DF9C: dd ?
-dword_50DFA0: times 4 dd ?
-dword_50DFB0: dd ?
+trackViewCount: dd ? ;Number of track views made, the number of the next one
+trackViews: times 4 dd ? ;4 track views of 0C0h bytes: player 1, then the mirror or in split screen player 2. First field: mark for the chunks it wants, 10h or 20h, -1 = unused
+firstViewTrackPoint: dd ? ;Track point of the camera of the first track view (+10h)
 	times 25h dd ?
-dword_50E048: dd ?
-dword_50E04C: dd ?
-dword_50E050: dd ?
+chunkViewDistance: dd ? ;First track view (+0A8h): view distance of chunks, 16.16
+fullDetailDistance: dd ? ;First track view (+0ACh): up to this distance chunks have full detail, 16.16
+middleDetailDistance: dd ? ;First track view (+0B0h): up to this distance chunks have middle detail, 16.16
 	times 2Dh dd ?
-dword_50E108: dd ?
-dword_50E10C: dd ?
-dword_50E110: dd ?
+chunkViewDistance2: dd ? ;As chunkViewDistance, for the second track view
+fullDetailDistance2: dd ? ;As fullDetailDistance, for the second track view
+middleDetailDistance2: dd ? ;As middleDetailDistance, for the second track view
 	times 63h dd ?
-dword_50E2A0: times 640h dd ?
-dword_50FBA0: times 63Fh dd ?
+trackTextureTable: times 640h dd ? ;First track view: for each texture number of a track polygon the address of its texture definition and of its texture record, 800 entries of 8 bytes
+trackTextureTable2: times 63Fh dd ? ;As trackTextureTable, for the second track view
 	db ?
 byte_51149D: db ?
 byte_51149E: db ?
@@ -234935,37 +235403,37 @@ knockedObjects: db ? ;3 bytes for each of 256 objects of the track that can be k
 	times 3 db ?
 	times 0BFh dd ?
 dword_5117A0: dd ?
-dword_5117A4: dd ?
-dword_5117A8: dd ?
+trackCollectionData: dd ? ;Address of the loaded .col file behind its head
+disFileData: dd ? ;Address of the loaded .dis file, or of memory made in its place when there is none. Nothing uses its contents
 currentTrackView: dd ? ;Track record of the camera being handled: +88h chunk, +8Ch its index in trackChunks
 loadedTrackFile: dd ? ;trackFileNumber at the time the track was loaded
 loadingChunkData: dd ? ;Data of loadingChunk, 0 = none
 loadingChunk: dd ? ;Chunk read but not yet set up, -1 = none
-dword_5117BC: dd ?
-dword_5117C0: dd ?
+trackSortDepthOffset: dd ? ;Offset given to sortPolygonsByDepth for one of the lists of track polygons, 16.16: -16 m on track 3 while the camera is in chunks 33h to 63h, -12 m on track 2, otherwise 0
+trackIsLoaded: dd ? ;1234h from the loading of a track until it is freed, otherwise 0
 cameraTrackPoint: dd ? ;Index into trackPoints of the place where the camera of the view is
-dword_5117C8: dd ?
-dword_5117CC: dd ?
-dword_5117D0: dd ?
-dword_5117D4: dd ?
-dword_5117D8: times 2 dd ?
-dword_5117E0: dd ?
-dword_5117E4: dd ?
-dword_5117E8: dd ?
-dword_5117EC: dd ?
-dword_5117F0: dd ?
+wholeTrackObjects: dd ? ;Address of the places of the objects that belong to the whole track (part 7 of the .col file), 0 = none
+addPolygonsRoutine: dd ? ;Routine that adds the polygons of a model, from chunkDetailLevels
+trackPicturesLoaded: dd ? ;1 when loadTrackPictures found its file, never used for a decision
+wholeTrackModels: dd ? ;Address of the models for wholeTrackObjects (part 8 of the .col file), 0 = none
+trackTextureStore: times 2 dd ? ;Store of the textures of the track: +8 picture file, +0Ch number of pictures, +10h texture records, +14h next free record, +18h records filled from pictures
+trackPictureFile: dd ? ;Third field of trackTextureStore: address of the loaded picture file, 0 after the textures are made
+trackPictureCount: dd ? ;Number of pictures in trackPictureFile
+trackTextures: dd ? ;Address of the texture records of the track, 1Ch bytes each, the first 8 are the pictures of the horizon
+nextTrackTexture: dd ? ;Number of the next free record in trackTextures, for turned copies
+firstTextureCopy: dd ? ;Number of the first record in trackTextures behind the ones made from pictures
 	times 2 dd ?
-dword_5117FC: dd ?
-dword_511800: dd ?
-dword_511804: dd ?
+currentTextureTable: dd ? ;Texture table of the current track view
+trackTextureCount: dd ? ;Number of texture definitions of the track
+openTrackFile: dd ? ;Handle of the open chunk file of the track, smain.trk
 lastChunk: dd ? ;Number of the last chunk of the track
 trackChunks: dd ? ;State of the track chunks: one flag byte each at +320h (2 = wanted, 4 = loaded), 300 records of 118h bytes at +450h, chunks to draw after them
-dword_511810: times 10h dd ?
-dword_511850: times 10h dd ?
-dword_511890: dd ?
-dword_511894: dd ?
-dword_511898: dd ?
-dword_51189C: dd ?
+trackFileNameBuffer: times 10h dd ? ;Result of makeTrackFileName, 40h bytes
+trackDataFileNameBuffer: times 10h dd ? ;Result of makeTrackDataFileName, 40h bytes
+tracksideCameraSpacing: dd ? ;Distance between two places for trackside cameras, in track points, always 1Eh
+tracksideCameraHeight: dd ? ;Height of the trackside cameras above the road, in metres, always 3
+trackPointBlock: dd ? ;Only written: address of the block of the track file with the track points, trackPoints is 8 bytes further
+trackPointsCopy: dd ? ;Only written: the same as trackPoints
 trackPointCount: dd ? ;Number of track points in one lap, the unit of the track position of a car (+14h)
 trackPoints: dd ? ;24h bytes for each track point: position at +0, kinds of the limits at the two sides of the track at +1Eh, 4 bits each
 	dd ?
@@ -234986,12 +235454,12 @@ nextCameraMode: db ? ;Mode that follows each of the 13 camera modes
 	times 2 db ?
 	times 2 dd ?
 dword_5118E4: dd ?
-dword_5118E8: dd ?
+modelTextureFiles: dd ? ;Address of the loaded texture file for each car model, 0 when not loaded, 38h entries
 	times 37h dd ?
 carPalettes: dd ? ;Numbers of the palettes of the cars, three colour variants for each car
 	times 2Eh dd ?
 dword_511A84: dd ?
-dword_511A88: dd ?
+carsByProgress: dd ? ;Pointers to all cars, sorted by the track points driven (+6) with the leader first. sortCarsByTrackAndProgress leaves the last entry out of the sorting
 dword_511A8C: dd ?
 dword_511A90: dd ?
 	times 0Ch dd ?
@@ -235005,7 +235473,7 @@ dword_511B08: dd ?
 dword_511B44: dd ?
 allCars: dd ? ;Pointers to every car: racers, traffic and police
 	times 0Fh dd ?
-dword_511B88: dd ?
+carTextureFiles: dd ? ;Address of the loaded texture file for each car, by the number of the car
 	times 0Fh dd ?
 computerCars: dd ? ;Pointers to all cars driven by the computer: opponents, traffic and cars with flag 20h. Filled but never read
 	times 0Fh dd ?
@@ -235064,58 +235532,58 @@ tick32Hz: dd ?
 forceFeedbackTicks: dd ? ;Counts 128 times per second, only used for the force feedback
 collisionCars: dd ? ;Cars moved so far in this physics step, each tested against the earlier ones
 	times 13h dd ?
-dword_511EB4: dd ?
-dword_511EB8: dd ?
-dword_511EBC: dd ?
-dword_511EC0: dd ?
-dword_511EC4: dd ?
-dword_511EC8: dd ?
-dword_511ECC: dd ?
-dword_511ED0: dd ?
-dword_511ED4: dd ?
-dword_511ED8: dd ?
-dword_511EDC: dd ?
-dword_511EE0: dd ?
-dword_511EE4: dd ?
-dword_511EE8: dd ?
-dword_511EEC: dd ?
-dword_511EF0: dd ?
-dword_511EF4: dd ?
-dword_511EF8: dd ?
-dword_511EFC: dd ?
-dword_511F00: dd ?
-dword_511F04: dd ?
-dword_511F08: dd ?
-dword_511F0C: dd ?
-dword_511F10: dd ?
-dword_511F14: dd ?
-dword_511F18: dd ?
-dword_511F1C: dd ?
-dword_511F20: dd ?
-dword_511F24: dd ?
-dword_511F28: dd ?
-dword_511F2C: dd ?
-dword_511F30: dd ?
-dword_511F34: dd ?
-dword_511F38: dd ?
-dword_511F3C: dd ?
-dword_511F40: dd ?
-dword_511F44: dd ?
-dword_511F48: dd ?
-dword_511F4C: dd ?
-dword_511F50: dd ?
-dword_511F54: dd ?
+carDistanceFirstSide: dd ? ;Collision of two cars: the way from the centre of the first car to that of the second, measured along the sideways axis of the first car, 16.16
+carDistanceFirstUp: dd ? ;Collision of two cars: the way from the centre of the first car to that of the second, measured along the up axis of the first car, 16.16
+carDistanceFirstForward: dd ? ;Collision of two cars: the way from the centre of the first car to that of the second, measured along the forward axis of the first car, 16.16
+carDistanceSecondSide: dd ? ;Collision of two cars: the way from the centre of the first car to that of the second, measured along the sideways axis of the second car, 16.16
+carDistanceSecondUp: dd ? ;Collision of two cars: the way from the centre of the first car to that of the second, measured along the up axis of the second car, 16.16
+carDistanceSecondForward: dd ? ;Collision of two cars: the way from the centre of the first car to that of the second, measured along the forward axis of the second car, 16.16
+secondHalfWidthSide: dd ? ;Collision of two cars: half width of the second car as a vector, its part along the sideways axis of the first car, 16.16
+secondHalfHeightSide: dd ? ;Collision of two cars: half height of the second car as a vector, its part along the sideways axis of the first car, 16.16
+secondHalfLengthSide: dd ? ;Collision of two cars: half length of the second car as a vector, its part along the sideways axis of the first car, 16.16
+secondHalfWidthUp: dd ? ;Collision of two cars: half width of the second car as a vector, its part along the up axis of the first car, 16.16
+secondHalfHeightUp: dd ? ;Collision of two cars: half height of the second car as a vector, its part along the up axis of the first car, 16.16
+secondHalfLengthUp: dd ? ;Collision of two cars: half length of the second car as a vector, its part along the up axis of the first car, 16.16
+secondHalfWidthForward: dd ? ;Collision of two cars: half width of the second car as a vector, its part along the forward axis of the first car, 16.16
+secondHalfHeightForward: dd ? ;Collision of two cars: half height of the second car as a vector, its part along the forward axis of the first car, 16.16
+secondHalfLengthForward: dd ? ;Collision of two cars: half length of the second car as a vector, its part along the forward axis of the first car, 16.16
+contactNormalAddress: dd ? ;Collision of two cars: where the normal of the contact goes
+firstHalfWidthSide: dd ? ;Collision of two cars: half width of the first car as a vector, its part along the sideways axis of the second car, 16.16
+firstHalfWidthUp: dd ? ;Collision of two cars: half width of the first car as a vector, its part along the up axis of the second car, 16.16
+firstHalfWidthForward: dd ? ;Collision of two cars: half width of the first car as a vector, its part along the forward axis of the second car, 16.16
+firstHalfHeightSide: dd ? ;Collision of two cars: half height of the first car as a vector, its part along the sideways axis of the second car, 16.16
+firstHalfHeightUp: dd ? ;Collision of two cars: half height of the first car as a vector, its part along the up axis of the second car, 16.16
+firstHalfHeightForward: dd ? ;Collision of two cars: half height of the first car as a vector, its part along the forward axis of the second car, 16.16
+firstHalfLengthSide: dd ? ;Collision of two cars: half length of the first car as a vector, its part along the sideways axis of the second car, 16.16
+firstHalfLengthUp: dd ? ;Collision of two cars: half length of the first car as a vector, its part along the up axis of the second car, 16.16
+firstHalfLengthForward: dd ? ;Collision of two cars: half length of the first car as a vector, its part along the forward axis of the second car, 16.16
+firstSideDotSecondSide: dd ? ;Collision of two cars: dot product of the sideways axis of the first car and the sideways axis of the second, 16.16
+firstSideDotSecondUp: dd ? ;Collision of two cars: dot product of the sideways axis of the first car and the up axis of the second, 16.16
+firstSideDotSecondForward: dd ? ;Collision of two cars: dot product of the sideways axis of the first car and the forward axis of the second, 16.16
+firstUpDotSecondSide: dd ? ;Collision of two cars: dot product of the up axis of the first car and the sideways axis of the second, 16.16
+firstUpDotSecondUp: dd ? ;Collision of two cars: dot product of the up axis of the first car and the up axis of the second, 16.16
+firstUpDotSecondForward: dd ? ;Collision of two cars: dot product of the up axis of the first car and the forward axis of the second, 16.16
+firstForwardDotSecondSide: dd ? ;Collision of two cars: dot product of the forward axis of the first car and the sideways axis of the second, 16.16
+firstForwardDotSecondUp: dd ? ;Collision of two cars: dot product of the forward axis of the first car and the up axis of the second, 16.16
+firstForwardDotSecondForward: dd ? ;Collision of two cars: dot product of the forward axis of the first car and the forward axis of the second, 16.16
+collisionSecondCar: dd ? ;Collision of two cars: the second car
+collisionFirstCar: dd ? ;Collision of two cars: the first car
+contactPointAddress: dd ? ;Collision of two cars: where the contact point goes
+testedPointUp: dd ? ;Collision of two cars: the tested point, measured along the up axis of the other car, 16.16
+testedPointForward: dd ? ;Collision of two cars: the tested point, measured along the forward axis of the other car, 16.16
+testedPointSide: dd ? ;Collision of two cars: the corner or middle of a face that is tested, measured from the centre of the other car along its sideways axis, 16.16
+normalFromVelocity: dd ? ;1 when the normal of a hit by a corner of a car is taken from the speed of that car, 0 when from the least depth
 dword_511F58: times 2 dd ?
 	times 3 db ?
 byte_511F63: db ?
-byte_511F64: db ?
+usedCarColors: db ? ;Only written: 1 for each car colour that was given to a palette in this race, 59h entries
 	times 3 db ?
 	times 16h dd ?
-dword_511FC0: dd ?
-dword_511FC4: dd ?
-dword_511FC8: dd ?
-dword_511FCC: dd ?
-dword_511FD0: dd ?
+collectionHeader: dd ? ;Header of the collection file opened last, 10h bytes, begins with COLL
+collectionVersion: dd ? ;Second field of collectionHeader: version, must be 0Bh
+collectionFileSize: dd ? ;Third field of collectionHeader: size of the whole file in bytes
+collectionBlockCount: dd ? ;Fourth field of collectionHeader: number of blocks
+collectionFile: dd ? ;Handle of the collection file that is open, 0 when none is
 hudSplitScreen: dd ? ;1 in split screen. First field of the settings saved in hudcon.dat (98h bytes)
 	times 2 dd ?
 mapShown: dd ? ;One per player
@@ -235142,10 +235610,10 @@ hudRpm: dd ? ;Engine speed, from car+2F0h
 hudMaxRpm: dd ? ;Engine speed at the end of the scale
 hudGear: dd ? ;Gear, from car+2DAh
 hudSpeed: dd ? ;Speed in m/s, 16.16, never negative
-dword_512040: dd ?
+hudTopSpeed: dd ? ;Top speed of the car on the HUD in whole m/s, written by updateHudValues and never used
 hudPosition: dd ? ;Position in the standings from 1
 hudCarCount: dd ? ;Cars in the standings
-hudBestLapTime: dd ? ;In physics steps, 0: none, starts with the time in dword_51223C, in a replay with 0
+hudBestLapTime: dd ? ;In physics steps, 0: none, starts with the time in startingBestLapTime, in a replay with 0
 	dd ?
 mirrorShown: dd ? ;Rear view mirror, without split screen
 	dd ?
@@ -235153,16 +235621,16 @@ dashboardCar: dd ? ;Number of the car (0-11) whose dashboard the local racer see
 dword_512060: dd ?
 dword_512064: dd ?
 dword_512068: dd ?
-dword_51206C: dd ?
+hudShapeArchive: dd ? ;Address of sfxtext.fsh, for the letters and shapes of the HUD
 hudBestLapHidden: dd ? ;1 while the flashing best lap is not drawn, clears the HUD cache at each change
 	times 3Bh dd ?
-dword_512160: dd ?
+fileLocks: dd ? ;Critical sections of the open files, 20h entries, chosen by the number at +0Ch of a file record, which is always 0
 	times 1Fh dd ?
-dword_5121E0: times 5 dd ?
+mirrorThread: times 5 dd ? ;Record of the thread mirrorFileThread, 14h bytes, filled when it is created
 mirrorReadEvent: dd ? ;Wakes mirrorFileThread, 0 when the thread has ended
-dword_5121F8: dd ?
+currentRaceType: dd ? ;Kind of the race: 0 single race, 1 tournament, 2 knockout. First of the race settings that a replay stores (5B0h bytes)
 lapCount: dd ? ;Laps of the race
-dword_512200: dd ?
+raceSkillLevel: dd ? ;Skill level of the race: 0 beginner, 1 advanced. From opponentSkill, always 1 in a tournament, in a knockout and when a slot car is driven
 arcadeDriving: dd ? ;0: simulation, 1: wild or arcade (drivingStyle 2 is turned into 1). Also the number of the SimTune set
 playMode: dd ? ;0: single player, 1: split screen, 2 and above: network play
 localRacer: dd ? ;Index in playerCars of the player at this computer
@@ -235173,18 +235641,18 @@ activeCheatsHigh: db ? ;More cheats in this race: 1 CHASE, 2 KCJONES, 4 RUSHHOUR
 	times 2 db ?
 trackFileNumber: dd ? ;0 or 2 to 8: number in the name of the track file
 dword_512220: dd ?
-dword_512224: dd ?
+raceRandomSeed: dd ? ;Race setting: seed of the random numbers of the computer and traffic cars
 trackBackwards: dd ? ;1: the track is driven in the other direction
 trackMirrored: dd ? ;1: left and right are swapped
 wildDriving: dd ? ;1: wild driving style, then arcadeDriving is 1 too
 languageNumber: dd ? ;0 English, 1 German, 2 French, 3 Spanish, 4 Italian, 5 Swedish
 metricUnits: dd ? ;Not 0: speeds in km/h, 0: mph
-dword_51223C: dd ?
-dword_512240: dd ?
-dword_512244: dd ?
+startingBestLapTime: dd ? ;Race setting: the time hudBestLapTime starts with, in physics steps
+raceWorldViewSize: dd ? ;Race setting: worldViewSize at the start of the race, the menu sets 0. Gets the value in use at the end of the race
+raceWorldViewShift: dd ? ;Race setting: worldViewShiftNumber at the start of the race, the menu sets 0. Gets the value in use at the end of the race
 dword_512248: dd ?
 dword_51224C: dd ?
-dword_512250: dd ?
+raceHorizonHidden: dd ? ;Race setting: horizonHidden at the start of the race, the menu sets it from horizonSetting. Gets the value in use at the end of the race
 dword_512254: dd ?
 dword_512258: dd ?
 dword_51225C: dd ?
@@ -235193,7 +235661,7 @@ playerCount: dd ? ;People who play, in network play also those on other computer
 computerRacerCount: dd ? ;Racers driven by the computer, playerCount + this is the number of racers
 dword_51226C: dd ?
 carSetups: dd ? ;40h bytes per driven car, car+21Ch points here: +0 model, +4 kind (1 player, 2 opponent, 4 traffic), +8 1: automatic gears, +0Ch colour, +34h name
-dword_512274: dd ?
+carSetupKind: dd ? ;Field +4 of carSetups: 1 player, 2 opponent, 4 traffic
 automaticTransmission: dd ? ;1: the car shifts by itself. Field +8 of carSetups, one per driven car, 40h bytes apart
 dword_51227C: dd ?
 dword_512280: dd ?
@@ -235204,19 +235672,19 @@ dword_512290: dd ?
 dword_512294: dd ?
 dword_512298: dd ?
 dword_51229C: dd ?
-dword_5122A0: dd ?
+carSetupDriver: dd ? ;Field +30h of carSetups: number of the computer driver, index in opponentNames
 	times 3 dd ?
 dword_5122B0: dd ?
 	times 0EFh dd ?
 startGridPlaces: dd ? ;For each racer (+1E8h) its place on the start grid, 0 = the last one
 	times 0Fh dd ?
-dword_5126B0: dd ?
+opponentPersonalityNumbers: dd ? ;For each car number the number of its driver record in prsonal.dat, 0 to 13, only set for opponents
 	times 0Fh dd ?
 looseObjectCount: dd ? ;Loose objects on the track (crates, carts and the like, at most 3 asked for by the menu), car records behind the drivenCarCount cars in allCars
-dword_5126F4: times 4 dd ?
-dword_512704: times 4 dd ?
+sharedTournamentPart: times 4 dd ? ;10h bytes from +2B0h of tournamentRecord on their way to the other players
+sharedKnockoutRecord: times 4 dd ? ;First 12h bytes of knockoutRecord on their way to the other players
 	times 2 db ?
-word_512716: dw ?
+sharedPlayerNames: dw ? ;Copy of the 8 player names of 9 bytes on their way to the other players
 	times 24h dd ?
 horizonRight: dd ?
 horizonTopPoints: dd ? ;Address of the 17 points of the upper edge of the shaded area, three 32-bit numbers each
@@ -235237,31 +235705,31 @@ lookingBack: dd ? ;One per player: the key for looking back is down
 dword_5128CC: dd ?
 controlBindings: dd ? ;88 bindings: low byte kind (1 analog, 2 button, 3 key, 4 game interface), the rest its argument. Twice 4 axes and 8 buttons, then 32 actions and 32 extra controls
 	times 17h dd ?
-dword_512930: dd ?
-dword_512934: dd ?
-dword_512938: dd ?
-dword_51293C: dd ?
-dword_512940: dd ?
-dword_512944: dd ?
-dword_512948: dd ?
-dword_51294C: dd ?
-dword_512950: dd ?
-dword_512954: dd ?
-dword_512958: dd ?
-dword_51295C: dd ?
+emptyActionBinding: dd ? ;controlBindings, action 0: nothing
+upArrowBinding: dd ? ;controlBindings, action 1: up arrow key, also joystick up
+downArrowBinding: dd ? ;controlBindings, action 2: down arrow key, also joystick down
+leftArrowBinding: dd ? ;controlBindings, action 3: left arrow key, also joystick left
+rightArrowBinding: dd ? ;controlBindings, action 4: right arrow key, also joystick right
+enterBinding: dd ? ;controlBindings, action 5: Enter, also a joystick button
+escapeBinding: dd ? ;controlBindings, action 6: Esc
+secondEmptyActionBinding: dd ? ;controlBindings, action 7: nothing
+tabBinding: dd ? ;controlBindings, action 8: Tab
+f10Binding: dd ? ;controlBindings, action 9: F10
+f2Binding: dd ? ;controlBindings, action 0Ah: F2
+f1Binding: dd ? ;controlBindings, action 0Bh: F1
 	dd ?
-dword_512964: dd ?
-dword_512968: dd ?
+f3Binding: dd ? ;controlBindings, action 0Dh: F3
+f4Binding: dd ? ;controlBindings, action 0Eh: F4
 	times 2 dd ?
-dword_512974: dd ?
-dword_512978: dd ?
-dword_51297C: dd ?
+f7Binding: dd ? ;controlBindings, action 11h: F7
+f5Binding: dd ? ;controlBindings, action 12h: F5
+f6Binding: dd ? ;controlBindings, action 13h: F6
 	dd ?
-dword_512984: dd ?
-dword_512988: dd ?
-dword_51298C: dd ?
+f9Binding: dd ? ;controlBindings, action 15h: F9
+f8Binding: dd ? ;controlBindings, action 16h: F8
+lookBackBinding: dd ? ;controlBindings, action 17h: first player looks back
 	dd ?
-dword_512994: dd ?
+secondLookBackBinding: dd ? ;controlBindings, action 19h: second player looks back
 	times 26h dd ?
 dword_512A30: dd ?
 byte_512A34: db ?
@@ -235274,13 +235742,13 @@ actionRepeatCount: dd ? ;Packets since isActionRepeated last saw a change
 roadMarkingLists: dd ? ;First and last entry of each list of road markings
 roadMarkingListEnds: dd ? ;Second field of roadMarkingLists
 	times 256h dd ? ;First and last road marking of 300 chunks, 10 originally
-dword_512A94: dd ?
+roadMarkingListLast: dd ? ;Last drawing list entry of the list of road markings that addRoadMarkings builds
 roadMarkingListCount: dd ? ;Lists in roadMarkingLists
-dword_512A9C: dd ?
+roadMarkingListStart: dd ? ;First drawing list entry of the list of road markings that addRoadMarkings builds, 0 when it is empty
 pauseMenuMusicSlider: dd ? ;0 to 130 pixels
 pauseMenuSoundSlider: dd ? ;0 to 130 pixels, next to pauseMenuMusicSlider, reached by index
 pauseMenuItem: dd ? ;On page 0: 0 continue, 1 start again, 2 music, 3 sounds, 4 end the race, 5 leave the game. On the others: 0 yes, 1 no
-dword_512AAC: dd ?
+pauseMenuTextureArchive: dd ? ;Address of sfxtext.fsh, for the texture of the pause menu
 pauseMenuNoExit: dd ? ;1 in network play: the item for exiting the game is skipped
 pauseMenuPage: dd ? ;0: main page, 1: asks before leaving the race, 2: asks before leaving the program
 pauseMenuNoMusic: dd ? ;1: the item for music is skipped
@@ -235289,27 +235757,27 @@ dword_512AC0: dd ?
 	times 2 dd ?
 	times 3 db ?
 byte_512ACF: db ?
-byte_512AD0: db ?
-byte_512AD1: db ?
+tournamentGridPlaces: db ? ;Place on the start grid of each of the eight racers in a tournament, 0 = the last one. 0 to 7 in order in a new tournament, by rising points in a loaded one
+tournamentGridPlaceTwo: db ? ;Second entry of tournamentGridPlaces
 	times 6 db ?
-dword_512AD8: times 0B1h dd ?
+tournamentData: times 0B1h dd ? ;Tournament record of 2C8h bytes: +0 2C8h in a saved one, +4 copy of the settings, +2B0h points of the eight racers (16 bits each), +2C0h number of tracks driven (16 bits), +2C4h a bit for each track driven
 	times 2 db ?
 dword_512D9E: dd ?
 	times 2 db ?
-dword_512DA4: dd ?
+tournamentNameShift: dd ? ;Random number 0 to 10, chosen at the start of a tournament, added to the number of the opponent (from 0) for the index in opponentNames
 controlsMenuColumn: db ? ;Menu of the controls of two players, 1: the column of player two is active
 gameType: db ? ;Setting: 0 one player, 1 split screen, 2 network
 raceType: db ? ;Setting: 0 single race, 1 tournament, 2 knockout, 3 is tested for, but no menu sets it
 drivingStyle: db ? ;Setting: 0 simulation, 1 wild, 2 arcade
-byte_512DAC: db ?
+wildStyleReplaced: db ? ;1: a tournament has replaced the driving style wild, which comes back with the next other race type
 opponentSkill: db ? ;Setting: 0 beginner, 1 advanced
 catchUpOn: db ? ;Setting of the game setup menu
 personalStatsOn: db ? ;Setting: 1 = keep the personal racing history
 selectedTrack: db ? ;Index of the track in the menus, 7 = Monolithic Studios
 byte_512DB1: db ? ; Display mode config marker
 	times 2 db ?
-dword_512DB4: dd ?
-byte_512DB8: db ?
+lapRecordSteps: dd ? ;Lap record of the chosen track in physics steps, read when the menus end, goes to bestLapSteps
+lapsSetting: db ? ;Number of laps that belongs to lapsChoice: 4, 8 or 2. While the result menus run 4 for a tournament and 2 for a knockout
 lapsChoice: db ? ;Setting: 0 = 4 laps, 1 = 8, 2 = 2
 trackBackwardsSetting: db ? ;Choice in the menu, becomes trackBackwards
 trackMirroredSetting: db ? ;Choice in the menu, becomes trackMirrored
@@ -235326,10 +235794,10 @@ carSteeringOne: db ? ;Car setting of player one, steering sensitivity: 0 low, 1 
 frontDownforceOne: db ? ;Car setting of player one: 0 stock, 1 medium, 2 high
 rearDownforceOne: db ? ;Car setting of player one: 0 stock, 1 medium, 2 high
 gearRatiosOne: db ? ;Car setting of player one: 0 short, 1 stock, 2 tall
-byte_512DD6: db ?
+digitalSteeringOne: db ? ;1: player one steers with a key or button, the steering moves gradually. 0: analog axis
 brakeBiasOne: db ? ;Car setting of player one: 0 front, 1 stock, 2 rear
-byte_512DD8: db ?
-byte_512DD9: db ?
+digitalThrottleOne: db ? ;1: player one accelerates with a key or button, the accelerator moves at most 10h per step instead of 18h. 0: analog axis
+digitalBrakeOne: db ? ;1: player one brakes with a key or button, the brake moves gradually. 0: analog axis
 selectedCarTwo: db ? ;Car of player two in the menus, 0 to 0Eh
 transmissionTwo: db ? ;Setting of player two: 0 manual, 1 automatic
 carColorsTwo: db ? ;Color of each car of player two, by car
@@ -235341,14 +235809,14 @@ frontDownforceTwo: db ? ;Car setting of player two: 0 stock, 1 medium, 2 high
 rearDownforceTwo: db ? ;Car setting of player two: 0 stock, 1 medium, 2 high
 gearRatiosTwo: db ? ;Car setting of player two: 0 short, 1 stock, 2 tall
 brakeBiasTwo: db ? ;Car setting of player two: 0 front, 1 stock, 2 rear
-byte_512DF2: db ?
-byte_512DF3: db ?
-byte_512DF4: db ?
+digitalSteeringTwo: db ? ;The same as digitalSteeringOne for player two in split screen, 1 in other games
+digitalThrottleTwo: db ? ;The same as digitalThrottleOne for player two in split screen, 1 in other games
+digitalBrakeTwo: db ? ;The same as digitalBrakeOne for player two in split screen, 1 in other games
 opponentCar: db ? ;Setting: 0 to 0Bh a car, 0Ch to 0Eh class A to C, 0Fh no opponents
 opponentCountChoice: db ? ;Setting: 0 none, 1 one, 2 full grid
-byte_512DF7: db ?
+oneOpponentReplaced: db ? ;1: opponentCountChoice was 1 before a class or no opponents replaced it, comes back with a single car
 trafficChoice: db ? ;Setting: 0 on, 1 off
-byte_512DF9: db ?
+savedTrafficChoice: db ? ;trafficChoice before the track or a full grid took the choice away
 speedUnit: db ? ;Setting: 0 mph, 1 km/h
 menuLanguage: db ? ;From the configuration: 0 English, 1 German, 2 French, 3 Spanish, 4 Italian, 5 Swedish, becomes languageNumber of the race
 menuMusicVolumeSetting: db ? ;menuMusicVolume in config.dat, in the audio menu the position of the slider, 0 to 8Bh
@@ -235388,17 +235856,17 @@ splitOneShiftUp: dd ?
 splitTwoShiftUp: dd ?
 splitOneShiftDown: dd ?
 splitTwoShiftDown: dd ?
-byte_512E84: db ?
+racePlayerNames: db ? ;Names of the players in the race by car number, 9 bytes each (8 characters and 0), 8 entries. The names of computer cars come from opponentNames
 	times 3 db ?
 	dd ?
 	db ?
-byte_512E8D: db ?
+racePlayerTwoName: db ? ;Name of player two in the race, the second entry of racePlayerNames
 	times 2 db ?
 	times 0Fh dd ?
 byte_512ECC: db ?
 byte_512ECD: db ?
-byte_512ECE: db ?
-byte_512ECF: db ?
+worldViewSizeSetting: db ? ;In config.dat: worldViewSize at the end of the last race, 0 by default, never read by name
+worldViewShiftSetting: db ? ;In config.dat: worldViewShiftNumber at the end of the last race, 0 by default, never read by name
 detailLevel: db ? ; Level of detail (0 = max, 1 = original)
 displayMode: db ? ; Display mode (0 = integer, 1 = bilinear, 2 = 4:3, 3 = any aspect)
 horizonSetting: db ? ;Setting: 0 on, 1 off
@@ -235422,7 +235890,7 @@ racingTune: db ? ;Setting: 0 = tune of the track, 1 to 10h a fixed tune, 11h ran
 networkOpponentCar: db ? ;Setting of a network game: 0 to 0Bh a car, 0Ch to 0Eh class A to C, 0Fh none
 networkCarClass: db ? ;Setting of a network game: 0 class A, 1 class B, 2 class C
 byte_512F44: db ?
-byte_512F45: db ?
+playerReady: db ? ;Item of the network race menu: 1 = the player at this computer is ready to race
 	times 2 db ?
 dword_512F48: dd ?
 playerOneName: times 2 dd ? ;8 characters and 0
@@ -235435,35 +235903,35 @@ phoneNumber: db ? ;Number that the modem dials, from a .num file
 	times 3 db ?
 phoneNumberName: dw ? ;Name of the .num file that phoneNumber came from
 	times 4 dd ?
-dword_512F98: dd ?
+networkRaceCars: dd ? ;From +2 on eight words by player: car in the network race, 24h for a player who is out of the knockout
 	times 3 dd ?
-dword_512FA8: dd ?
+networkRaceTransmissions: dd ? ;From +2 on eight words by player: transmission in the network race. The low word ends the array before it
 	times 3 dd ?
-dword_512FB8: dd ?
+networkRaceCarColors: dd ? ;From +2 on eight words by player: color of the car in the network race. The low word ends the array before it
 	times 3 dd ?
-dword_512FC8: dd ?
+networkRaceCarSteering: dd ? ;From +2 on eight words by player: steering sensitivity in the network race. The low word ends the array before it
 	times 3 dd ?
-dword_512FD8: dd ?
+networkRaceFrontDownforces: dd ? ;From +2 on eight words by player: front downforce in the network race. The low word ends the array before it
 	times 3 dd ?
-dword_512FE8: dd ?
+networkRaceRearDownforces: dd ? ;From +2 on eight words by player: rear downforce in the network race. The low word ends the array before it
 	times 3 dd ?
-dword_512FF8: dd ?
+networkRaceGearRatios: dd ? ;From +2 on eight words by player: gear ratios in the network race. The low word ends the array before it
 	times 3 dd ?
-dword_513008: dd ?
+networkRaceBrakeBiases: dd ? ;From +2 on eight words by player: brake bias in the network race. The low word ends the array before it
 	times 3 dd ?
-dword_513018: dd ?
+networkRaceDigitalSteering: dd ? ;From +2 on eight words by player: 1 = the steering moves gradually. The low word ends the array before it
 	times 3 dd ?
-dword_513028: dd ?
+networkRaceDigitalThrottles: dd ? ;From +2 on eight words by player: 1 = the accelerator moves at most 10h per step instead of 18h. The low word ends the array before it
 	times 2 dd ?
 	times 2 db ?
 dword_513036: dd ?
-word_51303A: dw ?
+networkRaceDigitalBrakes: dw ? ;Eight words by player: 1 = the brake moves gradually
 	times 4 dd ?
 dword_51304C: dd ?
 	times 2 dd ?
-dword_513058: times 2 dd ?
+threeLetterNameBuffer: times 2 dd ? ;4 bytes, copyThreeLetterNames copies every name of threeLetterNames here in turn, the last one stays. Never read
 	times 2 db ?
-word_513062: dw ?
+knockoutData: dw ? ;Knockout record, nine words: 1 for a racer who is still in, 0 for one who is out. Words of players go by their car number, for computer cars only the number of ones counts
 	times 3 dd ?
 	times 3 db ?
 byte_513073: db ?
@@ -235472,7 +235940,7 @@ byte_513074: db ?
 playerConnections: dd ? ;Pointers into connections by player number, filled from player 1 on
 	times 7 dd ?
 connections: dd ? ;Seven records of 68h bytes for the other computers, +4 is not 0 when in use. On a computer that is not the host the first one leads to the host
-dword_5130A4: dd ?
+connectionOpen: dd ? ;Field +4 of connections, 68h bytes apart: not 0 while the connection is in use
 	times 2 dd ?
 dword_5130B0: dd ?
 	times 4 dd ?
@@ -235490,26 +235958,26 @@ dword_5130E8: dd ?
 dword_513100: dd ?
 dword_513104: dd ?
 	times 9Ch dd ?
-dword_513378: times 12h dd ?
-byte_5133C0: db ?
-byte_5133C1: times 3 db ?
+connectionPlayerNames: times 12h dd ? ;Name of the player on each connection, 9 bytes each
+playerListMessage: db ? ;Network message 0, 60h bytes: type, names (+1), number of players (+4Ah), number of the receiver (+4Ch), player numbers (+4Eh), networkPlayersMode (+5Eh)
+networkPlayerNames: times 3 db ? ;Names of up to 8 players, 9 bytes each, by player number
 	times 11h dd ?
-dword_513408: dd ?
-dword_51340C: dd ?
+networkPlayerCount: dd ? ;High word: number of players in the network game, the host included. The low word belongs to the list of names before it
+networkPlayerNumbers: dd ? ;Low word: player number of this computer, then from +2 on eight words by slot: present number of the player in it, -1 when empty or left
 	times 3 dd ?
 	times 2 db ?
-byte_51341E: db ?
+receivedPlayersMode: db ? ;networkPlayersMode of the host in the player list
 	db ?
-byte_513420: times 2 db ?
+playerListReceived: times 2 db ? ;Accessed as 32 bits. 1 after the first list of players arrived from the host
 word_513422: dw ?
 netPlayersChanged: dw ? ;1: a player of the network game was lost or removed, or a new player list arrived from the host
-word_513426: dw ?
-dword_513428: dd ?
+raceSettingsReceived: dw ? ;1: a race settings message has arrived and is not taken over yet
+netMenuChoicesChanged: dd ? ;Low word: 1 when menu choices of another player arrived. High word: number of the last meeting point reached by the host, 0 none
 	dd ?
 word_513430: dw ?
 	dw ?
-word_513434: dw ?
-dword_513436: dd ?
+chatKeyReceived: dw ? ;1: a key for the chat has arrived from another player and the menu has to be drawn again
+playerMeetingPoints: dd ? ;Host: from +2 on one word per player, number of the meeting point it has reached, 0 none. The low word of the first entry is not used
 word_51343A: dw ?
 	times 2 dd ?
 	times 2 db ?
@@ -235521,17 +235989,17 @@ playerDropState: dw ? ;One per player: 0 in the game, 1 dropped, 2 about to be d
 word_513456: dw ?
 isNetworkHost: dw ? ;1 on the computer that runs the network race
 connectionLost: dw ?
-word_51345C: dw ?
-byte_51345E: db ?
+connectionLostMessageDue: dw ? ;1: the connection was lost and the message about it is not shown yet
+networkSession: db ? ;3 from creating or joining a network game on, 0 without one
 networkPlayersMode: db ? ;0 two players peer to peer, 1 up to eight, client and server
-dword_513460: dd ?
+inputSendFailed: dd ? ;1 when the last input could not be sent to the host at the first try, 0 after a message was sent, never read
 simAiPath: dd ? ;Folder of prsonal.dat
 carDataPath: dd ? ;Folder of cardata.viv
 	times 3 dd ?
 trackPath: dd ? ;.\gamedata\tracks\se\
-dword_513484: dd ?
-dword_513488: dd ?
-dword_51348C: dd ?
+tempFilesPath: dd ? ;Folder for temporary files (gamedata, tmptrk): main.trk and temp.mus
+trackDataPath: dd ? ;Folder with the Tr and Sm files of the tracks (gamedata, tracks, data, pc)
+trackSpeedsPath: dd ? ;Folder with the advised speeds and lanes of the tracks
 	dd ?
 carModelPath: dd ? ;.\gamedata\carmodel\pc\
 renderPath: dd ? ;.\gamedata\render\pc\
@@ -235550,8 +236018,8 @@ slidesPath: dd ? ;Folder of the slide pictures, fedata\pc\art\slides
 trackArtPath: dd ? ;Folder of the track pictures of the menus
 moviesPath: dd ? ;Folder of the films
 personalHistoryPath: times 10 dd ? ;Folder of the personal racing history files, fedata\pc\stats\prh
-dword_513508: dd ?
-dword_51350C: dd ?
+personalities: dd ? ;Address of the driver records, 0E4h bytes each
+personalityLetters: dd ? ;Address of the 4 lists of 12 letters: personality of each place on the start grid
 rearGripFactor: dd ? ;Simulation: factor for the grip of the rear axle by downforce, 16.16, 1.0 up to 5 m/s. Higher while the McLaren F1 (kind 0) or kind 0Eh brakes at more than 36 m/s
 roadGripFactor: dd ? ;Simulation: grip of the ground under the car being updated, 16.16: table value of the surface, more in a dip and less on a crest with speed
 gravityAlongRight: dd ? ;Gravity (10 down) along the axes at +188h of the car being updated
@@ -235620,7 +236088,7 @@ replayCutStep: dd ? ;stepCounter at the last cut to another camera, minus 200h
 replayAutoCameraIndex: dd ? ;Index in replayAutoCameraModes
 replayCutWaiting: dd ? ;1: the time of the camera is over and it waits until it reaches its next place
 	times 5 dd ?
-replayFile: times 7 dd ? ;Contents of replay.rpy: the race settings (5B0h bytes from dword_5121F8), +5B0h length, +5B4h replayData
+replayFile: times 7 dd ? ;Contents of replay.rpy: the race settings (5B0h bytes from currentRaceType), +5B0h length, +5B4h replayData
 dword_5227F4: dd ?
 	times 164h dd ?
 replayFileLength: dd ? ;Number of steps stored in the replay file
@@ -235637,13 +236105,13 @@ replayState: dd ? ;0: recording, 1: recording stopped because the memory is full
 byte_540D98: db ?
 	times 3 db ?
 	times 8 dd ?
-dword_540DBC: dd ?
+splineWeightsTwo: dd ? ;Weight of the second point of a cubic B-spline for 20 values of t, 16.16, the last one is the label behind it
 	times 12h dd ?
-dword_540E08: dd ?
+splineWeightsOne: dd ? ;Last entry of splineWeightsTwo, from +4 on weight of the first point of a cubic B-spline, (1 - t) cubed / 6, for 20 values of t, 16.16
 	times 14h dd ?
-dword_540E5C: dd ?
+splineWeightsFour: dd ? ;Weight of the fourth point of a cubic B-spline, t cubed / 6, for 20 values of t from 0 to 1, 16.16
 	times 13h dd ?
-dword_540EAC: dd ?
+splineWeightsThree: dd ? ;Weight of the third point of a cubic B-spline for 20 values of t, 16.16
 	times 13h dd ?
 depthSlotFirst: dd ? ;First entry of each of the 1240 depth slots, 0.5 m each
 depthSlotLast: dd ? ;Last entry of each depth slot
@@ -235664,25 +236132,25 @@ stepCounter: dd ? ;Physics steps made in this race
 inputPacketsUsed: dd ?
 schedule64Hz: dd ? ;Pointer to the schedule of routines called in every physics step
 schedule32Hz: dd ? ;Pointer to the schedule of routines called in every second physics step
-dword_540F58: dd ?
-dword_540F5C: dd ?
-dword_540F60: dd ?
+settingsBytesReceived: dd ? ;Bytes of the race settings received from the host so far
+settingsTransferPointer: dd ? ;Start of the race settings for the receiver, next piece to send for the host
+continueRequested: dd ? ;Host: 1 when another player has chosen to go on with the race in the pause menu
 agreedPauseStep: dd ? ;Input step at which all players of a network race pause, 0: none
 lastPauseStep: dd ? ;Input step of the last pause in network play (20h at the start), the next one can be asked for 20h steps later
 inputQueueLock: dd ? ;Critical section for the input queue and agreedPauseStep in network play
 chatKeyRepeatTime: dd ? ;tickCount after which the held key lastChatKey counts again
 lastChatKey: dd ? ;Key typed last for the chat in the pause menu of network play, 0: none
-byte_540F78: db ?
-byte_540F79: db ?
-word_540F7A: dw ?
+inputMessage: db ? ;Network message 5 with the input of this computer: type
+inputMessageLead: db ? ;Byte +1 of inputMessage, from getInputLeadToReport: two players: queued steps of the other player minus the own, otherwise steps that wait in the queue of player 0
+inputMessageBytes: dw ? ;Byte +2 of inputMessage: the 4 input bytes
 	dd ?
 stepInputs: times 8 dd ? ;Input of the current step, per player 4 bytes: steering, two pedals, buttons
-byte_540FA0: db ?
+maxClientInputLead: db ? ;Read as 32 bits: input steps that the queue of a player may be ahead of the first player before the host drops the oldest one waiting, 2 or 10h. With an index from 4 up it reaches queuedInputs
 byte_540FA1: db ?
 byte_540FA2: db ?
 byte_540FA3: db ?
 queuedInputs: times 3 db ? ;Per player 128 entries of 4 bytes, by input step modulo 128
-byte_540FA7: db ?
+queuedInputButtons: db ? ;Fourth byte of queuedInputs: buttons
 	times 3DFh dd ?
 byte_541F24: db ?
 	times 3 db ?
@@ -235692,11 +236160,11 @@ queuedInputFilled: db ? ;Per player 128 flags: 1 while the entry of queuedInputs
 	times 0FFh dd ?
 inputStepsUsed: dd ? ;Input steps (32 per second) the race has taken from the queue
 inputStepsQueued: dd ? ;Per player: input steps put in the queue, 4 at the start
-dword_5423AC: dd ?
+inputStepsQueuedTwo: dd ? ;Second entry of inputStepsQueued
 	times 6 dd ?
-dword_5423C8: dd ?
-dword_5423CC: dd ?
-byte_5423D0: db ?
+inputBacklogLimit: dd ? ;Two players over the network: inputs of the own player that may wait. Up to eight: reported backlog above which the host leaves out an input
+inputQueueLimit: dd ? ;Input steps that may wait in the queue: 4, 8 or 16
+reportedInputLead: db ? ;Largest input lead that another player reported in network play, above 8 (two players) or inputBacklogLimit (client and server) an own input step is left out, which lowers it again
 	times 3 db ?
 	times 7 dd ?
 looseObjectSetups: dd ? ;54h bytes for each loose object of the track (in the files of the developers: smackable), from Sm0x.dat, car+21Ch of the object points here: +0 kind, +40h track point, +44h place, +50h angle
@@ -235710,7 +236178,7 @@ looseObjectY: dd ? ;+48h of looseObjectSetups
 looseObjectZ: dd ? ;+4Ch of looseObjectSetups
 looseObjectAngles: dd ? ;+50h of looseObjectSetups
 	times 54h dd ?
-dword_542594: times 10h dd ?
+looseObjectFileName: times 10h dd ? ;Path of the Sm file of the track, room for 64 characters
 particles: db ? ;5Ch bytes each, position at +10h
 	times 3 db ?
 dword_5425D8: dd ?
@@ -235718,9 +236186,9 @@ dword_5425D8: dd ?
 dword_5450E0: dd ?
 	times 3 dd ?
 dword_5450F0: dd ?
-dword_5450F4: dd ?
+particleDriftAngle: dd ? ;Angle of the slow movement that updateParticles adds to the particles with +2 set, 400h = full turn, 2 more at every update
 particleCount: dd ?
-dword_5450FC: dd ?
+lastParticleStep: dd ? ;Physics step at which updateParticles last moved the particles
 standingsCar: dd ? ;Standings, sorted, 10h bytes per place: car number (-1: empty), then the next three variables
 standingsProgress: dd ? ;Second field of the standings: progress in track points
 standingsStep: dd ? ;Third field of the standings: physics step at which that progress was reached, the earlier one is ahead
@@ -235739,15 +236207,15 @@ dword_5451C4: dd ?
 dword_5451C8: dd ?
 dword_5451CC: dd ?
 	times 2 dd ?
-dword_5451D8: dd ?
-dword_5451DC: dd ?
-dword_5451E0: dd ?
+trackFileGroupCount: dd ? ;Number of chunk groups in the .trk file, from its head
+trackFileChunkCount: dd ? ;Number of chunks in the .trk file, last field of its head of 20h bytes
+trackFileHandle: dd ? ;Handle of the open .trk file, 0 = none
 transformNodeSets: dd ? ;Addresses of blocks of 10 transform nodes, C8h bytes each node
 	times 0Fh dd ?
 cameraToCarYaw: dd ? ;Direction from the camera to the car being drawn, in the axes of the car, 10000h = full turn, 0 = along the nose. Only worked out for the best model, otherwise 0
 cameraToCarPitch: dd ? ;Like cameraToCarYaw, but with the up axis in place of the right one
-dword_54522C: dd ?
-dword_545230: dd ?
+carPartLists: dd ? ;32 drawing lists for the parts of the car being drawn, 8 bytes each: first entry, last entry. Joined in this order
+carPartListEnds: dd ? ;Last entries of carPartLists, 8 bytes apart
 	times 3Eh dd ?
 skidMarkEnds: times 0BFh dd ? ;Last place of the skid mark of each wheel: 16 cars, 4 wheels, x, y, z
 dword_545628: dd ?
@@ -235767,39 +236235,39 @@ dword_545944: times 16CAh dd ?
 dword_54B46C: times 3025h dd ?
 dword_557500: dd ?
 	times 2 dd ?
-dword_55750C: dd ?
-dword_557510: dd ?
-byte_557514: db ?
+noOpEntry: dd ? ;Drawing list entry of type 1Ch that draws nothing: address of the next one, always 0
+noOpEntryType: dd ? ;+4 of noOpEntry: type 1Ch
+noOpEntryValue: db ? ;+8 of noOpEntry, never read
 	times 3 db ?
-byte_557518: db ?
+noOpEntryListed: db ? ;1: noOpEntry has been listed, it is not listed again
 	times 7 db ?
-dword_557520: dd ?
+joystickInputs: dd ? ;40h bytes for each of 16 joysticks: 8 addresses for pollJoysticks or 0 (+0 to +18h axes, +1Ch buttons), then from +20h the values they point to
 	times 6 dd ?
-dword_55753C: dd ?
+joystickButtonTargets: dd ? ;+1Ch of joystickInputs: address where pollJoysticks puts the buttons, 0 = not wanted
 dword_557540: dd ?
 	times 6 dd ?
-dword_55755C: dd ?
+joystickButtons: dd ? ;+3Ch of joystickInputs: pressed buttons, one bit each
 	times 0EFh dd ?
 dword_55791C: dd ?
-dword_557920: dd ?
+unboundJoystickButtons: dd ? ;For each of 16 joysticks the buttons that no control uses, one bit each. In a saved replay all but those for looking back, they stand for Enter
 	times 0Fh dd ?
-dword_557960: dd ?
-dword_557964: dd ?
-dword_557968: dd ?
-byte_55796C: db ?
+joystickCalibration: dd ? ;Address of the contents of JOYCAL.CFG or 0: number of records, then 14h bytes each: joystick, axis, lowest, middle and highest value
+menuJoystickCount: dd ? ;Number of joysticks that can stand for the menu keys, always 2
+joystickMenuKeys: dd ? ;Menu keys for which a joystick stands: 1 up, 2 down, 4 left, 8 right, 10h Enter. 20h belongs to a binding with key code 0 and is never set
+polledJoysticks: db ? ;Numbers of the joysticks that pollJoysticks reads, ends with 0FFh
 	db ?
 	times 4 dd ?
-dword_55797E: dd ?
-dword_557982: dd ?
+forceEffectNumbers: dd ? ;Numbers of the effects of the force feedback, 16 bits each: +2 constant force for jolts, +4 square wave for vibration, +6 spring of the steering
+vibrationEffect: dd ? ;Low 16 bits: number of the vibration effect, high 16 bits: number of the spring effect
 	dw ?
 	times 17h dd ?
 dword_5579E4: dd ?
-byte_5579E8: db ?
+hudNumberTexts: db ? ;Characters that buildHudNumber drew last: 20h bytes for each place, 10h for each player
 	times 2 db ?
 	times 3 dd ?
 byte_5579F7: db ?
 	times 6Ch dd ?
-dword_557BA8: times 0Ah dd ?
+hudFieldPlaces: times 0Ah dd ? ;x and y of the 14 texts and numbers of the HUD, 8 bytes each, x below 0 = not shown. Not for split screen
 dword_557BD0: dd ?
 dword_557BD4: dd ?
 	times 6 dd ?
@@ -235812,7 +236280,7 @@ dword_557C08: dd ?
 dword_557C0C: dd ?
 dword_557C10: dd ?
 dword_557C14: dd ?
-dword_557C18: times 0Ah dd ?
+hudSplitFieldPlaces: times 0Ah dd ? ;Like hudFieldPlaces, for split screen: 70h bytes for each of the two players
 dword_557C40: dd ?
 dword_557C44: dd ?
 	times 6 dd ?
@@ -235845,15 +236313,15 @@ dword_557D2C: dd ?
 dword_557D30: dd ?
 	times 2BBh dd ?
 dword_558820: times 18h dd ?
-dword_558880: dd ?
+hudLetters: dd ? ;Addresses of the texture records of the HUD letters by character code, 0 = no such letter. Filled from 20h up
 	times 11h dd ?
-dword_5588C8: times 0Eh dd ?
+hudTexture: times 0Eh dd ? ;Texture record of the picture tpg with the number of the language: digits, instruments and other pictures of the HUD
 dword_558900: times 0E0h dd ?
 dword_558C80: dd ?
 dword_558C84: dd ?
 hudBack2: times 2 dd ? ;Draw list of back2.rlf, used when wrongWayState is 2
 dword_558C90: times 2 dd ?
-dword_558C98: dd ?
+hudGradientQuads: dd ? ;Ring of 120 polygons of type 21h, 40h bytes each: quads of the HUD with a colour for each corner
 dword_558C9C: dd ?
 dword_558CA0: dd ?
 dword_558CA4: dd ?
@@ -235926,14 +236394,14 @@ dword_55D240: dd ?
 mapHeading: dd ? ;Direction of the road ahead, which the map turns to, 400h for a full turn
 dword_55E304: dd ?
 	times 2Dh dd ?
-dword_55E3BC: dd ?
+unusedFxtextArchive: dd ? ;Address of sfxtext.fsh, never read
 dword_55E3C0: dd ?
 dword_55E3C4: dd ?
 	times 19h dd ?
 dword_55E42C: dd ?
-dword_55E430: dd ?
+hudTextureArchive: dd ? ;Address of sfxtext.fsh, for the textures of the HUD
 nextMapCarSprite: dd ? ;Index in mapCarSprites
-dword_55E438: dd ?
+hudLetterWidth: dd ? ;Width of the widest letter in hudLetters
 dword_55E43C: dd ?
 replayPanelDrawn: dd ? ;1: the background of the replay panel is listed already
 dword_55E444: dd ?
@@ -236080,11 +236548,11 @@ TargetHandle: dd ?
 dword_564264: dd ?
 dword_564268: dd ?
 dword_56426C: dd ?
-dword_564270: times 7 dd ?
-dword_56428C: times 9 dd ?
-dword_564324: dd ?
+closedConnections: times 7 dd ? ;Linked list of the network connections that were lost or closed and still have their buffers
+activeConnections: times 9 dd ? ;Linked list of the open network connections
+networkSessionDrivers: dd ? ;Session routines that belong to each entry of networkServices, 8 addresses
 	times 7 dd ?
-dword_564344: dd ?
+networkServices: dd ? ;Up to 8 addresses of network service records: +0 name, +4 number of 16 bytes, +14h on routines
 	times 7 dd ?
 dword_564364: times 6 dd ?
 dword_56437C: dd ?
