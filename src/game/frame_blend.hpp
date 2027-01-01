@@ -92,8 +92,8 @@ using FrameClock = std::chrono::steady_clock;
 double stepFraction(FrameClock::duration sinceStep);
 
 /* Whether to draw again although no step was made. mode: 0 single player, 1 split screen, others network play, which
- * draws once per step. */
-bool extraDrawDue(bool enabled, std::int32_t mode, FrameClock::duration sinceDraw, float refreshRate);
+ * draws once per step. Without vsync there is no limit. */
+bool extraDrawDue(bool enabled, bool vsync, std::int32_t mode, FrameClock::duration sinceDraw, float refreshRate);
 
 }
 

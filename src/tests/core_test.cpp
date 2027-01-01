@@ -2656,16 +2656,20 @@ TEST(FrameBlendTest, ExtraDrawsFollowTheRefreshRate)
 {
     using nfs::game::extraDrawDue;
     /* 120 Hz: 8.33 ms per frame, of which nine tenths have to pass. */
-    EXPECT_FALSE(extraDrawDue(true, 0, 7400us, 120.0F));
-    EXPECT_TRUE(extraDrawDue(true, 0, 7600us, 120.0F));
-    EXPECT_TRUE(extraDrawDue(true, 1, 7600us, 120.0F));
+    EXPECT_FALSE(extraDrawDue(true, true, 0, 7400us, 120.0F));
+    EXPECT_TRUE(extraDrawDue(true, true, 0, 7600us, 120.0F));
+    EXPECT_TRUE(extraDrawDue(true, true, 1, 7600us, 120.0F));
     /* Unknown rate: 60 Hz. */
-    EXPECT_FALSE(extraDrawDue(true, 0, 14ms, 0.0F));
-    EXPECT_TRUE(extraDrawDue(true, 0, 16ms, 0.0F));
+    EXPECT_FALSE(extraDrawDue(true, true, 0, 14ms, 0.0F));
+    EXPECT_TRUE(extraDrawDue(true, true, 0, 16ms, 0.0F));
+    /* Without vsync there is no limit. */
+    EXPECT_TRUE(extraDrawDue(true, false, 0, 1us, 120.0F));
     /* Switched off, and network play. */
-    EXPECT_FALSE(extraDrawDue(false, 0, 1s, 120.0F));
-    EXPECT_FALSE(extraDrawDue(true, 2, 1s, 120.0F));
-    EXPECT_FALSE(extraDrawDue(true, 4, 1s, 120.0F));
+    EXPECT_FALSE(extraDrawDue(false, true, 0, 1s, 120.0F));
+    EXPECT_FALSE(extraDrawDue(true, true, 2, 1s, 120.0F));
+    EXPECT_FALSE(extraDrawDue(true, true, 4, 1s, 120.0F));
+    EXPECT_FALSE(extraDrawDue(true, false, 2, 1s, 120.0F));
+    EXPECT_FALSE(extraDrawDue(false, false, 0, 1s, 120.0F));
 }
 
 TEST(ConfigTest, Defaults)

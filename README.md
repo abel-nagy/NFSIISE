@@ -144,6 +144,7 @@ There are no command-line or environment-variable configuration overrides.
 - Move smoke, sparks, rain, moving objects of the track and the HUD at the refresh rate of the display too: they still move 64 times per second. Network play still draws 64 frames per second, because drawing between steps is not tested there.
 - Place the other flat elements (the gradient of the sky, smoke, sparks) without rounding to whole 640x480 pixels, as was done for the horizon.
 - Find the cause of the single slow frames in races: about 8 in 4 minutes, each almost exactly 29 ms instead of 16 ms, so probably a repeating event and not the amount of track drawn. First measure without MangoHud, which may cause them itself.
+- Draw the two triangles of a quad with four shared vertices and an index list, instead of six vertices. Estimated 4-6% less CPU time per frame. Best done as part of the new renderer below.
 - Later, after the points above: a renderer on SDL_GPU that lets the graphics card do the 3D work, as the base for shadows and lights. The plan: [docs/gpu-renderer-plan.md](docs/gpu-renderer-plan.md).
 
 ## Function keys in-game

@@ -33,6 +33,7 @@ In the pictures the left half is upstream and the right half is this fork, at th
 - Smoke, sparks, rain, moving objects of the track and the HUD still move 64 times per second.
 - Network play draws one frame per step, as upstream does.
 - Option: `video.smooth_motion` (default `true`).
+- `video.vsync = false` removes the limit: races are then drawn as often as the computer can, for measuring.
 
 ## Picture quality
 

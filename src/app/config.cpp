@@ -37,6 +37,7 @@ constexpr std::string_view CONFIG_HEADER = "# NFS II SE configuration\n"
                                             "# video.start_fullscreen: start in desktop fullscreen (Alt+Enter toggles)\n"
                                             "# video.smooth_motion: draw races at the refresh rate of the display instead of 64 frames per second\n"
                                             "# video.supersampling: smooth edges by rendering at twice the window resolution (needs a fast GPU)\n"
+                                            "# video.vsync: wait for the display; false together with smooth_motion draws races without a limit, to see the highest frame rate\n"
                                             "# network.port: TCP port used for network play\n"
                                             "\n";
 

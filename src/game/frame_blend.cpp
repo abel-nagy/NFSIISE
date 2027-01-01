@@ -152,10 +152,10 @@ double stepFraction(FrameClock::duration sinceStep)
     return std::clamp(std::chrono::duration<double>(sinceStep).count() * STEPS_PER_SECOND, 0.0, 1.0);
 }
 
-bool extraDrawDue(bool enabled, std::int32_t mode, FrameClock::duration sinceDraw, float refreshRate)
+bool extraDrawDue(bool enabled, bool vsync, std::int32_t mode, FrameClock::duration sinceDraw, float refreshRate)
 {
     const double rate = refreshRate > 0.0F ? static_cast<double>(refreshRate) : 60.0;
-    return enabled && mode >= 0 && mode <= 1 && std::chrono::duration<double>(sinceDraw).count() >= 0.9 / rate;
+    return enabled && mode >= 0 && mode <= 1 && (!vsync || std::chrono::duration<double>(sinceDraw).count() >= 0.9 / rate);
 }
 
 namespace {
@@ -227,7 +227,7 @@ extern "C" std::int32_t frame_extra_draw_wrap(std::int32_t mode)
 {
     using namespace nfs::game;
 
-    return extraDrawDue(nfs::app::g_smoothMotion, mode, FrameClock::now() - g_drawTime, nfs::app::g_refreshRate.load(std::memory_order_relaxed)) ? 1 : 0;
+    return extraDrawDue(nfs::app::g_smoothMotion, nfs::app::g_vsync != 0, mode, FrameClock::now() - g_drawTime, nfs::app::g_refreshRate.load(std::memory_order_relaxed)) ? 1 : 0;
 }
 
 extern "C" std::int32_t frame_blend_begin_wrap(std::int32_t step)
