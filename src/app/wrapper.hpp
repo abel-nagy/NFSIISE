@@ -28,6 +28,7 @@ extern std::int32_t g_vsync;
 extern std::atomic<std::int32_t> g_displayMode;
 extern bool g_startFullscreen;
 extern bool g_smoothMotion;
+extern bool g_sharperTextures;
 extern bool g_supersampling;
 extern bool g_windowResized;
 /* Frames per second of the display the window is on, 0 when unknown. */

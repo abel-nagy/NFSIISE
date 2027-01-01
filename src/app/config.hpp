@@ -23,6 +23,7 @@ struct Config
     bool vsync = true;
     bool supersampling = false;
     bool smoothMotion = true;
+    bool sharperTextures = true;
     bool trackWindowFocus = false;
     win32::JoystickConfig joystick{};
     win32::NetworkSettings network{};

@@ -9,6 +9,7 @@ This is a fork of [zaps166/NFSIISE](https://github.com/zaps166/NFSIISE). Left: u
 - **The whole track is drawn**, as far as it can be seen, instead of the short view distance of 1997.
 - **The horizon fits wide windows**: straight, in the perspective of the track, reaching the edges of ultrawide windows.
 - **Smooth motion**: races are drawn at the refresh rate of the display instead of 64 frames per second.
+- **Sharper track textures**: the detail of the software version on the disc with the colours of the 3dfx version.
 - **Sharper picture**: mipmaps, anisotropic filtering, optional 2x supersampling, movies in full colour.
 - **No black bars**: the area beside 4:3 menus and movies shows a blurred copy of the picture.
 - **Faster drawing** of the longer view.
@@ -162,6 +163,7 @@ There are no command-line or environment-variable configuration overrides.
 - Generate the ground between distant parts of the track, so they do not float.
 - Continue the sea of a track to the horizon, so that from high places it also reaches the picture of the horizon without a gap.
 - Tune the fog to the longer view distance: far parts of the track are now a single flat colour, because the fog was made to hide where the track used to end.
+- Smooth the colour steps in the textures, and try enlarging the car and track textures with an AI model. Only the tool can be published, not the pictures.
 - Draw the clouds in the mirror too: its sky is a plain colour.
 - Move smoke, sparks, rain, moving objects of the track and the HUD at the refresh rate of the display too: they still move 64 times per second. Network play still draws 64 frames per second, because drawing between steps is not tested there.
 - Place the other flat elements (the gradient of the sky, smoke, sparks) without rounding to whole 640x480 pixels, as was done for the horizon.

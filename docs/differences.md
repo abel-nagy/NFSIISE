@@ -35,6 +35,19 @@ In the pictures the left half is upstream and the right half is this fork, at th
 - Option: `video.smooth_motion` (default `true`).
 - `video.vsync = false` removes the limit: races are then drawn as often as the computer can, for measuring.
 
+## Track textures
+
+![A wooden hut: blurred planks on the left, sharp planks on the right](images/textures.jpg)
+
+- The disc holds the textures of every track twice. The 3dfx version has more colours, the software version up to four times
+  as many pixels, but only 128 colours per track. Upstream uses the 3dfx ones.
+- While a track loads, this fork takes the colours from the 3dfx texture and adds the fine detail of the software one.
+  No new pictures are needed, and none are invented.
+- A texture stays as it was when its partner is not larger or shows something else. The horizon, cars and menus are not
+  changed.
+- Split screen and Monolithic Studios get the sharper textures too.
+- Option: `video.sharper_textures` (default `true`).
+
 ## Picture quality
 
 - Mipmaps and anisotropic filtering keep distant roads sharp and stable.
@@ -60,5 +73,5 @@ In the pictures the left half is upstream and the right half is this fork, at th
 
 - The game code is still the original, translated from `src/asm/NFS2SE.asm`. The changes are hooks from that code
   into C++ in `src/game`: `terrain.cpp` (view distance, filler terrain), `widescreen.cpp` (horizon),
-  `frame_blend.cpp` (smooth motion).
+  `track_pictures.cpp` (track textures), `frame_blend.cpp` (smooth motion).
 - What is still open: the TODO list in the [README](../README.md#todo).
