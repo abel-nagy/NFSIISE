@@ -24,6 +24,7 @@ struct Config
     bool supersampling = false;
     bool smoothMotion = true;
     bool sharperTextures = true;
+    bool extraFog = true;
     bool trackWindowFocus = false;
     win32::JoystickConfig joystick{};
     win32::NetworkSettings network{};

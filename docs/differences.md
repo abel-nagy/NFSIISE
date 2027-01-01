@@ -29,6 +29,18 @@ Both halves of this picture show this fork: left with the original fog, right wi
 - The fog also covers the sky and the pictures of the horizon, so their colours are stronger too.
 - Not changed: split screen and Monolithic Studios keep the original fog.
 
+## Foggy stretch
+
+![The temple on the snowy track: clear without the fog, fading into it with the option on](images/foggy-stretch.jpg)
+
+Both halves of this picture show this fork: left with the option off, right with it on.
+
+- On the snowy track (track file 7) fog gathers step by step on the open heights with the temples and clears again
+  before the tunnel. This is an addition: the original has fog only on the other mountain of that track.
+- Only the picture changes. Opponents drive as before.
+- Not in split screen.
+- Option: `video.extra_fog` (default `true`).
+
 ## Horizon in wide windows
 
 ![A bridge: upstream shows a short flat backdrop, this fork shows the city and a horizon to the window edges](images/bridge.jpg)

@@ -1,6 +1,7 @@
 #include "game/terrain.hpp"
 
 #include "abi/guest.hpp"
+#include "app/wrapper.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -23,6 +24,15 @@ constexpr std::int32_t MONOLITHIC_STUDIOS = 8;
 
 constexpr std::int32_t SPLIT_SCREEN = 1;
 constexpr float FOG_THINNING = 0.35F;
+
+/* The open heights of the snowy track with the temples, up to the tunnel. The original has fog of
+ * its own on the other mountain, from track point 1206 on. */
+constexpr std::int32_t SNOWY_TRACK = 7;
+constexpr std::int32_t EXTRA_FOG_FIRST = 768;
+constexpr std::int32_t EXTRA_FOG_LAST = 1104;
+constexpr std::int32_t EXTRA_FOG_STEP = 16; /* Track points from one density to the next */
+constexpr std::int32_t EXTRA_FOG_DENSEST = 8;
+
 constexpr float FIXED_ONE = 65536.0F;
 constexpr float RELATIVE_ONE = 256.0F; /* Vertices are relative to a position, in 1/256 units. */
 constexpr std::int32_t MARGIN = 12; /* Empty cells around the track */
@@ -737,6 +747,16 @@ float thinnestFogDensity(float original, std::int32_t track, std::int32_t playMo
     return track == MONOLITHIC_STUDIOS || playMode == SPLIT_SCREEN ? original : original * FOG_THINNING;
 }
 
+std::int32_t extraFogDensity(std::int32_t track, std::int32_t trackPoint, std::int32_t playMode)
+{
+    if (track != SNOWY_TRACK || playMode == SPLIT_SCREEN)
+    {
+        return 0;
+    }
+    const std::int32_t inside = std::min(trackPoint - EXTRA_FOG_FIRST, EXTRA_FOG_LAST - trackPoint);
+    return std::clamp(inside / EXTRA_FOG_STEP, 0, EXTRA_FOG_DENSEST);
+}
+
 namespace {
 
 Terrain g_terrain;
@@ -794,6 +814,11 @@ extern "C" std::int32_t terrain_load_wrap(std::int32_t track, void* file, std::i
 extern "C" void fog_density_wrap(float* thinnest, std::int32_t track, std::int32_t playMode)
 {
     *thinnest = nfs::game::thinnestFogDensity(*thinnest, track, playMode);
+}
+
+extern "C" std::int32_t extra_fog_wrap(std::int32_t track, std::int32_t trackPoint, std::int32_t playMode)
+{
+    return nfs::app::g_extraFog ? nfs::game::extraFogDensity(track, trackPoint, playMode) : 0;
 }
 
 extern "C" std::int32_t view_chunk_list_wrap(void* list, void* visible, std::int32_t chunk, std::int32_t limit)

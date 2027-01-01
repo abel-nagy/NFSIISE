@@ -8,6 +8,7 @@ This is a fork of [zaps166/NFSIISE](https://github.com/zaps166/NFSIISE). Left: u
 
 - **The whole track is drawn**, as far as it can be seen, instead of the short view distance of 1997.
 - **Thinner fog**, so that distant parts of the track keep their textures instead of turning into a single flat colour.
+- **A foggy stretch on the snowy track**, around the temples. The original does not have it; `video.extra_fog` switches it off.
 - **The horizon fits wide windows**: straight, in the perspective of the track, reaching the edges of ultrawide windows.
 - **Smooth motion**: races are drawn at the refresh rate of the display instead of 64 frames per second.
 - **Sharper track textures**: the detail of the software version on the disc with the colours of the 3dfx version.
@@ -170,6 +171,7 @@ There are no command-line or environment-variable configuration overrides.
 - Generate the ground between distant parts of the track, so they do not float.
 - Continue the sea of a track to the horizon, so that from high places it also reaches the picture of the horizon without a gap.
 - Enlarge the track textures 2x with an AI model (4x-SGI, run locally), on top of the sharper textures. Tried on one track: road, grass and wood gain detail. Leave out very small pictures, where it invents a scaly pattern, and the cars, where it hardly shows. Needs more than the 8 MB of texture memory, and a loader of its own for the files, because the game's cannot read 14 MB. Publish only the script that makes the pictures, not the pictures.
+- A snowstorm on the snowy track, as an option: falling snow, perhaps made from the rain of the game, together with the foggy stretch. More foggy stretches on other tracks.
 - Draw the clouds in the mirror too: its sky is a plain colour.
 - Move smoke, sparks, rain, moving objects of the track and the HUD at the refresh rate of the display too: they still move 64 times per second. Network play still draws 64 frames per second, because drawing between steps is not tested there.
 - Place the other flat elements (the gradient of the sky, smoke, sparks) without rounding to whole 640x480 pixels, as was done for the horizon.

@@ -99,6 +99,10 @@ void listAllChunks(std::span<std::int16_t> list, std::span<const std::int16_t> v
  * end, so it is thinner where the whole track is drawn. */
 float thinnestFogDensity(float original, std::int32_t track, std::int32_t playMode);
 
+/* Number of the fog table (0 thinnest, 19 densest) for a foggy stretch that the original does not
+ * have, 0 outside of one. */
+std::int32_t extraFogDensity(std::int32_t track, std::int32_t trackPoint, std::int32_t playMode);
+
 /* Whole-track objects are stored as a list of models and a list of placed
  * objects. Both start with an 8-byte header: size, type, record count. */
 struct TrackObjects
@@ -115,4 +119,5 @@ TrackObjects appendTerrain(std::span<const std::uint8_t> models, std::span<const
 /* Returns 1 when the whole track is to be drawn, 0 for Monolithic Studios or without a track. */
 extern "C" std::int32_t terrain_load_wrap(std::int32_t track, void* file, std::int32_t size, void* modelsAddress, void* instancesAddress);
 extern "C" void fog_density_wrap(float* thinnest, std::int32_t track, std::int32_t playMode);
+extern "C" std::int32_t extra_fog_wrap(std::int32_t track, std::int32_t trackPoint, std::int32_t playMode);
 extern "C" std::int32_t view_chunk_list_wrap(void* list, void* visible, std::int32_t chunk, std::int32_t limit);
