@@ -1,6 +1,20 @@
 # NFSIISE
 
-![Screenshot](https://raw.githubusercontent.com/zaps166/GitHubCommonContents/master/Screenshots/NFSIISE.png)
+![The same place in upstream (left) and in this fork (right)](docs/images/bridge.jpg)
+
+This is a fork of [zaps166/NFSIISE](https://github.com/zaps166/NFSIISE). Left: upstream, right: this fork.
+
+## What this fork changes
+
+- **The whole track is drawn**, as far as it can be seen, instead of the short view distance of 1997.
+- **The horizon fits wide windows**: straight, in the perspective of the track, reaching the edges of ultrawide windows.
+- **Smooth motion**: races are drawn at the refresh rate of the display instead of 64 frames per second.
+- **Sharper picture**: mipmaps, anisotropic filtering, optional 2x supersampling, movies in full colour.
+- **No black bars**: the area beside 4:3 menus and movies shows a blurred copy of the picture.
+- **Faster drawing** of the longer view.
+
+Physics, lap times, split screen and network play are those of the original game.
+Details, pictures and options: [docs/differences.md](docs/differences.md).
 
 Cross-platform wrapper for Need For Speed™ II SE with OpenGL 2.0 / OpenGL ES 2.0 rendering and TCP multiplayer.
 
@@ -120,25 +134,6 @@ There are no command-line or environment-variable configuration overrides.
   any-aspect mode (3D fills the window with preserved proportions, menus stay
   4:3 with the pause menu as a centered overlay, cockpit/HUD keep proportions
   and HUD panel backgrounds stretch to the window edges).
-- In the any-aspect mode, the area beside 4:3 menus and movies shows a blurred
-  copy of the picture instead of black bars.
-- Movies are drawn in full color without the original 16-bit dithering.
-- Optional 2x supersampling (`video.supersampling`) for smooth edges.
-- Races are drawn at the refresh rate of the display (`video.smooth_motion`, on by
-  default). The physics still makes 64 steps per second; frames between two steps
-  show cars and cameras between the places they had after those steps. Network
-  play still draws one frame per step.
-- The whole track is drawn in single player, as far as it can be seen,
-  with its road markings and in the rear view mirror too (Monolithic Studios
-  keeps its original view distance). Gaps between nearby
-  parts of the road are filled with generated terrain; the ground between
-  distant parts is not generated yet.
-- In windows wider than 4:3 the horizon is drawn in the same perspective as the
-  track, so it stays straight, turns with the track and reaches the edges of
-  ultrawide windows. Where the picture shows the far edge of a sea or a
-  plain, that edge is at eye level. The track reaches them too: parts
-  of it beside the 4:3 area are no longer left out.
-- Mipmaps and anisotropic filtering keep distant roads sharp and stable.
 
 ## TODO
 

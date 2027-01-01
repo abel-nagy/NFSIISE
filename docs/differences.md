@@ -1,0 +1,56 @@
+# Differences from upstream
+
+This fork starts from [zaps166/NFSIISE](https://github.com/zaps166/NFSIISE) (branch `master` here) and changes how
+the game is drawn. How the game plays is left alone: physics, lap times, split screen and network play stay those of the
+original. A local tool compares the cars of two builds after every physics step to check that.
+
+In the pictures the left half is upstream and the right half is this fork, at the same place.
+
+## View distance
+
+![A coastal road: upstream cuts the sea off, this fork draws it to the horizon](images/coast.jpg)
+
+- The whole track is drawn in single player, as far as it can be seen, with its road markings and in the rear view
+  mirror too. The original drew only a short stretch, because of the hardware of 1997.
+- Gaps between nearby parts of the road are filled with generated terrain.
+- Polygons deeper than 620 m are kept, so distant track no longer vanishes near the centre of the screen.
+- Not changed: split screen and Monolithic Studios keep their original view distance.
+
+## Horizon in wide windows
+
+![A bridge: upstream shows a short flat backdrop, this fork shows the city and a horizon to the window edges](images/bridge.jpg)
+
+- The pictures of the horizon are drawn in the same perspective as the track: they stay straight, turn with the
+  track and reach the edges of ultrawide windows.
+- Where a picture shows the far edge of a sea or a plain, that edge is at eye level.
+- The pictures are placed without rounding to the 640x480 pixels of the original, so they no longer jump.
+
+## Smooth motion
+
+- Races are drawn at the refresh rate of the display. The physics still makes 64 steps per second; a frame between
+  two steps shows cars and cameras between the places they had after those steps.
+- The picture is up to one step (16 ms) later than in upstream.
+- Smoke, sparks, rain, moving objects of the track and the HUD still move 64 times per second.
+- Network play draws one frame per step, as upstream does.
+- Option: `video.smooth_motion` (default `true`).
+
+## Picture quality
+
+- Mipmaps and anisotropic filtering keep distant roads sharp and stable.
+- Optional 2x supersampling for smooth edges. Option: `video.supersampling`.
+- Movies are drawn in full colour, without the 16-bit dithering of the original.
+- In the any-aspect display mode, the area beside 4:3 menus and movies shows a blurred copy of the picture instead
+  of black bars.
+- Road markings, skid marks, particles and car shadows are no longer cut off near the edges of wide windows.
+
+## Speed
+
+- Triangles with up to 8 textures go to the graphics card in one call, instead of one call per polygon.
+- The translated game code writes whole registers, so the game thread no longer stalls on partial ones.
+
+## How it is built
+
+- The game code is still the original, translated from `src/asm/NFS2SE.asm`. The changes are hooks from that code
+  into C++ in `src/game`: `terrain.cpp` (view distance, filler terrain), `widescreen.cpp` (horizon),
+  `frame_blend.cpp` (smooth motion).
+- What is still open: the TODO list in the [README](../README.md#todo).
