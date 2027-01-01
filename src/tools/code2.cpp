@@ -633,7 +633,7 @@ extern "C" void wrap_stdcall4(Game &game, void (*func)(Game &), void *arg0, int3
 #undef dword_5637CC
 #undef dword_5637D8
 #undef dword_4DB1B0
-#undef dword_5637A0
+#undef timerPeriod
 #undef dword_557540
 #undef mousePositionX
 #undef mousePositionY
@@ -645,7 +645,7 @@ extern "C" void wrap_stdcall4(Game &game, void (*func)(Game &), void *arg0, int3
  * exported pointers cannot be link-time constants.  Entrypoint fills them in
  * before any game code (or wrapper) can use them. */
 void *dword_4DDA70, *dword_5637CC, *dword_5637D8;
-void *dword_4DB1B0, *dword_5637A0;
+void *dword_4DB1B0, *timerPeriod;
 void *dword_557540;
 void *mousePositionX, *mousePositionY;
 void *inControlAssignMode;
@@ -657,7 +657,7 @@ static void initGuestVariables()
     dword_5637CC = (void *)&_bss.dword_5637CC;
     dword_5637D8 = (void *)&_bss.dword_5637D8;
     dword_4DB1B0 = (void *)&_data.dword_4DB1B0;
-    dword_5637A0 = (void *)&_bss.dword_5637A0;
+    timerPeriod = (void *)&_bss.timerPeriod;
     dword_557540 = (void *)&_bss.dword_557540;
     mousePositionX = (void *)&_bss.mousePositionX;
     mousePositionY = (void *)&_bss.mousePositionY;
@@ -666,7 +666,7 @@ static void initGuestVariables()
 }
 #else
 void *dword_4DDA70 = (void *)&_data.dword_4DDA70, *dword_5637CC = (void *)&_bss.dword_5637CC, *dword_5637D8 = (void *)&_bss.dword_5637D8;
-void *dword_4DB1B0 = (void *)&_data.dword_4DB1B0, *dword_5637A0 = (void *)&_bss.dword_5637A0;
+void *dword_4DB1B0 = (void *)&_data.dword_4DB1B0, *timerPeriod = (void *)&_bss.timerPeriod;
 
 void *dword_557540 = (void *)&_bss.dword_557540;
 

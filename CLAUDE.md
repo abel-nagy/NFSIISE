@@ -17,7 +17,7 @@
 - `origin` is upstream: never push there. The fork is the remote `fork`.
 - `README.md` states how the game differs from upstream, briefly, with a link to `docs/` for detail and pictures. Update both when a change is one a player can see.
 - `~/.nfs2se` is the user's real configuration: never write to it, and never stop a game you did not start.
-- No rewrite from scratch. The game code stays the generated C++ from `src/asm/NFS2SE.asm`; a part that a task has to understand is rewritten as readable, named C++ in `src/game` and checked against the generated version it replaces.
+- No rewrite from scratch. The game code stays the generated C++ from `src/asm/NFS2SE.asm`. Every routine and variable that a task works out gets a real name there, with a comment at the definition of a variable when the name is not enough. Labels inside a routine keep the `loc_` prefix, and the `sub_` names listed in `nfs_asm_to_cpp.py` stay. A rename must leave the machine code identical: compare the sections of `build/release/nfs2se` before and after (`objcopy -O binary -j .text`, also `.rodata` and `.data`). A routine is rewritten as C++ in `src/game` only where its behaviour changes.
 - Split screen, Monolithic Studios (track file 8), physics, lap times and network play must behave as before.
 
 ## Test tools (`build/devtools`, local only)

@@ -64,7 +64,7 @@ void* dword_4DDA70 = nullptr;
 void* dword_5637CC = nullptr;
 void* dword_5637D8 = nullptr;
 void* dword_4DB1B0 = nullptr;
-void* dword_5637A0 = nullptr;
+void* timerPeriod = nullptr;
 
 /* Audio symbols normally exported by the generated game. */
 void* audio_game_thread = nullptr;
