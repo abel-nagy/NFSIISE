@@ -1163,6 +1163,37 @@ highest value.
 
 Proof: `prepareAxisControl`, `prepareButtonControl`, `pollJoysticks`, `calibrateAxisControl`, `sub_4217F0`, `sub_421BD0`.
 
+## Force feedback effect
+
+30 records of 84h bytes from `forceEffectSize` on, one for each entry of `forceFeedbackEffects`. A record begins with the
+structure that DirectInput gets (DIEFFECT).
+
+| Offset | Size | Meaning |
+|---|---|---|
+| +0 | 4 | Size of the structure, 34h |
+| +4 | 4 | Flags, 22h |
+| +8 | 4 | Duration in microseconds, -1 without end |
+| +0Ch | 4 | Sample period, 0 |
+| +10h | 4 | Gain, at most 2710h |
+| +14h | 4 | Trigger button as 30h + number, -1 for none |
+| +18h | 4 | Repeat interval of the trigger button |
+| +1Ch | 4 | Number of axes, 1 or 2 |
+| +20h | 4 | Address of the axis offsets, always `forceEffectAxisOffsets`, which all records share |
+| +24h | 4 | Address of the directions, +78h of the same record |
+| +28h | 4 | Address of the envelope, always 0 |
+| +2Ch | 4 | Size of the type specific part: 4, 8, 10h, 18h or 30h |
+| +30h | 4 | Address of the type specific part, +34h of the same record |
+| +34h | 30h | Type specific part |
+| +68h | 4 each | Envelope: attack level, attack time, fade level, fade time |
+| +78h | 4 each | Two directions in 1/100 degree, the second always 0 |
+| +80h | 4 | 1 while the effect is started |
+
+The description that `sub_422A34` makes an effect from (edx): +0 kind (1 byte), +4 type specific part (30h bytes), +34h
+duration in ms (0FFFFFFh without end), +38h gain, +3Ch axes (1 byte: 0 X, 1 Y, else both, a steering wheel always X),
++3Dh trigger button (1 byte, -1 none), +40h repeat interval, +44h direction in degrees.
+
+Proof: `sub_422A34`, `sub_4225C0`, `sub_4229B0`, `sub_422980`, `sub_422910`.
+
 ## Key queue
 
 `keyQueue`, a ring of 32 key presses of 4 bytes.

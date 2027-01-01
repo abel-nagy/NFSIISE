@@ -14,6 +14,7 @@ This is a fork of [zaps166/NFSIISE](https://github.com/zaps166/NFSIISE). Left: u
 - **No black bars**: the area beside 4:3 menus and movies shows a blurred copy of the picture.
 - **Faster drawing** of the longer view.
 - **Three numbers of the original restored**: the disassembly had taken them for addresses, one of them a speed limit of the simulation physics.
+- **A table of hot keys restored to its size**: the disassembly had it as 86 instead of 86h bytes. No effect was found in play.
 
 Physics, lap times, split screen and network play are those of the original game.
 Details, pictures and options: [docs/differences.md](docs/differences.md).
@@ -31,7 +32,7 @@ its generated name.
 | | Named | Of | Share |
 |---|---|---|---|
 | Routines | 1710 | 2370 | 72% |
-| Variables | 2284 | 3674 | 62% |
+| Variables | 2427 | 3674 | 66% |
 
 Named so far: the race loop, timing, cameras, drawing of the track, cars, weather, horizon and HUD, race sound, replay,
 pause menu, the menus and their settings, the library routines for memory, files, pictures, text and sound, the car
