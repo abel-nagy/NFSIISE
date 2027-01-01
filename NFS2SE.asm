@@ -9580,7 +9580,7 @@ sub_407C40: ;SUBROUTINE
 	push edi
 	sub esp, 4E78h
 	mov si, word [playerCount]
-	mov dx, word [dword_512268]
+	mov dx, word [computerRacerCount]
 	mov eax, esp
 	add esi, edx
 	xor ebx, ebx
@@ -9800,7 +9800,7 @@ sub_407E50: ;SUBROUTINE
 	jnz loc_407FCF
 	cmp dword [dword_5121F8], 2
 	jnz loc_407F98
-	mov edx, dword [dword_512268]
+	mov edx, dword [computerRacerCount]
 	mov esi, dword [playerCount]
 	xor eax, eax
 	add esi, edx
@@ -10555,7 +10555,7 @@ loc_40888C:
 	jg loc_40880B
 
 loc_4088A6:
-	call sub_4793B0
+	call setUpForceFeedback
 	mov byte [forceFeedbackFound], al
 	test edi, edi
 	jnz loc_4088B9
@@ -10626,7 +10626,7 @@ loc_408974:
 	mov edx, eax
 	mov eax, [esp+118h]
 	mov edi, (dword_512D9E+2)
-	call sub_487958
+	call readFromFile
 	mov eax, [esp+118h]
 	mov esi, ebp
 	call closeFile
@@ -20813,7 +20813,7 @@ loc_41098F:
 loc_4109A2:
 	cmp byte [forceFeedbackFound], 0 ; jumptable 00410535 case 21
 	jnz loc_41053C ; jumptable 00410535 cases 0,1,6,15,17,18,22,23
-	call sub_4793B0
+	call setUpForceFeedback
 	mov byte [forceFeedbackFound], al
 	test al, al
 	jnz loc_410A49
@@ -22029,11 +22029,11 @@ loc_41175D:
 	jl loc_41175D
 
 loc_4117A0:
-	mov ecx, dword [dword_512268]
+	mov ecx, dword [computerRacerCount]
 	mov edx, dword [playerCount]
 	inc ecx
 	dec edx
-	mov dword [dword_512268], ecx
+	mov dword [computerRacerCount], ecx
 	mov dword [playerCount], edx
 
 loc_4117BA:
@@ -25110,7 +25110,7 @@ loc_413EA3:
 	add eax, ecx
 	mov eax, [eax+21Ch]
 	mov ax, [eax]
-	mov esi, dword [dword_512230]
+	mov esi, dword [wildDriving]
 	mov [esp+14Ah], ax
 	cmp esi, 1
 	jnz loc_4141BD
@@ -25314,7 +25314,7 @@ loc_4141A0:
 	jmp loc_413DBF
 
 loc_4141BD:
-	cmp dword [dword_512204], 1
+	cmp dword [arcadeDriving], 1
 	jnz loc_4141D5
 	mov word [esp+150h], 2
 	jmp loc_413F17
@@ -25573,7 +25573,7 @@ loc_41448B:
 	add eax, edi
 	mov eax, [eax+238h]
 	mov [esp+124h], eax
-	cmp dword [dword_512230], 1
+	cmp dword [wildDriving], 1
 	jnz loc_4145CE
 	mov word [esp+128h], 1
 
@@ -25623,7 +25623,7 @@ loc_414585:
 	jmp loc_414585
 
 loc_4145CE:
-	cmp dword [dword_512204], 1
+	cmp dword [arcadeDriving], 1
 	jnz loc_4145E6
 	mov word [esp+128h], 2
 	jmp loc_41453B
@@ -32272,7 +32272,7 @@ loc_41A015:
 
 sub_41A020: ;SUBROUTINE
 	push edx
-	mov dx, word [dword_512268]
+	mov dx, word [computerRacerCount]
 	mov ax, word [playerCount]
 	add eax, edx
 	cmp ax, 1
@@ -32496,7 +32496,7 @@ sub_41A240: ;SUBROUTINE
 	push edi
 	mov esi, eax
 	mov di, word [playerCount]
-	mov dx, word [dword_512268]
+	mov dx, word [computerRacerCount]
 	xor eax, eax
 	xor ebx, ebx
 	add edi, edx
@@ -33414,7 +33414,7 @@ sub_41B040: ;SUBROUTINE
 	mov edx, eax
 	mov eax, [esp+0FCh]
 	mov ecx, 26Ch
-	call sub_487958
+	call readFromFile
 	mov eax, [esp+0FCh]
 	mov esi, ebp
 	call closeFile
@@ -45127,7 +45127,7 @@ loc_424E8A:
 	lea eax, [edx+0Ch]
 	cmp eax, ebp
 	jle loc_424EFC
-	cmp dword [dword_512204], 0
+	cmp dword [arcadeDriving], 0
 	jnz loc_424EFC
 	cmp byte [raceType], 3
 	jz loc_424EFC
@@ -45192,7 +45192,7 @@ loc_424F0F:
 	mov [esp+64h], eax
 	mov edx, eax
 	mov eax, [esp+50h]
-	call sub_487958
+	call readFromFile
 	mov eax, [esp+50h]
 	call closeFile
 	mov eax, dword [dword_5121F8+2]
@@ -46183,7 +46183,7 @@ loc_425D26:
 	mov ebp, eax
 	mov edx, eax
 	mov eax, [esp+50h]
-	call sub_487958
+	call readFromFile
 	mov eax, [esp+50h]
 	call closeFile
 	mov eax, [esp+6Ah]
@@ -56755,12 +56755,12 @@ resetSkyHueTimer: ;SUBROUTINE
 	ret
 ;resetSkyHueTimer endp
 
-;Turns the hue of the sky by 4 of 256 in every frame in which the physics step has changed, if bit 1 of byte_512219 is set, not on tracks 0 and 8
+;Turns the hue of the sky by 4 of 256 in every frame in which the physics step has changed, if bit 1 of activeCheatsHigh is set, not on tracks 0 and 8
 cycleSkyHue: ;SUBROUTINE
 	push ebx
 	push edx
 	sub esp, 18h
-	test byte [byte_512219], 2
+	test byte [activeCheatsHigh], 2
 	jz loc_42D84C
 	mov edx, dword [trackFileNumber]
 	test edx, edx
@@ -59276,7 +59276,7 @@ shutDownGame: ;SUBROUTINE
 	call sub_476CA0
 	mov eax, dword_4EFCC8
 	call sub_489B70
-	call sub_478340
+	call shutDownForceFeedback
 	call sub_421980
 	call sub_4972BC
 	jmp ExitProcess0
@@ -63358,7 +63358,7 @@ placeSparkQuad: ;SUBROUTINE
 	movsd
 	movsd
 	movsd
-	call sub_45E810
+	call normalizeVectorOfAnySize
 	mov esi, [esp+8Ch]
 	mov eax, [esp+8Ch]
 	add esi, 44h
@@ -64406,7 +64406,7 @@ loc_434EB8:
 	lea edx, [esp+0Ch]
 	push edx
 	call sprintf_
-	mov ah, byte [byte_512218]
+	mov ah, byte [activeCheats]
 	add esp, 10h
 	test ah, 80h
 	jz loc_434EFE
@@ -64522,7 +64522,7 @@ loc_434F75:
 	mov eax, 1
 	mov ebp, dword_500E7C
 	mov dword [dword_4D52E0], eax
-	mov ah, byte [byte_512219]
+	mov ah, byte [activeCheatsHigh]
 	mov dword [dword_500D1C], ebp
 	test ah, 2
 	jz loc_4350D5
@@ -64756,7 +64756,8 @@ loc_435272:
 	ret
 ;sub_4351C4 endp
 
-sub_4352A0: ;SUBROUTINE
+;Copies a texture record of 1Ch bytes, eax = source, ebx = destination
+copyTextureRecord: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -64768,7 +64769,7 @@ sub_4352A0: ;SUBROUTINE
 	pop esi
 	pop ecx
 	ret
-;sub_4352A0 endp
+;copyTextureRecord endp
 
 ;Makes a texture of a picture, eax = picture archive or 0, edx = name (the picture itself when eax is 0), ecx = texture record of 1Ch bytes to fill
 loadTexture: ;SUBROUTINE
@@ -68195,7 +68196,7 @@ loc_4383DA:
 	sar edx, 1Fh
 	sub eax, edx
 	sar eax, 1
-	mov edx, dword [dword_4D5794]
+	mov edx, dword [advisedSpeeds]
 	movzx esi, byte [edx+eax*2]
 	mov edx, esi
 	mov eax, ecx
@@ -68405,7 +68406,7 @@ loc_438601:
 	call sub_43D7A0
 	cmp edx, eax
 	jl loc_4385FA
-	cmp dword [dword_512204], 0
+	cmp dword [arcadeDriving], 0
 	jnz loc_438620
 	call sub_43D800
 	pop edx
@@ -68417,7 +68418,8 @@ loc_438620:
 	ret
 ;sub_4385F0 endp
 
-sub_438630: ;SUBROUTINE
+;Gives a car one of four speed factors at random (+3C8h), its target speeds are multiplied by it. eax = car
+chooseSpeedFactor: ;SUBROUTINE
 	push ecx
 	push edx
 	mov edx, eax
@@ -68437,7 +68439,7 @@ sub_438630: ;SUBROUTINE
 	pop edx
 	pop ecx
 	ret
-;sub_438630 endp
+;chooseSpeedFactor endp
 
 sub_438680: ;SUBROUTINE
 	push ebx
@@ -68541,7 +68543,7 @@ loc_43872D:
 	add eax, eax
 	mov [esp], eax
 	mov edx, [esp]
-	mov eax, dword [dword_4D5794]
+	mov eax, dword [advisedSpeeds]
 	add eax, edx
 	mov al, [eax]
 	mov edx, [edi]
@@ -68620,7 +68622,7 @@ sub_438810: ;SUBROUTINE
 	mov eax, 0FFFFFFFFh
 
 loc_43882C:
-	mov edi, dword [dword_50AC90]
+	mov edi, dword [leadingPlayerCar]
 	xor esi, esi
 	mov [esp], eax
 	mov si, [ebx+6]
@@ -68642,7 +68644,7 @@ loc_43882C:
 
 loc_43886C:
 	mov edx, [ebx+1E8h]
-	mov edx, dword dword_50A9D8[edx*4]
+	mov edx, dword opponentPersonalities[edx*4]
 	mov eax, [edx+eax*4+4]
 	test ecx, ecx
 	jle loc_43892B
@@ -68662,7 +68664,7 @@ loc_43889B:
 
 loc_4388A5:
 	mov edx, eax
-	mov eax, dword [dword_50AC90]
+	mov eax, dword [leadingPlayerCar]
 	mov ebp, [esp]
 	mov ecx, [eax+39Ch]
 	imul ecx, ebp
@@ -68674,14 +68676,14 @@ loc_4388A5:
 loc_4388CA:
 	cmp esi, edi
 	jge loc_4388E5
-	mov eax, dword [dword_50AC90]
+	mov eax, dword [leadingPlayerCar]
 	cmp word [eax+14Eh], 0
 	jz loc_4388E5
 	cmp edx, 10000h
 	jg loc_438901
 
 loc_4388E5:
-	mov eax, dword [dword_50AC90]
+	mov eax, dword [leadingPlayerCar]
 	mov ecx, [esp]
 	mov eax, [eax+39Ch]
 	imul eax, ecx
@@ -68817,7 +68819,7 @@ sub_4389F0: ;SUBROUTINE
 	mov eax, 0FFFFFFFFh
 
 loc_438A09:
-	mov esi, dword [dword_50AC90]
+	mov esi, dword [leadingPlayerCar]
 	xor ebx, ebx
 	mov edi, eax
 	mov bx, [ecx+6]
@@ -68842,7 +68844,7 @@ loc_438A09:
 
 loc_438A5B:
 	mov edx, [ecx+1E8h]
-	mov edx, dword dword_50A9D8[edx*4]
+	mov edx, dword opponentPersonalities[edx*4]
 	mov eax, [edx+eax*4+58h]
 	cmp eax, 10000h
 	jge loc_438AFB
@@ -68869,7 +68871,7 @@ loc_438A7D:
 	adc eax, edx
 
 loc_438ABE:
-	mov edx, dword [dword_50AC90]
+	mov edx, dword [leadingPlayerCar]
 	mov ecx, [edx+39Ch]
 	imul ecx, edi
 	cmp ecx, 20000h
@@ -68903,7 +68905,7 @@ loc_438AFB:
 loc_438B06:
 	cmp ebx, esi
 	jge loc_438AE4
-	mov edx, dword [dword_50AC90]
+	mov edx, dword [leadingPlayerCar]
 	cmp word [edx+14Eh], 0
 	jz loc_438AE4
 	cmp eax, 10000h
@@ -68947,7 +68949,7 @@ loc_438B59:
 	shr eax, 10h
 	adc eax, edx
 	mov edx, [ecx+1E8h]
-	mov edx, dword dword_50A9D8[edx*4]
+	mov edx, dword opponentPersonalities[edx*4]
 	mov edx, [edx+0B0h]
 	imul edx
 	shl edx, 10h
@@ -68971,7 +68973,8 @@ off_438BA0: dd loc_438CA2
 	dd loc_438CFE
 	dd loc_438D0E
 
-sub_438BB0: ;SUBROUTINE
+;Sets the wanted speed along the track (+398h, signed by the direction) of a computer car, 0 for a player. Also counts down the time a car goes for a player (+53Ch), with its horn. eax = car
+setTargetSpeed: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -68988,7 +68991,7 @@ sub_438BB0: ;SUBROUTINE
 	mov eax, dword [dword_50AB58]
 	test ebp, ebp
 	jz loc_438C41
-	mov edx, dword [dword_50AC90]
+	mov edx, dword [leadingPlayerCar]
 	mov edx, [edx+39Ch]
 	sub edx, eax
 	mov edi, [esi+398h]
@@ -69025,7 +69028,7 @@ loc_438C3A:
 	ret
 
 loc_438C41:
-	mov edx, dword [dword_50AC90]
+	mov edx, dword [leadingPlayerCar]
 	mov ecx, [edx+39Ch]
 	mov ebx, [esi+398h]
 	add eax, ecx
@@ -69142,7 +69145,7 @@ loc_438D50:
 	ret
 
 loc_438D70:
-	mov eax, dword [dword_50AC90]
+	mov eax, dword [leadingPlayerCar]
 	mov edx, [eax+39Ch]
 	mov eax, dword [dword_50AB74]
 	sar edx, 1
@@ -69158,7 +69161,7 @@ loc_438D70:
 	sar edx, 1Fh
 	sub eax, edx
 	sar eax, 1
-	mov edx, dword [dword_4D5794]
+	mov edx, dword [advisedSpeeds]
 	mov al, [edx+eax*2]
 	and eax, 0FFh
 	mov edx, 6666h
@@ -69186,7 +69189,7 @@ loc_438DDE:
 	jg loc_438D50
 	mov eax, 0A0000h
 	jmp loc_438D50
-;sub_438BB0 endp
+;setTargetSpeed endp
 
 sub_438E10: ;SUBROUTINE
 	push ebx
@@ -69489,25 +69492,26 @@ loc_4390DF:
 	ret
 ;sub_439080 endp
 
-sub_4390F0: ;SUBROUTINE
+;Scores the lane a computer car is in and the lanes on both sides of it, picks the best one, and sets from that the place to steer to (+394h) and a lower target speed (+398h) behind slower cars. May also start the chase of a player (+53Ch). Does nothing for cars of players. eax = car
+chooseComputerCarLane: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	push esi
 	mov esi, eax
-	push dword_50AC60
-	push dword_50AC6C
+	push laneUpdateSeconds
+	push laneUpdateInterval
 	mov ecx, [eax]
 	mov ebx, [eax+88h]
-	push dword_50AC70
+	push laneUpdateRate
 	xor edx, edx
 	mov eax, 1
-	call sub_471620
+	call isCarUpdateDue
 	test eax, eax
 	jz loc_4392ED
 	xor edx, edx
 	mov ah, [esi+3A8h]
-	mov dword [dword_50A9CC], edx
+	mov dword [chosenLane], edx
 	test ah, 10h
 	jnz loc_4392ED
 	cmp byte [esi+8Dh], 0
@@ -69539,11 +69543,11 @@ sub_4390F0: ;SUBROUTINE
 	mov [esi+544h], eax
 
 loc_4391BF:
-	test byte [byte_512219], 1
+	test byte [activeCheatsHigh], 1
 	jz loc_439211
 	test byte [esi+1F4h], 8
 	jz loc_439211
-	mov eax, dword [dword_50AC90]
+	mov eax, dword [leadingPlayerCar]
 	test eax, eax
 	jz loc_439211
 	mov cx, [eax+6]
@@ -69561,7 +69565,7 @@ loc_4391BF:
 
 loc_439200:
 	mov [esi+53Ch], eax
-	mov eax, dword [dword_50AC90]
+	mov eax, dword [leadingPlayerCar]
 	mov [esi+544h], eax
 
 loc_439211:
@@ -69570,10 +69574,10 @@ loc_439211:
 	mov eax, esi
 	xor edx, edx
 	call sub_439370
-	mov dword [dword_50A958], edx
-	mov dword [dword_50A954], edx
+	mov dword [carAheadLanePlus1], edx
+	mov dword [carAheadOwnLane], edx
 	mov al, [esi+1F4h]
-	mov dword [dword_50A950], edx
+	mov dword [carAheadLaneMinus1], edx
 	test al, 8
 	jz loc_439244
 	mov eax, esi
@@ -69589,7 +69593,7 @@ loc_439244:
 	mov eax, esi
 	call sub_43A310
 	mov eax, esi
-	call sub_43AB10
+	call findCarsAheadInLanes
 	mov eax, esi
 	call sub_43BA20
 	mov eax, esi
@@ -69611,7 +69615,7 @@ loc_4392A1:
 	call sub_43B520
 	test byte [esi+3A9h], 10h
 	jz loc_4392D7
-	mov edi, dword [dword_50A954]
+	mov edi, dword [carAheadOwnLane]
 	test edi, edi
 	jz loc_4392D7
 	cmp dword [edi+39Ch], 0A0000h
@@ -69621,9 +69625,9 @@ loc_4392A1:
 
 loc_4392D7:
 	mov eax, esi
-	call sub_4397E0
+	call sumScoresAndPickLane
 	mov eax, esi
-	call sub_439890
+	call setSteerTarget
 	mov eax, esi
 	call sub_439C70
 	pop edi
@@ -69638,9 +69642,10 @@ loc_4392ED:
 loc_4392F2:
 	neg eax
 	jmp loc_439200
-;sub_4390F0 endp
+;chooseComputerCarLane endp
 
-sub_439300: ;SUBROUTINE
+;Sets the target speed of a car (+398h, 0 for a player), the lane it is in and the lanes it covers, and now and then gives it a new offset in its lane (+3A4h). eax = car
+updateLaneAndTargetSpeed: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -69655,7 +69660,7 @@ sub_439300: ;SUBROUTINE
 	push eax
 	xor edx, edx
 	mov eax, 1
-	call sub_471620
+	call isCarUpdateDue
 	test eax, eax
 	jz loc_439338
 	test byte [esi+1F4h], 40h
@@ -69673,9 +69678,9 @@ loc_439338:
 
 loc_439340:
 	mov eax, esi
-	call sub_438BB0
+	call setTargetSpeed
 	mov eax, esi
-	call sub_43A120
+	call updateCoveredLanes
 	mov eax, esi
 	call sub_43D550
 	add esp, 4
@@ -69684,13 +69689,14 @@ loc_439340:
 	pop ecx
 	pop ebx
 	ret
-;sub_439300 endp
+;updateLaneAndTargetSpeed endp
 
 ;	Attributes: thunk
 
-sub_439360: ;SUBROUTINE
-	jmp sub_43A1D0
-;sub_439360 endp
+;Jumps to the routine that finds the player with the highest race progress
+updateLeadingPlayer: ;SUBROUTINE
+	jmp findLeadingPlayer
+;updateLeadingPlayer endp
 
 sub_439370: ;SUBROUTINE
 	push ecx
@@ -69707,7 +69713,7 @@ sub_439370: ;SUBROUTINE
 	jl loc_4393C5
 
 loc_439397:
-	call sub_463310
+	call getTrackHeading
 
 loc_43939C:
 	sub eax, edx
@@ -69739,7 +69745,7 @@ loc_4393CD:
 	sub eax, ebx
 
 loc_4393DE:
-	call sub_463310
+	call getTrackHeading
 	pop ebx
 	jmp loc_43939C
 
@@ -69776,14 +69782,14 @@ sub_439400: ;SUBROUTINE
 	movsd
 	mov eax, [eax+500h]
 	dec eax
-	call sub_43D3B0
+	call getLaneBit
 	mov [esp], eax
 	mov eax, [ebx+500h]
-	call sub_43D3B0
+	call getLaneBit
 	mov [esp+4], eax
 	mov eax, [ebx+500h]
 	inc eax
-	call sub_43D3B0
+	call getLaneBit
 	mov [esp+8], eax
 	mov eax, [ebx+14h]
 	xor edx, edx
@@ -69923,7 +69929,7 @@ loc_4395E0:
 	sar eax, 10h
 	mov [esp+28h], eax
 	mov edx, [ebx+4FCh]
-	mov eax, dword [dword_50AC6C]
+	mov eax, dword [laneUpdateInterval]
 	sub edx, eax
 	mov [ebx+4FCh], edx
 
@@ -70080,7 +70086,8 @@ loc_4397CA:
 	jmp loc_439655
 ;sub_439400 endp
 
-sub_4397E0: ;SUBROUTINE
+;Adds up the 18 rows of lane scores for the lane of a car and the lanes on both sides, and picks the best of the three. eax = car
+sumScoresAndPickLane: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -70090,33 +70097,33 @@ sub_4397E0: ;SUBROUTINE
 	mov ecx, eax
 	xor edx, edx
 	xor eax, eax
-	mov dword [dword_50A984], edx
-	mov dword [dword_50A980], edx
-	mov dword [dword_50A988], edx
+	mov dword [laneScoreOwn], edx
+	mov dword [laneScoreMinus1], edx
+	mov dword [laneScorePlus1], edx
 
 loc_4397FE:
-	mov edi, dword [dword_50A980]
-	mov edx, dword dword_50AB88[eax]
+	mov edi, dword [laneScoreMinus1]
+	mov edx, dword laneScores[eax]
 	add eax, 0Ch
-	mov ebp, dword [dword_50A984]
+	mov ebp, dword [laneScoreOwn]
 	add edi, edx
 	mov edx, dword dword_50AB80[eax]
-	mov ebx, dword [dword_50A988]
+	mov ebx, dword [laneScorePlus1]
 	add ebp, edx
 	mov edx, dword dword_50AB84[eax]
-	mov dword [dword_50A980], edi
+	mov dword [laneScoreMinus1], edi
 	add ebx, edx
-	mov dword [dword_50A984], ebp
-	mov dword [dword_50A988], ebx
+	mov dword [laneScoreOwn], ebp
+	mov dword [laneScorePlus1], ebx
 	cmp eax, 0D8h
 	jnz loc_4397FE
 	mov eax, ecx
-	call sub_439FE0
-	mov esi, dword [dword_50A988]
+	call pickBestLane
+	mov esi, dword [laneScorePlus1]
 	push esi
-	mov edi, dword [dword_50A984]
+	mov edi, dword [laneScoreOwn]
 	push edi
-	mov ebp, dword [dword_50A980]
+	mov ebp, dword [laneScoreMinus1]
 	xor eax, eax
 	push ebp
 	mov al, [ecx+8Ch]
@@ -70133,9 +70140,10 @@ loc_4397FE:
 	pop ecx
 	pop ebx
 	ret
-;sub_4397E0 endp
+;sumScoresAndPickLane endp
 
-sub_439890: ;SUBROUTINE
+;Sets the sideways place a computer car wants to drive at (+394h): in the chosen lane, or past the car just ahead in it, within the limits of the road, plus the offset of the car (+3A4h). eax = car
+setSteerTarget: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -70146,10 +70154,10 @@ sub_439890: ;SUBROUTINE
 	mov ecx, eax
 	mov esi, [eax+14h]
 	mov edx, [ecx+500h]
-	mov eax, dword [dword_50A9CC]
+	mov eax, dword [chosenLane]
 	cmp eax, edx
 	jnz loc_439A15
-	mov ebx, dword [dword_50A954]
+	mov ebx, dword [carAheadOwnLane]
 
 loc_4398B7:
 	test ebx, ebx
@@ -70169,14 +70177,14 @@ loc_4398BF:
 	and eax, 0Fh
 	sub ebx, eax
 	mov eax, ebx
-	mov ebx, dword [dword_50A9CC]
+	mov ebx, dword [chosenLane]
 	cmp eax, ebx
 	jnz loc_439B96
 
 loc_4398F7:
 	lea eax, 0[esi*8]
 	add eax, esi
-	mov edi, dword [dword_50A9CC]
+	mov edi, dword [chosenLane]
 	shl eax, 2
 	cmp edi, 7
 	jge loc_439BE1
@@ -70264,11 +70272,11 @@ loc_439A0B:
 
 loc_439A15:
 	jge loc_439A22
-	mov ebx, dword [dword_50A950]
+	mov ebx, dword [carAheadLaneMinus1]
 	jmp loc_4398B7
 
 loc_439A22:
-	mov ebx, dword [dword_50A958]
+	mov ebx, dword [carAheadLanePlus1]
 	jmp loc_4398B7
 
 loc_439A2D:
@@ -70295,7 +70303,7 @@ loc_439A49:
 	sub eax, edx
 	sar eax, 1
 	mov ebp, [ecx+108h]
-	mov edi, dword [dword_50A9CC]
+	mov edi, dword [chosenLane]
 	add ebp, eax
 	cmp edi, 7
 	jl loc_439B21
@@ -70473,7 +70481,7 @@ loc_439C4E:
 	pop ecx
 	pop ebx
 	ret
-;sub_439890 endp
+;setSteerTarget endp
 
 sub_439C70: ;SUBROUTINE
 	push ebx
@@ -70489,10 +70497,10 @@ sub_439C70: ;SUBROUTINE
 	mov ecx, 0FFFFFFFFh
 
 loc_439C8D:
-	mov eax, dword [dword_50A9CC]
+	mov eax, dword [chosenLane]
 	cmp eax, [esi+500h]
 	jz loc_439CB2
-	mov edi, dword [dword_50A954]
+	mov edi, dword [carAheadOwnLane]
 	test edi, edi
 	jz loc_439CB2
 	cmp word [edi+14Eh], 0
@@ -70504,10 +70512,10 @@ loc_439CB2:
 loc_439CB8:
 	test byte [esi+1F4h], 8
 	jz loc_439DA0
-	mov eax, dword [dword_50A9CC]
+	mov eax, dword [chosenLane]
 	cmp eax, [esi+500h]
 	jnz loc_439DA0
-	mov eax, dword [dword_50A954]
+	mov eax, dword [carAheadOwnLane]
 	test eax, eax
 	jz loc_439DA0
 	mov dl, [eax+1F4h]
@@ -70588,10 +70596,10 @@ loc_439DCC:
 	mov dword [esi+398h], 0FFFEB334h
 
 loc_439DE2:
-	mov eax, dword [dword_50A9CC]
+	mov eax, dword [chosenLane]
 	cmp eax, [esi+500h]
 	jz loc_439E47
-	mov ecx, dword [dword_50A954]
+	mov ecx, dword [carAheadOwnLane]
 	test ecx, ecx
 	jz loc_439E47
 	mov ebx, [ecx+39Ch]
@@ -70641,7 +70649,7 @@ loc_439E5B:
 
 loc_439E73:
 	shl eax, 12h
-	mov edx, dword [dword_50A954]
+	mov edx, dword [carAheadOwnLane]
 	mov [esp], eax
 	mov ebp, [edx+39Ch]
 	mov eax, [esi+39Ch]
@@ -70690,7 +70698,7 @@ loc_439EC7:
 	adc eax, edx
 	cmp eax, ebx
 	jge loc_439CB2
-	mov eax, dword [dword_50A9CC]
+	mov eax, dword [chosenLane]
 	cmp eax, [esi+500h]
 	jle loc_439F31
 	mov edi, dword [dword_50A970]
@@ -70785,26 +70793,27 @@ loc_439FBC:
 	ret
 ;sub_439C70 endp
 
-sub_439FE0: ;SUBROUTINE
+;Stores the lane with the highest sum of scores, the own lane of the car or one next to it, kept within 0 to 13. eax = car
+pickBestLane: ;SUBROUTINE
 	push ecx
 	push edx
 	push esi
 	mov edx, [eax+500h]
-	mov ecx, dword [dword_50A980]
-	mov dword [dword_50A9CC], edx
-	mov edx, dword [dword_50A984]
+	mov ecx, dword [laneScoreMinus1]
+	mov dword [chosenLane], edx
+	mov edx, dword [laneScoreOwn]
 	cmp edx, ecx
 	jl loc_43A026
 
 loc_439FFF:
-	cmp edx, dword [dword_50A988]
+	cmp edx, dword [laneScorePlus1]
 	jge loc_43A013
 	mov eax, [eax+500h]
 	inc eax
-	mov dword [dword_50A9CC], eax
+	mov dword [chosenLane], eax
 
 loc_43A013:
-	mov esi, dword [dword_50A9CC]
+	mov esi, dword [chosenLane]
 	test esi, esi
 	jl loc_43A037
 	cmp esi, 0Eh
@@ -70817,25 +70826,25 @@ loc_43A013:
 loc_43A026:
 	mov edx, [eax+500h]
 	dec edx
-	mov dword [dword_50A9CC], edx
+	mov dword [chosenLane], edx
 	mov edx, ecx
 	jmp loc_439FFF
 
 loc_43A037:
 	xor eax, eax
-	mov dword [dword_50A9CC], eax
+	mov dword [chosenLane], eax
 	pop esi
 	pop edx
 	pop ecx
 	ret
 
 loc_43A042:
-	mov dword [dword_50A9CC], 0Dh
+	mov dword [chosenLane], 0Dh
 	pop esi
 	pop edx
 	pop ecx
 	ret
-;sub_439FE0 endp
+;pickBestLane endp
 
 sub_43A050: ;SUBROUTINE
 	push ecx
@@ -70922,7 +70931,8 @@ loc_43A113:
 	ret
 ;sub_43A050 endp
 
-sub_43A120: ;SUBROUTINE
+;Stores the lane of a car (+500h), and in a table by car number the bits of all lanes its width covers. eax = car
+updateCoveredLanes: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -70933,24 +70943,24 @@ sub_43A120: ;SUBROUTINE
 	mov edi, [eax+1E8h]
 	shl edi, 2
 	xor edx, edx
-	mov dword dword_50A98C[edi], edx
+	mov dword coveredLanes[edi], edx
 	mov edx, [eax+3ACh]
 	mov eax, [eax+14h]
-	call sub_43D310
+	call getLaneAtPosition
 	mov [ecx+500h], eax
 	mov ebx, [ecx+214h]
 	mov eax, [ecx+3ACh]
 	sub eax, ebx
 	lea edx, [eax+8000h]
 	mov eax, [ecx+14h]
-	call sub_43D310
+	call getLaneAtPosition
 	mov esi, eax
 	mov ebp, [ecx+214h]
 	mov eax, [ecx+3ACh]
 	add eax, ebp
 	lea edx, [eax-8000h]
 	mov eax, [ecx+14h]
-	call sub_43D310
+	call getLaneAtPosition
 	mov edx, eax
 	mov ebx, eax
 	test eax, eax
@@ -70971,10 +70981,10 @@ loc_43A1A5:
 	mov cl, al
 	shl esi, cl
 	mov ecx, esi
-	mov esi, dword dword_50A98C[edx]
+	mov esi, dword coveredLanes[edx]
 	or esi, ecx
 	inc eax
-	mov dword dword_50A98C[edx], esi
+	mov dword coveredLanes[edx], esi
 	cmp eax, ebx
 	jle loc_43A1A5
 	nop
@@ -70987,17 +70997,18 @@ loc_43A1C4:
 	pop ecx
 	pop ebx
 	ret
-;sub_43A120 endp
+;updateCoveredLanes endp
 
-sub_43A1D0: ;SUBROUTINE
+;Stores the car and the car number of the player with the highest race progress (+6)
+findLeadingPlayer: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	push esi
 	push edi
 	push ebp
-	mov edi, dword [dword_50AC90]
-	mov ebp, dword [dword_50AC84]
+	mov edi, dword [leadingPlayerCar]
+	mov ebp, dword [leadingPlayerCarNumber]
 	mov edx, dword [playerCarCount]
 	xor ebx, ebx
 	test edx, edx
@@ -71021,8 +71032,8 @@ loc_43A211:
 	jl loc_43A1F7
 
 loc_43A218:
-	mov dword [dword_50AC84], ebp
-	mov dword [dword_50AC90], edi
+	mov dword [leadingPlayerCarNumber], ebp
+	mov dword [leadingPlayerCar], edi
 	pop ebp
 	pop edi
 	pop esi
@@ -71030,7 +71041,7 @@ loc_43A218:
 	pop ecx
 	pop ebx
 	ret
-;sub_43A1D0 endp
+;findLeadingPlayer endp
 
 sub_43A230: ;SUBROUTINE
 	push ebx
@@ -71039,13 +71050,13 @@ sub_43A230: ;SUBROUTINE
 	push esi
 	push edi
 	mov esi, eax
-	call sub_43C120
+	call isNearAnyPlayer
 	mov edi, eax
 	test byte [esi+1F4h], 10h
 	jz loc_43A26F
-	test byte [byte_512219], 4
+	test byte [activeCheatsHigh], 4
 	jz loc_43A26F
-	cmp dword [dword_50A954], 0
+	cmp dword [carAheadOwnLane], 0
 	jz loc_43A26F
 	mov ecx, 8
 	mov ebx, 20h
@@ -71742,7 +71753,7 @@ sub_43AA50: ;SUBROUTINE
 	call sub_43B970
 	test eax, eax
 	jnz loc_43AAA9
-	cmp dword [dword_511E48], 0
+	cmp dword [trafficCarCount], 0
 	jz loc_43AAA9
 	test byte [ecx+3A9h], 10h
 	jnz loc_43AAAC
@@ -71811,7 +71822,8 @@ loc_43AAFF:
 	ret
 ;sub_43AA50 endp
 
-sub_43AB10: ;SUBROUTINE
+;Finds the next car ahead (in the driving direction of the car) in its lane and in the lanes on both sides, and works out for each lane the speeds to keep behind that car. eax = car
+findCarsAheadInLanes: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -71855,7 +71867,7 @@ loc_43AB88:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
-	mov esi, dword dword_511AC8[edx*4]
+	mov esi, dword carsAlongTrack[edx*4]
 	mov eax, [esi+1E8h]
 	mov [esp+30h], eax
 	cmp ebx, esi
@@ -71914,7 +71926,7 @@ loc_43AC27:
 	test byte [esi+3A9h], 10h
 	jz loc_43AE64
 	mov eax, [ebx+1E8h]
-	mov eax, dword dword_50A9D8[eax*4]
+	mov eax, dword opponentPersonalities[eax*4]
 	mov eax, [eax+0C4h]
 	mov [esp+0Ch], eax
 
@@ -71963,7 +71975,7 @@ loc_43ACCF:
 	mov [esp+1Ch], eax
 	mov eax, [esp]
 	mov ecx, [esp+1Ch]
-	mov eax, dword dword_50A98C[eax]
+	mov eax, dword coveredLanes[eax]
 	mov [esp+38h], edx
 	test eax, ecx
 	jz loc_43AD4A
@@ -71979,7 +71991,7 @@ loc_43ACCF:
 	add eax, ecx
 	mov dword [dword_50A978], eax
 	mov eax, [esi+39Ch]
-	mov dword [dword_50A954], esi
+	mov dword [carAheadOwnLane], esi
 	add eax, edx
 	mov edx, [esp+40h]
 	mov dword [dword_50A96C], eax
@@ -71996,7 +72008,7 @@ loc_43AD4A:
 	dec ecx
 	mov eax, [esp+30h]
 	shl edx, cl
-	test dword dword_50A98C[eax*4], edx
+	test dword coveredLanes[eax*4], edx
 	jz loc_43ADBC
 	test edi, edx
 	jnz loc_43ADBC
@@ -72016,7 +72028,7 @@ loc_43AD4A:
 	add eax, ecx
 	mov dword [dword_50A968], eax
 	mov eax, [esp+40h]
-	mov dword [dword_50A950], esi
+	mov dword [carAheadLaneMinus1], esi
 	inc eax
 	or edi, edx
 	mov [esp+40h], eax
@@ -72031,7 +72043,7 @@ loc_43ADBC:
 	mov edx, 1
 	mov eax, [esp+30h]
 	shl edx, cl
-	test dword dword_50A98C[eax*4], edx
+	test dword coveredLanes[eax*4], edx
 	jz loc_43ABB4
 	test edi, edx
 	jnz loc_43ABB4
@@ -72045,7 +72057,7 @@ loc_43ADBC:
 	mov dword [dword_50A97C], eax
 	imul eax, ecx, 50000h
 	imul eax, ebp
-	mov dword [dword_50A958], esi
+	mov dword [carAheadLanePlus1], esi
 	mov [esp], eax
 	or edi, edx
 	mov ecx, [esp]
@@ -72101,7 +72113,7 @@ loc_43AEA4:
 	mov ecx, dword [allCarCount]
 	sar edx, 1Fh
 	idiv ecx
-	mov esi, dword dword_511AC8[edx*4]
+	mov esi, dword carsAlongTrack[edx*4]
 	mov eax, [esi+1E8h]
 	mov [esp+20h], eax
 	cmp ebx, esi
@@ -72122,7 +72134,7 @@ loc_43AECE:
 	jg loc_43AEA4
 
 loc_43AEF3:
-	mov edx, dword [dword_50A954]
+	mov edx, dword [carAheadOwnLane]
 	test edx, edx
 	jz loc_43ABDB
 	test byte [ebx+1F4h], 10h
@@ -72135,7 +72147,7 @@ loc_43AEF3:
 	jge loc_43ABDB
 	mov esi, dword [dword_50A978]
 	mov ecx, dword [dword_50A96C]
-	mov eax, dword [dword_50A954]
+	mov eax, dword [carAheadOwnLane]
 	mov edi, [ebx+398h]
 	sar esi, 1
 	sar ecx, 1
@@ -72190,7 +72202,7 @@ loc_43AF9A:
 	mov [esp+24h], eax
 	mov eax, [esp]
 	mov ecx, [esp+24h]
-	mov eax, dword dword_50A98C[eax]
+	mov eax, dword coveredLanes[eax]
 	add edx, 2
 	test eax, ecx
 	jz loc_43B059
@@ -72208,7 +72220,7 @@ loc_43AF9A:
 	mov [esp], eax
 	mov ecx, [esp]
 	mov eax, [esi+39Ch]
-	mov dword [dword_50A954], esi
+	mov dword [carAheadOwnLane], esi
 	add eax, ecx
 	mov ecx, [esp+3Ch]
 	mov dword [dword_50A96C], eax
@@ -72227,7 +72239,7 @@ loc_43B059:
 	mov [esp+18h], eax
 	mov eax, [esp+20h]
 	mov ecx, [esp+18h]
-	test dword dword_50A98C[eax*4], ecx
+	test dword coveredLanes[eax*4], ecx
 	jz loc_43B0D3
 	test edi, ecx
 	jnz loc_43B0D3
@@ -72243,7 +72255,7 @@ loc_43B059:
 	mov [esp], eax
 	mov ecx, [esp]
 	mov eax, [esi+39Ch]
-	mov dword [dword_50A950], esi
+	mov dword [carAheadLaneMinus1], esi
 	add eax, ecx
 	mov ecx, [esp+3Ch]
 	mov dword [dword_50A968], eax
@@ -72264,7 +72276,7 @@ loc_43B0D3:
 	mov [esp+2Ch], eax
 	mov eax, [esp+20h]
 	mov ecx, [esp+2Ch]
-	test dword dword_50A98C[eax*4], ecx
+	test dword coveredLanes[eax*4], ecx
 	jz loc_43AECE
 	test edi, ecx
 	jnz loc_43AECE
@@ -72273,7 +72285,7 @@ loc_43B0D3:
 	imul eax, ebp
 	imul edx, ebp
 	mov ecx, [esi+39Ch]
-	mov dword [dword_50A958], esi
+	mov dword [carAheadLanePlus1], esi
 	add eax, ecx
 	add edx, ecx
 	mov dword [dword_50A97C], eax
@@ -72284,7 +72296,7 @@ loc_43B0D3:
 	or edi, eax
 	mov [esp+3Ch], edx
 	jmp loc_43AECE
-;sub_43AB10 endp
+;findCarsAheadInLanes endp
 
 sub_43B160: ;SUBROUTINE
 	push ebx
@@ -72359,7 +72371,7 @@ loc_43B224:
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
-	mov ecx, dword dword_511AC8[edx*4]
+	mov ecx, dword carsAlongTrack[edx*4]
 	mov ebp, [ecx+1E8h]
 	cmp esi, ecx
 	jnz loc_43B29B
@@ -72424,7 +72436,7 @@ loc_43B2DF:
 	jge loc_43B248
 	mov eax, 1
 	mov cl, [esi+500h]
-	mov edx, dword dword_50A98C[ebp*4]
+	mov edx, dword coveredLanes[ebp*4]
 	shl eax, cl
 	test eax, edx
 	jz loc_43B31C
@@ -72441,7 +72453,7 @@ loc_43B31C:
 	jle loc_43B34A
 	lea ecx, [eax-1]
 	mov eax, 1
-	mov edx, dword dword_50A98C[ebp*4]
+	mov edx, dword coveredLanes[ebp*4]
 	shl eax, cl
 	test eax, edx
 	jz loc_43B34A
@@ -72460,7 +72472,7 @@ loc_43B34A:
 	cmp ecx, 0Eh
 	jge loc_43B248
 	mov eax, 1
-	mov edx, dword dword_50A98C[ebp*4]
+	mov edx, dword coveredLanes[ebp*4]
 	shl eax, cl
 	test eax, edx
 	jz loc_43B248
@@ -72497,7 +72509,7 @@ loc_43B3C3:
 	mov eax, 1
 
 loc_43B3D4:
-	mov ebx, dword [dword_511E4C]
+	mov ebx, dword [looseObjectCarCount]
 	mov [esp], eax
 	xor ebp, ebp
 	test ebx, ebx
@@ -72506,7 +72518,7 @@ loc_43B3D4:
 
 loc_43B3EB:
 	mov edi, [esp+4]
-	mov edi, dword dword_511C88[edi]
+	mov edi, dword smackableCars[edi]
 	mov edx, [esi+14h]
 	mov eax, [edi+14h]
 	mov ebx, [esp]
@@ -72553,11 +72565,11 @@ loc_43B472:
 	test ebx, ebx
 	jz loc_43B4BD
 	mov eax, edi
-	call sub_45FF80
+	call getCarSideOffset
 	mov edi, [edi+14h]
 	mov edx, eax
 	mov eax, edi
-	call sub_43D310
+	call getLaneAtPosition
 	mov edi, [esi+500h]
 	dec edi
 	mov edx, eax
@@ -72579,7 +72591,7 @@ loc_43B4AC:
 
 loc_43B4BD:
 	mov edi, [esp+4]
-	mov eax, dword [dword_511E4C]
+	mov eax, dword [looseObjectCarCount]
 	add edi, 4
 	inc ebp
 	mov [esp+4], edi
@@ -72802,7 +72814,7 @@ loc_43B6A6:
 	jge loc_43B75F
 	cmp ebx, [esi+500h]
 	jnz loc_43B75F
-	cmp dword [dword_511E48], 0
+	cmp dword [trafficCarCount], 0
 	jle loc_43B75F
 	cmp word [esi+6], 64h
 	jbe loc_43B75F
@@ -72900,7 +72912,7 @@ loc_43B78D:
 
 loc_43B7EC:
 	mov edi, [ecx+1E8h]
-	mov edi, dword dword_50A9D8[edi*4]
+	mov edi, dword opponentPersonalities[edi*4]
 	fild dword [edi+0B4h]
 	fmul qword [dbl_4CB98C]
 	fmul qword [dbl_4CB994]
@@ -73131,7 +73143,7 @@ loc_43BA44:
 loc_43BA63:
 	cmp ebx, dword dword_50A968[ecx]
 	jge loc_43BA90
-	cmp ebp, dword dword_50A950[ecx]
+	cmp ebp, dword carAheadLaneMinus1[ecx]
 	jz loc_43BA90
 	mov eax, ebx
 	sub eax, dword dword_50A968[ecx]
@@ -73140,12 +73152,12 @@ loc_43BA63:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	add dword dword_50AB88[ecx], eax
+	add dword laneScores[ecx], eax
 
 loc_43BA90:
 	cmp esi, dword dword_50A968[ecx]
 	jge loc_43BAC1
-	cmp ebp, dword dword_50A950[ecx]
+	cmp ebp, dword carAheadLaneMinus1[ecx]
 	jz loc_43BAC1
 	test edi, edi
 	jz loc_43BAC1
@@ -73161,7 +73173,7 @@ loc_43BA90:
 loc_43BAC1:
 	cmp ebx, dword dword_50A974[ecx]
 	jge loc_43BAEE
-	cmp ebp, dword dword_50A950[ecx]
+	cmp ebp, dword carAheadLaneMinus1[ecx]
 	jz loc_43BAEE
 	mov eax, ebx
 	sub eax, dword dword_50A974[ecx]
@@ -73175,7 +73187,7 @@ loc_43BAC1:
 loc_43BAEE:
 	cmp esi, dword dword_50A974[ecx]
 	jge loc_43BB1F
-	cmp ebp, dword dword_50A950[ecx]
+	cmp ebp, dword carAheadLaneMinus1[ecx]
 	jz loc_43BB1F
 	test edi, edi
 	jz loc_43BB1F
@@ -73208,7 +73220,7 @@ loc_43BB32:
 loc_43BB34:
 	cmp ebx, dword dword_50A968[ecx]
 	jle loc_43BB61
-	cmp ebp, dword dword_50A950[ecx]
+	cmp ebp, dword carAheadLaneMinus1[ecx]
 	jz loc_43BB61
 	mov eax, ebx
 	sub eax, dword dword_50A968[ecx]
@@ -73217,12 +73229,12 @@ loc_43BB34:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	add dword dword_50AB88[ecx], eax
+	add dword laneScores[ecx], eax
 
 loc_43BB61:
 	cmp esi, dword dword_50A968[ecx]
 	jle loc_43BB92
-	cmp ebp, dword dword_50A950[ecx]
+	cmp ebp, dword carAheadLaneMinus1[ecx]
 	jz loc_43BB92
 	test edi, edi
 	jz loc_43BB92
@@ -73238,7 +73250,7 @@ loc_43BB61:
 loc_43BB92:
 	cmp ebx, dword dword_50A974[ecx]
 	jle loc_43BBBF
-	cmp ebp, dword dword_50A950[ecx]
+	cmp ebp, dword carAheadLaneMinus1[ecx]
 	jz loc_43BBBF
 	mov eax, ebx
 	sub eax, dword dword_50A974[ecx]
@@ -73252,7 +73264,7 @@ loc_43BB92:
 loc_43BBBF:
 	cmp esi, dword dword_50A974[ecx]
 	jle loc_43BBF0
-	cmp ebp, dword dword_50A950[ecx]
+	cmp ebp, dword carAheadLaneMinus1[ecx]
 	jz loc_43BBF0
 	test edi, edi
 	jz loc_43BBF0
@@ -73282,7 +73294,7 @@ loc_43BC17:
 	mov eax, dword dword_50A968[ecx]
 	cmp ebx, eax
 	jle loc_43BC40
-	cmp ebp, dword dword_50A950[ecx]
+	cmp ebp, dword carAheadLaneMinus1[ecx]
 	jz loc_43BC40
 	mov edx, 14CCCh
 	sub eax, ebx
@@ -73290,13 +73302,13 @@ loc_43BC17:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	add dword dword_50AB88[ecx], eax
+	add dword laneScores[ecx], eax
 
 loc_43BC40:
 	mov eax, dword dword_50A968[ecx]
 	cmp esi, eax
 	jle loc_43BC66
-	cmp ebp, dword dword_50A950[ecx]
+	cmp ebp, dword carAheadLaneMinus1[ecx]
 	jz loc_43BC66
 	mov edx, edi
 	sub eax, esi
@@ -73310,7 +73322,7 @@ loc_43BC66:
 	mov eax, dword dword_50A974[ecx]
 	cmp ebx, eax
 	jle loc_43BC8C
-	cmp ebp, dword dword_50A950[ecx]
+	cmp ebp, dword carAheadLaneMinus1[ecx]
 	jz loc_43BC8C
 	mov edx, edi
 	sub eax, ebx
@@ -73324,7 +73336,7 @@ loc_43BC8C:
 	mov eax, dword dword_50A974[ecx]
 	cmp esi, eax
 	jle loc_43BCB5
-	cmp ebp, dword dword_50A950[ecx]
+	cmp ebp, dword carAheadLaneMinus1[ecx]
 	jz loc_43BCB5
 	mov edx, 1999h
 	sub eax, esi
@@ -73349,7 +73361,7 @@ loc_43BCCF:
 	mov eax, dword dword_50A968[ecx]
 	cmp ebx, eax
 	jge loc_43BCF8
-	cmp ebp, dword dword_50A950[ecx]
+	cmp ebp, dword carAheadLaneMinus1[ecx]
 	jz loc_43BCF8
 	mov edx, 0FFFEB334h
 	sub eax, ebx
@@ -73357,13 +73369,13 @@ loc_43BCCF:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	add dword dword_50AB88[ecx], eax
+	add dword laneScores[ecx], eax
 
 loc_43BCF8:
 	mov eax, dword dword_50A968[ecx]
 	cmp esi, eax
 	jge loc_43BD1E
-	cmp ebp, dword dword_50A950[ecx]
+	cmp ebp, dword carAheadLaneMinus1[ecx]
 	jz loc_43BD1E
 	mov edx, edi
 	sub eax, esi
@@ -73377,7 +73389,7 @@ loc_43BD1E:
 	mov eax, dword dword_50A974[ecx]
 	cmp ebx, eax
 	jge loc_43BD44
-	cmp ebp, dword dword_50A950[ecx]
+	cmp ebp, dword carAheadLaneMinus1[ecx]
 	jz loc_43BD44
 	mov edx, edi
 	sub eax, ebx
@@ -73391,7 +73403,7 @@ loc_43BD44:
 	mov eax, dword dword_50A974[ecx]
 	cmp esi, eax
 	jge loc_43BD6D
-	cmp ebp, dword dword_50A950[ecx]
+	cmp ebp, dword carAheadLaneMinus1[ecx]
 	jz loc_43BD6D
 	mov edx, 0FFFFE667h
 	sub eax, esi
@@ -73448,7 +73460,7 @@ loc_43BDDE:
 	pop edi
 
 loc_43BDDF:
-	mov eax, dword [dword_4D5798]
+	mov eax, dword [advisedLanes]
 	mov dl, [edx+eax]
 	and edx, 0FFh
 	jz loc_43BDFD
@@ -73501,7 +73513,8 @@ loc_43BE32:
 	ret
 ;sub_43BD80 endp
 
-sub_43BE40: ;SUBROUTINE
+;Traffic car more than about 244 m away from its player (+3B0h): gives it to the next player in the order along the track and puts it down again near that one, or takes it off the track. eax = car
+recycleDistantTrafficCar: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -73522,7 +73535,7 @@ sub_43BE40: ;SUBROUTINE
 	add esp, 14h
 	lea eax, [esi+9Ch]
 	mov edx, [esi+3B0h]
-	call sub_43C1D0
+	call isCarWithin244Metres
 	test eax, eax
 	jnz loc_43BF25
 	mov ebp, [esi+3B0h]
@@ -73552,7 +73565,7 @@ loc_43BED9:
 	mov eax, ecx
 	sar edx, 1Fh
 	idiv ebx
-	mov ebx, dword dword_511AC8[edx*4]
+	mov ebx, dword carsAlongTrack[edx*4]
 	test byte [ebx+1F4h], 40h
 	jz loc_43BF4A
 
@@ -73570,7 +73583,7 @@ loc_43BF04:
 	push 3
 	add esp, 8
 	mov eax, esi
-	call sub_43C4D0
+	call removeTrafficCar
 
 loc_43BF25:
 	xor eax, eax
@@ -73633,7 +73646,7 @@ loc_43BFCE:
 	mov eax, ecx
 	sar edx, 1Fh
 	idiv ebx
-	mov ebx, dword dword_511AC8[edx*4]
+	mov ebx, dword carsAlongTrack[edx*4]
 	test byte [ebx+1F4h], 40h
 	jz loc_43BFFD
 
@@ -73690,13 +73703,13 @@ loc_43C04E:
 	mov eax, [esp+4]
 	mov [esi+3B0h], eax
 	mov eax, esi
-	call sub_43C120
+	call isNearAnyPlayer
 	test eax, eax
 	jnz loc_43BF25
 	mov eax, [esi+3B0h]
 	mov edx, ebp
 	add eax, 9Ch
-	call sub_43C170
+	call isCarWithin200Metres
 	test eax, eax
 	jnz loc_43C0F6
 
@@ -73712,7 +73725,7 @@ loc_43C0C3:
 	test ebp, ebp
 	jl loc_43C10A
 	mov eax, esi
-	call sub_43C230
+	call placeTrafficCar
 	jmp loc_43BF25
 
 loc_43C0F6:
@@ -73724,7 +73737,7 @@ loc_43C0F6:
 
 loc_43C10A:
 	mov eax, esi
-	call sub_43C4D0
+	call removeTrafficCar
 	add esp, 8
 	pop ebp
 	pop edi
@@ -73733,9 +73746,10 @@ loc_43C10A:
 	pop ecx
 	pop ebx
 	ret
-;sub_43BE40 endp
+;recycleDistantTrafficCar endp
 
-sub_43C120: ;SUBROUTINE
+;Returns 1 when a car is within about 200 m of a player. eax = car
+isNearAnyPlayer: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -73751,7 +73765,7 @@ sub_43C120: ;SUBROUTINE
 loc_43C139:
 	mov eax, esi
 	mov edx, dword playerCars[ecx]
-	call sub_43C170
+	call isCarWithin200Metres
 	test eax, eax
 	jnz loc_43C160
 	mov edi, dword [playerCarCount]
@@ -73777,9 +73791,10 @@ loc_43C160:
 	pop ecx
 	pop ebx
 	ret
-;sub_43C120 endp
+;isNearAnyPlayer endp
 
-sub_43C170: ;SUBROUTINE
+;Returns 1 when a place is within about 200 m of a car, height not counted. eax = place, edx = car
+isCarWithin200Metres: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ecx, eax
@@ -73831,9 +73846,10 @@ loc_43C1BC:
 	pop ecx
 	pop ebx
 	ret
-;sub_43C170 endp
+;isCarWithin200Metres endp
 
-sub_43C1D0: ;SUBROUTINE
+;Returns 1 when a place is within about 244 m of a car, height not counted. eax = place, edx = car
+isCarWithin244Metres: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ecx, eax
@@ -73885,9 +73901,10 @@ loc_43C21C:
 	pop ecx
 	pop ebx
 	ret
-;sub_43C1D0 endp
+;isCarWithin244Metres endp
 
-sub_43C230: ;SUBROUTINE
+;Puts a traffic car on the track some way from its player, in a random lane of the side for its direction, and gives it a speed. eax = car
+placeTrafficCar: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -73901,7 +73918,7 @@ sub_43C230: ;SUBROUTINE
 	movsd
 	movsd
 	movsd
-	call sub_43C5D0
+	call chooseTrafficStartPoint
 	test byte [ebp+3A9h], 10h
 	jnz loc_43C416
 	mov eax, 1
@@ -73952,12 +73969,12 @@ loc_43C2E1:
 	add esi, eax
 	mov eax, ebp
 	mov [ebp+394h], esi
-	call sub_438630
+	call chooseSpeedFactor
 	mov eax, ebp
-	call sub_43D4D0
+	call chooseLaneOffset
 	mov eax, ebp
 	mov eax, ebp
-	call sub_43C870
+	call setTrafficStartSpeed
 	mov eax, [ebp+394h]
 	mov edi, 10000h
 	mov [esp], eax
@@ -73972,10 +73989,10 @@ loc_43C33B:
 	mov edx, [ebp+14h]
 	xor ecx, eax
 	mov eax, ebp
-	call sub_4624B0
+	call placeCarOnTrack
 	mov eax, ebp
 	lea edi, [esp+0Ch]
-	call sub_438630
+	call chooseSpeedFactor
 	lea esi, [ebp+0DCh]
 	movsd
 	movsd
@@ -74093,9 +74110,10 @@ loc_43C4C6:
 	mov ecx, edx
 	neg ecx
 	jmp loc_43C372
-;sub_43C230 endp
+;placeTrafficCar endp
 
-sub_43C4D0: ;SUBROUTINE
+;Takes a traffic car off the track: hides it and sets a random time until it may come back (+3C4h). eax = car
+removeTrafficCar: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -74111,7 +74129,7 @@ sub_43C4D0: ;SUBROUTINE
 	mov dword [dword_4D6A78], eax
 	mov eax, dword [dword_4D6A7C]
 	and eax, 0FFFF00h
-	mov ebx, dword [dword_50AC68]
+	mov ebx, dword [trafficLongestWait]
 	shr eax, 8
 	imul eax, ebx
 	mov edi, esp
@@ -74153,11 +74171,11 @@ sub_43C4D0: ;SUBROUTINE
 	movsd
 	movsd
 	movsd
-	mov edi, dword [dword_50AC8C]
+	mov edi, dword [hiddenTrafficCount]
 	mov ah, [ecx+3A8h]
 	inc edi
 	or ah, 10h
-	mov dword [dword_50AC8C], edi
+	mov dword [hiddenTrafficCount], edi
 	mov [ecx+3A8h], ah
 	add esp, 0Ch
 	pop edi
@@ -74166,9 +74184,10 @@ sub_43C4D0: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_43C4D0 endp
+;removeTrafficCar endp
 
-sub_43C5D0: ;SUBROUTINE
+;Sets the track point (+14h) for a traffic car 50 to 60 points ahead of or behind its player (+3B0h), may first change that player to another one in the same direction. eax = car
+chooseTrafficStartPoint: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -74202,7 +74221,7 @@ loc_43C639:
 	or [edx], eax
 
 loc_43C63B:
-	cmp dword [dword_50AC78], 0
+	cmp dword [trafficOneWay], 0
 	jz loc_43C64F
 	mov eax, [esp+14h]
 	and byte [eax+3A9h], 0EFh
@@ -74255,7 +74274,7 @@ loc_43C6E5:
 	mov eax, ecx
 	sar edx, 1Fh
 	idiv ebx
-	mov ebx, dword dword_511AC8[edx*4]
+	mov ebx, dword carsAlongTrack[edx*4]
 	mov al, [ebx+1F4h]
 	test al, 40h
 	jz loc_43C7D6
@@ -74356,7 +74375,7 @@ loc_43C801:
 	movsd
 	movsd
 	movsd
-	call sub_43C170
+	call isCarWithin200Metres
 	test eax, eax
 	jz loc_43C71A
 	mov eax, [esp+14h]
@@ -74386,9 +74405,10 @@ loc_43C83D:
 	pop ecx
 	pop ebx
 	ret
-;sub_43C5D0 endp
+;chooseTrafficStartPoint endp
 
-sub_43C870: ;SUBROUTINE
+;Sets the target speed (+398h) and the speed along the track (+39Ch) of a traffic car just put on the track. eax = car
+setTrafficStartSpeed: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, eax
@@ -74451,7 +74471,7 @@ loc_43C906:
 	pop edx
 	pop ecx
 	ret
-;sub_43C870 endp
+;setTrafficStartSpeed endp
 
 sub_43C930: ;SUBROUTINE
 	push ecx
@@ -74492,7 +74512,7 @@ loc_43C981:
 	mov eax, dword opponentCars[esi]
 	mov ecx, [eax+1E8h]
 	mov eax, dword [rankedCarCount]
-	mov edx, dword dword_512670[ecx*4]
+	mov edx, dword startGridPlaces[ecx*4]
 	dec eax
 	sub eax, edx
 	mov edx, edi
@@ -74500,7 +74520,7 @@ loc_43C981:
 	call sub_464400
 	mov dword dword_5126B0[ecx*4], eax
 	call sub_4643D0
-	mov dword dword_50A9D8[ecx*4], eax
+	mov dword opponentPersonalities[ecx*4], eax
 	mov ecx, dword [opponentCount]
 	add esi, 4
 	cmp ebx, ecx
@@ -74510,11 +74530,11 @@ loc_43C9C4:
 	mov eax, dword [playerCars]
 	xor ebx, ebx
 	xor ecx, ecx
-	mov dword [dword_50AC90], eax
-	mov dword [dword_50AC84], ebx
-	mov dword [dword_50A958], ebx
-	mov dword [dword_50A954], ebx
-	mov dword [dword_50A950], ebx
+	mov dword [leadingPlayerCar], eax
+	mov dword [leadingPlayerCarNumber], ebx
+	mov dword [carAheadLanePlus1], ebx
+	mov dword [carAheadOwnLane], ebx
+	mov dword [carAheadLaneMinus1], ebx
 	mov dword [dword_50A964], ebx
 	mov dword [dword_50A960], ebx
 	mov dword [dword_50A95C], ebx
@@ -74524,10 +74544,10 @@ loc_43C9C4:
 	mov dword [dword_50A97C], ebx
 	mov dword [dword_50A978], ebx
 	mov dword [dword_50A974], ebx
-	mov dword [dword_50A988], ebx
-	mov dword [dword_50A984], ebx
-	mov dword [dword_50A980], ebx
-	mov dword [dword_50A9CC], ebx
+	mov dword [laneScorePlus1], ebx
+	mov dword [laneScoreOwn], ebx
+	mov dword [laneScoreMinus1], ebx
+	mov dword [chosenLane], ebx
 	mov dword [dword_50A9D0], ebx
 	mov dword [dword_50A9D4], ebx
 	pop ebx
@@ -74537,7 +74557,7 @@ loc_43C9C4:
 loc_43CA4C:
 	add ecx, 4
 	xor edx, edx
-	mov dword dword_50A988[ecx], edx
+	mov dword laneScorePlus1[ecx], edx
 	cmp ecx, 40h
 	jnz loc_43CA4C
 	pop ebp
@@ -74551,7 +74571,7 @@ loc_43CA60:
 ;sub_43C930 endp
 
 sub_43CA70: ;SUBROUTINE
-	call sub_43CF10
+	call loadTrafficConfig
 	call sub_464440
 	call sub_440420
 	ret
@@ -74560,7 +74580,7 @@ sub_43CA70: ;SUBROUTINE
 sub_43CA90: ;SUBROUTINE
 	push edx
 	xor edx, edx
-	mov dword [dword_50AC8C], edx
+	mov dword [hiddenTrafficCount], edx
 	pop edx
 	ret
 ;sub_43CA90 endp
@@ -74601,13 +74621,13 @@ loc_43CABC:
 	cmp edi, 140h
 	jnz loc_43CABC
 	xor ecx, ecx
-	mov dword [dword_50AC8C], ecx
+	mov dword [hiddenTrafficCount], ecx
 	call sub_43D8E0
-	mov dword [dword_50AC64], eax
+	mov dword [trafficCarLimit], eax
 	call sub_43D8B0
-	mov dword [dword_50AC68], eax
+	mov dword [trafficLongestWait], eax
 	call sub_43D860
-	mov dword [dword_50AC78], eax
+	mov dword [trafficOneWay], eax
 	call sub_43D830
 	mov dword [dword_50AC94], eax
 	pop edi
@@ -74623,7 +74643,8 @@ sub_43CB40: ;SUBROUTINE
 	ret
 ;sub_43CB40 endp
 
-sub_43CB60: ;SUBROUTINE
+;Reads the numbers for driving a car by computer: gear speeds, time of a gear change, acceleration for each m/s of speed and others. eax = car, edx = UDFF handle
+readComputerDrivingData: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -74686,7 +74707,7 @@ loc_43CC11:
 
 loc_43CC20:
 	mov esi, [esp+0E4h]
-	mov ecx, dword [dword_512204]
+	mov ecx, dword [arcadeDriving]
 	add esi, 408h
 	test ecx, ecx
 	jnz loc_43CD60
@@ -74745,7 +74766,7 @@ loc_43CCA4:
 	call readUdffNumber
 	mov [edx+15Ch], eax
 	mov eax, [esp+0E4h]
-	call sub_440370
+	call scaleAccelerationTable
 	add esp, 0E8h
 	pop ebp
 	pop edi
@@ -74775,9 +74796,10 @@ loc_43CD60:
 	call readUdffNumber
 	mov [edx+554h], eax
 	jmp loc_43CCA4
-;sub_43CB60 endp
+;readComputerDrivingData endp
 
-sub_43CDD0: ;SUBROUTINE
+;Clears the fields of a car used for driving by computer, and takes it off the track when it is traffic (flag 10h or 20h at +1F4h). eax = car
+resetComputerDriving: ;SUBROUTINE
 	push ebp
 	sub esp, 0Ch
 	mov ebp, eax
@@ -74827,10 +74849,10 @@ loc_43CED9:
 	movsd
 	movsd
 	movsd
-	call sub_43C4D0
+	call removeTrafficCar
 	mov ecx, dword [trackBackwards]
 	mov eax, ebp
-	call sub_4624B0
+	call placeCarOnTrack
 	pop ebx
 	pop ecx
 	pop edx
@@ -74839,9 +74861,10 @@ loc_43CED9:
 	add esp, 0Ch
 	pop ebp
 	ret
-;sub_43CDD0 endp
+;resetComputerDriving endp
 
-sub_43CF10: ;SUBROUTINE
+;Reads trafcfg.dat from cardata.viv: speeds and sideways offsets of traffic, and the numbers for the speed and steering of the computer drivers
+loadTrafficConfig: ;SUBROUTINE
 	push ebx
 	push edx
 	sub esp, 0FCh
@@ -74851,9 +74874,9 @@ sub_43CF10: ;SUBROUTINE
 	lea edx, [esp+8]
 	call sprintf_
 	add esp, 8
-	mov eax, dword [dword_4D5EF0]
+	mov eax, dword [carDataArchive]
 	mov ebx, 1
-	call sub_49D67C
+	call findFileInArchive
 	mov edx, eax
 	xor eax, eax
 	call openUdff
@@ -74869,7 +74892,7 @@ sub_43CF10: ;SUBROUTINE
 	pop edx
 	pop ebx
 	ret
-;sub_43CF10 endp
+;loadTrafficConfig endp
 
 sub_43CF70: ;SUBROUTINE
 	push ecx
@@ -74924,7 +74947,7 @@ sub_43CFF0: ;SUBROUTINE
 	mov dword [dword_50AC98], eax
 	mov eax, edx
 	call readUdffNumber
-	mov ecx, dword [dword_512204]
+	mov ecx, dword [arcadeDriving]
 	mov dword [dword_50AC9C], eax
 	test ecx, ecx
 	jz loc_43D0D3
@@ -75048,7 +75071,7 @@ loc_43D15E:
 loc_43D170:
 	shl eax, 3
 	lea edx, [esi+eax]
-	mov ebp, dword [dword_511E48]
+	mov ebp, dword [trafficCarCount]
 	mov edx, [edx+ecx*4+50h]
 	test ebp, ebp
 	jz loc_43D2C1
@@ -75073,7 +75096,7 @@ loc_43D18D:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	shl edx, 3
 	add edx, esi
 	lea ebp, [edx+ebx]
@@ -75195,7 +75218,8 @@ loc_43D2FE:
 	ret
 ;sub_43D2D0 endp
 
-sub_43D310: ;SUBROUTINE
+;Returns the lane, 0 to 13, lanes 0 to 6 on the negative side of the track line. eax = track point, edx = sideways position
+getLaneAtPosition: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ebx, edx
@@ -75258,9 +75282,10 @@ loc_43D393:
 	pop ecx
 	pop ebx
 	ret
-;sub_43D310 endp
+;getLaneAtPosition endp
 
-sub_43D3B0: ;SUBROUTINE
+;Returns the bit of a lane in the lane word (+18h) of a track point. eax = lane
+getLaneBit: ;SUBROUTINE
 	push ecx
 	mov ecx, 7
 	sub ecx, eax
@@ -75290,7 +75315,7 @@ loc_43D3E1:
 	shl eax, cl
 	pop ecx
 	ret
-;sub_43D3B0 endp
+;getLaneBit endp
 
 ;Shortest distance along the closed track from position edx to position eax, positive when eax is ahead
 getSignedTrackDistance: ;SUBROUTINE
@@ -75385,7 +75410,8 @@ sub_43D450: ;SUBROUTINE
 	ret
 ;sub_43D450 endp
 
-sub_43D4D0: ;SUBROUTINE
+;Gives a car one of four sideways offsets in its lane at random (+3A4h), an opponent one of its own four. eax = car
+chooseLaneOffset: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -75404,7 +75430,7 @@ sub_43D4D0: ;SUBROUTINE
 	test cl, 8
 	jz loc_43D530
 	mov ecx, [eax+1E8h]
-	mov ecx, dword dword_50A9D8[ecx*4]
+	mov ecx, dword opponentPersonalities[ecx*4]
 	mov edx, [ecx+edx+0C8h]
 	mov [eax+3A4h], edx
 	mov dword [dword_4D6A7C], ebx
@@ -75421,7 +75447,7 @@ loc_43D530:
 	pop ecx
 	pop ebx
 	ret
-;sub_43D4D0 endp
+;chooseLaneOffset endp
 
 sub_43D550: ;SUBROUTINE
 	push ebx
@@ -75469,7 +75495,7 @@ loc_43D5BB:
 	test byte [eax+1F4h], 8
 	jz loc_43D66F
 	mov edx, [eax+1E8h]
-	mov ecx, dword dword_50A9D8[edx*4]
+	mov ecx, dword opponentPersonalities[edx*4]
 	mov ecx, [ecx+0D8h]
 
 loc_43D5DB:
@@ -75532,7 +75558,7 @@ loc_43D66F:
 	jmp loc_43D5DB
 
 loc_43D67A:
-	call sub_43D4D0
+	call chooseLaneOffset
 	pop edi
 	pop edx
 	pop ecx
@@ -75540,7 +75566,8 @@ loc_43D67A:
 	ret
 ;sub_43D550 endp
 
-sub_43D690: ;SUBROUTINE
+;After a collision with another car (+164h): a slow car may change between driving backwards and forwards, and an opponent hit too often by the same player starts to go for him (+53Ch). eax = car
+reactToCarCollision: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -75577,7 +75604,7 @@ loc_43D6CA:
 loc_43D6D0:
 	mov edx, 60h
 	mov eax, ecx
-	call sub_43DEB0
+	call switchReversing
 	cmp dword [ecx+53Ch], 0
 	jle loc_43D6EA
 	pop esi
@@ -75603,7 +75630,7 @@ loc_43D719:
 	inc edx
 	mov ebx, [ecx+1E8h]
 	mov [ecx+540h], edx
-	mov ebx, dword dword_50A9D8[ebx*4]
+	mov ebx, dword opponentPersonalities[ebx*4]
 	cmp edx, [ebx+0DCh]
 	jle loc_43D6C5
 	mov eax, [ebx+0E0h]
@@ -75618,7 +75645,7 @@ loc_43D74C:
 	mov dword [ecx+540h], 0
 	mov [ecx+544h], ebx
 	jmp loc_43D719
-;sub_43D690 endp
+;reactToCarCollision endp
 
 sub_43D760: ;SUBROUTINE
 	push edx
@@ -75643,7 +75670,7 @@ loc_43D77E:
 
 loc_43D78A:
 	mov edx, 60h
-	call sub_43DEB0
+	call switchReversing
 	pop edx
 	ret
 ;sub_43D760 endp
@@ -75794,7 +75821,8 @@ loc_43D902:
 
 dword_43D910: times 4 dd 0
 
-sub_43D920: ;SUBROUTINE
+;Drives a computer car for one step: smooth steering, traffic coming and going, gear, then the near or the distant model. Opponents stand still before the start. eax = car
+driveComputerCar: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -75835,14 +75863,14 @@ sub_43D920: ;SUBROUTINE
 	push aAiAip1DDDDDDDD ; "AI-AIP 1 (%d) [%d %d] [%d %d %d] [%d %d"...
 	push 3
 	add esp, 40h
-	push dword_50AD10
+	push computerCarUpdateSeconds
 	mov edx, 1
-	push dword_50AD0C
+	push driveUpdateInterval
 	mov eax, edx
-	push dword_50AD08
+	push driveUpdateRate
 	mov ecx, [esi]
 	mov ebx, [esi+88h]
-	call sub_471620
+	call isCarUpdateDue
 	test eax, eax
 	jz loc_43DA4A
 	test byte [esi+1F4h], 2
@@ -75869,13 +75897,13 @@ loc_43D9F9:
 
 loc_43DA01:
 	mov eax, esi
-	call sub_43DB50
+	call moveSteerTarget
 	test byte [esi+3A8h], 10h
 	jnz loc_43DA21
 	test byte [esi+1F4h], 8
 	jnz loc_43DA21
 	mov eax, esi
-	call sub_43BE40
+	call recycleDistantTrafficCar
 
 loc_43DA21:
 	test byte [esi+3A8h], 10h
@@ -75911,7 +75939,7 @@ loc_43DA5B:
 
 loc_43DA60:
 	mov eax, esi
-	call sub_43F5D0
+	call updateHiddenTrafficCar
 	jmp loc_43DA4A
 
 loc_43DA69:
@@ -75931,11 +75959,11 @@ loc_43DA69:
 
 loc_43DAAC:
 	mov eax, esi
-	call sub_43FD90
+	call updateComputerCarGear
 	cmp byte [esi+8Ch], 0
 	jz loc_43DB40
 	mov eax, esi
-	call sub_43F830
+	call driveDistantComputerCar
 
 loc_43DAC7:
 	mov ecx, [esi+394h]
@@ -75981,11 +76009,12 @@ loc_43DAC7:
 
 loc_43DB40:
 	mov eax, esi
-	call sub_43DBF0
+	call driveNearbyComputerCar
 	jmp loc_43DAC7
-;sub_43D920 endp
+;driveComputerCar endp
 
-sub_43DB50: ;SUBROUTINE
+;Moves the sideways place a car steers to now (+548h) towards the wanted one (+394h) by 0.2 m at most, and skips the part the car (+3ACh) has passed already. eax = car
+moveSteerTarget: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -76047,9 +76076,10 @@ loc_43DBC5:
 	pop ecx
 	pop ebx
 	ret
-;sub_43DB50 endp
+;moveSteerTarget endp
 
-sub_43DBF0: ;SUBROUTINE
+;Drives a computer car that is near a player (+8Ch is 0) with the full steering model, or lets it slow down when it is tipped over, or has finished and is almost standing. eax = car
+driveNearbyComputerCar: ;SUBROUTINE
 	push ecx
 	push esi
 	mov ecx, eax
@@ -76078,7 +76108,7 @@ loc_43DC33:
 	mov eax, ecx
 	call sub_43DDD0
 	mov eax, ecx
-	call sub_46AEF0
+	call collideCarWithTrackSide
 	test eax, eax
 	jz loc_43DCB4
 
@@ -76086,7 +76116,7 @@ loc_43DC4F:
 	push edx
 	mov edx, 40h
 	mov eax, ecx
-	call sub_43DEB0
+	call switchReversing
 	pop edx
 
 loc_43DC5D:
@@ -76107,7 +76137,7 @@ loc_43DC7D:
 	ret
 
 loc_43DC80:
-	call sub_46A180
+	call dampCarVelocity
 	pop esi
 	pop ecx
 	ret
@@ -76123,7 +76153,7 @@ loc_43DC8E:
 	mov [ecx+0ECh], eax
 	mov [ecx+0E8h], eax
 	mov eax, ecx
-	call sub_46A180
+	call dampCarVelocity
 	pop esi
 	pop ecx
 	ret
@@ -76143,7 +76173,7 @@ loc_43DCC1:
 	pop esi
 	pop ecx
 	ret
-;sub_43DBF0 endp
+;driveNearbyComputerCar endp
 
 sub_43DCE0: ;SUBROUTINE
 	push ebx
@@ -76180,7 +76210,7 @@ loc_43DD38:
 	mov ebx, edx
 	test edx, edx
 	jnz loc_43DD87
-	mov edx, dword [dword_50AD0C]
+	mov edx, dword [driveUpdateInterval]
 	mov ebp, [eax+54Ch]
 	add ebp, edx
 	mov [eax+54Ch], ebp
@@ -76311,7 +76341,8 @@ loc_43DE84:
 	jmp loc_43DE17
 ;sub_43DDD0 endp
 
-sub_43DEB0: ;SUBROUTINE
+;Changes a computer car between driving forwards and backwards (+524h) when the last change is long enough ago, to backwards only below 20 m/s. eax = car, edx = length in steps
+switchReversing: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -76383,7 +76414,7 @@ loc_43DF4B:
 	pop ecx
 	pop ebx
 	ret
-;sub_43DEB0 endp
+;switchReversing endp
 
 sub_43DF70: ;SUBROUTINE
 	push ebx
@@ -76728,7 +76759,7 @@ loc_43E32E:
 loc_43E33D:
 	mov edx, [ebp+0B0h]
 	mov eax, [ebp+0A8h]
-	call sub_49D7E0
+	call getAngleOfVector
 	mov edx, [ebp+52Ch]
 	sub edx, eax
 	cmp edx, 0FFFFFE00h
@@ -76849,7 +76880,7 @@ loc_43E44E:
 
 loc_43E454:
 	mov eax, ebp
-	call sub_43FB80
+	call getComputerCarAcceleration
 	mov ebx, [ebp+524h]
 	mov byte [ebp+2D8h], 0
 	imul ebx, eax
@@ -76869,7 +76900,7 @@ loc_43E47F:
 	mov edx, [ebp+1F4h]
 	mov eax, ebp
 	and edx, 8
-	call sub_43FD50
+	call getComputerCarBraking
 	mov byte [ebp+2D8h], 0FFh
 	mov ebx, eax
 	mov eax, [ebp+2B8h]
@@ -77247,7 +77278,7 @@ loc_43E89F:
 	cmp edx, eax
 	jle loc_43E8C8
 	mov eax, ecx
-	call sub_43FB80
+	call getComputerCarAcceleration
 	mov ebx, eax
 	mov byte [ecx+2D8h], 0
 	jmp loc_43E777
@@ -77258,7 +77289,7 @@ loc_43E8C8:
 	mov edx, [ecx+1F4h]
 	mov eax, ecx
 	and edx, 8
-	call sub_43FD50
+	call getComputerCarBraking
 	mov byte [ecx+2D8h], 0FFh
 	mov ebx, eax
 	mov eax, [ecx+2B8h]
@@ -77347,7 +77378,7 @@ sub_43E9B0: ;SUBROUTINE
 	mov eax, ecx
 	mov [ecx+2ACh], edx
 	xor edx, edx
-	call sub_453670
+	call applySlopeGravity
 	mov eax, [ecx+2D0h]
 	mov ebx, [ecx+2ACh]
 	mov edx, esp
@@ -77567,7 +77598,7 @@ sub_43E9B0: ;SUBROUTINE
 	movsd
 	movsd
 	movsd
-	mov edx, dword [dword_50AD10]
+	mov edx, dword [computerCarUpdateSeconds]
 	mov eax, [ecx+28Ch]
 	imul edx
 	shl edx, 10h
@@ -77577,13 +77608,13 @@ sub_43E9B0: ;SUBROUTINE
 	add edx, eax
 	mov eax, [ecx+290h]
 	mov [ecx+0A8h], edx
-	mov edx, dword [dword_50AD10]
+	mov edx, dword [computerCarUpdateSeconds]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
 	mov ebx, [ecx+0ACh]
-	mov edx, dword [dword_50AD10]
+	mov edx, dword [computerCarUpdateSeconds]
 	add ebx, eax
 	mov eax, [ecx+294h]
 	mov [ecx+0ACh], ebx
@@ -77600,7 +77631,7 @@ sub_43E9B0: ;SUBROUTINE
 	jz loc_43ED8C
 
 loc_43ED25:
-	cmp ebx, dword [dword_50AD0C]
+	cmp ebx, dword [driveUpdateInterval]
 	jge loc_43ED8C
 	mov edx, [ecx+55Ch]
 	mov eax, [ecx+0A8h]
@@ -77629,7 +77660,7 @@ loc_43ED25:
 	jnz loc_43ED25
 
 loc_43ED8C:
-	mov edx, dword [dword_50AD10]
+	mov edx, dword [computerCarUpdateSeconds]
 	mov eax, [ecx+298h]
 	imul edx
 	shl edx, 10h
@@ -77639,13 +77670,13 @@ loc_43ED8C:
 	add edx, eax
 	mov eax, [ecx+29Ch]
 	mov [ecx+0E8h], edx
-	mov edx, dword [dword_50AD10]
+	mov edx, dword [computerCarUpdateSeconds]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
 	mov ebx, [ecx+0ECh]
-	mov edx, dword [dword_50AD10]
+	mov edx, dword [computerCarUpdateSeconds]
 	add ebx, eax
 	mov eax, [ecx+2A0h]
 	mov [ecx+0ECh], ebx
@@ -77830,14 +77861,14 @@ loc_43EE3E:
 	mov eax, [esp]
 
 loc_43F033:
-	call sub_49D7E0
+	call getAngleOfVector
 	mov ebx, eax
 	mov eax, ecx
 	mov [ecx+52Ch], ebx
 	call sub_43F240
 	mov edx, [ecx+50Ch]
 	mov eax, [ecx+504h]
-	call sub_49D7E0
+	call getAngleOfVector
 	mov edx, ebx
 	sub edx, eax
 	mov esi, eax
@@ -78364,7 +78395,8 @@ loc_43F5AB:
 	jmp loc_43F520
 ;sub_43F4E0 endp
 
-sub_43F5D0: ;SUBROUTINE
+;Counts down the time a hidden traffic car has to wait (+3C4h), once the race is far enough, and brings it back when the track does not have its full number of traffic cars. eax = car
+updateHiddenTrafficCar: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -78372,7 +78404,7 @@ sub_43F5D0: ;SUBROUTINE
 	push edi
 	push ebp
 	mov ebx, eax
-	mov edx, dword [dword_511C08]
+	mov edx, dword [trafficCars]
 	mov ecx, [edx+1E8h]
 	mov edx, dword [allCarCount]
 	mov edi, [eax+1E8h]
@@ -78413,7 +78445,7 @@ loc_43F617:
 	mov esi, eax
 
 loc_43F658:
-	test byte [byte_512219], 4
+	test byte [activeCheatsHigh], 4
 	jz loc_43F667
 	add esi, 0C8h
 
@@ -78437,7 +78469,7 @@ loc_43F693:
 	jl loc_43F6B0
 
 loc_43F699:
-	mov eax, dword [dword_50AD0C]
+	mov eax, dword [driveUpdateInterval]
 	mov edx, [ebx+3C4h]
 	sub edx, eax
 	mov [ebx+3C4h], edx
@@ -78466,10 +78498,10 @@ loc_43F6C8:
 
 loc_43F6CC:
 	mov esi, dword [dword_511E38]
-	mov eax, dword [dword_511E48]
-	mov edi, dword [dword_50AC8C]
+	mov eax, dword [trafficCarCount]
+	mov edi, dword [hiddenTrafficCount]
 	sub eax, esi
-	mov ebp, dword [dword_50AC64]
+	mov ebp, dword [trafficCarLimit]
 	sub eax, edi
 	cmp eax, ebp
 	jl loc_43F6FC
@@ -78484,7 +78516,7 @@ loc_43F6CC:
 
 loc_43F6FC:
 	mov eax, ebx
-	call sub_43F710
+	call returnHiddenCar
 	pop ebp
 	pop edi
 	pop esi
@@ -78492,9 +78524,10 @@ loc_43F6FC:
 	pop ecx
 	pop ebx
 	ret
-;sub_43F5D0 endp
+;updateHiddenTrafficCar endp
 
-sub_43F710: ;SUBROUTINE
+;Brings a traffic or police car that removeTrafficCar took off the road back into use near a player, in a random driving direction. eax = car
+returnHiddenCar: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -78516,11 +78549,11 @@ sub_43F710: ;SUBROUTINE
 	mov eax, dword [dword_4D6A7C]
 	and eax, 0FFFF00h
 	shr eax, 8
-	mov ecx, dword [dword_50AC8C]
+	mov ecx, dword [hiddenTrafficCount]
 	add eax, eax
 	dec ecx
 	shr eax, 10h
-	mov dword [dword_50AC8C], ecx
+	mov dword [hiddenTrafficCount], ecx
 	test eax, eax
 	jz loc_43F80B
 	or byte [ebx+3A9h], 10h
@@ -78540,7 +78573,7 @@ loc_43F78E:
 	mov edx, eax
 	shr edx, 10h
 	mov eax, ebx
-	call sub_46D2E0
+	call changeCarColor
 	mov edx, dword [allCarCount]
 	dec edx
 	test edx, edx
@@ -78548,7 +78581,7 @@ loc_43F78E:
 	lea eax, 0[edx*4]
 
 loc_43F7E1:
-	mov ecx, dword dword_511AC8[eax]
+	mov ecx, dword carsAlongTrack[eax]
 	test byte [ecx+1F4h], 4
 	jnz loc_43F817
 	sub eax, 4
@@ -78559,7 +78592,7 @@ loc_43F7E1:
 loc_43F7F8:
 	mov eax, ebx
 	mov byte [ebx+8Dh], 1
-	call sub_43C230
+	call placeTrafficCar
 	pop esi
 	pop edx
 	pop ecx
@@ -78574,15 +78607,16 @@ loc_43F817:
 	mov [ebx+3B0h], ecx
 	mov eax, ebx
 	mov byte [ebx+8Dh], 1
-	call sub_43C230
+	call placeTrafficCar
 	pop esi
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_43F710 endp
+;returnHiddenCar endp
 
-sub_43F830: ;SUBROUTINE
+;Drives a computer car far from the players (+8Ch set): sets its velocity straight from its speed along the road (+39Ch) and sideways (+3CCh), without forces, and turns it along the road. eax = car
+driveDistantComputerCar: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -78594,11 +78628,11 @@ sub_43F830: ;SUBROUTINE
 	mov ebx, [eax+1F4h]
 	and ebx, 8
 	mov edx, ebx
-	call sub_43F9C0
+	call setSidewaysSpeed
 	mov edx, ebx
 	mov eax, ecx
 	mov edi, esp
-	call sub_43F9E0
+	call approachTargetSpeed
 	lea esi, [ecx+118h]
 	movsd
 	movsd
@@ -78691,7 +78725,7 @@ loc_43F97F:
 	mov ebx, dword [trackBackwards]
 	mov eax, ecx
 	xor edx, ebx
-	call sub_4627F0
+	call alignCarToGround
 	add esp, 18h
 	pop ebp
 	pop edi
@@ -78719,9 +78753,10 @@ loc_43F9AA:
 loc_43F9B3:
 	xor edx, edx
 	jmp loc_43F97F
-;sub_43F830 endp
+;driveDistantComputerCar endp
 
-sub_43F9C0: ;SUBROUTINE
+;Sets the sideways speed of a distant computer car (+3CCh) to 8 times the distance from its place across the road (+3ACh) to the place to steer to (+548h). eax = car
+setSidewaysSpeed: ;SUBROUTINE
 	push ecx
 	mov ecx, [eax+3ACh]
 	mov edx, [eax+548h]
@@ -78730,22 +78765,23 @@ sub_43F9C0: ;SUBROUTINE
 	mov [eax+3CCh], edx
 	pop ecx
 	ret
-;sub_43F9C0 endp
+;setSidewaysSpeed endp
 
-sub_43F9E0: ;SUBROUTINE
+;Speeds a distant computer car up or slows it down towards its target speed (+398h) for one update, without passing it. eax = car, edx = 0 when it is not an opponent
+approachTargetSpeed: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
 	push edi
 	push ebp
 	mov ecx, eax
-	call sub_43FB80
+	call getComputerCarAcceleration
 	mov esi, eax
 	mov ebx, [ecx+398h]
 	mov edi, [ecx+39Ch]
 	mov eax, ecx
 	sub ebx, edi
-	call sub_43FD50
+	call getComputerCarBraking
 	mov ebx, eax
 	test byte [ecx+3A9h], 10h
 	jz loc_43FA76
@@ -78757,7 +78793,7 @@ loc_43FA13:
 	mov edx, [ecx+39Ch]
 	cmp edx, [ecx+398h]
 	jl loc_43FA7A
-	mov edx, dword [dword_50AD10]
+	mov edx, dword [computerCarUpdateSeconds]
 	mov eax, esi
 	imul edx
 	shl edx, 10h
@@ -78787,7 +78823,7 @@ loc_43FA76:
 	jmp loc_43FA13
 
 loc_43FA7A:
-	mov edx, dword [dword_50AD10]
+	mov edx, dword [computerCarUpdateSeconds]
 	mov eax, ebx
 	imul edx
 	shl edx, 10h
@@ -78819,7 +78855,7 @@ loc_43FAC9:
 	mov edx, [ecx+39Ch]
 	cmp edx, [ecx+398h]
 	jg loc_43FB26
-	mov edx, dword [dword_50AD10]
+	mov edx, dword [computerCarUpdateSeconds]
 	mov eax, esi
 	imul edx
 	shl edx, 10h
@@ -78844,7 +78880,7 @@ loc_43FAC9:
 	ret
 
 loc_43FB26:
-	mov edx, dword [dword_50AD10]
+	mov edx, dword [computerCarUpdateSeconds]
 	mov byte [ecx+2D8h], 0FFh
 	mov eax, ebx
 	mov [ecx+2ACh], ebx
@@ -78876,9 +78912,10 @@ loc_43FB6B:
 	pop ecx
 	pop ebx
 	ret
-;sub_43F9E0 endp
+;approachTargetSpeed endp
 
-sub_43FB80: ;SUBROUTINE
+;Returns the acceleration of a computer car at its speed from its table (+408h), 0 while it changes gear or is above its top speed. eax = car
+getComputerCarAcceleration: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -79022,7 +79059,7 @@ loc_43FCDA:
 	jmp loc_43FC49
 
 loc_43FCE1:
-	mov eax, dword [dword_50AC90]
+	mov eax, dword [leadingPlayerCar]
 	imul esi, [eax+39Ch]
 	cmp esi, 20000h
 	jge loc_43FD03
@@ -79030,7 +79067,7 @@ loc_43FCE1:
 	jnz loc_43FC65
 
 loc_43FD03:
-	mov eax, dword [dword_50AC90]
+	mov eax, dword [leadingPlayerCar]
 	cmp word [eax+14Eh], 0
 	jnz loc_43FC65
 	cmp dword [catchUpOption], 0
@@ -79052,9 +79089,10 @@ loc_43FD24:
 loc_43FD40:
 	xor edx, edx
 	jmp loc_43FD24
-;sub_43FB80 endp
+;getComputerCarAcceleration endp
 
-sub_43FD50: ;SUBROUTINE
+;Returns how fast a computer car slows down: 15 m/s2 for an opponent, 12 for others, twice that outside simulation, times +558h when that is above 1. eax = car, edx = 0 when it is not an opponent
+getComputerCarBraking: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	test edx, edx
@@ -79062,7 +79100,7 @@ sub_43FD50: ;SUBROUTINE
 	mov eax, 0F0000h
 
 loc_43FD5C:
-	cmp dword [dword_512204], 0
+	cmp dword [arcadeDriving], 0
 	jz loc_43FD67
 	add eax, eax
 
@@ -79085,9 +79123,10 @@ loc_43FD7E:
 	adc eax, edx
 	pop ecx
 	ret
-;sub_43FD50 endp
+;getComputerCarBraking endp
 
-sub_43FD90: ;SUBROUTINE
+;Picks the gear of a computer car (+2DAh) from its speed and moves the engine speed (+2F0h) an eighth of the way to the one that fits, 3000 while it changes gear. eax = car
+updateComputerCarGear: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -79097,7 +79136,7 @@ sub_43FD90: ;SUBROUTINE
 	mov ecx, eax
 	cmp dword [eax+3B8h], 0
 	jle loc_43FDD4
-	mov eax, dword [dword_50AD0C]
+	mov eax, dword [driveUpdateInterval]
 	mov esi, [ecx+3B8h]
 	sub esi, eax
 	mov eax, 0BB8h
@@ -79160,7 +79199,7 @@ loc_43FE24:
 	xor edx, edx
 	mov eax, ecx
 	mov dl, [ebx]
-	call sub_440260
+	call getGearLowestSpeed
 	cmp esi, eax
 	jl loc_43FE02
 
@@ -79168,7 +79207,7 @@ loc_43FE33:
 	xor edx, edx
 	mov eax, ecx
 	mov dl, [ebx]
-	call sub_440260
+	call getGearLowestSpeed
 	sub esi, eax
 	mov dh, [ebx]
 	mov eax, esi
@@ -79246,7 +79285,7 @@ loc_43FEC7:
 	pop ecx
 	pop ebx
 	ret
-;sub_43FD90 endp
+;updateComputerCarGear endp
 
 sub_43FEF0: ;SUBROUTINE
 	push ebx
@@ -79297,12 +79336,12 @@ loc_43FF16:
 	mov esi, edx
 
 loc_43FF89:
-	mov ebx, dword [dword_512204]
+	mov ebx, dword [arcadeDriving]
 	lea eax, 0[ebx*8]
 	sub eax, ebx
 	shl eax, 2
 	add eax, ebx
-	cmp esi, dword dword_511D98[eax*4]
+	cmp esi, dword wallDeflectionRange[eax*4]
 	jle loc_4401B1
 	push edi
 	test edx, edx
@@ -79359,7 +79398,7 @@ loc_43FFE0:
 	add edx, eax
 	lea eax, [esp+8]
 	mov [esp+10h], edx
-	call sub_45E810
+	call normalizeVectorOfAnySize
 	pop edi
 
 loc_440056:
@@ -79533,11 +79572,12 @@ loc_4401C4:
 	add edx, eax
 	lea eax, [esp+4]
 	mov [esp+0Ch], edx
-	call sub_45E810
+	call normalizeVectorOfAnySize
 	jmp loc_440056
 ;sub_43FEF0 endp
 
-sub_440260: ;SUBROUTINE
+;Returns the speed below which a computer car changes down, 0 for gear 0. eax = car, edx = gear
+getGearLowestSpeed: ;SUBROUTINE
 	test edx, edx
 	jle loc_44026C
 	mov eax, [eax+edx*4+3CCh]
@@ -79546,7 +79586,7 @@ sub_440260: ;SUBROUTINE
 loc_44026C:
 	xor eax, eax
 	ret
-;sub_440260 endp
+;getGearLowestSpeed endp
 
 sub_440270: ;SUBROUTINE
 	push ecx
@@ -79557,7 +79597,7 @@ sub_440270: ;SUBROUTINE
 	test byte [eax+1F4h], 8
 	jz loc_4402B6
 	mov eax, [eax+1E8h]
-	mov eax, dword dword_50A9D8[eax*4]
+	mov eax, dword opponentPersonalities[eax*4]
 	mov ebx, [eax+0BCh]
 	neg ebx
 	mov eax, [eax+0C0h]
@@ -79601,7 +79641,7 @@ loc_4402D4:
 	test byte [eax+1F4h], 8
 	jz loc_44030A
 	mov eax, [eax+1E8h]
-	mov eax, dword dword_50A9D8[eax*4]
+	mov eax, dword opponentPersonalities[eax*4]
 	mov ebx, [eax+0BCh]
 	mov eax, [eax+0C0h]
 
@@ -79636,7 +79676,8 @@ loc_44031E:
 	ret
 ;sub_440270 endp
 
-sub_440370: ;SUBROUTINE
+;Multiplies the 112 accelerations of a car of model 0 to 0Eh by the factor of its model, which differs between simulation and the other driving styles. eax = car, edx = table (car +408h)
+scaleAccelerationTable: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -79650,7 +79691,7 @@ sub_440370: ;SUBROUTINE
 
 loc_44038B:
 	movsx eax, word [ecx]
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	shl eax, 8
 	test edx, edx
 	jz loc_4403BD
@@ -79674,13 +79715,13 @@ loc_4403B9:
 	ret
 
 loc_4403BD:
-	mov edx, dword dword_4D58D8[ebx]
+	mov edx, dword computerCarAccelerationFactors[ebx]
 	jmp loc_4403A1
-;sub_440370 endp
+;scaleAccelerationTable endp
 
 sub_4403F0: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_4D5794]
+	mov edx, dword [advisedSpeeds]
 	test edx, edx
 	jnz loc_4403FD
 	pop edx
@@ -79691,7 +79732,7 @@ loc_4403FD:
 	mov eax, edx
 	xor ecx, ecx
 	call freeMemory
-	mov dword [dword_4D5794], ecx
+	mov dword [advisedSpeeds], ecx
 	pop ecx
 	pop edx
 	ret
@@ -79700,7 +79741,7 @@ loc_4403FD:
 sub_440410: ;SUBROUTINE
 	call sub_4403F0
 	push edx
-	mov edx, dword [dword_4D5798]
+	mov edx, dword [advisedLanes]
 	test edx, edx
 	jnz loc_4403DD
 	pop edx
@@ -79711,14 +79752,14 @@ loc_4403DD:
 	mov eax, edx
 	xor ecx, ecx
 	call freeMemory
-	mov dword [dword_4D5798], ecx
+	mov dword [advisedLanes], ecx
 	pop ecx
 	pop edx
 	ret
 ;sub_440410 endp
 
 sub_440420: ;SUBROUTINE
-	cmp dword [dword_512204], 0
+	cmp dword [arcadeDriving], 0
 	jnz loc_440435
 	xor eax, eax
 	mov dword [dword_50AD14], eax
@@ -79736,7 +79777,7 @@ sub_440450: ;SUBROUTINE
 	push edx
 	push esi
 	mov ebx, dword [trackPointCount]
-	mov esi, dword [dword_4D5794]
+	mov esi, dword [advisedSpeeds]
 	xor ecx, ecx
 	test ebx, ebx
 	jle loc_440480
@@ -79756,7 +79797,7 @@ loc_440466:
 	nop
 
 loc_440480:
-	mov dword [dword_4D5794], esi
+	mov dword [advisedSpeeds], esi
 	mov dword [trackPointCount], ebx
 	pop esi
 	pop edx
@@ -79770,7 +79811,7 @@ sub_4404A0: ;SUBROUTINE
 	push edx
 	push esi
 	mov ecx, dword [trackPointCount]
-	mov esi, dword [dword_4D5798]
+	mov esi, dword [advisedLanes]
 	xor eax, eax
 	test ecx, ecx
 	jle loc_4404C0
@@ -79783,7 +79824,7 @@ loc_4404B7:
 	jl loc_4404B7
 
 loc_4404C0:
-	mov dword [dword_4D5798], esi
+	mov dword [advisedLanes], esi
 	mov dword [trackPointCount], ecx
 	pop esi
 	pop edx
@@ -79888,7 +79929,7 @@ loc_4405A8:
 	xor edx, edx
 	lea eax, [ebp-2]
 	call sub_49D984
-	mov dword [dword_4D5794], eax
+	mov dword [advisedSpeeds], eax
 	test eax, eax
 	jz loc_44064E
 
@@ -79896,12 +79937,12 @@ loc_4405DA:
 	lea eax, [ebp+3Eh]
 	xor edx, edx
 	call sub_49D984
-	mov dword [dword_4D5798], eax
+	mov dword [advisedLanes], eax
 	test eax, eax
 	jz loc_440692
 
 loc_4405F1:
-	cmp dword [dword_4D5794], 0
+	cmp dword [advisedSpeeds], 0
 	jnz loc_440620
 	mov dword [abortSourceFile], aCNfs2seGameCom ; "c:\\nfs2se\\game\\common\\aispeeds.c"
 	lea eax, [ebp-2]
@@ -79913,7 +79954,7 @@ loc_4405F1:
 	add esp, 8
 
 loc_440620:
-	cmp dword [dword_4D5798], 0
+	cmp dword [advisedLanes], 0
 	jz loc_4406C9
 	lea esp, [ebp+86h]
 	pop ebp
@@ -79947,7 +79988,7 @@ loc_44064E:
 	mov eax, aSpeedsBuffer ; "Speeds Buffer"
 	mov dword [abortSourceLine], ecx
 	call allocateMemory
-	mov dword [dword_4D5794], eax
+	mov dword [advisedSpeeds], eax
 	call sub_440450
 	jmp loc_4405DA
 
@@ -79960,7 +80001,7 @@ loc_440692:
 	xor ebx, ebx
 	mov dword [abortSourceLine], esi
 	call allocateMemory
-	mov dword [dword_4D5798], eax
+	mov dword [advisedLanes], eax
 	call sub_4404A0
 	jmp loc_4405F1
 
@@ -80067,7 +80108,7 @@ sub_440700: ;SUBROUTINE
 ;sub_440700 endp
 
 sub_440850: ;SUBROUTINE
-	test byte [byte_512219], 4
+	test byte [activeCheatsHigh], 4
 	jz loc_440888
 	mov dword [eax+4], 0
 	mov dword [eax], 0Fh
@@ -86777,7 +86818,7 @@ loadRaceSoundBanks: ;SUBROUTINE
 	rep movsd
 	cmp edx, 1
 	jnz loc_4456BA
-	mov edx, dword [dword_512270]
+	mov edx, dword [carSetups]
 	cmp edx, 0Fh
 	jle loc_445605
 	mov edi, esp
@@ -87049,7 +87090,7 @@ loc_445419:
 	call loadSoundBank
 	mov edx, dword [localRacer]
 	shl edx, 6
-	mov edx, dword dword_512270[edx]
+	mov edx, dword carSetups[edx]
 	cmp edx, 0Fh
 	jge loc_4454CF
 	mov edi, esp
@@ -87342,7 +87383,7 @@ loc_4456AB:
 loc_4456BA:
 	mov edx, dword [localRacer]
 	shl edx, 6
-	mov edx, dword dword_512270[edx]
+	mov edx, dword carSetups[edx]
 	cmp edx, 0Fh
 	jle loc_4457D6
 	mov edi, esp
@@ -87401,7 +87442,7 @@ loc_445726:
 
 loc_445741:
 	shl eax, 6
-	mov edx, dword dword_512270[eax]
+	mov edx, dword carSetups[eax]
 	cmp edx, 0Fh
 	jl loc_445751
 	xor edx, edx
@@ -87898,7 +87939,7 @@ loc_445B4B:
 
 loc_445B6D:
 	shl eax, 6
-	mov eax, dword dword_512270[eax]
+	mov eax, dword carSetups[eax]
 	cmp dword [raceKind], 0
 	jnz loc_445C24
 	xor edx, edx
@@ -87914,7 +87955,7 @@ loc_445B6D:
 	jge loc_445EEA
 	cmp edi, 1
 	jnz loc_445EEA
-	cmp dword [dword_512268], 0
+	cmp dword [computerRacerCount], 0
 	jz loc_445EDD
 
 loc_445BCD:
@@ -88059,7 +88100,7 @@ loc_445DA7:
 	mov bl, 64h
 
 loc_445DA9:
-	mov eax, dword [dword_512268]
+	mov eax, dword [computerRacerCount]
 	test eax, eax
 	jbe loc_445DE4 ; jumptable 00445DCE default case
 	cmp eax, 1
@@ -88885,7 +88926,8 @@ sub_446790: ;SUBROUTINE
 	ret
 ;sub_446790 endp
 
-sub_4467D0: ;SUBROUTINE
+;Lets a car hit an object of its track chunk and starts the animation of the object if it is of kind 2 and the car is fast enough (11 m/s for a player, any speed for a computer car): returns -1 when it was hit now, 0 when it was hit before, 1 when it stands firm. eax = car, edx = number of the object in the chunk
+hitChunkObject: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -88934,7 +88976,7 @@ loc_446839:
 	mov esi, [esp]
 	shl eax, 2
 	sub eax, esi
-	mov esi, byte_5114A0
+	mov esi, knockedObjects
 	add esi, eax
 	cmp byte [edx+13h], 2
 	jnz loc_446959
@@ -88955,7 +88997,7 @@ loc_44688F:
 	lea eax, 0[edx*4]
 	sub eax, edx
 	mov dl, [esp]
-	mov byte byte_5114A0[eax], dl
+	mov byte knockedObjects[eax], dl
 	cmp byte [esi], 0
 	jl loc_446948
 	mov edx, [ecx+0B0h]
@@ -89040,9 +89082,10 @@ loc_44696C:
 	pop ecx
 	pop ebx
 	ret
-;sub_4467D0 endp
+;hitChunkObject endp
 
-sub_446980: ;SUBROUTINE
+;Marks all objects of the track chunks as not hit yet (see hitChunkObject)
+resetHitChunkObjects: ;SUBROUTINE
 	push edx
 	mov dl, 0FFh
 	xor eax, eax
@@ -89057,7 +89100,7 @@ loc_446985:
 	jnz loc_446985
 	pop edx
 	ret
-;sub_446980 endp
+;resetHitChunkObjects endp
 
 sub_4469B0: ;SUBROUTINE
 	push ecx
@@ -90078,7 +90121,7 @@ loc_447562:
 	mov dword [esp+9Ch], 1
 	mov ax, [edx+eax+0Eh]
 	and eax, 0FFFFh
-	mov ecx, byte_5114A0
+	mov ecx, knockedObjects
 	lea eax, [eax+eax*2]
 	add ecx, eax
 	lea edx, [edi+8]
@@ -91663,7 +91706,7 @@ locateViewOnTrack: ;SUBROUTINE
 	add edx, 4
 	mov dword [cameraTrackPoint], eax
 	lea eax, [ecx+8]
-	call sub_44A6D0
+	call locateOnTrack
 	mov eax, dword [currentTrackView]
 	mov edx, [eax+88h]
 	mov ecx, [eax+78h]
@@ -92066,7 +92109,7 @@ sub_449120: ;SUBROUTINE
 	mov dword [trackChunks], edx
 	mov dword [dword_5117C0], ecx
 	mov dword [loadingChunk], ebx
-	call sub_446980
+	call resetHitChunkObjects
 	mov edi, dword [trackFileNumber]
 	mov dword [dword_5117BC], edx
 	cmp edi, 2
@@ -92374,7 +92417,7 @@ resetTrackChunks: ;SUBROUTINE
 	push ecx
 	push edx
 	mov dword [loadingChunk], 0FFFFFFFFh
-	call sub_446980
+	call resetHitChunkObjects
 	xor eax, eax
 	call selectTrackView
 	xor edx, edx
@@ -92911,7 +92954,8 @@ loc_449A96:
 	ret
 ;isTunnelEightPointsAway endp
 
-sub_449AA0: ;SUBROUTINE
+;Returns 1 when the track point of the car has a tunnel (kind 2) on either side. eax = car
+isCarInTunnel: ;SUBROUTINE
 	push edx
 	mov edx, [eax+14h]
 	lea eax, 0[edx*8]
@@ -92939,9 +92983,10 @@ loc_449AD7:
 	xor eax, eax
 	pop edx
 	ret
-;sub_449AA0 endp
+;isCarInTunnel endp
 
-sub_449AE0: ;SUBROUTINE
+;Returns the surface byte of the ground polygon of a location record (low 6 bits kind, high 2 bits flags), 1 when there is none. eax = location record (car +8), edx = 1 to return 1 also when the record has no exact place on the ground (+10h is 0)
+getGroundSurface: ;SUBROUTINE
 	test edx, edx
 	jz loc_449AEA
 	cmp dword [eax+10h], 0
@@ -92966,7 +93011,7 @@ loc_449B09:
 	mov eax, 1
 	pop ecx
 	ret
-;sub_449AE0 endp
+;getGroundSurface endp
 
 sub_449B10: ;SUBROUTINE
 	push ecx
@@ -93191,7 +93236,8 @@ sub_449D80: ;SUBROUTINE
 	ret
 ;sub_449D80 endp
 
-sub_449D90: ;SUBROUTINE
+;Copies the position and radius of an object of a track chunk, returns 0, or -1 when the chunk is not loaded or the number is too high. eax = location record (car +8), edx = number of the object, ebx = where to put the position, ecx = where to put the radius (word, 1/256 m)
+getChunkObject: ;SUBROUTINE
 	push esi
 	push ebp
 	mov esi, edx
@@ -93249,9 +93295,10 @@ loc_449E03:
 	pop ebp
 	pop esi
 	ret
-;sub_449D90 endp
+;getChunkObject endp
 
-sub_449E10: ;SUBROUTINE
+;Returns the number of objects in the track chunk of a location, 0 when the chunk is not loaded. eax = location record (car +8)
+getChunkObjectCount: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, dword [trackChunks]
@@ -93280,7 +93327,7 @@ loc_449E52:
 	pop edx
 	pop ecx
 	ret
-;sub_449E10 endp
+;getChunkObjectCount endp
 
 sub_449E60: ;SUBROUTINE
 	push ecx
@@ -93982,7 +94029,8 @@ sub_44A690: ;SUBROUTINE
 	ret
 ;sub_44A690 endp
 
-sub_44A6D0: ;SUBROUTINE
+;Finds the track point nearest to a position, starting from the one in the record, and the ground polygon under it. eax = position, edx = location record (car +8), ebx = 0: track point only
+locateOnTrack: ;SUBROUTINE
 	push ecx
 	mov ecx, edx
 	mov [edx+7Ch], ebx
@@ -94008,7 +94056,7 @@ loc_44A700:
 	call sub_44AF60
 	pop ecx
 	ret
-;sub_44A6D0 endp
+;locateOnTrack endp
 
 sub_44A720: ;SUBROUTINE
 	push ebx
@@ -95434,7 +95482,7 @@ loc_44B744:
 	add edx, esi
 	mov eax, ebp
 	add edx, 54h
-	call sub_44A6D0
+	call locateOnTrack
 	cmp dword cameraKeptInBounds[esi], 0
 	jz loc_44B785
 	mov ah, byte cameraMode[esi]
@@ -95551,7 +95599,7 @@ loc_44B879:
 	add edx, esi
 	mov eax, ebp
 	add edx, 54h
-	call sub_44A6D0
+	call locateOnTrack
 	cmp dword cameraKeptInBounds[esi], 0
 	jz loc_44B8BA
 	mov ah, byte cameraMode[esi]
@@ -96051,7 +96099,7 @@ loc_44BDA5:
 	mov [esp+14h], eax
 	lea ebx, [ecx+20h]
 	mov eax, [esp+30h]
-	call sub_462EF0
+	call getPlaneHeightAt
 	mov edx, [esp+30h]
 	add eax, 10000h
 	cmp eax, [edx+4]
@@ -96061,7 +96109,7 @@ loc_44BDA5:
 loc_44BDCA:
 	mov edx, 1
 	mov eax, ecx
-	call sub_449AE0
+	call getGroundSurface
 	test al, 3Fh
 	jnz loc_44BE23
 	push edi
@@ -96170,10 +96218,10 @@ loc_44BE90:
 	mov [esp+30h], eax
 	mov edx, ecx
 	lea eax, [esp+28h]
-	call sub_44A6D0
+	call locateOnTrack
 	mov edx, 1
 	mov eax, ecx
-	call sub_449AE0
+	call getGroundSurface
 	test al, 3Fh
 	jnz loc_44BF1A
 	lea edi, [esp+1Ch]
@@ -100255,7 +100303,8 @@ loc_44F010:
 
 dword_44F050: times 8 dd 0
 
-sub_44F070: ;SUBROUTINE
+;Sorts carsAlongTrack by track point in the racing direction and stores the place of each car in it (+1F0h), then sorts dword_511A88 by race progress (+6), the leader first
+sortCarsByTrackAndProgress: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -100272,7 +100321,7 @@ sub_44F070: ;SUBROUTINE
 	jle loc_44F0D7
 
 loc_44F092:
-	mov eax, dword dword_511AC8[edi]
+	mov eax, dword carsAlongTrack[edi]
 	lea ecx, [esi-1]
 	mov ebp, eax
 	mov ebx, [eax+14h]
@@ -100281,7 +100330,7 @@ loc_44F092:
 	lea eax, 0[ecx*4]
 
 loc_44F0AB:
-	mov edx, dword dword_511AC8[eax]
+	mov edx, dword carsAlongTrack[eax]
 	cmp ebx, [edx+14h]
 	jge loc_44F0C4
 	sub eax, 4
@@ -100312,7 +100361,7 @@ loc_44F0F4:
 	lea ebx, [edx-1]
 	sub ebx, ecx
 	add eax, 4
-	mov ebx, dword dword_511AC8[ebx*4]
+	mov ebx, dword carsAlongTrack[ebx*4]
 	inc ecx
 	mov [esp+eax-4], ebx
 	cmp ecx, edx
@@ -100340,7 +100389,7 @@ loc_44F130:
 	xor edi, edi
 
 loc_44F13E:
-	mov edx, dword dword_511AC8[edi]
+	mov edx, dword carsAlongTrack[edi]
 	mov [edx+1F0h], eax
 	mov edx, dword [allCarCount]
 	inc eax
@@ -100402,9 +100451,10 @@ loc_44F1C6:
 	test eax, eax
 	jge loc_44F191
 	jmp loc_44F1A5
-;sub_44F070 endp
+;sortCarsByTrackAndProgress endp
 
-sub_44F1E0: ;SUBROUTINE
+;Works out for every car in use (+8Dh) where it is across the track, its speed along the track, its laps and its race progress, then sorts the cars
+updateCarTrackPositions: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -100428,7 +100478,7 @@ loc_44F201:
 	jl loc_44F1F2
 
 loc_44F20F:
-	call sub_44F070
+	call sortCarsByTrackAndProgress
 	pop esi
 	pop edx
 	pop ecx
@@ -100437,33 +100487,34 @@ loc_44F20F:
 
 loc_44F219:
 	mov eax, ecx
-	call sub_44F2E0
+	call getHalfWidthAcrossTrack
 	mov [ecx+214h], eax
 	mov eax, ecx
-	call sub_45FF80
+	call getCarSideOffset
 	mov [ecx+3ACh], eax
 	mov edx, [ecx+1A8h]
 	mov eax, [ecx+1A0h]
-	call sub_49D7E0
+	call getAngleOfVector
 	mov dl, [ecx+8Ch]
 	mov [ecx+204h], eax
 	cmp dl, 1
 	jz loc_44F262
 	mov eax, ecx
-	call sub_44F280
+	call getSpeedAlongTrack
 	mov [ecx+39Ch], eax
 
 loc_44F262:
 	cmp word [ecx+74h], 0
 	jz loc_44F201
 	mov eax, ecx
-	call sub_44F430
+	call updateLapCount
 	mov eax, ecx
-	call sub_450DF0
+	call updateTrackPointsDriven
 	jmp loc_44F201
-;sub_44F1E0 endp
+;updateCarTrackPositions endp
 
-sub_44F280: ;SUBROUTINE
+;Returns the speed of a car in the direction of the track (+130h), 16.16 m/s. eax = car
+getSpeedAlongTrack: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -100493,9 +100544,10 @@ sub_44F280: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_44F280 endp
+;getSpeedAlongTrack endp
 
-sub_44F2E0: ;SUBROUTINE
+;Returns half of the width a car takes up across the track as it is turned. eax = car
+getHalfWidthAcrossTrack: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -100619,9 +100671,10 @@ loc_44F416:
 	pop ecx
 	pop ebx
 	ret
-;sub_44F2E0 endp
+;getHalfWidthAcrossTrack endp
 
-sub_44F430: ;SUBROUTINE
+;Counts the laps of a car (+1F8h) when it crosses the start line, and crossings the wrong way (+1FCh), which have to be undone before laps count again. eax = car
+updateLapCount: ;SUBROUTINE
 	push ecx
 	push edx
 	push ebp
@@ -100698,9 +100751,10 @@ loc_44F4AB:
 	pop edx
 	pop ecx
 	ret
-;sub_44F430 endp
+;updateLapCount endp
 
-sub_44F4E0: ;SUBROUTINE
+;Takes the routines of all cars off the schedules and frees the cars
+removeCars: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -100748,10 +100802,10 @@ loc_44F537:
 	mov edx, [ebx+390h]
 	call removeFromSchedule
 	mov eax, dword allCars[ecx]
-	call sub_4784D0
+	call canPlayForceEffects
 	test eax, eax
 	jz loc_44F5C9
-	mov edx, sub_478360
+	mov edx, updateForceFeedback
 	mov eax, dword [schedule32Hz]
 	mov ebx, dword allCars[ecx]
 	call removeFromSchedule
@@ -100767,7 +100821,7 @@ loc_44F5E1:
 	call removeFromSchedule
 	mov edx, esi
 	mov eax, dword allCars[ecx]
-	call sub_44FCB0
+	call freeCarSpecsAndNodes
 	mov eax, dword allCars[ecx]
 	xor edi, edi
 	call freeMemory
@@ -100808,19 +100862,21 @@ loc_44F646:
 loc_44F65B:
 	mov eax, dword [schedule32Hz]
 	jmp loc_44F5E1
-;sub_44F4E0 endp
+;removeCars endp
 
-sub_44F670: ;SUBROUTINE
+;Frees the copy of cardata.viv
+freeCarDataArchive: ;SUBROUTINE
 	push edx
-	mov eax, dword [dword_4D5EF0]
+	mov eax, dword [carDataArchive]
 	xor edx, edx
 	call freeMemory
-	mov dword [dword_4D5EF0], edx
+	mov dword [carDataArchive], edx
 	pop edx
 	ret
-;sub_44F670 endp
+;freeCarDataArchive endp
 
-sub_44F690: ;SUBROUTINE
+;Loads cardata.viv into memory
+loadCarDataArchive: ;SUBROUTINE
 	push edx
 	sub esp, 0FCh
 	mov edx, dword [carDataPath]
@@ -100833,13 +100889,14 @@ sub_44F690: ;SUBROUTINE
 	xor edx, edx
 	mov eax, esp
 	call loadFile
-	mov dword [dword_4D5EF0], eax
+	mov dword [carDataArchive], eax
 	add esp, 0FCh
 	pop edx
 	ret
-;sub_44F690 endp
+;loadCarDataArchive endp
 
-sub_44F6D0: ;SUBROUTINE
+;Loads the SimTune numbers, creates all cars of the race and puts their routines on the schedules
+createCars: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -100847,13 +100904,13 @@ sub_44F6D0: ;SUBROUTINE
 	push edi
 	push ebp
 	call loadSimTune
-	call sub_452E40
+	call clearCarLists
 	xor edi, edi
 	xor ebp, ebp
 
 loc_44F6E4:
-	mov edx, dword [dword_5126F0]
-	mov esi, dword [dword_512260]
+	mov edx, dword [looseObjectCount]
+	mov esi, dword [drivenCarCount]
 	add esi, edx
 	cmp edi, esi
 	jl loc_44F811
@@ -100861,8 +100918,8 @@ loc_44F6E4:
 	xor edi, edi
 
 loc_44F6FE:
-	mov ecx, dword [dword_5126F0]
-	mov esi, dword [dword_512260]
+	mov ecx, dword [looseObjectCount]
+	mov esi, dword [drivenCarCount]
 	add esi, ecx
 	cmp edi, esi
 	jge loc_44F8A4
@@ -100870,7 +100927,7 @@ loc_44F6FE:
 	mov edx, edi
 	mov eax, esi
 	mov ecx, 6
-	call sub_44FCE0
+	call setUpCar
 	mov ebx, esi
 	mov eax, dword [schedule32Hz]
 	mov edx, [esi+36Ch]
@@ -100939,28 +100996,28 @@ loc_44F811:
 	mov edx, 684h
 	mov esi, eax
 	mov ecx, eax
-	call sub_44F8F0
-	cmp edi, dword [dword_512260]
+	call zeroBytes
+	cmp edi, dword [drivenCarCount]
 	jge loc_44F86B
-	mov eax, dword_512270
+	mov eax, carSetups
 	add eax, ebp
 	mov [esi+21Ch], eax
 	mov eax, ecx
-	call sub_452BD0
+	call addCarToLists
 	add ebp, 40h
 	inc edi
 	jmp loc_44F6E4
 
 loc_44F86B:
-	mov edx, dword [dword_512260]
+	mov edx, dword [drivenCarCount]
 	mov eax, edi
 	sub eax, edx
 	imul eax, 54h
-	mov edx, dword_5423F0
+	mov edx, looseObjectSetups
 	add edx, eax
 	mov [esi+21Ch], edx
 	mov eax, ecx
-	call sub_452BD0
+	call addCarToLists
 	add ebp, 40h
 	inc edi
 	jmp loc_44F6E4
@@ -100997,9 +101054,10 @@ loc_44F8D2:
 	pop ecx
 	pop ebx
 	ret
-;sub_44F6D0 endp
+;createCars endp
 
-sub_44F8F0: ;SUBROUTINE
+;Fills memory with zeros. eax = address, edx = size
+zeroBytes: ;SUBROUTINE
 	push ecx
 	mov ecx, edx
 	xor edx, edx
@@ -101016,7 +101074,7 @@ loc_44F8F9:
 loc_44F904:
 	pop ecx
 	ret
-;sub_44F8F0 endp
+;zeroBytes endp
 
 sub_44F910: ;SUBROUTINE
 	push ebx
@@ -101026,7 +101084,7 @@ sub_44F910: ;SUBROUTINE
 	push edi
 	push ebp
 	sub esp, 104h
-	call sub_44F690
+	call loadCarDataArchive
 	xor ebx, ebx
 
 loc_44F923:
@@ -101039,20 +101097,20 @@ loc_44F923:
 	xor ebx, ebx
 
 loc_44F93F:
-	mov esi, dword [dword_5126F0]
-	mov ebp, dword [dword_512260]
+	mov esi, dword [looseObjectCount]
+	mov ebp, dword [drivenCarCount]
 	add ebp, esi
 	cmp ebx, ebp
 	jge loc_44FA7C
-	mov edi, dword [dword_512260]
+	mov edi, dword [drivenCarCount]
 	cmp ebx, edi
 	jge loc_44F98C
 	mov ebp, ebx
 	shl ebp, 6
-	add ebp, dword_512270
+	add ebp, carSetups
 
 loc_44F96A:
-	cmp ebx, dword [dword_512260]
+	cmp ebx, dword [drivenCarCount]
 	jl loc_44F99C
 	cmp dword [ebp+0], 0Fh
 	jge loc_44F99C
@@ -101068,7 +101126,7 @@ loc_44F98C:
 	mov eax, ebx
 	sub eax, edi
 	imul eax, 54h
-	mov ebp, dword_5423F0
+	mov ebp, looseObjectSetups
 	add ebp, eax
 	jmp loc_44F96A
 
@@ -101194,9 +101252,9 @@ loadSimTune: ;SUBROUTINE
 	lea edx, [esp+0Ch]
 	call sprintf_
 	add esp, 0Ch
-	mov eax, dword [dword_4D5EF0]
+	mov eax, dword [carDataArchive]
 	mov ebx, 1
-	call sub_49D67C
+	call findFileInArchive
 	mov edx, eax
 	xor eax, eax
 	call openUdff
@@ -101206,69 +101264,69 @@ loadSimTune: ;SUBROUTINE
 loc_44FADE:
 	mov eax, edx
 	call readUdffNumber
-	mov dword dword_511D48[ebx], eax
+	mov dword crashImpactLimit[ebx], eax
 	mov eax, edx
 	call readUdffNumber
-	mov dword dword_511D4C[ebx], eax
+	mov dword takeoffRollFactor[ebx], eax
 	mov eax, edx
 	call readUdffNumber
-	mov dword dword_511D50[ebx], eax
+	mov dword takeoffRollPerTurn[ebx], eax
 	mov eax, edx
 	call readUdffNumber
-	mov dword dword_511D54[ebx], eax
+	mov dword takeoffPitchFactor[ebx], eax
 	mov eax, edx
 	call readUdffNumber
-	mov dword dword_511D58[ebx], eax
+	mov dword takeoffPitchPerAccel[ebx], eax
 	mov eax, edx
 	call readUdffNumber
-	mov dword dword_511D5C[ebx], eax
+	mov dword extraFlightGravity[ebx], eax
 	mov eax, edx
 	call readUdffNumber
-	mov dword dword_511D60[ebx], eax
+	mov dword crashResetTicks[ebx], eax
 	mov eax, edx
 	call readUdffNumber
-	mov dword dword_511D64[ebx], eax
+	mov dword crashEarlyResetTicks[ebx], eax
 	mov eax, edx
 	call readUdffNumber
-	mov dword dword_511D68[ebx], eax
+	mov dword invincibleTicksAfterReset[ebx], eax
 	mov eax, edx
 	call readUdffNumber
-	mov dword dword_511D6C[ebx], eax
+	mov dword resetTrackPointsAhead[ebx], eax
 	mov eax, edx
 	call readUdffNumber
-	mov dword dword_511D70[ebx], eax
+	mov dword stopTumblingSpin[ebx], eax
 	mov eax, edx
 	call readUdffNumber
-	mov dword dword_511D74[ebx], eax
+	mov dword resetDropHeight[ebx], eax
 	mov eax, edx
 	call readUdffNumber
-	mov dword dword_511D78[ebx], eax
+	mov dword resetLaunchSpeed[ebx], eax
 	mov eax, edx
 	call readUdffNumber
-	mov dword dword_511D7C[ebx], eax
+	mov dword wheelLandingMinUpright[ebx], eax
 	mov eax, edx
 	call readUdffNumber
-	mov dword dword_511D80[ebx], eax
+	mov dword landingBounceFactor[ebx], eax
 	mov eax, edx
 	call readUdffNumber
-	mov dword dword_511D84[ebx], eax
+	mov dword landingSpeedAbsorbed[ebx], eax
 	mov eax, edx
 	call readUdffNumber
-	mov dword dword_511D88[ebx], eax
+	mov dword unusedFlightStopSpeed[ebx], eax
 	mov eax, edx
 	call readUdffNumber
-	mov dword dword_511D8C[ebx], eax
+	mov dword roadRiseSmoothing[ebx], eax
 	mov eax, edx
 	call readUdffNumber
-	mov dword dword_511D90[ebx], eax
+	mov dword roadFallSmoothing[ebx], eax
 	mov eax, edx
 	mov ecx, ebx
 	call readUdffNumber
-	mov dword dword_511D94[ebx], eax
+	mov dword wallSpeedLoss[ebx], eax
 	mov eax, edx
 	lea esi, [ebx+10h]
 	call readUdffNumber
-	mov dword dword_511D98[ebx], eax
+	mov dword wallDeflectionRange[ebx], eax
 
 loc_44FBF4:
 	mov eax, edx
@@ -101323,7 +101381,7 @@ loc_44FC74:
 loc_44FC82:
 	mov edx, ecx
 	mov eax, dword allCars[ebx]
-	call sub_450000
+	call resetCarToStart
 	mov esi, dword [allCarCount]
 	inc ecx
 	add ebx, 4
@@ -101332,7 +101390,7 @@ loc_44FC82:
 
 loc_44FCA0:
 	xor edi, edi
-	mov dword [dword_4D8514], edi
+	mov dword [barrierBreakUnlocked], edi
 	pop edi
 	pop esi
 	pop edx
@@ -101341,7 +101399,8 @@ loc_44FCA0:
 	ret
 ;sub_44FC40 endp
 
-sub_44FCB0: ;SUBROUTINE
+;Frees the carSpecs block of a car (+2ECh) and all sets of transform nodes, which belong to every car, but not the car record. eax = car
+freeCarSpecsAndNodes: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	mov edx, [eax+2ECh]
@@ -101360,9 +101419,10 @@ loc_44FCC6:
 	call sub_46DFB0
 	pop ecx
 	ret
-;sub_44FCB0 endp
+;freeCarSpecsAndNodes endp
 
-sub_44FCE0: ;SUBROUTINE
+;Sets up a car: reads its data files, puts it on the track, loads its model and picks its own routines (+36Ch to +390h) by its kind. eax = car, edx = its number
+setUpCar: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -101371,8 +101431,8 @@ sub_44FCE0: ;SUBROUTINE
 	sub esp, 20Ch
 	mov ecx, eax
 	mov edi, edx
-	call sub_452DD0
-	mov edx, dword [dword_512260]
+	call resetCarProgress
+	mov edx, dword [drivenCarCount]
 	xor ebp, ebp
 	xor esi, esi
 	cmp edi, edx
@@ -101390,8 +101450,8 @@ loc_44FD1C:
 	call sprintf_
 	add esp, 0Ch
 	lea edx, [esp+0FCh]
-	mov eax, dword [dword_4D5EF0]
-	call sub_49D67C
+	mov eax, dword [carDataArchive]
+	call findFileInArchive
 	test eax, eax
 	jz loc_44FD56
 	mov ebx, 1
@@ -101425,9 +101485,9 @@ loc_44FD89:
 	lea edx, [esp+0Ch]
 	call sprintf_
 	add esp, 0Ch
-	mov eax, dword [dword_4D5EF0]
+	mov eax, dword [carDataArchive]
 	mov ebx, 1
-	call sub_49D67C
+	call findFileInArchive
 	mov edx, eax
 	xor eax, eax
 	call openUdff
@@ -101436,7 +101496,7 @@ loc_44FD89:
 loc_44FDC1:
 	mov edx, edi
 	mov eax, ecx
-	call sub_450000
+	call resetCarToStart
 	mov eax, ecx
 	mov dword [ecx+65Ch], 0
 	lea edx, [ecx+10h]
@@ -101447,15 +101507,15 @@ loc_44FDD9:
 	mov dword [eax+648h], 0
 	cmp eax, edx
 	jnz loc_44FDD9
-	cmp edi, dword [dword_512260]
+	cmp edi, dword [drivenCarCount]
 	jge loc_44FE52
 	mov edx, esi
 	mov eax, ecx
 	mov ebx, 96Ch
-	call sub_43CB60
+	call readComputerDrivingData
 	mov eax, ecx
 	mov edx, aCNfs2seGame_11 ; "c:\\nfs2se\\game\\common\\cars.c"
-	call sub_43CDD0
+	call resetComputerDriving
 	mov eax, aCarspecs ; "carSpecs"
 	mov dword [abortSourceFile], edx
 	mov dword [abortSourceLine], ebx
@@ -101465,28 +101525,28 @@ loc_44FDD9:
 	mov edx, ebp
 	mov [ecx+2ECh], eax
 	mov eax, ecx
-	call sub_46C210
+	call readCarSpecs
 	test byte [ecx+1F4h], 4
 	jz loc_44FE52
 	mov eax, ecx
-	call sub_46BE00
+	call deriveCarSpecs
 
 loc_44FE52:
 	mov dword [ecx+370h], recordOrReplayInput
-	mov dword [ecx+374h], sub_4588D0
+	mov dword [ecx+374h], updatePlayerControls
 	mov dword [ecx+378h], updateCarProgress
-	mov dword [ecx+37Ch], sub_4679E0
-	mov dword [ecx+380h], sub_460030
+	mov dword [ecx+37Ch], updatePlayerCarPhysics
+	mov dword [ecx+380h], applyGravityAndRoadContact
 	mov dword [ecx+384h], moveCar
 	mov dword [ecx+388h], turnPlayerCar
-	mov dword [ecx+38Ch], sub_453860
-	mov dword [ecx+390h], sub_4505E0
+	mov dword [ecx+38Ch], handleCarCollisions
+	mov dword [ecx+390h], updateHitsAndBodySway
 	mov bl, [ecx+1F4h]
-	mov dword [ecx+36Ch], sub_4628B0
+	mov dword [ecx+36Ch], updateCarGround
 	test bl, 2
 	jz loc_44FEE9
-	mov dword [ecx+374h], sub_4589F0
-	mov dword [ecx+37Ch], sub_43D920
+	mov dword [ecx+374h], runComputerDriver
+	mov dword [ecx+37Ch], driveComputerCar
 	mov dword [ecx+388h], turnOtherCar
 	mov dword [ecx+370h], 0
 
@@ -101496,9 +101556,9 @@ loc_44FEE9:
 	mov dword [ecx+370h], 0
 	mov dword [ecx+374h], 0
 	mov dword [ecx+378h], 0
-	mov dword [ecx+37Ch], sub_4740C0
+	mov dword [ecx+37Ch], updateLocalVelocity
 	mov dword [ecx+388h], turnOtherCar
-	mov dword [ecx+390h], sub_473E60
+	mov dword [ecx+390h], settleLooseObject
 	mov dword [ecx+2ECh], 0
 
 loc_44FF38:
@@ -101508,13 +101568,13 @@ loc_44FF38:
 	jz loc_44FF67
 	cmp dword [playMode], 1
 	jl loc_44FF67
-	mov dword [ecx+388h], sub_452F50
-	mov dword [ecx+384h], sub_453010
+	mov dword [ecx+388h], turnPlayerCarCatchUp
+	mov dword [ecx+384h], moveCarCatchUp
 
 loc_44FF67:
 	mov eax, ecx
-	call sub_46D3D0
-	cmp edi, dword [dword_512260]
+	call buildCarModel
+	cmp edi, dword [drivenCarCount]
 	jl loc_44FFD9
 	add esp, 20Ch
 	pop ebp
@@ -101531,7 +101591,7 @@ loc_44FF82:
 loc_44FF8C:
 	cmp ebp, 24h
 	jg loc_44FFBF
-	test byte [byte_512218], 4
+	test byte [activeCheats], 4
 	jz loc_44FFB4
 	push aPjagr ; "pjagr"
 	lea eax, [esp+1FCh]
@@ -101565,9 +101625,10 @@ loc_44FFD9:
 	pop ecx
 	pop ebx
 	ret
-;sub_44FCE0 endp
+;setUpCar endp
 
-sub_450000: ;SUBROUTINE
+;Puts a car into its state at the start of a race: a place on the start grid, or its own place for a placed object, all counters 0. eax = car, edx = index in allCars
+resetCarToStart: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -101576,8 +101637,8 @@ sub_450000: ;SUBROUTINE
 	sub esp, 10h
 	mov esi, eax
 	mov edi, edx
-	call sub_452DD0
-	cmp edi, dword [dword_512260]
+	call resetCarProgress
+	cmp edi, dword [drivenCarCount]
 	jl loc_4503B3
 	mov ecx, [esi+110h]
 	mov edx, edi
@@ -101592,12 +101653,12 @@ sub_450000: ;SUBROUTINE
 	mov ebx, 0A0000h
 
 loc_450043:
-	call sub_462200
-	cmp edi, dword [dword_512260]
+	call initCarBody
+	cmp edi, dword [drivenCarCount]
 	jl loc_4503DE
 	mov eax, esi
 	xor edi, edi
-	call sub_473DA0
+	call placeLooseObject
 	mov [esp], edi
 	mov [esp+4], edi
 	mov [esp+8], edi
@@ -101613,7 +101674,7 @@ loc_45008A:
 	mov ax, [esi+14h]
 	mov [esi+4], ax
 	mov eax, esi
-	call sub_450DF0
+	call updateTrackPointsDriven
 	mov dword [esi+200h], 0
 	mov dword [esi+204h], 0
 	mov dword [esi+218h], 10000h
@@ -101673,20 +101734,20 @@ loc_45008A:
 	mov dword [esi+31Ch], 0
 	test ecx, ecx
 	jnz loc_4502C2
-	test byte [byte_512218], 10h
+	test byte [activeCheats], 10h
 	jz loc_4502C2
 	mov byte [esi+318h], 1
 
 loc_4502C2:
 	cmp dword [esi+1E8h], 1
 	jnz loc_4502DB
-	test byte [byte_512218], 20h
+	test byte [activeCheats], 20h
 	jz loc_4502DB
 	mov byte [esi+318h], 1
 
 loc_4502DB:
 	mov eax, esi
-	call sub_43CDD0
+	call resetComputerDriving
 	mov dword [esi+590h], 0
 	mov dword [esi+578h], 0
 	mov dword [esi+57Ch], 0
@@ -101707,8 +101768,8 @@ loc_4502DB:
 	mov edi, [eax]
 	cmp edi, 0Fh
 	jge loc_45042C
-	mov eax, dword dword_4D5EFC[edi*8]
-	mov ebp, dword [dword_512204]
+	mov eax, dword carBodyLeanFactors[edi*8]
+	mov ebp, dword [arcadeDriving]
 	mov [esi+674h], eax
 	test ebp, ebp
 	jz loc_45040E
@@ -101738,12 +101799,12 @@ loc_4503DE:
 	mov ebx, esp
 	lea edx, [esp+0Ch]
 	mov eax, esi
-	call sub_450440
+	call findStartGridPlace
 	mov ebx, esp
 	mov edx, [esp+0Ch]
 	mov ecx, dword [trackBackwards]
 	mov eax, esi
-	call sub_4624B0
+	call placeCarOnTrack
 	jmp loc_450068
 
 loc_450403:
@@ -101774,9 +101835,10 @@ loc_45042C:
 	pop ecx
 	pop ebx
 	ret
-;sub_450000 endp
+;resetCarToStart endp
 
-sub_450440: ;SUBROUTINE
+;Works out the place of a car on the start grid: two columns, 5 track points from one place to the next. eax = car, edx = receives the track point, ebx = receives the offset from it (x across the road)
+findStartGridPlace: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -101785,7 +101847,7 @@ sub_450440: ;SUBROUTINE
 	mov esi, ebx
 	mov edi, [eax+1E8h]
 	mov edx, dword [trackBackwards]
-	mov edi, dword dword_512670[edi*4]
+	mov edi, dword startGridPlaces[edi*4]
 	test edx, edx
 	jnz loc_450526
 	lea eax, 0[edi*4]
@@ -101862,7 +101924,7 @@ loc_450511:
 	ret
 
 loc_450526:
-	mov ebx, dword [dword_512268]
+	mov ebx, dword [computerRacerCount]
 	mov edx, dword [playerCount]
 	add edx, ebx
 	dec edx
@@ -101924,9 +101986,10 @@ loc_4505A9:
 	sub eax, edx
 	sar eax, 1
 	jmp loc_450511
-;sub_450440 endp
+;findStartGridPlace endp
 
-sub_4505E0: ;SUBROUTINE
+;Step routine (+390h) of the cars that drive: reset timer, reaction to hits, take-off, landing effects and sounds, then the pitch and roll of the body (+664h, +668h) with its shaking, for a distant car only a pending reset. eax = car
+updateHitsAndBodySway: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -101965,27 +102028,27 @@ loc_450631:
 	cmp byte [ecx+8Dh], 0
 	jz loc_450605
 	mov eax, ecx
-	call sub_43D690
+	call reactToCarCollision
 	mov eax, ecx
-	call sub_450910
+	call changeSpinAtTakeoff
 	cmp dword [ecx+88h], 460000h
 	jge loc_45065B
 	mov eax, ecx
-	call sub_450890
+	call slideCarDownSteepGround
 
 loc_45065B:
 	cmp dword [ecx+88h], 640000h
 	jge loc_45066E
 	mov eax, ecx
-	call sub_452050
+	call addLandingParticles
 
 loc_45066E:
 	mov eax, ecx
-	call sub_451780
+	call handleHitsAndCrash
 	cmp dword [ecx+88h], dword_5A0000
 	jge loc_450688
 	mov eax, ecx
-	call sub_450CD0
+	call updateScrapeAndTyreEffects
 
 loc_450688:
 	cmp dword [ecx+88h], 3C0000h
@@ -102030,7 +102093,7 @@ loc_450700:
 	mov eax, ecx
 	xor edx, edx
 	mov dword [ecx+578h], 0
-	call sub_4523F0
+	call putCarBackOnRoad
 	pop ebp
 	pop edi
 	pop esi
@@ -102062,7 +102125,7 @@ loc_45073C:
 loc_450747:
 	mov eax, [ecx+588h]
 	mov edx, [ecx+584h]
-	mov edi, dword dword_4D61CC[eax*4]
+	mov edi, dword bodySwayCurve[eax*4]
 	imul edx, edi
 	mov eax, edx
 	sar edx, 1Fh
@@ -102081,7 +102144,7 @@ loc_450747:
 	mov [ecx+668h], eax
 	mov eax, [ecx+580h]
 	mov edx, [ecx+57Ch]
-	mov ebp, dword dword_4D61CC[eax*4]
+	mov ebp, dword bodySwayCurve[eax*4]
 	imul edx, ebp
 	mov eax, edx
 	sar edx, 1Fh
@@ -102098,14 +102161,14 @@ loc_450747:
 	adc eax, edx
 	mov [ecx+664h], eax
 	mov eax, ecx
-	call sub_450C00
+	call updateBodyShakeStrength
 	mov eax, [ecx+2F8h]
 	mov edx, [ecx+67Ch]
 	test eax, eax
 	jz loc_450862
 
 loc_4507EE:
-	cmp dword [dword_512204], 0
+	cmp dword [arcadeDriving], 0
 	jz loc_450874
 	mov ebp, [ecx+67Ch]
 	cmp ebp, 0E666h
@@ -102165,15 +102228,16 @@ loc_450874:
 loc_450886:
 	mov edx, 4CCCh
 	jmp loc_45080B
-;sub_4505E0 endp
+;updateHitsAndBodySway endp
 
-sub_450890: ;SUBROUTINE
+;Pushes a car (not traffic) that touches steep ground of certain kinds sideways along the normal of the ground, and down by 1.3 m/s per step. eax = car
+slideCarDownSteepGround: ;SUBROUTINE
 	push edx
 	push ebp
 	test byte [eax+1F4h], 10h
 	jnz loc_4508C3
 	mov edx, [eax+184h]
-	cmp dword dword_4D6070[edx*4], 0
+	cmp dword slipperySteepSurfaces[edx*4], 0
 	jz loc_4508C3
 	cmp dword [eax+128h], 0CCCCh
 	jge loc_4508C3
@@ -102202,9 +102266,10 @@ loc_4508C6:
 	pop ebp
 	pop edx
 	ret
-;sub_450890 endp
+;slideCarDownSteepGround endp
 
-sub_450910: ;SUBROUTINE
+;In the step in which a car leaves the ground (+8Eh), scales its pitch and roll spin by the SimTune factors, for players also changes them by their acceleration. eax = car
+changeSpinAtTakeoff: ;SUBROUTINE
 	push ecx
 	sub esp, 24h
 	mov ecx, eax
@@ -102285,26 +102350,26 @@ loc_45092D:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	add ebx, eax
 	lea eax, 0[edx*8]
 	sub eax, edx
 	shl eax, 2
 	add eax, edx
 	mov [ecx+2C4h], ebx
-	mov edx, dword dword_511D54[eax*4]
+	mov edx, dword takeoffPitchFactor[eax*4]
 	mov eax, [ecx+2BCh]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	mov [ecx+2BCh], eax
 	lea eax, 0[edx*8]
 	sub eax, edx
 	shl eax, 2
 	add eax, edx
-	mov edx, dword dword_511D4C[eax*4]
+	mov edx, dword takeoffRollFactor[eax*4]
 	mov eax, [ecx+2C4h]
 	imul edx
 	shl edx, 10h
@@ -102313,12 +102378,12 @@ loc_45092D:
 	mov [ecx+2C4h], eax
 	test byte [ecx+1F4h], 4
 	jz loc_450B08
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	lea eax, 0[edx*8]
 	sub eax, edx
 	shl eax, 2
 	add eax, edx
-	mov ebx, dword dword_511D58[eax*4]
+	mov ebx, dword takeoffPitchPerAccel[eax*4]
 	mov eax, [ecx+2ACh]
 	mov edx, eax
 	sar edx, 1Fh
@@ -102330,14 +102395,14 @@ loc_45092D:
 	shr eax, 10h
 	adc eax, edx
 	mov ebx, [ecx+2BCh]
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	add ebx, eax
 	lea eax, 0[edx*8]
 	sub eax, edx
 	shl eax, 2
 	add eax, edx
 	mov [ecx+2BCh], ebx
-	mov ebx, dword dword_511D50[eax*4]
+	mov ebx, dword takeoffRollPerTurn[eax*4]
 	mov eax, [ecx+2A4h]
 	mov edx, eax
 	sar edx, 1Fh
@@ -102425,9 +102490,10 @@ loc_450B08:
 	add esp, 24h
 	pop ecx
 	ret
-;sub_450910 endp
+;changeSpinAtTakeoff endp
 
-sub_450C00: ;SUBROUTINE
+;Sets how much the body of a car shakes (+67Ch) from its speed, its model and the surface below. eax = car
+updateBodyShakeStrength: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -102443,14 +102509,14 @@ sub_450C00: ;SUBROUTINE
 	sar eax, 5
 	mov ebx, [ebx]
 	shl ebx, 3
-	mov edx, dword dword_4D5F00[ebx]
+	mov edx, dword carBodyShakeLimits[ebx]
 	cmp eax, edx
 	jge loc_450CB7
 
 loc_450C37:
 	mov edx, [ecx+184h]
 	shl edx, 2
-	mov ebx, dword dword_4D60B0[edx]
+	mov ebx, dword surfaceShakeLimits[edx]
 	cmp eax, ebx
 	jge loc_450CC2
 	push esi
@@ -102463,7 +102529,7 @@ loc_450C37:
 	mov ebx, [ecx+21Ch]
 	mov ebx, [ebx]
 	shl ebx, 3
-	mov esi, dword dword_4D5F00[ebx]
+	mov esi, dword carBodyShakeLimits[ebx]
 	cmp eax, esi
 	jge loc_450CBE
 
@@ -102508,9 +102574,10 @@ loc_450CBE:
 loc_450CC2:
 	mov eax, ebx
 	jmp loc_450C78
-;sub_450C00 endp
+;updateBodyShakeStrength endp
 
-sub_450CD0: ;SUBROUTINE
+;Scrape sound and sparks of a car that lies on its side or roof, updateTyreEffects for one that is upright. eax = car
+updateScrapeAndTyreEffects: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -102532,7 +102599,7 @@ sub_450CD0: ;SUBROUTINE
 
 loc_450D0D:
 	mov eax, esi
-	call sub_450E50
+	call updateTyreEffects
 
 loc_450D14:
 	pop edi
@@ -102545,7 +102612,7 @@ loc_450D14:
 loc_450D1A:
 	mov ebx, [eax+184h]
 	mov ecx, [esi+15Ch]
-	mov ebx, dword dword_4D6130[ebx*4]
+	mov ebx, dword surfaceSoundKinds[ebx*4]
 	mov eax, [eax+0BCh]
 	cmp ecx, 3333h
 	jge loc_450DC4
@@ -102578,7 +102645,7 @@ loc_450D5C:
 	push eax
 	lea ebx, [esi+9Ch]
 	mov eax, [esi]
-	call sub_475E00
+	call addCarParticle
 	pop edi
 	pop esi
 	pop edx
@@ -102606,9 +102673,10 @@ loc_450DC4:
 	pop ecx
 	pop ebx
 	ret
-;sub_450CD0 endp
+;updateScrapeAndTyreEffects endp
 
-sub_450DF0: ;SUBROUTINE
+;Sets the track points a car has driven since the start (word +6): laps * points of a lap + place in the lap, 0 while it is behind the start line (+1FCh). eax = car
+updateTrackPointsDriven: ;SUBROUTINE
 	push ebx
 	push edx
 	cmp dword [eax+1FCh], 0
@@ -102646,9 +102714,10 @@ loc_450E33:
 	pop edx
 	pop ebx
 	ret
-;sub_450DF0 endp
+;updateTrackPointsDriven endp
 
-sub_450E50: ;SUBROUTINE
+;Skid sounds, skid marks, smoke and thrown up dirt of the front and rear tyres, from their slip. eax = car
+updateTyreEffects: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -102699,7 +102768,7 @@ loc_450EDD:
 loc_450EFE:
 	mov eax, [esi+184h]
 	mov [esp+50h], eax
-	mov eax, dword dword_4D6130[eax*4]
+	mov eax, dword surfaceSoundKinds[eax*4]
 	mov edx, [esp+50h]
 	mov [esp+54h], eax
 	cmp edx, 0Dh
@@ -102906,7 +102975,7 @@ loc_4510CE:
 	push ebx
 	xor edx, edx
 	lea ebx, [esp+1Ch]
-	call sub_451500
+	call addTyreMarksOrDirt
 
 loc_451194:
 	mov eax, [esp+4Ch]
@@ -102944,12 +103013,12 @@ loc_4511D7:
 	mov edx, 2
 	lea ebx, [esi+348h]
 	mov eax, [esi]
-	call sub_475BA0
+	call continueSkidMark
 	mov ecx, 1
 	mov edx, 3
 	lea ebx, [esi+354h]
 	mov eax, [esi]
-	call sub_475BA0
+	call continueSkidMark
 
 loc_45121F:
 	sub dword [esi+32Ch], 2
@@ -103052,12 +103121,12 @@ loc_4512F7:
 	lea ebx, [esi+330h]
 	mov eax, [esi]
 	xor edx, edx
-	call sub_475BA0
+	call continueSkidMark
 	mov ecx, 1
 	lea ebx, [esi+33Ch]
 	mov eax, [esi]
 	mov edx, ecx
-	call sub_475BA0
+	call continueSkidMark
 
 loc_451340:
 	test byte [esi+360h], 1
@@ -103128,7 +103197,7 @@ loc_451377:
 	mov eax, esi
 	mov edx, 3
 	mov [esp+2Ch], edi
-	call sub_451500
+	call addTyreMarksOrDirt
 	mov ebx, [esp+48h]
 	test ebx, ebx
 	jle loc_451487
@@ -103212,9 +103281,10 @@ loc_4514D0:
 	pop ecx
 	pop ebx
 	ret
-;sub_450E50 endp
+;updateTyreEffects endp
 
-sub_451500: ;SUBROUTINE
+;Draws skid marks with smoke, or ends the marks and throws up dirt or spray where the surface takes none, at two wheels. eax = car, edx = 0 front, 3 rear, ebx, ecx = places of the wheels, stack = surface
+addTyreMarksOrDirt: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -103227,10 +103297,10 @@ sub_451500: ;SUBROUTINE
 	mov eax, [esp+18h]
 	add ebx, 0A8h
 	shl eax, 2
-	mov edi, dword dword_4D60F0[eax]
+	mov edi, dword surfaceParticleTypes[eax]
 	cmp edx, 2
 	jl loc_45165F
-	cmp dword dword_4D5FF0[eax], 0
+	cmp dword surfacesWithSkidMarks[eax], 0
 	jnz loc_45159F
 	test byte [ebp+32Ch], 2
 	jz loc_45157F
@@ -103240,12 +103310,12 @@ sub_451500: ;SUBROUTINE
 	mov edx, 2
 	lea ebx, [ebp+348h]
 	mov eax, esi
-	call sub_475BA0
+	call continueSkidMark
 	mov ecx, 1
 	mov edx, 3
 	lea ebx, [ebp+354h]
 	mov eax, esi
-	call sub_475BA0
+	call continueSkidMark
 
 loc_451578:
 	sub dword [ebp+32Ch], 2
@@ -103253,7 +103323,7 @@ loc_451578:
 loc_45157F:
 	mov eax, [esp+18h]
 	mov edx, [ebp+0BCh]
-	cmp edx, dword dword_4D5FB0[eax*4]
+	cmp edx, dword surfaceParticleSpeedLimits[eax*4]
 	jl loc_45162B
 
 loc_451596:
@@ -103270,26 +103340,26 @@ loc_45159F:
 	push ebx
 	mov eax, esi
 	mov ebx, [esp+4]
-	call sub_475E00
+	call addCarParticle
 	mov ecx, 1
 	mov eax, edi
 	mov ebx, [esp+4]
 	push eax
 	mov edx, 3
 	mov eax, esi
-	call sub_475E00
+	call addCarParticle
 	test byte [ebp+1F4h], 10h
 	jnz loc_4515FB
 	mov ebx, [esp]
 	mov edx, 2
 	mov eax, esi
 	xor ecx, ecx
-	call sub_475BA0
+	call continueSkidMark
 	mov ebx, [esp+4]
 	mov edx, 3
 	mov eax, esi
 	xor ecx, ecx
-	call sub_475BA0
+	call continueSkidMark
 
 loc_4515FB:
 	mov al, [ebp+32Ch]
@@ -103318,13 +103388,13 @@ loc_45162B:
 	push ebp
 	mov ecx, edi
 	mov eax, esi
-	call sub_475E00
+	call addCarParticle
 	mov ebx, [esp+4]
 	mov edx, 3
 	push ebp
 	mov ecx, edi
 	mov eax, esi
-	call sub_475E00
+	call addCarParticle
 	add esp, 8
 	pop ebp
 	pop edi
@@ -103332,7 +103402,7 @@ loc_45162B:
 	ret 4
 
 loc_45165F:
-	cmp dword dword_4D5FF0[eax], 0
+	cmp dword surfacesWithSkidMarks[eax], 0
 	jnz loc_4516F4
 	test byte [ebp+32Ch], 1
 	jz loc_4516AC
@@ -103342,12 +103412,12 @@ loc_45165F:
 	lea ebx, [ebp+330h]
 	mov eax, esi
 	xor edx, edx
-	call sub_475BA0
+	call continueSkidMark
 	mov ecx, 1
 	lea ebx, [ebp+33Ch]
 	mov eax, esi
 	mov edx, ecx
-	call sub_475BA0
+	call continueSkidMark
 
 loc_4516A6:
 	dec dword [ebp+32Ch]
@@ -103355,7 +103425,7 @@ loc_4516A6:
 loc_4516AC:
 	mov edx, [esp+18h]
 	mov eax, [ebp+0BCh]
-	cmp eax, dword dword_4D5FB0[edx*4]
+	cmp eax, dword surfaceParticleSpeedLimits[edx*4]
 	jge loc_451596
 	mov ebx, [esp]
 	add ebp, 0A8h
@@ -103363,13 +103433,13 @@ loc_4516AC:
 	push ebp
 	mov eax, esi
 	xor edx, edx
-	call sub_475E00
+	call addCarParticle
 	mov ebx, [esp+4]
 	mov edx, 1
 	push ebp
 	mov ecx, edi
 	mov eax, esi
-	call sub_475E00
+	call addCarParticle
 	add esp, 8
 	pop ebp
 	pop edi
@@ -103383,26 +103453,26 @@ loc_4516F4:
 	mov eax, esi
 	xor edx, edx
 	mov ebx, [esp+4]
-	call sub_475E00
+	call addCarParticle
 	mov ecx, 1
 	mov eax, edi
 	mov ebx, [esp+4]
 	push eax
 	mov edx, ecx
 	mov eax, esi
-	call sub_475E00
+	call addCarParticle
 	test byte [ebp+1F4h], 10h
 	jnz loc_451747
 	mov ebx, [esp]
 	mov eax, esi
 	xor ecx, ecx
 	xor edx, edx
-	call sub_475BA0
+	call continueSkidMark
 	mov ebx, [esp+4]
 	mov edx, 1
 	mov eax, esi
 	xor ecx, ecx
-	call sub_475BA0
+	call continueSkidMark
 
 loc_451747:
 	mov bl, [ebp+32Ch]
@@ -103423,9 +103493,10 @@ loc_451747:
 	pop edi
 	pop esi
 	ret 4
-;sub_451500 endp
+;addTyreMarksOrDirt endp
 
-sub_451780: ;SUBROUTINE
+;Reacts to the strongest hit of this step (+160h) with sound, particles and body sway, throws the car into the air after a very hard one, and runs the crash timer (+578h) that puts the car back on the road. eax = car
+handleHitsAndCrash: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -103463,12 +103534,12 @@ loc_4517CD:
 	mov eax, [esi+168h]
 	and eax, 0FFh
 	xor edx, edx
-	mov ecx, dword dword_4D6170[eax*4]
+	mov ecx, dword wallParticleTypes[eax*4]
 	mov eax, [esi]
-	call sub_475E00
+	call addCarParticle
 	mov eax, [esi+168h]
 	and eax, 0FFh
-	cmp dword dword_4D6170[eax*4], 4
+	cmp dword wallParticleTypes[eax*4], 4
 	jnz loc_451853
 	push 0
 	push 0
@@ -103492,13 +103563,13 @@ loc_451877:
 	jg loc_4518F5
 	mov eax, edi
 	sar eax, 10h
-	mov eax, dword dword_4D61B0[eax*4]
+	mov eax, dword hitPartSoundKinds[eax*4]
 	mov [esp], eax
 	cmp edi, 40000h
 	jnz loc_451CC2
 	mov eax, [esi+168h]
 	and eax, 0FFh
-	mov ebp, dword dword_4D6190[eax*4]
+	mov ebp, dword wallSoundKinds[eax*4]
 	call rand_
 	mov edx, eax
 	mov ecx, 8
@@ -103507,7 +103578,7 @@ loc_451877:
 	mov ebx, 23h
 	add edx, 10h
 	mov eax, esi
-	call sub_451FC0
+	call startBodySway
 
 loc_4518C9:
 	mov eax, [esi+160h]
@@ -103555,12 +103626,12 @@ loc_451964:
 
 loc_451972:
 	lea ecx, [eax+edx]
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	lea eax, 0[edx*8]
 	sub eax, edx
 	shl eax, 2
 	add eax, edx
-	cmp ecx, dword dword_511D70[eax*4]
+	cmp ecx, dword stopTumblingSpin[eax*4]
 	jge loc_4519EC
 	cmp dword [esi+17Ch], 0
 	jnz loc_4519EC
@@ -103603,13 +103674,13 @@ loc_4519FC:
 loc_451A19:
 	cmp dword [esi+578h], 0
 	jle loc_451A57
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	lea eax, 0[edx*8]
 	sub eax, edx
 	shl eax, 2
 	add eax, edx
 	mov edx, [esi+578h]
-	cmp edx, dword dword_511D64[eax*4]
+	cmp edx, dword crashEarlyResetTicks[eax*4]
 	jge loc_451A77
 	cmp byte [esi+2D4h], 0C8h
 	jbe loc_451A77
@@ -103621,7 +103692,7 @@ loc_451A57:
 	jnz loc_451EA5
 	mov eax, esi
 	xor edx, edx
-	call sub_4523F0
+	call putCarBackOnRoad
 
 loc_451A6D:
 	mov dword [esi+578h], 0
@@ -103677,24 +103748,24 @@ loc_451AF2:
 
 loc_451AFC:
 	add eax, 9Ch
-	call sub_475DA0
+	call addRisingSmoke
 	cmp word [esi+14Ch], 0
 	ja loc_451798
 	mov dword [esi+58Ch], 0
 	jmp loc_451798
 
 loc_451B23:
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	lea eax, 0[edx*8]
 	sub eax, edx
 	shl eax, 2
 	add edx, eax
 	shl edx, 2
 	mov eax, [esi+160h]
-	cmp eax, dword dword_511D48[edx]
+	cmp eax, dword crashImpactLimit[edx]
 	jle loc_4517CD
 	mov eax, esi
-	call sub_46A3B0
+	call recomputeSpeedAndSlide
 	mov eax, [esi+27Ch]
 	inc eax
 	mov edx, [esi+15Ch]
@@ -103702,7 +103773,7 @@ loc_451B23:
 	cmp edx, 10000h
 	jge loc_451BC0
 	mov edx, 1
-	mov ecx, dword [dword_512204]
+	mov ecx, dword [arcadeDriving]
 	mov eax, edx
 	test ecx, ecx
 	jz loc_451B8F
@@ -103721,11 +103792,11 @@ loc_451B8F:
 	add ecx, eax
 	mov eax, esi
 	mov [esi+0E8h], ecx
-	call sub_4540A0
+	call throwCarIntoAir
 
 loc_451BC0:
 	lea eax, [esi+9Ch]
-	call sub_475DA0
+	call addRisingSmoke
 	mov dword [esi+58Ch], 1
 	mov dword [esi+324h], 0
 	mov ebx, [esi+578h]
@@ -103738,7 +103809,7 @@ loc_451BC0:
 	jmp loc_4517CD
 
 loc_451C0F:
-	mov eax, dword [dword_512204]
+	mov eax, dword [arcadeDriving]
 	cmp eax, 1
 	jnz loc_451C49
 	test byte [esi+1F4h], 8
@@ -103748,19 +103819,19 @@ loc_451C0F:
 	sub eax, edx
 	shl eax, 2
 	add eax, edx
-	mov edx, dword dword_511D60[eax*4]
+	mov edx, dword crashResetTicks[eax*4]
 	lea eax, 0[edx*4]
 	sub eax, edx
 	mov [esi+578h], eax
 	jmp loc_4517CD
 
 loc_451C49:
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	lea eax, 0[edx*8]
 	sub eax, edx
 	shl eax, 2
 	add eax, edx
-	mov eax, dword dword_511D60[eax*4]
+	mov eax, dword crashResetTicks[eax*4]
 	mov [esi+578h], eax
 	jmp loc_4517CD
 
@@ -103769,7 +103840,7 @@ loc_451C6F:
 	push eax
 	xor edx, edx
 	mov eax, [esi]
-	call sub_475E00
+	call addCarParticle
 	jmp loc_451853
 
 loc_451C83:
@@ -103785,7 +103856,7 @@ loc_451C9B:
 	push eax
 	lea ebx, [esi+170h]
 	mov eax, [esi]
-	call sub_475E00
+	call addCarParticle
 	jmp loc_451853
 
 loc_451CBB:
@@ -103797,7 +103868,7 @@ loc_451CC2:
 	jg loc_451D55
 	mov ebp, [esi+168h]
 	and ebp, 0FFh
-	mov ebp, dword dword_4D6130[ebp*4]
+	mov ebp, dword surfaceSoundKinds[ebp*4]
 	cmp edi, 20000h
 	jnz loc_451D38
 	call rand_
@@ -103810,7 +103881,7 @@ loc_451CC2:
 	mov eax, esi
 
 loc_451D04:
-	call sub_451FC0
+	call startBodySway
 	cmp edi, 30000h
 	jnz loc_4518C9
 	cmp dword [esi+100h], 0E666h
@@ -103819,7 +103890,7 @@ loc_451D04:
 
 loc_451D28:
 	lea eax, [esi+170h]
-	call sub_475DA0
+	call addRisingSmoke
 	jmp loc_4518C9
 
 loc_451D38:
@@ -103844,7 +103915,7 @@ loc_451D55:
 	mov eax, esi
 	mov edx, 23h
 	and ebp, 0FFh
-	call sub_451FC0
+	call startBodySway
 	cmp edi, 50000h
 	jnz loc_4518C9
 	test byte [esi+1F4h], 40h
@@ -103859,14 +103930,14 @@ loc_451D9B:
 	push eax
 	lea ebx, [esi+170h]
 	mov eax, [esi]
-	call sub_475E00
+	call addCarParticle
 	mov ecx, 6
 	lea eax, [esi+0A8h]
 	mov edx, 1
 	push eax
 	lea ebx, [esi+170h]
 	mov eax, [esi]
-	call sub_475E00
+	call addCarParticle
 	jmp loc_4518C9
 
 loc_451DD4:
@@ -103979,39 +104050,41 @@ loc_451F0A:
 	ret
 
 loc_451F2C:
-	cmp dword [dword_512204], 1
+	cmp dword [arcadeDriving], 1
 	jnz loc_451F6D
 	test byte [esi+1F4h], 8
 	jz loc_451F6D
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	lea eax, 0[edx*8]
 	sub eax, edx
 	shl eax, 2
 	add eax, edx
-	mov edx, dword dword_511D60[eax*4]
+	mov edx, dword crashResetTicks[eax*4]
 	lea eax, 0[edx*4]
 	sub eax, edx
 	mov [esi+578h], eax
 	jmp loc_451ECE
 
 loc_451F6D:
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	lea eax, 0[edx*8]
 	sub eax, edx
 	shl eax, 2
 	add eax, edx
-	mov eax, dword dword_511D60[eax*4]
+	mov eax, dword crashResetTicks[eax*4]
 	mov [esi+578h], eax
 	jmp loc_451ECE
-;sub_451780 endp
+;handleHitsAndCrash endp
 
-sub_451FA0: ;SUBROUTINE
+;Clears the place where the car left the track (+17Ch) and its smoking (+58Ch). eax = car
+clearCrashState: ;SUBROUTINE
 	mov dword [eax+17Ch], 0
 	mov dword [eax+58Ch], 0
 	ret
-;sub_451FA0 endp
+;clearCrashState endp
 
-sub_451FC0: ;SUBROUTINE
+;Starts the swaying of the body after a hit, as strong as the hit (+160h), direction random. eax = car, edx, ebx = steps of the pitch and of the roll
+startBodySway: ;SUBROUTINE
 	push ecx
 	push esi
 	mov ecx, eax
@@ -104054,9 +104127,10 @@ loc_452038:
 	pop esi
 	pop ecx
 	ret
-;sub_451FC0 endp
+;startBodySway endp
 
-sub_452050: ;SUBROUTINE
+;Throws up sparks or dirt behind a fast car for a few steps after it has landed on its wheels from a jump (+90h counts them down). eax = car
+addLandingParticles: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -104126,7 +104200,7 @@ loc_45211F:
 	push eax
 	mov eax, [ecx]
 	mov ecx, 5
-	call sub_475E00
+	call addCarParticle
 
 loc_452138:
 	add esp, 18h
@@ -104145,7 +104219,7 @@ loc_452142:
 	push eax
 	mov eax, [ecx]
 	mov ecx, 6
-	call sub_475E00
+	call addCarParticle
 	add esp, 18h
 	pop ebp
 	pop edi
@@ -104154,9 +104228,10 @@ loc_452142:
 	pop ecx
 	pop ebx
 	ret
-;sub_452050 endp
+;addLandingParticles endp
 
-sub_452170: ;SUBROUTINE
+;Puts the car of a player back on the road at its request and starts the 30h steps until the next reset (+2E8h), unless the race has not started, is over for it or it has crashed off the track. eax = car
+resetCarByButton: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -104190,18 +104265,18 @@ loc_452198:
 	jnz loc_452390
 	mov eax, ebp
 	mov [ebp+58Ch], ecx
-	call sub_4784D0
+	call canPlayForceEffects
 	test eax, eax
 	jz loc_4521F4
 	xor eax, eax
 
 loc_4521F4:
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	lea eax, 0[edx*8]
 	sub eax, edx
 	shl eax, 2
 	add eax, edx
-	mov edx, dword dword_511D6C[eax*4]
+	mov edx, dword resetTrackPointsAhead[eax*4]
 	imul edx, ebx
 	mov ecx, [ebp+14h]
 	lea eax, [ecx+edx]
@@ -104248,7 +104323,7 @@ loc_45222C:
 	mov [esp], eax
 	mov edx, esi
 	mov eax, ebp
-	call sub_4624B0
+	call placeCarOnTrack
 	mov eax, [esp+0Ch]
 	xor esi, esi
 	mov [esp+10h], eax
@@ -104287,7 +104362,7 @@ loc_4522F4:
 	mov edx, edi
 	mov eax, ebp
 	inc esi
-	call sub_4624B0
+	call placeCarOnTrack
 	cmp esi, 14h
 	jle loc_4522A1
 	mov ecx, dword [trackBackwards]
@@ -104296,17 +104371,17 @@ loc_4522F4:
 	mov eax, ebp
 	mov [esp], ebx
 	mov ebx, esp
-	call sub_4624B0
+	call placeCarOnTrack
 
 loc_452321:
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	lea eax, 0[edx*8]
 	sub eax, edx
 	shl eax, 2
 	add eax, edx
-	mov edx, dword dword_511D74[eax*4]
+	mov edx, dword resetDropHeight[eax*4]
 	mov eax, ebp
-	call sub_449AA0
+	call isCarInTunnel
 	test eax, eax
 	jz loc_452349
 	sar edx, 1
@@ -104319,7 +104394,7 @@ loc_452349:
 	add esi, edx
 	mov eax, ebp
 	mov [ebp+0A0h], esi
-	call sub_452AC0
+	call clearSpinAndCrashState
 	mov dword [ebp+16Ch], 30h
 	mov dword [ebp+2E8h], 30h
 
@@ -104355,9 +104430,10 @@ loc_4523B7:
 loc_4523DC:
 	inc word [esp+2]
 	jmp loc_4522F4
-;sub_452170 endp
+;resetCarByButton endp
 
-sub_4523F0: ;SUBROUTINE
+;Puts a car on the road near the place where it is or left the track, turned along the track, with a speed by the bend ahead. edx = 0 leaves a car alone that stands upright on the track, eax = car
+putCarBackOnRoad: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -104379,7 +104455,7 @@ loc_45241A:
 	mov [esp+24h], eax
 	mov eax, ebp
 	mov dword [ebp+58Ch], 0
-	call sub_4784D0
+	call canPlayForceEffects
 	test eax, eax
 	jz loc_45243A
 	xor eax, eax
@@ -104397,14 +104473,14 @@ loc_452445:
 	mov ecx, ebx
 
 loc_452455:
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	lea eax, 0[edx*8]
 	sub eax, edx
 	shl eax, 2
 	add eax, edx
 	mov dword [ebp+17Ch], 0
 	mov esi, [esp+28h]
-	mov edx, dword dword_511D6C[eax*4]
+	mov edx, dword resetTrackPointsAhead[eax*4]
 	imul edx, esi
 	lea eax, [ecx+edx]
 	test edx, edx
@@ -104416,7 +104492,7 @@ loc_452455:
 
 loc_452498:
 	mov edi, eax
-	mov ebx, dword [dword_512204]
+	mov ebx, dword [arcadeDriving]
 	mov esi, edi
 	test ebx, ebx
 	jz loc_45287D
@@ -104453,7 +104529,7 @@ loc_452498:
 	mov [esp+4], eax
 	mov edx, edi
 	mov eax, ebp
-	call sub_4624B0
+	call placeCarOnTrack
 	mov eax, [esp+1Ch]
 	xor edi, edi
 	mov [esp+2Ch], eax
@@ -104493,7 +104569,7 @@ loc_452574:
 	mov edx, esi
 	mov eax, ebp
 	inc edi
-	call sub_4624B0
+	call placeCarOnTrack
 	cmp edi, 14h
 	jle loc_45251E
 	mov ecx, dword [trackBackwards]
@@ -104504,19 +104580,19 @@ loc_452574:
 	lea ebx, [esp+4]
 
 loc_4525A1:
-	call sub_4624B0
+	call placeCarOnTrack
 
 loc_4525A6:
 	cmp dword [esp+20h], 0
 	jnz loc_4525DB
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	lea eax, 0[edx*8]
 	sub eax, edx
 	shl eax, 2
 	add eax, edx
-	mov edx, dword dword_511D74[eax*4]
+	mov edx, dword resetDropHeight[eax*4]
 	mov eax, ebp
-	call sub_449AA0
+	call isCarInTunnel
 	test eax, eax
 	jz loc_4525D5
 	sar edx, 1
@@ -104525,12 +104601,12 @@ loc_4525D5:
 	add [ebp+0A0h], edx
 
 loc_4525DB:
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	lea eax, 0[edx*8]
 	sub eax, edx
 	shl eax, 2
 	add eax, edx
-	mov ebx, dword dword_511D78[eax*4]
+	mov ebx, dword resetLaunchSpeed[eax*4]
 	mov eax, [esp+28h]
 	add eax, eax
 	mov edx, eax
@@ -104668,7 +104744,7 @@ loc_4526E4:
 	sar eax, 8
 	mov [ebp+0B0h], eax
 	mov eax, ebp
-	call sub_452AC0
+	call clearSpinAndCrashState
 	pop ebx
 	add esp, 30h
 	pop ebp
@@ -104807,7 +104883,7 @@ loc_45294E:
 	mov ecx, dword [trackBackwards]
 	mov edx, esi
 	mov eax, ebp
-	call sub_4624B0
+	call placeCarOnTrack
 	mov eax, [esp+24h]
 	shl eax, 10h
 	xor edi, edi
@@ -104828,7 +104904,7 @@ loc_45297C:
 	mov eax, ebp
 	lea ebx, [esp+4]
 	inc edi
-	call sub_4624B0
+	call placeCarOnTrack
 	cmp edi, 1Eh
 	jle loc_45296E
 	lea ebx, [esp+4]
@@ -104917,9 +104993,10 @@ loc_452A73:
 	add ecx, eax
 	neg ecx
 	jmp loc_4526E4
-;sub_4523F0 endp
+;putCarBackOnRoad endp
 
-sub_452AC0: ;SUBROUTINE
+;Clears spin, hits, crash state and body sway of a car that was put back on the road, its speed stays. eax = car
+clearSpinAndCrashState: ;SUBROUTINE
 	push ecx
 	push edx
 	mov dword [eax+0E8h], 0
@@ -104930,7 +105007,7 @@ sub_452AC0: ;SUBROUTINE
 	mov dword [eax+2C4h], 0
 	mov dword [eax+2A4h], 0
 	mov dword [eax+2A8h], 0
-	mov ecx, dword [dword_512204]
+	mov ecx, dword [arcadeDriving]
 	mov dword [eax+2ACh], 0
 	lea edx, 0[ecx*8]
 	mov dword [eax+2E8h], 0
@@ -104940,7 +105017,7 @@ sub_452AC0: ;SUBROUTINE
 	mov dword [eax+160h], 0
 	add edx, ecx
 	mov dword [eax+164h], 0
-	mov edx, dword dword_511D68[edx*4]
+	mov edx, dword invincibleTicksAfterReset[edx*4]
 	mov dword [eax+158h], 0
 	mov byte [eax+90h], 0
 	mov byte [eax+8Eh], 0
@@ -104952,26 +105029,27 @@ sub_452AC0: ;SUBROUTINE
 	mov dword [eax+66Ch], 0
 	mov dword [eax+670h], 0
 	mov [eax+16Ch], edx
-	call sub_46A210
+	call resetCarDrivingState
 	pop edx
 	pop ecx
 	ret
-;sub_452AC0 endp
+;clearSpinAndCrashState endp
 
-sub_452BD0: ;SUBROUTINE
+;Gives a new car its number (+1E8h) and kind flags (+1F4h), and adds it to the lists of cars. eax = car
+addCarToLists: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	push esi
 	push edi
 	push ebp
-	mov ebx, dword [dword_511E34]
+	mov ebx, dword [computerCarCount]
 	mov edx, eax
 	mov ecx, [eax+21Ch]
 	mov eax, dword [allCarCount]
 	mov ecx, [ecx+4]
 	mov dword allCars[eax*4], edx
-	mov dword dword_511AC8[eax*4], edx
+	mov dword carsAlongTrack[eax*4], edx
 	mov dword dword_511A88[eax*4], edx
 	mov dword [edx+1F4h], 0
 	mov [edx+1E8h], eax
@@ -105004,10 +105082,10 @@ loc_452C58:
 	jnz loc_452D4B
 
 loc_452C62:
-	mov ebx, dword [dword_511E34]
+	mov ebx, dword [computerCarCount]
 	test cl, 2
 	jz loc_452CCB
-	mov dword dword_511BC8[ebx*4], edx
+	mov dword computerCars[ebx*4], edx
 	or byte [edx+1F4h], 2
 	mov eax, dword [opponentCount]
 	mov dword opponentCars[eax*4], edx
@@ -105030,22 +105108,22 @@ loc_452C62:
 loc_452CCB:
 	test cl, 4
 	jz loc_452D07
-	mov dword dword_511BC8[ebx*4], edx
+	mov dword computerCars[ebx*4], edx
 	or byte [edx+1F4h], 2
-	mov eax, dword [dword_511E48]
-	mov ebp, dword [dword_511E48]
-	mov dword dword_511C08[eax*4], edx
+	mov eax, dword [trafficCarCount]
+	mov ebp, dword [trafficCarCount]
+	mov dword trafficCars[eax*4], edx
 	inc ebx
 	mov ah, [edx+1F4h]
 	inc ebp
 	or ah, 10h
-	mov dword [dword_511E48], ebp
+	mov dword [trafficCarCount], ebp
 	mov [edx+1F4h], ah
 
 loc_452D07:
 	test cl, 8
 	jz loc_452D39
-	mov dword dword_511BC8[ebx*4], edx
+	mov dword computerCars[ebx*4], edx
 	or byte [edx+1F4h], 2
 	mov eax, dword [dword_511E38]
 	mov dword dword_511B08[eax*4], edx
@@ -105058,7 +105136,7 @@ loc_452D07:
 loc_452D39:
 	test cl, 10h
 	jnz loc_452D9B
-	mov dword [dword_511E34], ebx
+	mov dword [computerCarCount], ebx
 	pop ebp
 	pop edi
 	pop esi
@@ -105086,12 +105164,12 @@ loc_452D4B:
 	jmp loc_452C62
 
 loc_452D9B:
-	mov eax, dword [dword_511E4C]
-	mov dword dword_511C88[eax*4], edx
+	mov eax, dword [looseObjectCarCount]
+	mov dword smackableCars[eax*4], edx
 	or byte [edx+1F4h], 40h
 	lea edx, [eax+1]
-	mov dword [dword_511E4C], edx
-	mov dword [dword_511E34], ebx
+	mov dword [looseObjectCarCount], edx
+	mov dword [computerCarCount], ebx
 	pop ebp
 	pop edi
 	pop esi
@@ -105099,9 +105177,10 @@ loc_452D9B:
 	pop ecx
 	pop ebx
 	ret
-;sub_452BD0 endp
+;addCarToLists endp
 
-sub_452DD0: ;SUBROUTINE
+;Clears the race progress of a car (+220h to +280h): laps, lap times, top speeds, place, finish state, the lap start becomes step 200h. eax = car
+resetCarProgress: ;SUBROUTINE
 	push ecx
 	push edx
 	lea ecx, [eax+220h]
@@ -105126,22 +105205,23 @@ loc_452E06:
 	pop edx
 	pop ecx
 	ret
-;sub_452DD0 endp
+;resetCarProgress endp
 
-sub_452E40: ;SUBROUTINE
+;Empties the lists of cars by setting their counts to 0
+clearCarLists: ;SUBROUTINE
 	push edx
 	xor edx, edx
 	mov dword [rankedCarCount], edx
-	mov dword [dword_511E34], edx
-	mov dword [dword_511E4C], edx
+	mov dword [computerCarCount], edx
+	mov dword [looseObjectCarCount], edx
 	mov dword [playerCarCount], edx
 	mov dword [opponentCount], edx
-	mov dword [dword_511E48], edx
+	mov dword [trafficCarCount], edx
 	mov dword [dword_511E38], edx
 	mov dword [allCarCount], edx
 	pop edx
 	ret
-;sub_452E40 endp
+;clearCarLists endp
 
 ;Adds an entry to the contact sounds of a car (+590h count, 18h bytes each from +594h): eax = car, edx = event (3 and 5 stop the sound), ebx = channel, ecx and stack = kinds of the two things, then strength and a third value
 addContactSound: ;SUBROUTINE
@@ -105195,7 +105275,8 @@ sub_452F30: ;SUBROUTINE
 	ret
 ;sub_452F30 endp
 
-sub_452F50: ;SUBROUTINE
+;Turns a player's car by its spin for one physics step, used in place of turnPlayerCar when the catch-up option is on, the spin itself is not scaled. eax = car
+turnPlayerCarCatchUp: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -105265,9 +105346,10 @@ loc_452FE5:
 	pop ecx
 	pop ebx
 	ret
-;sub_452F50 endp
+;turnPlayerCarCatchUp endp
 
-sub_453010: ;SUBROUTINE
+;As moveCar, but with the speed times the catch-up factor at +218h, used for players' cars when the catch-up option is on. eax = car
+moveCarCatchUp: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -105320,9 +105402,10 @@ sub_453010: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_453010 endp
+;moveCarCatchUp endp
 
-sub_4530C0: ;SUBROUTINE
+;Looks at the track under the nose of a player's car that is beyond the sides of the road: averages the ground normal with the one ahead, or bounces the car off ground that is too steep or missing. eax = car, edx = ground normal, changed in place
+checkGroundAhead: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -105332,7 +105415,7 @@ sub_4530C0: ;SUBROUTINE
 	mov ebp, eax
 	mov [esp+0A8h], edx
 	mov eax, [eax+184h]
-	cmp dword dword_4D6030[eax*4], 0
+	cmp dword groundAheadChecked[eax*4], 0
 	jz loc_453193
 	mov eax, [ebp+24h]
 	mov edx, [eax+4]
@@ -105519,7 +105602,7 @@ loc_453200:
 	lea eax, [esp+8Ch]
 	mov [esp+94h], ebx
 	mov ebx, 1
-	call sub_44A6D0
+	call locateOnTrack
 	mov esi, [esp+10h]
 	test esi, esi
 	jnz loc_45336B
@@ -105542,7 +105625,7 @@ loc_45330F:
 	mov ebx, [esp+88h]
 	push ebx
 	mov eax, ebp
-	call sub_4613E0
+	call hitCarAgainstWall
 	add esp, 0ACh
 	pop ebp
 	pop edi
@@ -105734,9 +105817,10 @@ loc_4535A1:
 	pop ecx
 	pop ebx
 	ret
-;sub_4530C0 endp
+;checkGroundAhead endp
 
-sub_4535D0: ;SUBROUTINE
+;Reads values of a car for the HUD: edx = receives rpm, ebx = gear, ecx = speed, stack = +2E4h, +2ACh and +2A4h, below 1 m/s the last two are 0, below 5 m/s without much throttle the last one. eax = car
+getCarInstrumentValues: ;SUBROUTINE
 	push esi
 	push edi
 	mov esi, [esp+14h]
@@ -105800,9 +105884,10 @@ loc_453663:
 	pop edi
 	pop esi
 	ret 0Ch
-;sub_4535D0 endp
+;getCarInstrumentValues endp
 
-sub_453670: ;SUBROUTINE
+;Adds the pull of a slope to the forward acceleration (+2ACh) of a racing car that does not brake, eax = car, edx = not 0: an eighth of it
+applySlopeGravity: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -105874,7 +105959,7 @@ loc_4536F6:
 	mov edx, dword [dword_4D5EF4]
 	cmp eax, edx
 	jg loc_45375B
-	cmp dword [dword_512204], 0
+	cmp dword [arcadeDriving], 0
 	jz loc_45375B
 	neg edx
 	cmp eax, edx
@@ -105900,7 +105985,7 @@ loc_45375B:
 	pop ecx
 	pop ebx
 	ret
-;sub_453670 endp
+;applySlopeGravity endp
 
 sub_453780: ;SUBROUTINE
 	cmp dword [dword_4D6260], 0
@@ -105920,7 +106005,7 @@ loc_45378A:
 sub_4537A0: ;SUBROUTINE
 	push edx
 	xor edx, edx
-	mov dword [dword_511E60], edx
+	mov dword [forceFeedbackTicks], edx
 	cmp dword [dword_4D6260], 0
 	jz loc_4537B4
 	pop edx
@@ -105944,8 +106029,8 @@ loc_4537B4:
 timerTick: ;SUBROUTINE
 	push edx
 	inc dword [tick128Hz]
-	mov edx, dword [dword_511E60]
-	inc dword [dword_511E60]
+	mov edx, dword [forceFeedbackTicks]
+	inc dword [forceFeedbackTicks]
 	test byte [tick128Hz], 1
 	jnz loc_45381B
 	inc dword [tick64Hz]
@@ -105986,7 +106071,8 @@ loc_45384A:
 	jmp loc_45384A
 ;inputThread endp
 
-sub_453860: ;SUBROUTINE
+;Tests a car against the objects of its track chunk, the cars moved before it in this step (collisionCars) and the sides of the road, and updates its shadow. eax = car
+handleCarCollisions: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -106026,7 +106112,7 @@ loc_4538BB:
 	lea edx, [ebp+8]
 	mov eax, edx
 	xor ecx, ecx
-	call sub_449E10
+	call getChunkObjectCount
 	mov [esp+48h], ecx
 	mov [esp+40h], eax
 	test eax, eax
@@ -106040,11 +106126,11 @@ loc_4538FF:
 	lea ebx, [esp+2Ch]
 	mov edx, [esp+48h]
 	mov eax, [esp+3Ch]
-	call sub_449D90
+	call getChunkObject
 	mov edx, [esp+44h]
 	lea eax, [esp+2Ch]
 	mov esi, [esp+4Ah]
-	call sub_45EF20
+	call approximateFlatDistance
 	sar esi, 10h
 	mov edx, [ebp+114h]
 	shl esi, 8
@@ -106058,18 +106144,18 @@ loc_4538FF:
 	lea edx, [esp+2Ch]
 	mov ebx, esi
 	mov eax, ebp
-	call sub_453D30
+	call isObjectTouchingCar
 	test eax, eax
 	jz loc_453A7C
 	mov edx, [esp+48h]
 	mov eax, ebp
-	call sub_4467D0
+	call hitChunkObject
 	mov ecx, [esp+10h]
 	mov ebx, [esp+8]
 	mov edi, eax
 	mov edx, eax
 	mov eax, ebp
-	call sub_478FD0
+	call playObjectHitForce
 	test edi, edi
 	jle loc_453CDD
 	xor eax, eax
@@ -106085,7 +106171,7 @@ loc_4538FF:
 	mov [esp+1Ch], eax
 	lea eax, [esp+14h]
 	sar edx, 1Fh
-	call sub_45E810
+	call normalizeVectorOfAnySize
 	mov eax, esi
 	shl edx, 8
 	sbb eax, edx
@@ -106130,7 +106216,7 @@ loc_4538FF:
 	add edi, eax
 	mov eax, ebp
 	mov [esp+28h], edi
-	call sub_456420
+	call collideCarWithSurface
 	mov eax, [ebp+160h]
 	test eax, eax
 	jz loc_453A7C
@@ -106162,7 +106248,7 @@ loc_453A91:
 	mov eax, ebp
 	call updateCarShadow
 	mov eax, ebp
-	call sub_4610D0
+	call checkWallAtCarCorners
 
 loc_453AA8:
 	cmp dword [esp+38h], 0
@@ -106258,7 +106344,7 @@ loc_453B43:
 	mov edx, ecx
 	mov [ecx+0F0h], eax
 	mov eax, ebp
-	call sub_453F30
+	call collideCars
 	mov eax, 28BEh
 	mov edx, [ebp+0E8h]
 	imul edx
@@ -106302,9 +106388,9 @@ loc_453B43:
 	adc eax, edx
 	mov [ecx+0F0h], eax
 	mov eax, ebp
-	call sub_456BA0
+	call limitCarSpin
 	mov eax, ecx
-	call sub_456BA0
+	call limitCarSpin
 
 loc_453CB4:
 	mov ebx, dword [collisionCarCount]
@@ -106318,7 +106404,7 @@ loc_453CC6:
 
 loc_453CCC:
 	mov eax, ebp
-	call sub_46A130
+	call updateTrackSideContact
 	pop esi
 	pop edi
 
@@ -106353,9 +106439,10 @@ loc_453D24:
 	mov edx, eax
 	neg edx
 	jmp loc_453B43
-;sub_453860 endp
+;handleCarCollisions endp
 
-sub_453D30: ;SUBROUTINE
+;Returns 1 when a round object reaches into the rectangle of a car, seen from above. eax = car, edx = place of the object, ebx = its radius, ecx = receives the offset from the car
+isObjectTouchingCar: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -106537,7 +106624,7 @@ loc_453F17:
 	pop edi
 	pop esi
 	ret
-;sub_453D30 endp
+;isObjectTouchingCar endp
 
 ;Empties the list of cars to test against each other, at the start of a physics step
 clearCollisionCars: ;SUBROUTINE
@@ -106548,7 +106635,8 @@ clearCollisionCars: ;SUBROUTINE
 	ret
 ;clearCollisionCars endp
 
-sub_453F30: ;SUBROUTINE
+;Lets two cars collide: finds the contact and applies the impulse, again while they still overlap, and throws both into the air after the eighth repeat. eax, edx = cars, returns 0 when they do not touch or already move apart
+collideCars: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -106561,7 +106649,7 @@ sub_453F30: ;SUBROUTINE
 	mov dword [eax+160h], 0
 	lea ebx, [esp+0Ch]
 	mov dword [edx+160h], 0
-	call sub_4543F0
+	call findCarContact
 	test eax, eax
 	jnz loc_453F68
 
@@ -106579,21 +106667,21 @@ loc_453F68:
 	lea ebx, [esp+0Ch]
 	mov edx, esi
 	mov eax, edi
-	call sub_455B60
+	call applyCarImpulse
 	test eax, eax
 	jz loc_453F5F
 	mov eax, edi
-	call sub_46A130
+	call updateTrackSideContact
 	mov eax, esi
 	mov ebp, 8
-	call sub_46A130
+	call updateTrackSideContact
 
 loc_453F8E:
 	mov ecx, esp
 	lea ebx, [esp+0Ch]
 	mov edx, esi
 	mov eax, edi
-	call sub_4543F0
+	call findCarContact
 	test eax, eax
 	jz loc_453FE9
 	test ebp, ebp
@@ -106602,20 +106690,20 @@ loc_453F8E:
 	lea ebx, [esp+0Ch]
 	mov edx, esi
 	mov eax, edi
-	call sub_455B60
+	call applyCarImpulse
 	dec ebp
 	test eax, eax
 	jz loc_453FDB
 	mov eax, edi
-	call sub_46A130
+	call updateTrackSideContact
 	mov eax, esi
-	call sub_46A130
+	call updateTrackSideContact
 	test ebp, ebp
 	jnz loc_453F8E
 	mov eax, edi
-	call sub_4540A0
+	call throwCarIntoAir
 	mov eax, esi
-	call sub_4540A0
+	call throwCarIntoAir
 	jmp loc_453F8E
 
 loc_453FDB:
@@ -106647,7 +106735,7 @@ loc_45400A:
 	jz loc_454032
 	cmp dword [eax+2B8h], 0FFF60000h
 	jge loc_454032
-	mov dword [dword_4D8514], 1
+	mov dword [barrierBreakUnlocked], 1
 
 loc_454032:
 	test byte [ecx+1F4h], 4
@@ -106656,7 +106744,7 @@ loc_454032:
 	jz loc_45405A
 	cmp dword [ecx+2B8h], 0FFF60000h
 	jge loc_45405A
-	mov dword [dword_4D8514], 1
+	mov dword [barrierBreakUnlocked], 1
 
 loc_45405A:
 	mov eax, 1
@@ -106691,9 +106779,10 @@ loc_45407F:
 	pop ecx
 	pop ebx
 	ret
-;sub_453F30 endp
+;collideCars endp
 
-sub_4540A0: ;SUBROUTINE
+;Gives a car a speed upwards and a spin whose direction depends on the step counter, and counts it as in the air (+14Ch). eax = car
+throwCarIntoAir: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -106716,14 +106805,14 @@ loc_4540C4:
 	mov ebp, 0FFFFFFFFh
 
 loc_4540D2:
-	cmp dword [dword_512204], 0
+	cmp dword [arcadeDriving], 0
 	jz loc_4540E9
 	test byte [ecx+1F4h], 40h
 	jnz loc_4540E9
 	mov edi, 1
 
 loc_4540E9:
-	mov eax, dword dword_4D6290[edi*4]
+	mov eax, dword tossSpinKept[edi*4]
 	mov edx, eax
 	sar edx, 1Fh
 	shl edx, 8
@@ -106737,7 +106826,7 @@ loc_4540E9:
 	sbb eax, edx
 	sar eax, 8
 	mov [ecx+0E8h], eax
-	mov eax, dword dword_4D6290[edi*4]
+	mov eax, dword tossSpinKept[edi*4]
 	mov edx, eax
 	sar edx, 1Fh
 	shl edx, 8
@@ -106751,7 +106840,7 @@ loc_4540E9:
 	sbb eax, edx
 	sar eax, 8
 	mov [ecx+0ECh], eax
-	mov eax, dword dword_4D6290[edi*4]
+	mov eax, dword tossSpinKept[edi*4]
 	mov edx, eax
 	sar edx, 1Fh
 	shl edx, 8
@@ -106765,7 +106854,7 @@ loc_4540E9:
 	sbb eax, edx
 	sar eax, 8
 	mov [ecx+0F0h], eax
-	mov edx, dword dword_4D6298[edi*4]
+	mov edx, dword tossPitchSpin[edi*4]
 	imul edx, esi
 	mov eax, edx
 	sar edx, 1Fh
@@ -106809,7 +106898,7 @@ loc_4540E9:
 	mov [ecx+0ECh], esi
 	add edx, eax
 	mov [ecx+0F0h], edx
-	mov edx, dword dword_4D62A0[edi*4]
+	mov edx, dword tossRollSpin[edi*4]
 	imul edx, ebp
 	mov eax, edx
 	sar edx, 1Fh
@@ -106869,7 +106958,7 @@ loc_4542C3:
 	mov eax, 0E666h
 
 loc_4542E0:
-	mov edx, dword dword_4D62A8[edi*4]
+	mov edx, dword tossUpSpeed[edi*4]
 	add edx, eax
 	mov eax, edx
 	sar edx, 1Fh
@@ -106917,11 +107006,11 @@ loc_4542E0:
 	mov [ecx+14Ch], dx
 	mov eax, ecx
 	mov [ecx+0B0h], esi
-	call sub_4784D0
+	call canPlayForceEffects
 	test eax, eax
 	jnz loc_4543D4
 	mov eax, ecx
-	call sub_460A40
+	call limitCarSpinWider
 	add esp, 18h
 	pop ebp
 	pop edi
@@ -106956,7 +107045,7 @@ loc_4543D0:
 loc_4543D4:
 	mov eax, 1
 	mov eax, ecx
-	call sub_460A40
+	call limitCarSpinWider
 	add esp, 18h
 	pop ebp
 	pop edi
@@ -106965,9 +107054,10 @@ loc_4543D4:
 	pop ecx
 	pop ebx
 	ret
-;sub_4540A0 endp
+;throwCarIntoAir endp
 
-sub_4543F0: ;SUBROUTINE
+;Finds out whether the boxes of two cars overlap and moves the cars until they no longer do, at most 20h times. eax, edx = cars, ebx = receives the contact point, ecx = the normal, returns 1 on overlap
+findCarContact: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -107835,7 +107925,7 @@ loc_454ED5:
 	lea eax, [esp+48h]
 	lea edi, [esp+0Ch]
 	lea esi, [esp+30h]
-	call sub_45E810
+	call normalizeVectorOfAnySize
 	lea eax, [esp+0Ch]
 	movsd
 	movsd
@@ -108010,7 +108100,7 @@ loc_454FB5:
 	mov [esp+2Ch], eax
 	mov esi, 1
 	jmp loc_454B70
-;sub_4543F0 endp
+;findCarContact endp
 
 sub_455100: ;SUBROUTINE
 	push esi
@@ -108975,7 +109065,8 @@ loc_455B1C:
 	ret 0Ch
 ;sub_455100 endp
 
-sub_455B60: ;SUBROUTINE
+;Changes speed and spin of two cars that hit each other and stores the strength of the hit in both (+160h). eax, edx = cars, ebx = contact point, ecx = normal, returns 0 when they already move apart
+applyCarImpulse: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -109348,7 +109439,7 @@ loc_455F7C:
 	mov ecx, eax
 	mov [esp+48h], eax
 	mov edx, [ebp+0]
-	mov dword [dword_4D6270], eax
+	mov dword [lastCarCollisionImpulse], eax
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -109666,7 +109757,7 @@ loc_45613B:
 	push ebp
 	mov edx, esi
 	mov eax, edi
-	call sub_478E10
+	call playCarHitForce
 	mov eax, 1
 	add esp, 58h
 	pop ebp
@@ -109693,9 +109784,10 @@ loc_4563F8:
 	adc eax, edx
 	neg eax
 	jmp loc_45613B
-;sub_455B60 endp
+;applyCarImpulse endp
 
-sub_456420: ;SUBROUTINE
+;Bounces a car off a flat surface if its lowest corner is behind it: pushes it out and changes speed and spin. eax = car, edx = normal of the surface, ebx = point on it
+collideCarWithSurface: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -109894,7 +109986,7 @@ loc_4565D0:
 	mov edx, [esp+48h]
 	add edx, eax
 	mov [esp+50h], edx
-	mov dword [dword_4D626C], edx
+	mov dword [lastSurfaceDistance], edx
 	test edx, edx
 	jl loc_45671B
 
@@ -109921,7 +110013,7 @@ loc_45669D:
 	adc eax, edx
 	mov [ebp+0F0h], eax
 	mov eax, ebp
-	call sub_456BA0
+	call limitCarSpin
 	add esp, 5Ch
 	pop ebp
 	pop edi
@@ -110036,7 +110128,7 @@ loc_45671B:
 	mov [esp+54h], eax
 
 loc_45685E:
-	cmp dword [dword_4D6264], 0
+	cmp dword [pushCarOutOfSurface], 0
 	jz loc_4568E5
 	mov edi, [esp+54h]
 	test edi, edi
@@ -110173,7 +110265,7 @@ loc_4568E5:
 	jl loc_456A91
 
 loc_456A0E:
-	cmp dword [dword_4D6264], 0
+	cmp dword [pushCarOutOfSurface], 0
 	jz loc_45669D
 	cmp dword [esp+54h], 0
 	jz loc_45669D
@@ -110199,9 +110291,9 @@ loc_456A0E:
 	jg loc_456B7E
 	bsr ecx, eax
 	jz loc_456A84
-	mul dword dword_4DD4AC[ecx*4]
+	mul dword squareRootSlopes[ecx*4]
 	shrd eax, edx, 10h
-	add eax, dword dword_4DD530[ecx*4]
+	add eax, dword squareRootOffsets[ecx*4]
 
 loc_456A84:
 	neg eax
@@ -110212,7 +110304,7 @@ loc_456A91:
 	lea ebx, [esp+18h]
 	lea edx, [esp+24h]
 	mov eax, ebp
-	call sub_456C40
+	call applyHitToCar
 	mov edx, [esp+44h]
 	mov eax, [ebp+0ECh]
 	imul edx
@@ -110283,16 +110375,17 @@ loc_456B6F:
 loc_456B7E:
 	bsr ecx, eax
 	jz loc_456B95
-	mul dword dword_4DD4AC[ecx*4]
+	mul dword squareRootSlopes[ecx*4]
 	shrd eax, edx, 10h
-	add eax, dword dword_4DD530[ecx*4]
+	add eax, dword squareRootOffsets[ecx*4]
 
 loc_456B95:
 	mov [ebp+0ACh], eax
 	jmp loc_45669D
-;sub_456420 endp
+;collideCarWithSurface endp
 
-sub_456BA0: ;SUBROUTINE
+;Limits the spin of a car (+0E8h to +0F0h) to 1.8 turns per second on each axis. eax = car
+limitCarSpin: ;SUBROUTINE
 	push edx
 	push esi
 	mov edx, [eax+0E8h]
@@ -110352,9 +110445,10 @@ loc_456C1E:
 	pop esi
 	pop edx
 	ret
-;sub_456BA0 endp
+;limitCarSpin endp
 
-sub_456C40: ;SUBROUTINE
+;Changes the speed and spin of a car by a hit at one point, with friction, and stores the strength of the hit (+160h). eax = car, edx = point of the hit, ebx = speed of that point, ecx = normal of the hit surface
+applyHitToCar: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -110488,7 +110582,7 @@ sub_456C40: ;SUBROUTINE
 	mov edx, [ebp+0F8h]
 	lea eax, [esp+30h]
 	add edx, edx
-	call sub_45EA40
+	call getVectorLengthSquared
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -111098,9 +111192,9 @@ loc_457406:
 	add eax, ecx
 	bsr ecx, eax
 	jz loc_4574CB
-	mul dword dword_4DD4AC[ecx*4]
+	mul dword squareRootSlopes[ecx*4]
 	shrd eax, edx, 10h
-	add eax, dword dword_4DD530[ecx*4]
+	add eax, dword squareRootOffsets[ecx*4]
 
 loc_4574CB:
 	mov edx, eax
@@ -111171,7 +111265,7 @@ loc_457541:
 	adc eax, edx
 	mov [esp+5Ch], eax
 	jmp loc_456E88
-;sub_456C40 endp
+;applyHitToCar endp
 
 sub_457590: ;SUBROUTINE
 	push ecx
@@ -112728,7 +112822,7 @@ loc_45873F:
 	mov edx, esi
 	mov eax, ecx
 	sub ebx, 10h
-	call sub_487958
+	call readFromFile
 	mov eax, 1
 	pop esi
 	pop ecx
@@ -112792,7 +112886,7 @@ loc_458829:
 	mov ebx, 10h
 	mov edx, dword_511FC0
 	mov eax, dword [dword_511FD0]
-	call sub_487958
+	call readFromFile
 	test eax, eax
 	jnz loc_45887D
 	push eax
@@ -112843,27 +112937,28 @@ loc_4588BA:
 	jmp loc_458861
 ;sub_458800 endp
 
-sub_4588D0: ;SUBROUTINE
+;Reads the input of a player's car for this step into the controls of the car (+2D4h to +2E0h), button bit 40h puts the car back on the road. With computer cars in the race it also runs updateLaneAndTargetSpeed and chooseComputerCarLane for it. eax = car
+updatePlayerControls: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, eax
-	cmp dword [dword_511E34], 0
+	cmp dword [computerCarCount], 0
 	jle loc_4588F9
 	cmp dword [eax+1E8h], 0
 	jnz loc_4588EB
-	call sub_439360
+	call updateLeadingPlayer
 
 loc_4588EB:
 	mov eax, ecx
-	call sub_439300
+	call updateLaneAndTargetSpeed
 	mov eax, ecx
-	call sub_4390F0
+	call chooseComputerCarLane
 
 loc_4588F9:
 	mov eax, ecx
 	xor edx, edx
 	call dword [ecx+370h]
-	mov dl, byte [byte_512A39]
+	mov dl, byte [stepAccelerator]
 	mov eax, edx
 	sar edx, 1Fh
 	shl edx, 3
@@ -112871,7 +112966,7 @@ loc_4588F9:
 	sar eax, 3
 	xor edx, edx
 	shl eax, 3
-	mov dl, byte [byte_512A3A]
+	mov dl, byte [stepBrake]
 	mov [ecx+2D4h], al
 	mov eax, edx
 	sar edx, 1Fh
@@ -112891,27 +112986,27 @@ loc_4588F9:
 	mov [ecx+2E0h], eax
 	mov eax, [ecx+1E8h]
 	shl eax, 6
-	cmp dword dword_512278[eax], 1
+	cmp dword automaticTransmission[eax], 1
 	jnz loc_4589B9
 	xor eax, eax
 	mov al, [ecx+2DAh]
-	call sub_45BA40
+	call shiftAutomaticGear
 
 loc_45897B:
 	mov [ecx+2D6h], al
-	test byte [byte_512A3B], 8
+	test byte [stepButtons], 8
 	jz loc_4589D1
 	mov eax, 1
 
 loc_45898F:
-	mov dl, byte [byte_512A3B]
+	mov dl, byte [stepButtons]
 	mov [ecx+2DCh], al
 	test dl, 4
 	jz loc_4589D5
 	mov eax, 1
 
 loc_4589A5:
-	mov dh, byte [byte_512A3B]
+	mov dh, byte [stepButtons]
 	mov [ecx+2DDh], al
 	test dh, 40h
 	jnz loc_4589D9
@@ -112924,7 +113019,7 @@ loc_4589B9:
 	xor eax, eax
 	mov edx, [edx+4]
 	mov al, [ecx+2DAh]
-	call sub_45BA70
+	call shiftManualGear
 	jmp loc_45897B
 
 loc_4589D1:
@@ -112937,21 +113032,22 @@ loc_4589D5:
 
 loc_4589D9:
 	mov eax, ecx
-	call sub_452170
+	call resetCarByButton
 	pop edx
 	pop ecx
 	ret
-;sub_4588D0 endp
+;updatePlayerControls endp
 
-sub_4589F0: ;SUBROUTINE
+;Runs the two driver routines updateLaneAndTargetSpeed and chooseComputerCarLane for a car driven by the computer. eax = car
+runComputerDriver: ;SUBROUTINE
 	push edx
 	mov edx, eax
-	call sub_439300
+	call updateLaneAndTargetSpeed
 	mov eax, edx
-	call sub_4390F0
+	call chooseComputerCarLane
 	pop edx
 	ret
-;sub_4589F0 endp
+;runComputerDriver endp
 
 ;esi = result list: all parts of the HUD except the map
 buildHud: ;SUBROUTINE
@@ -113590,7 +113686,7 @@ loc_4591F9:
 	push dword_512060
 	mov edx, hudRpm
 	mov eax, esi
-	call sub_4535D0
+	call getCarInstrumentValues
 	mov ebp, dword [hudSpeed]
 	test ebp, ebp
 	jle loc_4593D6
@@ -113979,7 +114075,7 @@ sub_4595F0: ;SUBROUTINE
 loc_45966F:
 	mov eax, dword [localRacer]
 	shl eax, 6
-	mov ecx, dword dword_512270[eax]
+	mov ecx, dword carSetups[eax]
 	cmp ecx, 0Ch
 	jge loc_45987A
 	mov dword [dashboardCar], ecx
@@ -114099,7 +114195,7 @@ loc_4597F6:
 	mov edx, eax
 	mov eax, [esp+198h]
 	lea edi, [esp+0FCh]
-	call sub_487958
+	call readFromFile
 	mov eax, [esp+198h]
 	mov esi, ebp
 	call closeFile
@@ -114861,7 +114957,8 @@ loc_45A05E:
 	jmp loc_459FB0
 ;sub_459E40 endp
 
-sub_45A070: ;SUBROUTINE
+;Reads from the present position of an open file, from disk, from the mirror of the file or from memory, eax = handle, edx = destination, ebx = number of bytes, result = bytes read, 0 for a file in memory
+readFromFileHandle: ;SUBROUTINE
 	push ecx
 	push edi
 	push ebp
@@ -115180,7 +115277,7 @@ loc_45A411:
 	mov eax, 1
 	call sleepMilliseconds
 	jmp loc_45A2A8
-;sub_45A070 endp
+;readFromFileHandle endp
 
 sub_45A420: ;SUBROUTINE
 	push esi
@@ -115282,7 +115379,8 @@ loc_45A51E:
 	ret 4
 ;sub_45A420 endp
 
-sub_45A560: ;SUBROUTINE
+;Opens a file and fills a record in openFiles: eax = name, edx = flags (bit 0 read, 1 write, 0Bh mapped, 0Ch copied into memory), ebx = sector size, ecx = where the handle goes. Returns 1 when it worked
+openFileHandle: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -115721,7 +115819,7 @@ loc_45AB50:
 	shl edx, 5
 	and byte [edx+eax+5], 0E7h
 	jmp loc_45A8C1
-;sub_45A560 endp
+;openFileHandle endp
 
 sub_45ABA0: ;SUBROUTINE
 	push ecx
@@ -116179,11 +116277,11 @@ loc_45B3D8:
 loc_45B3DD:
 	mov eax, edi
 	call freeMemory
-	mov edi, dword [dword_512260]
+	mov edi, dword [drivenCarCount]
 	xor esi, esi
 	test edi, edi
 	jle loc_45B430
-	mov ecx, dword_512270
+	mov ecx, carSetups
 	mov edi, byte_512E84
 	add ecx, 34h
 
@@ -116199,7 +116297,7 @@ loc_45B3FD:
 
 loc_45B41A:
 	call strncpy_
-	mov ebp, dword [dword_512260]
+	mov ebp, dword [drivenCarCount]
 	add ecx, 40h
 	inc esi
 	add edi, 9
@@ -116316,7 +116414,7 @@ loc_45B50F:
 	jmp loc_45B41A
 
 loc_45B52D:
-	mov edx, dword dword_512270[eax]
+	mov edx, dword carSetups[eax]
 	mov ebx, 8
 	shl edx, 3
 	mov eax, ecx
@@ -116841,8 +116939,9 @@ loc_45BA3A:
 	ret
 ;isExtraControlPressed endp
 
-sub_45BA40: ;SUBROUTINE
-	mov ah, byte [byte_512A3B]
+;Applies the shift buttons with automatic transmission, which has only 0 reverse, 1 neutral and 2 drive: al = gear, returns the wanted gear in al
+shiftAutomaticGear: ;SUBROUTINE
+	mov ah, byte [stepButtons]
 	test ah, 2
 	jz loc_45BA59
 	test al, al
@@ -116870,10 +116969,11 @@ loc_45BA65:
 	jbe locret_45BA51
 	mov al, 1
 	ret
-;sub_45BA40 endp
+;shiftAutomaticGear endp
 
-sub_45BA70: ;SUBROUTINE
-	mov ah, byte [byte_512A3B]
+;Applies the shift buttons with manual transmission, one gear up or down: al = gear, edx = number of gears with reverse and neutral, returns the wanted gear in al
+shiftManualGear: ;SUBROUTINE
+	mov ah, byte [stepButtons]
 	test ah, 2
 	jz loc_45BA89
 	push ecx
@@ -116897,25 +116997,26 @@ loc_45BA89:
 	jbe locret_45BA88
 	dec al
 	ret
-;sub_45BA70 endp
+;shiftManualGear endp
 
-sub_45BAA0: ;SUBROUTINE
+;Reads the 4 input bytes of a player for this step, of the last byte the shift and reset bits (43h) count only in the step in which they go down. eax = player
+readPlayerStepInput: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, eax
 	mov edx, (dword_512A35+3)
 	call getStepInput
 	xor edx, edx
-	mov al, byte [byte_512A3B]
-	mov dl, byte byte_5127C0[ecx]
+	mov al, byte [stepButtons]
+	mov dl, byte previousStepButtons[ecx]
 	and al, 43h
 	not edx
-	mov byte byte_5127C0[ecx], al
-	and byte [byte_512A3B], dl
+	mov byte previousStepButtons[ecx], al
+	and byte [stepButtons], dl
 	pop edx
 	pop ecx
 	ret
-;sub_45BAA0 endp
+;readPlayerStepInput endp
 
 ;Puts the input just read at this computer into the input queue, in network play also sends it, in a saved replay only counts the tick
 queueLocalInput: ;SUBROUTINE
@@ -120594,7 +120695,8 @@ loc_45E6F6:
 	jmp loc_45E09D
 ;sub_45E050 endp
 
-sub_45E710: ;SUBROUTINE
+;Returns eax - edx for two angles of 400h for a full turn (-200h..200h), taken the shorter way round
+getAngleDifference: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	mov eax, edx
@@ -120636,7 +120738,7 @@ loc_45E74F:
 	neg eax
 	pop ecx
 	ret
-;sub_45E710 endp
+;getAngleDifference endp
 
 ;Scales a vector to length 1: eax = 16.16 vector, changed in place. A zero vector stays
 normalizeVector: ;SUBROUTINE
@@ -120667,9 +120769,9 @@ normalizeVector: ;SUBROUTINE
 	add eax, ecx
 	bsr ecx, eax
 	jz loc_45E7AE
-	mul dword dword_4DD4AC[ecx*4]
+	mul dword squareRootSlopes[ecx*4]
 	shrd eax, edx, 10h
-	add eax, dword dword_4DD530[ecx*4]
+	add eax, dword squareRootOffsets[ecx*4]
 
 loc_45E7AE:
 	test eax, eax
@@ -120721,7 +120823,8 @@ loc_45E7B6:
 	ret
 ;normalizeVector endp
 
-sub_45E810: ;SUBROUTINE
+;As normalizeVector, but first scales down a vector that is too long for the 16.16 squares: eax = vector, changed in place, a zero vector stays zero
+normalizeVectorOfAnySize: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -120834,9 +120937,9 @@ loc_45E8E2:
 	add eax, ecx
 	bsr ecx, eax
 	jz loc_45E909
-	mul dword dword_4DD4AC[ecx*4]
+	mul dword squareRootSlopes[ecx*4]
 	shrd eax, edx, 10h
-	add eax, dword dword_4DD530[ecx*4]
+	add eax, dword squareRootOffsets[ecx*4]
 
 loc_45E909:
 	mov [esp], eax
@@ -120899,7 +121002,7 @@ loc_45E91A:
 	pop ecx
 	pop ebx
 	ret
-;sub_45E810 endp
+;normalizeVectorOfAnySize endp
 
 sub_45E990: ;SUBROUTINE
 	push ebx
@@ -120987,7 +121090,8 @@ loc_45EA26:
 	ret
 ;sub_45E990 endp
 
-sub_45EA40: ;SUBROUTINE
+;Returns the squared length of a 16.16 vector, scaled down while squaring and scaled back at the end: eax = vector
+getVectorLengthSquared: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -121128,7 +121232,7 @@ loc_45EB4C:
 	pop ecx
 	pop ebx
 	ret
-;sub_45EA40 endp
+;getVectorLengthSquared endp
 
 sub_45EB60: ;SUBROUTINE
 	push ebx
@@ -121247,9 +121351,9 @@ loc_45EC3C:
 	add eax, ebx
 	bsr ecx, eax
 	jz loc_45EC63
-	mul dword dword_4DD4AC[ecx*4]
+	mul dword squareRootSlopes[ecx*4]
 	shrd eax, edx, 10h
-	add eax, dword dword_4DD530[ecx*4]
+	add eax, dword squareRootOffsets[ecx*4]
 
 loc_45EC63:
 	test edi, edi
@@ -121271,7 +121375,8 @@ loc_45EC6C:
 	ret
 ;sub_45EB60 endp
 
-sub_45EC80: ;SUBROUTINE
+;Turns a vector of two parts: eax = x, edx = y, ebx = angle (1000000h is a full turn), ecx = where x goes, stack: where y goes
+rotateVector2D: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -121327,9 +121432,10 @@ sub_45EC80: ;SUBROUTINE
 	pop edi
 	pop esi
 	ret 4
-;sub_45EC80 endp
+;rotateVector2D endp
 
-sub_45ED00: ;SUBROUTINE
+;Writes the 3x3 identity matrix in 16.16 to eax
+setIdentityMatrix: ;SUBROUTINE
 	mov dword [eax+4], 0
 	mov dword [eax+8], 0
 	mov dword [eax+0Ch], 0
@@ -121340,9 +121446,10 @@ sub_45ED00: ;SUBROUTINE
 	mov dword [eax+20h], 10000h
 	mov dword [eax], 10000h
 	ret
-;sub_45ED00 endp
+;setIdentityMatrix endp
 
-sub_45ED40: ;SUBROUTINE
+;Returns the approximate length of a vector from its two parts, eax and edx, neither negative, by shifts and additions
+approximateHypotenuse: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -121494,7 +121601,7 @@ loc_45EE69:
 	pop ecx
 	pop ebx
 	ret
-;sub_45ED40 endp
+;approximateHypotenuse endp
 
 ;Returns a rough distance of two places without a square root: eax, edx = places. The largest difference plus parts of the other two
 approximateDistance: ;SUBROUTINE
@@ -121571,7 +121678,8 @@ loc_45EF0F:
 	ret
 ;approximateDistance endp
 
-sub_45EF20: ;SUBROUTINE
+;As approximateDistance, but without the height: eax, edx = places
+approximateFlatDistance: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ebx, eax
@@ -121616,7 +121724,7 @@ loc_45EF5A:
 	pop ecx
 	pop ebx
 	ret
-;sub_45EF20 endp
+;approximateFlatDistance endp
 
 sub_45EF70: ;SUBROUTINE
 	push ebx
@@ -122182,7 +122290,8 @@ loc_45FF41:
 
 dword_45FF70: times 4 dd 0
 
-sub_45FF80: ;SUBROUTINE
+;Returns how far a car is to the side of its track point, 16.16 with sign, measured along the first axis of the ground (+118h): eax = car
+getCarSideOffset: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -122245,9 +122354,10 @@ sub_45FF80: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_45FF80 endp
+;getCarSideOffset endp
 
-sub_460030: ;SUBROUTINE
+;Routine +380h of a car: pulls it down, follows the height of the road, counts the time in the air and handles bounces and coming to rest on the road. A car far from the players is only set to the height of the road. eax = car
+applyGravityAndRoadContact: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -122313,7 +122423,7 @@ loc_4600E2:
 loc_4600EC:
 	lea edx, [esp+0Ch]
 	mov eax, ebp
-	call sub_462EA0
+	call getGroundHeightUnderCar
 	mov edx, [ebp+10Ch]
 	add eax, edx
 	jmp loc_4600C2
@@ -122329,13 +122439,13 @@ loc_460101:
 	push eax
 	mov ebx, [ebp+88h]
 	mov eax, 1
-	call sub_471620
+	call isCarUpdateDue
 	test eax, eax
 	jz loc_4600E2
 	test byte [ebp+1F4h], 4
 	jz loc_46044D
 	mov eax, [ebp+14h]
-	call sub_460930
+	call getTrackGravityFactor
 	mov edx, [ebp+94h]
 	imul edx
 	shl edx, 10h
@@ -122356,18 +122466,18 @@ loc_460151:
 	mov eax, ebp
 	mov [ebp+0ACh], edx
 	lea edx, [esp+0Ch]
-	call sub_462EA0
+	call getGroundHeightUnderCar
 	mov esi, eax
 	mov edx, eax
 	mov eax, ebp
-	call sub_460960
+	call keepCarBelowTunnelRoof
 	mov cl, [ebp+1F4h]
 	lea ebx, [ebp+13Ch]
 	test cl, 40h
 	jz loc_460458
 	lea edx, [esp+0Ch]
 	mov eax, ebp
-	call sub_462C70
+	call getLowestCornerHeight
 
 loc_4601B9:
 	mov [esp+28h], eax
@@ -122436,7 +122546,7 @@ loc_46023A:
 	add ebx, eax
 	mov eax, ebp
 	mov [ebp+100h], ebx
-	call sub_461960
+	call updateCarRoadAxes
 	mov esi, [ebp+0A8h]
 	test esi, esi
 	jle loc_460476
@@ -122489,7 +122599,7 @@ loc_460316:
 	mov ecx, [ebp+158h]
 
 loc_460332:
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	lea eax, 0[edx*8]
 	sub eax, edx
 	shl eax, 2
@@ -122497,7 +122607,7 @@ loc_460332:
 	shl eax, 2
 	test ecx, ecx
 	jle loc_4604A1
-	mov edx, dword dword_511D8C[eax]
+	mov edx, dword roadRiseSmoothing[eax]
 	mov ebx, [ebp+158h]
 	mov eax, ecx
 	sub eax, ebx
@@ -122522,13 +122632,13 @@ loc_46037B:
 loc_4603A3:
 	mov eax, [esp+1Ch]
 	add [ebp+14Ch], ax
-	mov ecx, dword [dword_512204]
+	mov ecx, dword [arcadeDriving]
 	lea eax, 0[ecx*8]
 	sub eax, ecx
 	shl eax, 2
 	add eax, ecx
 	mov ecx, [esp+1Ch]
-	mov edx, dword dword_511D5C[eax*4]
+	mov edx, dword extraFlightGravity[eax*4]
 	imul eax, ecx, 7599h
 	imul edx
 	shl edx, 10h
@@ -122581,13 +122691,13 @@ loc_46044D:
 loc_460458:
 	lea edx, [esp+0Ch]
 	mov eax, ebp
-	call sub_462BF0
+	call getCarHeightAbovePlane
 	jmp loc_4601B9
 
 loc_460468:
 	mov edx, esp
 	mov eax, ebp
-	call sub_4530C0
+	call checkGroundAhead
 	jmp loc_46023A
 
 loc_460476:
@@ -122610,7 +122720,7 @@ loc_460490:
 	jmp loc_4602FB
 
 loc_4604A1:
-	mov edx, dword dword_511D90[eax]
+	mov edx, dword roadFallSmoothing[eax]
 	mov edi, [ebp+158h]
 	mov eax, ecx
 	sub eax, edi
@@ -122630,12 +122740,12 @@ loc_4604D0:
 	test byte [ebp+1F4h], 4
 	jz loc_4604EE
 	mov eax, ebp
-	call sub_46A3B0
+	call recomputeSpeedAndSlide
 
 loc_4604EE:
 	mov esi, ecx
 	mov eax, [ebp+0ACh]
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	sub esi, eax
 	lea eax, 0[edx*8]
 	sub eax, edx
@@ -122643,16 +122753,16 @@ loc_4604EE:
 	add eax, edx
 	shl eax, 2
 	mov edx, [ebp+100h]
-	cmp edx, dword dword_511D7C[eax]
+	cmp edx, dword wheelLandingMinUpright[eax]
 	jge loc_46067C
 
 loc_460521:
 	lea ebx, [ebp+13Ch]
 	lea edx, [esp+0Ch]
 	mov eax, ebp
-	call sub_456420
+	call collideCarWithSurface
 	mov eax, ebp
-	call sub_460A40
+	call limitCarSpinWider
 	mov edi, [ebp+160h]
 	cmp edi, 50000h
 	jle loc_46055E
@@ -122748,17 +122858,17 @@ loc_46067C:
 	jb loc_460521
 	jb loc_46055E
 	mov ebx, esi
-	sub ebx, dword dword_511D84[eax]
+	sub ebx, dword landingSpeedAbsorbed[eax]
 	test ebx, ebx
 	jl loc_460757
 
 loc_4606A3:
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	lea eax, 0[edx*8]
 	sub eax, edx
 	shl eax, 2
 	add eax, edx
-	mov edx, dword dword_511D80[eax*4]
+	mov edx, dword landingBounceFactor[eax*4]
 	mov eax, ebx
 	imul edx
 	shl edx, 10h
@@ -122899,13 +123009,13 @@ loc_46088A:
 	jz loc_4608A9
 	mov edx, esp
 	mov eax, ebp
-	call sub_460DA0
+	call settleTrackObjectOnRoad
 	jmp loc_46063D
 
 loc_4608A9:
 	mov edx, esp
 	mov eax, ebp
-	call sub_460AE0
+	call settleCarOnRoad
 	jmp loc_46063D
 
 loc_4608B7:
@@ -122943,9 +123053,10 @@ loc_4608B7:
 	mov [ebp+0A0h], edi
 	mov [ebp+0ACh], ecx
 	jmp loc_4603F1
-;sub_460030 endp
+;applyGravityAndRoadContact endp
 
-sub_460930: ;SUBROUTINE
+;Returns the 16.16 factor of gravity for a player's car at a track position, 3.0 in track file 7 between positions 144h and 230h, else 1.0: eax = track position
+getTrackGravityFactor: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, dword [trackFileNumber]
@@ -122963,9 +123074,10 @@ loc_460955:
 	pop edx
 	pop ecx
 	ret
-;sub_460930 endp
+;getTrackGravityFactor endp
 
-sub_460960: ;SUBROUTINE
+;At a track point with a tunnel (road type 2), bounces a car down when it is over a fixed height above the road (10.0, other values in track files 4 and 8): eax = car, edx = height of the road
+keepCarBelowTunnelRoof: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -123049,9 +123161,9 @@ loc_460A20:
 	lea ebx, [ecx+13Ch]
 	mov edx, esp
 	mov eax, ecx
-	call sub_456420
+	call collideCarWithSurface
 	mov eax, ecx
-	call sub_460A40
+	call limitCarSpinWider
 	add esp, 0Ch
 	pop ebp
 	pop edi
@@ -123059,9 +123171,10 @@ loc_460A20:
 	pop ecx
 	pop ebx
 	ret
-;sub_460960 endp
+;keepCarBelowTunnelRoof endp
 
-sub_460A40: ;SUBROUTINE
+;Limits each part of the turning speed of a car (+0E8h..+0F0h) to -2.4..2.4: eax = car
+limitCarSpinWider: ;SUBROUTINE
 	push ebx
 	push edx
 	push edi
@@ -123112,9 +123225,10 @@ loc_460AC3:
 	pop edx
 	pop ebx
 	ret
-;sub_460A40 endp
+;limitCarSpinWider endp
 
-sub_460AE0: ;SUBROUTINE
+;Sets the turning speed of a car that touches the road so that it comes to lie on its wheels or, when upside down, on its roof, and brakes it while it is tilted: eax = car, edx = road normal
+settleCarOnRoad: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -123372,9 +123486,10 @@ loc_460D7A:
 	pop esi
 	pop ecx
 	ret
-;sub_460AE0 endp
+;settleCarOnRoad endp
 
-sub_460DA0: ;SUBROUTINE
+;As settleCarOnRoad, for an object on the track (kind flag 40h), which settles on the side that is nearest to the road: eax = object, edx = road normal
+settleTrackObjectOnRoad: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -123680,9 +123795,10 @@ loc_4610A1:
 	pop esi
 	pop ecx
 	ret
-;sub_460DA0 endp
+;settleTrackObjectOnRoad endp
 
-sub_4610D0: ;SUBROUTINE
+;Tests the front corners of a car (the rear ones in reverse, all in the air), moved ahead when it is faster than 40.0, and calls hitCarAgainstWall for the first one on a surface of type 0: eax = car
+checkWallAtCarCorners: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -123791,10 +123907,10 @@ loc_461216:
 	add esi, eax
 	lea eax, [esp+80h]
 	mov [esp+88h], esi
-	call sub_44A6D0
+	call locateOnTrack
 	mov edx, 1
 	mov eax, esp
-	call sub_449AE0
+	call getGroundSurface
 	test al, 3Fh
 	jz loc_4612E2
 	cmp dword [esp+0C0h], 0
@@ -123851,9 +123967,9 @@ loc_46130A:
 	mov [esp+98h], eax
 	lea eax, [esp+98h]
 	xor edx, edx
-	call sub_45E810
+	call normalizeVectorOfAnySize
 	mov eax, [esp+0BCh]
-	call sub_478CC0
+	call playTrackSideHitForce
 	mov edi, [esp+0A0h]
 	push edi
 	mov ebp, [esp+0A0h]
@@ -123862,7 +123978,7 @@ loc_46130A:
 	push eax
 	mov eax, [esp+0C8h]
 	mov esi, [esp+0C8h]
-	call sub_4613E0
+	call hitCarAgainstWall
 	lea eax, 0[ecx*4]
 	mov edi, esi
 	sub eax, ecx
@@ -123890,9 +124006,10 @@ loc_4613C2:
 	shl eax, 2
 	add esi, eax
 	jmp loc_46130A
-;sub_4610D0 endp
+;checkWallAtCarCorners endp
 
-sub_4613E0: ;SUBROUTINE
+;Handles the hit of a car on a wall: moves it out a little, takes away the speed into the wall, slows it along the wall and adds spin. eax = car, stack: wall normal x, y, z, replaced by the side axis of the track point when it points mostly across the track
+hitCarAgainstWall: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -124088,7 +124205,7 @@ loc_4615D1:
 	mov ebx, esp
 	mov [esp+20h], eax
 	mov eax, esi
-	call sub_46B9C0
+	call pushCarBackFromBarrier
 	mov edx, eax
 	mov eax, 4
 	mov ecx, [esp+38h]
@@ -124160,7 +124277,7 @@ loc_46168D:
 loc_4616D6:
 	mov edx, eax
 	jmp loc_4615D1
-;sub_4613E0 endp
+;hitCarAgainstWall endp
 
 updateCarShadow: ;SUBROUTINE
 	push ebx
@@ -124358,7 +124475,8 @@ loc_4618CE:
 	jmp loc_4617DE
 ;updateCarShadow endp
 
-sub_461960: ;SUBROUTINE
+;Makes the matrix +188h of a car, its own axes laid flat on the road: eax = car, edx = road normal, ebx = cosine between the up axis of the car and the normal
+updateCarRoadAxes: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -124751,7 +124869,7 @@ loc_461E21:
 	add eax, ebx
 	neg eax
 	jmp loc_461C5C
-;sub_461960 endp
+;updateCarRoadAxes endp
 
 turnOtherCar: ;SUBROUTINE
 	push ebx
@@ -125075,7 +125193,8 @@ loc_46218E:
 	ret
 ;moveCar endp
 
-sub_462200: ;SUBROUTINE
+;Clears the body part of a car record (first 1DCh bytes) and sets its size, and mass and inertia when it has none yet: eax = car, edx = number for +0, ebx = mass, ecx = turning inertia, stack: half width, half height, half length
+initCarBody: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -125148,9 +125267,9 @@ loc_4622F5:
 	mov [esi+108h], ebp
 	bsr ecx, eax
 	jz loc_462350
-	mul dword dword_4DD4AC[ecx*4]
+	mul dword squareRootSlopes[ecx*4]
 	shrd eax, edx, 10h
-	add eax, dword dword_4DD530[ecx*4]
+	add eax, dword squareRootOffsets[ecx*4]
 
 loc_462350:
 	mov edx, eax
@@ -125171,9 +125290,9 @@ loc_462350:
 	add eax, ecx
 	bsr ecx, eax
 	jz loc_462395
-	mul dword dword_4DD4AC[ecx*4]
+	mul dword squareRootSlopes[ecx*4]
 	shrd eax, edx, 10h
-	add eax, dword dword_4DD530[ecx*4]
+	add eax, dword squareRootOffsets[ecx*4]
 
 loc_462395:
 	mov word [esi+14Ch], 0
@@ -125232,9 +125351,10 @@ loc_462477:
 	add eax, ecx
 	mov [esi+0F8h], eax
 	jmp loc_4622F5
-;sub_462200 endp
+;initCarBody endp
 
-sub_4624B0: ;SUBROUTINE
+;Puts a car on the road at a track position and turns it along the track: eax = car, edx = track position, ebx = offset vector in the axes of the track point, ecx = not 0: facing backwards
+placeCarOnTrack: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -125383,16 +125503,16 @@ sub_4624B0: ;SUBROUTINE
 	lea edx, [eax+ebp]
 	mov eax, esi
 	mov [esi+0A4h], edx
-	call sub_4628B0
+	call updateCarGround
 	mov eax, esi
-	call sub_462FA0
+	call updateCarGroundAxes
 	mov edx, ecx
 	mov eax, esi
-	call sub_4627F0
+	call alignCarToGround
 	mov edx, ecx
 	mov eax, esi
 	mov ebp, [esp+34h]
-	call sub_462730
+	call alignCarRoadAxesToGround
 	mov eax, dword [trackPoints]
 	add eax, ebp
 	lea ebx, [esi+13Ch]
@@ -125400,7 +125520,7 @@ sub_4624B0: ;SUBROUTINE
 	mov edx, edi
 	mov [esi+154h], eax
 	mov eax, esi
-	call sub_462C70
+	call getLowestCornerHeight
 	mov [esi+15Ch], eax
 	mov edx, [esi+0A0h]
 	mov dword [esi+15Ch], 0
@@ -125424,12 +125544,13 @@ loc_4626F8:
 loc_46270E:
 	mov edx, 1
 	mov eax, [esp+30h]
-	call sub_449AE0
+	call getGroundSurface
 	mov [esi+180h], eax
 	jmp loc_4626F8
-;sub_4624B0 endp
+;placeCarOnTrack endp
 
-sub_462730: ;SUBROUTINE
+;Copies the axes of the ground (+118h) to the road axes of a car (+188h): eax = car, edx = not 0: facing backwards, x and z axes negated
+alignCarRoadAxesToGround: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -125491,9 +125612,10 @@ loc_462752:
 	pop esi
 	pop ecx
 	ret
-;sub_462730 endp
+;alignCarRoadAxesToGround endp
 
-sub_4627F0: ;SUBROUTINE
+;Copies the axes of the ground (+118h) to the axes of a car (+0C4h), which turns it along the track: eax = car, edx = not 0: facing backwards, x and z axes negated
+alignCarToGround: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -125555,9 +125677,10 @@ loc_462812:
 	pop esi
 	pop ecx
 	ret
-;sub_4627F0 endp
+;alignCarToGround endp
 
-sub_4628B0: ;SUBROUTINE
+;Routine +36Ch of a car: updates its distance to the players, the track point and ground polygon under it, the ground axes and, when it is not far, the kind of ground (+180h). Does nothing for a car that is not in use (+8Dh). eax = car
+updateCarGround: ;SUBROUTINE
 	push ecx
 	push ebp
 	mov ecx, eax
@@ -125571,7 +125694,7 @@ loc_4628C0:
 	push edi
 	push esi
 	mov eax, ecx
-	call sub_462950
+	call updateCarDistanceToPlayers
 	cmp dword [ecx+17Ch], 0
 	jz loc_462904
 	cmp dword [ecx+18h], 0
@@ -125597,11 +125720,11 @@ loc_4628D8:
 
 loc_462904:
 	mov eax, ecx
-	call sub_4633A0
+	call locateCarOnTrack
 	cmp word [ecx+76h], 0
 	jz loc_462919
 	mov eax, ecx
-	call sub_462FA0
+	call updateCarGroundAxes
 
 loc_462919:
 	cmp byte [ecx+8Ch], 0
@@ -125609,15 +125732,16 @@ loc_462919:
 	push edx
 	mov edx, 1
 	lea eax, [ecx+8]
-	call sub_449AE0
+	call getGroundSurface
 	mov [ecx+180h], eax
 	and eax, 3Fh
 	mov [ecx+184h], eax
 	pop edx
 	jmp loc_4628D8
-;sub_4628B0 endp
+;updateCarGround endp
 
-sub_462950: ;SUBROUTINE
+;Sets +88h to the distance to the nearer player and +8Ch to 1 when it is above 244.0: such a car follows the track points only. Puts a car that comes near back on the ground. With more than 2 players no car counts as far. eax = car
+updateCarDistanceToPlayers: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -125767,14 +125891,14 @@ loc_462B0F:
 	jz loc_462BC7
 	mov eax, ecx
 	mov byte [ecx+8Ch], 0
-	call sub_4633A0
+	call locateCarOnTrack
 	mov eax, ecx
-	call sub_462FA0
+	call updateCarGroundAxes
 	mov eax, ecx
 	mov edx, esp
 	call sub_462E60
 	mov eax, ecx
-	call sub_462EA0
+	call getGroundHeightUnderCar
 	mov dword [ecx+180h], 1
 	mov dword [ecx+158h], 0
 	mov [ecx+154h], eax
@@ -125789,14 +125913,14 @@ loc_462B0F:
 	mov [ecx+0A0h], eax
 	mov eax, ecx
 	mov dword [ecx+164h], 0
-	call sub_462C70
+	call getLowestCornerHeight
 	mov [ecx+15Ch], eax
 	mov ebx, [ecx+0A0h]
 	mov dword [ecx+15Ch], 0
 	sub ebx, eax
 	mov eax, ecx
 	mov [ecx+0A0h], ebx
-	call sub_451FA0
+	call clearCrashState
 
 loc_462BC7:
 	mov byte [ecx+8Ch], 0
@@ -125816,9 +125940,10 @@ loc_462BD6:
 	pop ecx
 	pop ebx
 	ret
-;sub_462950 endp
+;updateCarDistanceToPlayers endp
 
-sub_462BF0: ;SUBROUTINE
+;Returns the distance of the middle of a car from a plane minus half its height (+10Ch): eax = car, edx = normal of the plane, ebx = point in the plane
+getCarHeightAbovePlane: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -125866,9 +125991,10 @@ sub_462BF0: ;SUBROUTINE
 	pop esi
 	pop ecx
 	ret
-;sub_462BF0 endp
+;getCarHeightAbovePlane endp
 
-sub_462C70: ;SUBROUTINE
+;Returns the distance of the lowest corner of a car's box from a plane, negative below it: eax = car, edx = normal of the plane, ebx = point in the plane
+getLowestCornerHeight: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -126037,12 +126163,12 @@ loc_462E44:
 loc_462E4E:
 	mov dword [esp+1Ch], 1
 	jmp loc_462DB4
-;sub_462C70 endp
+;getLowestCornerHeight endp
 
 sub_462E60: ;SUBROUTINE
 	push edx
 	mov edx, eax
-	call sub_46AEF0
+	call collideCarWithTrackSide
 	test eax, eax
 	jnz loc_462E6E
 	pop edx
@@ -126052,14 +126178,15 @@ loc_462E6E:
 	mov dword [edx+160h], 0
 	mov eax, edx
 	mov dword [edx+164h], 0
-	call sub_4633A0
+	call locateCarOnTrack
 	mov eax, edx
-	call sub_462FA0
+	call updateCarGroundAxes
 	pop edx
 	ret
 ;sub_462E60 endp
 
-sub_462EA0: ;SUBROUTINE
+;Returns the height (y) of the ground plane at the position of a car, 83000000h when the ground is too steep, and copies the ground normal to edx: eax = car
+getGroundHeightUnderCar: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ebx, [eax+124h]
@@ -126079,13 +126206,14 @@ sub_462EA0: ;SUBROUTINE
 loc_462ECF:
 	lea ebx, [eax+13Ch]
 	add eax, 9Ch
-	call sub_462EF0
+	call getPlaneHeightAt
 	pop ecx
 	pop ebx
 	ret
-;sub_462EA0 endp
+;getGroundHeightUnderCar endp
 
-sub_462EF0: ;SUBROUTINE
+;Returns the height (y) of a plane at the x and z of a position: eax = position, edx = normal of the plane, ebx = point in the plane
+getPlaneHeightAt: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -126145,7 +126273,7 @@ loc_462F5B:
 	mov eax, ebx
 	neg eax
 	jmp loc_462F03
-;sub_462EF0 endp
+;getPlaneHeightAt endp
 
 ;Returns the number of track positions between two, the shorter way round: eax, edx = track positions
 getTrackDistance: ;SUBROUTINE
@@ -126176,7 +126304,8 @@ loc_462F91:
 	ret
 ;getTrackDistance endp
 
-sub_462FA0: ;SUBROUTINE
+;Sets the ground point (+13Ch), the three axes of the ground (+118h) and the direction of the road (+148h) of a car from the polygon under it, or from the track point when there is none or the car is far away: eax = car
+updateCarGroundAxes: ;SUBROUTINE
 	push ecx
 	push ebp
 	mov ecx, eax
@@ -126320,7 +126449,7 @@ loc_4630BA:
 
 loc_46315E:
 	mov eax, [ecx+14h]
-	call sub_463310
+	call getTrackHeading
 	mov [ecx+148h], eax
 	pop ebx
 	pop edx
@@ -126450,9 +126579,10 @@ loc_463269:
 	shl eax, 9
 	mov [ecx+138h], eax
 	jmp loc_46315E
-;sub_462FA0 endp
+;updateCarGroundAxes endp
 
-sub_463310: ;SUBROUTINE
+;Returns the direction from a track point to the next one as an angle, 400h for a full turn: eax = track position
+getTrackHeading: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -126501,16 +126631,17 @@ loc_46335A:
 	sub eax, edx
 	mov edx, eax
 	mov eax, ebx
-	call sub_49D7E0
+	call getAngleOfVector
 	pop edi
 	pop esi
 	pop edx
 	pop ecx
 	pop ebx
 	ret
-;sub_463310 endp
+;getTrackHeading endp
 
-sub_4633A0: ;SUBROUTINE
+;Updates the track point of a car and, unless the car is far away (+8Ch), finds the ground polygon under it, eax = car
+locateCarOnTrack: ;SUBROUTINE
 	push ebx
 	push edx
 	xor ebx, ebx
@@ -126520,11 +126651,11 @@ sub_4633A0: ;SUBROUTINE
 	mov ebx, edx
 	lea edx, [eax+8]
 	add eax, 9Ch
-	call sub_44A6D0
+	call locateOnTrack
 	pop edx
 	pop ebx
 	ret
-;sub_4633A0 endp
+;locateCarOnTrack endp
 
 main_: ;SUBROUTINE
 	push ebx
@@ -126674,7 +126805,7 @@ loc_4635E2:
 	xor edx, edx
 
 loc_4635ED:
-	mov edi, dword [dword_512260]
+	mov edi, dword [drivenCarCount]
 	movsx eax, dx
 	cmp eax, edi
 	jge loc_46365A
@@ -126730,7 +126861,7 @@ loadRace: ;SUBROUTINE
 	call sub_463850
 	xor eax, eax
 	call sub_47D5E0
-	call sub_473CE0
+	call loadLooseObjects
 	call sub_47F160
 	call sub_447040
 	mov edx, dword [playMode]
@@ -127956,7 +128087,7 @@ loc_4644A3:
 
 loc_4644A7:
 	mov eax, edx
-	call sub_475EB0
+	call readUdffByte
 	mov ebx, dword [dword_51350C]
 	inc ecx
 	add ebx, esi
@@ -127972,15 +128103,15 @@ loc_4644A7:
 
 loc_4644D3:
 	mov eax, edx
-	call sub_475EB0
+	call readUdffByte
 	mov ecx, dword [dword_513508]
 	mov [ecx+edi], al
 	mov eax, edx
-	call sub_475EB0
+	call readUdffByte
 	mov eax, edx
-	call sub_475EB0
+	call readUdffByte
 	mov eax, edx
-	call sub_475EB0
+	call readUdffByte
 	mov eax, dword [dword_513508]
 	mov al, [edi+eax]
 	mov ebx, [esp+28h]
@@ -128099,7 +128230,8 @@ dword_4646D0: dd 1999h, 10000h
 	times 2 dd 0
 	dd 10000h, 28000h, 30000h, 40000h, 10000h
 
-sub_464700: ;SUBROUTINE
+;Slot car: counts the steps since the last boost (+31Ch) and allows the next one after 80h, eax = car
+updateSlotCarBoostTimer: ;SUBROUTINE
 	push ecx
 	push edx
 	mov edx, [eax+31Ch]
@@ -128121,9 +128253,10 @@ loc_464720:
 	pop edx
 	pop ecx
 	ret
-;sub_464700 endp
+;updateSlotCarBoostTimer endp
 
-sub_464740: ;SUBROUTINE
+;Slot car: the horn adds 2 to the forward speed in each of the next 9 steps on the ground, then the boost has to load again, eax = car
+boostSlotCar: ;SUBROUTINE
 	push ecx
 	push edx
 	sub esp, 3Ch
@@ -128306,14 +128439,15 @@ loc_464939:
 
 loc_464965:
 	mov eax, ecx
-	call sub_464700
+	call updateSlotCarBoostTimer
 	add esp, 3Ch
 	pop edx
 	pop ecx
 	ret
-;sub_464740 endp
+;boostSlotCar endp
 
-sub_464980: ;SUBROUTINE
+;Wild driving style: turns a falling car toward the slope of the ground shortly before it lands, and starts a slide (+2F4h) when a player's car turns while it is faster than a limit from the AI speed table, eax = car
+updateWildStyleCar: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -128331,7 +128465,7 @@ sub_464980: ;SUBROUTINE
 loc_4649A9:
 	test byte [ecx+1F4h], 4
 	jz loc_4649CD
-	cmp dword [dword_4D5794], 0
+	cmp dword [advisedSpeeds], 0
 	jz loc_464D4B
 
 loc_4649BF:
@@ -128649,7 +128783,7 @@ loc_464D72:
 	sar edx, 1Fh
 	sub eax, edx
 	sar eax, 1
-	mov edx, dword [dword_4D5794]
+	mov edx, dword [advisedSpeeds]
 	mov al, [edx+eax*2]
 	and eax, 0FFh
 	mov edx, 0E666h
@@ -128796,9 +128930,10 @@ loc_464F2C:
 	pop ecx
 	pop ebx
 	ret
-;sub_464980 endp
+;updateWildStyleCar endp
 
-sub_464F40: ;SUBROUTINE
+;Speed and turn of a player's car for one step at 32 Hz in the arcade and wild driving styles, eax = car
+updateArcadeCarPhysics: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -128807,11 +128942,11 @@ sub_464F40: ;SUBROUTINE
 	push ebp
 	sub esp, 30h
 	mov ecx, eax
-	mov dl, byte [byte_512218]
+	mov dl, byte [activeCheats]
 	mov eax, [eax+184h]
 	test dl, 8
 	jnz loc_4656E6
-	mov al, byte byte_4D84D4[eax]
+	mov al, byte groundSlipClasses[eax]
 
 loc_464F66:
 	and eax, 0FFh
@@ -128846,7 +128981,7 @@ loc_464FC7:
 
 loc_464FCD:
 	mov eax, ecx
-	call sub_467940
+	call updateRoadCurveAhead
 	mov edx, [ecx+188h]
 	mov eax, [ecx+0A8h]
 	imul edx
@@ -128924,7 +129059,7 @@ loc_4650C8:
 	mov eax, ebx
 
 loc_4650D8:
-	call sub_45ED40
+	call approximateHypotenuse
 	mov esi, [ecx+2B8h]
 	mov [ecx+304h], eax
 	test esi, esi
@@ -128954,7 +129089,7 @@ loc_4650F1:
 	mov edx, [ecx+194h]
 	add ebx, eax
 	xor eax, eax
-	mov dword [dword_513518], ebx
+	mov dword [gravityAlongRight], ebx
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -128976,7 +129111,7 @@ loc_4650F1:
 	mov edx, [ecx+1A0h]
 	add ebx, eax
 	xor eax, eax
-	mov dword [dword_51351C], ebx
+	mov dword [gravityAlongUp], ebx
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -129006,7 +129141,7 @@ loc_4650F1:
 	neg eax
 	mov [ecx+2A8h], eax
 	mov eax, [ecx+2B8h]
-	mov dword [dword_513520], ebx
+	mov dword [gravityAlongForward], ebx
 	mov [ecx+2ACh], eax
 	mov edx, eax
 	mov eax, [ecx+0E8h]
@@ -129025,16 +129160,16 @@ loc_4650F1:
 	mov edi, eax
 	mov eax, ecx
 	mov [esp+28h], esi
-	call sub_46A620
+	call applyCarControls
 	mov eax, ecx
 	neg edi
-	call sub_466AB0
-	mov ebp, dword [dword_512230]
+	call updateArcadeEngineAndBrakes
+	mov ebp, dword [wildDriving]
 	mov [esp+2Ch], edi
 	test ebp, ebp
 	jz loc_465255
 	mov eax, ecx
-	call sub_464980
+	call updateWildStyleCar
 
 loc_465255:
 	cmp word [ecx+14Ch], 0
@@ -129046,18 +129181,18 @@ loc_465255:
 	mov [ecx+284h], eax
 	test edx, edx
 	jnz loc_465769
-	test byte [byte_512218], 10h
+	test byte [activeCheats], 10h
 	jz loc_465769
 
 loc_465292:
 	cmp dword [ecx+288h], 0
 	jnz loc_46577F
 	mov eax, ecx
-	call sub_465F60
+	call steerSlotCar
 
 loc_4652A6:
 	mov eax, ecx
-	call sub_465840
+	call updateArcadeSideSlip
 	mov edi, [ecx+304h]
 	cmp edi, 0F0000h
 	jge loc_4652E4
@@ -129095,7 +129230,7 @@ loc_4652E4:
 	call transposeMatrix
 	mov edx, 1
 	mov eax, ecx
-	call sub_453670
+	call applySlopeGravity
 	mov edx, [esp]
 	mov eax, [ecx+2A4h]
 	imul edx
@@ -129254,14 +129389,14 @@ loc_4652E4:
 	mov [ecx+0B0h], ebx
 	test esi, esi
 	jnz loc_4657AB
-	test byte [byte_512218], 10h
+	test byte [activeCheats], 10h
 	jz loc_4657AB
 
 loc_46555E:
 	cmp dword [ecx+288h], 0
 	jnz loc_46556E
 	mov eax, ecx
-	call sub_464740
+	call boostSlotCar
 
 loc_46556E:
 	cmp byte [ecx+2DAh], 1
@@ -129376,7 +129511,7 @@ loc_4656CF:
 	ret
 
 loc_4656E6:
-	mov al, byte byte_4D84E8[eax]
+	mov al, byte groundSlipClassesSlipCheat[eax]
 	jmp loc_464F66
 
 loc_4656F1:
@@ -129426,12 +129561,12 @@ loc_46572D:
 loc_465769:
 	cmp dword [ecx+1E8h], 1
 	jnz loc_46577F
-	test byte [byte_512218], 20h
+	test byte [activeCheats], 20h
 	jnz loc_465292
 
 loc_46577F:
 	mov eax, ecx
-	call sub_466280
+	call updateArcadeSteering
 	jmp loc_4652A6
 
 loc_46578B:
@@ -129450,7 +129585,7 @@ loc_465792:
 loc_4657AB:
 	cmp dword [ecx+1E8h], 1
 	jnz loc_46556E
-	test byte [byte_512218], 20h
+	test byte [activeCheats], 20h
 	jnz loc_46555E
 	jmp loc_46556E
 
@@ -129514,9 +129649,10 @@ loc_465822:
 	pop ecx
 	pop ebx
 	ret
-;sub_464F40 endp
+;updateArcadeCarPhysics endp
 
-sub_465840: ;SUBROUTINE
+;Arcade: works out the sideways speed a car should have (+310h), its slide state (+2F4h) and the skid of its front (+324h) and rear (+328h) wheels, eax = car
+updateArcadeSideSlip: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -129678,7 +129814,7 @@ loc_465A26:
 	mov [esp+30h], edx
 	cmp ecx, 3
 	jge loc_465A93
-	cmp dword [dword_4D8508], 0C000h
+	cmp dword [throttleFraction], 0C000h
 	jle loc_465D5D
 	mov ecx, [ebx+2F4h]
 	test ecx, ecx
@@ -129775,8 +129911,8 @@ loc_465B50:
 	mov ecx, eax
 
 loc_465B64:
-	mov edx, dword [dword_4D8504]
-	mov eax, dword [dword_4D8508]
+	mov edx, dword [brakeFraction]
+	mov eax, dword [throttleFraction]
 	add eax, edx
 	cmp eax, 1999h
 	jge loc_465B7A
@@ -129805,7 +129941,7 @@ loc_465BA4:
 
 loc_465BB0:
 	mov edx, 1999h
-	mov eax, dword [dword_513518]
+	mov eax, dword [gravityAlongRight]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -130075,7 +130211,7 @@ loc_465E27:
 loc_465E40:
 	cmp eax, 2
 	jnz loc_465E8D
-	cmp dword [dword_4D8508], 8000h
+	cmp dword [throttleFraction], 8000h
 	jge loc_465E8D
 
 loc_465E51:
@@ -130207,9 +130343,10 @@ loc_465F46:
 loc_465F58:
 	neg ebp
 	jmp loc_465F46
-;sub_465840 endp
+;updateArcadeSideSlip endp
 
-sub_465F60: ;SUBROUTINE
+;Slot car: works out the speed of turn (+30Ch) that follows the road, the steering only chooses the place across the road, normal steering when the car is too far from it or drives backwards, eax = car
+steerSlotCar: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -130300,7 +130437,7 @@ loc_466030:
 	mov edx, [edx+8]
 	sub eax, esi
 	sub edx, ebp
-	call sub_49D7E0
+	call getAngleOfVector
 	mov edx, [esp+8]
 	mov ebx, eax
 	mov ebp, eax
@@ -130314,9 +130451,9 @@ loc_466030:
 	mov edx, [edx+8]
 	sub eax, [esi]
 	sub edx, [esi+8]
-	call sub_49D7E0
+	call getAngleOfVector
 	mov edx, ebx
-	call sub_45E710
+	call getAngleDifference
 	mov esi, eax
 	test eax, eax
 	jle loc_4661BE
@@ -130334,7 +130471,7 @@ loc_4660AD:
 loc_4660BF:
 	mov eax, ebp
 	mov edx, [ecx+204h]
-	call sub_45E710
+	call getAngleDifference
 	mov ebx, eax
 	test eax, eax
 	jle loc_4661C5
@@ -130458,7 +130595,7 @@ loc_4661D3:
 
 loc_4661E2:
 	mov eax, ecx
-	call sub_466280
+	call updateArcadeSteering
 	add esp, 0Ch
 	pop ebp
 	pop edi
@@ -130467,7 +130604,7 @@ loc_4661E2:
 	pop ecx
 	pop ebx
 	ret
-;sub_465F60 endp
+;steerSlotCar endp
 
 sub_466200: ;SUBROUTINE
 	push ecx
@@ -130522,7 +130659,8 @@ loc_466247:
 	ret
 ;sub_466200 endp
 
-sub_466280: ;SUBROUTINE
+;Arcade: works out the speed of turn a car should have (+30Ch) from steering, speed, slide and the curve of the road, eax = car
+updateArcadeSteering: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -130607,13 +130745,13 @@ loc_466352:
 	mov esi, eax
 
 loc_466363:
-	cmp dword [dword_4D8500], 40h
+	cmp dword [roadCurveAhead], 40h
 	jle loc_46683C
 	cmp dword [ebp+2F4h], 3
 	jnz loc_46683C
 
 loc_46637D:
-	mov edi, dword [dword_4D8500]
+	mov edi, dword [roadCurveAhead]
 	test edi, edi
 	jle loc_46685E
 	mov eax, edi
@@ -130621,7 +130759,7 @@ loc_46637D:
 loc_46638D:
 	cmp eax, 80h
 	jle loc_466870
-	mov edx, dword [dword_4D8500]
+	mov edx, dword [roadCurveAhead]
 	test edx, edx
 	jle loc_466867
 	mov eax, edx
@@ -130714,7 +130852,7 @@ loc_466490:
 	adc eax, edx
 	mov dword [dword_4D84FC], eax
 	mov edx, 30A3h
-	mov eax, dword [dword_513518]
+	mov eax, dword [gravityAlongRight]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -130785,7 +130923,7 @@ loc_46656D:
 	mov [ebp+324h], eax
 
 loc_466573:
-	mov eax, dword [dword_4D850C]
+	mov eax, dword [steeringFraction]
 	mov edx, [ebp+364h]
 	imul edx
 	shl edx, 10h
@@ -130865,7 +131003,7 @@ loc_466657:
 	jle loc_466A2A
 
 loc_46666C:
-	mov ecx, dword [dword_4D850C]
+	mov ecx, dword [steeringFraction]
 
 loc_466672:
 	mov edx, [esp+30h]
@@ -131045,7 +131183,7 @@ loc_46682E:
 	jmp loc_466363
 
 loc_46683C:
-	cmp dword [dword_4D8500], 0FFFFFFC0h
+	cmp dword [roadCurveAhead], 0FFFFFFC0h
 	jge loc_466852
 	cmp dword [ebp+2F4h], 0FFFFFFFDh
 	jz loc_46637D
@@ -131066,7 +131204,7 @@ loc_466867:
 	jmp loc_4663A8
 
 loc_466870:
-	mov eax, dword [dword_4D8500]
+	mov eax, dword [roadCurveAhead]
 	test eax, eax
 	jle loc_4668C3
 	mov ecx, eax
@@ -131234,7 +131372,7 @@ loc_4669E5:
 loc_4669EF:
 	cmp byte [ebp+2DAh], 1
 	jnz loc_466A12
-	mov eax, dword [dword_4D8504]
+	mov eax, dword [brakeFraction]
 
 loc_4669FD:
 	cmp eax, 10000h
@@ -131243,8 +131381,8 @@ loc_4669FD:
 	jmp loc_466624
 
 loc_466A12:
-	mov ebx, dword [dword_4D8504]
-	mov eax, dword [dword_4D8508]
+	mov ebx, dword [brakeFraction]
+	mov eax, dword [throttleFraction]
 	add eax, ebx
 	jmp loc_4669FD
 
@@ -131305,9 +131443,10 @@ loc_466A8B:
 	mov esi, [ebp+2E4h]
 	neg esi
 	jmp loc_466755
-;sub_466280 endp
+;updateArcadeSteering endp
 
-sub_466AB0: ;SUBROUTINE
+;Arcade: works out the engine speed (+2F0h) and the forward speed after engine and brakes (+304h), with automatic gear change, slide state and skid, eax = car
+updateArcadeEngineAndBrakes: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -131354,7 +131493,7 @@ loc_466B13:
 	mov edx, [esi+2ECh]
 	mov [esp+10h], eax
 	mov edx, [edx+0F0h]
-	mov eax, dword [dword_4D8508]
+	mov eax, dword [throttleFraction]
 	shl edx, 10h
 	imul edx
 	shl edx, 10h
@@ -131426,13 +131565,13 @@ loc_466C08:
 loc_466C2D:
 	mov ecx, 8000h
 	mov byte [esi+2D8h], 80h
-	mov dword [dword_4D8504], ecx
+	mov dword [brakeFraction], ecx
 
 loc_466C3F:
 	cmp dword [esi+2B8h], 0
 	jl loc_46779D
 	mov edx, [esp+4]
-	mov eax, dword [dword_4D8504]
+	mov eax, dword [brakeFraction]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -131442,7 +131581,7 @@ loc_466C3F:
 
 loc_466C63:
 	add [esp+8], ecx
-	mov eax, dword [dword_512204]
+	mov eax, dword [arcadeDriving]
 	mov [esp], eax
 	mov ebp, [esp]
 	shl eax, 2
@@ -131455,7 +131594,7 @@ loc_466C63:
 	mov edx, [esp+10h]
 	add eax, ebp
 	add edx, 20000h
-	mov eax, dword dword_4D8484[eax]
+	mov eax, dword gripByGroundSlip[eax]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -131470,12 +131609,12 @@ loc_466C63:
 	jbe loc_4677B7
 
 loc_466CC9:
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	lea eax, 0[edx*4]
 	add eax, edx
 	mov edx, [esi+200h]
 	shl edx, 2
-	mov eax, dword dword_4D8484[edx+eax*8]
+	mov eax, dword gripByGroundSlip[edx+eax*8]
 	mov edx, [esp+10h]
 	imul edx
 	shl edx, 10h
@@ -131493,12 +131632,12 @@ loc_466D04:
 	jbe loc_46781E
 
 loc_466D1E:
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	lea eax, 0[edx*4]
 	add eax, edx
 	mov edx, [esi+200h]
 	shl edx, 2
-	mov edx, dword dword_4D8484[edx+eax*8]
+	mov edx, dword gripByGroundSlip[edx+eax*8]
 	mov eax, ecx
 	imul edx
 	shl edx, 10h
@@ -131647,10 +131786,10 @@ loc_466EB3:
 	jnz loc_466B64
 	mov eax, [esi+1E8h]
 	shl eax, 6
-	cmp dword dword_512278[eax], 1
+	cmp dword automaticTransmission[eax], 1
 	jnz loc_466EDA
 	mov eax, esi
-	call sub_46AB20
+	call shiftAutomatically
 
 loc_466EDA:
 	xor eax, eax
@@ -131698,7 +131837,7 @@ loc_466F66:
 	jle loc_467293
 	cmp byte [esi+2DAh], 4
 	ja loc_467293
-	cmp dword [dword_4D8508], 8000h
+	cmp dword [throttleFraction], 8000h
 	jle loc_467293
 	mov edi, [esi+2F4h]
 	test edi, edi
@@ -131743,7 +131882,7 @@ loc_466FEE:
 	add eax, 2Dh
 
 loc_467033:
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	lea edi, 0[edx*4]
 	add edi, edx
 	mov edx, [esi+200h]
@@ -131751,7 +131890,7 @@ loc_467033:
 	shl edx, 2
 	add edx, edi
 	shl eax, 10h
-	mov edx, dword dword_4D8484[edx]
+	mov edx, dword gripByGroundSlip[edx]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -131796,13 +131935,13 @@ loc_46707E:
 	sar edx, 1Fh
 	sub eax, edx
 	sar eax, 1
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	mov ecx, eax
 	lea eax, 0[edx*4]
 	add edx, eax
 	shl edx, 3
 	mov eax, [esi+200h]
-	mov eax, dword dword_4D8484[edx+eax*4]
+	mov eax, dword gripByGroundSlip[edx+eax*4]
 	mov edx, 400000h
 	imul edx
 	shl edx, 10h
@@ -131870,7 +132009,7 @@ loc_4671C7:
 	mov edi, 10000h
 	mov eax, [esi+328h]
 	mov byte [esi+2D8h], 0FFh
-	mov dword [dword_4D8504], edi
+	mov dword [brakeFraction], edi
 	cmp eax, 1E0000h
 	jge loc_4671FD
 	add eax, 40000h
@@ -131985,7 +132124,7 @@ loc_46731D:
 	sar eax, 8
 	mov edx, eax
 	mov eax, esi
-	call sub_46B980
+	call getEngineTorque
 	mov edx, ecx
 	imul edx
 	shl edx, 10h
@@ -132047,7 +132186,7 @@ loc_4673EC:
 	sar eax, 8
 	mov edx, eax
 	mov eax, esi
-	call sub_46B980
+	call getEngineTorque
 	mov edx, ecx
 	imul edx
 	shl edx, 10h
@@ -132060,7 +132199,7 @@ loc_4673EC:
 	sar edx, 1Fh
 	sub eax, edx
 	sar eax, 1
-	mov ecx, dword [dword_4D8508]
+	mov ecx, dword [throttleFraction]
 	mov edx, eax
 	mov eax, ecx
 	imul edx
@@ -132071,15 +132210,15 @@ loc_4673EC:
 	mov ecx, eax
 	test edx, edx
 	jnz loc_4674D8
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	lea eax, 0[edx*4]
 	add eax, edx
 	mov edx, [esi+200h]
 	shl eax, 3
 	shl edx, 2
 	add edx, eax
-	mov eax, dword [dword_4D8508]
-	cmp eax, dword dword_4D8484[edx]
+	mov eax, dword [throttleFraction]
+	cmp eax, dword gripByGroundSlip[edx]
 	jle loc_4674D8
 	cmp dword [esi+200h], 2
 	jle loc_4674D8
@@ -132117,7 +132256,7 @@ loc_4674E8:
 	jle loc_46758F
 
 loc_467501:
-	mov edi, dword [dword_4D8508]
+	mov edi, dword [throttleFraction]
 	mov edx, eax
 	mov eax, edi
 	imul edx
@@ -132137,12 +132276,12 @@ loc_467523:
 	mov ecx, eax
 
 loc_467531:
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	lea eax, 0[edx*4]
 	add edx, eax
 	shl edx, 3
 	mov eax, [esi+200h]
-	mov edx, dword dword_4D8484[edx+eax*4]
+	mov edx, dword gripByGroundSlip[edx+eax*4]
 	mov eax, ecx
 	imul edx
 	shl edx, 10h
@@ -132230,7 +132369,7 @@ loc_4675FB:
 	sar eax, 8
 	mov edx, eax
 	mov eax, esi
-	call sub_46B980
+	call getEngineTorque
 	mov edx, ecx
 	imul edx
 	shl edx, 10h
@@ -132301,12 +132440,12 @@ loc_4676E8:
 	jbe loc_466C3F
 	cmp dword [esi+284h], 0
 	jnz loc_466C3F
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	lea eax, 0[edx*4]
 	add eax, edx
 	mov edx, [esi+200h]
 	shl edx, 2
-	mov eax, dword dword_4D8484[edx+eax*8]
+	mov eax, dword gripByGroundSlip[edx+eax*8]
 	mov edx, 400000h
 	imul edx
 	shl edx, 10h
@@ -132321,7 +132460,7 @@ loc_4676E8:
 	jle loc_467766
 	cmp eax, [esi+2E4h]
 	jge loc_467766
-	cmp dword [dword_4D8500], 19h
+	cmp dword [roadCurveAhead], 19h
 	jle loc_467766
 	mov dword [esi+2F4h], 3
 	jmp loc_466C3F
@@ -132332,14 +132471,14 @@ loc_467766:
 	neg eax
 	cmp eax, [esi+2E4h]
 	jle loc_466C3F
-	cmp dword [dword_4D8500], 0FFFFFFE7h
+	cmp dword [roadCurveAhead], 0FFFFFFE7h
 	jge loc_466C3F
 	mov dword [esi+2F4h], 0FFFFFFFDh
 	jmp loc_466C3F
 
 loc_46779D:
 	mov edx, [esp+4]
-	mov eax, dword [dword_4D8504]
+	mov eax, dword [brakeFraction]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -132480,9 +132619,10 @@ loc_467927:
 	mov edx, [eax+0F0h]
 	mov bl, [esi+2DAh]
 	jmp loc_466E68
-;sub_466AB0 endp
+;updateArcadeEngineAndBrakes endp
 
-sub_467940: ;SUBROUTINE
+;Sets roadCurveAhead to the bend of the road from a car to 15 track points further in the direction it faces, 1024 = full turn, eax = car
+updateRoadCurveAhead: ;SUBROUTINE
 	push ecx
 	push edx
 	mov edx, eax
@@ -132508,12 +132648,12 @@ loc_467963:
 	jl loc_46799B
 
 loc_467974:
-	call sub_463310
+	call getTrackHeading
 
 loc_467979:
 	mov edx, [edx+148h]
 	sub eax, edx
-	mov dword [dword_4D8500], eax
+	mov dword [roadCurveAhead], eax
 	cmp eax, 200h
 	jg loc_4679BE
 	cmp eax, 0FFFFFE00h
@@ -132540,35 +132680,36 @@ loc_4679A3:
 	sub eax, ebx
 
 loc_4679B6:
-	call sub_463310
+	call getTrackHeading
 	pop ebx
 	jmp loc_467979
 
 loc_4679BE:
 	lea ecx, [eax-400h]
-	mov dword [dword_4D8500], ecx
+	mov dword [roadCurveAhead], ecx
 	pop edx
 	pop ecx
 	ret
 
 loc_4679CD:
 	lea edx, [eax+400h]
-	mov dword [dword_4D8500], edx
+	mov dword [roadCurveAhead], edx
 	pop edx
 	pop ecx
 	ret
-;sub_467940 endp
+;updateRoadCurveAhead endp
 
-sub_4679E0: ;SUBROUTINE
+;Engine, brakes, steering and grip of a player's car for one step at 32 Hz, by the simulation or the arcade rules, a car that is tipped over only slows down. Also the horn of the road rage cheat. eax = car
+updatePlayerCarPhysics: ;SUBROUTINE
 	push edx
 	push esi
 	mov edx, eax
-	test byte [byte_512219], 8
+	test byte [activeCheatsHigh], 8
 	jz loc_4679FD
 	cmp byte [edx+2DDh], 0
 	jz loc_4679FD
 	mov eax, edx
-	call sub_467A90
+	call throwNearestCarAhead
 
 loc_4679FD:
 	cmp dword [edx+100h], 199Ah
@@ -132598,29 +132739,30 @@ loc_467A5C:
 
 loc_467A68:
 	mov eax, edx
-	call sub_46A180
+	call dampCarVelocity
 	pop esi
 	pop edx
 	ret
 
 loc_467A72:
-	cmp dword [dword_512204], 0
+	cmp dword [arcadeDriving], 0
 	jz loc_467A85
 	mov eax, edx
-	call sub_464F40
+	call updateArcadeCarPhysics
 	pop esi
 	pop edx
 	ret
 
 loc_467A85:
 	mov eax, edx
-	call sub_467C10
+	call updateSimulationCarPhysics
 	pop esi
 	pop edx
 	ret
-;sub_4679E0 endp
+;updatePlayerCarPhysics endp
 
-sub_467A90: ;SUBROUTINE
+;Cheat ROADRAGE: throws the nearest car on the ground within 40 units in front of a player's car into the air, eax = car of the player, called while it sounds the horn
+throwNearestCarAhead: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -132697,7 +132839,7 @@ loc_467B1D:
 	sub eax, ebp
 	mov [esp+8], eax
 	mov eax, esp
-	call sub_45E810
+	call normalizeVectorOfAnySize
 	mov edx, [esp]
 	mov eax, [ebx+0DCh]
 	imul edx
@@ -132736,7 +132878,7 @@ loc_467B1D:
 
 loc_467BF1:
 	mov eax, ebx
-	call sub_4540A0
+	call throwCarIntoAir
 	add esp, 18h
 	pop ebp
 	pop edi
@@ -132745,9 +132887,10 @@ loc_467BF1:
 	pop ecx
 	pop ebx
 	ret
-;sub_467A90 endp
+;throwNearestCarAhead endp
 
-sub_467C10: ;SUBROUTINE
+;Speed and turn of a player's car for one step at 32 Hz in the simulation driving style, from the tire forces of the front and the rear axle, eax = car
+updateSimulationCarPhysics: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -132759,12 +132902,12 @@ sub_467C10: ;SUBROUTINE
 	mov dword [eax+2A4h], 0
 	mov dword [eax+2A8h], 0
 	mov dword [eax+2ACh], 0
-	mov dl, byte [byte_512218]
+	mov dl, byte [activeCheats]
 	mov edi, [eax+2ECh]
 	mov eax, [eax+184h]
 	test dl, 8
 	jnz loc_468AAD
-	mov al, byte byte_4D84D4[eax]
+	mov al, byte groundSlipClasses[eax]
 
 loc_467C5D:
 	and eax, 0FFh
@@ -132930,7 +133073,7 @@ loc_467E81:
 	mov eax, ebx
 
 loc_467E91:
-	call sub_45ED40
+	call approximateHypotenuse
 	mov ebp, [esi+2B8h]
 	mov [esi+304h], eax
 	test ebp, ebp
@@ -133006,7 +133149,7 @@ loc_467F37:
 	mov edx, [esi+194h]
 	add ebx, eax
 	xor eax, eax
-	mov dword [dword_513518], ebx
+	mov dword [gravityAlongRight], ebx
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -133028,7 +133171,7 @@ loc_467F37:
 	mov edx, [esi+1A0h]
 	add ebx, eax
 	xor eax, eax
-	mov dword [dword_51351C], ebx
+	mov dword [gravityAlongUp], ebx
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -133064,9 +133207,9 @@ loc_467F37:
 	mov edx, 30A3h
 	mov [esp+48h], eax
 	mov eax, esi
-	mov dword [dword_513520], ebx
-	call sub_46A620
-	mov eax, dword [dword_513518]
+	mov dword [gravityAlongForward], ebx
+	call applyCarControls
+	mov eax, dword [gravityAlongRight]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -133184,7 +133327,7 @@ loc_468120:
 
 loc_4681E7:
 	mov eax, esi
-	call sub_469820
+	call updateSimulationEngine
 	mov edx, [edi+0F8h]
 	mov ecx, eax
 	imul edx
@@ -133206,7 +133349,7 @@ loc_46822B:
 	test ebp, ebp
 	jnz loc_468B4B
 	mov [esi+284h], ebp
-	mov eax, dword [dword_4D8504]
+	mov eax, dword [brakeFraction]
 	mov edx, [edi+0FCh]
 	imul edx
 	shl edx, 10h
@@ -133251,7 +133394,7 @@ loc_468290:
 	sub ecx, eax
 	add edx, eax
 	add ebx, ecx
-	mov eax, dword [dword_51351C]
+	mov eax, dword [gravityAlongUp]
 	mov [esp], edx
 	mov [esp+30h], ebx
 	neg eax
@@ -133262,8 +133405,8 @@ loc_468290:
 	adc eax, edx
 	mov ecx, eax
 	mov eax, esi
-	call sub_469E40
-	mov edx, dword [dword_513514]
+	call updateAxleGripFactors
+	mov edx, dword [roadGripFactor]
 	mov eax, ecx
 	imul edx
 	shl edx, 10h
@@ -133288,7 +133431,7 @@ loc_46831D:
 	sub eax, edx
 	mov [esp+4], eax
 	mov edx, [esp+4]
-	mov eax, dword [dword_513524]
+	mov eax, dword [frontGripFactor]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -133299,7 +133442,7 @@ loc_46831D:
 	add eax, ebx
 	mov [esp+34h], eax
 	mov edx, [esp+34h]
-	mov eax, dword [dword_513510]
+	mov eax, dword [rearGripFactor]
 	imul edx
 	shl edx, 10h
 	shr eax, 10h
@@ -133308,10 +133451,10 @@ loc_46831D:
 	mov [esp+34h], eax
 	mov eax, esi
 	mov dword [esi+2FCh], 0
-	call sub_468DF0
+	call updateAxleForces
 	lea edx, [esp+30h]
 	mov eax, esi
-	call sub_468DF0
+	call updateAxleForces
 	mov eax, [esp+24h]
 	mov ecx, [esp+54h]
 	add eax, ecx
@@ -133328,7 +133471,7 @@ loc_46831D:
 	adc eax, edx
 	mov edx, 1999h
 	mov [esi+2ACh], eax
-	mov eax, dword [dword_513520]
+	mov eax, dword [gravityAlongForward]
 	mov dword [esi+2A8h], 0
 	imul edx
 	shl edx, 10h
@@ -133429,7 +133572,7 @@ loc_468518:
 	call transposeMatrix
 	mov eax, esi
 	xor edx, edx
-	call sub_453670
+	call applySlopeGravity
 	mov edx, [esp+60h]
 	mov eax, [esi+2A4h]
 	imul edx
@@ -133761,7 +133904,7 @@ loc_468518:
 loc_46899A:
 	cmp byte [esi+2DAh], 1
 	jnz loc_468A72
-	mov ecx, dword [dword_513520]
+	mov ecx, dword [gravityAlongForward]
 	test ecx, ecx
 	jle loc_468DA7
 	mov eax, ecx
@@ -133851,7 +133994,7 @@ loc_468AA0:
 	ret
 
 loc_468AAD:
-	mov al, byte byte_4D84E8[eax]
+	mov al, byte groundSlipClassesSlipCheat[eax]
 	jmp loc_467C5D
 
 loc_468AB8:
@@ -134145,9 +134288,10 @@ loc_468DD8:
 	jg loc_4689DD
 	mov ecx, 0FF7Ch
 	jmp loc_4689E2
-;sub_467C10 endp
+;updateSimulationCarPhysics endp
 
-sub_468DF0: ;SUBROUTINE
+;Simulation: works out the forces of the tires of one axle (+1Ch sideways, +24h forward) and its skid, eax = car, edx = axle record of 30h bytes, +28h = 1 for the front
+updateAxleForces: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -134263,7 +134407,7 @@ loc_468F1B:
 loc_468F1E:
 	cmp dword [esi+28h], 0
 	jz loc_4692C1
-	mov edx, dword [dword_513524]
+	mov edx, dword [frontGripFactor]
 	mov eax, [esi+4]
 	mov ebx, 1555h
 	imul edx
@@ -134295,7 +134439,7 @@ loc_468F5C:
 	jl loc_469257
 
 loc_468F7C:
-	mov eax, dword [dword_513518]
+	mov eax, dword [gravityAlongRight]
 	mov edx, eax
 	sar edx, 1Fh
 	sub eax, edx
@@ -134338,7 +134482,7 @@ loc_468FDC:
 	mov [esi+24h], eax
 	mov eax, edi
 	mov dword [esi+20h], 0
-	call sub_469440
+	call limitAxleForceToGrip
 	cmp dword [esi+0Ch], 0
 	jz loc_46900E
 	lea eax, [esi+24h]
@@ -134348,7 +134492,7 @@ loc_468FDC:
 	lea ecx, [esi+1Ch]
 	neg ebx
 	mov eax, [esi+1Ch]
-	call sub_45EC80
+	call rotateVector2D
 
 loc_46900E:
 	cmp dword [esi+28h], 0
@@ -134369,7 +134513,7 @@ loc_469027:
 	push eax
 	lea ecx, [esi+10h]
 	mov eax, [esi+10h]
-	call sub_45EC80
+	call rotateVector2D
 	jmp loc_468E08
 
 loc_469041:
@@ -134467,7 +134611,7 @@ loc_46915C:
 loc_46916C:
 	mov edx, esi
 	mov eax, edi
-	call sub_469700
+	call updateLockedAxleForces
 	cmp dword [esi+28h], 0
 	jz loc_46920B
 	mov eax, [esi+2Ch]
@@ -134619,7 +134763,7 @@ loc_4692B8:
 	jmp loc_468FD9
 
 loc_4692C1:
-	mov edx, dword [dword_513510]
+	mov edx, dword [rearGripFactor]
 	mov eax, [esi+4]
 	imul edx
 	shl edx, 10h
@@ -134669,7 +134813,7 @@ loc_469329:
 	jl loc_4693E2
 
 loc_469348:
-	mov eax, dword [dword_513518]
+	mov eax, dword [gravityAlongRight]
 	mov edx, eax
 	sar edx, 1Fh
 	sub eax, edx
@@ -134785,9 +134929,10 @@ loc_469428:
 	neg eax
 	mov [esi+1Ch], eax
 	jmp loc_468FDC
-;sub_468DF0 endp
+;updateAxleForces endp
 
-sub_469440: ;SUBROUTINE
+;Simulation: reduces the force of an axle that is above its grip and sets its skid (+2Ch), eax = car, edx = axle record
+limitAxleForceToGrip: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -134850,7 +134995,7 @@ loc_4694CB:
 	mov ebp, eax
 	test ecx, ecx
 	jz loc_46967F
-	mov edx, dword [dword_513524]
+	mov edx, dword [frontGripFactor]
 
 loc_4694DE:
 	mov eax, [esi+4]
@@ -135036,7 +135181,7 @@ loc_469670:
 	jmp loc_4694CB
 
 loc_46967F:
-	mov edx, dword [dword_513510]
+	mov edx, dword [rearGripFactor]
 	jmp loc_4694DE
 
 loc_46968A:
@@ -135088,9 +135233,10 @@ loc_4696E0:
 	pop ecx
 	pop ebx
 	ret
-;sub_469440 endp
+;limitAxleForceToGrip endp
 
-sub_469700: ;SUBROUTINE
+;Simulation: force of an axle with locked wheels, against its direction of movement, and its skid, edx = axle record
+updateLockedAxleForces: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -135100,7 +135246,7 @@ sub_469700: ;SUBROUTINE
 	mov esi, edx
 	cmp dword [edx+28h], 0
 	jnz loc_4697B5
-	mov edx, dword [dword_513510]
+	mov edx, dword [rearGripFactor]
 
 loc_46971A:
 	mov eax, [esi+4]
@@ -135177,7 +135323,7 @@ loc_469780:
 	ret
 
 loc_4697B5:
-	mov edx, dword [dword_513524]
+	mov edx, dword [frontGripFactor]
 	jmp loc_46971A
 
 loc_4697C0:
@@ -135224,9 +135370,10 @@ loc_4697ED:
 	sar eax, 8
 	mov ebx, eax
 	jmp loc_469780
-;sub_469700 endp
+;updateLockedAxleForces endp
 
-sub_469820: ;SUBROUTINE
+;Simulation: updates the engine speed (+2F0h), with automatic gear change, and returns the acceleration by the engine minus the air drag, eax = car
+updateSimulationEngine: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -135287,7 +135434,7 @@ loc_46986E:
 	adc eax, edx
 	mov edx, eax
 	mov ebp, eax
-	test byte [byte_512218], 4
+	test byte [activeCheats], 4
 	jz loc_4698EB
 	mov eax, [ecx+21Ch]
 	cmp dword [eax], 0Fh
@@ -135299,7 +135446,7 @@ loc_46986E:
 	mov ebp, eax
 
 loc_4698EB:
-	mov edx, dword [dword_4D8508]
+	mov edx, dword [throttleFraction]
 	mov eax, [esi+0F0h]
 	imul edx
 	shl edx, 10h
@@ -135347,10 +135494,10 @@ loc_469965:
 	jnz loc_46990E
 	mov eax, [ecx+1E8h]
 	shl eax, 6
-	cmp dword dword_512278[eax], 1
+	cmp dword automaticTransmission[eax], 1
 	jnz loc_469991
 	mov eax, ecx
-	call sub_46AB20
+	call shiftAutomatically
 
 loc_469991:
 	xor eax, eax
@@ -135388,7 +135535,7 @@ loc_4699F1:
 	shr eax, 10h
 	adc eax, edx
 	mov ebx, eax
-	test byte [byte_512218], 4
+	test byte [activeCheats], 4
 	jz loc_469BE3
 	mov eax, [ecx+21Ch]
 	cmp dword [eax], 0Fh
@@ -135425,7 +135572,7 @@ loc_469A41:
 	ja loc_469C21
 
 loc_469A88:
-	test byte [byte_512218], 4
+	test byte [activeCheats], 4
 	jz loc_469AA6
 	mov eax, [ecx+21Ch]
 	cmp dword [eax], 0Fh
@@ -135433,7 +135580,7 @@ loc_469A88:
 	mov dword [ecx+2F8h], 1
 
 loc_469AA6:
-	mov edx, dword [dword_4D8508]
+	mov edx, dword [throttleFraction]
 	mov eax, ebx
 	add edx, 10000h
 	mov dword [ecx+2F4h], 1
@@ -135540,7 +135687,7 @@ loc_469BB1:
 	sar eax, 8
 	mov edx, eax
 	mov eax, ecx
-	call sub_46B980
+	call getEngineTorque
 	mov edx, ebx
 	jmp loc_4699F1
 
@@ -135614,7 +135761,7 @@ loc_469CA7:
 	shr eax, 10h
 	adc eax, edx
 	mov ebx, eax
-	mov eax, dword [dword_513520]
+	mov eax, dword [gravityAlongForward]
 	neg ebx
 	test eax, eax
 	jle loc_469CD5
@@ -135625,7 +135772,7 @@ loc_469CA7:
 	jl loc_469D33
 
 loc_469CD5:
-	cmp dword [dword_513520], 0
+	cmp dword [gravityAlongForward], 0
 	jl loc_469D47
 
 loc_469CDE:
@@ -135693,7 +135840,7 @@ loc_469D70:
 	jge loc_469DF7
 
 loc_469D7E:
-	mov edx, dword [dword_4D8508]
+	mov edx, dword [throttleFraction]
 	mov eax, ebx
 	mov [ecx+2F0h], edi
 	imul edx
@@ -135761,9 +135908,10 @@ loc_469E19:
 	test eax, eax
 	jl loc_469957
 	jmp loc_469B3A
-;sub_469820 endp
+;updateSimulationEngine endp
 
-sub_469E40: ;SUBROUTINE
+;Simulation: works out the grip of the road from the ground and the change of slope, and the factors of the front and the rear axle from downforce and speed, eax = car
+updateAxleGripFactors: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -135862,7 +136010,7 @@ loc_469E5B:
 	adc eax, edx
 	mov edx, ebp
 	add eax, ebx
-	call sub_49D7E0
+	call getAngleOfVector
 	lea esi, [eax+eax]
 	mov eax, [ecx+2B8h]
 	mov edx, 0A3Dh
@@ -135892,19 +136040,19 @@ loc_469F81:
 	shl edx, 10h
 	shr eax, 10h
 	adc eax, edx
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	mov ebx, eax
 	lea eax, 0[edx*4]
 	mov esi, 10000h
 	add edx, eax
 	mov eax, [ecx+200h]
 	shl edx, 3
-	mov dword [dword_513524], esi
-	mov eax, dword dword_4D8484[edx+eax*4]
-	mov dword [dword_513510], esi
+	mov dword [frontGripFactor], esi
+	mov eax, dword gripByGroundSlip[edx+eax*4]
+	mov dword [rearGripFactor], esi
 	add eax, ebx
 	mov ebp, [ecx+2B8h]
-	mov dword [dword_513514], eax
+	mov dword [roadGripFactor], eax
 	cmp ebp, 50000h
 	jg loc_46A030
 	add esp, 14h
@@ -135963,7 +136111,7 @@ loc_46A030:
 	adc eax, edx
 	add eax, esi
 	mov edx, [ecx+21Ch]
-	mov dword [dword_513524], eax
+	mov dword [frontGripFactor], eax
 	mov eax, [ecx+2ECh]
 	mov edx, [edx+20h]
 	mov eax, [eax+13Ch]
@@ -136000,7 +136148,7 @@ loc_46A0CB:
 	shr eax, 10h
 	adc eax, edx
 	add eax, 10000h
-	mov dword [dword_513510], eax
+	mov dword [rearGripFactor], eax
 	add esp, 14h
 	pop ebp
 	pop edi
@@ -136031,22 +136179,23 @@ loc_46A0F8:
 	sub eax, edx
 	sar eax, 1
 	jmp loc_46A0CB
-;sub_469E40 endp
+;updateAxleGripFactors endp
 
-sub_46A130: ;SUBROUTINE
+;Collides a car with the side of the track, after a hit stores the side (-1 or 1) at +284h and, for a player, works out speed and slide again. eax = car
+updateTrackSideContact: ;SUBROUTINE
 	push ecx
 	push edx
 	mov edx, eax
-	call sub_46AEF0
+	call collideCarWithTrackSide
 	mov ecx, eax
 	test eax, eax
 	jz loc_46A15E
 	test byte [edx+1F4h], 4
 	jz loc_46A158
-	cmp dword [dword_512204], 1
+	cmp dword [arcadeDriving], 1
 	jz loc_46A161
 	mov eax, edx
-	call sub_46A3B0
+	call recomputeSpeedAndSlide
 
 loc_46A158:
 	mov [edx+284h], ecx
@@ -136058,14 +136207,15 @@ loc_46A15E:
 
 loc_46A161:
 	mov eax, edx
-	call sub_46A2E0
+	call recomputeSpeedAndClearSlide
 	mov [edx+284h], ecx
 	pop edx
 	pop ecx
 	ret
-;sub_46A130 endp
+;updateTrackSideContact endp
 
-sub_46A180: ;SUBROUTINE
+;Takes 6 percent off the velocity of a car, and 2 percent off its turn (+0ECh) when it lies on its side or roof (+100h below 0.2), eax = car
+dampCarVelocity: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, eax
@@ -136108,9 +136258,10 @@ loc_46A1E6:
 	pop edx
 	pop ecx
 	ret
-;sub_46A180 endp
+;dampCarVelocity endp
 
-sub_46A210: ;SUBROUTINE
+;Clears the speeds along the axes of a car, its slide and its skid, and puts it in the first forward gear, used when a car is put back on the road. eax = car
+resetCarDrivingState: ;SUBROUTINE
 	push edx
 	mov edx, [eax+1E8h]
 	shl edx, 6
@@ -136135,9 +136286,10 @@ sub_46A210: ;SUBROUTINE
 	mov dword [eax+28Ch], 0
 	pop edx
 	ret
-;sub_46A210 endp
+;resetCarDrivingState endp
 
-sub_46A2E0: ;SUBROUTINE
+;Arcade: works out the forward speed (+2B8h) of a car from its velocity, sets the engine speed to match unless in neutral, and clears sideways speed, slide and skid. eax = car
+recomputeSpeedAndClearSlide: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -136197,9 +136349,10 @@ loc_46A36A:
 	sar eax, 10h
 	mov [ecx+2F0h], eax
 	jmp loc_46A33E
-;sub_46A2E0 endp
+;recomputeSpeedAndClearSlide endp
 
-sub_46A3B0: ;SUBROUTINE
+;Works out the sideways (+2B0h) and forward (+2B8h) speed of a car from its velocity and clears slide and skid, in arcade driving a car that moves sideways then gets slide and skid set from the two speeds. eax = car
+recomputeSpeedAndSlide: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -136268,7 +136421,7 @@ loc_46A469:
 	mov dword [esi+2F4h], 0
 	cmp ecx, 1999h
 	jle loc_46A4A8
-	cmp dword [dword_512204], 1
+	cmp dword [arcadeDriving], 1
 	jz loc_46A505
 
 loc_46A4A8:
@@ -136397,9 +136550,10 @@ loc_46A5DA:
 loc_46A602:
 	mov dword [esi+2F4h], 3
 	jmp loc_46A56D
-;sub_46A3B0 endp
+;recomputeSpeedAndSlide endp
 
-sub_46A620: ;SUBROUTINE
+;Moves throttle, brake and steering of a car (+2D7h, +2D8h, +2E4h) toward the input (+2D4h, +2D5h, +2E0h), changes to the chosen gear, and sets the three as 16.16 fractions in throttleFraction, brakeFraction and steeringFraction, eax = car
+applyCarControls: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -136452,7 +136606,7 @@ loc_46A6B7:
 	inc edx
 	mov ecx, 0F8h
 	shl edx, 10h
-	mov dword [dword_4D8508], eax
+	mov dword [throttleFraction], eax
 	mov eax, edx
 	sar edx, 1Fh
 	idiv ecx
@@ -136460,7 +136614,7 @@ loc_46A6B7:
 	jge loc_46AB07
 
 loc_46A6DF:
-	mov dword [dword_4D8504], eax
+	mov dword [brakeFraction], eax
 	mov eax, [esi+2E4h]
 	inc eax
 	test eax, eax
@@ -136473,7 +136627,7 @@ loc_46A6F3:
 	shl edx, 7
 	sbb eax, edx
 	sar eax, 7
-	mov dword [dword_4D850C], eax
+	mov dword [steeringFraction], eax
 	add esp, 0Ch
 	pop ebp
 	pop esi
@@ -136562,7 +136716,7 @@ loc_46A7E2:
 	jz loc_46A8A1
 	mov eax, [esi+1E8h]
 	shl eax, 6
-	cmp dword dword_512278[eax], 1
+	cmp dword automaticTransmission[eax], 1
 	jnz loc_46A814
 	cmp dword [stepCounter], 23Ch
 	jge loc_46A814
@@ -136574,7 +136728,7 @@ loc_46A814:
 	jz loc_46A8A1
 	mov eax, [esi+1E8h]
 	shl eax, 6
-	cmp dword dword_512278[eax], 1
+	cmp dword automaticTransmission[eax], 1
 	jnz loc_46AA21
 	mov bl, [esi+2D6h]
 	cmp bl, 2
@@ -136767,7 +136921,7 @@ loc_46AA50:
 	mov al, [eax+8]
 	mov [esi+2DBh], al
 	mov eax, esi
-	call sub_478B10
+	call playGearShiftForce
 	jmp loc_46A8A1
 
 loc_46AA83:
@@ -136837,9 +136991,10 @@ loc_46AB07:
 loc_46AB11:
 	neg eax
 	jmp loc_46A6F3
-;sub_46A620 endp
+;applyCarControls endp
 
-sub_46AB20: ;SUBROUTINE
+;Automatic transmission: shifts a forward gear up, or down by one or two, by the engine speed it would give, eax = car
+shiftAutomatically: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -136944,7 +137099,7 @@ loc_46ABA4:
 	shl edx, 10h
 	sbb eax, edx
 	sar eax, 10h
-	mov edx, dword [dword_4D8508]
+	mov edx, dword [throttleFraction]
 	mov ebp, eax
 	cmp edx, 0E666h
 	jle loc_46AD31
@@ -137140,9 +137295,10 @@ loc_46AEBF:
 	pop ecx
 	pop ebx
 	ret
-;sub_46AB20 endp
+;shiftAutomatically endp
 
-sub_46AEF0: ;SUBROUTINE
+;Checks a car against the left and right limit of the track at its track point and pushes it back or bounces it, or at some kinds of side lets it fly over, returns -1 or 1 for the side hit, 0 for none or while the car is flying off the track. eax = car
+collideCarWithTrackSide: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -137393,7 +137549,7 @@ loc_46B199:
 	sub eax, ebx
 	and edx, 0Fh
 	mov [esp+50h], eax
-	mov dword [dword_4D8510], edx
+	mov dword [trackSideKind], edx
 
 loc_46B1F3:
 	mov edx, [esp+60h]
@@ -137419,12 +137575,12 @@ loc_46B1F3:
 	and al, 0Fh
 	mov [esp+50h], ebx
 	and eax, 0FFh
-	mov dword [dword_4D8510], eax
+	mov dword [trackSideKind], eax
 
 loc_46B250:
 	mov edx, esi
 	mov eax, ecx
-	call sub_478CC0
+	call playTrackSideHitForce
 	cmp dword [ecx+17Ch], 0
 	jnz loc_46B45F
 	mov eax, [ecx+108h]
@@ -137478,7 +137634,7 @@ loc_46B2F9:
 	jz loc_46B553
 
 loc_46B30C:
-	cmp dword [dword_4D8514], 0
+	cmp dword [barrierBreakUnlocked], 0
 	jz loc_46B5F8
 	cmp dword [ecx+0BCh], 2CA3D7h
 	jle loc_46B5F8
@@ -137492,7 +137648,7 @@ loc_46B30C:
 	jge loc_46B5E6
 
 loc_46B351:
-	mov dword [dword_4D8510], 7
+	mov dword [trackSideKind], 7
 
 loc_46B35B:
 	mov edx, [esp+0Ch]
@@ -137560,7 +137716,7 @@ loc_46B3E7:
 	cmp al, 0C8h
 	jbe loc_46B45F
 	mov eax, ecx
-	call sub_4540A0
+	call throwCarIntoAir
 
 loc_46B45F:
 	xor eax, eax
@@ -137689,10 +137845,10 @@ loc_46B5A6:
 	lea ebx, [ecx+9Ch]
 	lea edx, [esp+30h]
 	mov eax, ecx
-	call sub_456420
+	call collideCarWithSurface
 	cmp dword [ecx+160h], 0
 	jz loc_46B5DA
-	mov eax, dword [dword_4D8510]
+	mov eax, dword [trackSideKind]
 	mov dword [ecx+164h], 0
 	or eax, 40000h
 	mov [ecx+168h], eax
@@ -137715,13 +137871,13 @@ loc_46B5E6:
 	jl loc_46B351
 
 loc_46B5F8:
-	cmp dword [dword_4D8510], 6
+	cmp dword [trackSideKind], 6
 	jnz loc_46B60D
 	cmp dword [ecx+15Ch], 30000h
 	jg loc_46B63D
 
 loc_46B60D:
-	cmp dword [dword_4D8510], 7
+	cmp dword [trackSideKind], 7
 	jz loc_46B35B
 	jmp loc_46B560
 
@@ -137732,7 +137888,7 @@ loc_46B61F:
 	jle loc_46B5F8
 	cmp eax, 6B9h
 	jge loc_46B5F8
-	mov dword [dword_4D8510], edx
+	mov dword [trackSideKind], edx
 	jmp loc_46B35B
 
 loc_46B63D:
@@ -137796,7 +137952,7 @@ loc_46B705:
 	mov edx, esi
 	imul edx, eax
 	mov eax, ecx
-	call sub_46B9C0
+	call pushCarBackFromBarrier
 	mov edx, [esp+60h]
 	lea ebx, 0[edx*8]
 	add ebx, edx
@@ -137844,7 +138000,7 @@ loc_46B76C:
 loc_46B789:
 	neg eax
 	jmp loc_46B705
-;sub_46AEF0 endp
+;collideCarWithTrackSide endp
 
 sub_46B790: ;SUBROUTINE
 	push ecx
@@ -137868,7 +138024,7 @@ loc_46B7BF:
 	sub eax, edx
 	add eax, eax
 	mov [ecx+160h], eax
-	mov eax, dword [dword_4D8510]
+	mov eax, dword [trackSideKind]
 	or eax, 40000h
 	mov edx, [ecx+1A8h]
 	mov [ecx+168h], eax
@@ -137972,7 +138128,7 @@ loc_46B8DD:
 	ret 0Ch
 
 loc_46B91E:
-	mov esi, dword [dword_4D8510]
+	mov esi, dword [trackSideKind]
 	push esi
 	mov edi, [esp+2Ch]
 	push edi
@@ -137996,7 +138152,7 @@ loc_46B947:
 	sub eax, edx
 	add eax, eax
 	mov [ecx+160h], eax
-	mov eax, dword [dword_4D8510]
+	mov eax, dword [trackSideKind]
 	mov dword [ecx+164h], 0
 	or eax, 40000h
 	mov [ecx+168h], eax
@@ -138008,7 +138164,8 @@ loc_46B947:
 	ret 0Ch
 ;sub_46B790 endp
 
-sub_46B980: ;SUBROUTINE
+;Returns the entry of the torque curve of a car, eax = car, edx = engine speed / 256, limited to 0 to 40
+getEngineTorque: ;SUBROUTINE
 	cmp edx, 28h
 	jle loc_46B99A
 
@@ -138029,14 +138186,15 @@ loc_46B99A:
 	mov eax, [eax+2ECh]
 	mov eax, [eax+edx*4+4Ch]
 	ret
-;sub_46B980 endp
+;getEngineTorque endp
 
 sub_46B9B0: ;SUBROUTINE
-	mov dword [dword_4D8510], eax
+	mov dword [trackSideKind], eax
 	ret
 ;sub_46B9B0 endp
 
-sub_46B9C0: ;SUBROUTINE
+;Moves a car out of a barrier, takes away its speed toward it and lowers its speed along it by friction, returns half the speed toward it, eax = car, edx = signed distance, ebx = matrix with the axes of the barrier, the first across it
+pushCarBackFromBarrier: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -138186,7 +138344,7 @@ loc_46BB33:
 	mov [esp+24h], eax
 	xor edx, edx
 	mov [esp+24h], edx
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	lea eax, 0[edx*8]
 	sub eax, edx
 	shl eax, 2
@@ -138348,7 +138506,7 @@ loc_46BD4D:
 	jmp loc_46BB33
 
 loc_46BD56:
-	mov eax, dword dword_511D94[edx]
+	mov eax, dword wallSpeedLoss[edx]
 	mov edx, eax
 	sar edx, 1Fh
 	shl edx, 2
@@ -138372,7 +138530,7 @@ loc_46BD56:
 loc_46BD92:
 	cmp edi, 0FFFB0000h
 	jge loc_46BB88
-	mov eax, dword dword_511D94[edx]
+	mov eax, dword wallSpeedLoss[edx]
 	mov edx, eax
 	sar edx, 1Fh
 	shl edx, 2
@@ -138412,9 +138570,10 @@ loc_46BDE9:
 	pop esi
 	pop ecx
 	ret
-;sub_46B9C0 endp
+;pushCarBackFromBarrier endp
 
-sub_46BE00: ;SUBROUTINE
+;Works out the values of a player's car specs that follow from the file: drag, pull per gear, inverse ratios, highest torque, applies the tuning in simulation driving. eax = car
+deriveCarSpecs: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -138452,7 +138611,7 @@ loc_46BE61:
 	mov eax, [esi+2ECh]
 	cmp ebp, [eax+4]
 	jge loc_46C00A
-	cmp dword [dword_512204], 0
+	cmp dword [arcadeDriving], 0
 	jnz loc_46BEAB
 	mov edx, [esi+21Ch]
 	mov ecx, [edx+2Ch]
@@ -138529,7 +138688,7 @@ loc_46BEE5:
 	adc eax, edx
 	mov edx, [esi+2ECh]
 	mov [edx+edi+1A8h], eax
-	test byte [byte_512218], 4
+	test byte [activeCheats], 4
 	jnz loc_46BFE4
 
 loc_46BF78:
@@ -138577,7 +138736,7 @@ loc_46BFE4:
 	jmp loc_46BF78
 
 loc_46C00A:
-	test byte [byte_512218], 4
+	test byte [activeCheats], 4
 	jz loc_46C04F
 	mov edx, [esi+21Ch]
 	cmp dword [edx], 0Fh
@@ -138696,12 +138855,12 @@ loc_46C04F:
 	shl ecx, 10h
 	add eax, ecx
 	mov edx, [esi+2ECh]
-	mov edi, dword [dword_512204]
+	mov edi, dword [arcadeDriving]
 	mov [edx+1D4h], eax
 	test edi, edi
 	jz loc_46C1CF
 	xor ebx, ebx
-	mov dword [dword_4D8514], ebx
+	mov dword [barrierBreakUnlocked], ebx
 	pop ebp
 	pop edi
 	pop esi
@@ -138722,7 +138881,7 @@ loc_46C1CF:
 	mov edx, [esi+2ECh]
 	mov [edx+12Ch], eax
 	xor ebx, ebx
-	mov dword [dword_4D8514], ebx
+	mov dword [barrierBreakUnlocked], ebx
 	pop ebp
 	pop edi
 	pop esi
@@ -138730,9 +138889,10 @@ loc_46C1CF:
 	pop ecx
 	pop ebx
 	ret
-;sub_46BE00 endp
+;deriveCarSpecs endp
 
-sub_46C210: ;SUBROUTINE
+;Reads the specs of a car (record at +2ECh) from its p*.dat file, in the order the p*.des files describe. eax = car, edx = UDFF handle
+readCarSpecs: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -138804,7 +138964,7 @@ loc_46C27C:
 loc_46C2F9:
 	mov eax, edx
 	inc ebx
-	call sub_475EB0
+	call readUdffByte
 	mov esi, [ecx+2ECh]
 	mov [esi+ebx+103h], al
 	cmp ebx, 8
@@ -138814,7 +138974,7 @@ loc_46C2F9:
 loc_46C315:
 	mov eax, edx
 	inc ebx
-	call sub_475EB0
+	call readUdffByte
 	mov esi, [ecx+2ECh]
 	mov [esi+ebx+10Bh], al
 	cmp ebx, 8
@@ -138824,7 +138984,7 @@ loc_46C315:
 loc_46C331:
 	mov eax, edx
 	inc ebx
-	call sub_475EB0
+	call readUdffByte
 	mov esi, [ecx+2ECh]
 	mov [esi+ebx+113h], al
 	cmp ebx, 8
@@ -138834,7 +138994,7 @@ loc_46C331:
 loc_46C34D:
 	mov eax, edx
 	inc ebx
-	call sub_475EB0
+	call readUdffByte
 	mov esi, [ecx+2ECh]
 	mov [esi+ebx+11Bh], al
 	cmp ebx, 8
@@ -138907,7 +139067,7 @@ loc_46C34D:
 	pop ecx
 	pop ebx
 	ret
-;sub_46C210 endp
+;readCarSpecs endp
 
 sub_46C4A0: ;SUBROUTINE
 	push ebx
@@ -139794,7 +139954,7 @@ drawCar: ;SUBROUTINE
 	mov eax, dword dword_51365C[eax]
 	mov [esp+9Ch], edx
 	call sub_480A00
-	cmp dword [dword_512204], 1
+	cmp dword [arcadeDriving], 1
 	jz loc_46D243
 
 loc_46CE14:
@@ -139906,11 +140066,11 @@ loc_46CE51:
 	mov edx, ecx
 	mov eax, ebx
 	call sub_49E630
-	mov dword [dword_545224], eax
+	mov dword [cameraToCarYaw], eax
 	mov edx, ecx
 	mov eax, esi
 	call sub_49E630
-	mov dword [dword_545228], eax
+	mov dword [cameraToCarPitch], eax
 
 loc_46CFA3:
 	mov edx, [esp+0A0h]
@@ -139951,7 +140111,7 @@ loc_46D02D:
 	mov edx, [esp+0A0h]
 	mov ebx, [ebp+618h]
 	mov eax, [ebp+edi*4+568h]
-	call sub_475380
+	call drawTransformNode
 	xor edx, edx
 	lea esi, [esp+78h]
 	mov dword [dword_4D9284], edx
@@ -140097,8 +140257,8 @@ loc_46D254:
 
 loc_46D26F:
 	xor eax, eax
-	mov dword [dword_545228], eax
-	mov dword [dword_545224], eax
+	mov dword [cameraToCarPitch], eax
+	mov dword [cameraToCarYaw], eax
 	jmp loc_46CFA3
 
 loc_46D280:
@@ -140131,10 +140291,11 @@ loc_46D29C:
 	jmp loc_46D1C8
 ;drawCar endp
 
-sub_46D2E0: ;SUBROUTINE
+;Switches a car to the next of its three colour variants, or sets the present one again when bit 4 of activeCheatsHigh is set, eax = car
+changeCarColor: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
-	test byte [byte_512219], 10h
+	test byte [activeCheatsHigh], 10h
 	jz loc_46D329
 
 loc_46D2EC:
@@ -140147,7 +140308,7 @@ loc_46D2EC:
 	sub eax, edx
 	lea edx, 0[eax*4]
 	mov eax, [ecx+634h]
-	mov eax, dword dword_5119C8[edx+eax*4]
+	mov eax, dword carPalettes[edx+eax*4]
 	mov [ecx+614h], eax
 	pop ecx
 	ret
@@ -140163,7 +140324,7 @@ loc_46D329:
 	mov [ecx+634h], edx
 	pop ebx
 	jmp loc_46D2EC
-;sub_46D2E0 endp
+;changeCarColor endp
 
 ;Makes a list with one order that sets a drawing state: eax = state, edx = value, esi = resulting list. Only used for the colour key mode (8) and the colour key (0Bh), whose orders hold the value first
 listDrawState: ;SUBROUTINE
@@ -140216,7 +140377,8 @@ loc_46D3AB:
 	ret
 ;listDrawState endp
 
-sub_46D3D0: ;SUBROUTINE
+;Loads or shares the geometry of a car, builds its trees of nodes for the detail levels (+568h), and sets its mass and half sizes. eax = car
+buildCarModel: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -140227,7 +140389,7 @@ sub_46D3D0: ;SUBROUTINE
 	mov [esp+8Ch], eax
 	mov eax, [eax+21Ch]
 	mov eax, [eax]
-	call sub_46E208
+	call getCarPartTableRow
 	mov edx, eax
 	mov [esp+7Ch], eax
 	shl eax, 2
@@ -140244,7 +140406,7 @@ sub_46D3D0: ;SUBROUTINE
 
 loc_46D413:
 	add edx, 14h
-	mov bx, word word_4D8518[eax]
+	mov bx, word carPartOrder[eax]
 	add eax, 2
 	mov word word_4D863E[edx], bx
 	cmp eax, ecx
@@ -140257,7 +140419,7 @@ loc_46D413:
 	jge loc_46D8ED
 	mov eax, [esp+8Ch]
 	mov eax, [eax]
-	mov ecx, dword [dword_512260]
+	mov ecx, dword [drivenCarCount]
 	and eax, 1Fh
 	mov edx, ecx
 	sub eax, ecx
@@ -140335,7 +140497,7 @@ loc_46D5B5:
 	mov ebp, [ebp+21Ch]
 	mov ebp, [ebp+0]
 	shl ebp, 2
-	mov ebx, dword dword_513528[ebp]
+	mov ebx, dword carGeometries[ebp]
 	test ebx, ebx
 	jnz loc_46D93D
 	mov esi, [esp+8Ch]
@@ -140364,12 +140526,12 @@ loc_46D5FE:
 	mov ebx, [esp+8Ch]
 	mov edx, 1
 	mov eax, esp
-	call sub_46E270
+	call loadCarGeometry
 	mov edx, [esp+8Ch]
 	mov edx, [edx+21Ch]
 	mov edx, [edx]
 	mov ebp, eax
-	mov dword dword_513528[edx*4], eax
+	mov dword carGeometries[edx*4], eax
 	inc dword [dword_4D9540]
 
 loc_46D646:
@@ -140416,49 +140578,49 @@ loc_46D646:
 	mov edx, [ecx]
 	mov eax, [esp+8Ch]
 	mov ecx, edi
-	mov edx, dword dword_513528[edx*4]
-	call sub_477230
+	mov edx, dword carGeometries[edx*4]
+	call addCarColorVariant
 	mov eax, [esp+8Ch]
 	mov eax, [eax+21Ch]
 	mov ebx, 2
 	mov edx, [eax]
 	mov ecx, esi
 	mov eax, [esp+8Ch]
-	mov edx, dword dword_513528[edx*4]
-	call sub_477230
+	mov edx, dword carGeometries[edx*4]
+	call addCarColorVariant
 
 loc_46D719:
 	mov eax, 2
 	mov edx, [esp+8Ch]
-	call sub_475960
+	call createTransformNode
 	mov [edx+56Ch], eax
 	mov edx, [esp+7Ch]
 	mov eax, edx
 	shl eax, 6
 	add eax, edx
-	mov ecx, dword_4D8650
+	mov ecx, carPartSettings
 	shl eax, 3
 	add ecx, eax
 	mov eax, [esp+8Ch]
 	mov edx, [ebp+54h]
 	lea ebx, [ecx+190h]
 	mov eax, [eax+56Ch]
-	call sub_475920
+	call addPartToNode
 	mov eax, [esp+8Ch]
 	lea ebx, [ecx+1A4h]
 	mov edx, [ebp+58h]
 	mov eax, [eax+56Ch]
-	call sub_475920
+	call addPartToNode
 	mov eax, [esp+8Ch]
 	lea ebx, [ecx+1B8h]
 	mov edx, [ebp+5Ch]
 	mov eax, [eax+56Ch]
-	call sub_475920
+	call addPartToNode
 	mov eax, [esp+8Ch]
 	lea ebx, [ecx+1CCh]
 	mov edx, [ebp+60h]
 	mov eax, [eax+56Ch]
-	call sub_475920
+	call addPartToNode
 	mov eax, [esp+8Ch]
 	mov eax, [eax+21Ch]
 	cmp dword [eax], 28h
@@ -140475,13 +140637,13 @@ loc_46D7E1:
 	jge loc_46DD78
 	mov eax, 1
 	mov edx, [esp+8Ch]
-	call sub_475960
+	call createTransformNode
 	mov [edx+568h], eax
 	cmp dword [ebp+28h], 0
 	jz loc_46D9B3
 	mov ebx, edx
-	mov edx, sub_46E7A0
-	call sub_4758F0
+	mov edx, animateCarBody
+	call addGroupNode
 	mov edx, [esp+8Ch]
 	mov edx, [edx+21Ch]
 	mov edx, [edx]
@@ -140489,20 +140651,20 @@ loc_46D7E1:
 	lea eax, 0[edx*4]
 	sub eax, edx
 	mov ebx, [esp+8Ch]
-	mov edx, dword off_4D9298[eax*4]
+	mov edx, dword carExtraPartRoutines[eax*4]
 	mov eax, esi
-	call sub_4758C0
+	call addPartsNode
 	mov edx, [esp+7Ch]
 	mov ecx, eax
 	mov eax, edx
 	shl eax, 6
 	add eax, edx
 	shl eax, 3
-	add eax, dword_4D8650
+	add eax, carPartSettings
 	lea ebx, [eax+0B4h]
 	mov edx, [ebp+28h]
 	mov eax, ecx
-	call sub_475920
+	call addPartToNode
 	mov eax, [ebp+8]
 	mov edi, [ecx+48h]
 	xor ebx, ebx
@@ -140513,7 +140675,7 @@ loc_46D7E1:
 	mov [ecx+48h], edi
 
 loc_46D88C:
-	call sub_4758C0
+	call addPartsNode
 	mov edi, eax
 	mov edx, [esp+7Ch]
 	mov eax, edx
@@ -140529,14 +140691,14 @@ loc_46D88C:
 loc_46D8B6:
 	mov eax, [esp+84h]
 	mov edx, [esp+80h]
-	add eax, dword_4D8650
+	add eax, carPartSettings
 	cmp ecx, edx
 	jz loc_46D9BF
 	mov edx, [ecx+4]
 	lea ebx, [esi+eax]
 	mov eax, edi
 	add ecx, 4
-	call sub_475920
+	call addPartToNode
 	add esi, 14h
 	jmp loc_46D8B6
 
@@ -140553,7 +140715,7 @@ loc_46D903:
 	mov ebx, [esp+8Ch]
 	mov eax, esp
 	xor edx, edx
-	call sub_46E270
+	call loadCarGeometry
 	mov edx, [esp+8Ch]
 	mov edi, dword [dword_4D9544]
 	mov edx, [edx+21Ch]
@@ -140561,7 +140723,7 @@ loc_46D903:
 	mov edx, [edx]
 	mov ebp, eax
 	mov dword [dword_4D9544], edi
-	mov dword dword_513528[edx*4], eax
+	mov dword carGeometries[edx*4], eax
 	jmp loc_46D646
 
 loc_46D93D:
@@ -140571,29 +140733,29 @@ loc_46D93D:
 	mov edx, ebp
 	mov ecx, [ecx+60Ch]
 	xor ebx, ebx
-	call sub_477230
+	call addCarColorVariant
 	jmp loc_46D646
 
 loc_46D961:
 	mov eax, 2
 	mov edx, [esp+8Ch]
-	call sub_475960
+	call createTransformNode
 	mov [edx+570h], eax
 	mov eax, [esp+8Ch]
 	lea ebx, [ecx+1E0h]
 	mov edx, [ebp+64h]
 	mov eax, [eax+570h]
-	call sub_475920
+	call addPartToNode
 	mov eax, [esp+8Ch]
 	lea ebx, [ecx+1F4h]
 	mov edx, [ebp+68h]
 	mov eax, [eax+570h]
-	call sub_475920
+	call addPartToNode
 	jmp loc_46D7E1
 
 loc_46D9B3:
 	mov ebx, edx
-	mov edx, sub_46E7A0
+	mov edx, animateCarBody
 	jmp loc_46D88C
 
 loc_46D9BF:
@@ -140603,7 +140765,7 @@ loc_46D9BF:
 	lea ebx, [eax+0C8h]
 	mov edx, ecx
 	mov eax, edi
-	call sub_475920
+	call addPartToNode
 
 loc_46D9D5:
 	cmp dword [ebp+30h], 0
@@ -140613,14 +140775,14 @@ loc_46D9D5:
 	shl eax, 6
 	add eax, edx
 	shl eax, 3
-	add eax, dword_4D8650
+	add eax, carPartSettings
 	lea ebx, [eax+0DCh]
 	mov edx, [ebp+30h]
 	mov eax, edi
-	call sub_475920
+	call addPartToNode
 	mov eax, [esp+8Ch]
 	mov edx, ebp
-	call sub_46DFD0
+	call collectBrakeLightPolygons
 
 loc_46DA0C:
 	mov esi, [esp+8Ch]
@@ -140632,31 +140794,31 @@ loc_46DA0C:
 	mov [edi+48h], eax
 	mov edx, 0Ch
 	mov eax, [esi+568h]
-	call sub_46E120
+	call addWheelPairNode
 	push ebp
 	mov ecx, 1
 	mov ebx, 0Fh
 	push esi
 	mov edx, 0Eh
 	mov eax, [esi+568h]
-	call sub_46E120
+	call addWheelPairNode
 	push ebp
 	mov ebx, 11h
 	mov edx, 10h
 	push esi
 	mov eax, [esi+568h]
 	xor ecx, ecx
-	call sub_46E120
+	call addWheelPairNode
 	push ebp
 	mov ebx, 13h
 	mov edx, 12h
 	push esi
 	mov eax, [esi+568h]
 	xor ecx, ecx
-	call sub_46E120
+	call addWheelPairNode
 	mov edx, ebp
 	mov eax, esi
-	call sub_46E020
+	call findWheelPolygons
 
 loc_46DA8B:
 	mov edx, [esp+8Ch]
@@ -140672,7 +140834,7 @@ loc_46DA8B:
 	lea eax, 0[edx*4]
 	sub eax, edx
 	mov edx, [esp+8Ch]
-	mov eax, dword dword_4D9294[eax*4]
+	mov eax, dword carModelMasses[eax*4]
 	mov [edx+0B4h], eax
 	mov eax, [edx+21Ch]
 	mov edx, aSilSpd ; "SIL SPD"
@@ -140983,9 +141145,9 @@ loc_46DE31:
 	add eax, ecx
 	bsr ecx, eax
 	jz loc_46DF1C
-	mul dword dword_4DD4AC[ecx*4]
+	mul dword squareRootSlopes[ecx*4]
 	shrd eax, edx, 10h
-	add eax, dword dword_4DD530[ecx*4]
+	add eax, dword squareRootOffsets[ecx*4]
 
 loc_46DF1C:
 	mov edx, [esp+8Ch]
@@ -141009,9 +141171,9 @@ loc_46DF1C:
 	add eax, ecx
 	bsr ecx, eax
 	jz loc_46DF7C
-	mul dword dword_4DD4AC[ecx*4]
+	mul dword squareRootSlopes[ecx*4]
 	shrd eax, edx, 10h
-	add eax, dword dword_4DD530[ecx*4]
+	add eax, dword squareRootOffsets[ecx*4]
 
 loc_46DF7C:
 	mov edx, [esp+8Ch]
@@ -141036,12 +141198,12 @@ loc_46DF9D:
 loc_46DFA4:
 	mov eax, edx
 	jmp loc_46DCD3
-;sub_46D3D0 endp
+;buildCarModel endp
 
 sub_46DFB0: ;SUBROUTINE
 	push edx
 	mov edx, eax
-	call sub_475A20
+	call freeTransformNodes
 	mov eax, edx
 	add edx, 0Ch
 
@@ -141054,7 +141216,8 @@ loc_46DFBD:
 	ret
 ;sub_46DFB0 endp
 
-sub_46DFD0: ;SUBROUTINE
+;Lists the polygons of part 11 that have a picture count (bits 5-7 of their flags) at car+64Ch, their number at +65Ch, animateCarBody switches their picture with the brake. eax = car, edx = geometry
+collectBrakeLightPolygons: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -141091,9 +141254,10 @@ loc_46E00D:
 	pop ecx
 	pop ebx
 	ret
-;sub_46DFD0 endp
+;collectBrakeLightPolygons endp
 
-sub_46E020: ;SUBROUTINE
+;Stores the first polygon of the wheel parts 12, 14 (front), 16 and 18 (rear) at car+638h to +644h, animateCarBody changes their picture with the speed. eax = car, edx = geometry
+findWheelPolygons: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -141139,9 +141303,10 @@ loc_46E062:
 	pop ecx
 	pop ebx
 	ret
-;sub_46E020 endp
+;findWheelPolygons endp
 
-sub_46E070: ;SUBROUTINE
+;Frees the geometry and the texture file (+88h of the geometry) of every loaded car model
+freeCarModels: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -141151,7 +141316,7 @@ sub_46E070: ;SUBROUTINE
 	xor ecx, ecx
 
 loc_46E079:
-	mov ebx, dword dword_513528[edx]
+	mov ebx, dword carGeometries[edx]
 	cmp ecx, ebx
 	jz loc_46E0B9
 	mov esi, [ebx+88h]
@@ -141160,16 +141325,16 @@ loc_46E079:
 	jz loc_46E0A2
 	mov eax, esi
 	call freeMemory
-	mov eax, dword dword_513528[edx]
+	mov eax, dword carGeometries[edx]
 	mov [eax+88h], ecx
 
 loc_46E0A2:
-	mov edi, dword dword_513528[edx]
+	mov edi, dword carGeometries[edx]
 	cmp ecx, edi
 	jz loc_46E0B9
 	mov eax, edi
 	call freeMemory
-	mov dword dword_513528[edx], ecx
+	mov dword carGeometries[edx], ecx
 
 loc_46E0B9:
 	add edx, 4
@@ -141181,7 +141346,7 @@ loc_46E0B9:
 	pop ecx
 	pop ebx
 	ret
-;sub_46E070 endp
+;freeCarModels endp
 
 sub_46E0D0: ;SUBROUTINE
 	push edx
@@ -141190,11 +141355,11 @@ sub_46E0D0: ;SUBROUTINE
 loc_46E0D3:
 	add eax, 4
 	xor edx, edx
-	mov dword dword_513524[eax], edx
+	mov dword frontGripFactor[eax], edx ;The index starts at 4, this clears carGeometries, not frontGripFactor
 	cmp eax, 0E0h
 	jnz loc_46E0D3
 	mov dword [dword_4D9544], edx
-	mov dword [dword_4D9534], edx
+	mov dword [partNormalCount], edx
 	mov dword [dword_4D9538], edx
 	mov dword [dword_4D9540], edx
 	pop edx
@@ -141205,14 +141370,15 @@ sub_46E100: ;SUBROUTINE
 	push edx
 	xor edx, edx
 	mov dword [dword_4D9544], edx
-	mov dword [dword_4D9534], edx
+	mov dword [partNormalCount], edx
 	mov dword [dword_4D9538], edx
 	mov dword [dword_4D9540], edx
 	pop edx
 	ret
 ;sub_46E100 endp
 
-sub_46E120: ;SUBROUTINE
+;Adds a node with two wheel parts to a car. eax = parent node, edx and ebx = part numbers, ecx = 1 for the front wheels, which steer, stack: car, geometry
+addWheelPairNode: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -141223,21 +141389,21 @@ sub_46E120: ;SUBROUTINE
 	mov ebx, [esp+14h]
 	mov eax, [ebx+21Ch]
 	mov eax, [eax]
-	call sub_46E208
+	call getCarPartTableRow
 	mov [esp], eax
 	test ecx, ecx
 	jz loc_46E1BF
-	mov edx, sub_46E4F0
+	mov edx, animateFrontWheels
 
 loc_46E149:
 	mov eax, esi
-	call sub_4758C0
+	call addPartsNode
 	mov ecx, eax
 	mov ebx, [esp]
 	mov eax, ebx
 	shl eax, 6
 	add eax, ebx
-	mov esi, dword_4D8650
+	mov esi, carPartSettings
 	shl eax, 3
 	add esi, eax
 	lea eax, 0[edi*4]
@@ -141249,7 +141415,7 @@ loc_46E149:
 	lea ebx, [esi+eax]
 	mov eax, ecx
 	mov edx, [edx+4]
-	call sub_475920
+	call addPartToNode
 	lea eax, 0[ebp*4]
 	add eax, ebp
 	mov edx, edi
@@ -141257,7 +141423,7 @@ loc_46E149:
 	mov edx, [edx+ebp*4+4]
 	lea ebx, [esi+eax]
 	mov eax, ecx
-	call sub_475920
+	call addPartToNode
 	mov eax, [edi+8]
 	mov ebp, [ecx+48h]
 	mov eax, [eax+0Ch]
@@ -141270,9 +141436,9 @@ loc_46E149:
 	ret 8
 
 loc_46E1BF:
-	mov edx, sub_46E600
+	mov edx, animateRearWheels
 	jmp loc_46E149
-;sub_46E120 endp
+;addWheelPairNode endp
 
 off_46E1D0: dd loc_46E215
 	dd loc_46E233 ; jump table for switch statement
@@ -141289,7 +141455,8 @@ off_46E1D0: dd loc_46E215
 	dd loc_46E215
 	dd loc_46E22D
 
-sub_46E208: ;SUBROUTINE
+;Returns the row (0 to 5) of carPartOrder (draw order of the parts) and carPartSettings (part settings) that a car model uses. eax = model
+getCarPartTableRow: ;SUBROUTINE
 	dec eax
 	cmp eax, 0Dh ; switch 14 cases
 	ja loc_46E233 ; jumptable 0046E20E default case
@@ -141318,9 +141485,10 @@ loc_46E22D:
 loc_46E233:
 	xor eax, eax ; jumptable 0046E20E default case
 	ret
-;sub_46E208 endp
+;getCarPartTableRow endp
 
-sub_46E240: ;SUBROUTINE
+;Copies byte +1, the draw order (+2) and the limits of the view angles in which the part is hidden (+4 to +10h) from a 14h byte record of carPartSettings into a part (+21h to +30h). eax = part or 0, edx = record
+applyPartSettings: ;SUBROUTINE
 	test eax, eax
 	jnz loc_46E245
 	ret
@@ -141341,9 +141509,10 @@ loc_46E245:
 	mov [eax+30h], edx
 	pop ecx
 	ret
-;sub_46E240 endp
+;applyPartSettings endp
 
-sub_46E270: ;SUBROUTINE
+;Loads a .geo file from the car archive, sets the pointers to its 32 parts, makes vertex normals for car models below 0Fh and loads the textures, returns the geometry. eax = name without extension, ebx = car
+loadCarGeometry: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -141391,7 +141560,7 @@ loc_46E2AF:
 
 loc_46E2C7:
 	pop edi
-	mov edx, dword [dword_4D5EF0]
+	mov edx, dword [carDataArchive]
 	xor ebp, ebp
 	test edx, edx
 	jnz loc_46E42C
@@ -141495,7 +141664,7 @@ loc_46E3E0:
 	mov edx, [esp+104h]
 	mov eax, [esp+108h]
 	mov ebx, ecx
-	call sub_46ED80
+	call makePartNormals
 
 loc_46E3FE:
 	inc ecx
@@ -141506,7 +141675,7 @@ loc_46E3FE:
 loc_46E407:
 	mov edx, [esp+108h]
 	mov eax, [esp+104h]
-	call sub_476F60
+	call loadCarTextures
 	mov eax, [esp+104h]
 	add esp, 110h
 	pop ebp
@@ -141523,7 +141692,7 @@ loc_46E42C:
 	push eax
 	mov eax, edx
 	lea edx, [esp+8]
-	call sub_49D3CC
+	call findArchiveEntry
 	test eax, eax
 	jz loc_46E2D8
 	mov ecx, aCNfs2seGameC_8 ; "c:\\nfs2se\\game\\common\\R3DCar.c"
@@ -141536,7 +141705,7 @@ loc_46E42C:
 	call allocateMemory
 	mov esi, [esp+0FCh]
 	mov ebx, [esp+100h]
-	mov ecx, dword [dword_4D5EF0]
+	mov ecx, dword [carDataArchive]
 	mov [esp+10Ch], eax
 	add ecx, esi
 	mov edx, eax
@@ -141568,9 +141737,10 @@ loc_46E4D1:
 loc_46E4DF:
 	mov edx, edi
 	jmp loc_46E3B0
-;sub_46E270 endp
+;loadCarGeometry endp
 
-sub_46E4F0: ;SUBROUTINE
+;Node routine: turns the front wheels by the steering (+2E4h), less in some view angles, and shakes them. eax = node, edx = car
+animateFrontWheels: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -141584,7 +141754,7 @@ sub_46E4F0: ;SUBROUTINE
 	mov eax, [ecx+21Ch]
 	cmp dword [eax], 4
 	jz loc_46E58A
-	mov ebp, dword [dword_545224]
+	mov ebp, dword [cameraToCarYaw]
 	xor edx, edx
 	cmp ebp, 0FFFFCE00h
 	jle loc_46E5AF
@@ -141632,7 +141802,7 @@ loc_46E58A:
 	call makeRotationY
 	mov edx, ecx
 	mov eax, esi
-	call sub_46E610
+	call shakeWheels
 	pop ebp
 	pop esi
 	pop ecx
@@ -141645,7 +141815,7 @@ loc_46E5A9:
 	jmp loc_46E540
 
 loc_46E5AF:
-	mov ebx, dword [dword_545224]
+	mov ebx, dword [cameraToCarYaw]
 	cmp ebx, 4600h
 	jle loc_46E5C9
 	mov edx, 7F00h
@@ -141668,17 +141838,19 @@ loc_46E5E0:
 loc_46E5EB:
 	mov eax, 2Ah
 	jmp loc_46E588
-;sub_46E4F0 endp
+;animateFrontWheels endp
 
-sub_46E600: ;SUBROUTINE
+;Node routine: shakes the rear wheels. eax = node, edx = car
+animateRearWheels: ;SUBROUTINE
 	push ebx
 	mov ebx, 1
-	call sub_46E610
+	call shakeWheels
 	pop ebx
 	ret
-;sub_46E600 endp
+;animateRearWheels endp
 
-sub_46E610: ;SUBROUTINE
+;Once per step moves a pair of wheels up or down by a random amount that grows with +67Ch, and lower by up to 0.04 m with the height of the car above the ground. eax = node, edx = car, ebx = 1 for the rear wheels
+shakeWheels: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -141820,9 +141992,10 @@ loc_46E762:
 	pop esi
 	pop ecx
 	ret
-;sub_46E610 endp
+;shakeWheels endp
 
-sub_46E7A0: ;SUBROUTINE
+;Node routine: tilts the body of a car (+664h, +668h) and picks the pictures of its brake lights and turning wheels. eax = node, edx = car
+animateCarBody: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -142025,7 +142198,7 @@ loc_46E9EF:
 	test byte [ecx+2FCh], 1
 	jnz loc_46E915
 	jmp loc_46E917
-;sub_46E7A0 endp
+;animateCarBody endp
 
 ;Returns the light word of the ground polygon under a car (+2 of its record), 0FFFFh when there is none. eax = car
 getGroundLight: ;SUBROUTINE
@@ -142393,7 +142566,8 @@ loc_46ED5E:
 	ret
 ;sub_46ED30 endp
 
-sub_46ED80: ;SUBROUTINE
+;Makes a normal for every vertex of a part from the polygons around it, not for parts with more than 125 vertices or 65 polygons. edx = geometry, ebx = part number
+makePartNormals: ;SUBROUTINE
 	push ecx
 	push ebp
 	sub esp, 14DCh
@@ -142520,10 +142694,10 @@ loc_46EF2D:
 	jl loc_46EE08
 
 loc_46EF46:
-	mov edx, dword [dword_4D9534]
+	mov edx, dword [partNormalCount]
 	lea eax, 0[edx*4]
 	sub eax, edx
-	mov edx, dword_513848
+	mov edx, carPartNormals
 	shl eax, 2
 	xor ecx, ecx
 	add edx, eax
@@ -142577,7 +142751,7 @@ loc_46F011:
 	mov ecx, edi
 	call sub_46F160
 	lea eax, [esp+14A8h]
-	call sub_45E810
+	call normalizeVectorOfAnySize
 	lea eax, [esp+14A8h]
 	call sub_45E990
 	cmp word [edi], 0
@@ -142587,13 +142761,13 @@ loc_46F011:
 
 loc_46F056:
 	mov ecx, [esp+14DCh]
-	mov edx, dword [dword_4D9534]
+	mov edx, dword [partNormalCount]
 	add edx, ecx
 	cmp edx, 1388h
 	jge loc_46F097
 	imul edx, 0Ch
 	mov eax, [esp+14A8h]
-	mov dword dword_513848[edx], eax
+	mov dword carPartNormals[edx], eax
 	mov eax, [esp+14ACh]
 	mov dword dword_51384C[edx], eax
 	mov eax, [esp+14B0h]
@@ -142616,10 +142790,10 @@ loc_46F097:
 
 loc_46F0D0:
 	mov eax, [esp+14D4h]
-	mov ebx, dword [dword_4D9534]
+	mov ebx, dword [partNormalCount]
 	mov eax, [eax]
 	add ebx, eax
-	mov dword [dword_4D9534], ebx
+	mov dword [partNormalCount], ebx
 	pop esi
 	pop edi
 
@@ -142655,7 +142829,7 @@ loc_46F0F2:
 	lea eax, [esp+14B8h]
 	call sub_46F430
 	jmp loc_46EE7B
-;sub_46ED80 endp
+;makePartNormals endp
 
 sub_46F160: ;SUBROUTINE
 	push ebp
@@ -142987,7 +143161,7 @@ sub_46F430: ;SUBROUTINE
 	sar eax, 1
 	mov [esi+8], eax
 	mov eax, esi
-	call sub_45E810
+	call normalizeVectorOfAnySize
 	add esp, 18h
 	pop ebp
 	pop edi
@@ -143052,9 +143226,9 @@ sub_46F490: ;SUBROUTINE
 	mov [esp+14h], eax
 	mov eax, esp
 	mov [esp+0Ch], edi
-	call sub_45E810
+	call normalizeVectorOfAnySize
 	lea eax, [esp+0Ch]
-	call sub_45E810
+	call normalizeVectorOfAnySize
 	mov edx, [esp+14h]
 	mov eax, [esp+4]
 	imul edx
@@ -143101,7 +143275,7 @@ sub_46F490: ;SUBROUTINE
 	sub ecx, eax
 	mov eax, esi
 	mov [esi+8], ecx
-	call sub_45E810
+	call normalizeVectorOfAnySize
 	add esp, 18h
 	pop ebp
 	pop edi
@@ -143283,7 +143457,7 @@ sub_46F710: ;SUBROUTINE
 	call sub_434F30
 	call sub_474280
 	call resetSkidMarks
-	call sub_475B50
+	call resetCarEffects
 	call sub_4595F0
 	mov eax, 3
 	call sub_47D4C0
@@ -144616,7 +144790,7 @@ loc_470446:
 	mov ebx, [esp+54h]
 	mov edx, replayFile
 	mov eax, ecx
-	call sub_487958
+	call readFromFile
 	mov eax, [esp+58h]
 	call closeFile
 	add esp, 5Ch
@@ -144740,21 +144914,21 @@ loc_470592:
 	mov byte [dword_512A35+3], bl
 	mov bl, byte byte_5223B0[ecx+eax]
 	shl bl, 3
-	mov byte [byte_512A39], bl
+	mov byte [stepAccelerator], bl
 	mov bl, byte byte_5223D0[ecx+eax]
 	shl bl, 3
 	mov al, byte byte_5223F0[ecx+eax]
-	mov byte [byte_512A3A], bl
-	mov byte [byte_512A3B], al
+	mov byte [stepBrake], bl
+	mov byte [stepButtons], al
 	jmp loc_470513
 
 loc_4705ED:
 	cmp ebx, 3
 	jnz loc_470513
 	xor bh, bh
-	mov byte [byte_512A39], bh
-	mov byte [byte_512A3A], bh
-	mov byte [byte_512A3B], bh
+	mov byte [stepAccelerator], bh
+	mov byte [stepBrake], bh
+	mov byte [stepButtons], bh
 	mov byte [dword_512A35+3], bh
 	jmp loc_470513
 
@@ -144792,7 +144966,7 @@ recordInput: ;SUBROUTINE
 	push edx
 	push esi
 	mov ebx, eax
-	call sub_45BAA0
+	call readPlayerStepInput
 	mov edx, dword [dword_512A35]
 	sar edx, 18h
 	mov eax, edx
@@ -144806,7 +144980,7 @@ recordInput: ;SUBROUTINE
 	mov ebx, dword replayBlockPosition[ecx]
 	xor edx, edx
 	add eax, 40h
-	mov dl, byte [byte_512A39]
+	mov dl, byte [stepAccelerator]
 	mov byte replayBlock[esi+ebx], al
 	mov eax, edx
 	sar edx, 1Fh
@@ -144814,7 +144988,7 @@ recordInput: ;SUBROUTINE
 	sbb eax, edx
 	sar eax, 3
 	xor edx, edx
-	mov dl, byte [byte_512A3A]
+	mov dl, byte [stepBrake]
 	mov byte byte_5223B0[esi+ebx], al
 	mov eax, edx
 	sar edx, 1Fh
@@ -144823,7 +144997,7 @@ recordInput: ;SUBROUTINE
 	sar eax, 3
 	lea edx, [ebx+1]
 	mov byte byte_5223D0[esi+ebx], al
-	mov al, byte [byte_512A3B]
+	mov al, byte [stepButtons]
 	mov dword replayBlockPosition[ecx], edx
 	mov byte byte_5223F0[esi+ebx], al
 	cmp edx, 20h
@@ -146369,7 +146543,8 @@ loc_471614:
 	ret
 ;createSchedule endp
 
-sub_471620: ;SUBROUTINE
+;Returns 1 when a car is updated in this step, less often when it is far away, and hands out how often that is. eax = spread between car numbers, edx = row of updateRateClasses, ebx = distance, ecx = car number, stack: pointers for updates per second, period in 32 Hz steps, seconds between updates (16.16)
+isCarUpdateDue: ;SUBROUTINE
 	push esi
 	push edi
 	mov edi, eax
@@ -146397,16 +146572,16 @@ loc_471650:
 	shl eax, 2
 	add edx, eax
 	xor eax, eax
-	mov al, byte byte_4D960C[edx]
+	mov al, byte updateRateClasses[edx]
 	shl eax, 2
 	mov ecx, [esp+0Ch]
-	mov edx, dword dword_4D959C[eax]
+	mov edx, dword updateRates[eax]
 	mov [ecx], edx
 	mov ecx, [esp+14h]
-	mov edx, dword dword_4D95D4[eax]
+	mov edx, dword updateSeconds[eax]
 	mov [ecx], edx
 	mov ecx, [esp+10h]
-	mov edx, dword dword_4D95B8[eax]
+	mov edx, dword updatePeriods[eax]
 	mov [ecx], edx
 	cmp dword [stepCounter], 0
 	jnz loc_4716BB
@@ -146429,7 +146604,7 @@ loc_471698:
 	ret 0Ch
 
 loc_4716BB:
-	mov ecx, dword dword_4D95F0[eax]
+	mov ecx, dword updateMasks[eax]
 	jmp loc_471698
 
 loc_4716C3:
@@ -146437,7 +146612,7 @@ loc_4716C3:
 	pop edi
 	pop esi
 	ret 0Ch
-;sub_471620 endp
+;isCarUpdateDue endp
 
 
 raceLoop: ;SUBROUTINE
@@ -147369,8 +147544,8 @@ sub_472620: ;SUBROUTINE
 	xor ebx, ebx
 	call removeFromSchedule
 	call sub_43CB40
-	call sub_44F4E0
-	call sub_46E070
+	call removeCars
+	call freeCarModels
 	call sub_476EF0
 	mov eax, dword [schedule32Hz]
 	call freeSchedule
@@ -147444,7 +147619,7 @@ sub_472750: ;SUBROUTINE
 	mov eax, aSc64 ; "Sc64"
 	mov ecx, 8
 	call createSchedule
-	mov edx, sub_44F1E0
+	mov edx, updateCarTrackPositions
 	mov dword [schedule64Hz], eax
 	mov eax, dword [schedule32Hz]
 	call addToSchedule
@@ -147453,8 +147628,8 @@ sub_472750: ;SUBROUTINE
 	call sub_43CAA0
 	call sub_46E0D0
 	call sub_476F10
-	call sub_44F6D0
-	call sub_4790E0
+	call createCars
+	call startForceFeedback
 	mov eax, 8
 	mov ecx, 64h
 	call sub_47D4C0
@@ -147468,7 +147643,7 @@ sub_472750: ;SUBROUTINE
 	call resetRaceSounds
 	mov eax, dword [schedule64Hz]
 	call addToSchedule
-	call sub_44F670
+	call freeCarDataArchive
 	pop edx
 	pop ecx
 	pop ebx
@@ -149330,7 +149505,8 @@ loc_473CAA:
 	ret
 ;sub_473CA0 endp
 
-sub_473CE0: ;SUBROUTINE
+;Reads the models and places of the loose objects of a track from its Sm file, at most looseObjectCount, which is lowered to the number in the file
+loadLooseObjects: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -149343,13 +149519,13 @@ sub_473CE0: ;SUBROUTINE
 	call openUdff
 	mov edx, eax
 	call readUdffNumber
-	mov ecx, dword [dword_5126F0]
+	mov ecx, dword [looseObjectCount]
 	cmp eax, ecx
 	jle loc_473D0E
 	mov eax, ecx
 
 loc_473D0E:
-	mov dword [dword_5126F0], eax
+	mov dword [looseObjectCount], eax
 	xor ebx, ebx
 	test eax, eax
 	jle loc_473D90
@@ -149359,28 +149535,28 @@ loc_473D0E:
 loc_473D20:
 	mov eax, edx
 	call readUdffNumber
-	mov dword dword_5423F0[ecx], eax
+	mov dword looseObjectSetups[ecx], eax
 	xor edi, edi
 	mov dword dword_5423F4[ecx], esi
 	mov dword dword_5423F8[ecx], edi
 	mov eax, edx
 	mov dword dword_5423FC[ecx], edi
 	call readUdffNumber
-	mov dword dword_542430[ecx], eax
+	mov dword looseObjectTrackPoints[ecx], eax
 	mov eax, edx
 	call readUdffNumber
-	mov dword dword_542434[ecx], eax
+	mov dword looseObjectX[ecx], eax
 	mov eax, edx
 	call readUdffNumber
-	mov dword dword_542438[ecx], eax
+	mov dword looseObjectY[ecx], eax
 	mov eax, edx
 	call readUdffNumber
-	mov dword dword_54243C[ecx], eax
+	mov dword looseObjectZ[ecx], eax
 	mov eax, edx
 	inc ebx
 	call readUdffNumber
-	mov dword dword_542440[ecx], eax
-	mov eax, dword [dword_5126F0]
+	mov dword looseObjectAngles[ecx], eax
+	mov eax, dword [looseObjectCount]
 	add ecx, 54h
 	cmp ebx, eax
 	jl loc_473D20
@@ -149395,14 +149571,15 @@ loc_473D90:
 	pop ecx
 	pop ebx
 	ret
-;sub_473CE0 endp
+;loadLooseObjects endp
 
-sub_473DA0: ;SUBROUTINE
+;Puts a loose object at its place from the Sm file of the track and sets +8Ch, which keeps it still. eax = its car record
+placeLooseObject: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, eax
 	mov eax, [eax]
-	mov edx, dword [dword_512260]
+	mov edx, dword [drivenCarCount]
 	and eax, 1Fh
 	sub eax, edx
 	mov edx, eax
@@ -149410,24 +149587,24 @@ sub_473DA0: ;SUBROUTINE
 	add eax, edx
 	shl eax, 2
 	add eax, edx
-	mov edx, dword dword_542430[eax*4]
+	mov edx, dword looseObjectTrackPoints[eax*4]
 	mov [ecx+14h], edx
-	mov edx, dword dword_542434[eax*4]
+	mov edx, dword looseObjectX[eax*4]
 	mov [ecx+9Ch], edx
-	mov edx, dword dword_542438[eax*4]
+	mov edx, dword looseObjectY[eax*4]
 	mov [ecx+0A0h], edx
-	mov edx, dword dword_54243C[eax*4]
+	mov edx, dword looseObjectZ[eax*4]
 	mov byte [ecx+8Ch], 1
 	mov [ecx+0A4h], edx
-	mov edx, dword dword_542440[eax*4]
+	mov edx, dword looseObjectAngles[eax*4]
 	lea eax, [ecx+0C4h]
 	call makeRotationY
 	mov eax, ecx
-	call sub_4628B0
+	call updateCarGround
 	pop edx
 	pop ecx
 	ret
-;sub_473DA0 endp
+;placeLooseObject endp
 
 sub_473E20: ;SUBROUTINE
 	push ecx
@@ -149447,7 +149624,8 @@ sub_473E20: ;SUBROUTINE
 	ret
 ;sub_473E20 endp
 
-sub_473E60: ;SUBROUTINE
+;Slows a loose object down, throws it up when a hit (+160h) was harder than the first SimTune number, and stops it when its timer (+578h) runs out. eax = its car record
+settleLooseObject: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -149461,13 +149639,13 @@ sub_473E60: ;SUBROUTINE
 	jl loc_473F97
 
 loc_473E89:
-	mov edx, dword [dword_512204]
+	mov edx, dword [arcadeDriving]
 	lea eax, 0[edx*8]
 	sub eax, edx
 	shl eax, 2
 	add eax, edx
 	mov edx, [ecx+160h]
-	cmp edx, dword dword_511D48[eax*4]
+	cmp edx, dword crashImpactLimit[eax*4]
 	jg loc_47406E
 	cmp dword [ecx+578h], 0
 	jle loc_473ECE
@@ -149608,13 +149786,13 @@ loc_473F97:
 
 loc_47406E:
 	mov eax, ecx
-	call sub_4540A0
+	call throwCarIntoAir
 	mov dword [ecx+578h], 1C0h
 	jmp loc_473EB9
 
 loc_474084:
 	mov eax, ecx
-	call sub_4741C0
+	call stopCarOnGround
 	mov dword [ecx+578h], 0
 
 loc_474095:
@@ -149633,9 +149811,10 @@ loc_4740B1:
 	pop ecx
 	pop ebx
 	ret
-;sub_473E60 endp
+;settleLooseObject endp
 
-sub_4740C0: ;SUBROUTINE
+;Works out the velocity along the car's own axes (+2B0h sideways, +2B4h up, +2B8h forward) from the world velocity (+0A8h) and the orientation (+0C4h), not when +8Ch is set, used for loose objects only. eax = car record
+updateLocalVelocity: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	cmp byte [eax+8Ch], 0
@@ -149716,9 +149895,10 @@ loc_4740CE:
 	pop edx
 	pop ecx
 	ret
-;sub_4740C0 endp
+;updateLocalVelocity endp
 
-sub_4741C0: ;SUBROUTINE
+;Ends all movement and rotation of a car record and sets its height so that its lowest corner touches the ground plane, used for loose objects only. eax = car record
+stopCarOnGround: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -149736,12 +149916,12 @@ sub_4741C0: ;SUBROUTINE
 	mov ebx, edi
 	mov edx, esi
 	mov dword [eax+54h], 0
-	call sub_462EF0
+	call getPlaneHeightAt
 	mov ebx, edi
 	mov edx, esi
 	mov [ecx+0A0h], eax
 	mov eax, ecx
-	call sub_462C70
+	call getLowestCornerHeight
 	mov [ecx+15Ch], eax
 	mov edx, [ecx+0A0h]
 	mov dword [ecx+15Ch], 0
@@ -149753,7 +149933,7 @@ sub_4741C0: ;SUBROUTINE
 	pop ecx
 	pop ebx
 	ret
-;sub_4741C0 endp
+;stopCarOnGround endp
 
 sub_474260: ;SUBROUTINE
 	push edx
@@ -150875,11 +151055,11 @@ clearStandings: ;SUBROUTINE
 
 loc_474EAF:
 	add eax, 10h
-	mov dword dword_5450F4[eax], ecx
+	mov dword dword_5450F4[eax], ecx ;The index starts at 10h, this is standingsProgress of a place
 	xor ebx, ebx
-	mov dword dword_5450F0[eax], edx
-	mov dword particleCount[eax], ebx
-	mov dword dword_5450FC[eax], ebx
+	mov dword dword_5450F0[eax], edx ;The index starts at 10h, this is standingsCar of a place
+	mov dword particleCount[eax], ebx ;The index starts at 10h, this is standingsStep of a place, not particleCount
+	mov dword dword_5450FC[eax], ebx ;The index starts at 10h, this is the fourth field of a place in the standings
 	cmp eax, 0C0h
 	jnz loc_474EAF
 	pop edx
@@ -150948,7 +151128,7 @@ loc_474F6B:
 	mov edx, [eax+220h]
 	mov ecx, dword standingsProgress[edi]
 	sub ecx, edx
-	imul edx, dword [dword_512204], 74h
+	imul edx, dword [arcadeDriving], 74h
 	cmp ecx, dword catchUpDistances[edx]
 	jge loc_474FB8
 
@@ -151336,7 +151516,8 @@ loc_475358:
 	ret
 ;sub_475350 endp
 
-sub_475380: ;SUBROUTINE
+;Calls the routine of a transform node, places the node relative to its parent, then does the same for its children or draws its parts. eax = node, edx = view, ebx = number of the model's first texture
+drawTransformNode: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -151402,7 +151583,7 @@ loc_47542E:
 	mov ebx, [esp+64h]
 	mov edx, edi
 	mov eax, [ecx+0Ch]
-	call sub_475380
+	call drawTransformNode
 	inc ebp
 	mov eax, [esi+8]
 	add ecx, 4
@@ -151519,18 +151700,18 @@ loc_475538:
 	jmp loc_4754A5
 
 loc_475581:
-	mov edx, dword [dword_545224]
+	mov edx, dword [cameraToCarYaw]
 	cmp edx, ebx
 	jle loc_4754D2
 	cmp edx, [eax+28h]
 	jge loc_4754D2
-	mov edx, dword [dword_545228]
+	mov edx, dword [cameraToCarPitch]
 	cmp edx, [eax+2Ch]
 	jle loc_4754D2
 	cmp edx, [eax+30h]
 	jl loc_4754A5
 	jmp loc_4754D2
-;sub_475380 endp
+;drawTransformNode endp
 
 sub_4755C0: ;SUBROUTINE
 	push ebx
@@ -151797,11 +151978,12 @@ loc_47589D:
 	ret
 ;sub_475880 endp
 
-sub_4758C0: ;SUBROUTINE
+;Adds a child node that has model parts. eax = parent, edx = its routine or 0, ebx = car handed to the routine
+addPartsNode: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	mov eax, 2
-	call sub_475960
+	call createTransformNode
 	mov [eax+4], ecx
 	mov [eax+0BCh], edx
 	mov [eax+0C0h], eax
@@ -151811,13 +151993,14 @@ sub_4758C0: ;SUBROUTINE
 	inc dword [ecx+8]
 	pop ecx
 	ret
-;sub_4758C0 endp
+;addPartsNode endp
 
-sub_4758F0: ;SUBROUTINE
+;Adds a child node that has child nodes. eax = parent, edx = its routine or 0, ebx = car handed to the routine
+addGroupNode: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
 	mov eax, 1
-	call sub_475960
+	call createTransformNode
 	mov [eax+4], ecx
 	mov [eax+0BCh], edx
 	mov [eax+0C0h], eax
@@ -151827,9 +152010,10 @@ sub_4758F0: ;SUBROUTINE
 	inc dword [ecx+8]
 	pop ecx
 	ret
-;sub_4758F0 endp
+;addGroupNode endp
 
-sub_475920: ;SUBROUTINE
+;Adds a model part to a node, moves the node to the place of the part and sets how the part is drawn. eax = node, edx = part, ebx = 14h byte settings record as for applyPartSettings
+addPartToNode: ;SUBROUTINE
 	push ecx
 	push esi
 	mov ecx, eax
@@ -151838,7 +152022,7 @@ sub_475920: ;SUBROUTINE
 	mov [ecx+eax*4+90h], edx
 	mov edx, ebx
 	mov eax, esi
-	call sub_46E240
+	call applyPartSettings
 	mov eax, [esi+8]
 	mov [ecx+44h], eax
 	mov eax, [esi+0Ch]
@@ -151851,25 +152035,27 @@ sub_475920: ;SUBROUTINE
 	pop esi
 	pop ecx
 	ret
-;sub_475920 endp
+;addPartToNode endp
 
-sub_475960: ;SUBROUTINE
+;Makes an empty node of a model tree. eax = kind, 1: has child nodes, 2: has model parts
+createTransformNode: ;SUBROUTINE
 	push edx
 	mov edx, eax
 	mov eax, aTrnfnode ; "TrnfNode"
-	call sub_475980
+	call allocateTransformNode
 	mov dword [eax+8], 0
 	mov [eax], edx
 	pop edx
 	ret
-;sub_475960 endp
+;createTransformNode endp
 
-sub_475980: ;SUBROUTINE
+;Takes a transform node from the pool and clears it: both matrices identity, offsets 0
+allocateTransformNode: ;SUBROUTINE
 	push ebx
 	push edx
 	mov edx, 0C8h
 	xor ebx, ebx
-	call sub_475A80
+	call takePooledTransformNode
 	mov edx, eax
 	add eax, 20h
 	mov dword [eax-1Ch], 0
@@ -151878,9 +152064,9 @@ sub_475980: ;SUBROUTINE
 	mov dword [eax+9Ch], 0
 	mov dword [eax+0A0h], 0
 	mov dword [eax+0A4h], 0
-	call sub_45ED00
+	call setIdentityMatrix
 	lea eax, [edx+50h]
-	call sub_45ED00
+	call setIdentityMatrix
 	mov dword [edx+44h], 0
 	mov dword [edx+48h], 0
 	mov dword [edx+4Ch], 0
@@ -151894,39 +152080,40 @@ sub_475980: ;SUBROUTINE
 	pop edx
 	pop ebx
 	ret
-;sub_475980 endp
+;allocateTransformNode endp
 
-sub_475A20: ;SUBROUTINE
+;Frees the whole pool of transform nodes
+freeTransformNodes: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
 	push esi
 	push edi
 	push ebp
-	mov edx, dword [dword_4D9690]
+	mov edx, dword [transformNodeSetCount]
 	xor ecx, ecx
 	test edx, edx
 	jle loc_475A54
 	xor edx, edx
 
 loc_475A34:
-	mov edi, dword dword_5451E4[edx]
+	mov edi, dword transformNodeSets[edx]
 	test edi, edi
 	jnz loc_475A69
 
 loc_475A3E:
-	mov esi, dword [dword_4D9690]
+	mov esi, dword [transformNodeSetCount]
 	add edx, 4
 	xor ebx, ebx
 	inc ecx
-	mov dword dword_5451E0[edx], ebx
+	mov dword dword_5451E0[edx], ebx ;The index starts at 4, transformNodeSets
 	cmp ecx, esi
 	jl loc_475A34
 
 loc_475A54:
 	xor ebp, ebp
-	mov dword [dword_4D9690], ebp
-	mov dword [dword_4D9694], ebp
+	mov dword [transformNodeSetCount], ebp
+	mov dword [usedNodesInSet], ebp
 	pop ebp
 	pop edi
 	pop esi
@@ -151939,15 +152126,16 @@ loc_475A69:
 	mov eax, edi
 	call freeMemory
 	jmp loc_475A3E
-;sub_475A20 endp
+;freeTransformNodes endp
 
-sub_475A80: ;SUBROUTINE
+;Returns the next unused transform node record of 0C8h bytes, not cleared, allocates a new set of 10 when the last is used up
+takePooledTransformNode: ;SUBROUTINE
 	push ecx
 	push esi
-	mov ecx, dword [dword_4D9694]
+	mov ecx, dword [usedNodesInSet]
 	test ecx, ecx
 	jz loc_475ACE
-	mov eax, dword [dword_4D9690]
+	mov eax, dword [transformNodeSetCount]
 	lea ebx, 0[eax*4]
 	lea eax, 0[ecx*4]
 	sub eax, ecx
@@ -151964,7 +152152,7 @@ sub_475A80: ;SUBROUTINE
 	idiv ebx
 	mov ecx, edx
 	mov eax, esi
-	mov dword [dword_4D9694], ecx
+	mov dword [usedNodesInSet], ecx
 	pop esi
 	pop ecx
 	ret
@@ -151978,26 +152166,27 @@ loc_475ACE:
 	mov edx, 7D0h
 	xor ebx, ebx
 	call allocateMemory
-	mov edx, dword [dword_4D9690]
-	mov ecx, dword [dword_4D9694]
+	mov edx, dword [transformNodeSetCount]
+	mov ecx, dword [usedNodesInSet]
 	lea esi, [edx+1]
 	inc ecx
-	mov dword dword_5451E4[edx*4], eax
-	mov dword [dword_4D9690], esi
+	mov dword transformNodeSets[edx*4], eax
+	mov dword [transformNodeSetCount], esi
 	mov eax, dword dword_5451E0[esi*4]
-	mov dword [dword_4D9694], ecx
+	mov dword [usedNodesInSet], ecx
 	pop esi
 	pop ecx
 	ret
-;sub_475A80 endp
+;takePooledTransformNode endp
 
 ;	Attributes: thunk
 
 sub_475B40: ;SUBROUTINE
-	jmp sub_475B50
+	jmp resetCarEffects
 ;sub_475B40 endp
 
-sub_475B50: ;SUBROUTINE
+;Forgets the skid marks that the wheels of all cars have under way and the steps in which smoke and particles were last added for cars
+resetCarEffects: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -152006,7 +152195,7 @@ sub_475B50: ;SUBROUTINE
 	mov esi, 10h
 	mov edx, dword [stepCounter]
 	xor ebx, ebx
-	mov dword [dword_54592C], edx
+	mov dword [risingSmokeStep], edx
 	mov dword [dword_545930], edx
 	xor edi, edi
 
@@ -152017,9 +152206,9 @@ loc_475B70:
 
 loc_475B77:
 	add eax, 4
-	mov dword dword_545628[eax], edx
-	mov dword dword_545828[eax], edi
-	mov dword dword_545728[eax], edx
+	mov dword dword_545628[eax], edx ;The index starts at 4, skidMarkSteps
+	mov dword dword_545828[eax], edi ;The index starts at 4, skidMarkActive
+	mov dword dword_545728[eax], edx ;The index starts at 4, carParticleSteps
 	cmp eax, ecx
 	jnz loc_475B77
 	inc ebx
@@ -152032,9 +152221,10 @@ loc_475B77:
 	pop ecx
 	pop ebx
 	ret
-;sub_475B50 endp
+;resetCarEffects endp
 
-sub_475BA0: ;SUBROUTINE
+;Adds a piece to the skid mark of a wheel when it is at least 0.5 m from the last place. eax = number of the car, edx = wheel 0-3, ebx = place, ecx = 1 ends the mark
+continueSkidMark: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -152051,7 +152241,7 @@ sub_475BA0: ;SUBROUTINE
 	shl eax, 4
 	add ecx, eax
 	mov eax, dword [stepCounter]
-	sub eax, dword dword_54562C[ecx]
+	sub eax, dword skidMarkSteps[ecx]
 	test eax, eax
 	jle loc_475C22
 
@@ -152061,7 +152251,7 @@ loc_475BD2:
 	shl ecx, 4
 	add ecx, eax
 	mov eax, dword [stepCounter]
-	mov dword dword_54562C[ecx], eax
+	mov dword skidMarkSteps[ecx], eax
 	lea eax, 0[ebp*4]
 	sub eax, ebp
 	mov [esp+8], ecx
@@ -152072,7 +152262,7 @@ loc_475BD2:
 	lea ebx, [eax+ecx]
 	mov [esp], ebx
 	mov ebx, [esp+8]
-	cmp dword dword_54582C[ebx], 0
+	cmp dword skidMarkActive[ebx], 0
 	jnz loc_475C42
 	test edx, edx
 	jz loc_475C29
@@ -152087,15 +152277,15 @@ loc_475C22:
 loc_475C29:
 	mov edi, [esp]
 	mov edx, 1
-	lea edi, dword dword_54532C[edi]
-	mov dword dword_54582C[ebx], edx
+	lea edi, dword skidMarkEnds[edi]
+	mov dword skidMarkActive[ebx], edx
 	movsd
 	movsd
 	movsd
 	jmp loc_475C22
 
 loc_475C42:
-	add eax, dword_54532C
+	add eax, skidMarkEnds
 	add eax, ecx
 	mov [esp+4], eax
 	test edx, edx
@@ -152111,12 +152301,12 @@ loc_475C42:
 	push 2
 	mov edx, ebp
 	mov eax, edi
-	call sub_475CD0
+	call addSkidMarkBetween
 
 loc_475C73:
 	shl edi, 4
 	xor eax, eax
-	mov dword dword_54582C[edi+ebp*4], eax
+	mov dword skidMarkActive[edi+ebp*4], eax
 	add esp, 0Ch
 	pop ebp
 	pop edi
@@ -152135,11 +152325,11 @@ loc_475C86:
 	push 1
 	mov edx, ebp
 	mov eax, edi
-	call sub_475CD0
+	call addSkidMarkBetween
 	mov eax, [esp+8]
-	mov dword dword_54582C[eax], 1
+	mov dword skidMarkActive[eax], 1
 	mov edi, [esp]
-	lea edi, dword dword_54532C[edi]
+	lea edi, dword skidMarkEnds[edi]
 	movsd
 	movsd
 	movsd
@@ -152148,9 +152338,10 @@ loc_475C86:
 	pop edi
 	pop esi
 	ret
-;sub_475BA0 endp
+;continueSkidMark endp
 
-sub_475CD0: ;SUBROUTINE
+;Adds a skid mark between two places through addSkidMark, when they are more than 14 m apart calls itself twice, up to 3 levels deep, but the middle it computes is the second place. ebx, ecx = places, stack = kind, depth
+addSkidMarkBetween: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -152188,7 +152379,7 @@ sub_475CD0: ;SUBROUTINE
 	lea ecx, [esp+8]
 	mov [esp+10h], eax
 	mov eax, edi
-	call sub_475CD0
+	call addSkidMarkBetween
 	mov edx, [esp+0Ch]
 	mov ecx, [esp+24h]
 	push edx
@@ -152197,7 +152388,7 @@ sub_475CD0: ;SUBROUTINE
 	push ecx
 	mov edx, [esp+18h]
 	mov ecx, esi
-	call sub_475CD0
+	call addSkidMarkBetween
 	add esp, 14h
 	pop ebp
 	pop edi
@@ -152231,13 +152422,14 @@ loc_475D78:
 	pop edi
 	pop esi
 	ret 8
-;sub_475CD0 endp
+;addSkidMarkBetween endp
 
-sub_475DA0: ;SUBROUTINE
+;Adds one or two smoke particles that rise, at most every 5th step for all cars together. eax = place
+addRisingSmoke: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, eax
-	mov edx, dword [dword_54592C]
+	mov edx, dword [risingSmokeStep]
 	mov eax, dword [stepCounter]
 	sub eax, edx
 	cmp eax, 4
@@ -152249,7 +152441,7 @@ sub_475DA0: ;SUBROUTINE
 loc_475DB9:
 	push ebx
 	mov eax, dword [stepCounter]
-	mov dword [dword_54592C], eax
+	mov dword [risingSmokeStep], eax
 	call gameRandom
 	test al, 7
 	jz loc_475DE2
@@ -152269,9 +152461,10 @@ loc_475DE2:
 	pop edx
 	pop ecx
 	ret
-;sub_475DA0 endp
+;addRisingSmoke endp
 
-sub_475E00: ;SUBROUTINE
+;Adds a particle for a car (wheel, hit, scrape), unless the slot had one in the last 5 steps, 2 for types 7-9. eax = number of the car, edx = slot 0-3, ebx = place, ecx = type as in addParticle, stack = speed
+addCarParticle: ;SUBROUTINE
 	push esi
 	push edi
 	mov esi, eax
@@ -152288,7 +152481,7 @@ loc_475E16:
 	shl esi, 4
 	add edi, esi
 	mov esi, dword [stepCounter]
-	sub esi, dword dword_54572C[edi]
+	sub esi, dword carParticleSteps[edi]
 	cmp esi, 2
 	jg loc_475E57
 
@@ -152306,18 +152499,18 @@ loc_475E34:
 	shl esi, 4
 	add edi, esi
 	mov esi, dword [stepCounter]
-	sub esi, dword dword_54572C[edi]
+	sub esi, dword carParticleSteps[edi]
 	cmp esi, 5
 	jle loc_475E2F
 
 loc_475E57:
 	mov esi, dword [stepCounter]
-	mov dword dword_54572C[edi], esi
+	mov dword carParticleSteps[edi], esi
 	call addParticle
 	pop edi
 	pop esi
 	ret 4
-;sub_475E00 endp
+;addCarParticle endp
 
 ;eax = UDFF handle, edx = destination, ebx = size: reads the next bytes, ends the program when the file cannot be read
 readUdffBytes: ;SUBROUTINE
@@ -152326,7 +152519,7 @@ readUdffBytes: ;SUBROUTINE
 	cmp byte [eax], 0
 	jnz loc_475E8D
 	mov eax, [ebp+4]
-	call sub_487958
+	call readFromFile
 	test eax, eax
 	jz loc_475E86
 	pop ebp
@@ -152358,7 +152551,8 @@ loc_475E8D:
 	ret
 ;readUdffBytes endp
 
-sub_475EB0: ;SUBROUTINE
+;eax = UDFF handle: returns the next byte, ends the program when the file cannot be read
+readUdffByte: ;SUBROUTINE
 	push ebx
 	push edx
 	sub esp, 4
@@ -152381,11 +152575,11 @@ loc_475ED0:
 	mov ebx, 1
 	mov eax, [edx+4]
 	mov edx, esp
-	call sub_487958
+	call readFromFile
 	test eax, eax
 	jnz loc_475EC7
 	jmp ExitProcess0
-;sub_475EB0 endp
+;readUdffByte endp
 
 ;eax = handle: returns the next 32-bit number
 readUdffNumber: ;SUBROUTINE
@@ -152411,7 +152605,7 @@ loc_475F21:
 	mov ebx, 4
 	mov eax, [edx+4]
 	mov edx, esp
-	call sub_487958
+	call readFromFile
 	test eax, eax
 	jnz loc_475F18
 	jmp ExitProcess0
@@ -152546,7 +152740,7 @@ loc_476061:
 	mov byte [esi], 0
 	mov eax, edi
 	mov [esi+8], ebp
-	call sub_487668
+	call openFileForReading
 	cmp dword [esi+4], 0
 	jnz loc_476057
 	mov eax, esi
@@ -153538,7 +153732,7 @@ loc_476B27:
 	mov ebx, esi
 	mov eax, [esp+110h]
 	mov edx, ebp
-	call sub_487958
+	call readFromFile
 	mov eax, [esp+114h]
 	mov ebx, esi
 	mov edx, ebp
@@ -153934,7 +154128,7 @@ loc_476EE4:
 
 sub_476EF0: ;SUBROUTINE
 	push edx
-	mov edx, dword [dword_4D97AC]
+	mov edx, dword [carTextures]
 	test edx, edx
 	jnz loc_476EFD
 	pop edx
@@ -153945,7 +154139,7 @@ loc_476EFD:
 	mov eax, edx
 	xor ecx, ecx
 	call freeMemory
-	mov dword [dword_4D97AC], ecx
+	mov dword [carTextures], ecx
 	pop ecx
 	pop edx
 	ret
@@ -153955,8 +154149,8 @@ sub_476F10: ;SUBROUTINE
 	push ecx
 	push edx
 	xor edx, edx
-	mov ecx, dword [dword_4D97AC]
-	mov dword [dword_4D97B0], edx
+	mov ecx, dword [carTextures]
+	mov dword [carTextureCount], edx
 	test ecx, ecx
 	jz loc_476F27
 	pop edx
@@ -153974,7 +154168,7 @@ loc_476F27:
 	xor ebx, ebx
 	mov dword [abortSourceLine], esi
 	call sub_4844B0
-	mov dword [dword_4D97AC], eax
+	mov dword [carTextures], eax
 	pop ebx
 	pop esi
 	pop edx
@@ -153982,7 +154176,8 @@ loc_476F27:
 	ret
 ;sub_476F10 endp
 
-sub_476F60: ;SUBROUTINE
+;Loads the textures of all parts of a car and stores their numbers, counted from the car's first texture, in the polygons. eax = geometry, edx = car
+loadCarTextures: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -154002,14 +154197,14 @@ sub_476F60: ;SUBROUTINE
 	lea eax, 0[edx*4]
 	sub eax, edx
 	mov ebx, [esi+21Ch]
-	mov eax, dword dword_5119C8[eax*4]
+	mov eax, dword carPalettes[eax*4]
 	xor edx, edx
 	mov [esi+614h], eax
 	mov eax, esi
 	mov ebx, [ebx+0Ch]
 	xor ecx, ecx
-	call sub_4773F0
-	mov eax, dword [dword_4D97B0]
+	call makeCarPalette
+	mov eax, dword [carTextureCount]
 	mov edx, [esp+5Ch]
 	mov [esi+618h], eax
 	mov [esp+50h], ecx
@@ -154123,8 +154318,8 @@ loc_47709D:
 	mov ebx, [esi+614h]
 	mov eax, [esi+610h]
 	call loadTexture
-	imul ebx, dword [dword_4D97B0], 1Ch
-	mov eax, dword [dword_4D97AC]
+	imul ebx, dword [carTextureCount], 1Ch
+	mov eax, dword [carTextures]
 	mov edx, 4
 
 loc_47712D:
@@ -154134,7 +154329,7 @@ loc_47712D:
 loc_477131:
 	call sub_435104
 	mov edx, [esp+5Ch]
-	mov ax, word [dword_4D97B0]
+	mov ax, word [carTextureCount]
 	mov bx, [edx+84h]
 	mov edx, eax
 	mov eax, [esp+68h]
@@ -154153,11 +154348,11 @@ loc_477131:
 	add eax, ecx
 	inc edx
 	mov byte [eax+1], 0
-	mov eax, dword [dword_4D97B0]
+	mov eax, dword [carTextureCount]
 	mov [esp+48h], edx
 	inc eax
 	mov ecx, [esp+64h]
-	mov dword [dword_4D97B0], eax
+	mov dword [carTextureCount], eax
 	cmp edx, ecx
 	jl loc_47709D
 
@@ -154180,8 +154375,8 @@ loc_4771BB:
 	mov ebx, [esi+614h]
 	mov eax, [esi+610h]
 	call loadTexture
-	imul ebx, dword [dword_4D97B0], 1Ch
-	mov eax, dword [dword_4D97AC]
+	imul ebx, dword [carTextureCount], 1Ch
+	mov eax, dword [carTextures]
 	mov edx, 2
 	jmp loc_47712D
 
@@ -154195,15 +154390,16 @@ loc_4771E8:
 	mov edx, 1
 	mov eax, esp
 	call sub_435104
-	imul ebx, dword [dword_4D97B0], 1Ch
-	mov eax, dword [dword_4D97AC]
+	imul ebx, dword [carTextureCount], 1Ch
+	mov eax, dword [carTextures]
 	mov edx, 3
 	add ebx, eax
 	lea eax, [esp+1Ch]
 	jmp loc_477131
-;sub_476F60 endp
+;loadCarTextures endp
 
-sub_477230: ;SUBROUTINE
+;Makes the palette of a car for another colour and copies the texture records of its model for it, eax = car, edx = model, ebx = variant 0-2, ecx = number of the colour
+addCarColorVariant: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -154217,14 +154413,14 @@ sub_477230: ;SUBROUTINE
 	lea esi, 0[edx*4]
 	sub eax, ebx
 	mov ebx, [esp+20h]
-	mov eax, dword dword_5119C8[esi+eax*4]
+	mov eax, dword carPalettes[esi+eax*4]
 	mov [ebx+614h], eax
 	mov eax, [esp+20h]
 	mov ebx, ecx
-	call sub_4773F0
+	call makeCarPalette
 	mov edx, [esp+20h]
 	add esi, edx
-	mov eax, dword [dword_4D97B0]
+	mov eax, dword [carTextureCount]
 	mov [esi+61Ch], eax
 	xor ecx, ecx
 	mov [edx+618h], eax
@@ -154294,8 +154490,8 @@ loc_477325:
 	mov ebp, [esp+4]
 
 loc_47733A:
-	imul edx, dword [dword_4D97B0], 1Ch
-	mov eax, dword [dword_4D97AC]
+	imul edx, dword [carTextureCount], 1Ch
+	mov eax, dword [carTextures]
 	lea ebx, [eax+edx]
 	mov [esp+8], ebx
 	mov ebx, [edi+4]
@@ -154309,9 +154505,9 @@ loc_47733A:
 	imul ebx, 1Ch
 	add eax, ebx
 	mov ebx, [esp+8]
-	call sub_4352A0
+	call copyTextureRecord
 	mov edx, [esp+20h]
-	mov ax, word [dword_4D97B0]
+	mov ax, word [carTextureCount]
 	mov bx, [edx+618h]
 	mov edx, eax
 	mov eax, [edi+4]
@@ -154319,13 +154515,13 @@ loc_47733A:
 	mov eax, [eax+18h]
 	sub edx, ecx
 	mov [esi+eax+2], dx
-	mov edx, dword [dword_4D97B0]
+	mov edx, dword [carTextureCount]
 	mov eax, [edi+4]
 	mov ebx, [esp+1Ch]
 	inc edx
 	mov eax, [eax+18h]
 	inc ecx
-	mov dword [dword_4D97B0], edx
+	mov dword [carTextureCount], edx
 	mov byte [esi+eax+1], 0
 	cmp ecx, ebx
 	jl loc_47733A
@@ -154342,9 +154538,10 @@ loc_4773C5:
 loc_4773DC:
 	mov dword [esp+1Ch], 1
 	jmp loc_477325
-;sub_477230 endp
+;addCarColorVariant endp
 
-sub_4773F0: ;SUBROUTINE
+;Builds a palette of 256 ARGB colours for a car from the one in its texture file, with the green paint entries changed to another colour, eax = car, edx = variant 0-2, ebx = number of the colour
+makeCarPalette: ;SUBROUTINE
 	push ecx
 	push esi
 	push edi
@@ -154355,16 +154552,16 @@ sub_4773F0: ;SUBROUTINE
 	mov eax, [eax]
 	and eax, 0Fh
 	mov eax, dword dword_511B88[eax*4]
-	mov ecx, dword [dword_4D97B4]
+	mov ecx, dword [nextCarPalette]
 	mov [esi+610h], eax
 	cmp ecx, 40h
 	jl loc_477423
 	xor ebx, ebx
-	mov dword [dword_4D97B4], ebx
+	mov dword [nextCarPalette], ebx
 
 loc_477423:
-	mov ebp, dword [dword_4D97B4]
-	mov eax, dword [dword_4D97B4]
+	mov ebp, dword [nextCarPalette]
+	mov eax, dword [nextCarPalette]
 	mov ecx, [esi]
 	shl ebp, 0Ah
 	mov ebx, eax
@@ -154375,12 +154572,12 @@ loc_477423:
 	sub eax, ecx
 	shl edx, 2
 	mov dword [off_4DA200], ebp
-	mov dword dword_5119C8[edx+eax*4], ebx
+	mov dword carPalettes[edx+eax*4], ebx
 	mov edx, ebx
 	mov ecx, 100h
 	inc edx
 	mov eax, [esi+610h]
-	mov dword [dword_4D97B4], edx
+	mov dword [nextCarPalette], edx
 	mov edx, esp
 	mov ebx, esp
 	call sub_47F1C0
@@ -154506,7 +154703,7 @@ loc_4775B8:
 	pop esi
 	pop ecx
 	ret
-;sub_4773F0 endp
+;makeCarPalette endp
 
 sub_477620: ;SUBROUTINE
 	push edx
@@ -155535,7 +155732,8 @@ loc_478128:
 	ret
 ;sub_4780C0 endp
 
-sub_478140: ;SUBROUTINE
+;Returns the forward speed of a car without sign in miles per hour, from +2B8h, or from +3A0h when localRacer is not below playerCarCount, eax = car
+getCarSpeedMph: ;SUBROUTINE
 	push ecx
 	push edx
 	mov ecx, dword [playerCarCount]
@@ -155572,14 +155770,15 @@ loc_478185:
 	mov eax, edx
 	neg eax
 	jmp loc_478161
-;sub_478140 endp
+;getCarSpeedMph endp
 
-sub_478190: ;SUBROUTINE
+;Stops the spring effect of the force feedback when it is playing
+stopSpringForce: ;SUBROUTINE
 	push ebx
-	cmp word [word_4D991C], 0
+	cmp word [steeringSpringPlaying], 0
 	jnz loc_4781A6
 	xor ebx, ebx
-	mov word [word_4D991C], bx
+	mov word [steeringSpringPlaying], bx
 	pop ebx
 	ret
 
@@ -155588,21 +155787,22 @@ loc_4781A6:
 	sar eax, 10h
 	call sub_422980
 	xor ebx, ebx
-	mov word [word_4D991C], bx
+	mov word [steeringSpringPlaying], bx
 	pop ebx
 	ret
-;sub_478190 endp
+;stopSpringForce endp
 
-sub_4781C0: ;SUBROUTINE
+;Stops the vibration effect of the force feedback when it is playing and forgets its settings
+stopVibration: ;SUBROUTINE
 	push ecx
-	cmp dword [dword_4D9910], 0
+	cmp dword [vibrationPlaying], 0
 	jnz loc_4781E0
 
 loc_4781CA:
 	xor ecx, ecx
-	mov dword [dword_4D9914], ecx
-	mov dword [dword_4D9918], ecx
-	mov dword [dword_4D9910], ecx
+	mov dword [vibrationFrequency], ecx
+	mov dword [vibrationStrength], ecx
+	mov dword [vibrationPlaying], ecx
 	pop ecx
 	ret
 
@@ -155611,13 +155811,14 @@ loc_4781E0:
 	sar eax, 10h
 	call sub_422980
 	jmp loc_4781CA
-;sub_4781C0 endp
+;stopVibration endp
 
 ;Provides Force Feedback (Constant Force) when you crash on something
-sub_4781F0: ;SUBROUTINE
+;Plays one push in the force feedback, unless the time of the last one is not over, eax = address of the direction in degrees, edx = address of the length in ms, ebx = address of the strength (up to 10000), changes all three values
+playForceJolt: ;SUBROUTINE
 	push esi
-	mov esi, dword [dword_511E60]
-	cmp esi, dword [dword_4D9920]
+	mov esi, dword [forceFeedbackTicks]
+	cmp esi, dword [nextJoltTick]
 	jge loc_478201
 	pop esi
 	ret
@@ -155629,11 +155830,11 @@ loc_478201:
 	push 0
 	sar ecx, 3
 	push ebx
-	mov esi, dword [dword_511E60]
+	mov esi, dword [forceFeedbackTicks]
 	push 0
 	add esi, ecx
 	mov ebx, eax
-	mov dword [dword_4D9920], esi
+	mov dword [nextJoltTick], esi
 	mov esi, dword [dword_55797E]
 	mov ecx, edx
 	sar esi, 10h
@@ -155643,9 +155844,10 @@ loc_478201:
 	pop ecx
 	pop esi
 	ret
-;sub_4781F0 endp
+;playForceJolt endp
 
-sub_478240: ;SUBROUTINE
+;Creates the three effects of the force feedback (constant force, square wave, spring), result 1, or 0 when one fails
+createForceEffects: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -155731,9 +155933,10 @@ loc_478292:
 	pop ecx
 	pop ebx
 	ret
-;sub_478240 endp
+;createForceEffects endp
 
-sub_478340: ;SUBROUTINE
+;Turns the motors off and marks force feedback as not set up
+shutDownForceFeedback: ;SUBROUTINE
 	cmp dword [forceFeedbackReady], 0
 	jnz loc_47834A
 	ret
@@ -155746,9 +155949,10 @@ loc_47834A:
 	mov dword [forceFeedbackReady], ecx
 	pop ecx
 	ret
-;sub_478340 endp
+;shutDownForceFeedback endp
 
-sub_478360: ;SUBROUTINE
+;Runs 32 times per second for the car with force feedback: jolt when +14Ch goes back to 0 (it counts while the car is in the air or thrown by a hit), vibration of the ground, spring, eax = car
+updateForceFeedback: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -155757,9 +155961,9 @@ sub_478360: ;SUBROUTINE
 	push ebp
 	sub esp, 20h
 	mov ecx, eax
-	cmp dword [dword_4D98F0], 0
+	cmp dword [raceForceFeedbackOn], 0
 	jz loc_47845B
-	cmp eax, dword [dword_4D990C]
+	cmp eax, dword [forceFeedbackCar]
 	jnz loc_47845B
 	cmp dword [raceKind], 1
 	jle loc_47839A
@@ -155771,16 +155975,16 @@ loc_47839A:
 	jl loc_478471
 	xor eax, eax
 	mov dx, [ecx+14Ch]
-	mov dword [dword_4D9900], eax
+	mov dword [forceFeedbackBlocked], eax
 	test dx, dx
 	jnz loc_478487
-	cmp dword [dword_4D98FC], 0
+	cmp dword [landingJoltPending], 0
 	jz loc_478413
 	mov esi, 244h
 	mov ebx, 2710h
 	mov [esp+18h], esi
 	mov [esp], ebx
-	mov edi, dword [dword_511E60]
+	mov edi, dword [forceFeedbackTicks]
 	test di, 1
 	jz loc_47849E
 	mov dword [esp+1Ch], 14h
@@ -155789,36 +155993,36 @@ loc_4783F1:
 	mov ebx, esp
 	lea edx, [esp+18h]
 	lea eax, [esp+1Ch]
-	call sub_4781F0
+	call playForceJolt
 	mov edx, 2
 	xor ebx, ebx
-	mov dword [dword_4D9930], edx
-	mov dword [dword_4D98FC], ebx
+	mov dword [springUpdateDelay], edx
+	mov dword [landingJoltPending], ebx
 
 loc_478413:
-	mov esi, dword [dword_4D9908]
+	mov esi, dword [gearVibrationSteps]
 	test esi, esi
 	jz loc_47842F
 	lea edi, [esi-1]
-	mov dword [dword_4D9908], edi
+	mov dword [gearVibrationSteps], edi
 	test edi, edi
 	jnz loc_47842F
-	call sub_4781C0
+	call stopVibration
 
 loc_47842F:
-	cmp dword [dword_4D98FC], 0
+	cmp dword [landingJoltPending], 0
 	jnz loc_478448
-	cmp dword [dword_4D9900], 0
+	cmp dword [forceFeedbackBlocked], 0
 	jnz loc_478448
 	mov eax, ecx
-	call sub_47855C
+	call updateGroundVibration
 
 loc_478448:
-	mov ebx, dword [dword_4D9930]
+	mov ebx, dword [springUpdateDelay]
 	test ebx, ebx
 	jle loc_4784AB
 	lea esi, [ebx-1]
-	mov dword [dword_4D9930], esi
+	mov dword [springUpdateDelay], esi
 
 loc_47845B:
 	add esp, 20h
@@ -155831,21 +156035,21 @@ loc_47845B:
 	ret
 
 loc_478465:
-	call sub_4781C0
-	call sub_478190
+	call stopVibration
+	call stopSpringForce
 	jmp loc_47845B
 
 loc_478471:
-	call sub_4781C0
-	call sub_478190
-	mov dword [dword_4D9900], 1
+	call stopVibration
+	call stopSpringForce
+	mov dword [forceFeedbackBlocked], 1
 	jmp loc_47845B
 
 loc_478487:
-	call sub_4781C0
+	call stopVibration
 	mov ebp, 1
-	call sub_478190
-	mov dword [dword_4D98FC], ebp
+	call stopSpringForce
+	mov dword [landingJoltPending], ebp
 	jmp loc_47845B
 
 loc_47849E:
@@ -155855,8 +156059,8 @@ loc_47849E:
 loc_4784AB:
 	mov eax, ecx
 	mov edi, 5
-	call sub_47895C
-	mov dword [dword_4D9930], edi
+	call updateSpringForce
+	mov dword [springUpdateDelay], edi
 	add esp, 20h
 	pop ebp
 	pop edi
@@ -155865,14 +156069,15 @@ loc_4784AB:
 	pop ecx
 	pop ebx
 	ret
-;sub_478360 endp
+;updateForceFeedback endp
 
-sub_4784D0: ;SUBROUTINE
-	cmp dword [dword_4D98F0], 0
+;Returns 1 when force feedback may play now for this car: it is the one with force feedback, +15Ch is not below 0 and no replay runs at another speed than normal, eax = car. Stops vibration and spring in such a replay
+canPlayForceEffects: ;SUBROUTINE
+	cmp dword [raceForceFeedbackOn], 0
 	jz loc_47850C
-	cmp eax, dword [dword_4D990C]
+	cmp eax, dword [forceFeedbackCar]
 	jnz loc_47850C
-	cmp dword [dword_4D9900], 0
+	cmp dword [forceFeedbackBlocked], 0
 	jnz loc_47850C
 	cmp dword [raceKind], 1
 	jle loc_4784FC
@@ -155884,13 +156089,13 @@ loc_4784FC:
 	ret
 
 loc_478502:
-	call sub_4781C0
-	call sub_478190
+	call stopVibration
+	call stopSpringForce
 
 loc_47850C:
 	xor eax, eax
 	ret
-;sub_4784D0 endp
+;canPlayForceEffects endp
 
 off_478520: dd loc_47859D
 	dd loc_4787A0 ; jump table for switch statement
@@ -155908,7 +156113,8 @@ off_478520: dd loc_47859D
 	dd loc_47859D
 	dd loc_47859D
 
-sub_47855C: ;SUBROUTINE
+;Sets or stops the vibration according to the surface below the car (+184h) and its speed, eax = car
+updateGroundVibration: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -155919,7 +156125,7 @@ sub_47855C: ;SUBROUTINE
 	sub esp, 20h
 	and esp, 0FFFFFFF8h
 	mov edx, eax
-	call sub_478140
+	call getCarSpeedMph
 	cmp eax, 2
 	jl loc_4785B7
 	cmp eax, 5
@@ -155929,18 +156135,18 @@ sub_47855C: ;SUBROUTINE
 
 loc_478585:
 	mov eax, [edx+184h]
-	mov dword [dword_4D98F4], eax
+	mov dword [forceFeedbackSurface], eax
 	dec eax
 	cmp eax, 0Eh ; switch 15 cases
 	ja loc_47859D ; jumptable 00478596 default case
 	jmp off_478520[eax*4] ; switch jump
 
 loc_47859D:
-	call sub_4781C0 ; jumptable 00478596 default case
+	call stopVibration ; jumptable 00478596 default case
 
 loc_4785A2:
-	mov dword [dword_4D9918], esi ; jumptable 00478596 case 5
-	mov dword [dword_4D9914], edi
+	mov dword [vibrationStrength], esi ; jumptable 00478596 case 5
+	mov dword [vibrationFrequency], edi
 
 loc_4785AE:
 	mov esp, ebp
@@ -155953,7 +156159,7 @@ loc_4785AE:
 	ret
 
 loc_4785B7:
-	call sub_4781C0
+	call stopVibration
 	jmp loc_4785AE
 
 loc_4785BE:
@@ -156039,14 +156245,14 @@ loc_478694:
 	jmp loc_478585
 
 loc_4786A3:
-	mov ecx, dword [dword_4D9910] ; jumptable 00478596 case 2
+	mov ecx, dword [vibrationPlaying] ; jumptable 00478596 case 2
 	sub edi, 2
 	sub esi, 3E8h
 	test ecx, ecx
 	jz loc_4786CA
-	cmp edi, dword [dword_4D9914]
+	cmp edi, dword [vibrationFrequency]
 	jnz loc_4786CA
-	cmp esi, dword [dword_4D9918]
+	cmp esi, dword [vibrationStrength]
 	jz loc_4785A2 ; jumptable 00478596 case 5
 
 loc_4786CA:
@@ -156072,18 +156278,18 @@ loc_4786CA:
 	call __CHP
 	fistp dword [esp+1Ch]
 	call sub_4225C0
-	mov dword [dword_4D9910], 1
+	mov dword [vibrationPlaying], 1
 	jmp loc_4785A2 ; jumptable 00478596 case 5
 
 loc_478724:
-	mov eax, dword [dword_4D9910] ; jumptable 00478596 cases 4,12
+	mov eax, dword [vibrationPlaying] ; jumptable 00478596 cases 4,12
 	dec edi
 	sub esi, 5DCh
 	test eax, eax
 	jz loc_478748
-	cmp edi, dword [dword_4D9914]
+	cmp edi, dword [vibrationFrequency]
 	jnz loc_478748
-	cmp esi, dword [dword_4D9918]
+	cmp esi, dword [vibrationStrength]
 	jz loc_4785A2 ; jumptable 00478596 case 5
 
 loc_478748:
@@ -156108,18 +156314,18 @@ loc_478748:
 	call __CHP
 	fistp dword [esp+1Ch]
 	call sub_4225C0
-	mov dword [dword_4D9910], 1
+	mov dword [vibrationPlaying], 1
 	jmp loc_4785A2 ; jumptable 00478596 case 5
 
 loc_4787A0:
-	mov edx, dword [dword_4D9910] ; jumptable 00478596 case 1
+	mov edx, dword [vibrationPlaying] ; jumptable 00478596 case 1
 	inc edi
 	sub esi, 1F4h
 	test edx, edx
 	jz loc_4787C5
-	cmp edi, dword [dword_4D9914]
+	cmp edi, dword [vibrationFrequency]
 	jnz loc_4787C5
-	cmp esi, dword [dword_4D9918]
+	cmp esi, dword [vibrationStrength]
 	jz loc_4785A2 ; jumptable 00478596 case 5
 
 loc_4787C5:
@@ -156145,18 +156351,18 @@ loc_4787C5:
 	call __CHP
 	fistp dword [esp+1Ch]
 	call sub_4225C0
-	mov dword [dword_4D9910], 1
+	mov dword [vibrationPlaying], 1
 	jmp loc_4785A2 ; jumptable 00478596 case 5
 
 loc_478820:
-	mov ebx, dword [dword_4D9910] ; jumptable 00478596 cases 3,10
+	mov ebx, dword [vibrationPlaying] ; jumptable 00478596 cases 3,10
 	inc edi
 	add esi, 3E8h
 	test ebx, ebx
 	jz loc_478845
-	cmp edi, dword [dword_4D9914]
+	cmp edi, dword [vibrationFrequency]
 	jnz loc_478845
-	cmp esi, dword [dword_4D9918]
+	cmp esi, dword [vibrationStrength]
 	jz loc_4785A2 ; jumptable 00478596 case 5
 
 loc_478845:
@@ -156181,18 +156387,18 @@ loc_478845:
 	call __CHP
 	fistp dword [esp+1Ch]
 	call sub_4225C0
-	mov dword [dword_4D9910], 1
+	mov dword [vibrationPlaying], 1
 	jmp loc_4785A2 ; jumptable 00478596 case 5
 
 loc_47889D:
-	mov edx, dword [dword_4D9910] ; jumptable 00478596 cases 6,11
+	mov edx, dword [vibrationPlaying] ; jumptable 00478596 cases 6,11
 	sub edi, 5
 	add esi, 7D0h
 	test edx, edx
 	jz loc_4788C4
-	cmp edi, dword [dword_4D9914]
+	cmp edi, dword [vibrationFrequency]
 	jnz loc_4788C4
-	cmp esi, dword [dword_4D9918]
+	cmp esi, dword [vibrationStrength]
 	jz loc_4785A2 ; jumptable 00478596 case 5
 
 loc_4788C4:
@@ -156218,9 +156424,9 @@ loc_4788C4:
 	call __CHP
 	fistp dword [esp+1Ch]
 	call sub_4225C0
-	mov dword [dword_4D9910], 1
+	mov dword [vibrationPlaying], 1
 	jmp loc_4785A2 ; jumptable 00478596 case 5
-;sub_47855C endp
+;updateGroundVibration endp
 
 off_478920: dd loc_478A3F
 	dd loc_478A3F ; jump table for switch statement
@@ -156238,7 +156444,8 @@ off_478920: dd loc_478A3F
 	dd loc_478A3F
 	dd loc_478AF8
 
-sub_47895C: ;SUBROUTINE
+;Sets the spring effect on both axes: centre left-right from the roll of the car body (+668h) with a strength from speed and surface, centre and strength forward-back from its pitch (+664h), eax = car
+updateSpringForce: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -156247,13 +156454,13 @@ sub_47895C: ;SUBROUTINE
 	push ebp
 	sub esp, 30h
 	mov edx, eax
-	call sub_478140
+	call getCarSpeedMph
 	and al, 0F8h
 	mov ebp, eax
 	mov eax, [edx+664h]
 	and al, 0F8h
 	shl eax, 7
-	mov ecx, dword [dword_4D992C]
+	mov ecx, dword [springForwardOffset]
 	neg eax
 	add eax, ecx
 	sar eax, 1
@@ -156274,7 +156481,7 @@ loc_4789A1:
 	xor ebx, eax
 
 loc_4789A9:
-	mov dword [dword_4D992C], ebx
+	mov dword [springForwardOffset], ebx
 	test ebx, ebx
 	jl loc_478AC4
 	mov edi, ebx
@@ -156282,7 +156489,7 @@ loc_4789A9:
 loc_4789B9:
 	mov eax, [edx+668h]
 	sar eax, 1
-	mov esi, dword [dword_4D9928]
+	mov esi, dword [springSideOffset]
 	neg eax
 	add eax, esi
 	sar eax, 1
@@ -156302,14 +156509,14 @@ loc_4789E1:
 	xor esi, eax
 
 loc_4789E9:
-	mov cl, byte [dword_4D9904]
+	mov cl, byte [steeringSpringShift]
 	sar ebp, cl
 	and ebp, 0FFFFFFF8h
 	mov ecx, ebp
 	shr ecx, 2
 	add ecx, esi
 	shr ecx, 1
-	mov dword [dword_4D9928], esi
+	mov dword [springSideOffset], esi
 	cmp ecx, 64h
 	jle loc_478A0D
 	mov ecx, 64h
@@ -156327,7 +156534,7 @@ loc_478A20:
 	mov edx, eax
 
 loc_478A2A:
-	mov ecx, dword [dword_4D98F4]
+	mov ecx, dword [forceFeedbackSurface]
 	dec ecx
 	mov eax, edx
 	cmp ecx, 0Eh ; switch 15 cases
@@ -156371,7 +156578,7 @@ loc_478A3F:
 	sar eax, 10h
 	mov [esp+10h], esi
 	call sub_4225C0
-	mov word [word_4D991C], 1
+	mov word [steeringSpringPlaying], 1
 	add esp, 30h
 	pop ebp
 	pop edi
@@ -156417,9 +156624,10 @@ loc_478B06:
 	xor eax, eax
 	neg eax
 	jmp loc_478A3F ; jumptable 00478A38 default case
-;sub_47895C endp
+;updateSpringForce endp
 
-sub_478B10: ;SUBROUTINE
+;Plays a jolt when the car changes into a forward gear, stronger with more engine speed, or a short vibration when reverse is chosen while moving forward faster than 1 m/s, eax = car
+playGearShiftForce: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -156428,17 +156636,17 @@ sub_478B10: ;SUBROUTINE
 	push ebp
 	sub esp, 20h
 	mov edx, eax
-	mov bl, byte [byte_4D9924]
-	call sub_4784D0
+	mov bl, byte [forceFeedbackGear]
+	call canPlayForceEffects
 	test eax, eax
 	jz loc_478B60
-	cmp byte [byte_4D9924], 64h
+	cmp byte [forceFeedbackGear], 64h
 	jz loc_478B6A
 	mov ecx, [edx+2B8h]
 	cmp ecx, 1999h
 	jl loc_478B60
 	mov al, [edx+2DAh]
-	mov byte [byte_4D9924], al
+	mov byte [forceFeedbackGear], al
 	cmp al, 2
 	jnb loc_478BD0
 	cmp al, 1
@@ -156458,7 +156666,7 @@ loc_478B60:
 
 loc_478B6A:
 	mov al, [edx+2DAh]
-	mov byte [byte_4D9924], al
+	mov byte [forceFeedbackGear], al
 	jmp loc_478B60
 
 loc_478B77:
@@ -156468,7 +156676,7 @@ loc_478B77:
 	mov edx, 1
 	xor edi, edi
 	xor ecx, ecx
-	mov dword [dword_4D9908], ebx
+	mov dword [gearVibrationSteps], ebx
 	push edi
 	mov [esp+4], esi
 	mov [esp+10h], eax
@@ -156482,7 +156690,7 @@ loc_478B77:
 	sar eax, 10h
 	mov [esp+18h], edi
 	call sub_4225C0
-	mov dword [dword_4D9910], 1
+	mov dword [vibrationPlaying], 1
 	add esp, 20h
 	pop ebp
 	pop edi
@@ -156510,7 +156718,7 @@ loc_478BFB:
 	mov ebx, esp
 	lea edx, [esp+1Ch]
 	lea eax, [esp+18h]
-	call sub_4781F0
+	call playForceJolt
 	add esp, 20h
 	pop ebp
 	pop edi
@@ -156548,11 +156756,11 @@ loc_478C54:
 	mov [esp+1Ch], ecx
 	mov [esp], edx
 	jmp loc_478BFB
-;sub_478B10 endp
+;playGearShiftForce endp
 
 sub_478C70: ;SUBROUTINE
 	sub esp, 20h
-	call sub_4784D0
+	call canPlayForceEffects
 	test eax, eax
 	jnz loc_478C80
 	add esp, 20h
@@ -156571,7 +156779,7 @@ loc_478C80:
 	lea ebx, [esp+0Ch]
 	lea edx, [esp+24h]
 	mov [esp+24h], ecx
-	call sub_4781F0
+	call playForceJolt
 	pop ebx
 	pop ecx
 	pop edx
@@ -156579,7 +156787,8 @@ loc_478C80:
 	ret
 ;sub_478C70 endp
 
-sub_478CC0: ;SUBROUTINE
+;Plays the jolt of a hit against the side of the track, eax = car, edx = side (below 0, above 0, 0 = not known, then from the front) seen along the track, turned round when the car faces backwards
+playTrackSideHitForce: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -156587,7 +156796,7 @@ sub_478CC0: ;SUBROUTINE
 	sub esp, 20h
 	mov ecx, eax
 	mov ebx, edx
-	call sub_4784D0
+	call canPlayForceEffects
 	test eax, eax
 	jnz loc_478CDC
 
@@ -156647,7 +156856,7 @@ loc_478D63:
 
 loc_478D6F:
 	mov eax, ecx
-	call sub_478140
+	call getCarSpeedMph
 	cmp eax, 28h
 	jle loc_478DCF
 	mov ebx, 0C8h
@@ -156659,7 +156868,7 @@ loc_478D8C:
 	mov ebx, esp
 	lea edx, [esp+18h]
 	lea eax, [esp+1Ch]
-	call sub_4781F0
+	call playForceJolt
 	add esp, 20h
 	pop ebp
 	pop esi
@@ -156680,7 +156889,7 @@ loc_478DAB:
 
 loc_478DB7:
 	mov eax, ecx
-	call sub_478140
+	call getCarSpeedMph
 	cmp eax, 5
 	jle loc_478CD4
 	xor edx, edx
@@ -156689,7 +156898,7 @@ loc_478DB7:
 
 loc_478DCF:
 	mov eax, ecx
-	call sub_478140
+	call getCarSpeedMph
 	cmp eax, 14h
 	jle loc_478DEE
 	mov edx, 12Ch
@@ -156706,9 +156915,10 @@ loc_478DEE:
 	mov [esp+4], edi
 	pop edi
 	jmp loc_478D8C
-;sub_478CC0 endp
+;playTrackSideHitForce endp
 
-sub_478E10: ;SUBROUTINE
+;Plays the jolt of two cars that touch, direction from the point of contact (+170h), strength from the last argument on the stack, eax and edx = cars
+playCarHitForce: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -156722,7 +156932,7 @@ sub_478E10: ;SUBROUTINE
 	mov edx, eax
 
 loc_478E31:
-	call sub_4784D0
+	call canPlayForceEffects
 	test eax, eax
 	jz loc_478EF3
 
@@ -156738,8 +156948,8 @@ loc_478E55:
 	mov [esp+1Ch], eax
 
 loc_478E5D:
-	mov ebx, dword [dword_4D98F8]
-	mov esi, dword [dword_4D98F8]
+	mov ebx, dword [contactCenterWidth]
+	mov esi, dword [contactCenterWidth]
 	mov eax, [edx+9Ch]
 	mov ebp, [edx+9Ch]
 	mov edi, eax
@@ -156777,7 +156987,7 @@ loc_478ECC:
 	lea ebx, [esp+4]
 	lea edx, [esp+1Ch]
 	lea eax, [esp+20h]
-	call sub_4781F0
+	call playForceJolt
 	pop edi
 
 loc_478EE2:
@@ -156794,7 +157004,7 @@ loc_478EEC:
 
 loc_478EF3:
 	mov eax, ecx
-	call sub_4784D0
+	call canPlayForceEffects
 	test eax, eax
 	jz loc_478EE2
 	jmp loc_478E3E
@@ -156870,16 +157080,17 @@ loc_478FB2:
 loc_478FC0:
 	mov eax, 0E1h
 	jmp loc_478ECC
-;sub_478E10 endp
+;playCarHitForce endp
 
-sub_478FD0: ;SUBROUTINE
+;Plays the jolt of a car that hits an object beside the road, eax = car, edx = result of hitChunkObject (0, already knocked over: weaker), ebx = x distance in the world from the car to the object, its sign gives the direction
+playObjectHitForce: ;SUBROUTINE
 	push esi
 	push edi
 	sub esp, 20h
 	mov esi, eax
 	mov edi, edx
 	mov edx, ebx
-	call sub_4784D0
+	call canPlayForceEffects
 	test eax, eax
 	jnz loc_478FEA
 
@@ -156891,7 +157102,7 @@ loc_478FE4:
 
 loc_478FEA:
 	mov eax, esi
-	call sub_478140
+	call getCarSpeedMph
 	mov ebx, eax
 	test eax, eax
 	jz loc_478FE4
@@ -156932,7 +157143,7 @@ loc_47905A:
 	mov ebx, esp
 	lea edx, [esp+18h]
 	lea eax, [esp+1Ch]
-	call sub_4781F0
+	call playForceJolt
 	add esp, 20h
 	pop edi
 	pop esi
@@ -156941,23 +157152,24 @@ loc_47905A:
 loc_47906F:
 	mov dword [esp+1Ch], 14Ah
 	jmp loc_47903B
-;sub_478FD0 endp
+;playObjectHitForce endp
 
-sub_479080: ;SUBROUTINE
+;Stops vibration and spring and lets the next jolt start at once
+resetForceEffects: ;SUBROUTINE
 	cmp dword [forceFeedbackReady], 0
 	jnz loc_47908A
 	ret
 
 loc_47908A:
 	push ecx
-	call sub_4781C0
+	call stopVibration
 	xor ecx, ecx
-	call sub_478190
+	call stopSpringForce
 	mov dword [dword_5579E4], ecx
-	mov dword [dword_4D9920], ecx
+	mov dword [nextJoltTick], ecx
 	pop ecx
 	ret
-;sub_479080 endp
+;resetForceEffects endp
 
 off_4790B0: dd loc_47914A
 	dd loc_47914A ; jump table for switch statement
@@ -156972,10 +157184,11 @@ off_4790B0: dd loc_47914A
 	dd loc_47914A
 	dd loc_479190
 
-sub_4790E0: ;SUBROUTINE
+;Prepares the force feedback for a race: finds the car and adds updateForceFeedback to the 32 Hz schedule, does nothing without a control on a joystick or with the strength setting at 0
+startForceFeedback: ;SUBROUTINE
 	push ebx
 	push ebp
-	call sub_4791B4
+	call getForceFeedbackPlayer
 	mov ebx, dword playerCars[eax*4]
 	call sub_4780C0
 	test eax, eax
@@ -156992,11 +157205,11 @@ sub_4790E0: ;SUBROUTINE
 	shl edx, 2
 	sbb eax, edx
 	sar eax, 2
-	mov dword [dword_4D98F8], eax
+	mov dword [contactCenterWidth], eax
 	mov eax, [ebx+21Ch]
 	mov ecx, 1
 	mov eax, [eax]
-	mov dword [dword_4D98F0], ecx
+	mov dword [raceForceFeedbackOn], ecx
 	cmp eax, 0Bh ; switch 12 cases
 	ja loc_479190 ; jumptable 00479143 default case
 	jmp off_4790B0[eax*4] ; switch jump
@@ -157004,19 +157217,19 @@ sub_4790E0: ;SUBROUTINE
 loc_47914A:
 	push edi ; jumptable 00479143 cases 0,1,6,7,10
 	xor edi, edi
-	mov dword [dword_4D9904], edi
+	mov dword [steeringSpringShift], edi
 	pop edi
 
 loc_479154:
-	call sub_4791B4
+	call getForceFeedbackPlayer
 	mov ecx, 0Ah
 	mov eax, dword playerCars[eax*4]
-	mov edx, sub_478360
-	mov dword [dword_4D990C], eax
+	mov edx, updateForceFeedback
+	mov dword [forceFeedbackCar], eax
 	mov ebx, eax
 	mov eax, dword [schedule32Hz]
 	call addToSchedule
-	call sub_479080
+	call resetForceEffects
 	pop ecx
 	pop edx
 	pop ebp
@@ -157025,15 +157238,15 @@ loc_479154:
 
 loc_479185:
 	xor ebp, ebp
-	mov dword [dword_4D98F0], ebp
+	mov dword [raceForceFeedbackOn], ebp
 	pop ebp
 	pop ebx
 	ret
 
 loc_479190:
-	mov dword [dword_4D9904], 1 ; jumptable 00479143 default case
+	mov dword [steeringSpringShift], 1 ; jumptable 00479143 default case
 	jmp loc_479154
-;sub_4790E0 endp
+;startForceFeedback endp
 
 off_4791A0: dd loc_4791CA
 	dd loc_4791D6 ; jump table for switch statement
@@ -157041,7 +157254,8 @@ off_4791A0: dd loc_4791CA
 	dd loc_4791CA
 	dd loc_4791CA
 
-sub_4791B4: ;SUBROUTINE
+;Returns the index in playerCars of the player who gets the force feedback: localRacer, in split screen found from the control bindings
+getForceFeedbackPlayer: ;SUBROUTINE
 	push ebx
 	push ecx
 	push edx
@@ -157096,7 +157310,7 @@ loc_47920F:
 	cmp eax, 14h
 	jge loc_4791D0 ; jumptable 004791C3 default case
 	jmp loc_4791DA
-;sub_4791B4 endp
+;getForceFeedbackPlayer endp
 
 ;Turns the force feedback motors of all controllers off
 disableForceFeedback: ;SUBROUTINE
@@ -157127,7 +157341,7 @@ stopForceFeedback: ;SUBROUTINE
 	ret
 
 loc_47926A:
-	call sub_479080
+	call resetForceEffects
 	mov eax, 10h
 	call sub_422F60
 	jmp disableForceFeedback
@@ -157196,7 +157410,7 @@ sub_479310: ;SUBROUTINE
 	mov edx, eax
 	mov eax, 10h
 	call sub_422D60
-	cmp word [word_4D991E], 0
+	cmp word [microsoftController], 0
 	jz loc_479329
 	pop edx
 	ret
@@ -157225,7 +157439,7 @@ sub_479340: ;SUBROUTINE
 	mov [esp+4], ebx
 	mov [esp+8], ebx
 	mov [esp+0Ch], edi
-	mov dx, word [word_4D991E]
+	mov dx, word [microsoftController]
 	mov [esp+1Ch], ah
 	test dx, dx
 	jz loc_4793AB
@@ -157256,7 +157470,8 @@ loc_4793AB:
 	jmp loc_47937F
 ;sub_479340 endp
 
-sub_4793B0: ;SUBROUTINE
+;Starts force feedback, creates its effects and sets its strength, result 2 when it is ready, 0 when there is none
+setUpForceFeedback: ;SUBROUTINE
 	push edx
 	mov eax, dword [tickCount]
 	mov edx, dword [forceFeedbackReady]
@@ -157272,7 +157487,7 @@ loc_4793C7:
 	mov dword [forceFeedbackReady], eax
 	test eax, eax
 	jz loc_47942A
-	call sub_478240
+	call createForceEffects
 	test eax, eax
 	jz loc_479433
 	push ebx
@@ -157291,7 +157506,7 @@ loc_4793C7:
 	call strstr_
 	test eax, eax
 	jz loc_479422
-	mov word [word_4D991E], 1
+	mov word [microsoftController], 1
 
 loc_479422:
 	mov eax, 2
@@ -157311,7 +157526,7 @@ loc_479433:
 	xor eax, eax
 	pop edx
 	ret
-;sub_4793B0 endp
+;setUpForceFeedback endp
 
 startLightColors: dd 0FFA42626h, 0FFE30000h, 0FFFFFF30h, 0FF00F70Dh ;Four ARGB colours, one is chosen by the state of the start light
 dword_479460: dd 3F1F0000h
@@ -158367,7 +158582,7 @@ loc_47A136:
 	mov eax, ebx
 	sar edx, 5
 	sar eax, 5
-	call sub_49D7E0
+	call getAngleOfVector
 	mov ebx, [ebp+288h]
 	mov edx, eax
 	cmp ebx, 94h
@@ -161549,7 +161764,7 @@ loc_47C446:
 	mov eax, dword [dword_55E3C0]
 	mov edx, esi
 	add ecx, 4
-	call sub_49D76C
+	call getArchiveFileByNumber
 	inc esi
 	mov dword dword_55E304[ecx], eax
 	cmp esi, 2Dh
@@ -161688,7 +161903,7 @@ loc_47C622:
 	push eax
 	xor ebx, ebx
 	mov eax, dword [dword_4D9940]
-	call sub_49D3CC
+	call findArchiveEntry
 	test eax, eax
 	jz loc_47C442
 	mov edx, aCNfs2seGamePcH ; "c:\\nfs2se\\game\\pc\\hud.c"
@@ -161735,7 +161950,7 @@ loc_47C6D9:
 	mov eax, dword [dword_55E3C0]
 	mov edx, ecx
 	add ebx, 4
-	call sub_49D76C
+	call getArchiveFileByNumber
 	inc ecx
 	mov dword dword_55E304[ebx], eax
 	cmp ecx, 1Eh
@@ -161758,7 +161973,7 @@ loc_47C719:
 	mov eax, dword [dword_55E3C4]
 	mov edx, esi
 	add ecx, 4
-	call sub_49D76C
+	call getArchiveFileByNumber
 	inc esi
 	mov dword dword_55E3C4[ecx], eax
 	cmp esi, 19h
@@ -161777,7 +161992,7 @@ loc_47C743:
 	push eax
 	mov eax, edx
 	lea edx, [esp+10h]
-	call sub_49D3CC
+	call findArchiveEntry
 	test eax, eax
 	jz loc_47C6D5
 	mov ecx, aCNfs2seGamePcH ; "c:\\nfs2se\\game\\pc\\hud.c"
@@ -161806,7 +162021,7 @@ loc_47C7BB:
 	push eax
 	xor ebx, ebx
 	mov eax, edi
-	call sub_49D3CC
+	call findArchiveEntry
 	test eax, eax
 	jz loc_47C82F
 	mov ecx, aCNfs2seGamePcH ; "c:\\nfs2se\\game\\pc\\hud.c"
@@ -161841,7 +162056,7 @@ loc_47C82F:
 	push eax
 	mov eax, dword [dword_4D9940]
 	mov ebp, aCNfs2seGamePcH ; "c:\\nfs2se\\game\\pc\\hud.c"
-	call sub_49D3CC
+	call findArchiveEntry
 	mov eax, 32Fh
 	mov edx, [esp+110h]
 	xor ebx, ebx
@@ -161883,7 +162098,7 @@ loc_47C8E2:
 	mov eax, dword [dword_55E3C0]
 	mov edx, ecx
 	add ebx, 4
-	call sub_49D76C
+	call getArchiveFileByNumber
 	inc ecx
 	mov dword dword_55E304[ebx], eax
 	cmp ecx, 1Eh
@@ -161904,7 +162119,7 @@ loc_47C911:
 	push eax
 	mov eax, ebx
 	xor ebx, ebx
-	call sub_49D3CC
+	call findArchiveEntry
 	test eax, eax
 	jz loc_47C8DE
 	mov esi, aCNfs2seGamePcH ; "c:\\nfs2se\\game\\pc\\hud.c"
@@ -162145,7 +162360,7 @@ loc_47CC2E:
 	mov [esp+10h], edx
 	mov edx, eax
 	mov eax, [esp+10h]
-	call sub_49D3CC
+	call findArchiveEntry
 	test eax, eax
 	jz loc_47CC03
 	mov ecx, aCNfs2seGamePcH ; "c:\\nfs2se\\game\\pc\\hud.c"
@@ -162952,7 +163167,7 @@ loc_47D6AD:
 	jge loc_47D6DE
 	xor edx, edx
 	mov dl, byte [unlockedCars]
-	mov ecx, dword [dword_512270]
+	mov ecx, dword [carSetups]
 	add edx, 0Ch
 	cmp edx, ecx
 	jle loc_47D668
@@ -162966,7 +163181,7 @@ loc_47D6DE:
 	jge loc_47D70B
 	xor edx, edx
 	mov dl, byte [unlockedCars]
-	mov ecx, dword [dword_512270]
+	mov ecx, dword [carSetups]
 	add edx, 0Ch
 	cmp edx, ecx
 	jle loc_47D668
@@ -163288,7 +163503,7 @@ loc_47DB2F:
 	jnz loc_47DB67
 	xor eax, eax
 	mov al, byte [unlockedCars]
-	mov edx, dword [dword_512270]
+	mov edx, dword [carSetups]
 	add eax, 0Ch
 	cmp eax, edx
 	jle loc_47D943
@@ -163302,7 +163517,7 @@ loc_47DB67:
 	jge loc_47D668
 	xor eax, eax
 	mov al, byte [unlockedCars]
-	mov esi, dword [dword_512270]
+	mov esi, dword [carSetups]
 	add eax, 0Ch
 	cmp eax, esi
 	jle loc_47D943
@@ -166008,7 +166223,7 @@ sub_47F8D0: ;SUBROUTINE
 	sub eax, edx
 	mov edx, eax
 	mov eax, ecx
-	call sub_49D7E0
+	call getAngleOfVector
 	mov [esp+4], eax
 	lea ecx, [eax+100h]
 	shl ch, 7
@@ -166192,7 +166407,7 @@ sub_47FAE0: ;SUBROUTINE
 	mov ecx, dword_5451E0
 	mov ebx, 800h
 	mov edx, 801h
-	call sub_45A560
+	call openFileHandle
 	test eax, eax
 	jnz loc_47FB20
 	mov edx, aCNfs2seGameP_0 ; "c:\\nfs2se\\game\\pc\\stmrdpc.c"
@@ -166462,7 +166677,7 @@ loc_47FE6A:
 loc_47FE8A:
 	imul ecx, [esp+14h], 1Ch
 	mov [eax+0Ah], dx
-	mov edx, dword [dword_4D97AC]
+	mov edx, dword [carTextures]
 	add edx, ecx
 	cmp dword [edx], 0
 	jz loc_480082
@@ -166820,7 +167035,7 @@ loc_48025D:
 
 loc_480274:
 	lea eax, [esp+0Ch]
-	call sub_45E810
+	call normalizeVectorOfAnySize
 	lea eax, [esp+0Ch]
 	call sub_45E990
 	jmp loc_4801DC
@@ -173473,7 +173688,7 @@ loc_485D74:
 	mov eax, [esp+100h]
 	mov ebx, [ebx+10h]
 	mov edx, [edx+8]
-	call sub_487958
+	call readFromFile
 	test eax, eax
 	jnz loc_485DD4
 	mov eax, [esp+104h]
@@ -173593,7 +173808,7 @@ loc_485F33:
 	mov ebx, [ebp+10h]
 	mov edx, [ebp+8]
 	mov eax, [eax+8]
-	call sub_487958
+	call readFromFile
 	test eax, eax
 	jnz loc_485F93
 	mov [ebp+20h], eax
@@ -175282,7 +175497,7 @@ loc_486FB5:
 	push ebx
 	mov eax, esi
 	lea ebx, [esp+8]
-	call sub_487668
+	call openFileForReading
 	mov edx, [esp]
 	test edx, edx
 	jnz loc_486FE9
@@ -175312,7 +175527,7 @@ loc_486FE9:
 	mov ebx, [esp]
 	mov eax, [esp+8]
 	mov edx, [ecx]
-	call sub_487958
+	call readFromFile
 	mov eax, [esp]
 	mov dword [lastLoadedFileSize], eax
 
@@ -175888,7 +176103,8 @@ loc_487634:
 	ret
 ;sub_4875FC endp
 
-sub_487668: ;SUBROUTINE
+;Opens a file, or finds it inside the archive that is set up in fallbackArchiveName, eax = name, edx = address for the handle, ebx = for the offset of the data or 0, ecx = for the size or 0, the stack argument is not used, result 1 when it worked
+openFileForReading: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -175917,12 +176133,12 @@ loc_487695:
 	mov dword [edi], 0
 	xor ebx, ebx
 	mov dword [ebp+0], 0
-	call sub_45A560
+	call openFileHandle
 	test eax, eax
 	jnz loc_48776C
-	cmp dword [dword_4DB5F8], 0
+	cmp dword [fileFinderHook], 0
 	jz loc_4876CD
-	cmp byte [byte_4DB574], 0
+	cmp byte [fallbackArchiveName], 0
 	jnz loc_4876DA
 
 loc_4876CD:
@@ -175935,16 +176151,16 @@ loc_4876CD:
 
 loc_4876DA:
 	mov edx, [esp+0Ch]
-	mov eax, byte_4DB574
+	mov eax, fallbackArchiveName
 	mov ecx, esi
 	xor ebx, ebx
-	call sub_45A560
+	call openFileHandle
 	test eax, eax
 	jz loc_4876CD
 	mov ebx, dword [dword_4DB600]
 	mov edx, dword [dword_4DB5F4]
 	mov eax, [esi]
-	call sub_45A070
+	call readFromFileHandle
 	mov dword [dword_4DB600], eax
 	test eax, eax
 	jnz loc_48772A
@@ -175966,7 +176182,7 @@ loc_48770C:
 loc_48772A:
 	mov edx, [esp+8]
 	mov eax, dword [dword_4DB5F4]
-	call dword [dword_4DB5F8]
+	call dword [fileFinderHook]
 	mov [ebp+0], eax
 	test eax, eax
 	jz loc_48770C
@@ -176010,17 +176226,17 @@ loc_48776C:
 	pop edi
 	pop esi
 	ret 4
-;sub_487668 endp
+;openFileForReading endp
 
 sub_4877B4: ;SUBROUTINE
 	push 1
-	call sub_487668
+	call openFileForReading
 	ret
 ;sub_4877B4 endp
 
 sub_4877BC: ;SUBROUTINE
 	push 0
-	call sub_487668
+	call openFileForReading
 	ret
 ;sub_4877BC endp
 
@@ -176045,7 +176261,7 @@ loc_4877DE:
 	mov edx, 332h
 	mov ecx, edi
 	xor ebx, ebx
-	call sub_45A560
+	call openFileHandle
 	test eax, eax
 	jnz loc_48780A
 	mov [edi], eax
@@ -176116,12 +176332,12 @@ loc_487881:
 	mov dword [edi], 0
 	xor ebx, ebx
 	mov dword [ebp+0], 0
-	call sub_45A560
+	call openFileHandle
 	test eax, eax
 	jnz loc_4878C2
-	cmp dword [dword_4DB5F8], 0
+	cmp dword [fileFinderHook], 0
 	jz loc_4878B5
-	cmp byte [byte_4DB574], 0
+	cmp byte [fallbackArchiveName], 0
 	jnz loc_4878F7
 
 loc_4878B5:
@@ -176155,17 +176371,17 @@ loc_4878E2:
 
 loc_4878F7:
 	mov edx, [esp+8]
-	mov eax, byte_4DB574
+	mov eax, fallbackArchiveName
 	mov ecx, esi
 	xor ebx, ebx
-	call sub_45A560
+	call openFileHandle
 	test eax, eax
 	jz loc_4878B5
 	mov eax, [esi]
 	mov edx, [esp+0Ch]
 	call sub_459AC0
 	mov esi, eax
-	call dword [dword_4DB5F8]
+	call dword [fileFinderHook]
 	mov [ebp+0], eax
 	add eax, esi
 	mov [esp+10h], eax
@@ -176189,9 +176405,10 @@ closeFile: ;SUBROUTINE
 
 ;	Attributes: thunk
 
-sub_487958: ;SUBROUTINE
-	jmp sub_45A070
-;sub_487958 endp
+;Reads from a file, forwards to readFromFileHandle, eax = handle, edx = destination, ebx = number of bytes, result = bytes read
+readFromFile: ;SUBROUTINE
+	jmp readFromFileHandle
+;readFromFile endp
 
 ;	Attributes: thunk
 
@@ -196080,7 +196297,7 @@ sub_49C580: ;SUBROUTINE
 	push ebx
 	mov eax, edi
 	lea ebx, [esp+8]
-	call sub_487668
+	call openFileForReading
 	mov edx, [esp]
 	test edx, edx
 	jnz loc_49C5DA
@@ -196113,7 +196330,7 @@ loc_49C5DA:
 	mov edx, esi
 	mov ebx, [esp]
 	mov eax, [esp+8]
-	call sub_487958
+	call readFromFile
 	mov eax, [esp]
 	mov dword [lastLoadedFileSize], eax
 	mov eax, [esp+8]
@@ -196627,7 +196844,8 @@ getSineCosine: ;SUBROUTINE
 	ret
 ;getSineCosine endp
 
-sub_49D320: ;SUBROUTINE
+;Returns the kind of a file archive in memory: 2 for the mark BIGF, 1 for C0FBh, 0 for anything else, eax = archive
+getArchiveType: ;SUBROUTINE
 	push ebx
 	push ecx
 	mov ebx, eax
@@ -196671,12 +196889,13 @@ loc_49D354:
 	pop ecx
 	pop ebx
 	ret
-;sub_49D320 endp
+;getArchiveType endp
 
-sub_49D37C: ;SUBROUTINE
+;Returns the offset of the end of the directory of a file archive, 0 when it is no archive, eax = archive
+getArchiveDirectoryEnd: ;SUBROUTINE
 	push ecx
 	mov ecx, eax
-	call sub_49D320
+	call getArchiveType
 	cmp eax, 1
 	jb loc_49D390
 	jbe loc_49D394
@@ -196710,9 +196929,10 @@ loc_49D3B0:
 	shr eax, cl
 	pop ecx
 	ret
-;sub_49D37C endp
+;getArchiveDirectoryEnd endp
 
-sub_49D3CC: ;SUBROUTINE
+;Searches the directory of a file archive, eax = archive, edx = name or 0, ebx = number of the entry when there is no name, ecx = address for the offset or 0, first stack argument = address for the size or 0, result = name in the directory, 0 when not found
+findArchiveEntry: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
@@ -196726,12 +196946,12 @@ sub_49D3CC: ;SUBROUTINE
 	mov [esp+0Ch], edx
 	mov edx, ecx
 	mov ebx, edi
-	call sub_49D37C
+	call getArchiveDirectoryEnd
 	mov edx, ecx
 	add ebx, eax
 	mov eax, edi
 	mov [esp+8], ebx
-	call sub_49D320
+	call getArchiveType
 	cmp eax, 1
 	jnb loc_49D42B
 
@@ -196963,27 +197183,29 @@ loc_49D5FC:
 	cmp ebx, eax
 	jb loc_49D4C0
 	jmp loc_49D404
-;sub_49D3CC endp
+;findArchiveEntry endp
 
-sub_49D628: ;SUBROUTINE
+;Returns the offset of a file in an archive, 0 when it is not there, eax = archive, edx = name
+getArchiveFileOffset: ;SUBROUTINE
 	push ecx
 	sub esp, 4
 	push ebx
-	push dword_570D88
+	push lastArchiveFileSize
 	lea ecx, [esp+8]
 	xor ebx, ebx
-	call sub_49D3CC
+	call findArchiveEntry
 	mov eax, [esp]
 	add esp, 4
 	pop ecx
 	ret
-;sub_49D628 endp
+;getArchiveFileOffset endp
 
-sub_49D664: ;SUBROUTINE
+;Returns the address of a file in an archive in memory, 0 when it is not there, eax = archive, edx = name
+getArchiveFileAddress: ;SUBROUTINE
 	push ecx
 	push esi
 	mov ecx, eax
-	call sub_49D628
+	call getArchiveFileOffset
 	xor esi, esi
 	test eax, eax
 	jz loc_49D676
@@ -196994,17 +197216,19 @@ loc_49D676:
 	pop esi
 	pop ecx
 	ret
-;sub_49D664 endp
+;getArchiveFileAddress endp
 
-sub_49D67C: ;SUBROUTINE
+;Returns the address of a file in an archive in memory, 0 when it is not there, same as getArchiveFileAddress, eax = archive, edx = name
+findFileInArchive: ;SUBROUTINE
 	push ebx
 	mov ebx, 1
-	call sub_49D664
+	call getArchiveFileAddress
 	pop ebx
 	ret
-;sub_49D67C endp
+;findFileInArchive endp
 
-sub_49D76C: ;SUBROUTINE
+;Returns the address of a file in an archive in memory, 0 when it is not there, eax = archive, edx = number of the entry, from 0
+getArchiveFileByNumber: ;SUBROUTINE
 	push ebx
 	push ecx
 	push esi
@@ -197012,10 +197236,10 @@ sub_49D76C: ;SUBROUTINE
 	mov esi, eax
 	push 0
 	lea ecx, [esp+4]
-	push dword_570D88
+	push lastArchiveFileSize
 	mov ebx, edx
 	xor edx, edx
-	call sub_49D3CC
+	call findArchiveEntry
 	test eax, eax
 	jz loc_49D791
 	mov eax, [esp]
@@ -197027,9 +197251,10 @@ loc_49D791:
 	pop ecx
 	pop ebx
 	ret
-;sub_49D76C endp
+;getArchiveFileByNumber endp
 
-sub_49D7E0: ;SUBROUTINE
+;Returns the angle of a vector, 400h = full turn, -200h to 200h, 0 = along z, 100h = along x, eax = x, edx = z
+getAngleOfVector: ;SUBROUTINE
 	push ebx
 	push ecx
 	xor ebx, ebx
@@ -197058,7 +197283,7 @@ loc_49D805:
 	div ecx
 	shr eax, 18h
 	adc eax, 0
-	movzx eax, byte byte_4DFC78[eax]
+	movzx eax, byte arcTangentTable[eax]
 	jmp off_49D829[ebx]
 
 loc_49D81D:
@@ -197111,7 +197336,7 @@ loc_49D87A:
 	pop ecx
 	pop ebx
 	ret
-;sub_49D7E0 endp
+;getAngleOfVector endp
 
 off_49D829: dd loc_49D850
 	dd loc_49D849
@@ -198232,12 +198457,13 @@ loc_49E372:
 sub_49E380: ;SUBROUTINE
 	push edx
 	mov edx, 1
-	call sub_49E39C
+	call getFileSizeByName
 	pop edx
 	ret
 ;sub_49E380 endp
 
-sub_49E39C: ;SUBROUTINE
+;Returns the size of a file, 0 when it cannot be opened, eax = name, edx = a value for openFileForReading that nothing reads
+getFileSizeByName: ;SUBROUTINE
 	push ebx
 	push ecx
 	sub esp, 0Ch
@@ -198245,7 +198471,7 @@ sub_49E39C: ;SUBROUTINE
 	push edx
 	lea ebx, [esp+8]
 	lea edx, [esp+4]
-	call sub_487668
+	call openFileForReading
 	mov edx, [esp]
 	test edx, edx
 	jnz loc_49E3C4
@@ -198263,7 +198489,7 @@ loc_49E3C4:
 	pop ecx
 	pop ebx
 	ret
-;sub_49E39C endp
+;getFileSizeByName endp
 
 sub_49E3E0: ;SUBROUTINE
 	push ebx
@@ -200001,7 +200227,7 @@ loc_4A06CF:
 	mov dword [dword_4DAC28], eax
 	mov eax, ebp
 	mov dword [dword_4DAC28], ebp
-	call sub_49D7E0
+	call getAngleOfVector
 	mov dword [dword_4DAC34], eax
 	pop ebp
 	pop esi
@@ -210330,7 +210556,7 @@ loc_4AD3BB:
 	mov ecx, esi
 	mov eax, edi
 	xor ebx, ebx
-	call sub_45A560
+	call openFileHandle
 	test eax, eax
 	jnz loc_4AD3DC
 	mov [esi], eax
@@ -210417,7 +210643,7 @@ loc_4AD481:
 	imul ebx, ebp
 	mov edx, [esp+8]
 	mov eax, esi
-	call sub_45A070
+	call readFromFileHandle
 	mov edx, [esp+4]
 	mov edi, eax
 	test edx, edx
@@ -230595,8 +230821,8 @@ trackRainFadeInEnd: dd 17C0h ;At this step the cycle starts again
 	times 4 dd 0
 insectWingPhase: dd 0 ;Changes between 0 and 1 with every drawn view: whether the insects with even or odd numbers are mirrored
 	dd 0
-dword_4D5794: dd 0
-dword_4D5798: dd 0
+advisedSpeeds: dd 0 ;Pointer to the advised driving speeds in m/s, a byte for each track point, only the even ones are read
+advisedLanes: dd 0 ;Pointer to the best lane for opponents, a byte for each track point, 0 = none
 dword_4D579C: dd 726F70h, 72607000h
 	times 2 db 0
 word_4D57A6: dw 6F70h
@@ -230619,7 +230845,7 @@ dword_4D5868: dd 10000h
 	dd 0EE14h, 0D70Ah, 0EB85h, 0D1EBh, 0E8F5h, 0CCCCh, 0E666h
 	dd 0C7AEh, 0E3D7h
 	times 4 dd 10000h
-dword_4D58D8: dd 10F5Ch
+computerCarAccelerationFactors: dd 10F5Ch ;16.16, two for each car model 0 to 0Eh, the second when arcadeDriving is not 0. Multiply the acceleration by speed (+408h of a car) used when the computer drives
 dword_4D58DC: dd 10B85h
 	dd 10F5Ch, 10B85h, 10F5Ch, 1051Eh, 111EBh, 10B85h, 10F5Ch
 	dd 10B85h, 10F5Ch, 1051Eh
@@ -230786,11 +231012,11 @@ dword_4D5EB4: dd 4000h
 	dd 4000h, 0
 	times 2 dd 4CCCh
 	times 4 dd 0
-dword_4D5EF0: dd 0
+carDataArchive: dd 0 ;Pointer to cardata.viv in memory
 dword_4D5EF4: dd 1999h
 raceResults: dd 0 ;Copies of the car records of the racers (684h bytes each), made when a race is unloaded, 0 = none
-dword_4D5EFC: dd 27h
-dword_4D5F00: dd 9999h
+carBodyLeanFactors: dd 27h ;8 bytes for each of the 15 car models: +0 lean of the body per acceleration, +4 limit of its shaking
+carBodyShakeLimits: dd 9999h ;Limit of the shaking of the body (+67Ch), 8 bytes for each car model, between the lean factors
 	dd 20h, 0B333h, 20h, 0B333h, 20h, 0B333h, 1Ah, 10000h
 	dd 20h, 0B333h, 2Dh, 3333h, 1Ah, 0C000h, 2Dh, 1999h, 20h
 	dd 0B333h, 20h, 0B333h, 2Dh, 9999h, 41h, 0CCCCh, 41h, 0CCCCh
@@ -230799,7 +231025,7 @@ dword_4D5F74: dd 674CCCh
 	dd 5A4CCCh, 51CCCCh, 626666h, 508000h, 504CCCh, 5E3333h
 	dd 573333h, 4E3333h, 564CCCh, 50E666h, 5ECCCCh, 49B333h
 	dd 5DE666h, 7AE666h
-dword_4D5FB0: dd 0
+surfaceParticleSpeedLimits: dd 0 ;For each surface: tyres that slip throw up particles below this speed (m/s in 16.16), 0 = never
 	dd 0
 	times 2 dd 640000h
 	dd 0
@@ -230809,7 +231035,7 @@ dword_4D5FB0: dd 0
 	times 3 dd 0
 	dd 0C80000h, 0
 	dd 640000h
-dword_4D5FF0: dd 0
+surfacesWithSkidMarks: dd 0 ;For each surface: 1 = slipping tyres leave skid marks (and particles of type 1), 0 = they throw up the particles of the surface
 	dd 1
 	times 2 dd 0
 	dd 1
@@ -230818,26 +231044,26 @@ dword_4D5FF0: dd 0
 	times 2 dd 0
 	times 3 dd 1
 	times 3 dd 0
-dword_4D6030: dd 1
+groundAheadChecked: dd 1 ;For each surface (+184h of a car): 0 = the slope of the ground half a car length ahead is not looked at
 	dd 0
 	times 2 dd 1
 	times 6 dd 0
 	times 4 dd 1
 	dd 0
 	dd 1
-dword_4D6070: dd 1
+slipperySteepSurfaces: dd 1 ;For each surface: 1 = a car slides down where it is steep
 	times 2 dd 0
 	dd 1
 	times 7 dd 0
 	times 3 dd 1
 	times 2 dd 0
-dword_4D60B0: dd 0
+surfaceShakeLimits: dd 0 ;For each surface: limit of the shaking of the body (+67Ch)
 	dd 0
 	dd 10000h, 18000h, 9999h, 13333h, 0
 	dd 8000h, 0
 	dd 4CCCh, 8000h, 10000h, 0CCCCh, 13333h, 0
 	dd 13333h
-dword_4D60F0: dd 0
+surfaceParticleTypes: dd 0 ;For each surface: type for addParticle of what slipping tyres throw up, used where there are no skid marks
 	dd 0
 	dd 7, 8, 0
 	dd 6
@@ -230846,7 +231072,7 @@ dword_4D60F0: dd 0
 	times 3 dd 0
 	dd 6, 0
 	dd 9
-dword_4D6130: dd 0
+surfaceSoundKinds: dd 0 ;For each surface: its kind for addContactSound
 	dd 0
 	dd 3, 9, 0
 	dd 3
@@ -230855,18 +231081,18 @@ dword_4D6130: dd 0
 	times 3 dd 0
 	times 2 dd 3
 	dd 8
-dword_4D6170: dd 0
+wallParticleTypes: dd 0 ;For each kind of roadside wall (half of the byte +1Eh of a track point): type for addParticle of a hit, 0 = none
 	times 2 dd 4
 	dd 6, 4, 8, 0
 	dd 6
-dword_4D6190: dd 4
+wallSoundKinds: dd 4 ;For each kind of roadside wall (half of the byte +1Eh of a track point): its kind for addContactSound
 	times 2 dd 4
 	dd 0Ah, 4, 0Bh
 	times 2 dd 0Ah
-dword_4D61B0: dd 1
+hitPartSoundKinds: dd 1 ;For each kind of hit (high word of +168h of a car): kind of the touching part for addContactSound, 1 = body, 2 = tyres
 	times 3 dd 2
 	times 3 dd 1
-dword_4D61CC: dd 0
+bodySwayCurve: dd 0 ;Swaying of the body after a hit by the steps that are left (+580h and +588h of a car), signed
 	dd 0
 	dd 0FFFFFFFDh, 0FFFFFFFAh, 0FFFFFFF8h, 0FFFFFFF7h, 0FFFFFFF8h
 	dd 0FFFFFFFAh, 0FFFFFFFDh, 0
@@ -230876,10 +231102,10 @@ dword_4D61CC: dd 0
 	dd 0
 	dd 8, 10h, 18h, 20h, 2Ah, 36h
 dword_4D6260: dd 0
-dword_4D6264: dd 1
+pushCarOutOfSurface: dd 1 ;Always 1: a car that went into a surface is moved out by half the depth, and its upward speed is corrected for that
 dword_4D6268: dd 0
-dword_4D626C: dd 0
-dword_4D6270: dd 0
+lastSurfaceDistance: dd 0 ;Only written: distance of the nearest corner of a car from the surface it is tested against, negative behind the surface
+lastCarCollisionImpulse: dd 0 ;Only written: strength of the impulse of the last collision of two cars
 	dd 1
 dword_4D6278: dd 0
 dword_4D627C: dd 1
@@ -230887,13 +231113,13 @@ dword_4D6280: dd 0
 dword_4D6284: dd 0
 dword_4D6288: dd 0
 dword_4D628C: dd 0
-dword_4D6290: dd 3333h
+tossSpinKept: dd 3333h ;Throwing a car into the air: part of the old spin that is kept, 16.16. Two entries, the second for cars without flag 40h (+1F4h) when arcadeDriving is not 0, also in the next three
 	dd 5999h
-dword_4D6298: dd 10000h
+tossPitchSpin: dd 10000h ;Throwing a car into the air: spin added about the axis across the car
 	dd 3D999h
-dword_4D62A0: dd 10000h
+tossRollSpin: dd 10000h ;Throwing a car into the air: spin added about the axis along the car
 	dd 1D999h
-dword_4D62A8: dd 10000h
+tossUpSpeed: dd 10000h ;throwCarIntoAir: speed in 16.16 m/s added along the ground normal, before the part that depends on the speed of the car: simulation or placed object, then the other driving styles
 	dd 3B333h
 dword_4D62B0: dd 140000h
 dword_4D62B4: dd 3333h
@@ -231125,7 +231351,7 @@ dword_4D6C58: dd 2
 	dd 4
 	dd dword_512200
 	dd 5
-	dd dword_512204
+	dd arcadeDriving
 	dd 6
 	dd playMode
 	dd 8
@@ -231133,7 +231359,7 @@ dword_4D6C58: dd 2
 	dd 9
 	dd catchUpOption
 	dd 14h
-	dd byte_512218
+	dd activeCheats
 	dd 0Ah
 	dd trackFileNumber
 	dd 0Bh
@@ -231141,17 +231367,17 @@ dword_4D6C58: dd 2
 	dd 0Ch
 	dd dword_512224
 	dd 0Dh
-	dd dword_512260
+	dd drivenCarCount
 	dd 10h
 	dd playerCount
 	dd 11h
-	dd dword_512268
+	dd computerRacerCount
 	dd 12h
 	dd dword_51226C
 	dd 0Fh
-	dd dword_5126F0
+	dd looseObjectCount
 	dd 22h
-	dd dword_512670
+	dd startGridPlaces
 	dd 13h
 	dd languageNumber
 	dd 1Eh
@@ -231171,11 +231397,11 @@ dword_4D6C58: dd 2
 	dd 1Ch
 	dd dword_51225C
 	dd 7Bh
-	dd dword_512270
+	dd carSetups
 	dd 7Ch
 	dd dword_512274
 	dd 7Dh
-	dd dword_512278
+	dd automaticTransmission
 	dd 7Fh
 	dd dword_512280
 	dd 80h
@@ -231201,7 +231427,7 @@ dword_4D6C58: dd 2
 	dd 20h
 	dd trackMirrored
 	dd 21h
-	dd dword_512230
+	dd wildDriving
 	times 2 dd 0
 dword_4D6DC0: dd 2
 	dd 3
@@ -231445,25 +231671,25 @@ dword_4D7768: dd 61616161h
 	times 5 dd 0
 	db 'Unnamed',0
 	times 6 dd 0
-dword_4D8484: dd 10000h
+gripByGroundSlip: dd 10000h ;Grip by slip class of the ground in 16.16: 10 values for simulation, then 10 for the other driving styles
 	dd 0FD70h, 0FAE1h, 0F851h, 0F333h, 0E666h, 0D999h, 0CCCCh
 	dd 0C000h, 9999h, 10000h, 0FD70h, 0FAE1h, 0F851h, 0E666h
 	dd 0CCCCh, 0C000h, 0B333h, 0A666h, 9999h
-byte_4D84D4: db 0
+groundSlipClasses: db 0 ;Slip class (0 to 2) of each kind of ground (car +184h), index in gripByGroundSlip
 	db 0
 	dw 202h
 	dd 1020201h, 1000202h, 2000201h, 0
-byte_4D84E8: db 9
+groundSlipClassesSlipCheat: db 9 ;The same with the cheat SLIP: 9 for every kind
 	times 3 db 9
 	times 4 dd 9090909h
 dword_4D84FC: dd 0
-dword_4D8500: dd 0
-dword_4D8504: dd 0
-dword_4D8508: dd 0
-dword_4D850C: dd 0
-dword_4D8510: dd 0
-dword_4D8514: dd 0
-word_4D8518: dw 9
+roadCurveAhead: dd 0 ;Turn of the road from the car to 15 track points further in the direction it faces, 400h for a full turn
+brakeFraction: dd 0 ;Brake of the player car being updated, 0 to 10000h, from +2D8h
+throttleFraction: dd 0 ;Throttle of the player car being updated, 0 to 10000h, from +2D7h
+steeringFraction: dd 0 ;Amount of steering of the player car being updated to either side, 0 to 10000h, from +2E4h without its sign
+trackSideKind: dd 0 ;Kind of the side of the track that was hit, 0 to 15, from track point +1Eh, 4 is the default of hitCarAgainstWall, 7 is a barrier that can be broken through
+barrierBreakUnlocked: dd 0 ;Set to 1 on track files 6 and 7 when a car honks while a player backs into a placed car (flag 40h) at over 10 m/s, then cars over 44.6 m/s can break through the barrier on parts of the track
+carPartOrder: dw 9 ;6 rows of 26 numbers: the draw list (0 to 31) each part goes into, copied to +2 of carPartSettings
 	dw 12h
 	dd 0F000Ah, 0B0010h, 0D000Ch, 14000Eh, 110013h, 10005h
 	dd 20006h, 30007h, 40008h, 40003h
@@ -231488,7 +231714,7 @@ word_4D8518: dw 9
 word_4D863E: dw 3
 	dd 40008h, 40003h
 	times 2 dd 10002h
-dword_4D8650: dd 50101h, 1, 0
+carPartSettings: dd 50101h, 1, 0 ;6 rows of 26 records of 14h bytes: +0 and +1 flags, +2 draw list, +4 and +8 yaw, +0Ch and +10h pitch of the view between which the part is hidden (yaw 20000h: never hidden)
 	dd 1, 0
 	dd 0E0101h, 0FFFF8200h, 7E00h, 4600h, 3C00h, 60000h, 0FFFF8200h
 	dd 7E00h, 0FFFFFF00h, 0FFFF8300h, 0B0001h, 0FFFFCA00h
@@ -231705,8 +231931,8 @@ dword_4D9284: dd 0
 dword_4D9288: dd 0
 dword_4D928C: dd 0
 dword_4D9290: dd 3
-dword_4D9294: dd 0B570Ah
-off_4D9298: dd sub_46EBA0
+carModelMasses: dd 0B570Ah ;Mass of each car model, one every 0Ch bytes, 16.16, copied to car +0B4h
+carExtraPartRoutines: dd sub_46EBA0 ;Per car model, one every 0Ch bytes: movement routine of part 9, the moving part of the body
 	dd 3, 0DF5C2h
 	dd straightenCarPart
 	dd 3, 0DF5C2h
@@ -231819,7 +232045,7 @@ off_4D9298: dd sub_46EBA0
 	dd straightenCarPart
 word_4D9530: dw 7FFFh
 	dw 0
-dword_4D9534: dd 0
+partNormalCount: dd 0 ;Number of vertex normals of car parts in carPartNormals, room for 5000
 dword_4D9538: dd 0
 dword_4D953C: dd 60000000h
 dword_4D9540: dd 0
@@ -231836,15 +232062,15 @@ dword_4D9588: dd 6
 	dd 7, 5
 dword_4D9594: dd 6
 	dd 1
-dword_4D959C: dd 0
+updateRates: dd 0 ;Per update class of a car: updates in a second, 0 for class 0
 	dd 1, 2, 4, 8, 10h, 20h
-dword_4D95B8: dd 20h
+updatePeriods: dd 20h ;Per update class of a car: 1/32 s from one update to the next
 	dd 20h, 10h, 8, 4, 2, 1
-dword_4D95D4: dd 0
+updateSeconds: dd 0 ;Per update class of a car: seconds from one update to the next, 16.16, 0 for class 0
 	dd 10000h, 8000h, 4000h, 2000h, 1000h, 800h
-dword_4D95F0: dd 3Fh
+updateMasks: dd 3Fh ;Per update class of a car: it is updated in the 1/32 s steps whose number has all of these bits set
 	dd 1Fh, 0Fh, 7, 3, 1, 0
-byte_4D960C: db 4
+updateRateClasses: db 4 ;4 rows of 20: update class (0 to 6) of a car by its distance in steps of 16 m
 	times 3 db 4
 	times 2 dd 4040404h
 	dd 3040404h, 3030303h
@@ -231867,8 +232093,8 @@ dword_4D9680: dd 1
 dword_4D9684: dd 0
 dword_4D9688: dd 0
 dword_4D968C: dd 0
-dword_4D9690: dd 0
-dword_4D9694: dd 0
+transformNodeSetCount: dd 0 ;Number of allocated sets of 10 transform nodes
+usedNodesInSet: dd 0 ;Nodes taken from the last set, 0 when all 10 are used
 	dd 2, 0
 	dd 1
 musicIsSong: db 0 ;1: an .asf song was started, 0: .map/.mus music
@@ -231933,9 +232159,9 @@ byte_4D97A8: db 0
 byte_4D97A9: db 0
 byte_4D97AA: db 0
 	db 0
-dword_4D97AC: dd 0
-dword_4D97B0: dd 0
-dword_4D97B4: dd 0
+carTextures: dd 0 ;Texture records of all cars, 1Ch bytes each, room for 3000
+carTextureCount: dd 0 ;Number of used car texture records at carTextures, 1Ch bytes each
+nextCarPalette: dd 0 ;Number of the next palette for a car (400h bytes each at dword_545944), starts again at 0 after 3Fh
 dword_4D97B8: dd 0
 dashboardViewRectangles: dd 200000h, 1090280h, 240000h, 1200280h, 240000h, 1200280h ;Part of the 640x480 screen where the road is seen over each dashboard: x, y, width, height, 16 bits each
 	dd 2B0000h, 10B0280h, 0
@@ -231963,25 +232189,25 @@ dword_4D98AC: dd 0
 	dd sub_4777B0
 	times 4 dd 0
 forceFeedbackReady: dd 0 ;Not 0: force feedback is set up, stays set while the motors are off
-dword_4D98F0: dd 0
-dword_4D98F4: dd 1
-dword_4D98F8: dd 0
-dword_4D98FC: dd 0
-dword_4D9900: dd 0
-dword_4D9904: dd 1
-dword_4D9908: dd 0
-dword_4D990C: dd 0
-dword_4D9910: dd 0
-dword_4D9914: dd 0
-dword_4D9918: dd 0
-word_4D991C: dw 0
-word_4D991E: dw 0
-dword_4D9920: dd 0
-byte_4D9924: db 64h
+raceForceFeedbackOn: dd 0 ;1: force feedback is used in this race
+forceFeedbackSurface: dd 1 ;Surface below the car with force feedback (its +184h)
+contactCenterWidth: dd 0 ;A quarter of the half width of the car, a contact within this distance counts as the middle for the direction of the jolt
+landingJoltPending: dd 0 ;1: the car with force feedback has left the ground (+14Ch not 0), a jolt plays when it lands
+forceFeedbackBlocked: dd 0 ;1: the height of the car above the ground (+15Ch) is below 0, no effects
+steeringSpringShift: dd 1 ;How often the effect of the speed on the steering spring is halved, 0 or 1 by the kind of car
+gearVibrationSteps: dd 0 ;Steps of 1/32 second until the vibration stops that a shift into gear 0 (reverse) while driving forwards has started
+forceFeedbackCar: dd 0 ;The car whose driver gets the force feedback
+vibrationPlaying: dd 0 ;1: the vibration effect is playing
+vibrationFrequency: dd 0 ;Oscillations per second of the vibration worked out last for the ground
+vibrationStrength: dd 0 ;Strength of the vibration worked out last for the ground
+steeringSpringPlaying: dw 0 ;1: the spring effect is playing
+microsoftController: dw 0 ;1: the product name of the force feedback device contains Microsoft
+nextJoltTick: dd 0 ;Value of forceFeedbackTicks (counts 128 per second) from which the next jolt may play
+forceFeedbackGear: db 64h ;Gear after the last shift, 64h = none yet
 	times 3 db 0
-dword_4D9928: dd 0
-dword_4D992C: dd 0
-dword_4D9930: dd 0
+springSideOffset: dd 0 ;Centre of the steering spring sideways, -100 to 100, smoothed
+springForwardOffset: dd 0 ;Centre of the steering spring forwards, -10000 to 10000, smoothed
+springUpdateDelay: dd 0 ;Steps of 1/32 second until the next update of the steering spring
 nextHudSprite: dd 0 ;Index in hudSprites
 nextHudQuad: dd 0 ;Index in hudQuads
 dword_4D993C: dd 0
@@ -232488,11 +232714,11 @@ dword_4DB564: dd 0
 	dd 0
 dword_4DB56C: dd 0
 off_4DB570: dd sub_486E44
-byte_4DB574: db 0, 0
+fallbackArchiveName: db 0, 0 ;Name of an archive that is searched when a file does not exist, always empty
 	dw 0
 	times 1Fh dd 0
 dword_4DB5F4: dd 0
-dword_4DB5F8: dd 0
+fileFinderHook: dd 0 ;Routine that finds a file in the directory of fallbackArchiveName, always 0
 dword_4DB5FC: dd 0
 dword_4DB600: dd 0
 byte_4DB604: db 0
@@ -233145,13 +233371,13 @@ identityMatrix: dd 10000h ;3x3 in 16.16
 inverseRootSeries: dd 4000h ;Coefficients of the series of 1 / sqrt(1 + x), 4000h is 1
 	dd 0FFFFE000h, 1800h, 0FFFFEC00h, 1180h, 0FFFFF040h, 0E70h
 	dd 0FFFFF298h, 0C92h, 0FFFFF421h
-dword_4DD4AC: dd 6A09E6h
+squareRootSlopes: dd 6A09E6h ;Square root of a 16.16 number by straight lines: root = x * slope / 10000h + offset (squareRootOffsets), one entry per highest set bit of x
 	dd 4AFB0Dh, 3504F3h, 257D86h, 1A827Ah, 12BEC3h, 0D413Dh
 	dd 95F62h, 6A09Eh, 4AFB1h, 3504Fh, 257D8h, 1A828h, 12BECh
 	dd 0D414h, 95F6h, 6A0Ah, 4AFBh, 3505h, 257Eh, 1A82h, 12BFh
 	dd 0D41h, 95Fh, 6A1h, 4B0h, 350h, 258h, 1A8h, 12Ch, 0D4h
 	dd 96h, 6Ah
-dword_4DD530: dd 98h
+squareRootOffsets: dd 98h ;Second table of the approximate square root, by the highest set bit: value times squareRootSlopes plus this
 	dd 0D7h, 130h, 1AEh, 260h, 35Ch, 4C1h, 6B9h, 981h, 0D71h
 	dd 1303h, 1AE3h, 2606h, 35C5h, 4C0Bh, 6B8Bh, 9816h, 0D715h
 	dd 1302Ch, 1AE2Ah, 26058h, 35C54h, 4C0B0h, 6B8A8h, 98161h
@@ -233520,7 +233746,7 @@ dword_4DFBF0: dd 4030201h, 8070605h, 0C0B0A09h, 0F0E2B00h, 13121110h
 	times 2 dd 0
 dword_4DFC70: dd 0Ch
 dword_4DFC74: dd 0
-byte_4DFC78: db 0
+arcTangentTable: db 0 ;Angle (400h = full turn) for the ratio of the shorter to the longer side, 257 entries
 	times 2 db 1
 	db 2
 	dd 4040303h, 7060605h, 0A090808h, 0C0B0B0Ah, 0F0E0D0Dh
@@ -234412,9 +234638,9 @@ lensSplatAlpha: dd ?
 lensSplatTexture: times 7 dd ? ;Texture record of a hit on the lens
 dropTailCameraMode: dd ? ;Camera mode in which the tails of the drops were stored, for each player, 0 while looking back in modes 1 to 3
 	times 4 dd ?
-dword_50A950: dd ?
-dword_50A954: dd ?
-dword_50A958: dd ?
+carAheadLaneMinus1: dd ? ;Next car ahead in the lane with the number one lower than that of the car being handled, or 0
+carAheadOwnLane: dd ? ;Next car ahead in the lane of the car being handled, or 0
+carAheadLanePlus1: dd ? ;Next car ahead in the lane with the number one higher than that of the car being handled, or 0
 dword_50A95C: dd ?
 dword_50A960: dd ?
 dword_50A964: dd ?
@@ -234424,15 +234650,15 @@ dword_50A970: dd ?
 dword_50A974: dd ?
 dword_50A978: dd ?
 dword_50A97C: dd ?
-dword_50A980: dd ?
-dword_50A984: dd ?
-dword_50A988: dd ?
-dword_50A98C: dd ?
+laneScoreMinus1: dd ? ;Sum of laneScores for the lane with the number one lower
+laneScoreOwn: dd ? ;Sum of laneScores for the lane the car is in
+laneScorePlus1: dd ? ;Sum of laneScores for the lane with the number one higher
+coveredLanes: dd ? ;For each car number the lanes the car covers, bit 0 is lane 0
 	times 0Fh dd ?
-dword_50A9CC: dd ?
+chosenLane: dd ? ;Lane picked for the car being handled, 0 to 13
 dword_50A9D0: dd ?
 dword_50A9D4: dd ?
-dword_50A9D8: dd ?
+opponentPersonalities: dd ? ;For each car number a pointer to its driver record of 0E4h bytes from sprsonal.dat, only set for opponents
 	times 0Eh dd ?
 dword_50AA14: dd ?
 dword_50AA18: dd ?
@@ -234447,7 +234673,7 @@ dword_50AB78: dd ?
 dword_50AB7C: dd ?
 dword_50AB80: dd ?
 dword_50AB84: dd ?
-dword_50AB88: dd ?
+laneScores: dd ? ;18 rows, one for each reason, of three numbers: lane one lower, own lane, lane one higher. 16.16, the highest sum wins
 	times 2 dd ?
 dword_50AB94: dd ?
 	times 2 dd ?
@@ -234505,19 +234731,19 @@ dword_50AC50: dd ?
 	dd ?
 dword_50AC58: dd ?
 	dd ?
-dword_50AC60: dd ?
-dword_50AC64: dd ?
-dword_50AC68: dd ?
-dword_50AC6C: dd ?
-dword_50AC70: dd ?
+laneUpdateSeconds: dd ? ;laneUpdateInterval in seconds, 16.16, nothing reads it
+trafficCarLimit: dd ? ;Highest number of traffic cars on the track at the same time, by track
+trafficLongestWait: dd ? ;Upper end of the random wait before a traffic or police car may come back on the track, in 1/32 s, by track
+laneUpdateInterval: dd ? ;Time between two lane choices of the car being handled, in 1/32 s, by its distance to the players
+laneUpdateRate: dd ? ;Lane choices per second for the car being handled, nothing reads it
 dword_50AC74: dd ?
-dword_50AC78: dd ?
+trafficOneWay: dd ? ;Not 0: no traffic drives against the race, by track
 dword_50AC7C: dd ?
 dword_50AC80: dd ?
-dword_50AC84: dd ?
+leadingPlayerCarNumber: dd ? ;Car number (+1E8h) of leadingPlayerCar, nothing uses it
 dword_50AC88: dd ?
-dword_50AC8C: dd ?
-dword_50AC90: dd ?
+hiddenTrafficCount: dd ? ;Traffic and police cars that are off the track at the moment
+leadingPlayerCar: dd ? ;Car of the player farthest ahead in the race
 dword_50AC94: dd ?
 dword_50AC98: dd ?
 dword_50AC9C: dd ?
@@ -234547,9 +234773,9 @@ dword_50ACF8: dd ?
 dword_50ACFC: dd ?
 dword_50AD00: dd ?
 dword_50AD04: dd ?
-dword_50AD08: dd ?
-dword_50AD0C: dd ?
-dword_50AD10: dd ?
+driveUpdateRate: dd ? ;Updates per second of the routine that drives the computer car being handled (its +37Ch), nothing reads it
+driveUpdateInterval: dd ? ;Time between two updates of the routine that drives the computer car being handled (its +37Ch), in 1/32 s, by its distance to the players
+computerCarUpdateSeconds: dd ? ;Time between two updates of the computer's car being moved, in seconds, 16.16, longer for some cars than the step of 1/32
 dword_50AD14: dd ?
 dword_50AD18: dd ?
 dword_50AD1C: dd ?
@@ -234705,7 +234931,7 @@ dword_50FBA0: times 63Fh dd ?
 byte_51149D: db ?
 byte_51149E: db ?
 byte_51149F: db ?
-byte_5114A0: db ?
+knockedObjects: db ? ;3 bytes for each of 256 objects of the track that can be knocked over: animation slot (-1 = standing, -2 = knocked over without an animation), direction of the hit, angle of the model
 	times 3 db ?
 	times 0BFh dd ?
 dword_5117A0: dd ?
@@ -234741,7 +234967,7 @@ dword_511894: dd ?
 dword_511898: dd ?
 dword_51189C: dd ?
 trackPointCount: dd ? ;Number of track points in one lap, the unit of the track position of a car (+14h)
-trackPoints: dd ? ;24h bytes for each track point: position at +0, road type at +1Eh
+trackPoints: dd ? ;24h bytes for each track point: position at +0, kinds of the limits at the two sides of the track at +1Eh, 4 bits each
 	dd ?
 dword_5118AC: dd ?
 dword_5118B0: dd ?
@@ -234762,7 +234988,7 @@ nextCameraMode: db ? ;Mode that follows each of the 13 camera modes
 dword_5118E4: dd ?
 dword_5118E8: dd ?
 	times 37h dd ?
-dword_5119C8: dd ?
+carPalettes: dd ? ;Numbers of the palettes of the cars, three colour variants for each car
 	times 2Eh dd ?
 dword_511A84: dd ?
 dword_511A88: dd ?
@@ -234770,7 +234996,7 @@ dword_511A8C: dd ?
 dword_511A90: dd ?
 	times 0Ch dd ?
 dword_511AC4: dd ?
-dword_511AC8: dd ?
+carsAlongTrack: dd ? ;Pointers to all cars in the order of their track points, backwards when trackBackwards is 1. The last entry is not sorted in
 dword_511ACC: dd ?
 dword_511AD0: dd ?
 	times 0Dh dd ?
@@ -234781,39 +235007,39 @@ allCars: dd ? ;Pointers to every car: racers, traffic and police
 	times 0Fh dd ?
 dword_511B88: dd ?
 	times 0Fh dd ?
-dword_511BC8: dd ?
+computerCars: dd ? ;Pointers to all cars driven by the computer: opponents, traffic and cars with flag 20h. Filled but never read
 	times 0Fh dd ?
-dword_511C08: dd ?
+trafficCars: dd ? ;Pointers to the traffic cars
 	times 0Fh dd ?
 opponentCars: dd ? ;Pointers to the racing cars driven by the computer
 	times 0Fh dd ?
-dword_511C88: dd ?
+smackableCars: dd ? ;Pointers to the cars without a driver that stand at the places listed in the Sm*.dat file of the track, which calls them smackables (flag 40h at +1F4h)
 	times 0Fh dd ?
 rankedCars: dd ? ;Pointers to the cars that are ranked: players and opponents
 	times 0Fh dd ?
 playerCars: dd ? ;Pointers to the cars of the players (people). The cars driven by the computer are in opponentCars, both together in rankedCars
 	times 0Fh dd ?
-dword_511D48: dd ?
-dword_511D4C: dd ?
-dword_511D50: dd ?
-dword_511D54: dd ?
-dword_511D58: dd ?
-dword_511D5C: dd ?
-dword_511D60: dd ?
-dword_511D64: dd ?
-dword_511D68: dd ?
-dword_511D6C: dd ?
-dword_511D70: dd ?
-dword_511D74: dd ?
-dword_511D78: dd ?
-dword_511D7C: dd ?
-dword_511D80: dd ?
-dword_511D84: dd ?
-dword_511D88: dd ?
-dword_511D8C: dd ?
-dword_511D90: dd ?
-dword_511D94: dd ?
-dword_511D98: dd ?
+crashImpactLimit: dd ? ;SimTune "telepole launch value": an impact (+160h) above this throws the car and starts its crash timer (+578h)
+takeoffRollFactor: dd ? ;SimTune: the roll spin of a car is multiplied by this when it leaves the ground, 16.16
+takeoffRollPerTurn: dd ? ;SimTune: share of half the sideways acceleration taken off the roll spin of a player when the car leaves the ground, 16.16
+takeoffPitchFactor: dd ? ;SimTune: the pitch spin of a car is multiplied by this when it leaves the ground, 16.16
+takeoffPitchPerAccel: dd ? ;SimTune: share of half the forward acceleration added to the pitch spin of a player when the car leaves the ground, 16.16
+extraFlightGravity: dd ? ;SimTune "extra flight gravity": 16.16 share of normal gravity added while a car is in the air
+crashResetTicks: dd ? ;SimTune: steps at 32 Hz from a crash until the car is put back on the road, fewer when it comes to rest, three times as many for opponents in arcade driving
+crashEarlyResetTicks: dd ? ;SimTune: with fewer steps than this left on the crash timer, pressing the throttle beyond 200 of 255 puts the car back at once
+invincibleTicksAfterReset: dd ? ;SimTune: steps after a reset in which the car blinks and does not collide with others
+resetTrackPointsAhead: dd ? ;SimTune: a reset puts the car this many track points further on
+stopTumblingSpin: dd ? ;SimTune: a crashed car that is upright near the ground with less pitch and roll spin than this loses a quarter of it per step and is put back sooner
+resetDropHeight: dd ? ;SimTune: height above the road at which a reset lets the car fall, half of it in a tunnel
+resetLaunchSpeed: dd ? ;SimTune: speed after the reset that follows a crash, less when the track bends ahead, m/s in 16.16
+wheelLandingMinUpright: dd ? ;SimTune "bounce threshold to use tunable bounce range": a car at least this upright (cosine, +100h) after 10 or more steps in the air lands with landingBounceFactor and landingSpeedAbsorbed
+landingBounceFactor: dd ? ;SimTune "bounce elasticity, how much speed is left on rebound": 16.16
+landingSpeedAbsorbed: dd ? ;SimTune "bounce shock absorb speed": speed lost before the rebound, m/s in 16.16
+unusedFlightStopSpeed: dd ? ;SimTune "Ground - max speed of ground change to stop car from flight": read from the file, never used
+roadRiseSmoothing: dd ? ;SimTune "ground rise smoothing factor", 16.16, smaller is smoother: part of the change taken over into car+158h per update
+roadFallSmoothing: dd ? ;SimTune "Ground Fall smoothing factor", 16.16, as roadRiseSmoothing for falling ground
+wallSpeedLoss: dd ? ;SimTune "Speed Loss multiplier when colliding with barriers", 16.16: a quarter of it times half the speed into the barrier is taken off the speed along it
+wallDeflectionRange: dd ? ;SimTune "Angular Range of deflection", 16.16: after a hit on a barrier the car is turned along the road only when the cosine of the angle between them is above this
 catchUpDistances: dd ? ;SimTune: 4 distances behind the leading player in track points, one set per 74h bytes
 dword_511DA0: dd ?
 dword_511DA4: dd ?
@@ -234824,18 +235050,18 @@ dword_511DB4: dd ?
 dword_511DB8: dd ?
 	times 1Dh dd ?
 opponentCount: dd ? ;Number of entries in opponentCars
-dword_511E34: dd ?
+computerCarCount: dd ? ;Number of entries in computerCars: opponents, traffic and the cars of kind 8 in carSetups
 dword_511E38: dd ?
 allCarCount: dd ?
 playerCarCount: dd ?
 rankedCarCount: dd ? ;Number of entries in rankedCars, also of places in the standings
-dword_511E48: dd ?
-dword_511E4C: dd ?
+trafficCarCount: dd ? ;Number of entries in trafficCars, the traffic cars
+looseObjectCarCount: dd ? ;Number of entries in smackableCars, the car records of the loose objects
 inputThreadEvent: dd ?
 tick128Hz: dd ?
 tick64Hz: dd ? ;One per physics step that is due
 tick32Hz: dd ?
-dword_511E60: dd ?
+forceFeedbackTicks: dd ? ;Counts 128 times per second, only used for the force feedback
 collisionCars: dd ? ;Cars moved so far in this physics step, each tested against the earlier ones
 	times 13h dd ?
 dword_511EB4: dd ?
@@ -234937,20 +235163,20 @@ mirrorReadEvent: dd ? ;Wakes mirrorFileThread, 0 when the thread has ended
 dword_5121F8: dd ?
 lapCount: dd ? ;Laps of the race
 dword_512200: dd ?
-dword_512204: dd ?
+arcadeDriving: dd ? ;0: simulation, 1: wild or arcade (drivingStyle 2 is turned into 1). Also the number of the SimTune set
 playMode: dd ? ;0: single player, 1: split screen, 2 and above: network play
 localRacer: dd ? ;Index in playerCars of the player at this computer
 catchUpOption: dd ? ;Not 0: players behind the leading player get a speed factor, see updatePositionsAndCatchUp
 raceKind: dd ? ;0: race, 2: saved replay chosen in the menu
-byte_512218: db ?
-byte_512219: db ?
+activeCheats: db ? ;Cheats in this race, one bit each: 4 PIONEER, 8 SLIP, 10h and 20h slot car of player one and two, 80h MAD
+activeCheatsHigh: db ? ;More cheats in this race: 1 CHASE, 2 KCJONES, 4 RUSHHOUR, 8 ROADRAGE, 10h RUSHHOUR with a GOnn code above 37
 	times 2 db ?
 trackFileNumber: dd ? ;0 or 2 to 8: number in the name of the track file
 dword_512220: dd ?
 dword_512224: dd ?
 trackBackwards: dd ? ;1: the track is driven in the other direction
 trackMirrored: dd ? ;1: left and right are swapped
-dword_512230: dd ?
+wildDriving: dd ? ;1: wild driving style, then arcadeDriving is 1 too
 languageNumber: dd ? ;0 English, 1 German, 2 French, 3 Spanish, 4 Italian, 5 Swedish
 metricUnits: dd ? ;Not 0: speeds in km/h, 0: mph
 dword_51223C: dd ?
@@ -234962,13 +235188,13 @@ dword_512250: dd ?
 dword_512254: dd ?
 dword_512258: dd ?
 dword_51225C: dd ?
-dword_512260: dd ?
+drivenCarCount: dd ? ;Cars at the front of allCars that are racers or traffic, the loose objects follow them
 playerCount: dd ? ;People who play, in network play also those on other computers, without the cars driven by the computer
-dword_512268: dd ?
+computerRacerCount: dd ? ;Racers driven by the computer, playerCount + this is the number of racers
 dword_51226C: dd ?
-dword_512270: dd ?
+carSetups: dd ? ;40h bytes per driven car, car+21Ch points here: +0 model, +4 kind (1 player, 2 opponent, 4 traffic), +8 1: automatic gears, +0Ch colour, +34h name
 dword_512274: dd ?
-dword_512278: dd ?
+automaticTransmission: dd ? ;1: the car shifts by itself. Field +8 of carSetups, one per driven car, 40h bytes apart
 dword_51227C: dd ?
 dword_512280: dd ?
 dword_512284: dd ?
@@ -234982,11 +235208,11 @@ dword_5122A0: dd ?
 	times 3 dd ?
 dword_5122B0: dd ?
 	times 0EFh dd ?
-dword_512670: dd ?
+startGridPlaces: dd ? ;For each racer (+1E8h) its place on the start grid, 0 = the last one
 	times 0Fh dd ?
 dword_5126B0: dd ?
 	times 0Fh dd ?
-dword_5126F0: dd ?
+looseObjectCount: dd ? ;Loose objects on the track (crates, carts and the like, at most 3 asked for by the menu), car records behind the drivenCarCount cars in allCars
 dword_5126F4: times 4 dd ?
 dword_512704: times 4 dd ?
 	times 2 db ?
@@ -234999,7 +235225,7 @@ horizonTop: dd ?
 horizonBottomPoints: dd ? ;The same for the lower edge
 horizonBottom: times 3 db ? ;Accessed as 32 bits
 byte_5127BF: db ?
-byte_5127C0: db ?
+previousStepButtons: db ? ;Shift and reset buttons (43h) of each player in the step before, one byte per player, so that only a new press counts
 	times 3 db ?
 dword_5127C4: dd ?
 extraControlHistory: dd ? ;As actionHistory, for the second set of 32 controls (isExtraControlPressed)
@@ -235040,9 +235266,9 @@ dword_512994: dd ?
 dword_512A30: dd ?
 byte_512A34: db ?
 dword_512A35: dd ?
-byte_512A39: db ?
-byte_512A3A: db ?
-byte_512A3B: db ?
+stepAccelerator: db ? ;Second byte of the input of this step: accelerator, 0 to 0FFh. The steering is the byte before, at dword_512A35+3
+stepBrake: db ? ;Third byte of the input of this step: brake, 0 to 0FFh
+stepButtons: db ? ;Fourth byte of the input of this step: 1 shift down, 2 shift up, 4 horn, 8 handbrake, 40h back on the road
 inputPacketsRead: dd ? ;Counted by the input thread, 32 per second
 actionRepeatCount: dd ? ;Packets since isActionRepeated last saw a change
 roadMarkingLists: dd ? ;First and last entry of each list of road markings
@@ -235326,13 +235552,13 @@ moviesPath: dd ? ;Folder of the films
 personalHistoryPath: times 10 dd ? ;Folder of the personal racing history files, fedata\pc\stats\prh
 dword_513508: dd ?
 dword_51350C: dd ?
-dword_513510: dd ?
-dword_513514: dd ?
-dword_513518: dd ?
-dword_51351C: dd ?
-dword_513520: dd ?
-dword_513524: dd ?
-dword_513528: times 38h dd ?
+rearGripFactor: dd ? ;Simulation: factor for the grip of the rear axle by downforce, 16.16, 1.0 up to 5 m/s. Higher while the McLaren F1 (kind 0) or kind 0Eh brakes at more than 36 m/s
+roadGripFactor: dd ? ;Simulation: grip of the ground under the car being updated, 16.16: table value of the surface, more in a dip and less on a crest with speed
+gravityAlongRight: dd ? ;Gravity (10 down) along the axes at +188h of the car being updated
+gravityAlongUp: dd ?
+gravityAlongForward: dd ?
+frontGripFactor: dd ? ;Simulation: factor for the grip of the front axle by downforce, 16.16, 1.0 up to 5 m/s
+carGeometries: times 38h dd ? ;Address of the loaded .geo model of each of the 56 kinds of car and loose object, 0 = not loaded
 dword_513608: times 10h dd ?
 carViewDistance: dd ? ;First field of a record of 20h bytes per car: rough distance from the camera on the ground, 16.16. Only written
 dword_51364C: dd ?
@@ -235342,7 +235568,7 @@ carDetail: dd ? ;-1: not drawn, 0: best model, 1, 2: simplest
 dword_51365C: dd ?
 carNearCamera: dd ? ;1: so near (less than 10 m deep) that the car is kept without the test against the edge of the view
 dword_513664: times 79h dd ?
-dword_513848: dd ?
+carPartNormals: dd ? ;Vertex normals of the parts of the cars of kinds 0-14, 3 numbers each, at most 5000
 dword_51384C: dd ?
 dword_513850: times 3A96h dd ?
 bestCarCount: dd ? ;Cars drawn with model 0
@@ -235473,16 +235699,16 @@ dword_5423CC: dd ?
 byte_5423D0: db ?
 	times 3 db ?
 	times 7 dd ?
-dword_5423F0: dd ?
+looseObjectSetups: dd ? ;54h bytes for each loose object of the track (in the files of the developers: smackable), from Sm0x.dat, car+21Ch of the object points here: +0 kind, +40h track point, +44h place, +50h angle
 dword_5423F4: dd ?
 dword_5423F8: dd ?
 dword_5423FC: dd ?
 	times 0Ch dd ?
-dword_542430: dd ?
-dword_542434: dd ?
-dword_542438: dd ?
-dword_54243C: dd ?
-dword_542440: dd ?
+looseObjectTrackPoints: dd ? ;+40h of looseObjectSetups
+looseObjectX: dd ? ;+44h of looseObjectSetups
+looseObjectY: dd ? ;+48h of looseObjectSetups
+looseObjectZ: dd ? ;+4Ch of looseObjectSetups
+looseObjectAngles: dd ? ;+50h of looseObjectSetups
 	times 54h dd ?
 dword_542594: times 10h dd ?
 particles: db ? ;5Ch bytes each, position at +10h
@@ -235516,24 +235742,24 @@ dword_5451CC: dd ?
 dword_5451D8: dd ?
 dword_5451DC: dd ?
 dword_5451E0: dd ?
-dword_5451E4: dd ?
+transformNodeSets: dd ? ;Addresses of blocks of 10 transform nodes, C8h bytes each node
 	times 0Fh dd ?
-dword_545224: dd ?
-dword_545228: dd ?
+cameraToCarYaw: dd ? ;Direction from the camera to the car being drawn, in the axes of the car, 10000h = full turn, 0 = along the nose. Only worked out for the best model, otherwise 0
+cameraToCarPitch: dd ? ;Like cameraToCarYaw, but with the up axis in place of the right one
 dword_54522C: dd ?
 dword_545230: dd ?
 	times 3Eh dd ?
-dword_54532C: times 0BFh dd ?
+skidMarkEnds: times 0BFh dd ? ;Last place of the skid mark of each wheel: 16 cars, 4 wheels, x, y, z
 dword_545628: dd ?
-dword_54562C: dd ?
+skidMarkSteps: dd ? ;Physics step of the last call for the skid mark of a wheel: 16 cars, 4 wheels
 	times 3Eh dd ?
 dword_545728: dd ?
-dword_54572C: dd ?
+carParticleSteps: dd ? ;Physics step of the last particle that a car threw up: 16 cars, 4 slots, mostly one per wheel, also used for the points of contact
 	times 3Eh dd ?
 dword_545828: dd ?
-dword_54582C: dd ?
+skidMarkActive: dd ? ;1 while the wheel draws a skid mark: 16 cars, 4 wheels
 	times 3Fh dd ?
-dword_54592C: dd ?
+risingSmokeStep: dd ? ;Physics step of the last smoke from addRisingSmoke
 dword_545930: dd ?
 	times 3 dd ?
 musicMap: dd ? ;Pointer to the loaded .map file of the music
@@ -235974,7 +236200,7 @@ dword_56F348: dd ?
 dword_56FD7C: dd ?
 dword_56FD80: dd ?
 	times 401h dd ?
-dword_570D88: times 2 dd ?
+lastArchiveFileSize: times 2 dd ? ;Size of the file found last in an archive, never read
 dword_570E38: dd ?
 
 drawPalette: dd ? ;256 colours of 4 bytes: blue, green, red, unused
