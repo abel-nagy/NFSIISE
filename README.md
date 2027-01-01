@@ -137,7 +137,6 @@ There are no command-line or environment-variable configuration overrides.
 
 ## TODO
 
-- Let the graphics card do the 3D work, as the base for better graphics (shadows, lights): a renderer on SDL_GPU that first draws the same picture, then takes the track and the cars as 3D data. Where that data is: [docs/scene-data.md](docs/scene-data.md).
 - Generate the ground between distant parts of the track, so they do not float.
 - Continue the sea of a track to the horizon, so that from high places it also reaches the picture of the horizon without a gap.
 - Tune the fog to the longer view distance: far parts of the track are now a single flat colour, because the fog was made to hide where the track used to end.
@@ -145,6 +144,7 @@ There are no command-line or environment-variable configuration overrides.
 - Move smoke, sparks, rain, moving objects of the track and the HUD at the refresh rate of the display too: they still move 64 times per second. Network play still draws 64 frames per second, because drawing between steps is not tested there.
 - Place the other flat elements (the gradient of the sky, smoke, sparks) without rounding to whole 640x480 pixels, as was done for the horizon.
 - Find the cause of the single slow frames in races: about 8 in 4 minutes, each almost exactly 29 ms instead of 16 ms, so probably a repeating event and not the amount of track drawn. First measure without MangoHud, which may cause them itself.
+- Later, after the points above: a renderer on SDL_GPU that lets the graphics card do the 3D work, as the base for shadows and lights. The plan: [docs/gpu-renderer-plan.md](docs/gpu-renderer-plan.md).
 
 ## Function keys in-game
 
