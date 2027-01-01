@@ -31,7 +31,8 @@ struct BatchVertex
     std::uint8_t a;
     std::uint8_t fog;
     std::uint8_t textureSlot;
-    std::uint8_t padding[2];
+    std::uint8_t additive; /* 255: added to the picture, 0: covers it by its alpha */
+    std::uint8_t padding;
 };
 static_assert(sizeof(BatchVertex) == 32);
 
@@ -100,7 +101,6 @@ public:
 
     virtual void setClip(std::int32_t minX, std::int32_t minY, std::int32_t maxX, std::int32_t maxY) = 0;
     virtual void clear(std::uint32_t color, std::uint8_t alpha, std::uint16_t depth) = 0;
-    virtual void setBlend(std::int32_t destinationFactor) = 0;
     virtual void setDepthMask(bool enabled) = 0;
     virtual void setTextureEnabled(bool enabled) = 0;
     virtual void setFogEnabled(bool enabled) = 0;
@@ -115,6 +115,9 @@ public:
     virtual bool swap() = 0;
 
     virtual void uploadTexture(std::uint32_t address, std::int32_t format, std::uint32_t width, std::uint32_t height, const void* data) = 0;
+    /* Makes the image of a paletted texture with this palette current. Returns
+     * false when it has to be uploaded first. */
+    virtual bool selectPalettedTexture(std::uint32_t address, std::uint64_t palette) = 0;
     virtual void uploadPalettedTexture(std::uint32_t address, std::uint32_t width, std::uint32_t height, const std::uint8_t* indices, const std::uint32_t* paletteRgba) = 0;
     /* Number of textures that triangles of one batch can use, at most BatchTextures::MAX_SLOTS. */
     virtual std::uint32_t batchTextureCount() const = 0;
@@ -134,6 +137,18 @@ public:
 };
 
 std::unique_ptr<IGlideBackend> createGlBackend(std::string& error);
+
+/* The game adds this to screen positions to round them to 1/16 of a pixel. */
+constexpr float VERTEX_SNAP = 0x0C0000;
+
+/* Whether the corners are on one line or point, so the triangle covers no pixel. */
+inline bool hasNoArea(float x0, float y0, float x1, float y1, float x2, float y2)
+{
+    /* In double precision this is exact. */
+    const double x = x0;
+    const double y = y0;
+    return (x1 - x) * (y2 - y) == (x2 - x) * (y1 - y);
+}
 
 /* Serializes Device calls and GL context teardown across guest threads. */
 std::mutex& deviceMutex();
@@ -199,14 +214,14 @@ private:
         std::uint32_t width = 0;
         std::uint32_t height = 0;
         std::int32_t format = 0;
-        std::uint32_t paletteGeneration = 0;
+        std::uint64_t paletteGeneration = 0;
     };
 
     struct PaletteCacheEntry
     {
         const void* source = nullptr;
         std::array<std::uint32_t, 256> palette{};
-        std::uint32_t generation = 0;
+        std::uint64_t generation = 0;
     };
 
     bool ensureBackend(std::string& error);
@@ -216,13 +231,11 @@ private:
     void setClipState(std::int32_t minX, std::int32_t minY, std::int32_t maxX, std::int32_t maxY);
     void resetDeviceState();
 
-    static constexpr std::uint32_t PALETTE_NOT_DOWNLOADED = 0;
-    static constexpr std::uint32_t PALETTE_NONE = 1;
+    static constexpr std::uint64_t PALETTE_NONE = 1;
     static constexpr std::size_t PALETTE_CACHE_SIZE = 256;
     /* Keeps the batch cache-friendly without a large transient vertex buffer. */
     static constexpr std::uint32_t MAX_TRIANGLES = 0x1000;
     static constexpr std::uint32_t MAX_BATCH_VERTICES = MAX_TRIANGLES * 3;
-    static constexpr float VERTEX_SNAP = 0x0C0000;
     static constexpr float NEAR_PLANE = -1.0F;
     static constexpr float FAR_PLANE = 0.0F;
 
@@ -230,14 +243,15 @@ private:
 
     std::unordered_map<std::uint32_t, TextureSlot> m_textureSlots;
     std::array<std::uint8_t, TEXTURE_MEMORY_SIZE> m_textureMemory{};
+    std::array<GrFog, GR_FOG_TABLE_SIZE + 1> m_fogSource{}; /* What m_fogTable was made from */
     std::array<std::uint8_t, 0x10000> m_fogTable{};
     std::array<std::uint32_t, 256> m_palette{};
     std::array<std::uint32_t, 256> m_paletteRgba{};
     std::array<PaletteCacheEntry, PALETTE_CACHE_SIZE> m_paletteCache{};
     std::size_t m_paletteCacheCursor = 0;
     bool m_paletteValid = false;
-    std::uint32_t m_paletteGeneration = PALETTE_NONE;
-    std::uint32_t m_nextPaletteGeneration = 2;
+    std::uint64_t m_paletteGeneration = PALETTE_NONE;
+    std::uint64_t m_nextPaletteGeneration = 2;
 
     std::vector<BatchVertex> m_batch;
     std::uint32_t m_batchVertices = 0;
@@ -247,7 +261,7 @@ private:
     std::atomic<std::uint32_t> m_overlayTextureGeneration{1};
     std::atomic<bool> m_contextSuspended{false};
     float m_gammaValue = 1.0F;
-    std::int32_t m_blendDestination = GR_BLEND_ONE_MINUS_SRC_ALPHA;
+    std::uint8_t m_additive = 0;
     bool m_depthMask = true;
     float m_flatInverseDepth = 0.0F;
     bool m_textureEnabled = false;

@@ -12,7 +12,12 @@ namespace nfs::glide {
 class BatchTextures
 {
 public:
-    static constexpr std::uint32_t MAX_SLOTS = 8;
+    static constexpr std::uint32_t MAX_SLOTS = 16;
+
+    BatchTextures()
+    {
+        m_addresses.fill(EMPTY);
+    }
 
     struct Selection
     {
@@ -87,7 +92,7 @@ private:
         return Selection{slot, bind};
     }
 
-    std::array<std::uint32_t, MAX_SLOTS> m_addresses{EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY};
+    std::array<std::uint32_t, MAX_SLOTS> m_addresses;
     std::uint32_t m_slotCount = 1;
     std::uint32_t m_current = 0;
     std::uint32_t m_next = 0;

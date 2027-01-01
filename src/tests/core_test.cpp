@@ -11,6 +11,7 @@
 #include "game/widescreen.hpp"
 #include "glide/batch_textures.hpp"
 #include "glide/glide.hpp"
+#include "glide/palette_images.hpp"
 #include "win32/crt.hpp"
 #include "win32/dinput.hpp"
 #include "win32/file.hpp"
@@ -26,6 +27,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <bit>
 #include <chrono>
 #include <cmath>
 #include <cstddef>
@@ -86,6 +88,7 @@ void wrap_regparm2(void* game, void* function, void* argument0, std::int32_t arg
 
 extern "C" void sub_41B250(Game& game, std::int32_t argument, void* buffer);
 extern "C" std::int32_t grGlideShutdown();
+extern "C" std::int32_t polygon_without_area_wrap(std::int32_t x0, std::int32_t y0, std::int32_t x1, std::int32_t y1, std::int32_t x2, std::int32_t y2, std::int32_t x3, std::int32_t y3);
 extern "C" std::int32_t grTexCalcMemRequired(std::int32_t width, std::int32_t height, std::int32_t format, std::int32_t tmu);
 
 extern "C" {
@@ -938,6 +941,93 @@ TEST(BatchTexturesTest, BindsAgainAfterForgetAndReset)
     EXPECT_FALSE(textures.select(200));
     textures.release();
     EXPECT_TRUE(textures.select(200));
+}
+
+TEST(GlideTest, FindsTrianglesWithoutArea)
+{
+    using nfs::glide::hasNoArea;
+    EXPECT_TRUE(hasNoArea(5, 5, 5, 5, 9, 7));
+    EXPECT_TRUE(hasNoArea(0, 0, 100, 50, 50, 25));
+    EXPECT_FALSE(hasNoArea(0, 0, 1, 0, 0, 1));
+    EXPECT_FALSE(hasNoArea(0, 0, 0, 1, 1, 0));
+    /* The smallest step beside a long edge: too small for the precision of float. */
+    EXPECT_FALSE(hasNoArea(0, 0, 639.9375F, 479.9375F, 639.875F, 479.9375F));
+    EXPECT_FALSE(hasNoArea(0, 0, 639.9375F, 639.875F, 639.875F, 639.8125F));
+}
+
+TEST(GlideTest, FindsPolygonsWithoutArea)
+{
+    const auto without = [](const std::array<float, 8>& corners) {
+        const auto bits = [&](std::size_t i) { return std::bit_cast<std::int32_t>(corners[i]); };
+        return polygon_without_area_wrap(bits(0), bits(1), bits(2), bits(3), bits(4), bits(5), bits(6), bits(7));
+    };
+    EXPECT_EQ(without({10, 10, 20, 10, 20, 20, 10, 20}), 0);
+    /* All corners round to the same 1/16 of a pixel. */
+    EXPECT_EQ(without({10, 10, 10.01F, 10, 10.01F, 10.01F, 10, 10.01F}), 1);
+    /* Only one of the two triangles has an area. */
+    EXPECT_EQ(without({10, 10, 20, 10, 20, 20, 20, 20}), 0);
+    EXPECT_EQ(without({10, 10, 10, 10, 20, 10, 20, 20}), 0);
+}
+
+TEST(PaletteImagesTest, KeepsOneTexturePerPalette)
+{
+    nfs::glide::PaletteImages images;
+
+    /* A new image fills the texture that is already there. */
+    auto choice = images.select(10, 2);
+    EXPECT_EQ(choice.texture, 10U);
+    EXPECT_FALSE(choice.ready);
+    choice = images.select(10, 2);
+    EXPECT_EQ(choice.texture, 10U);
+    EXPECT_TRUE(choice.ready);
+
+    /* Another palette needs another texture; 0 asks for a new one. */
+    choice = images.select(10, 3);
+    EXPECT_EQ(choice.texture, 0U);
+    EXPECT_FALSE(choice.ready);
+
+    /* Both stay usable. */
+    choice = images.select(11, 2);
+    EXPECT_EQ(choice.texture, 10U);
+    EXPECT_TRUE(choice.ready);
+    choice = images.select(10, 3);
+    EXPECT_EQ(choice.texture, 11U);
+    EXPECT_TRUE(choice.ready);
+}
+
+TEST(PaletteImagesTest, ReusesTheOldestTextureWhenFull)
+{
+    nfs::glide::PaletteImages images;
+    images.select(1, 101);
+    for (std::uint32_t texture = 2; texture <= nfs::glide::PaletteImages::MAX_IMAGES; ++texture)
+    {
+        EXPECT_EQ(images.select(texture - 1, 100 + texture).texture, 0U);
+    }
+
+    const std::uint32_t last = nfs::glide::PaletteImages::MAX_IMAGES;
+    auto choice = images.select(last, 500);
+    EXPECT_EQ(choice.texture, 1U);
+    EXPECT_FALSE(choice.ready);
+    choice = images.select(1, 102);
+    EXPECT_EQ(choice.texture, 2U);
+    EXPECT_TRUE(choice.ready);
+    /* Its picture was replaced. */
+    EXPECT_FALSE(images.select(2, 101).ready);
+}
+
+TEST(PaletteImagesTest, NewPictureInvalidatesAllPalettes)
+{
+    nfs::glide::PaletteImages images;
+    images.select(10, 2);
+    images.select(10, 3);
+    images.select(11, 4);
+
+    /* The textures that are not current are left to the caller to delete. */
+    EXPECT_EQ(images.release(), (std::vector<std::uint32_t>{10, 11}));
+    EXPECT_TRUE(images.release().empty());
+    const auto choice = images.select(12, 4);
+    EXPECT_EQ(choice.texture, 12U);
+    EXPECT_FALSE(choice.ready);
 }
 
 TEST(WidescreenTest, PolygonCullingFollowsWindowWidth)

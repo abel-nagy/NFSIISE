@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "glide/glide.hpp"
+#include "glide/palette_images.hpp"
 #include "platform/gl_api.hpp"
 #include "platform/gl_context.hpp"
 
@@ -25,7 +26,6 @@ public:
 
     void setClip(std::int32_t minX, std::int32_t minY, std::int32_t maxX, std::int32_t maxY) override;
     void clear(std::uint32_t color, std::uint8_t alpha, std::uint16_t depth) override;
-    void setBlend(std::int32_t destinationFactor) override;
     void setDepthMask(bool enabled) override;
     void setTextureEnabled(bool enabled) override;
     void setFogEnabled(bool enabled) override;
@@ -37,6 +37,7 @@ public:
     bool swap() override;
 
     void uploadTexture(std::uint32_t address, std::int32_t format, std::uint32_t width, std::uint32_t height, const void* data) override;
+    bool selectPalettedTexture(std::uint32_t address, std::uint64_t palette) override;
     void uploadPalettedTexture(std::uint32_t address, std::uint32_t width, std::uint32_t height, const std::uint8_t* indices, const std::uint32_t* paletteRgba) override;
     std::uint32_t batchTextureCount() const override;
     void bindBatchTexture(std::uint32_t slot, std::uint32_t address) override;
@@ -62,6 +63,8 @@ private:
     GLuint acquireTexture(std::uint32_t address);
     void setTextureFiltering();
     void updateMipmaps(std::uint32_t width, std::uint32_t height);
+    void releasePaletteImages(PaletteImages& images);
+    void deleteTexture(GLuint id);
     void destroyTextures();
     void setViewport(GLint x, GLint y, GLsizei width, GLsizei height);
     void setScissor(GLint x, GLint y, GLsizei width, GLsizei height);
@@ -174,9 +177,9 @@ private:
 
     float m_gamma = 1.0F;
     bool m_depthMask = true;
-    GLenum m_blendDestination = GL_ONE_MINUS_SRC_ALPHA;
 
     std::vector<GLuint> m_textureIds;
+    std::unordered_map<std::uint32_t, PaletteImages> m_paletteImages;
     std::unordered_map<std::uint32_t, TextureStorage> m_textureStorage;
     std::vector<GLuint> m_overlayTextureIds;
     GLuint m_overlayWhiteTexture = 0;

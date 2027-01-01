@@ -128,7 +128,10 @@ namespace Guest
     extern size_t objFreeRunCount;
     extern uint32_t objNextBase;
     extern std::atomic<size_t> funcCount;
-    extern uint8_t *arena; //<4 GiB of reserved (virtual) address space for guest handles
+    /* 4 GiB of reserved (virtual) address space for guest handles.  Static
+     * and never passed by address, so the compiler knows that guest memory
+     * writes do not change it and keeps it in a register. */
+    static uint8_t *arena = nullptr;
     void initArena();
     void commitArena(uint8_t *ptr, size_t size); //<back pages on Windows; no-op elsewhere
 # ifdef _WIN32
@@ -188,6 +191,21 @@ static inline void storeWindowThreadReady(uint32_t addr, int8_t value)
     __atomic_store_n(reinterpret_cast<volatile int8_t *>(resolve(addr)), value, __ATOMIC_RELEASE);
 }
 #endif
+
+/* Start of a loop: guest memory may have been changed by another thread, so
+ * the loop must read it again every time.  A full barrier would also write
+ * back all registers; a base address that may have changed has the same effect
+ * on guest memory only. */
+static ALWAYS_INLINE void guestLoop()
+{
+#if NFS_GUEST64
+    uint8_t *base = Guest::arena;
+    __asm__ volatile("" : "+r"(base));
+    Guest::arena = base;
+#else
+    __asm__ volatile("" : : : "memory");
+#endif
+}
 
 static inline uint32_t gaddr(uint32_t val) { return val; }
 static inline uint32_t gaddr(int32_t val) { return (uint32_t)val; }
@@ -502,6 +520,12 @@ static inline void *const *guestHandleArray(uint32_t addr, uint32_t count)
     #define FnInl(type) \
         Fn(type)
 #endif
+
+/* The CPU state (registers and flags) of a thread is only reached through the
+ * Game object, never through a guest address.  Without this promise the
+ * compiler stores and reloads registers around every guest memory write. */
+#define GUEST_STATE_NOT_ALIASED \
+    __restrict__
 
 /* Small guest functions: let LTO decide whether to inline them.  The
  * generated code is one huge TU, so a plain inline hint avoids forcing
