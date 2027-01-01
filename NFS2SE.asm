@@ -234374,7 +234374,7 @@ dword_4DDABC: dd 0
 dword_4DDAEC: dd 0
 dword_4DDAF0: dd 0
 hotKeyByCharacter: times 80h db 0 ;For each key code below 80h the number of its routine in hotKeyRoutines, counted from 1, 0: none
-hotKeyByExtendedCode: times 86 db 0 ;The same for keys without a character, by the high byte of the key code, higher values count as 84h
+hotKeyByExtendedCode: times 86h db 0 ;The same for keys without a character, by the high byte of the key code, higher values count as 84h
 hotKeysFree: dd 1 ;1 while no hot key routine runs, keeps one from running inside another
 hotKeyRoutines: times 31h dd 0 ;Routines of the hot keys, registered by sub_4A67F8
 	dw 0
