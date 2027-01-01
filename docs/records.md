@@ -1089,7 +1089,7 @@ An item with a text (14h bytes):
 |---|---|---|
 | +0 | 1 | 2; with 0 the text is drawn but cannot be selected |
 | +2 | 2 | Number of the text |
-| +4 | 4 | What Enter does: address of the next menu, 0 stay, -1 back with the settings kept, -2 back with the old settings, -3 leave the menus |
+| +4 | 4 | What Enter does: address of the next menu, 0 stay, -1 back with the settings kept, -2 back with the old settings, -3 leave the menus, -4 end the knockout and leave the menus |
 | +8 | 1 | Flags: 1 disabled, 2 "..." behind the text, 4 ":" behind the text, 8 left one of a pair, 10h right one of a pair |
 | +9 | 1 | Kind of action, 0 to 18h, chosen from in `handleMenuKey` |
 | +0Ch | 4 | For most kinds the address of the setting that the item changes. For the kind 10h (colour) 1 is the first player, any other number the second. For the kind 0Dh the address of two [control bindings](#control-binding) in a row, player one and player two |

@@ -32,7 +32,7 @@ its generated name.
 | | Named | Of | Share |
 |---|---|---|---|
 | Routines | 2341 | 2370 | 99% |
-| Variables | 2873 | 3674 | 78% |
+| Variables | 3129 | 3674 | 85% |
 
 Named so far: the race loop, timing, cameras, drawing of the track, cars, weather, horizon and HUD, race sound, replay,
 pause menu, the menus and their settings, the library routines for memory, files, pictures, text and sound, the car
