@@ -35,7 +35,7 @@ Measured in three races of 35 s (menu slots 0, 1 and 4), with all opponents kept
 The scripted car fell behind the field in these races, and the skill level was beginner, so blocking was not measured.
 
 Measured again behind the field, skill level advanced, 80 s each, opponents within 150 m of the player. The player's car was steered by
-the test build, 25 m behind the next opponent, from side to side behind it:
+the test build, from side to side behind the next opponent. It aimed at 25 m, but fell back to 90 m in bends and at times to 230 m. One race each:
 
 | | Slot 4, many bends | Slot 0, long bends |
 |---|---|---|
