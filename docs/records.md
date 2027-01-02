@@ -80,12 +80,12 @@ Some fields have another meaning in the copies, which is said in their rows.
 | +2DCh | 1 | 1 while bit 8 of the input buttons is set |
 | +2DDh | 1 | 1 while the horn (bit 4 of the input buttons) is used |
 | +2E0h | 4 | Steering as the controls ask for it |
-| +2E4h | 4 | Steering in effect: follows +2E0h, 0 after the finish |
+| +2E4h | 4 | Steering in effect: follows +2E0h, 0 after the finish. Of an opponent the angle of the front wheels (`opponents.cpp`), 0 in the original |
 | +2E8h | 4 | Set to 30h when the car is put back on the road, goes down by 1 per step |
 | +2ECh | 4 | Address of the [car specs](#car-specs) |
 | +2F0h | 4 | Engine speed in revolutions per minute |
 | +2F4h | 4 | State of a slide: 0 none, otherwise 1 to 5, the sign gives the side. In arcade driving the size is the index in the tables of `arcadeSlideTurnTables` |
-| +324h | 8 | Two numbers, the slip of a nearby computer car: in control the sideways speed above `skidSidewaysSpeed`, out of control the whole speed from 15 m/s on, otherwise 0 |
+| +324h | 8 | Two numbers, the slip of a nearby computer car: in control the sideways speed above `skidSidewaysSpeed`, out of control the whole speed from 15 m/s on, otherwise 0. Opponents also get it in fast bends and when braking hard (`opponents.cpp`) |
 | +568h | 4 each | Trees of [transform nodes](#transform-node) for three levels of detail |
 | +590h | 4 | Number of contact sounds that follow |
 | +594h | 18h each | Contact sounds of this step, six numbers as given to `addContactSound`. The second (+4) is the sound channel, the fifth (+10h) the strength |
@@ -122,6 +122,7 @@ Fields of the [car](#car) that belong to the computer drivers. Angles have 400h 
 | +3A4h | 4 | Sideways offset in the lane, 16.16 |
 | +3A9h | 1 | Bit 10h: the car drives against the direction of the race |
 | +3C8h | 4 | Speed factor, chosen at random when a traffic car is put on the track |
+| +408h | 0E0h | Acceleration for each m/s of speed, 2 bytes each, 8.8 |
 | +4F0h | 4 | Highest angle of a bend that counts for the speed |
 | +4F4h | 4 | Lowest angle of it |
 | +4F8h | 4 | Loss of speed for each unit of that angle, 16.16 |

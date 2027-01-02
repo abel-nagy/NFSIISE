@@ -1,6 +1,6 @@
 # Plan: opponents that drive more naturally
 
-Status: **step 1 done, steps 2 to 5 not started.** Names are routines of `src/asm/NFS2SE.asm`; the fields of a car are in
+Status: **done**, see [Result](#result). Names are routines of `src/asm/NFS2SE.asm`; the fields of a car are in
 [records.md](records.md#computer-driving).
 
 ## What is wrong
@@ -52,6 +52,25 @@ the test build, from side to side behind the next opponent. It aimed at 25 m, bu
   small difference (a slower car ahead, a lane that is free for a moment) sends the car over and back again.
 - About a third of the changes of direction on slot 4 (40 of 117) come without a new wanted place.
 - `changeLaneOffsetAtRandom` hardly matters: 2 new places in each race.
+
+## Result
+
+The same races before and after, 80 s each, opponents within 150 m. One race each, so small differences mean nothing:
+
+| | Slot 4 | Slot 1 | Slot 5 |
+|---|---|---|---|
+| Time with more than 0.5 m/s sideways | 58 % to 54 % | 39 % to 37 % | 54 % to 56 % |
+| Changes of sideways direction, per car and minute | 38 to 32 | 16 to 11 | 25 to 32 |
+| New wanted places more than 1 m away | 73 to 47 | 38 to 23 | 64 to 60 |
+| of these taken back within 1.5 s | 25 to 3 | 13 to 3 | 12 to 4 |
+| Nose towards the inside in bends, degrees | 8.3 to 1.7 | 7.7 to 1.8 | 6.8 to 1.8 |
+| Mean distance after 84 s, track points | 1133 to 1138 | 1304 to 1299 | 1081 to 1061 |
+| Time with tyre slip | now 3 % | now 5 % | now 3 % |
+
+- Going back and forth at once is almost gone. The time spent moving sideways fell little: in bends the cars drift, and on slot 5 the
+  road changes its width and its lanes all the time.
+- A race without opponents, with traffic, is identical after every physics step, in split screen too.
+- Not tested: network play between two computers.
 
 ## Steps
 

@@ -2,7 +2,7 @@
 
 This fork starts from [zaps166/NFSIISE](https://github.com/zaps166/NFSIISE) (branch `master` here) and changes how
 the game is drawn. The aim is an improved, modern edition, so how the game plays may change too where that makes it better.
-So far only [traffic](#traffic) does: physics, lap times and opponents stay those of the original. A local tool compares the cars of two builds after every physics step to check that.
+So far [traffic](#traffic) and [opponents](#opponents) do; the physics of the player's car stay those of the original. A local tool compares the cars of two builds after every physics step to check that.
 
 In the pictures the left half is upstream and the right half is this fork, at the same place.
 
@@ -36,6 +36,24 @@ In the pictures the left half is upstream and the right half is this fork, at th
   because the cars are now spread over about twice as much road.
 - In network play every computer works out the traffic for itself, so all players need the same version.
 
+## Opponents
+
+![An opponent with turned front wheels in a bend, and one that leaves skid marks and smoke](images/opponents.jpg)
+
+Both halves of this picture show this fork.
+
+- **Calmer changes of place.** The original chose the lane anew eight times a second and often went back at once. An opponent now
+  stays in its lane unless another one is clearly better, and stays on its side behind a car ahead. It still avoids obstacles
+  and blocks the player.
+- A sideways move starts and ends gently, instead of at full speed.
+- **The nose points along the way of travel**, in bends about 2 degrees to the inside instead of 7 to 8.
+- **The front wheels turn** in bends. They always pointed straight ahead.
+- **Skid marks, smoke and squealing tyres** in very fast bends and when braking hard. The marks are drawn up to 230 m away, the sound
+  is heard up to 60 m, as before. Traffic leaves no marks.
+- The pace is the same: after 80 s the opponents were within 2 % of their old distance on three tracks.
+- Replays saved before this change play out differently, because a replay races again from the recorded inputs.
+- In network play every computer works out the opponents for itself, so all players need the same version.
+
 ## Thinner fog
 
 ![A snowy track: with the original fog the distant road is a grey shape, with the thinner one it has its texture](images/fog.jpg)
@@ -57,7 +75,7 @@ Both halves of this picture show this fork: left with the option off, right with
 
 - On the snowy track (track file 7) fog gathers step by step on the open heights with the temples and clears again
   before the tunnel. This is an addition: the original has fog only on the other mountain of that track.
-- Only the picture changes. Opponents drive as before.
+- Only the picture changes. Opponents do not drive differently in the fog.
 - Not in split screen.
 - Option: `video.extra_fog` (default `true`).
 
@@ -134,6 +152,7 @@ instructions around them, not by address.
 ## How it is built
 
 - The game code is still the original, translated from `src/asm/NFS2SE.asm`. The changes are hooks from that code
-  into C++ in `src/game`: `terrain.cpp` (view distance, filler terrain), `traffic.cpp` (where traffic starts and ends), `widescreen.cpp` (horizon),
+  into C++ in `src/game`: `terrain.cpp` (view distance, filler terrain), `traffic.cpp` (where traffic starts and ends),
+  `opponents.cpp` (lanes, steering, wheels and tyre slip of the opponents), `widescreen.cpp` (horizon),
   `track_pictures.cpp` (track textures), `frame_blend.cpp` (smooth motion).
 - What is still open: the TODO list in the [README](../README.md#todo).
