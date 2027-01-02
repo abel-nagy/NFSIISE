@@ -1940,7 +1940,7 @@ Proof: `addLensDrop`, `drawLensSplats`, `moveWeather`.
 
 ## Particle
 
-`particles`, up to 120 records of 5Ch bytes, `particleCount` in use.
+`particles`, up to 512 records of 5Ch bytes, `particleCount` in use.
 
 | Offset | Size | Meaning |
 |---|---|---|
@@ -1962,7 +1962,7 @@ Proof: `addParticle`, `updateParticles`, `spinParticle`, `setRandomParticleSpin`
 
 ## Skid mark
 
-`skidMarks` is the address of 40h records of 1A0h bytes, used in turn.
+`skidMarks` is the address of 200h records of 1A0h bytes, used in turn.
 
 | Offset | Size | Meaning |
 |---|---|---|

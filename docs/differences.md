@@ -23,6 +23,8 @@ In the pictures the left half is upstream and the right half is this fork, at th
 - Opponents, traffic and the loose objects on the road (crates, logs, carts) are drawn as far as the track is. The
   original drew them up to 200 m, and up to 150 m in the mirror.
 - Smoke, dust, sparks and skid marks are drawn as far as the track is too, instead of 50 m.
+- The last 512 pieces of skid marks stay on the road instead of 64, and there is room for 512 particles of smoke, dust and
+  sparks instead of 120.
 - In split screen and on Monolithic Studios they end where the track ends, at 440 and 500 m.
 
 ## Traffic
