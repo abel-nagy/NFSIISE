@@ -1,6 +1,6 @@
 # Plan: opponents that drive more naturally
 
-Status: **decided, not started.** Names are routines of `src/asm/NFS2SE.asm`; the fields of a car are in
+Status: **step 1 done, steps 2 to 5 not started.** Names are routines of `src/asm/NFS2SE.asm`; the fields of a car are in
 [records.md](records.md#computer-driving).
 
 ## What is wrong
@@ -21,7 +21,7 @@ An opponent has no steering and no grip. `driveNearbyComputerCar` moves it along
 - **Skid marks:** the slip (+324h, +328h) is the sideways speed above `skidSidewaysSpeed`, 11 m/s in the game data. Opponents
   hardly ever reach it. `updateTyreEffects` also makes marks and smoke only for cars within 60 m.
 - **Blocking:** `scoreBlockingPlayer` lets opponents move in front of a player who comes from behind at more than 20 m/s,
-  except for beginners. Together with `changeLaneOffsetAtRandom` this is the likely cause of the sliding. Not proven yet.
+  except for beginners. It adds to the sliding, but is not its main cause, see below.
 
 Measured in three races of 35 s (menu slots 0, 1 and 4), with all opponents kept in the near model:
 
@@ -32,13 +32,30 @@ Measured in three races of 35 s (menu slots 0, 1 and 4), with all opponents kept
 | Changes of sideways direction by 0.5 m or more | 0 to 12 per car in 33 s |
 | Skid marks | 6 pieces from one car, none from the other 20 |
 
-The scripted car fell behind the field in these races, so blocking was not measured.
+The scripted car fell behind the field in these races, and the skill level was beginner, so blocking was not measured.
+
+Measured again behind the field, skill level advanced, 80 s each, opponents within 150 m of the player. The player's car was steered by
+the test build, 25 m behind the next opponent, from side to side behind it:
+
+| | Slot 4, many bends | Slot 0, long bends |
+|---|---|---|
+| Time with more than 0.5 m/s sideways | 58 % | 32 % |
+| Changes of sideways direction by 0.5 m or more, per car and minute | 38 | 15 |
+| New wanted places more than 1 m away | 73 | 36 |
+| of these taken back within 1.5 s | 25 | 11 |
+| Choices of a lane with a player to block | 1 of 1481 | 169 of 1207 |
+| Nose towards the inside in bends | 8 degrees, 18 in the worst 5 % | 4 degrees, 6 |
+
+- The sliding is real, and blocking is **not** its main cause: it only starts about 2 km after the start (`isInStartPhase`), and
+  `scoreBlockingPlayer` does nothing in bends to one side. On slot 0 it was the strongest reason for 6 of 58 new places.
+- The main cause is indecision. `chooseComputerCarLane` scores the lanes anew about eight times a second and has no reward for staying, so a
+  small difference (a slower car ahead, a lane that is free for a moment) sends the car over and back again.
+- About a third of the changes of direction on slot 4 (40 of 117) come without a new wanted place.
+- `changeLaneOffsetAtRandom` hardly matters: 2 new places in each race.
 
 ## Steps
 
-1. **Measure behind the field.** Log place, wanted place, lane and angles of the opponents while a player's car follows them
-   closely, with the skill level above beginner. The constant sliding must show in the numbers before anything is changed.
-   If it does not, ask the player for the track and the situation.
+1. **Measure behind the field.** Done, see above. `NFS_FOLLOW=25 NFS_WEAVE=192 race.sh` and `aidrive.py` repeat it.
 2. **Calmer changes of place.** Smooth start and end of a sideways move, and no new move right after the last one. Opponents may still
    block, but not twitch.
 3. **Nose along the way of travel**, with only a small angle in fast bends.
