@@ -46,7 +46,8 @@ extern opponent_lane_wrap
 extern opponent_steer_target_wrap
 extern opponent_passing_side_wrap
 extern opponent_nose_wrap
-extern opponent_tyres_wrap
+extern opponent_front_wheels_wrap
+extern opponent_slip_wrap
 extern sharper_textures_wrap
 extern sharpen_track_pictures_wrap
 extern horizon_points_wrap
@@ -76493,6 +76494,18 @@ driveNearbyComputerCar: ;SUBROUTINE
 	push ecx
 	push esi
 	mov ecx, eax
+	test byte [eax+1F4h], 8
+	jz loc_wheels_traffic
+	push edx
+	push ecx
+	push eax
+	call opponent_front_wheels_wrap
+	add esp, 4
+	pop ecx
+	pop edx
+	mov eax, ecx
+
+loc_wheels_traffic:
 	cmp word [eax+14Ch], 0
 	jnz loc_43DC0E
 	cmp dword [eax+0D4h], 4CCCh
@@ -77628,12 +77641,12 @@ loc_43E804:
 	mov dword [ecx+298h], 0
 	mov [ecx+29Ch], eax
 	test byte [ecx+1F4h], 8
-	jz loc_tyres_traffic
+	jz loc_slip_traffic
 	push ecx
-	call opponent_tyres_wrap ;Front wheels and slip
+	call opponent_slip_wrap
 	add esp, 4
 
-loc_tyres_traffic:
+loc_slip_traffic:
 	add esp, 24h
 	pop ebp
 	pop edi
@@ -102606,7 +102619,16 @@ loc_45066E:
 	mov eax, ecx
 	call handleHitsAndCrash
 	cmp dword [ecx+88h], 5A0000h ;90.0, a plain number in the original program, not an address
-	jge loc_450688
+	jl loc_tyre_effects_near
+	test byte [ecx+1F4h], 8
+	jz loc_450688
+	cmp dword [ecx+100h], 3333h
+	jl loc_450688
+	mov eax, ecx
+	call updateTyreEffects ;Skid marks of opponents further away, without scraping
+	jmp loc_450688
+
+loc_tyre_effects_near:
 	mov eax, ecx
 	call updateScrapeAndTyreEffects
 
@@ -103297,8 +103319,8 @@ updateTyreEffects: ;SUBROUTINE
 	mov [esp+40h], eax
 	test byte [esi+1F4h], 8
 	jz loc_tyre_distance_others
-	cmp edx, 0F40000h ;Opponents as far as their slip is worked out
-	jg loc_451244
+	cmp edx, 0E60000h ;Opponents: 230 m. From there to 244 m, where this is no longer called, their marks end
+	jge loc_451244
 	jmp loc_tyre_distance_near
 
 loc_tyre_distance_others:
