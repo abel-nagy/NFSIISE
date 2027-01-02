@@ -41,9 +41,12 @@ extern extra_fog_wrap
 extern traffic_start_distance_wrap
 extern traffic_other_player_wrap
 extern traffic_stays_wrap
+extern opponent_reset_wrap
 extern opponent_lane_wrap
 extern opponent_steer_target_wrap
 extern opponent_passing_side_wrap
+extern opponent_nose_wrap
+extern opponent_tyres_wrap
 extern sharper_textures_wrap
 extern sharpen_track_pictures_wrap
 extern horizon_points_wrap
@@ -70719,28 +70722,30 @@ loc_439AB6:
 	mov eax, [ebx+3ACh]
 	add eax, [ebx+214h]
 	sub edi, eax
-	cmp edi, ebp
-	jle loc_439B5E
-
-loc_439ADC:
 	test byte [ecx+1F4h], 8
 	jz loc_passing_side_traffic
 	push ecx
 	push edx
+	push dword [stepCounter]
 	push ebp
 	push edx
 	push edi
 	push ebx
 	push ecx
 	call opponent_passing_side_wrap
-	add esp, 14h
+	add esp, 18h
 	pop edx
 	pop ecx
-	test eax, eax
-	jz loc_439B6B
-	jmp loc_passing_higher
+	cmp eax, 1
+	jz loc_passing_higher
+	jg loc_439B6B
+	jmp loc_4398BF
 
 loc_passing_side_traffic:
+	cmp edi, ebp
+	jle loc_439B5E
+
+loc_439ADC:
 	cmp edi, edx
 	jle loc_439B6B
 
@@ -75175,6 +75180,14 @@ resetComputerDriving: ;SUBROUTINE
 	push ebp
 	sub esp, 0Ch
 	mov ebp, eax
+	push ecx
+	push edx
+	push eax
+	call opponent_reset_wrap
+	add esp, 4
+	pop edx
+	pop ecx
+	mov eax, ebp
 	mov dword [eax+528h], 0
 	mov dword [eax+520h], 0
 	mov dword [eax+4FCh], 0
@@ -75194,9 +75207,6 @@ resetComputerDriving: ;SUBROUTINE
 	mov dword [eax+4ECh], 0
 	mov dword [eax+54Ch], 0
 	mov dword [eax+548h], 0
-	mov dword [eax+4A0h], 0
-	mov dword [eax+4A4h], 0
-	mov dword [eax+4A8h], 0
 	mov dword [eax+53Ch], 0
 	mov dword [eax+540h], 0
 	mov dword [eax+544h], 0
@@ -77401,9 +77411,25 @@ loc_43E51E:
 	mov [esp+0Ch], eax
 
 loc_43E5BF:
+	mov ebx, [ecx+510h]
+	test byte [ecx+1F4h], 8
+	jz loc_nose_traffic
+	push ecx
+	mov eax, [ecx+0A8h]
+	mov edx, [ecx+0B0h]
+	call getAngleOfVector
+	pop ecx
+	push ecx
+	push eax
+	push ecx
+	call opponent_nose_wrap ;Along the way of travel instead of to the place to steer to
+	add esp, 8
+	pop ecx
+	mov ebx, eax
+
+loc_nose_traffic:
 	mov edx, dword [controlledTurnFactor]
 	mov eax, [ecx+398h]
-	mov ebx, [ecx+510h]
 	mov [esp+14h], eax
 	mov eax, 80h
 	neg ebx
@@ -77601,6 +77627,13 @@ loc_43E804:
 	mov eax, [esp+4]
 	mov dword [ecx+298h], 0
 	mov [ecx+29Ch], eax
+	test byte [ecx+1F4h], 8
+	jz loc_tyres_traffic
+	push ecx
+	call opponent_tyres_wrap ;Front wheels and slip
+	add esp, 4
+
+loc_tyres_traffic:
 	add esp, 24h
 	pop ebp
 	pop edi
@@ -103262,8 +103295,17 @@ updateTyreEffects: ;SUBROUTINE
 	mov eax, [esi+154h]
 	mov edx, [esi+88h]
 	mov [esp+40h], eax
+	test byte [esi+1F4h], 8
+	jz loc_tyre_distance_others
+	cmp edx, 0F40000h ;Opponents as far as their slip is worked out
+	jg loc_451244
+	jmp loc_tyre_distance_near
+
+loc_tyre_distance_others:
 	cmp edx, 3C0000h
 	jge loc_451244
+
+loc_tyre_distance_near:
 	cmp dword [esi+15Ch], 6666h
 	jge loc_451244
 	cmp dword [esi+17Ch], 0
@@ -103296,8 +103338,48 @@ loc_450EFE:
 	mov eax, [esi+184h]
 	mov [esp+50h], eax
 	mov eax, dword surfaceSoundKinds[eax*4]
-	mov edx, [esp+50h]
 	mov [esp+54h], eax
+	test byte [esi+1F4h], 8
+	jz loc_tyre_sounds_ready
+	cmp dword [esi+88h], 3C0000h
+	jl loc_tyre_sounds_ready
+	xor edx, edx
+	mov [esp+4Ch], edx
+	mov [esp+48h], edx
+	push ebx
+	push edi
+	mov edi, eax
+	test byte [esi+360h], 1
+	jz loc_tyre_sound_front_off
+	push 0
+	push 0
+	push edi
+	mov ecx, 2
+	mov ebx, 6
+	mov edx, 3
+	mov eax, esi
+	call addContactSound
+	sub dword [esi+360h], 1
+
+loc_tyre_sound_front_off:
+	test byte [esi+360h], 2
+	jz loc_tyre_sound_rear_off
+	push 0
+	push 0
+	push edi
+	mov ecx, 2
+	mov ebx, 8
+	mov edx, 5
+	mov eax, esi
+	call addContactSound
+	sub dword [esi+360h], 2
+
+loc_tyre_sound_rear_off:
+	pop edi
+	pop ebx
+
+loc_tyre_sounds_ready: ;Opponents from 60 m on are silent, as in the original, but leave marks
+	mov edx, [esp+50h]
 	cmp edx, 0Dh
 	jnz loc_451257
 
