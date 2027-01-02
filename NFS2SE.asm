@@ -41,6 +41,9 @@ extern extra_fog_wrap
 extern traffic_start_distance_wrap
 extern traffic_other_player_wrap
 extern traffic_stays_wrap
+extern opponent_lane_wrap
+extern opponent_steer_target_wrap
+extern opponent_passing_side_wrap
 extern sharper_textures_wrap
 extern sharpen_track_pictures_wrap
 extern horizon_points_wrap
@@ -70493,6 +70496,20 @@ loc_4397FE:
 	jnz loc_4397FE
 	mov eax, ecx
 	call pickBestLane
+	test byte [ecx+1F4h], 8
+	jz loc_lane_picked
+	push ecx
+	push dword [stepCounter]
+	push dword [laneScorePlus1]
+	push dword [laneScoreOwn]
+	push dword [laneScoreMinus1]
+	push ecx
+	call opponent_lane_wrap ;Opponents do not change to and fro
+	add esp, 14h
+	pop ecx
+	mov dword [chosenLane], eax
+
+loc_lane_picked:
 	mov esi, dword [laneScorePlus1]
 	push esi
 	mov edi, dword [laneScoreOwn]
@@ -70706,8 +70723,28 @@ loc_439AB6:
 	jle loc_439B5E
 
 loc_439ADC:
+	test byte [ecx+1F4h], 8
+	jz loc_passing_side_traffic
+	push ecx
+	push edx
+	push ebp
+	push edx
+	push edi
+	push ebx
+	push ecx
+	call opponent_passing_side_wrap
+	add esp, 14h
+	pop edx
+	pop ecx
+	test eax, eax
+	jz loc_439B6B
+	jmp loc_passing_higher
+
+loc_passing_side_traffic:
 	cmp edi, edx
 	jle loc_439B6B
+
+loc_passing_higher:
 	mov ebp, [ebx+214h]
 	mov eax, [ebx+3ACh]
 	mov edx, edi
@@ -75157,6 +75194,9 @@ resetComputerDriving: ;SUBROUTINE
 	mov dword [eax+4ECh], 0
 	mov dword [eax+54Ch], 0
 	mov dword [eax+548h], 0
+	mov dword [eax+4A0h], 0
+	mov dword [eax+4A4h], 0
+	mov dword [eax+4A8h], 0
 	mov dword [eax+53Ch], 0
 	mov dword [eax+540h], 0
 	mov dword [eax+544h], 0
@@ -76245,8 +76285,19 @@ loc_43D9F9:
 	mov [esi+3A0h], eax
 
 loc_43DA01:
+	test byte [esi+1F4h], 8
+	jz loc_steer_target_traffic
+	push dword [driveUpdateInterval]
+	push esi
+	call opponent_steer_target_wrap
+	add esp, 8
+	jmp loc_steer_target_moved
+
+loc_steer_target_traffic:
 	mov eax, esi
 	call moveSteerTarget
+
+loc_steer_target_moved:
 	test byte [esi+3A8h], 10h
 	jnz loc_43DA21
 	test byte [esi+1F4h], 8
