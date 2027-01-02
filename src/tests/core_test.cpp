@@ -3604,6 +3604,8 @@ TEST(CoreOpponents, TurnTheirFrontWheels)
     EXPECT_EQ(settle(1), 124); /* The most that a player can steer */
     EXPECT_EQ(settle(-1), -124);
     EXPECT_EQ(settle(0), 0);
+    car.put(0x2B8, -5 * 65536); /* Backwards the same steering turns a car the other way. */
+    EXPECT_NEAR(settle(0.067), -72, 8);
 }
 
 TEST(CoreOpponents, SlipOnlyInVeryFastBendsAndWhenBrakingHard)
@@ -3653,6 +3655,11 @@ TEST(CoreOpponents, LeaveNoDashesWhenTheyTouchTheBrake)
     EXPECT_TRUE(marks(true));
     for (int i = 0; i < 20; ++i) EXPECT_TRUE(marks(i % 5 < 3)); /* No gaps either */
     for (int i = 0; i < 20; ++i) marks(false);
+    EXPECT_FALSE(marks(false));
+
+    for (int i = 0; i < 20; ++i) marks(true);
+    car.put(0x2B8, 10 * 65536); /* Slow for a while: nothing is left of it afterwards. */
+    nfs::game::setOpponentSlip(car.bytes.data(), car.memory);
     EXPECT_FALSE(marks(false));
 }
 

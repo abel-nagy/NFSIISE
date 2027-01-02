@@ -56,9 +56,9 @@ constexpr std::int32_t STEERING_PER_UPDATE = 12;
 constexpr std::int32_t TWO_PI = 411775; /* 16.16 */
 constexpr std::int32_t SLIPPING_SPEED = 15 * FIXED_ONE;
 constexpr std::int32_t GRIP = 40 * FIXED_ONE; /* m/s^2 across the way of travel. The cars of this game hold a lot. */
-/* The brake goes on and off for a few steps at a time. */
-constexpr std::int32_t SLIP_START_STEPS = 4;
-constexpr std::int32_t SLIP_END_STEPS = 12;
+/* The brake goes on and off for a few updates at a time. */
+constexpr std::int32_t SLIP_START_UPDATES = 4;
+constexpr std::int32_t SLIP_END_UPDATES = 12;
 constexpr std::int32_t HARD_BRAKING = 4 * FIXED_ONE; /* m/s above the target speed */
 
 std::int32_t field(const void* car, std::size_t offset)
@@ -195,7 +195,8 @@ std::int32_t opponentNoseError(const void* car, std::int32_t travel)
 
 void turnOpponentFrontWheels(void* car)
 {
-    const std::int32_t wanted = std::clamp(field(car, CAR_TURNING_SPEED) / TURNS_PER_STEERING, -MOST_STEERING, MOST_STEERING);
+    const std::int32_t turning = field(car, CAR_FORWARD_SPEED) < 0 ? -field(car, CAR_TURNING_SPEED) : field(car, CAR_TURNING_SPEED);
+    const std::int32_t wanted = std::clamp(turning / TURNS_PER_STEERING, -MOST_STEERING, MOST_STEERING);
     const std::int32_t steering = field(car, CAR_STEERING);
     setField(car, CAR_STEERING, steering + std::clamp(wanted - steering, -STEERING_PER_UPDATE, STEERING_PER_UPDATE));
 }
@@ -205,6 +206,7 @@ void setOpponentSlip(void* car, OpponentMemory& memory)
     const std::int32_t speed = std::abs(field(car, CAR_FORWARD_SPEED));
     if (speed < SLIPPING_SPEED)
     {
+        memory.slipCauseUpdates = memory.slipUpdatesLeft = 0;
         return;
     }
     const std::int64_t turning = std::int64_t{std::abs(field(car, CAR_TURNING_SPEED))} * TWO_PI / FIXED_ONE;
@@ -212,13 +214,13 @@ void setOpponentSlip(void* car, OpponentMemory& memory)
     const bool brakes = static_cast<const std::uint8_t*>(car)[CAR_BRAKE] != 0
         && std::abs(field(car, CAR_SPEED_ALONG_TRACK)) - std::abs(field(car, CAR_TARGET_SPEED)) > HARD_BRAKING;
     const bool isCause = brakes || sideways > GRIP;
-    memory.slipCauseSteps = isCause ? memory.slipCauseSteps + 1 : 0;
-    memory.slipStepsLeft = std::max(memory.slipStepsLeft - 1, 0);
-    if (isCause && (memory.slipStepsLeft > 0 || memory.slipCauseSteps >= SLIP_START_STEPS))
+    memory.slipCauseUpdates = isCause ? memory.slipCauseUpdates + 1 : 0;
+    memory.slipUpdatesLeft = std::max(memory.slipUpdatesLeft - 1, 0);
+    if (isCause && (memory.slipUpdatesLeft > 0 || memory.slipCauseUpdates >= SLIP_START_UPDATES))
     {
-        memory.slipStepsLeft = SLIP_END_STEPS;
+        memory.slipUpdatesLeft = SLIP_END_UPDATES;
     }
-    if (memory.slipStepsLeft == 0)
+    if (memory.slipUpdatesLeft == 0)
     {
         return;
     }
@@ -270,9 +272,14 @@ extern "C" std::int32_t opponent_nose_wrap(const void* car, std::int32_t travel)
     return nfs::game::opponentNoseError(car, travel);
 }
 
-extern "C" std::int32_t opponent_tyres_wrap(void* car)
+extern "C" std::int32_t opponent_front_wheels_wrap(void* car)
 {
     nfs::game::turnOpponentFrontWheels(car);
+    return 0;
+}
+
+extern "C" std::int32_t opponent_slip_wrap(void* car)
+{
     nfs::game::setOpponentSlip(car, memoryOf(car));
     return 0;
 }
