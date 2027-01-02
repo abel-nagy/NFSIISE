@@ -56,6 +56,9 @@ constexpr std::int32_t STEERING_PER_UPDATE = 12;
 constexpr std::int32_t TWO_PI = 411775; /* 16.16 */
 constexpr std::int32_t SLIPPING_SPEED = 15 * FIXED_ONE;
 constexpr std::int32_t GRIP = 40 * FIXED_ONE; /* m/s^2 across the way of travel. The cars of this game hold a lot. */
+/* The brake goes on and off for a few steps at a time. */
+constexpr std::int32_t SLIP_START_STEPS = 4;
+constexpr std::int32_t SLIP_END_STEPS = 12;
 constexpr std::int32_t HARD_BRAKING = 4 * FIXED_ONE; /* m/s above the target speed */
 
 std::int32_t field(const void* car, std::size_t offset)
@@ -197,7 +200,7 @@ void turnOpponentFrontWheels(void* car)
     setField(car, CAR_STEERING, steering + std::clamp(wanted - steering, -STEERING_PER_UPDATE, STEERING_PER_UPDATE));
 }
 
-void setOpponentSlip(void* car)
+void setOpponentSlip(void* car, OpponentMemory& memory)
 {
     const std::int32_t speed = std::abs(field(car, CAR_FORWARD_SPEED));
     if (speed < SLIPPING_SPEED)
@@ -208,7 +211,14 @@ void setOpponentSlip(void* car)
     const std::int32_t sideways = static_cast<std::int32_t>(turning * speed / FIXED_ONE);
     const bool brakes = static_cast<const std::uint8_t*>(car)[CAR_BRAKE] != 0
         && std::abs(field(car, CAR_SPEED_ALONG_TRACK)) - std::abs(field(car, CAR_TARGET_SPEED)) > HARD_BRAKING;
-    if (!brakes && sideways <= GRIP)
+    const bool isCause = brakes || sideways > GRIP;
+    memory.slipCauseSteps = isCause ? memory.slipCauseSteps + 1 : 0;
+    memory.slipStepsLeft = std::max(memory.slipStepsLeft - 1, 0);
+    if (isCause && (memory.slipStepsLeft > 0 || memory.slipCauseSteps >= SLIP_START_STEPS))
+    {
+        memory.slipStepsLeft = SLIP_END_STEPS;
+    }
+    if (memory.slipStepsLeft == 0)
     {
         return;
     }
@@ -263,6 +273,6 @@ extern "C" std::int32_t opponent_nose_wrap(const void* car, std::int32_t travel)
 extern "C" std::int32_t opponent_tyres_wrap(void* car)
 {
     nfs::game::turnOpponentFrontWheels(car);
-    nfs::game::setOpponentSlip(car);
+    nfs::game::setOpponentSlip(car, memoryOf(car));
     return 0;
 }

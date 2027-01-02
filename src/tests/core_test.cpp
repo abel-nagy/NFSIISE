@@ -3619,7 +3619,7 @@ TEST(CoreOpponents, SlipOnlyInVeryFastBendsAndWhenBrakingHard)
         car.bytes[0x2D8] = tooFast > 0 ? 0xFF : 0;
         car.put(0x324, fixed(slip));
         car.put(0x328, fixed(slip));
-        nfs::game::setOpponentSlip(car.bytes.data());
+        for (int i = 0; i < 8; ++i) nfs::game::setOpponentSlip(car.bytes.data(), car.memory);
         EXPECT_EQ(car.get(0x324), car.get(0x328));
         EXPECT_GE(car.get(0x324), fixed(slip));
         return car.get(0x324) > fixed(0.3 + speed / 8);
@@ -3633,6 +3633,27 @@ TEST(CoreOpponents, SlipOnlyInVeryFastBendsAndWhenBrakingHard)
     EXPECT_TRUE(marks(60, 0, 10));
     EXPECT_FALSE(marks(8, 0, 6)); /* Too slow */
     EXPECT_TRUE(marks(60, 0, 0, 12)); /* What the original found stays. */
+}
+
+TEST(CoreOpponents, LeaveNoDashesWhenTheyTouchTheBrake)
+{
+    OpponentCar car;
+    const auto marks = [&car](bool brakes) {
+        car.put(0x2B8, 60 * 65536);
+        car.put(0x39C, 60 * 65536);
+        car.put(0x398, (brakes ? 50 : 60) * 65536);
+        car.bytes[0x2D8] = brakes ? 0xFF : 0;
+        car.put(0x324, 0); /* The original works it out anew in every step. */
+        car.put(0x328, 0);
+        nfs::game::setOpponentSlip(car.bytes.data(), car.memory);
+        return car.get(0x324) > 0;
+    };
+    for (int i = 0; i < 20; ++i) EXPECT_FALSE(marks(i % 5 < 3)); /* A few steps at a time */
+    for (int i = 0; i < 20; ++i) marks(true);
+    EXPECT_TRUE(marks(true));
+    for (int i = 0; i < 20; ++i) EXPECT_TRUE(marks(i % 5 < 3)); /* No gaps either */
+    for (int i = 0; i < 20; ++i) marks(false);
+    EXPECT_FALSE(marks(false));
 }
 
 int main(int argc, char** argv)

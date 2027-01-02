@@ -23,6 +23,8 @@ struct OpponentMemory
     std::int32_t sidewaysSpeed = 0; /* Of the place it steers to, 16.16 m per 1/32 s */
     PassingSide passingSide = PassingSide::None;
     std::int32_t passingStep = 0;
+    std::int32_t slipCauseSteps = 0; /* So long there has been a reason to slip without a break */
+    std::int32_t slipStepsLeft = 0;
 };
 
 /* The lane to drive in, 0 to 13. scores: for the lane one lower, the lane of the car and the one higher, 16.16. An
@@ -46,12 +48,12 @@ PassingSide chooseOpponentPassingSide(const void* car, OpponentMemory& memory, c
 std::int32_t opponentNoseError(const void* car, std::int32_t travel);
 
 /* Turns the front wheels of an opponent as far as a player would steer for the same turning speed, where the original leaves
- * them straight. Only for drawing. */
+ * them straight. For drawing; a car that hits a wall head on also turns a little that way (turnCarAlongWall). */
 void turnOpponentFrontWheels(void* car);
 
 /* Gives the tyres of an opponent slip where they would have it, in very fast bends and when it brakes hard, for skid marks,
- * smoke and sound. The original has it only for a car that slides sideways at 11 m/s. */
-void setOpponentSlip(void* car);
+ * smoke and sound. The original has it only for a car that slides sideways at 11 m/s. Called once per physics step. */
+void setOpponentSlip(void* car, OpponentMemory& memory);
 
 }
 
