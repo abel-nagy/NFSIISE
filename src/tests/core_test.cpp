@@ -6,6 +6,7 @@
 #include "game/cockpit.hpp"
 #include "game/frame_blend.hpp"
 #include "game/movie.hpp"
+#include "game/opponents.hpp"
 #include "game/traffic.hpp"
 #include "game/texture.hpp"
 #include "game/track_pictures.hpp"
@@ -3354,6 +3355,184 @@ TEST(CoreTraffic, StaysLongerInFrontOfThePlayer)
     /* Whatever is put on the track stays there: 10 is the most that chance adds to the distance. */
     const std::int32_t farthest = (nfs::game::trafficStartDistance(1, 50 * 65536, false) + 10) * 4;
     EXPECT_TRUE(stays(Car(150, 100, -3000 + farthest, 0), player));
+}
+
+namespace {
+
+/* The fields of a car record that the driving of the opponents uses. Places in metres. */
+struct OpponentCar
+{
+    std::array<std::uint8_t, 0x684> bytes{};
+    std::int32_t get(std::size_t offset) const { std::int32_t value = 0; std::memcpy(&value, bytes.data() + offset, 4); return value; }
+    void put(std::size_t offset, std::int32_t value) { std::memcpy(bytes.data() + offset, &value, 4); }
+    void lane(std::int32_t number) { put(0x500, number); }
+    void places(double now, double wanted, double car)
+    {
+        put(0x548, static_cast<std::int32_t>(now * 65536));
+        put(0x394, static_cast<std::int32_t>(wanted * 65536));
+        put(0x3AC, static_cast<std::int32_t>(car * 65536));
+    }
+    double steersTo() const { return get(0x548) / 65536.0; }
+    std::int32_t choose(double lower, double own, double higher, std::int32_t step)
+    {
+        const auto fixed = [](double score) { return static_cast<std::int32_t>(score * 65536); };
+        return nfs::game::chooseOpponentLane(bytes.data(), {fixed(lower), fixed(own), fixed(higher)}, step);
+    }
+};
+
+}
+
+TEST(CoreOpponents, TakeTheBestLaneAtFirst)
+{
+    OpponentCar lower, own, higher, first, last;
+    for (OpponentCar* car : {&lower, &own, &higher}) car->lane(7);
+    EXPECT_EQ(lower.choose(3, 0, 2, 600), 6);
+    EXPECT_EQ(own.choose(0, 0, 0, 600), 7);
+    EXPECT_EQ(higher.choose(0, 0, 3, 600), 8);
+    first.lane(0);
+    EXPECT_EQ(first.choose(3, 0, 0, 600), 0); /* There is no lane below 0 or above 13. */
+    last.lane(13);
+    EXPECT_EQ(last.choose(0, 0, 3, 600), 13);
+}
+
+TEST(CoreOpponents, StayInTheLaneWhenAnotherIsHardlyBetter)
+{
+    OpponentCar car;
+    car.lane(7);
+    EXPECT_EQ(car.choose(0, 0, 0, 600), 7);
+    EXPECT_EQ(car.choose(0, -0.5, 0, 1000), 7);
+    EXPECT_EQ(car.choose(0, -3, 0, 1008), 6);
+}
+
+TEST(CoreOpponents, FinishAChangeOfLane)
+{
+    OpponentCar car;
+    car.lane(7);
+    EXPECT_EQ(car.choose(0, 0, 0, 600), 7);
+    EXPECT_EQ(car.choose(5, 0, 0, 1000), 6);
+    EXPECT_EQ(car.choose(0, 5, 0, 1008), 6); /* What was better a moment ago does not count yet. */
+    car.lane(6);
+    EXPECT_EQ(car.choose(0, 0, 5, 1040), 6);
+    EXPECT_EQ(car.choose(0, 0, 5, 1160), 6);
+    EXPECT_EQ(car.choose(0, 0, 9, 1160), 7); /* The more it gains, the sooner */
+}
+
+TEST(CoreOpponents, ChangeForLessTheLongerTheyHaveBeenInTheLane)
+{
+    OpponentCar car;
+    car.lane(7);
+    EXPECT_EQ(car.choose(0, 0, 0, 1000), 7);
+    EXPECT_EQ(car.choose(0, 0, 5, 1200), 7);
+    EXPECT_EQ(car.choose(0, 0, 2, 1300), 7);
+    EXPECT_EQ(car.choose(0, 0, 5, 1300), 8);
+}
+
+TEST(CoreOpponents, LeaveALaneAtOnceWhenTheyHaveTo)
+{
+    OpponentCar car;
+    car.lane(7);
+    EXPECT_EQ(car.choose(0, 0, 0, 600), 7);
+    EXPECT_EQ(car.choose(5, 0, 0, 1000), 6);
+    EXPECT_EQ(car.choose(-40, 0, 0, 1008), 7); /* That lane is closed ahead. */
+}
+
+TEST(CoreOpponents, TakeTheirOwnLaneWhenTheChosenOneIsOutOfReach)
+{
+    OpponentCar car;
+    car.lane(7);
+    EXPECT_EQ(car.choose(0, 0, 5, 1000), 8);
+    car.lane(4); /* Pushed away by another car */
+    EXPECT_EQ(car.choose(0, 0, 0, 1008), 4);
+}
+
+TEST(CoreOpponents, ChooseAnewInTheNextRace)
+{
+    OpponentCar car;
+    car.lane(7);
+    EXPECT_EQ(car.choose(5, 0, 0, 5000), 6);
+    EXPECT_EQ(car.choose(0, 5, 0, 8), 7);
+}
+
+TEST(CoreOpponents, MoveSidewaysGently)
+{
+    OpponentCar car;
+    car.places(0, 4.5, 0);
+    double place = 0, speed = 0, fastest = 0;
+    int updates = 0;
+    while (car.steersTo() < 4.5 && updates < 200)
+    {
+        nfs::game::moveOpponentSteerTarget(car.bytes.data(), 1);
+        const double now = (car.steersTo() - place) * 32;
+        EXPECT_GE(now, 0);
+        EXPECT_LT(std::abs(now - speed), 0.5) << "at update " << updates; /* m/s from one update to the next */
+        place = car.steersTo();
+        speed = now;
+        fastest = std::max(fastest, speed);
+        ++updates;
+    }
+    EXPECT_EQ(car.steersTo(), 4.5);
+    EXPECT_GT(updates, 32); /* One lane takes one to two and a half seconds. */
+    EXPECT_LT(updates, 80);
+    EXPECT_LT(fastest, 5);
+    nfs::game::moveOpponentSteerTarget(car.bytes.data(), 1);
+    EXPECT_EQ(car.steersTo(), 4.5);
+}
+
+TEST(CoreOpponents, TurnRoundGentlyAndNeverPassTheWantedPlace)
+{
+    OpponentCar car;
+    car.places(0, 4, 0);
+    for (int i = 0; i < 20; ++i) nfs::game::moveOpponentSteerTarget(car.bytes.data(), 1);
+    const double turned = car.steersTo();
+    car.places(turned, 0, turned);
+    nfs::game::moveOpponentSteerTarget(car.bytes.data(), 1);
+    EXPECT_GT(car.steersTo(), turned); /* Still moving the old way */
+    double lowest = turned;
+    for (int i = 0; i < 200; ++i)
+    {
+        nfs::game::moveOpponentSteerTarget(car.bytes.data(), 1);
+        lowest = std::min(lowest, car.steersTo());
+    }
+    EXPECT_EQ(lowest, 0);
+    EXPECT_EQ(car.steersTo(), 0);
+}
+
+TEST(CoreOpponents, SkipTheWayTheCarHasDoneAlready)
+{
+    OpponentCar car;
+    car.places(0, 4, 3);
+    nfs::game::moveOpponentSteerTarget(car.bytes.data(), 1);
+    EXPECT_GE(car.steersTo(), 3);
+    car.places(0, 4, -2);
+    nfs::game::moveOpponentSteerTarget(car.bytes.data(), 1);
+    EXPECT_LT(car.steersTo(), 1);
+}
+
+TEST(CoreOpponents, MoveAsFarWithFewerUpdates)
+{
+    OpponentCar often, seldom;
+    often.places(0, 4, 0);
+    seldom.places(0, 4, 0);
+    for (int i = 0; i < 16; ++i) nfs::game::moveOpponentSteerTarget(often.bytes.data(), 1);
+    for (int i = 0; i < 4; ++i) nfs::game::moveOpponentSteerTarget(seldom.bytes.data(), 4);
+    EXPECT_EQ(often.steersTo(), seldom.steersTo());
+}
+
+TEST(CoreOpponents, PassACarOnTheSideTheyAreOn)
+{
+    OpponentCar car, ahead;
+    ahead.places(0, 0, 3);
+    const auto higher = [&](double steersTo, double roomHigher, double roomLower) {
+        car.places(steersTo, steersTo, steersTo);
+        const auto fixed = [](double metres) { return static_cast<std::int32_t>(metres * 65536); };
+        return nfs::game::opponentPassesHigher(car.bytes.data(), ahead.bytes.data(), fixed(roomHigher), fixed(roomLower), fixed(1.5));
+    };
+    EXPECT_TRUE(higher(5, 2, 2.5));
+    EXPECT_FALSE(higher(1, 2.5, 2));
+    EXPECT_FALSE(higher(5, 1.6, 5)); /* Much more room on the other side */
+    EXPECT_TRUE(higher(1, 5, 1.6));
+    EXPECT_FALSE(higher(5, 1.4, 1.8)); /* No room on this side */
+    EXPECT_TRUE(higher(1, 1.8, 1.4));
 }
 
 int main(int argc, char** argv)

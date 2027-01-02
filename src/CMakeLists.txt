@@ -96,6 +96,7 @@ set(NFS_WRAPPER_SOURCES
     game/frame_blend.cpp
     game/hud.cpp
     game/movie.cpp
+    game/opponents.cpp
     game/terrain.cpp
     game/texture.cpp
     game/timer.cpp
@@ -134,6 +135,7 @@ set(NFS_WRAPPER_HEADERS
     game/frame_blend.hpp
     game/hud.hpp
     game/movie.hpp
+    game/opponents.hpp
     game/terrain.hpp
     game/texture.hpp
     game/timer.hpp
