@@ -172,6 +172,11 @@ There are no command-line or environment-variable configuration overrides.
 
 ## TODO
 
+- Opponents, seen while playing after the change of their driving (causes not looked into yet):
+  - Their wheels disappear at a rather short distance.
+  - Skid marks of opponents float in the air on Pacific Spirit, on the slope right after the bridge.
+  - The cars sometimes seem to float or to hop.
+  - They still slide sideways: neither a change of lane nor a bend looks like steering. The measurement agrees: the time spent moving sideways hardly fell, see [docs/opponent-driving-plan.md](docs/opponent-driving-plan.md#result).
 - Generate the ground between distant parts of the track, so they do not float.
 - Continue the sea of a track to the horizon, so that from high places it also reaches the picture of the horizon without a gap.
 - Enlarge the track textures 2x with an AI model (4x-SGI, run locally), on top of the sharper textures. Tried on one track: road, grass and wood gain detail. Leave out very small pictures, where it invents a scaly pattern, and the cars, where it hardly shows. Needs more than the 8 MB of texture memory, and a loader of its own for the files, because the game's cannot read 14 MB. Publish only the script that makes the pictures, not the pictures.

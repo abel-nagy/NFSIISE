@@ -1,6 +1,6 @@
 # Plan: opponents that drive more naturally
 
-Status: **done**, see [Result](#result). Names are routines of `src/asm/NFS2SE.asm`; the fields of a car are in
+Status: **all steps done**, see [Result](#result). What still looks wrong is in the TODO list of the [README](../README.md#todo). Names are routines of `src/asm/NFS2SE.asm`; the fields of a car are in
 [records.md](records.md#computer-driving).
 
 ## What is wrong
