@@ -174,7 +174,6 @@ There are no command-line or environment-variable configuration overrides.
 - Generate the ground between distant parts of the track, so they do not float.
 - Continue the sea of a track to the horizon, so that from high places it also reaches the picture of the horizon without a gap.
 - Enlarge the track textures 2x with an AI model (4x-SGI, run locally), on top of the sharper textures. Tried on one track: road, grass and wood gain detail. Leave out very small pictures, where it invents a scaly pattern, and the cars, where it hardly shows. Needs more than the 8 MB of texture memory, and a loader of its own for the files, because the game's cannot read 14 MB. Publish only the script that makes the pictures, not the pictures.
-- Keep more than the last 64 pieces of skid marks, and more than 120 particles of smoke and dust: now that they are seen from afar, it shows when old ones go.
 - Later: weather in general, as an option, instead of single effects: rain, snowfall up to a snowstorm, and fog, each on the tracks it suits. The game already has rain and fog that changes along the track; the foggy stretch on the snowy track is the first piece.
 - Draw the clouds in the mirror too: its sky is a plain colour.
 - Move smoke, sparks, rain, moving objects of the track and the HUD at the refresh rate of the display too: they still move 64 times per second. Network play still draws 64 frames per second, because drawing between steps is not tested there.
