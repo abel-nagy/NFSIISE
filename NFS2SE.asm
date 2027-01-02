@@ -150530,27 +150530,27 @@ drawParticles: ;SUBROUTINE
 	push esi
 	push edi
 	push ebp
-	sub esp, 3E0h
-	mov [esp+3D4h], eax
+	sub esp, 1020h ;8 bytes for each of 512 particles and 20h bytes of variables
+	mov [esp+1014h], eax
 	mov edx, 4
 	mov eax, dword [particleCount]
 	xor edx, edx
 	mov ebx, dword [particleCount]
-	mov [esp+3D8h], edx
-	mov [esp+3D0h], edx
+	mov [esp+1018h], edx
+	mov [esp+1010h], edx
 	test ebx, ebx
 	jle loc_47433A
-	mov eax, [esp+3D4h]
+	mov eax, [esp+1014h]
 	add eax, 38h
-	mov [esp+3C0h], eax
-	mov eax, [esp+3D4h]
+	mov [esp+1000h], eax
+	mov eax, [esp+1014h]
 	add eax, 44h
-	mov [esp+3C8h], eax
-	mov eax, [esp+3D4h]
+	mov [esp+1008h], eax
+	mov eax, [esp+1014h]
 	mov edi, particles
 	add eax, 8
 	xor ebp, ebp
-	mov [esp+3CCh], eax
+	mov [esp+100Ch], eax
 
 loc_474316:
 	mov ah, [edi]
@@ -150559,16 +150559,16 @@ loc_474316:
 	jnz loc_47436A
 
 loc_47431E:
-	mov esi, [esp+3D8h]
+	mov esi, [esp+1018h]
 	mov edx, dword [particleCount]
 	inc esi
 	add edi, 5Ch
-	mov [esp+3D8h], esi
+	mov [esp+1018h], esi
 	cmp esi, edx
 	jl loc_474316
 
 loc_47433A:
-	mov ecx, [esp+3D0h]
+	mov ecx, [esp+1010h]
 	test ecx, ecx
 	jz loc_47435D
 	xor ebx, ebx
@@ -150582,7 +150582,7 @@ loc_474355:
 	jnz loc_474486
 
 loc_47435D:
-	add esp, 3E0h
+	add esp, 1020h
 	pop ebp
 	pop edi
 	pop esi
@@ -150594,7 +150594,7 @@ loc_47435D:
 loc_47436A:
 	mov ebx, dword [chunkViewDistance] ;50 m in the original
 	lea ecx, [edi+10h]
-	mov edx, [esp+3CCh]
+	mov edx, [esp+100Ch]
 	mov eax, ecx
 	call isWithinDistance
 	test eax, eax
@@ -150602,8 +150602,8 @@ loc_47436A:
 	lea eax, [edi+28h]
 	mov ebx, 1
 	push eax
-	mov edx, [esp+3C4h]
-	mov eax, [esp+3CCh]
+	mov edx, [esp+1004h]
+	mov eax, [esp+100Ch]
 	call transformPoints
 	mov dl, [edi]
 	cmp dl, 4
@@ -150614,15 +150614,15 @@ loc_47436A:
 	jl loc_4743E3
 
 loc_4743B5:
-	mov edx, [esp+3D0h]
+	mov edx, [esp+1010h]
 	add ebp, 8
 	inc edx
 	mov [esp+ebp-4], esi
-	mov [esp+3D0h], edx
+	mov [esp+1010h], edx
 	jmp loc_47431E
 
 loc_4743D0:
-	mov eax, [esp+3D4h]
+	mov eax, [esp+1014h]
 	mov edx, esi
 	call drawParticle
 	jmp loc_47431E
@@ -150633,10 +150633,10 @@ loc_4743E3:
 
 loc_4743EC:
 	lea eax, [edi+8]
-	mov [esp+3DCh], eax
+	mov [esp+101Ch], eax
 	lea eax, 0[ecx*8]
 	mov ebp, 8
-	mov [esp+3C4h], eax
+	mov [esp+1004h], eax
 
 loc_474409:
 	mov eax, [edi+4]
@@ -150645,14 +150645,14 @@ loc_474409:
 	cmp eax, [edx+30h]
 	jle loc_474447
 	mov [esp+ebp], edi
-	mov edi, [esp+3DCh]
+	mov edi, [esp+101Ch]
 
 loc_474422:
-	mov ecx, [esp+3DCh]
-	mov ebx, [esp+3C4h]
+	mov ecx, [esp+101Ch]
+	mov ebx, [esp+1004h]
 	add ecx, 8
 	add ebp, 8
-	mov [esp+3DCh], ecx
+	mov [esp+101Ch], ecx
 	cmp ebp, ebx
 	jge loc_474355
 	jmp loc_474409
@@ -150684,14 +150684,14 @@ loc_474469:
 	jmp loc_474422
 
 loc_474476:
-	mov eax, [esp+3DCh]
+	mov eax, [esp+101Ch]
 	xor edx, edx
 	mov [edi], eax
 	mov [esp+ebp], edx
 	jmp loc_474422
 
 loc_474486:
-	mov eax, [esp+3D4h]
+	mov eax, [esp+1014h]
 	mov edx, [edi+4]
 	call drawParticle
 	mov edi, [edi]
@@ -150869,7 +150869,7 @@ off_474650: dd loc_474720
 	dd loc_474751
 	dd loc_474751
 
-;Adds a particle, in place of the one nearest its end when all 120 are in use, and returns it, eax = position, edx = type 1-9, ebx = speed or 0
+;Adds a particle, in place of the one nearest its end when all 512 are in use, and returns it, eax = position, edx = type 1-9, ebx = speed or 0
 addParticle: ;SUBROUTINE
 	push ecx
 	push esi
@@ -150881,7 +150881,7 @@ addParticle: ;SUBROUTINE
 	mov [esp+0Ch], edx
 	mov [esp+10h], ebx
 	xor ebx, ebx
-	cmp ebp, 78h
+	cmp ebp, 200h ;120 in the original
 	jnz loc_474749
 	mov eax, 1
 	mov ecx, dword [particleUpdatesLeft]
@@ -166379,7 +166379,7 @@ resetSkidMarks: ;SUBROUTINE
 	mov eax, aSkidmark ; "SkidMark"
 	xor ebx, ebx
 	mov dword [abortSourceFile], edx
-	mov edx, 6800h
+	mov edx, 34000h ;512 records
 	mov dword [abortSourceLine], ecx
 	call allocateMemory
 	xor ebx, ebx
@@ -166481,6 +166481,8 @@ loc_47F3A6:
 	mov [esp+8], eax
 	mov eax, esp
 	call rotateVector
+	cmp dword [esp+14h], 0FF800000h ;All of it is behind the camera: a mark reaches less than 128 m from its place
+	jl loc_47F355
 	imul edx, [esp+3Ch], 30h
 	lea eax, [esp+20h]
 	call allocDrawMemory
@@ -166767,7 +166769,7 @@ addSkidMark: ;SUBROUTINE
 
 loc_47F779:
 	mov edx, dword [skidMarkCount]
-	cmp edx, 40h
+	cmp edx, 200h ;64 in the original
 	jge loc_47F88F
 	mov dword [currentSkidMark], edx
 	lea eax, [edx+1]
@@ -166873,7 +166875,7 @@ loc_47F878:
 
 loc_47F88F:
 	mov esi, dword [currentSkidMark]
-	cmp esi, 3Fh
+	cmp esi, 1FFh
 	jge loc_47F8A8
 	lea ebp, [esi+1]
 	mov dword [currentSkidMark], ebp
@@ -237210,11 +237212,11 @@ looseObjectAngles: dd ? ;+50h of looseObjectSetups
 looseObjectFileName: times 10h dd ? ;Path of the Sm file of the track, room for 64 characters
 particles: db ? ;5Ch bytes each, position at +10h
 	times 3 db ?
-particleUpdatesLeft: dd ? ;+4 of particles: updates left until the particle is removed, 5Ch bytes apart. addParticle replaces the one with the fewest when all 120 are in use
-	times 0AC1h dd ?
-lastParticleUnusedPart: dd ? ;+48h to +57h of the last of the 120 records in particles, fields that nothing uses. getCarAhead uses the label with an index from 20h on, that is standingsCar
+particleUpdatesLeft: dd ? ;+4 of particles: updates left until the particle is removed, 5Ch bytes apart. addParticle replaces the one with the fewest when all 512 are in use
+	times 2DF9h dd ?
+lastParticleUnusedPart: dd ? ;+48h to +57h of the last of the 512 records in particles, fields that nothing uses. getCarAhead uses the label with an index from 20h on, that is standingsCar
 	times 3 dd ?
-lastParticleEnd: dd ? ;+58h, the last 4 bytes, of the last of the 120 records in particles, a field that nothing uses. clearStandings uses the label with an index from 10h on, that is standingsCar
+lastParticleEnd: dd ? ;+58h, the last 4 bytes, of the last of the 512 records in particles, a field that nothing uses. clearStandings uses the label with an index from 10h on, that is standingsCar
 particleDriftAngle: dd ? ;Angle of the slow movement that updateParticles adds to the particles with +2 set, 400h = full turn, 2 more at every update
 particleCount: dd ?
 lastParticleStep: dd ? ;Physics step at which updateParticles last moved the particles
@@ -237478,8 +237480,8 @@ remapTable: dd ? ;Address of the 2E000h bytes that allocateRemapTable allocates,
 unusedRangeTotal: dd ? ;Sum of the sizes in the 8 records of unusedRanges, at most 255. Only setUnusedRange uses it
 	times 3 dd ?
 currentSkidMark: dd ? ;Index of the record of skidMarks that gets the next segment
-skidMarks: dd ? ;Pointer to a ring of 64 records of 1A0h bytes: position, number of segments (+0Ch), 16 segments of 4 vertices relative to the position in 1/256 m (+10h), texture number of each segment (+190h)
-skidMarkCount: dd ? ;Records of skidMarks in use, at most 64
+skidMarks: dd ? ;Pointer to a ring of 512 records of 1A0h bytes: position, number of segments (+0Ch), 16 segments of 4 vertices relative to the position in 1/256 m (+10h), texture number of each segment (+190h)
+skidMarkCount: dd ? ;Records of skidMarks in use, at most 512
 trackFilePosition: dd ? ;Offset in the track file from which copyFromTrackFile copies next
 trackFileAddress: dd ? ;Address of the track file, which is mapped into memory
 groundLight: dd ? ;Brightness of the ground under the car being drawn: 50 to 218, 218 without ground
