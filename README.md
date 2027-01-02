@@ -171,6 +171,7 @@ There are no command-line or environment-variable configuration overrides.
 
 ## TODO
 
+- Let the opponents drive more naturally: calmer sideways moves, the nose along the way they travel, front wheels that turn, and skid marks. Today they are pushed sideways along the road whatever way they point. The causes and the steps: [docs/opponent-driving-plan.md](docs/opponent-driving-plan.md).
 - Generate the ground between distant parts of the track, so they do not float.
 - Continue the sea of a track to the horizon, so that from high places it also reaches the picture of the horizon without a gap.
 - Enlarge the track textures 2x with an AI model (4x-SGI, run locally), on top of the sharper textures. Tried on one track: road, grass and wood gain detail. Leave out very small pictures, where it invents a scaly pattern, and the cars, where it hardly shows. Needs more than the 8 MB of texture memory, and a loader of its own for the files, because the game's cannot read 14 MB. Publish only the script that makes the pictures, not the pictures.
